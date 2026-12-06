@@ -25,6 +25,7 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://smartappli.github.io/AIMER_2027/"
 Repository = "https://github.com/Smartappli/AIMER_2027"
 Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/README.md#d%C3%A9marrer-en-local"
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"

@@ -1,0 +1,125 @@
+:root {
+    color-scheme: light;
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: #183c36;
+    background: #f7f6f0;
+    line-height: 1.55;
+    --forest: #123f38;
+    --muted: #435d54;
+    --line: #c1cdbf;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-underline-offset: .23em; }
+a:hover { text-decoration-thickness: .14em; }
+a:focus-visible, summary:focus-visible, .switcher input:focus-visible + label {
+    outline: 3px solid #aa502a;
+    outline-offset: 4px;
+}
+
+.masthead, main, footer {
+    width: min(91%, 88rem);
+    margin-inline: auto;
+}
+.masthead, footer, nav, .actions {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+}
+.masthead, footer { justify-content: space-between; }
+.masthead { min-height: 5rem; border-bottom: 1px solid var(--line); }
+.brand { font-size: 1.65rem; font-weight: 780; letter-spacing: -.06em; text-decoration: none; }
+.brand span { color: #477168; font-weight: 460; }
+nav { font-size: .95rem; }
+.skip { position: absolute; top: .6rem; left: .6rem; transform: translateY(-180%); }
+.skip:focus { transform: none; z-index: 1; background: white; padding: .5rem; }
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.45fr);
+    gap: clamp(2rem, 5vw, 6rem);
+    align-items: start;
+    padding-block: clamp(2.2rem, 5vw, 5.5rem);
+}
+.intro { padding-block-start: .25rem; }
+h1 {
+    font-size: clamp(2.75rem, 4.65vw, 5rem);
+    font-weight: 620;
+    line-height: 1.02;
+    letter-spacing: -.062em;
+    margin: 0;
+    max-width: 13ch;
+    overflow-wrap: break-word;
+}
+.lead { font-size: clamp(1.05rem, 1.5vw, 1.35rem); color: var(--muted); margin: 1.5rem 0; }
+.actions { flex-wrap: wrap; gap: .9rem 1.3rem; font-weight: 600; }
+.button {
+    padding: .7rem 1.15rem;
+    color: white;
+    background: var(--forest);
+    border-radius: .4rem;
+    text-decoration: none;
+}
+.button:hover { background: #23584a; }
+details { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: .65rem 0 0; color: var(--muted); }
+
+.switcher { position: relative; min-width: 0; border: 0; margin: 0; padding: 0; }
+.switcher legend { padding: 0; margin-bottom: .85rem; font-size: 1.05rem; font-weight: 650; }
+.switcher input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+.switcher label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem .55rem;
+    margin: 0 .35rem .5rem 0;
+    padding: .52rem .9rem;
+    font-weight: 650;
+    cursor: pointer;
+    background: #eef0e9;
+    border: 1px solid #abbbad;
+    border-radius: .45rem;
+}
+.switcher label span { font-size: .85rem; font-weight: 450; }
+.switcher input:checked + label { background: var(--forest); color: white; border-color: var(--forest); }
+.views { margin-top: .5rem; }
+figure { margin: 0; padding: clamp(.55rem, 1.5vw, 1.45rem); background: #e4ecdf; border-radius: .65rem; }
+#horizon:checked ~ .views #rivage-view, #rivage:checked ~ .views #horizon-view { display: none; }
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #b7c8b7;
+    border-radius: .35rem;
+}
+figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem 1rem; padding: 1rem .25rem 0; }
+figcaption p { flex: 1 1 17rem; margin: 0; }
+figcaption a { font-size: .9rem; font-weight: 600; }
+footer { border-top: 1px solid var(--line); padding-block: 1.35rem; font-size: .9rem; }
+
+@media (max-width: 54rem) {
+    main { grid-template-columns: 1fr; gap: 1.8rem; }
+    h1 { max-width: 18ch; }
+    .lead { max-width: 43rem; }
+    details { margin-top: 1.25rem; }
+}
+@media (max-width: 30rem) {
+    .masthead { min-height: 4rem; }
+    nav { gap: .65rem; font-size: .85rem; }
+    main { padding-block: 1.5rem; gap: 1.35rem; }
+    h1 { font-size: clamp(2.15rem, 9.6vw, 2.75rem); }
+    .lead { margin: 1rem 0; }
+    .actions { gap: .6rem; font-size: .9rem; }
+    .button { padding: .55rem .7rem; }
+    details { margin-top: 1rem; padding-top: .7rem; }
+    .switcher label { width: calc(50% - .35rem); margin-right: 0; padding: .45rem .55rem; vertical-align: top; }
+    .switcher label span { display: block; flex-basis: 100%; }
+}
