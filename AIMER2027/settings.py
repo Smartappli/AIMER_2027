@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,23 +26,24 @@ SECRET_KEY = 'REDACTED-HISTORICAL-DEVELOPMENT-KEY'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-INSTALLED_APPS = [
-    'django.contrib.admin',
-]
+TENANT_USERS_DOMAIN = os.environ.get("TENANT_USERS_DOMAIN", "localhost")
+ALLOWED_HOSTS = ["127.0.0.1", f".{TENANT_USERS_DOMAIN}"]
 
 
 # Application definition
 
 SHARED_APPS = [
+    'django_tenants',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'tenant_users.tenants',
+    'tenant_users.permissions',
+    'accounts',
     'website.apps.WebsiteConfig',
-    'django_tenants',
 ]
 
 TENANT_APPS = [
@@ -51,6 +53,7 @@ TENANT_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'tenant_users.permissions',
 ]
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -62,11 +65,14 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'tenant_users.tenants.middleware.TenantAccessMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
 ROOT_URLCONF = 'AIMER2027.urls'
+PUBLIC_SCHEMA_URLCONF = 'AIMER2027.public_urls'
+LOGIN_URL = 'website:login'
 
 TEMPLATES = [
     {
@@ -89,6 +95,9 @@ ASGI_APPLICATION = 'AIMER2027.asgi.application'
 
 TENANT_MODEL = "website.Client" # app.Model
 TENANT_DOMAIN_MODEL = "website.Domain" # app.Model
+AUTH_USER_MODEL = 'accounts.User'
+AUTHENTICATION_BACKENDS = ['tenant_users.permissions.backend.UserBackend']
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://localhost//')
 
 
 # Database
@@ -134,7 +143,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fr'
 
 TIME_ZONE = 'UTC'
 
