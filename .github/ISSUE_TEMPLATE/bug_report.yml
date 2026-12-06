@@ -1,0 +1,21 @@
+name: "Signaler un bug / Report a bug"
+description: "Décrire un problème reproductible dans le portail. Report a reproducible portal issue."
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "Étapes / Steps to reproduce"
+      description: "Indiquez les étapes depuis la connexion. List the steps starting at sign-in."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "Résultat observé et attendu / Actual and expected results"
+    validations:
+      required: true
+  - type: input
+    id: role
+    attributes:
+      label: "Espace et rôle / Tenant and role"
+      placeholder: "atelier-horizon.localhost · propriétaire / owner"

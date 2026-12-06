@@ -2,6 +2,8 @@
 
 [![État des contrôles GitHub Actions sur main](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml)
 
+[Visite du portail](https://smartappli.github.io/AIMER_2027/) · [English guide](README.en.md) · [Contribuer](CONTRIBUTING.md)
+
 AIMER2027 est un portail Django qui donne à chaque organisation son propre sous-domaine. Un même compte peut gérer les membres d’**Atelier Horizon** sur `atelier-horizon.localhost` et être simple membre d’un autre espace.
 
 [Démarrer en local](#démarrer-en-local) · [Créer un locataire](#créer-votre-premier-locataire) · [Lancer les contrôles](#lancer-les-contrôles)

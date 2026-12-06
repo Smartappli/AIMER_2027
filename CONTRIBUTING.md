@@ -1,0 +1,28 @@
+# Contribuer à AIMER2027 · Contributing
+
+Pour travailler sur le portail, installez les dépendances avec uv et démarrez PostgreSQL. Pour modifier la visite publique, ouvrez `docs/index.html` ou `docs/en/index.html` dans votre navigateur. [Installation en français](README.md#démarrer-en-local)
+
+To work on the portal, install the dependencies with uv and start PostgreSQL. To edit the public tour, open either HTML page in your browser. The screenshots use fictional organizations and `.example` addresses. [Setup in English](README.en.md#run-locally)
+
+## Test the two roles
+
+Ce test connecte le même compte à deux sous-domaines. Il vérifie que la personne peut ajouter un membre dans l’organisation dont elle est propriétaire et que l’autre organisation conserve sa propre liste de membres.
+
+The test signs the same account into two subdomains. It checks both the dashboard controls and the server’s response when that user tries to add a member in each organization. Run it from the repository root with your local PostgreSQL credentials.
+
+```sh
+uv run --locked python manage.py test website.tests.TenantInterfaceTests.test_shared_user_can_manage_members_only_where_they_are_owner
+```
+
+## Pull requests
+
+Décrivez le comportement observé, celui que vous attendiez, le sous-domaine et le rôle du compte. Pour un changement qui touche l’isolation, ajoutez une vérification sur l’autre locataire. Les commandes ci-dessous exécutent les mêmes contrôles que GitHub Actions.
+
+Describe the behavior you observed and expected, including the subdomain and the account’s role. For changes to tenant isolation, include an assertion about the second tenant. Run the same checks as GitHub Actions before submitting.
+
+```sh
+uv run --locked prek run --stage pre-commit --all-files
+uv run --locked prek run --stage pre-push --all-files --verbose
+```
+
+[Signaler un problème · Report an issue](https://github.com/Smartappli/AIMER_2027/issues/new/choose) · [Tests Django](website/tests.py)
