@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from celery.contrib.testing.worker import start_worker
 from django.core import mail
-from django.db import connection
+from django.db import connection, transaction
 from django.test import Client as Browser
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -117,6 +117,30 @@ class TenantInterfaceTests(TestCase):
         browser = self.login(self.bob, "studio-alpha.localhost")
         self.assertContains(browser.get("/"), "Ajouter un membre")
 
+    def test_admin_cannot_reassign_another_tenants_domain(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        response = admin.post(
+            f"/admin/website/client/{self.alpha.pk}/change/",
+            {
+                "name": self.alpha.name,
+                "owner": self.alice.pk,
+                "domains-TOTAL_FORMS": "1",
+                "domains-INITIAL_FORMS": "1",
+                "domains-0-id": self.alpha_domain.pk,
+                "domains-0-tenant": self.alpha.pk,
+                "domains-0-domain": "WWW.BETA.LOCALHOST.",
+                "domains-0-is_primary": "on",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        domain_form = response.context["inline_admin_formsets"][0].formset.forms[0]
+        self.assertTrue(domain_form.has_error("domain", "unique"))
+        for tenant, host in ((self.alpha, "alpha.localhost"), (self.beta, "beta.localhost")):
+            with self.subTest(host=host):
+                self.assertEqual(tenant.get_primary_domain().domain, host)
+                page = Browser(HTTP_HOST=host).get("/connexion/")
+                self.assertContains(page, tenant.name)
+
     def test_each_host_has_its_own_dashboard_and_login(self):
         public = Browser(HTTP_HOST="localhost")
         self.assertRedirects(public.get("/"), "/admin/", fetch_redirect_response=False)
@@ -172,6 +196,50 @@ class TenantInterfaceTests(TestCase):
         with tenant_context(self.beta):
             self.assertTrue(UserTenantPermissions.objects.filter(profile=self.member).exists())
 
+    def test_shared_user_can_manage_members_only_where_they_are_owner(self):
+        self.beta.add_user(self.alice)
+        alpha = self.login(self.alice, self.alpha_domain.domain)
+        beta = self.login(self.alice, self.beta_domain.domain)
+        self.assertContains(alpha.get("/"), "Ajouter un membre")
+        self.assertNotContains(beta.get("/"), "Ajouter un membre")
+
+        data = {"email": self.member.email}
+        self.assertEqual(beta.post("/membres/ajouter/", data).status_code, 403)
+        self.assertRedirects(
+            alpha.post("/membres/ajouter/", data), "/", fetch_redirect_response=False
+        )
+        self.assertTrue(self.member.tenants.filter(pk=self.alpha.pk).exists())
+        self.assertFalse(self.member.tenants.filter(pk=self.beta.pk).exists())
+
+    def test_admin_disabling_a_shared_account_revokes_access_on_both_hosts(self):
+        self.alpha.add_user(self.member)
+        self.beta.add_user(self.member)
+        sessions = [
+            (domain, self.login(self.member, domain.domain))
+            for domain in (self.alpha_domain, self.beta_domain)
+        ]
+        for domain, browser in sessions:
+            self.assertContains(browser.get("/"), domain.tenant.name)
+
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        url = f"/admin/accounts/user/{self.member.pk}/change/"
+        self.assertEqual(admin.post(url, {"email": self.member.email}).status_code, 302)
+        self.member.refresh_from_db()
+        self.assertFalse(self.member.is_active)
+        for domain, browser in sessions:
+            with self.subTest(host=domain.domain):
+                self.assertRedirects(
+                    browser.get("/"), "/connexion/?next=/", fetch_redirect_response=False
+                )
+
+        self.assertEqual(
+            admin.post(url, {"email": self.member.email, "is_active": "on"}).status_code, 302
+        )
+        for domain, _ in sessions:
+            with self.subTest(reactivated=domain.domain):
+                browser = self.login(self.member, domain.domain)
+                self.assertContains(browser.get("/"), domain.tenant.name)
+
     def invite(self, owner, host, email):
         browser = self.login(owner, host)
         with self.captureOnCommitCallbacks(execute=True):
@@ -222,6 +290,61 @@ class TenantInterfaceTests(TestCase):
         )
         self.assertEqual(browser.get(link).status_code, 404)
         self.assertFalse(User.objects.filter(email=email).exists())
+
+    def test_rolling_back_an_invitation_sends_no_email(self):
+        email = "pending@example.test"
+        beta_link = self.invite(self.bob, self.beta_domain.domain, email)
+        alpha = self.login(self.alice, self.alpha_domain.domain)
+        with self.captureOnCommitCallbacks(execute=True):
+            with transaction.atomic():
+                response = alpha.post("/membres/ajouter/", {"email": email})
+                self.assertRedirects(response, "/", fetch_redirect_response=False)
+                self.assertTrue(self.alpha.invitations.filter(email=email).exists())
+                transaction.set_rollback(True)
+
+        self.assertFalse(self.alpha.invitations.filter(email=email).exists())
+        self.assertEqual(len(mail.outbox), 1)
+        beta = Browser(HTTP_HOST=self.beta_domain.domain)
+        self.assertEqual(beta.get(beta_link).status_code, 200)
+
+    def test_invitation_can_be_delivered_after_a_mail_failure(self):
+        email = "retry@example.test"
+        alpha = self.login(self.alice, self.alpha_domain.domain)
+        with (
+            patch("website.views.EmailMessage.send", side_effect=OSError("mail offline")) as send,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = alpha.post("/membres/ajouter/", {"email": email})
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+        send.assert_called_once()
+        invitation = self.alpha.invitations.get(email=email)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(User.objects.filter(email=email).exists())
+
+        link = self.invite(self.alice, self.alpha_domain.domain, email)
+        invitation.refresh_from_db()
+        self.assertEqual(link, f"/invitation/{invitation.token}/")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(link).status_code, 200)
+
+    def test_invalid_password_confirmation_leaves_the_invitation_usable(self):
+        email = "new-member@example.test"
+        link = self.invite(self.alice, self.alpha_domain.domain, email)
+        alpha = Browser(HTTP_HOST=self.alpha_domain.domain)
+        response = alpha.post(link, {"new_password1": TEST_PASSWORD, "new_password2": "mismatch"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].has_error("new_password2", "password_mismatch"))
+        self.assertFalse(User.objects.filter(email=email).exists())
+        self.assertTrue(self.alpha.invitations.filter(email=email).exists())
+
+        response = alpha.post(
+            link, {"new_password1": TEST_PASSWORD, "new_password2": TEST_PASSWORD}
+        )
+        self.assertRedirects(response, "/connexion/", fetch_redirect_response=False)
+        member = User.objects.get(email=email)
+        self.assertTrue(member.tenants.filter(pk=self.alpha.pk).exists())
+        self.assertFalse(member.tenants.filter(pk=self.beta.pk).exists())
+        self.assertFalse(self.alpha.invitations.filter(email=email).exists())
 
 
 worker_observations: Queue[tuple[str, list[str]]] = Queue()
