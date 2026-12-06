@@ -45,6 +45,10 @@ button:hover { background: #0c3937; }
 .quiet { color: white; border-color: #80a39b; }
 .remove { color: #86403a; border-color: #d3b8b2; }
 .remove:hover { background: #f8ece9; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.secondary { color: var(--ink); background: transparent; padding: .45rem .7rem; border-color: var(--line); font-size: .85rem; }
+.secondary:hover { background: #e4ede6; }
+.field-help { color: var(--muted); font-size: .85rem; }
 :focus-visible { outline: 3px solid #ce8c28; outline-offset: 3px; }
 .notice, .error, .errorlist { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: .4rem; }
 .notice { background: #e0eee4; color: #205036; }

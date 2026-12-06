@@ -16,7 +16,15 @@ urlpatterns = [
         ),
         name="login",
     ),
-    path("deconnexion/", LogoutView.as_view(next_page=reverse_lazy("website:login")), name="logout"),
+    path(
+        "deconnexion/", LogoutView.as_view(next_page=reverse_lazy("website:login")), name="logout"
+    ),
     path("membres/ajouter/", views.add_member, name="add-member"),
     path("membres/<int:user_id>/retirer/", views.remove_member, name="remove-member"),
+    path(
+        "invitations/<int:invitation_id>/annuler/",
+        views.cancel_invitation,
+        name="cancel-invitation",
+    ),
+    path("invitation/<uuid:token>/", views.accept_invitation, name="invitation"),
 ]
