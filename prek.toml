@@ -1,0 +1,72 @@
+#:schema https://www.schemastore.org/prek.json
+default_install_hook_types = ["pre-commit", "pre-push"]
+default_stages = ["pre-commit", "manual"]
+exclude = '(^|/)(\.venv|__pycache__|\.mypy_cache|\.ruff_cache)/'
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "trailing-whitespace", stages = ["pre-commit", "manual"] },
+    { id = "end-of-file-fixer", stages = ["pre-commit", "manual"] },
+    { id = "check-added-large-files", stages = ["pre-commit", "manual"] },
+    { id = "check-merge-conflict" },
+    { id = "check-toml" },
+    { id = "detect-private-key" },
+]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "uv-lock"
+name = "Vérifier uv.lock"
+language = "system"
+entry = "uv lock --check"
+files = '^(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "django-upgrade"
+name = "Compatibilité Django 6.1"
+language = "system"
+entry = "uv run --locked django-upgrade --target-version 6.1 --check"
+types = ["python"]
+exclude = '(^|/)migrations/'
+
+[[repos.hooks]]
+id = "ruff"
+name = "Ruff lint"
+language = "system"
+entry = "uv run --locked ruff check --force-exclude"
+types_or = ["python", "pyi"]
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "Ruff format"
+language = "system"
+entry = "uv run --locked ruff format --check --force-exclude"
+types_or = ["python", "pyi"]
+
+[[repos.hooks]]
+id = "mypy"
+name = "mypy · projet Django"
+language = "system"
+entry = "uv run --locked mypy"
+files = '(\.pyi?$|^pyproject\.toml$|^uv\.lock$)'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "djlint"
+name = "djLint · gabarits Django"
+language = "system"
+entry = "uv run --locked djlint --lint"
+files = '(^|/)templates/.*\.html$'
+
+[[repos.hooks]]
+id = "django-tenant-tests"
+name = "Tests Django sur deux locataires"
+language = "system"
+entry = "uv run --locked python manage.py test --noinput"
+stages = ["pre-push"]
+always_run = true
+pass_filenames = false
