@@ -1,0 +1,20 @@
+{% extends "website/base.html" %}
+{% block title %}Invitation · {{ request.tenant.name }}{% endblock %}
+{% block content %}
+    <section class="login-panel">
+        <p class="overline">{{ request.tenant.name }}</p>
+        <h1>Rejoindre l’espace</h1>
+        <p class="host">Invitation pour {{ invitation.email }}</p>
+        <form method="post" class="stack">
+            {% csrf_token %}
+            {% if form %}
+                {% for field in form %}
+                    <div>{{ field.label_tag }}{{ field }}{{ field.errors }}
+                        {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            <button type="submit">Accepter l’invitation</button>
+        </form>
+    </section>
+{% endblock %}
