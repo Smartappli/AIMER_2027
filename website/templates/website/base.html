@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ request.tenant.name }}{% endblock %} · AIMER2027</title>
+    <link rel="stylesheet" href="{% static 'website/portal.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{% url 'website:dashboard' %}">AIMER<span>2027</span></a>
+            {% if user.is_authenticated %}
+                <div class="account">
+                    <span>{{ user.email }}</span>
+                    <form method="post" action="{% url 'website:logout' %}">
+                        {% csrf_token %}
+                        <button class="quiet" type="submit">Déconnexion</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+    <main>
+        {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

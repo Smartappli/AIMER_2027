@@ -1,0 +1,17 @@
+{% extends "website/base.html" %}
+{% block title %}Connexion · {{ request.tenant.name }}{% endblock %}
+{% block content %}
+    <section class="login-panel">
+        <p class="overline">{{ request.tenant.name }}</p>
+        <h1>Connexion</h1>
+        <form method="post" class="stack">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<p class="error" role="alert">Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace.</p>{% endif %}
+            {% for field in form %}
+                <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endfor %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit">Se connecter</button>
+        </form>
+    </section>
+{% endblock %}

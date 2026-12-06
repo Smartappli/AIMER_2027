@@ -1,0 +1,42 @@
+{% extends "website/base.html" %}
+{% block content %}
+    <header class="page-heading">
+        <p class="overline">Tableau de bord</p>
+        <h1>{{ tenant.name }}</h1>
+        {% if domain %}<p class="host">{{ domain.domain }}</p>{% endif %}
+    </header>
+    <dl class="summary">
+        <div><dt>Votre rôle</dt><dd>{% if is_owner %}Propriétaire{% else %}Membre{% endif %}</dd></div>
+        <div><dt>Période d’essai</dt><dd>{{ tenant.on_trial|yesno:"En cours,Non" }}</dd></div>
+        <div><dt>Payé jusqu’au</dt><dd>{% if tenant.paid_until %}{{ tenant.paid_until|date:"d/m/Y" }}{% else %}Non renseigné{% endif %}</dd></div>
+    </dl>
+    {% if is_owner %}
+        <div class="members-layout">
+            <section aria-labelledby="members-title">
+                <h2 id="members-title">Membres <span class="count">{{ members|length }}</span></h2>
+                <ul class="roster">
+                    {% for member in members %}
+                        <li>
+                            <div><strong>{{ member.email }}</strong><small>{% if member.pk == tenant.owner_id %}Propriétaire{% else %}Membre{% endif %}</small></div>
+                            {% if member.pk != tenant.owner_id %}
+                                <form method="post" action="{% url 'website:remove-member' member.pk %}">
+                                    {% csrf_token %}
+                                    <button class="remove" aria-label="Retirer {{ member.email }}" type="submit">Retirer</button>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="add-panel" aria-labelledby="add-title">
+                <h2 id="add-title">Ajouter un membre</h2>
+                <p>Utilisez l’adresse d’un compte créé dans l’administration centrale.</p>
+                <form method="post" action="{% url 'website:add-member' %}" class="stack">
+                    {% csrf_token %}
+                    <div>{{ member_form.email.label_tag }}{{ member_form.email }}{{ member_form.email.errors }}</div>
+                    <button type="submit">Ajouter à l’espace</button>
+                </form>
+            </section>
+        </div>
+    {% endif %}
+{% endblock %}
