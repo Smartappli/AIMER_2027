@@ -107,9 +107,9 @@ DATABASES = {
         "ENGINE": "django_tenants.postgresql_backend",
         "NAME": "postgres",
         "USER": "postgres",
-        "PASSWORD": "7ertHuLORei3Le5e",
+        "PASSWORD": os.environ.get("PGPASSWORD", "7ertHuLORei3Le5e"),
         "HOST": "127.0.0.1",
-        "PORT": "5432",
+        "PORT": os.environ.get("PGPORT", "5432"),
         "OPTIONS": {
             "pool": True,
         },
