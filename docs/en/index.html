@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AIMER2027 · Multi-tenant Django portal tour</title>
+    <meta name="description" content="Camille owns Atelier Horizon and is a member of Studio Rivage. Switch between the dashboards Django shows her on each subdomain.">
+    <link rel="canonical" href="https://smartappli.github.io/AIMER_2027/en/">
+    <link rel="alternate" hreflang="fr" href="https://smartappli.github.io/AIMER_2027/">
+    <link rel="alternate" hreflang="en" href="https://smartappli.github.io/AIMER_2027/en/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AIMER2027 · One account across two organizations">
+    <meta property="og:description" content="Camille owns Atelier Horizon and is a member of Studio Rivage. Switch between the dashboards Django shows her on each subdomain.">
+    <meta property="og:url" content="https://smartappli.github.io/AIMER_2027/en/">
+    <meta property="og:image" content="https://smartappli.github.io/AIMER_2027/images/aimer2027.png">
+    <meta property="og:image:alt" content="AIMER2027 · Atelier Horizon / Studio Rivage">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../visite.css">
+</head>
+<body>
+    <a class="skip" href="#tour">Skip to the tour</a>
+    <header class="masthead">
+        <a class="brand" href="https://github.com/Smartappli/AIMER_2027" aria-label="AIMER2027 · GitHub">AIMER<span>2027</span></a>
+        <nav aria-label="Main navigation">
+            <a href="../index.html" hreflang="fr" lang="fr">Français</a>
+            <a href="https://github.com/Smartappli/AIMER_2027">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+    </header>
+    <main id="tour">
+        <section class="intro" aria-labelledby="heading">
+            <h1 id="heading">One account across two organizations</h1>
+            <p class="lead">Camille owns Atelier Horizon and is a member of Studio Rivage. Switch between the dashboards Django shows her on each subdomain.</p>
+            <div class="actions">
+                <a class="button" href="https://github.com/Smartappli/AIMER_2027/blob/main/README.en.md#run-locally">Run locally <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md#test-the-two-roles">Run the role test</a>
+            </div>
+            <details>
+                <summary>How Django selects a tenant</summary>
+                <p>The request’s subdomain determines the PostgreSQL schema. Camille uses the same account in both places. Her permissions and invitations depend on the organization she opens.</p>
+            </details>
+        </section>
+        <fieldset class="switcher">
+            <legend>Choose Camille’s organization</legend>
+            <input id="horizon" name="organization" type="radio" aria-controls="horizon-view" checked>
+            <label for="horizon">Atelier Horizon <span>Owner</span></label>
+            <input id="rivage" name="organization" type="radio" aria-controls="rivage-view">
+            <label for="rivage">Studio Rivage <span>Member</span></label>
+            <div class="views">
+                <figure id="horizon-view">
+                    <img src="../images/tableau-de-bord.png" alt="The Atelier Horizon dashboard in French. Camille is the owner, with two people on the member list and one pending invitation." width="1620" height="1314">
+                    <figcaption>
+                        <p>At the workshop, Camille can add a member, resend an invitation or cancel it.</p>
+                        <a href="../images/tableau-de-bord.png">Open full-size image <span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                </figure>
+                <figure id="rivage-view">
+                    <img src="../images/espace-membre.png" alt="The Studio Rivage dashboard in French. The same Camille account has the Member role, the trial is active and the paid-through date is empty." width="1620" height="695">
+                    <figcaption>
+                        <p>At the studio, Camille can see her role, the organization’s domain and the status of its trial.</p>
+                        <a href="../images/espace-membre.png">Open full-size image <span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                </figure>
+            </div>
+        </fieldset>
+    </main>
+    <footer aria-label="Project links">
+        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md">Contribute to the project</a>
+        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/LICENSE">AGPLv3 license</a>
+    </footer>
+</body>
+</html>

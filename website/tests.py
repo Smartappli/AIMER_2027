@@ -172,6 +172,21 @@ class TenantInterfaceTests(TestCase):
         with tenant_context(self.beta):
             self.assertTrue(UserTenantPermissions.objects.filter(profile=self.member).exists())
 
+    def test_shared_user_can_manage_members_only_where_they_are_owner(self):
+        self.beta.add_user(self.alice)
+        alpha = self.login(self.alice, self.alpha_domain.domain)
+        beta = self.login(self.alice, self.beta_domain.domain)
+        self.assertContains(alpha.get("/"), "Ajouter un membre")
+        self.assertNotContains(beta.get("/"), "Ajouter un membre")
+
+        data = {"email": self.member.email}
+        self.assertEqual(beta.post("/membres/ajouter/", data).status_code, 403)
+        self.assertRedirects(
+            alpha.post("/membres/ajouter/", data), "/", fetch_redirect_response=False
+        )
+        self.assertTrue(self.member.tenants.filter(pk=self.alpha.pk).exists())
+        self.assertFalse(self.member.tenants.filter(pk=self.beta.pk).exists())
+
     def invite(self, owner, host, email):
         browser = self.login(owner, host)
         with self.captureOnCommitCallbacks(execute=True):
