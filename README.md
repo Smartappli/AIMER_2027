@@ -67,3 +67,7 @@ uv run --locked prek run --stage pre-push --all-files --verbose
 ```
 
 Le hook `pre-commit` lance notamment Ruff, mypy et djLint. Le hook `pre-push` exécute la suite Django sur PostgreSQL. Les tests utilisent deux locataires pour vérifier le routage, les invitations, les droits des membres et le schéma utilisé par les tâches Celery. [Tests d’intégration](website/tests.py) · [Workflow GitHub Actions](.github/workflows/ci.yml)
+
+## Licence
+
+AIMER2027 est distribué sous la GNU Affero General Public License, version 3 uniquement (`AGPL-3.0-only`). [Texte intégral de la licence](LICENSE)
