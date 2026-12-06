@@ -27,10 +27,31 @@
                         </li>
                     {% endfor %}
                 </ul>
+                {% if invitations %}
+                    <h2>Invitations en attente</h2>
+                    <ul class="roster">
+                        {% for invitation in invitations %}
+                            <li>
+                                <div><strong>{{ invitation.email }}</strong><small>Invitée le {{ invitation.sent_at|date:"d/m/Y" }}</small></div>
+                                <div class="row-actions">
+                                    <form method="post" action="{% url 'website:add-member' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="email" value="{{ invitation.email }}">
+                                        <button class="secondary" type="submit">Renvoyer</button>
+                                    </form>
+                                    <form method="post" action="{% url 'website:cancel-invitation' invitation.pk %}">
+                                        {% csrf_token %}
+                                        <button class="remove" type="submit">Annuler</button>
+                                    </form>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
             </section>
             <section class="add-panel" aria-labelledby="add-title">
                 <h2 id="add-title">Ajouter un membre</h2>
-                <p>Utilisez l’adresse d’un compte créé dans l’administration centrale.</p>
+                <p>Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail.</p>
                 <form method="post" action="{% url 'website:add-member' %}" class="stack">
                     {% csrf_token %}
                     <div>{{ member_form.email.label_tag }}{{ member_form.email }}{{ member_form.email.errors }}</div>

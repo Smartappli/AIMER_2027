@@ -16,19 +16,30 @@ class ClientForm(forms.ModelForm):
         max_length=50,
         label="Sous-domaine",
         help_text=f"Par exemple, « acme » crée acme.{settings.TENANT_USERS_DOMAIN}.",
-        error_messages={"invalid": "Utilisez des minuscules, des chiffres et des tirets entre les mots."},
+        error_messages={
+            "invalid": "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+        },
     )
 
     class Meta:
         model = Client
         fields = ("name", "slug", "owner", "paid_until", "on_trial")
-        labels = {"name": "Nom", "owner": "Propriétaire", "paid_until": "Payé jusqu’au", "on_trial": "En essai"}
+        labels = {
+            "name": "Nom",
+            "owner": "Propriétaire",
+            "paid_until": "Payé jusqu’au",
+            "on_trial": "En essai",
+        }
 
     def clean_slug(self):
         slug = self.cleaned_data["slug"]
         schema = slug.replace("-", "_")
         Client._meta.get_field("schema_name").run_validators(schema)
-        if slug == "www" or schema_exists(schema) or Client.objects.filter(schema_name__iexact=schema).exists():
+        if (
+            slug == "www"
+            or schema_exists(schema)
+            or Client.objects.filter(schema_name__iexact=schema).exists()
+        ):
             raise ValidationError("Cet identifiant est réservé ou déjà utilisé.")
         if Domain.objects.filter(domain__iexact=f"{slug}.{settings.TENANT_USERS_DOMAIN}").exists():
             raise ValidationError("Ce sous-domaine est déjà attribué.")
@@ -50,7 +61,9 @@ class DomainForm(forms.ModelForm):
                 try:
                     validate_ipv4_address(host)
                 except ValidationError as error:
-                    raise ValidationError("Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin.") from error
+                    raise ValidationError(
+                        "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+                    ) from error
         return host
 
 
@@ -60,8 +73,10 @@ class DomainFormSet(BaseInlineFormSet):
         if any(self.errors):
             return
         primary_count = sum(
-            1 for form in self.forms
-            if form.cleaned_data.get("is_primary") and not form.cleaned_data.get("DELETE")
+            1
+            for form in self.forms
+            if form.cleaned_data.get("is_primary")
+            and not form.cleaned_data.get("DELETE")
             and form.cleaned_data.get("domain")
         )
         if primary_count != 1:
@@ -104,7 +119,9 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "owner":
-            kwargs["queryset"] = db_field.remote_field.model.objects.filter(is_active=True).order_by("email")
+            kwargs["queryset"] = db_field.remote_field.model.objects.filter(
+                is_active=True
+            ).order_by("email")
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def save_model(self, request, obj, form, change):

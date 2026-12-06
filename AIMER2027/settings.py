@@ -77,8 +77,7 @@ LOGIN_URL = 'website:login'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates']
-        ,
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -93,8 +92,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'AIMER2027.wsgi.application'
 ASGI_APPLICATION = 'AIMER2027.asgi.application'
 
-TENANT_MODEL = "website.Client" # app.Model
-TENANT_DOMAIN_MODEL = "website.Domain" # app.Model
+TENANT_MODEL = "website.Client"  # app.Model
+TENANT_DOMAIN_MODEL = "website.Domain"  # app.Model
 AUTH_USER_MODEL = 'accounts.User'
 AUTHENTICATION_BACKENDS = ['tenant_users.permissions.backend.UserBackend']
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://localhost//')
@@ -117,9 +116,7 @@ DATABASES = {
     }
 }
 
-DATABASE_ROUTERS = (
-    'django_tenants.routers.TenantSyncRouter',
-)
+DATABASE_ROUTERS = ('django_tenants.routers.TenantSyncRouter',)
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -166,4 +163,3 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-
