@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import json
 import os
 from pathlib import Path
 
@@ -21,13 +22,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-6*(b$ijq@4=e8c2lw9h-01qonzk@2&357&y3et*!awdfo&=9r9'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-development-only")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+if not DEBUG and SECRET_KEY == "local-development-only":
+    raise RuntimeError("Set DJANGO_SECRET_KEY for deployment")
 
 TENANT_USERS_DOMAIN = os.environ.get("TENANT_USERS_DOMAIN", "localhost")
 ALLOWED_HOSTS = ["127.0.0.1", f".{TENANT_USERS_DOMAIN}"]
+OBJECT_ENDPOINT = os.environ.get("OBJECT_ENDPOINT", "http://127.0.0.1:9000")
+OBJECT_BUCKET = os.environ.get("OBJECT_BUCKET", "aimer-imaging")
+OBJECT_REGION = os.environ.get("OBJECT_REGION", "us-east-1")
+WORKER_TOKENS = json.loads(os.environ.get("HOSPITAL_WORKER_TOKENS", "{}"))
+KNOWLEDGE_URL = os.environ.get("KNOWLEDGE_URL", "http://127.0.0.1:8010")
+FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
 
 
 # Application definition
@@ -62,6 +71,7 @@ MIDDLEWARE = [
     'django_tenants.middleware.main.TenantMainMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -105,10 +115,10 @@ CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://localhost//')
 DATABASES = {
     "default": {
         "ENGINE": "django_tenants.postgresql_backend",
-        "NAME": "postgres",
-        "USER": "postgres",
-        "PASSWORD": os.environ.get("PGPASSWORD", "7ertHuLORei3Le5e"),
-        "HOST": "127.0.0.1",
+        "NAME": os.environ.get("PGDATABASE", "postgres"),
+        "USER": os.environ.get("PGUSER", "postgres"),
+        "PASSWORD": os.environ.get("PGPASSWORD", ""),
+        "HOST": os.environ.get("PGHOST", "127.0.0.1"),
         "PORT": os.environ.get("PGPORT", "5432"),
         "OPTIONS": {
             "pool": True,
@@ -141,6 +151,8 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'fr'
+LANGUAGES = [("en", "English"), ("fr", "Français"), ("nl", "Nederlands"), ("de", "Deutsch")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = 'UTC'
 
@@ -152,7 +164,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # Email

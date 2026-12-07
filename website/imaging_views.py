@@ -1,0 +1,189 @@
+import asyncio
+import json
+import secrets
+
+import httpx
+from asgiref.sync import sync_to_async
+from botocore.exceptions import BotoCoreError, ClientError
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import JsonResponse, StreamingHttpResponse
+from django.shortcuts import aget_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.translation import get_language
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from . import jobs, storage
+from .models import ImagingJob
+
+
+async def require_owner(request):
+    if (await request.auser()).pk != request.tenant.owner_id:
+        raise PermissionDenied
+
+
+async def recent_jobs(hospital):
+    result = []
+    async for job in ImagingJob.objects.filter(hospital=hospital).order_by("-created")[:50]:
+        result.append(
+            {
+                "id": str(job.pk),
+                "task": job.get_task_display(),
+                "state": job.state,
+                "label": job.get_state_display(),
+                "completed": job.completed,
+                "total": job.total,
+                "attempt": job.attempt,
+                "download": reverse("website:result", args=[job.pk]) if job.state == "done" else "",
+            }
+        )
+    return result
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+async def workshop(request):
+    await require_owner(request)
+    error = ""
+    if request.method == "POST":
+        try:
+            await sync_to_async(submit)(request)
+            return redirect("website:workshop")
+        except ValidationError as exc:
+            error = exc.messages[0]
+        except ValueError:
+            error = _("Paramètres de traitement invalides.")
+        except BotoCoreError, ClientError:
+            error = _("Stockage indisponible. Réessayez le transfert.")
+    return await sync_to_async(render)(
+        request,
+        "website/workshop.html",
+        {
+            "jobs": await recent_jobs(request.tenant),
+            "tasks": ImagingJob.Task.choices,
+            "error": error,
+            "encoders": ENCODERS,
+            "decoders": DECODERS,
+            "study": settings.FEDERATION_STUDY,
+        },
+        status=400 if error else 200,
+    )
+
+
+ENCODERS = ("resnet18", "resnet34", "efficientnet_b0")
+DECODERS = ("unet", "fpn")
+
+
+def submit(request):
+    task = request.POST.get("task")
+    epochs = int(request.POST.get("epochs", "1"))
+    encoder = request.POST.get("encoder", "resnet18")
+    decoder = request.POST.get("decoder", "unet")
+    if (
+        task not in ImagingJob.Task.values
+        or not 1 <= epochs <= 100
+        or (encoder not in ENCODERS or decoder not in DECODERS)
+    ):
+        raise ValueError
+    if task == ImagingJob.Task.FEDERATED:
+        if request.FILES or (encoder, decoder) != ("resnet18", "unet"):
+            raise ValidationError(
+                _("L’étude fédérée utilise les images locales et le modèle resnet18 / unet.")
+            )
+        ImagingJob.objects.create(
+            hospital=request.tenant,
+            task=task,
+            epochs=epochs,
+            encoder=encoder,
+            decoder=decoder,
+            study=settings.FEDERATION_STUDY,
+            state=ImagingJob.State.QUEUED,
+        )
+        return
+    pairs = storage.pair_uploads(
+        request.FILES.getlist("images"),
+        request.FILES.getlist("masks"),
+        task == ImagingJob.Task.SEGMENT,
+    )
+    job = ImagingJob.objects.create(
+        hospital=request.tenant, task=task, epochs=epochs, encoder=encoder, decoder=decoder
+    )
+    storage.upload(job, pairs)
+
+
+@login_required
+@never_cache
+@require_GET
+async def progress(request):
+    await require_owner(request)
+    return JsonResponse({"jobs": await recent_jobs(request.tenant)})
+
+
+@login_required
+@never_cache
+@require_GET
+async def result(request, pk):
+    await require_owner(request)
+    job = await aget_object_or_404(ImagingJob, pk=pk, hospital=request.tenant, state="done")
+    key = storage.result_key(job)
+    obj = await asyncio.to_thread(
+        lambda: storage.client().get_object(Bucket=settings.OBJECT_BUCKET, Key=key)
+    )
+    body = obj["Body"]
+
+    async def chunks():
+        try:
+            while chunk := await asyncio.to_thread(body.read, 1024 * 1024):
+                yield chunk
+        finally:
+            await asyncio.to_thread(body.close)
+
+    response = StreamingHttpResponse(chunks(), content_type="application/octet-stream")
+    response["Content-Disposition"] = f'attachment; filename="{job.pk}.{key.rsplit(".", 1)[1]}"'
+    return response
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+async def worker(request, pk=None):
+    token = settings.WORKER_TOKENS.get(request.tenant.schema_name)
+    if not token or not secrets.compare_digest(
+        request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
+    ):
+        raise PermissionDenied
+    if pk is None:
+        return JsonResponse({"job": await sync_to_async(jobs.claim)(request.tenant)})
+    try:
+        data = json.loads(request.body)
+        if not isinstance(data, dict):
+            raise ValueError
+    except ValueError, UnicodeError:
+        return JsonResponse({}, status=400)
+    status, payload = await sync_to_async(jobs.update)(request.tenant, pk, data)
+    return JsonResponse(payload, status=status)
+
+
+@login_required
+@require_GET
+async def evidence(request):
+    answer, error = None, ""
+    if "goal" in request.GET:
+        # Only structured research descriptors and architecture names go to the catalogue.
+        params = {name: request.GET.get(name, "")[:80] for name in ("goal", "format", "model")}
+        params["lang"] = get_language() or "fr"
+        try:
+            async with httpx.AsyncClient(timeout=15) as session:
+                response = await session.get(f"{settings.KNOWLEDGE_URL}/recommend", params=params)
+                response.raise_for_status()
+                answer = response.json()
+        except httpx.HTTPError, ValueError:
+            error = _("Le catalogue est temporairement indisponible.")
+    return await sync_to_async(render)(
+        request, "website/evidence.html", {"answer": answer, "error": error}
+    )

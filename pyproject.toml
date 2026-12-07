@@ -1,7 +1,7 @@
 [project]
 name = "special"
 version = "0.1.0"
-description = "Portail Django multi-locataire avec administration centrale. Chaque organisation dispose de son sous-domaine et d’un schéma PostgreSQL dédié. Son propriétaire gère les membres et les invitations."
+description = "Atelier de recherche en imagerie médicale par établissement, segmentation, comptage d’instances et entraînement fédéré."
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
@@ -11,6 +11,8 @@ keywords = [
     "django",
     "django-tenant-users",
     "django-tenants",
+    "federated-learning",
+    "medical-imaging",
     "multi-tenancy",
     "postgresql",
     "python",
@@ -22,12 +24,15 @@ dependencies = [
     "django-tenant-users==3.0.1",
     "psycopg[binary,pool]==3.3.9",
     "tenant-schemas-celery==5.0.0",
+    "granian==2.8.10",
+    "boto3==1.44.19",
+    "httpx==0.29.0",
 ]
 
 [project.urls]
 Homepage = "https://smartappli.github.io/AIMER_2027/"
 Repository = "https://github.com/Smartappli/AIMER_2027"
-Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/README.md#d%C3%A9marrer-en-local"
+Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/atelier.md"
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]
@@ -81,7 +86,7 @@ check_untyped_defs = true
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "django_tenants.*", "tenant_schemas_celery.*"]
+module = ["celery.*", "django_tenants.*", "tenant_schemas_celery.*", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
