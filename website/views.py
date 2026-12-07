@@ -22,6 +22,7 @@ from tenant_users.tenants.models import ExistsError
 
 from .forms import MemberForm
 from .models import Client
+from .teams import dashboard_teams
 
 
 def render_dashboard(request, member_form=None):
@@ -32,6 +33,8 @@ def render_dashboard(request, member_form=None):
         "is_owner": is_owner,
         "domain": tenant.get_primary_domain(),
     }
+    if tenant.parent_hospital_id is None:
+        context["teams"] = dashboard_teams(request)
     if is_owner:
         context["members"] = tenant.user_set.order_by("email")
         context["invitations"] = tenant.invitations.order_by("email")

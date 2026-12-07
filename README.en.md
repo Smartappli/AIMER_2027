@@ -4,6 +4,8 @@
 
 Physicians and researchers can train binary segmentation models, count individual objects and look up the scientific evidence behind model families. Each hospital has a subdomain, an owner, a member roster and a private job queue. The portal supports English, French, Dutch and German.
 
+Hospital owners can create departments or research teams, each with a subdomain, its own owner, membership and imaging jobs.
+
 | Research task | Workflow |
 | --- | --- |
 | Binary segmentation | Pair each 2D image or DICOM slice with a mask. Albumentations transforms both together. A timm encoder and SMP decoder train in the same model. |

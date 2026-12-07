@@ -13,6 +13,15 @@ class Client(TenantBase):
         _default_manager: ClassVar[models.Manager["Client"]]
 
     name = models.CharField(max_length=100)
+    parent_hospital = models.ForeignKey(
+        "self",
+        related_name="teams",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Hôpital de rattachement"),
+    )
     paid_until = models.DateField(null=True, blank=True)
     on_trial = models.BooleanField(default=False)
     created_on = models.DateField(auto_now_add=True)
@@ -20,6 +29,14 @@ class Client(TenantBase):
     class Meta:
         verbose_name = _("Établissement de santé")
         verbose_name_plural = _("Établissements de santé")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("parent_hospital", "slug"), name="unique_hospital_team"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(pk=models.F("parent_hospital_id")), name="team_is_not_parent"
+            ),
+        ]
 
     def __str__(self):
         return self.name
