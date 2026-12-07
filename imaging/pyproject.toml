@@ -17,10 +17,10 @@ dependencies = [
     "segmentation-models-pytorch==0.6.0",
     "starlette>=0.46,<2",
     "timm==1.0.31",
-    "torch==2.15.0+cpu; sys_platform != 'darwin'",
-    "torch==2.15.0+cpu; sys_platform == 'darwin'",
-    "torchvision==0.28.0+cpu; sys_platform != 'darwin'",
-    "torchvision==0.28.0; sys_platform == 'darwin'",
+    "torch==2.14.0+cpu; sys_platform != 'darwin'",
+    "torch==2.14.0+cpu; sys_platform == 'darwin'",
+    "torchvision==0.27.0+cpu; sys_platform != 'darwin'",
+    "torchvision==0.27.0; sys_platform == 'darwin'",
     "ultralytics>=8.3,<9",
 ]
 
