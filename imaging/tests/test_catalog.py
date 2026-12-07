@@ -78,11 +78,30 @@ class CatalogueTests(unittest.TestCase):
             patch("atelier_ml.knowledge.httpx.AsyncClient") as http,
         ):
             response = MagicMock()
-            response.json.return_value = {"response": json.dumps({"ranked_ids": [1, 99, 1, 0]})}
+            response.json.return_value = {
+                "response": json.dumps(
+                    {
+                        "recommendations": [
+                            {"model_id": 99},
+                            {
+                                "model_id": 1,
+                                "reason": "Comparez les niveaux de résolution.",
+                                "paper_ids": [0, 999],
+                            },
+                            {"model_id": 0, "reason": "Sans source", "paper_ids": [999]},
+                        ]
+                    }
+                )
+            }
             post = AsyncMock(return_value=response)
             http.return_value.__aenter__.return_value.post = post
             result = self.api.get("/recommend?goal=segmentation").json()
             self.assertNotEqual(result["matches"][0]["model"], "unet")
+            self.assertEqual(
+                result["matches"][0]["rationale"], "Comparez les niveaux de résolution."
+            )
+            self.assertEqual(len(result["matches"][0]["citations"]), 1)
+            self.assertNotIn("rationale", result["matches"][1])
             post.side_effect = httpx.ConnectError("offline")
             self.assertEqual(
                 self.api.get("/recommend?goal=segmentation").json()["matches"][0]["model"], "unet"
