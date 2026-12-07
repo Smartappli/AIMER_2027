@@ -6,6 +6,7 @@ dependencies = [
     "albumentations==2.0.8",
     "flwr==1.45.0",
     "granian==2.8.10",
+    "grpcio>=1.70,<2",
     "httpx>=0.28.1,<1",
     "mlflow-skinny==3.18.0",
     "nibabel==5.5.0",

@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -43,6 +44,7 @@ def run_site(role, directory):
         return hashlib.sha256(b"".join(v.tobytes() for v in site.get_parameters({}))).hexdigest()
 
     initial = digest()
+    (directory / "connecting").touch()
     federation.launch_site(site)
     (directory / "result.json").write_text(json.dumps([initial, digest(), progress]))
 
@@ -68,11 +70,36 @@ class FederationTransportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             processes = {}
+
+            def wait_until(condition, description):
+                deadline = time.monotonic() + 120
+                while True:
+                    codes = {role: process.poll() for role, process in processes.items()}
+                    if any(code not in (0, None) for code in codes.values()) or (
+                        time.monotonic() >= deadline
+                    ):
+                        logs = [
+                            f"{role} (exit={code})\n"
+                            + (root / role / "service.log").read_text(errors="replace")[-2400:]
+                            for role, code in codes.items()
+                        ]
+                        self.fail(description + "\n" + "\n".join(logs))
+                    if condition(codes):
+                        return
+                    time.sleep(0.1)
+
             try:
-                for index, role in enumerate(("coordinator", "alpha", "beta")):
+                for index, role in enumerate(("alpha", "beta", "coordinator"), start=1):
                     site = root / role
                     site.mkdir()
-                    if index:
+                    if role == "coordinator":
+                        wait_until(
+                            lambda _: all(
+                                (root / name / "connecting").exists() for name in processes
+                            ),
+                            "Hospitals did not reach coordinator startup",
+                        )
+                    else:
                         Image.new("L", (64, 64), index * 75).save(site / "image.png")
                         Image.new("L", (64, 64), (index - 1) * 255).save(site / "mask.png")
                         (site / "manifest.json").write_text(
@@ -91,11 +118,10 @@ class FederationTransportTests(unittest.TestCase):
                             stdout=stream,
                             stderr=subprocess.STDOUT,
                         )
-                for role, process in processes.items():
-                    code = process.wait(timeout=120)
-                    self.assertEqual(
-                        code, 0, (root / role / "service.log").read_text(errors="replace")[-1800:]
-                    )
+                wait_until(
+                    lambda codes: all(code == 0 for code in codes.values()),
+                    "The Flower round did not complete successfully",
+                )
                 alpha, beta = [
                     json.loads((root / name / "result.json").read_text())
                     for name in ("alpha", "beta")
@@ -108,7 +134,12 @@ class FederationTransportTests(unittest.TestCase):
                 for process in processes.values():
                     if process.poll() is None:
                         process.terminate()
-                    process.wait(timeout=15)
+                for process in processes.values():
+                    try:
+                        process.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
 
 
 if __name__ == "__main__":
