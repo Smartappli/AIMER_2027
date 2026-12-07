@@ -21,6 +21,7 @@ from safetensors.torch import load_file
 from ultralytics import YOLO
 
 from atelier_ml.counting import count, counter
+from atelier_ml.tracking import experiment
 
 from .fixtures import HERE, public_cases
 
@@ -289,34 +290,45 @@ def main():
     write(args.output / "history.json", [*history, record])
     q = record["quality"]
     lines = [
-        "### Benchmark de comptage",
+        "### Counting benchmark",
         "",
-        f"{q['fields']} champs · {q['reference_instances']} objets de référence",
+        f"{q['fields']} fields · {q['reference_instances']} reference objects",
         "",
-        "| Mesure | Valeur |",
+        "| Metric | Value |",
         "| --- | ---: |",
     ]
     for key in ("mae", "macro_mae", "precision", "recall", "fp", "fn"):
         lines.append(f"| {key} | {q[key]} |")
     lines += [
-        f"| Durée médiane du lot (ms) | {record['timing_ms']['median']:.1f} |",
-        f"| Durée p95 du lot (ms) | {record['timing_ms']['p95']:.1f} |",
+        f"| Median batch duration (ms) | {record['timing_ms']['median']:.1f} |",
+        f"| p95 batch duration (ms) | {record['timing_ms']['p95']:.1f} |",
     ]
     if "latency_change_percent" in diff:
-        lines.append(f"| Évolution de la durée médiane | {diff['latency_change_percent']:+.1f} % |")
+        lines.append(f"| Change in median duration | {diff['latency_change_percent']:+.1f}% |")
     failures = sorted(set(diff["regressions"] + golden["regressions"]))
+    scope = (
+        os.getenv("MLFLOW_BENCHMARK_EXPERIMENT") if args.manifest else "aimer/benchmark/comptage"
+    )
+    with experiment(scope, record["protocol"], {"git.commit": record["commit"]}) as run:
+        if run:
+            for key in ("mae", "macro_mae", "precision", "recall", "tp", "fp", "fn"):
+                if q[key] is not None:
+                    run.metric(key, q[key])
+            run.metric("median_ms", record["timing_ms"]["median"])
+            run.metric("p95_ms", record["timing_ms"]["p95"])
+            run.metric("regressions", len(failures))
     lines += [
         "",
-        "Régressions détectées · " + ", ".join(failures)
+        "Regressions detected · " + ", ".join(failures)
         if failures
         else (
-            "Seuils de régression respectés."
+            "Regression thresholds passed."
             if diff["comparable"]
-            else "Première mesure de ce protocole."
+            else "First measurement for this protocol."
         ),
     ]
     comparable = [r for r in [*history, record] if r["protocol"] == record["protocol"]][-12:]
-    lines += ["", "| Date UTC | Commit | MAE | FP | FN |", "| --- | --- | ---: | ---: | ---: |"]
+    lines += ["", "| UTC date | Commit | MAE | FP | FN |", "| --- | --- | ---: | ---: | ---: |"]
     for point in comparable:
         score = point["quality"]
         lines.append(

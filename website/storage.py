@@ -88,6 +88,22 @@ def result_key(job):
     return f"hospitals/{job.hospital_id}/{job.pk}/results/{job.lease}.{extension}"
 
 
+def checkpoint_key(job):
+    return f"hospitals/{job.hospital_id}/{job.pk}/checkpoints/{job.lease}.safetensors"
+
+
+def share_checkpoint(job, s3):
+    """Freeze this attempt in a key writable only by the portal. The caller locks the job."""
+    if not job.checkpoint_shared:
+        s3.copy_object(
+            Bucket=settings.OBJECT_BUCKET,
+            Key=checkpoint_key(job),
+            CopySource={"Bucket": settings.OBJECT_BUCKET, "Key": result_key(job)},
+        )
+        job.checkpoint_shared = True
+        job.save(update_fields=["checkpoint_shared"])
+
+
 def signed(s3, method, key):
     return s3.generate_presigned_url(
         method, Params={"Bucket": settings.OBJECT_BUCKET, "Key": key}, ExpiresIn=3600
@@ -98,6 +114,8 @@ def assignment(job):
     s3 = client()
     return {
         "id": str(job.pk),
+        "tenant_id": job.hospital_id,
+        "attempt": job.attempt,
         "lease": str(job.lease),
         "task": job.task,
         "epochs": job.epochs,
@@ -111,4 +129,21 @@ def assignment(job):
         "encoder": job.encoder,
         "decoder": job.decoder,
         "study": job.study,
+        "dataset": job.dataset,
+        "contributions": [
+            signed(s3, "get_object", checkpoint_key(site_job))
+            for site_job in job.model_study.training_jobs.filter(
+                iteration=job.iteration, aggregate=False, state=job.State.DONE
+            ).order_by("hospital_id")
+        ]
+        if job.aggregate
+        else [],
+        "parent_model": (
+            {
+                "id": str(job.parent_model_id),
+                "url": signed(s3, "get_object", checkpoint_key(job.parent_model)),
+            }
+            if job.parent_model_id
+            else None
+        ),
     }

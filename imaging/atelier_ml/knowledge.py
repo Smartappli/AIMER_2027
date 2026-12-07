@@ -7,11 +7,13 @@ import sqlite3
 from pathlib import Path
 
 import httpx
+from langchain_core.runnables import RunnableLambda
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from .catalog import retrieve
+from .observability import trace_config
 
 TEXT = {
     "fr": {
@@ -62,6 +64,119 @@ def lookup(goal, query):
         db.close()
 
 
+async def retrieve_public(descriptors):
+    goal, query = descriptors["goal"], descriptors["query"]
+    matches = await asyncio.to_thread(lookup, goal, query)
+    if query and not matches and goal == "segmentation":
+        matches = await asyncio.to_thread(lookup, "encoder", query)
+    return {**descriptors, "matches": matches}
+
+
+async def local_generation(evidence):
+    async with httpx.AsyncClient(timeout=20) as session:
+        response = await session.post(
+            os.environ["OLLAMA_URL"].rstrip("/") + "/api/generate",
+            json={
+                "model": os.environ["OLLAMA_MODEL"],
+                "stream": False,
+                "format": "json",
+                "system": (
+                    "Use the supplied abstracts and citation scopes to suggest model comparisons for research. "
+                    "Return recommendations with model_id, reason in the requested language, and paper_ids "
+                    "from that candidate. A family bibliography or validation protocol does not establish "
+                    "clinical performance. Omit unsupported comparisons."
+                ),
+                "prompt": json.dumps(evidence, ensure_ascii=False),
+            },
+        )
+        response.raise_for_status()
+        return json.loads(response.json()["response"])
+
+
+generator = RunnableLambda(local_generation, name="local-generation")
+
+
+async def synthesize(context):
+    goal, fmt, lang = context["goal"], context["format"], context["lang"]
+    matches = context["matches"]
+    supported = [
+        m
+        for m in matches
+        if any(
+            ref["relation"]
+            not in {
+                "related-method",
+                "validation-method",
+                "module-bibliography",
+                "documentation-family",
+            }
+            for ref in m["references"]
+        )
+    ]
+    guidance = TEXT[lang]["none"]
+    if supported:
+        guidance = TEXT[lang][goal] + " " + TEXT[lang][fmt]
+        # An optional local generator receives only retrieved public records. Resolve its
+        # cited candidates against those records; references are always rendered by the server.
+        if os.environ.get("OLLAMA_URL"):
+            evidence = {
+                "language": lang,
+                "task": goal,
+                "format": fmt,
+                "guidance": guidance,
+                "evidence": [
+                    {
+                        "id": i,
+                        "model": m["model"],
+                        "papers": [
+                            {
+                                "id": j,
+                                "publication_id": r["id"],
+                                "title": r["title"],
+                                "scope": r["relation"],
+                                "abstract": r["abstract"][:1800],
+                            }
+                            for j, r in enumerate(m["references"])
+                            if r.get("abstract")
+                        ][:5],
+                    }
+                    for i, m in enumerate(supported)
+                ],
+            }
+            try:
+                answer = await generator.ainvoke(evidence)
+                ranking = []
+                for suggestion in answer.get("recommendations", []):
+                    i = suggestion["model_id"]
+                    if type(i) is not int or not 0 <= i < len(supported):
+                        continue
+                    candidate = supported[i]
+                    sent = {p["id"] for p in evidence["evidence"][i]["papers"]}
+                    cited = {j for j in suggestion["paper_ids"] if type(j) is int and j in sent}
+                    citations = [r for j, r in enumerate(candidate["references"]) if j in cited]
+                    reason = suggestion["reason"]
+                    if (
+                        citations
+                        and isinstance(reason, str)
+                        and reason.strip()
+                        and candidate not in ranking
+                    ):
+                        candidate.update(rationale=reason.strip()[:500], citations=citations)
+                        ranking.append(candidate)
+                # Accept the previous response format for existing Ollama deployments.
+                for i in answer.get("ranked_ids", []):
+                    if type(i) is int and 0 <= i < len(supported) and supported[i] not in ranking:
+                        ranking.append(supported[i])
+                matches = ranking + [m for m in matches if m not in ranking]
+            except httpx.HTTPError, ValueError, TypeError, KeyError:
+                pass
+    return {"guidance": guidance, "matches": matches, "format": fmt, "goal": goal}
+
+
+retriever = RunnableLambda(retrieve_public, name="literature-retrieval")
+pipeline = retriever | RunnableLambda(synthesize, name="literature-synthesis")
+
+
 async def recommend(request):
     p = request.query_params
     goal, fmt, lang = p.get("goal", "segmentation"), p.get("format", "2d"), p.get("lang", "fr")
@@ -71,93 +186,19 @@ async def recommend(request):
         or lang not in TEXT
     ):
         return JSONResponse({"error": "unsupported research descriptor"}, status_code=400)
-    query = p.get("model", "")[:80].strip()
-    matches = await asyncio.to_thread(lookup, goal, query)
-    if query and not matches and goal == "segmentation":
-        matches = await asyncio.to_thread(lookup, "encoder", query)
-    supported = [
-        m
-        for m in matches
-        if any(
-            ref["relation"] not in {"related-method", "validation-method"}
-            for ref in m["references"]
-        )
-    ]
-    guidance = TEXT[lang]["none"]
-    if supported:
-        guidance = TEXT[lang][goal] + " " + TEXT[lang][fmt]
-        # An optional local generator receives only retrieved public records. Resolve its
-        # cited candidates against those records; references are always rendered by the server.
-        if endpoint := os.environ.get("OLLAMA_URL"):
-            prompt = json.dumps(
-                {
-                    "language": lang,
-                    "task": goal,
-                    "format": fmt,
-                    "guidance": guidance,
-                    "evidence": [
-                        {
-                            "id": i,
-                            "model": m["model"],
-                            "papers": [
-                                {"id": j, "title": r["title"], "relation": r["relation"]}
-                                for j, r in enumerate(m["references"])
-                            ],
-                        }
-                        for i, m in enumerate(supported)
-                    ],
-                },
-                ensure_ascii=False,
-            )
-            try:
-                async with httpx.AsyncClient(timeout=20) as session:
-                    answer = await session.post(
-                        endpoint.rstrip("/") + "/api/generate",
-                        json={
-                            "model": os.environ["OLLAMA_MODEL"],
-                            "stream": False,
-                            "format": "json",
-                            "system": (
-                                "Suggest research comparisons in the requested language. "
-                                "Use only the supplied titles, scope of each citation and protocol. "
-                                "Do not infer clinical performance or invent publications. "
-                                "Return JSON with a recommendations list. Each item must have "
-                                "an integer model_id, a one-sentence reason, and paper_ids "
-                                "from that model's evidence. Omit unsupported candidates."
-                            ),
-                            "prompt": prompt,
-                        },
-                    )
-                    answer.raise_for_status()
-                    ranking = []
-                    for suggestion in json.loads(answer.json()["response"])["recommendations"]:
-                        i = suggestion["model_id"]
-                        if type(i) is not int or not 0 <= i < len(supported):
-                            continue
-                        item = supported[i]
-                        reason = suggestion["reason"]
-                        citations = [
-                            item["references"][j]
-                            for j in dict.fromkeys(suggestion["paper_ids"])
-                            if type(j) is int and 0 <= j < len(item["references"])
-                        ]
-                        if (
-                            item not in ranking
-                            and isinstance(reason, str)
-                            and reason.strip()
-                            and citations
-                        ):
-                            item.update(rationale=reason.strip()[:500], citations=citations)
-                            ranking.append(item)
-                    matches = ranking + [m for m in matches if m not in ranking]
-            except (httpx.HTTPError, ValueError, TypeError, KeyError):
-                pass
-    return JSONResponse({"guidance": guidance, "matches": matches, "format": fmt, "goal": goal})
+    result = await pipeline.ainvoke(
+        {"goal": goal, "format": fmt, "lang": lang, "query": p.get("model", "")[:80].strip()},
+        config=trace_config("literature-rag"),
+    )
+    return JSONResponse(result)
 
 
 async def search(request):
-    matches = await asyncio.to_thread(lookup, "all", request.query_params.get("q", "")[:100])
-    return JSONResponse({"matches": matches})
+    result = await retriever.ainvoke(
+        {"goal": "all", "query": request.query_params.get("q", "")[:100]},
+        config=trace_config("literature-retrieval"),
+    )
+    return JSONResponse({"matches": result["matches"]})
 
 
 app = Starlette(routes=[Route("/recommend", recommend), Route("/retrieve", search)])

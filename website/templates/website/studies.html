@@ -1,0 +1,28 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Études entre établissements" %}{% endblock %}
+{% block content %}
+    <header class="page-heading">
+        <a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>
+        <h1>{% translate "Études entre établissements" %}</h1>
+    </header>
+    <div class="members-layout work-area">
+        <section>
+            <h2>{% translate "Études de votre espace" %}</h2>
+            <ul class="roster">
+                {% for study in studies %}
+                    <li><div><a href="{% url 'website:study' study.pk %}">{{ study.title }}</a><small>{{ study.seed.hospital.name }} · {{ study.get_mode_display }}</small></div></li>
+                {% empty %}<li>{% translate "Aucune étude pour le moment." %}</li>{% endfor %}
+            </ul>
+        </section>
+        <section class="add-panel">
+            <h2>{% if editing %}{% translate "Modifier l’étude" %}{% else %}{% translate "Partager un modèle entraîné" %}{% endif %}</h2>
+            <p>{% translate "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower." %}</p>
+            <form method="post" class="stack">
+                {% csrf_token %}
+                {{ form.as_div }}
+                <button type="submit">{% if editing %}{% translate "Enregistrer" %}{% else %}{% translate "Créer l’étude" %}{% endif %}</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}
