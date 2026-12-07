@@ -20,7 +20,7 @@ from .tests import HospitalFixtures
 make_object_client = storage.client
 
 
-@override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second"})
+@override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
     def setUp(self):
         super().setUp()
@@ -48,11 +48,13 @@ class WorkshopTests(HospitalFixtures):
             HTTP_AUTHORIZATION=f"Bearer {token}",
         )
 
-    def test_two_hospitals_full_count_workflow_and_owner_download(self):
+    def test_three_hospitals_full_count_workflow_and_owner_download(self):
         self.assertContains(self.owner.get("/atelier/"), "Comptage")
         self.assertEqual(self.upload().status_code, 302)
-        self.assertEqual(self.call(host="beta.localhost", token="second").json(), {"job": None})
-        self.assertEqual(self.call(token="second").status_code, 403)
+        for host, token in (("beta.localhost", "second"), ("gamma.localhost", "third")):
+            with self.subTest(worker=host):
+                self.assertEqual(self.call(host=host, token=token).json(), {"job": None})
+                self.assertEqual(self.call(token=token).status_code, 403)
         job = self.call().json()["job"]
         self.assertEqual(job["task"], "count")
         self.assertNotIn("masked.name", str(job["inputs"]))
@@ -75,8 +77,9 @@ class WorkshopTests(HospitalFixtures):
         self.assertEqual(
             (progress["state"], progress["completed"], progress["total"]), ("done", 2, 2)
         )
-        self.assertEqual(self.second.get("/atelier/progress/").json(), {"jobs": []})
-        self.assertEqual(self.second.get(progress["download"]).status_code, 404)
+        for browser in (self.second, self.login(self.carol, "gamma.localhost")):
+            self.assertEqual(browser.get("/atelier/progress/").json(), {"jobs": []})
+            self.assertEqual(browser.get(progress["download"]).status_code, 404)
         self.store.get_object.return_value = {"Body": io.BytesIO(b'{"count":3}')}
         response = self.owner.get(progress["download"])
 

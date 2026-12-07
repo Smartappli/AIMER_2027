@@ -15,13 +15,15 @@ uv run --locked prek run --stage pre-commit --all-files
 uv run --locked prek run --stage pre-push --all-files --verbose
 ```
 
-Pre-commit checks both locks, Django compatibility, Ruff lint and formatting, mypy and Django templates. The pre-push hook runs the two-hospital Django suite and checks coverage. This focused test exercises a shared identity on two subdomains.
+Pre-commit checks both locks, Django compatibility, Ruff lint and formatting, mypy and Django templates. The pre-push hook runs the three-hospital Django suite and checks coverage. This focused test checks the same account as an owner at Alpha, a member at Beta and an outsider at Gamma.
 
 ```sh
 uv run --locked python manage.py test website.tests.TenantInterfaceTests.test_shared_user_can_manage_members_only_where_they_are_owner
 ```
 
-In a pull request, identify the affected role, subdomain, expected behavior and observed result. When changing authorization, cover the second tenant. [Report an issue](https://github.com/Smartappli/AIMER_2027/issues/new/choose)
+In a pull request, identify the affected role, subdomain, expected behavior and observed result. When changing authorization, verify isolation across the three hospital subdomains. [Report an issue](https://github.com/Smartappli/AIMER_2027/issues/new/choose)
+
+Dependabot can automatically merge a signed minor or patch update into `main` once prek, the three-hospital Django suite and the imaging suite with its counting benchmark pass. Every dependency in a grouped update must qualify. Major updates, unclassified versions and PRs with additional commits require manual review.
 
 ## Imaging checks
 
@@ -36,7 +38,7 @@ uv run --locked --extra rag python ../.github/scripts/coverage_quality.py
 uv run --locked --extra rag python -m benchmarks.count --baseline benchmarks/reference.json
 ```
 
-From the repository root, `uv run --locked python tools/smoke_workshop.py` starts disposable PostgreSQL 19 and RustFS containers, launches Granian, signs in to two hospitals and verifies a real counting result through the download endpoint. Install both uv environments first. [Counting benchmark](docs/benchmark.md)
+From the repository root, `uv run --locked python tools/smoke_workshop.py` starts disposable PostgreSQL 19 and RustFS containers and launches Granian. A radiology team at each of the three hospitals submits a count and downloads its own report. The test also checks cross-hospital access and trains a shared model in all three study modes. Install both uv environments first. [Counting benchmark](docs/benchmark.md)
 
 ## Coverage
 

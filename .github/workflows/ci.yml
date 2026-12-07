@@ -32,7 +32,7 @@ jobs:
           fi
 
   django:
-    name: Tests Django sur deux locataires
+    name: Tests Django sur trois hôpitaux
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -75,7 +75,7 @@ jobs:
             echo "COVERAGE_BASE_REPORT=$RUNNER_TEMP/coverage-base/coverage.json" >> "$GITHUB_ENV"
             echo "[Mesure de référence](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run_id})" >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Tester les locataires et vérifier la couverture
+      - name: Tester les trois hôpitaux et vérifier la couverture
         env:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
         run: uv run --locked prek run --stage pre-push --all-files --verbose
