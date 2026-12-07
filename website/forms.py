@@ -34,7 +34,9 @@ class LocalTrainingForm(forms.Form):
 
 
 class TeamForm(forms.Form):
-    name = forms.CharField(max_length=100, label=tr("Nom du service ou de l’équipe"))
+    name = forms.CharField(
+        max_length=100, label=tr("Nom du service, du laboratoire ou de l’équipe")
+    )
     slug = forms.RegexField(
         r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
         max_length=35,
@@ -49,7 +51,7 @@ class TeamForm(forms.Form):
         self.fields["owner"] = forms.ModelChoiceField(
             queryset=hospital.user_set.filter(is_active=True).order_by("email"),
             label=tr("Responsable de l’équipe"),
-            help_text=tr("Choisissez un membre actif de l’hôpital."),
+            help_text=tr("Choisissez un membre actif de l’établissement."),
         )
         if team:
             self.fields["slug"].disabled = True

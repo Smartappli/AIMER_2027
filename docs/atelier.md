@@ -1,14 +1,14 @@
 # Imaging workshop guide
 
-## Hospitals, departments and teams
+## Institutions, departments and teams
 
-On the public domain, create an active account in **Accounts**, then add a healthcare institution in **Website**. Enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The public administrator can update the primary domain, aliases and owner.
+On the public domain, create an active account in **Accounts**, then open **Website → Institutions → Add**. Choose **Hospital**, **Research center** or **University** and enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The central administrator can change the institution type later. Its teams inherit that change and keep their domains, members and studies. Existing institutions start as hospitals.
 
-Owners sign in on their hospital subdomain. They can add existing accounts, send, resend and cancel invitations, or remove members. A person belonging to several institutions has separate permissions and sessions in each. Members can browse the scientific catalogue. Job submission, progress, downloads and study management require the current workspace’s owner account.
+Owners sign in on their institution’s subdomain. They can add existing accounts, send, resend and cancel invitations, or remove members. A person belonging to several institutions has separate permissions and sessions in each. Members can browse the scientific catalogue. Job submission, progress, downloads and study management require the current workspace’s owner account.
 
-1. Sign in as the owner of `alpha.localhost:8000`. Add the future team owner to the hospital if needed.
-2. Under **Departments and teams**, create a team and choose its owner. A slug of `radiology` produces `radiology.alpha.localhost:8000`. A second hospital can use the same slug.
-3. Sign in on the team domain to manage its members and imaging jobs. The hospital owner can rename the team or transfer ownership. Existing hospital jobs stay with their original tenant.
+1. Sign in as the owner of `alpha.localhost:8000`. Add the future team owner to the institution if needed.
+2. Select **Create a team** in the dashboard’s clinical departments, laboratories or faculties section. A slug of `radiology` produces `radiology.alpha.localhost:8000`. Another institution can use the same slug.
+3. Sign in on the team domain to manage its members and imaging jobs. The institution owner can rename the team or transfer ownership. Existing jobs stay in the workspace that submitted them.
 
 ## Prepare images and annotations
 

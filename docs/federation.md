@@ -5,7 +5,7 @@ The workshop offers independent fine-tuning, successive training and Flower fede
 ## Start a cross-hospital study
 
 1. Train a segmentation or counting model in the imaging workshop. A completed federated segmentation run can also be the starting model. A counting report contains detections and cannot serve as a checkpoint.
-2. Open **Cross-hospital studies → Share a trained model**. Select the completed run and a study mode. Enter the participating domains in order. The portal copies the selected attempt’s weights into a private, read-only checkpoint for the study.
+2. Open **Cross-institution studies → Share a trained model**. Select the completed run and a study mode. Enter the participating hospital, research center, university or team domains in order. The portal copies the selected attempt’s weights into a private, read-only checkpoint for the study.
 3. Each participant signs in on the invited subdomain and opens the study. Its owner enters the name of a prepared local dataset and the number of epochs. The study page shows each site’s progress. A failed stage can be retried by that site's owner.
 
 | Mode | Starting weights at site B | Starting weights at site C | Who can download the result |
