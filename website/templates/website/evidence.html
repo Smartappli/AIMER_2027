@@ -19,6 +19,7 @@
                 <p>{{ answer.guidance }}</p>
                 <ul class="roster">{% for item in answer.matches %}
                     <li><div><strong>{{ item.model }}</strong>
+                    {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
                     {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
                     </div></li>
                 {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>

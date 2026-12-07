@@ -5,10 +5,11 @@
     <header class="page-heading">
         <p class="overline">{{ request.tenant.name }}</p>
         <h1>{% translate "Atelier d’imagerie" %}</h1>
+        <a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>
     </header>
     <div class="members-layout work-area">
         <section>
-            <h2>{% translate "Traitements de l’établissement" %}</h2>
+            <h2>{% if request.tenant.parent_hospital_id %}{% translate "Traitements de l’équipe" %}{% else %}{% translate "Traitements de l’établissement" %}{% endif %}</h2>
             <p id="jobs-error" role="status" hidden>{% translate "Actualisation interrompue. Nouvelle tentative en cours." %}</p>
             <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}" data-result="{% translate 'Télécharger le résultat' %}">
                 {% for job in jobs %}
@@ -26,10 +27,11 @@
                 <label>{% translate "Traitement" %}<select name="task">{% for value, label in tasks %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
                 <label>{% translate "Images" %}<input type="file" name="images" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs"></label>
                 <label>{% translate "Masques binaires" %}<input type="file" name="masks" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs"></label>
+                <label>{% translate "Jeu de données local pour entraîner le modèle de comptage" %}<input name="dataset" maxlength="80" placeholder="histologie"></label>
                 <p>{% translate "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement." %}</p>
                 <label>{% translate "Encodeur de segmentation" %}<select name="encoder">{% for name in encoders %}<option>{{ name }}</option>{% endfor %}</select></label>
                 <label>{% translate "Décodeur de segmentation" %}<select name="decoder">{% for name in decoders %}<option>{{ name }}</option>{% endfor %}</select></label>
-                <p>{% translate "Étude fédérée" %} · {{ study }}. {% translate "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides." %}</p>
+                {% if study %}<p>{% translate "Étude fédérée" %} · {{ study }}. {% translate "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides." %}</p>{% endif %}
                 <label>{% translate "Époques locales" %}<input type="number" name="epochs" min="1" max="100" value="1" required></label>
                 <button type="submit">{% translate "Lancer" %}</button>
             </form>

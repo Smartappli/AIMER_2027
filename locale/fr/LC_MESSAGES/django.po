@@ -3,6 +3,45 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
+msgid "Établissement de rattachement"
+msgstr "Établissement de rattachement"
+
+msgid "Nom du service, du laboratoire ou de l’équipe"
+msgstr "Nom du service, du laboratoire ou de l’équipe"
+
+msgid "Responsable de l’équipe"
+msgstr "Responsable de l’équipe"
+
+msgid "Choisissez un membre actif de l’établissement."
+msgstr "Choisissez un membre actif de l’établissement."
+
+msgid "Configurez d’abord le domaine principal de l’établissement."
+msgstr "Configurez d’abord le domaine principal de l’établissement."
+
+msgid "Ce sous-domaine est indisponible."
+msgstr "Ce sous-domaine est indisponible."
+
+msgid "Gérer l’équipe"
+msgstr "Gérer l’équipe"
+
+msgid "Créer une équipe"
+msgstr "Créer une équipe"
+
+msgid "Schéma PostgreSQL"
+msgstr "Schéma PostgreSQL"
+
+msgid "Enregistrer"
+msgstr "Enregistrer"
+
+msgid "Services et équipes"
+msgstr "Services et équipes"
+
+msgid "Aucune équipe pour le moment."
+msgstr "Aucune équipe pour le moment."
+
+msgid "Traitements de l’équipe"
+msgstr "Traitements de l’équipe"
+
 msgid "Langue"
 msgstr "Langue"
 
@@ -168,11 +207,11 @@ msgstr "Aucune référence arXiv vérifiée."
 msgid "Aucun modèle correspondant."
 msgstr "Aucun modèle correspondant."
 
-msgid "Établissement de santé"
-msgstr "Établissement de santé"
+msgid "Établissement"
+msgstr "Établissement"
 
-msgid "Établissements de santé"
-msgstr "Établissements de santé"
+msgid "Établissements"
+msgstr "Établissements"
 
 msgid "Entraînement de segmentation"
 msgstr "Entraînement de segmentation"
@@ -213,8 +252,8 @@ msgstr "Fichier vide, format non pris en charge ou nom en double."
 msgid "Associez chaque image à un masque de même nom pour la segmentation."
 msgstr "Associez chaque image à un masque de même nom pour la segmentation."
 
-msgid "Administration des établissements de santé"
-msgstr "Administration des établissements de santé"
+msgid "Administration des établissements de santé et de recherche"
+msgstr "Administration des établissements de santé et de recherche"
 
 msgid "Administration · AIMER2027"
 msgstr "Administration · AIMER2027"
@@ -294,8 +333,170 @@ msgstr "%(email)s a rejoint l’espace."
 msgid "L’accès de %(email)s à cet espace a été retiré."
 msgstr "L’accès de %(email)s à cet espace a été retiré."
 
-msgid "Par exemple, « acme » crée acme.%(domain)s."
-msgstr "Par exemple, « acme » crée acme.%(domain)s."
+msgid "Par exemple, « radiologie » crée radiologie.%(domain)s."
+msgstr "Par exemple, « radiologie » crée radiologie.%(domain)s."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "Vous êtes invité à rejoindre %(name)s."
+
+msgid "Agrégation"
+msgstr "Agrégation"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Annuler les études sélectionnées"
+
+msgid "Annuler l’étude"
+msgstr "Annuler l’étude"
+
+msgid "Annulé"
+msgstr "Annulé"
+
+msgid "Aucune étude pour le moment."
+msgstr "Aucune étude pour le moment."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "Cette étude a déjà démarré ou a été annulée."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Chaque équipe participante doit disposer de son propre worker."
+
+msgid "Créer l’étude"
+msgstr "Créer l’étude"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Domaines des participants, dans l’ordre"
+
+msgid "Décliner l’invitation"
+msgstr "Décliner l’invitation"
+
+msgid "En attente de participation"
+msgstr "En attente de participation"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Entraînement du modèle de comptage"
+
+msgid "Entraîner sur mes données"
+msgstr "Entraîner sur mes données"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+
+msgid "Invitation déclinée"
+msgstr "Invitation déclinée"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+
+msgid "Jeu de données local"
+msgstr "Jeu de données local"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Jeu de données local pour entraîner le modèle de comptage"
+
+msgid "La participation à cette étude est fermée."
+msgstr "La participation à cette étude est fermée."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Le modèle de l’étape précédente est en attente."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "Le stockage du modèle est indisponible."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Les rondes s’appliquent à la moyenne fédérée."
+
+msgid "Mode d’entraînement"
+msgstr "Mode d’entraînement"
+
+msgid "Modifier l’étude"
+msgstr "Modifier l’étude"
+
+msgid "Modèle commun successif"
+msgstr "Modèle commun successif"
+
+msgid "Modèle de départ"
+msgstr "Modèle de départ"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Moyenne fédérée Flower"
+
+msgid "Nom de l’étude"
+msgstr "Nom de l’étude"
+
+msgid "Partager un modèle entraîné"
+msgstr "Partager un modèle entraîné"
+
+msgid "Participants"
+msgstr "Participants"
+
+msgid "Relancer l’agrégation"
+msgstr "Relancer l’agrégation"
+
+msgid "Rondes Flower"
+msgstr "Rondes Flower"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Télécharger le modèle commun"
+
+msgid "Télécharger ma version"
+msgstr "Télécharger ma version"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "Un domaine de participant est inconnu."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Une moyenne fédérée demande au moins deux sites."
+
+msgid "Versions individuelles"
+msgstr "Versions individuelles"
+
+msgid "Établissement d’origine"
+msgstr "Établissement d’origine"
+
+msgid "Étude annulée"
+msgstr "Étude annulée"
+
+msgid "Études de votre espace"
+msgstr "Études de votre espace"
+
+msgid "Études entre établissements"
+msgstr "Études entre établissements"
+
+msgid "Hôpital"
+msgstr "Hôpital"
+
+msgid "Centre de recherche"
+msgstr "Centre de recherche"
+
+msgid "Université"
+msgstr "Université"
+
+msgid "Type d’établissement"
+msgstr "Type d’établissement"
+
+msgid "Services cliniques et équipes"
+msgstr "Services cliniques et équipes"
+
+msgid "Laboratoires et équipes"
+msgstr "Laboratoires et équipes"
+
+msgid "Facultés, laboratoires et équipes"
+msgstr "Facultés, laboratoires et équipes"
+
+msgid "Équipes accessibles"
+msgstr "Équipes accessibles"
+
+msgid "Traitements en cours"
+msgstr "Traitements en cours"
+
+msgid "Abonnement"
+msgstr "Abonnement"

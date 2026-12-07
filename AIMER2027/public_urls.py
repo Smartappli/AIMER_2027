@@ -4,7 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import RedirectView
 from django.views.i18n import set_language
 
-admin.site.site_header = _("Administration des établissements de santé")
+admin.site.site_header = _("Administration des établissements de santé et de recherche")
 admin.site.site_title = _("Administration · AIMER2027")
 admin.site.index_title = _("Administration centrale")
 

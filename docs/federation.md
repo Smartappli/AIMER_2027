@@ -1,47 +1,65 @@
-# Étude fédérée entre établissements
+# Train across hospitals
 
-Un hôpital conserve ses images, ses masques et ses statistiques de normalisation sur son serveur. Le coordinateur partage les poids entraînables. Chaque site ajuste le même U-Net SMP à encodeur timm ResNet18 et renvoie ses paramètres et son nombre de champs. Flower calcule une moyenne pondérée par ce nombre. Le coordinateur réexpédie l’agrégat pour évaluation locale. Chaque participant sauvegarde les paramètres communs avec ses propres statistiques de normalisation. La perte renvoyée décrit le jeu d’apprentissage local et sert de diagnostic de calcul.
+The workshop offers independent fine-tuning, successive training and Flower federated averaging. Each owner authorizes local training. The site worker reads annotations from its own mounted directory.
 
-## Préparer chaque participant
+## Start a cross-hospital study
 
-Un opérateur prépare le répertoire privé de l’hôpital. Pour le Compose local, utilisez `sites/alpha/federation/` et `sites/beta/federation/`, ou les montages `ALPHA_SITE_DATA` et `BETA_SITE_DATA`. Chaque répertoire contient son propre `manifest.json`, par exemple :
+1. Train a segmentation or counting model in the imaging workshop. A completed federated segmentation run can also be the starting model. A counting report contains detections and cannot serve as a checkpoint.
+2. Open **Cross-institution studies → Share a trained model**. Select the completed run and a study mode. Enter the participating hospital, research center, university or team domains in order. The portal copies the selected attempt’s weights into a private, read-only checkpoint for the study.
+3. Each participant signs in on the invited subdomain and opens the study. Its owner enters the name of a prepared local dataset and the number of epochs. The study page shows each site’s progress. A failed stage can be retried by that site's owner.
+
+| Mode | Starting weights at site B | Starting weights at site C | Who can download the result |
+| --- | --- | --- | --- |
+| Individual versions | A’s original checkpoint | The same original checkpoint | Each owner downloads their own version and can explicitly share it in a new study. |
+| Successive shared model | A’s original checkpoint | B’s completed version | The originator and invited sites can download the final shared checkpoint after the last stage. |
+| Flower federated averaging | The seed in round one, then the previous aggregate | The same round's initial weights | The originator and participants download the common model after the requested rounds. |
+
+For managed Flower averaging, invite at least two sites, including the originator if it will train. The originator’s worker aggregates only after every site has finished the round. Flower weights each update by its local training-example count. The coordinator keeps the round’s starting normalization buffers and frozen tensors. The portal schedules the next round automatically. The originator can retry an unsuccessful aggregation.
+
+The organizer can edit the model, mode, participants and order before training begins. Invitees can decline a pending invitation. Cancelling a study revokes queued and running jobs and prevents new training. The study page refreshes progress for each site. Staff with permission can search studies, inspect participants and cancel selected studies in the central Django administration.
+
+A hospital worker can process uploads submitted by its departments. A team that trains on a mounted dataset needs its own worker, token and mount. Only model tensors are exchanged in these studies. The signed input URL grants the assigned worker access to the selected checkpoint. The source hospital’s images, annotations, case manifest and private job download remain restricted.
+
+## Prepare a dataset at each participating site
+
+Mount a private dataset root and set `SITE_DATASETS_DIR` on that worker. Compose uses `/site/datasets`. An owner who enters `histology` selects `/site/datasets/histology/`. Each hospital can use a different local name.
+
+For timm/SMP segmentation, put this `manifest.json` in the selected directory. Use paths relative to that directory.
+
+```json
+{"cases": [{"image": "images/field-01.png", "mask": "masks/field-01.png"}]}
+```
+
+For Ultralytics detection or instance segmentation, provide `data.yaml`, an image directory and the corresponding YOLO text labels. Use bounding boxes for detection and polygons for instance segmentation. The training split and class order must match the site’s trusted detector architecture in `COUNT_WEIGHTS`. Sites exchange safetensors checkpoints. Construct the model from the local trusted template.
+
+```yaml
+train: images/train
+names: [cell, marker]
+```
+
+Place the images in `images/train/` and their labels in `labels/train/`. In the workshop, **Train counting model** produces a shareable checkpoint from this dataset. `COUNT_TRAIN_SIZE` sets the local training resolution and defaults to 640 pixels.
+
+## Standalone Flower gRPC deployment
+
+Use Flower when multiple sites should train in parallel from the same weights in each round. Each site fits an SMP U-Net with a timm ResNet18 encoder, sends its trainable parameters and the number of local fields, then evaluates the weighted mean locally. Each site saves the final aggregate with its own normalization buffers. The returned loss describes local training data.
+
+Prepare a private `manifest.json` in `FEDERATION_DATA_DIR` at each site. Compose mounts `sites/alpha/federation/`, `sites/beta/federation/` and `sites/gamma/federation/` on their respective workers. Include the shared study identifier.
 
 ```json
 {
   "study": "segmentation-pilot",
-  "cases": [
-    {"image": "images/coupe-001.png", "mask": "masques/coupe-001.png"}
-  ]
+  "cases": [{"image": "images/slice-001.png", "mask": "masks/slice-001.png"}]
 }
 ```
 
-Les chemins sont relatifs au dossier du manifeste. Utilisez un identifiant unique pour chaque étude, partagé avec le portail et les participants. Dans **Atelier d’imagerie**, chaque propriétaire lance **Entraînement fédéré** avec le couple `resnet18 / unet`, le nombre d’époques locales voulu et des champs de fichiers vides. Les propriétaires peuvent suivre les étapes locales et récupérer la dernière agrégation reçue. Le nombre de participants par défaut est deux.
-
-## Transport Flower gRPC
-
-Le Compose local propose un réseau de démonstration privé. Lancez le coordinateur pour une étude avec :
+Start the coordinator for this study.
 
 ```sh
 docker compose --profile federation up -d flower
 ```
 
-Après la fin d’une étude, relancez un processus de coordination pour la suivante. Pour une installation interétablissements, configurez le réseau privé et l’authentification des sites au frontal. Configurez `FLOWER_CA` pour les clients, et `FLOWER_CA`, `FLOWER_CERT`, `FLOWER_KEY` pour le coordinateur, avec `FLOWER_DEMO_INSECURE` désactivé. `FLOWER_ADDRESS` désigne le coordinateur, `FLOWER_LISTEN` son interface, `FLOWER_SITES` le nombre minimal de participants et `FLOWER_ROUNDS` le nombre de rondes. [Flower](https://flower.ai/docs/framework/)
+Each owner opens **Federated training**, selects `resnet18 / unet`, enters the local epochs and leaves uploads empty. A hospital can join while the coordinator is starting. It waits up to two minutes for the gRPC connection before training begins. The coordinator expects three hospitals and one round by default. Set `FLOWER_SITES` and `FLOWER_ROUNDS` for a different study and restart the coordinator.
 
-## Transport chiffré par fichiers avec syft-flwr
+The local demo uses a private Compose network. For inter-hospital deployment, configure site authentication at the gateway and TLS on the coordinator and clients. Set `FLOWER_CA` on clients and `FLOWER_CA`, `FLOWER_CERT`, `FLOWER_KEY` on the coordinator, with `FLOWER_DEMO_INSECURE` disabled. `FLOWER_ADDRESS` is the client destination and `FLOWER_LISTEN` is the server bind address. The coordinator receives each individual update. Secure aggregation and differential privacy require an additional protocol. [Flower documentation](https://flower.ai/docs/framework/)
 
-Installez le service avec `uv sync --project imaging --locked --extra syft --python 3.12`. Le verrou conserve le protocole Flower attendu par SyftBox et applique les correctifs de `cryptography` et de `wcmatch` au-delà des bornes déclarées par Flower et syft-core. Le profil de déploiement exclut le simulateur Ray et les exemples Flower Datasets. Le test d’intégration exerce le transport chiffré sur deux sites avec leurs images locales.
-
-L’extra `syft` du service imagerie verrouille `syft-flwr 0.5.3` et `flwr 1.25.0`, la version demandée par sa distribution. Les identités SyftBox des deux responsables des données et celle du coordinateur doivent être distinctes. Installez et connectez un client SyftBox par identité au réseau retenu par les établissements. Ce client assure la synchronisation du répertoire local. Les services AIMER consomment les configurations existantes. [Projet syft-flwr](https://github.com/OpenMined/syft-flwr) · [SyftBox](https://github.com/OpenMined/syftbox)
-
-- Renseignez `SYFT_AGGREGATOR` et `SYFT_DATASITES` (adresses des participants séparées par une virgule).
-- Définissez `SYFT_ALPHA_DIR`, `SYFT_BETA_DIR` et `SYFT_CENTRAL_DIR` vers trois répertoires propres à leurs identités. Dans chaque montage `/syft`, placez `config.json` et le répertoire SyftBox synchronisé. Le `data_dir` enregistré dans cette configuration doit se résoudre **dans le conteneur**, par exemple `/syft/workspace`.
-- Attribuez à chaque opérateur uniquement les clés de sa propre identité. Les données d’étude se trouvent dans `FEDERATION_DATA_DIR`, en dehors du répertoire synchronisé. Vérifiez la disponibilité des clés publiques et les autorisations du projet sur les datasites.
-- Utilisez le même `FLOWER_STUDY` partout. `SYFT_TIMEOUT` règle l’attente maximale d’une réponse en secondes. Dimensionnez-la pour les poids et la liaison de l’hôpital.
-
-```sh
-docker compose -f compose.yaml -f compose.syft.yaml --profile federation up -d --build
-```
-
-Le worker valide l’identité et le nom de l’étude. Il transmet ses paramètres avec Flower ClientApp sur le transport chiffré de syft-flwr. Le serveur utilise SyftGrid, attend chaque réponse, agrège puis renvoie les poids à chaque site. La ronde échoue si un participant manque. Le test d’intégration lance trois processus, crée deux jeux d’images synthétiques distincts et vérifie que les deux hôpitaux obtiennent la même empreinte des paramètres finaux. Les données brutes restent hors du répertoire d’échange.
-
-Le chiffrement protège les échanges. Le coordinateur a accès aux mises à jour individuelles pour la moyenne pondérée. Une étude nécessitant de la confidentialité différentielle ou de l’agrégation sécurisée exige un protocole additionnel.
+The transport test runs a real gRPC coordinator and three hospital processes on loopback. It verifies that Alpha, Beta and Gamma each finish local training and receive identical aggregate weights. From `imaging/`, run `uv run --locked python -m unittest discover -s tests -p test_federation_transport.py`.

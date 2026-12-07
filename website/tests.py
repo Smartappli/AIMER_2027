@@ -29,11 +29,14 @@ class HospitalFixtures(TestCase):
     operator: User
     alice: User
     bob: User
+    carol: User
     member: User
     alpha: Client
     beta: Client
+    gamma: Client
     alpha_domain: Domain
     beta_domain: Domain
+    gamma_domain: Domain
 
     @classmethod
     def setUpTestData(cls):
@@ -46,12 +49,16 @@ class HospitalFixtures(TestCase):
         )
         cls.alice = User.objects.create_user("alice@example.test", TEST_PASSWORD)
         cls.bob = User.objects.create_user("bob@example.test", TEST_PASSWORD)
+        cls.carol = User.objects.create_user("carol@example.test", TEST_PASSWORD)
         cls.member = User.objects.create_user("member@example.test", TEST_PASSWORD)
         cls.alpha, cls.alpha_domain = provision_tenant(
             "Atelier Alpha", "alpha", cls.alice, schema_name="alpha"
         )
         cls.beta, cls.beta_domain = provision_tenant(
             "Studio Bêta", "beta", cls.bob, schema_name="beta"
+        )
+        cls.gamma, cls.gamma_domain = provision_tenant(
+            "Hôpital Gamma", "gamma", cls.carol, schema_name="gamma"
         )
 
     def setUp(self):
@@ -147,7 +154,7 @@ class TenantInterfaceTests(HospitalFixtures):
     def test_admin_lists_primary_domains_and_keeps_public_ownership_readonly(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         listing = admin.get("/admin/website/client/")
-        for domain in (self.alpha_domain, self.beta_domain):
+        for domain in (self.alpha_domain, self.beta_domain, self.gamma_domain):
             self.assertContains(listing, domain.domain)
 
         public = Client.objects.get(schema_name="public")
@@ -200,6 +207,7 @@ class TenantInterfaceTests(HospitalFixtures):
         for owner, tenant, domain in (
             (self.alice, self.alpha, self.alpha_domain),
             (self.bob, self.beta, self.beta_domain),
+            (self.carol, self.gamma, self.gamma_domain),
         ):
             with self.subTest(host=domain.domain):
                 guest = Browser(HTTP_HOST=domain.domain)
@@ -263,13 +271,20 @@ class TenantInterfaceTests(HospitalFixtures):
         )
         self.assertTrue(self.member.tenants.filter(pk=self.alpha.pk).exists())
         self.assertFalse(self.member.tenants.filter(pk=self.beta.pk).exists())
+        gamma = Browser(HTTP_HOST=self.gamma_domain.domain)
+        self.assertContains(
+            gamma.post("/connexion/", {"username": self.alice.email, "password": TEST_PASSWORD}),
+            "Connexion impossible",
+        )
+        self.assertFalse(self.member.tenants.filter(pk=self.gamma.pk).exists())
 
-    def test_admin_disabling_a_shared_account_revokes_access_on_both_hosts(self):
+    def test_admin_disabling_a_shared_account_revokes_access_on_all_three_hosts(self):
         self.alpha.add_user(self.member)
         self.beta.add_user(self.member)
+        self.gamma.add_user(self.member)
         sessions = [
             (domain, self.login(self.member, domain.domain))
-            for domain in (self.alpha_domain, self.beta_domain)
+            for domain in (self.alpha_domain, self.beta_domain, self.gamma_domain)
         ]
         for domain, browser in sessions:
             self.assertContains(browser.get("/"), domain.tenant.name)
@@ -316,10 +331,11 @@ class TenantInterfaceTests(HospitalFixtures):
         self.assertEqual(link.hostname, host)
         return link.path
 
-    def test_invited_member_chooses_one_password_for_two_tenants(self):
+    def test_invited_member_chooses_one_password_for_three_tenants(self):
         email = "invitee@example.test"
         alpha_link = self.invite(self.alice, "alpha.localhost", email)
         beta_link = self.invite(self.bob, "beta.localhost", email)
+        gamma_link = self.invite(self.carol, "gamma.localhost", email)
         alpha = Browser(HTTP_HOST="alpha.localhost")
         beta = Browser(HTTP_HOST="beta.localhost")
         self.assertEqual(beta.get(alpha_link).status_code, 404)
@@ -330,8 +346,11 @@ class TenantInterfaceTests(HospitalFixtures):
         self.assertEqual(alpha.get(alpha_link).status_code, 404)
         self.assertNotContains(beta.get(beta_link), "new_password1")
         self.assertEqual(beta.post(beta_link).status_code, 302)
+        gamma = Browser(HTTP_HOST="gamma.localhost")
+        self.assertNotContains(gamma.get(gamma_link), "new_password1")
+        self.assertEqual(gamma.post(gamma_link).status_code, 302)
         member = User.objects.get(email=email)
-        for host in ("alpha.localhost", "beta.localhost"):
+        for host in ("alpha.localhost", "beta.localhost", "gamma.localhost"):
             self.assertContains(self.login(member, host).get("/"), "Membre")
 
     def test_pending_invitation_rechecks_account_status_and_membership(self):
@@ -473,16 +492,20 @@ class TenantWorkerTests(TransactionTestCase):
     def test_worker_processes_alternating_schemas(self):
         public, _, owner = create_public_tenant("localhost", "worker-a@example.test")
         other = User.objects.create_user("worker-b@example.test")
+        third = User.objects.create_user("worker-c@example.test")
         alpha, _ = provision_tenant("Alpha", "alpha", owner, schema_name="worker_alpha")
         self.addCleanup(alpha.delete, force_drop=True)
         beta, _ = provision_tenant("Bêta", "beta", other, schema_name="worker_beta")
         self.addCleanup(beta.delete, force_drop=True)
+        gamma, _ = provision_tenant("Gamma", "gamma", third, schema_name="worker_gamma")
+        self.addCleanup(gamma.delete, force_drop=True)
         self.addCleanup(Client.deactivate)
         with start_worker(celery_app, pool="solo", perform_ping_check=False):
             for tenant, emails in (
                 (alpha, [owner.email]),
                 (beta, [other.email]),
-                (public, [owner.email, other.email]),
+                (gamma, [third.email]),
+                (public, [owner.email, other.email, third.email]),
             ):
                 with schema_context(tenant.schema_name):
                     inspect_tenant_in_worker.delay()

@@ -2,19 +2,26 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, reverse_lazy
 from django.views.i18n import set_language
 
-from . import imaging_views, views
+from . import imaging_views, studies, teams, views
 from .forms import TenantAuthenticationForm
 
 app_name = "website"
 urlpatterns = [
     path("language/", set_language, name="set_language"),
     path("atelier/", imaging_views.workshop, name="workshop"),
+    path("atelier/etudes/", studies.index, name="studies"),
+    path("atelier/etudes/<uuid:pk>/", studies.detail, name="study"),
+    path("atelier/etudes/<uuid:pk>/edit/", studies.index, name="study-edit"),
+    path("atelier/etudes/<uuid:pk>/action/", studies.action, name="study-action"),
+    path("atelier/etudes/<uuid:pk>/result/", studies.result, name="study-result"),
     path("atelier/progress/", imaging_views.progress, name="progress"),
     path("atelier/result/<uuid:pk>/", imaging_views.result, name="result"),
     path("modeles/", imaging_views.evidence, name="evidence"),
     path("api/v1/jobs/claim/", imaging_views.worker, name="claim"),
     path("api/v1/jobs/<uuid:pk>/", imaging_views.worker, name="update-job"),
     path("", views.dashboard, name="dashboard"),
+    path("equipes/ajouter/", teams.manage, name="add-team"),
+    path("equipes/<int:pk>/", teams.manage, name="edit-team"),
     path(
         "connexion/",
         LoginView.as_view(

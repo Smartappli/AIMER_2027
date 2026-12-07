@@ -3,6 +3,45 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: nl\n"
 
+msgid "Établissement de rattachement"
+msgstr "Bovenliggende instelling"
+
+msgid "Nom du service, du laboratoire ou de l’équipe"
+msgstr "Naam van de afdeling, het laboratorium of het team"
+
+msgid "Responsable de l’équipe"
+msgstr "Teamverantwoordelijke"
+
+msgid "Choisissez un membre actif de l’établissement."
+msgstr "Kies een actief lid van de instelling."
+
+msgid "Configurez d’abord le domaine principal de l’établissement."
+msgstr "Stel eerst het hoofddomein van de instelling in."
+
+msgid "Ce sous-domaine est indisponible."
+msgstr "Dit subdomein is niet beschikbaar."
+
+msgid "Gérer l’équipe"
+msgstr "Team beheren"
+
+msgid "Créer une équipe"
+msgstr "Team aanmaken"
+
+msgid "Schéma PostgreSQL"
+msgstr "PostgreSQL-schema"
+
+msgid "Enregistrer"
+msgstr "Opslaan"
+
+msgid "Services et équipes"
+msgstr "Afdelingen en teams"
+
+msgid "Aucune équipe pour le moment."
+msgstr "Er zijn nog geen teams."
+
+msgid "Traitements de l’équipe"
+msgstr "Verwerkingstaken van het team"
+
 msgid "Langue"
 msgstr "Taal"
 
@@ -97,7 +136,7 @@ msgid "Catalogue scientifique"
 msgstr "Wetenschappelijke catalogus"
 
 msgid "Traitements de l’établissement"
-msgstr "Taken van het ziekenhuis"
+msgstr "Taken van de instelling"
 
 msgid "Actualisation interrompue. Nouvelle tentative en cours."
 msgstr "Vernieuwen onderbroken. Nieuwe poging loopt."
@@ -121,7 +160,7 @@ msgid "Masques binaires"
 msgstr "Binaire maskers"
 
 msgid "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
-msgstr "Geef bij training voor elk beeld een masker met dezelfde basisnaam. Tellen gebruikt de detectorgewichten van uw ziekenhuis."
+msgstr "Geef bij training voor elk beeld een masker met dezelfde basisnaam. Tellen gebruikt de detectorgewichten van uw instelling."
 
 msgid "Encodeur de segmentation"
 msgstr "Segmentatie-encoder"
@@ -133,7 +172,7 @@ msgid "Étude fédérée"
 msgstr "Federatief onderzoek"
 
 msgid "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
-msgstr "De studiebeelden en maskers blijven op uw ziekenhuisserver. Gebruik resnet18 / unet en laat de bestandsvelden leeg."
+msgstr "De beelden en maskers van deze studie blijven op de server van uw instelling. Gebruik resnet18 / unet en laat de bestandsvelden leeg."
 
 msgid "Époques locales"
 msgstr "Lokale epochs"
@@ -168,11 +207,11 @@ msgstr "Geen geverifieerde arXiv-referentie."
 msgid "Aucun modèle correspondant."
 msgstr "Geen overeenkomend model."
 
-msgid "Établissement de santé"
-msgstr "Zorginstelling"
+msgid "Établissement"
+msgstr "Instelling"
 
-msgid "Établissements de santé"
-msgstr "Zorginstellingen"
+msgid "Établissements"
+msgstr "Instellingen"
 
 msgid "Entraînement de segmentation"
 msgstr "Segmentatietraining"
@@ -213,8 +252,8 @@ msgstr "Leeg bestand, niet-ondersteund formaat of dubbele naam."
 msgid "Associez chaque image à un masque de même nom pour la segmentation."
 msgstr "Koppel bij segmentatie elk beeld aan een masker met dezelfde basisnaam."
 
-msgid "Administration des établissements de santé"
-msgstr "Beheer van zorginstellingen"
+msgid "Administration des établissements de santé et de recherche"
+msgstr "Beheer van zorg- en onderzoeksinstellingen"
 
 msgid "Administration · AIMER2027"
 msgstr "Beheer · AIMER2027"
@@ -294,8 +333,170 @@ msgstr "%(email)s is lid geworden van de werkruimte."
 msgid "L’accès de %(email)s à cet espace a été retiré."
 msgstr "De toegang van %(email)s is ingetrokken."
 
-msgid "Par exemple, « acme » crée acme.%(domain)s."
-msgstr "Zo maakt ‘acme’ het adres acme.%(domain)s."
+msgid "Par exemple, « radiologie » crée radiologie.%(domain)s."
+msgstr "Met ‘radiologie’ maakt u radiologie.%(domain)s aan."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "U bent uitgenodigd voor %(name)s."
+
+msgid "Agrégation"
+msgstr "Aggregatie"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Geselecteerde studies annuleren"
+
+msgid "Annuler l’étude"
+msgstr "Studie annuleren"
+
+msgid "Annulé"
+msgstr "Geannuleerd"
+
+msgid "Aucune étude pour le moment."
+msgstr "Er zijn nog geen studies."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "Deze studie is gestart of geannuleerd."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Elk deelnemend team heeft een eigen worker nodig."
+
+msgid "Créer l’étude"
+msgstr "Studie aanmaken"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Deelnemende domeinen in volgorde"
+
+msgid "Décliner l’invitation"
+msgstr "Uitnodiging afwijzen"
+
+msgid "En attente de participation"
+msgstr "In afwachting van deelname"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Telmodel trainen"
+
+msgid "Entraîner sur mes données"
+msgstr "Trainen op mijn gegevens"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Geef de geannoteerde dataset op de server van uw instelling op."
+
+msgid "Invitation déclinée"
+msgstr "Uitnodiging afgewezen"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Nodig minstens één andere instelling uit en vermeld elke deelnemer één keer."
+
+msgid "Jeu de données local"
+msgstr "Lokale dataset"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Lokale dataset voor training van het telmodel"
+
+msgid "La participation à cette étude est fermée."
+msgstr "De deelname aan deze studie is gesloten."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Wachten op het model uit de vorige stap."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "De modelopslag is niet beschikbaar."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Deelnemers kunnen eigen versies trainen, de gewichten op volgorde doorgeven of hun updates met Flower middelen."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Rondes gelden voor het federatief middelen."
+
+msgid "Mode d’entraînement"
+msgstr "Trainingsmodus"
+
+msgid "Modifier l’étude"
+msgstr "Studie bewerken"
+
+msgid "Modèle commun successif"
+msgstr "Opeenvolgend gedeeld model"
+
+msgid "Modèle de départ"
+msgstr "Startmodel"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Federatief middelen met Flower"
+
+msgid "Nom de l’étude"
+msgstr "Studienaam"
+
+msgid "Partager un modèle entraîné"
+msgstr "Een getraind model delen"
+
+msgid "Participants"
+msgstr "Deelnemers"
+
+msgid "Relancer l’agrégation"
+msgstr "Aggregatie opnieuw starten"
+
+msgid "Rondes Flower"
+msgstr "Flower-rondes"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Geef de naam op van de dataset op de server van uw instelling."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Scheid domeinen met komma’s, bijvoorbeeld beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Gedeeld model downloaden"
+
+msgid "Télécharger ma version"
+msgstr "Mijn versie downloaden"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "Een deelnemersdomein is onbekend."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Federatief middelen vereist minstens twee locaties."
+
+msgid "Versions individuelles"
+msgstr "Afzonderlijke versies"
+
+msgid "Établissement d’origine"
+msgstr "Instelling van herkomst"
+
+msgid "Étude annulée"
+msgstr "Studie geannuleerd"
+
+msgid "Études de votre espace"
+msgstr "Studies in uw werkruimte"
+
+msgid "Études entre établissements"
+msgstr "Studies tussen instellingen"
+
+msgid "Hôpital"
+msgstr "Ziekenhuis"
+
+msgid "Centre de recherche"
+msgstr "Onderzoekscentrum"
+
+msgid "Université"
+msgstr "Universiteit"
+
+msgid "Type d’établissement"
+msgstr "Type instelling"
+
+msgid "Services cliniques et équipes"
+msgstr "Klinische afdelingen en teams"
+
+msgid "Laboratoires et équipes"
+msgstr "Laboratoria en teams"
+
+msgid "Facultés, laboratoires et équipes"
+msgstr "Faculteiten, laboratoria en teams"
+
+msgid "Équipes accessibles"
+msgstr "Toegankelijke teams"
+
+msgid "Traitements en cours"
+msgstr "Lopende beeldverwerkingstaken"
+
+msgid "Abonnement"
+msgstr "Abonnement"

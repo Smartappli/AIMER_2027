@@ -29,8 +29,8 @@ pass_filenames = false
 id = "uv-lock-imagerie"
 name = "Vérifier le verrou du service imagerie"
 language = "system"
-entry = "uv lock --project imaging --python 3.12 --check"
-files = '^imaging/(pyproject\.toml|uv\.lock)$'
+entry = "uv lock --project imaging --python 3.15.2 --check"
+files = '^imaging/(\.python-version|pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
@@ -72,7 +72,7 @@ files = '(^|/)templates/.*\.html$'
 
 [[repos.hooks]]
 id = "django-tenant-tests"
-name = "Tests Django sur deux locataires"
+name = "Tests Django sur trois hôpitaux"
 language = "system"
 entry = "uv run --locked coverage run manage.py test --noinput"
 priority = 0

@@ -4,22 +4,77 @@ from typing import TYPE_CHECKING, ClassVar
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
+from django_tenants.utils import get_public_schema_name
 from tenant_users.tenants.models import TenantBase
 
 
 class Client(TenantBase):
+    class InstitutionType(models.TextChoices):
+        HOSPITAL = "hospital", _("Hôpital")
+        RESEARCH_CENTER = "research_center", _("Centre de recherche")
+        UNIVERSITY = "university", _("Université")
+
     if TYPE_CHECKING:
         # TenantMixin inherits Django's model and manager in an untyped package.
         _default_manager: ClassVar[models.Manager["Client"]]
 
     name = models.CharField(max_length=100)
+    institution_type = models.CharField(
+        _("Type d’établissement"), max_length=16, choices=InstitutionType, blank=True, default=""
+    )
+    parent_hospital = models.ForeignKey(
+        "self",
+        related_name="teams",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Établissement de rattachement"),
+    )
     paid_until = models.DateField(null=True, blank=True)
     on_trial = models.BooleanField(default=False)
     created_on = models.DateField(auto_now_add=True)
 
     class Meta:
-        verbose_name = _("Établissement de santé")
-        verbose_name_plural = _("Établissements de santé")
+        verbose_name = _("Établissement")
+        verbose_name_plural = _("Établissements")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("parent_hospital", "slug"), name="unique_hospital_team"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(pk=models.F("parent_hospital_id")), name="team_is_not_parent"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(parent_hospital__isnull=True) | models.Q(institution_type=""),
+                name="team_inherits_institution_type",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if (
+            self._state.adding
+            and not self.institution_type
+            and not self.parent_hospital_id
+            and self.schema_name != get_public_schema_name()
+        ):
+            self.institution_type = self.InstitutionType.HOSPITAL
+        super().save(*args, **kwargs)
+
+    @property
+    def institution_label(self):
+        institution = self.parent_hospital or self
+        if institution.schema_name == get_public_schema_name():
+            return _("Administration centrale")
+        return institution.get_institution_type_display()
+
+    @property
+    def team_section_title(self):
+        return {
+            self.InstitutionType.HOSPITAL.value: _("Services cliniques et équipes"),
+            self.InstitutionType.RESEARCH_CENTER.value: _("Laboratoires et équipes"),
+            self.InstitutionType.UNIVERSITY.value: _("Facultés, laboratoires et équipes"),
+        }.get(self.institution_type, _("Services et équipes"))
 
     def __str__(self):
         return self.name
@@ -48,6 +103,7 @@ class ImagingJob(models.Model):
         SEGMENT = "segment", _("Entraînement de segmentation")
         COUNT = "count", _("Comptage d’instances")
         FEDERATED = "federated", _("Entraînement fédéré")
+        TRAIN_COUNTER = "train_counter", _("Entraînement du modèle de comptage")
 
     class State(models.TextChoices):
         UPLOAD = "upload", _("Transfert")
@@ -55,6 +111,7 @@ class ImagingJob(models.Model):
         RUNNING = "running", _("En cours")
         DONE = "done", _("Terminé")
         FAILED = "failed", _("Échec")
+        CANCELLED = "cancelled", _("Annulé")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     hospital = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="imaging_jobs")
@@ -65,6 +122,16 @@ class ImagingJob(models.Model):
     encoder = models.CharField(max_length=40, default="resnet18")
     decoder = models.CharField(max_length=40, default="unet")
     study = models.CharField(max_length=100, blank=True)
+    dataset = models.SlugField(blank=True, max_length=80)
+    parent_model = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="adaptations"
+    )
+    checkpoint_shared = models.BooleanField(default=False, editable=False)
+    model_study = models.ForeignKey(
+        "ModelStudy", on_delete=models.PROTECT, null=True, blank=True, related_name="training_jobs"
+    )
+    iteration = models.PositiveSmallIntegerField(default=1)
+    aggregate = models.BooleanField(default=False)
     completed = models.PositiveIntegerField(default=0)
     total = models.PositiveIntegerField(default=0)
     attempt = models.PositiveIntegerField(default=0)
@@ -74,3 +141,45 @@ class ImagingJob(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["hospital", "state", "created"], name="hospital_job_queue")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["model_study", "iteration"],
+                condition=models.Q(aggregate=True),
+                name="one_aggregate_per_study_round",
+            )
+        ]
+
+
+class ModelStudy(models.Model):
+    class Mode(models.TextChoices):
+        INDIVIDUAL = "individual", _("Versions individuelles")
+        SUCCESSIVE = "successive", _("Modèle commun successif")
+        AVERAGE = "average", _("Moyenne fédérée Flower")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=100)
+    mode = models.CharField(max_length=12, choices=Mode)
+    seed = models.ForeignKey(ImagingJob, on_delete=models.PROTECT, related_name="model_studies")
+    created = models.DateTimeField(auto_now_add=True)
+    rounds = models.PositiveSmallIntegerField(default=1)
+    cancelled = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
+
+
+class StudySite(models.Model):
+    study = models.ForeignKey(ModelStudy, on_delete=models.CASCADE, related_name="sites")
+    tenant = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="study_invitations")
+    position = models.PositiveIntegerField()
+    declined = models.BooleanField(default=False)
+    job = models.OneToOneField(
+        ImagingJob, null=True, blank=True, on_delete=models.PROTECT, related_name="study_site"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["study", "tenant"], name="unique_study_site"),
+            models.UniqueConstraint(fields=["study", "position"], name="unique_study_position"),
+        ]

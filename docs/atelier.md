@@ -1,50 +1,56 @@
-# Utiliser l’atelier d’imagerie
+# Imaging workshop guide
 
-## Administrer un établissement
+## Institutions, departments and teams
 
-Le domaine public sert l’administration. Créez d’abord un compte actif dans **Accounts**, puis ouvrez **Website → Établissements de santé → Ajouter**. Entrez le nom, le sous-domaine et le propriétaire. Un identifiant avec tirets donne un schéma avec des soulignements. Par exemple, `hopital-nord.localhost` correspond au schéma `hopital_nord`. Attribuez le même nom de schéma au jeton du worker. Un établissement dispose d’un seul domaine principal et peut avoir des alias. L’administration permet de transférer sa propriété ou de changer son domaine.
+On the public domain, create an active account in **Accounts**, then open **Website → Institutions → Add**. Choose **Hospital**, **Research center** or **University** and enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The central administrator can change the institution type later. Its teams inherit that change and keep their domains, members and studies. Existing institutions start as hospitals.
 
-Le propriétaire se connecte sur le sous-domaine de l’hôpital. Il peut ajouter un compte existant, envoyer une invitation, la renvoyer, l’annuler ou retirer un membre. Un compte partagé entre deux établissements conserve des rôles et des sessions propres à chaque espace. Le catalogue est accessible aux membres. Les dépôts, les comptes rendus et la progression des calculs sont réservés au propriétaire. Le sélecteur de langue applique la préférence du navigateur à la session suivante.
+Owners sign in on their institution’s subdomain. They can add existing accounts, send, resend and cancel invitations, or remove members. A person belonging to several institutions has separate permissions and sessions in each. Members can browse the scientific catalogue. Job submission, progress, downloads and study management require the current workspace’s owner account.
 
-## Préparer des données
+1. Sign in as the owner of `alpha.localhost:8000`. Add the future team owner to the institution if needed.
+2. Select **Create a team** in the dashboard’s clinical departments, laboratories or faculties section. A slug of `radiology` produces `radiology.alpha.localhost:8000`. Another institution can use the same slug.
+3. Sign in on the team domain to manage its members and imaging jobs. The institution owner can rename the team or transfer ownership. Existing jobs stay in the workspace that submitted them.
 
-| Format | Unité de traitement | Annotation de segmentation |
+## Prepare images and annotations
+
+| Format | Processing unit | Binary segmentation label |
 | --- | --- | --- |
-| PNG, TIFF simple | Image 2D | Un masque binaire aligné |
-| DICOM `.dcm` | Coupe mono-image, niveaux de gris ou RGB | Un masque de la même taille en pixels |
-| NIfTI `.nii` ou `.nii.gz` | Plan d’indice z, dans la grille native | Un volume de même forme et de même affine |
-| Lame SVS ou TIFF pyramidal compatible OpenSlide | Tuile au niveau 0 | Masque aligné sur la grille de la lame |
+| PNG, flat TIFF | 2D image | Aligned binary mask |
+| DICOM `.dcm` | Single grayscale or RGB frame | Mask with the same pixel dimensions |
+| NIfTI `.nii` or `.nii.gz` | Native-grid slice along the z axis | Volume with matching shape and affine |
+| OpenSlide-compatible SVS or pyramidal TIFF | Level-zero tile | Mask aligned with the slide grid |
 
-Lisez les images DICOM par coupe. La chaîne applique le rééchelonnement de modalité et tient compte de MONOCHROME1. Les coupes multitrames et les codages compressés qui demandent un décodeur supplémentaire nécessitent une conversion préalable. Les intensités de recherche hors 8 bits sont ramenées en 8 bits par champ. Pour une tâche qui dépend d’une fenêtre physique précise, préparez cette fenêtre selon le protocole de l’étude. Le portail associe les fichiers par leur nom de base, par exemple `examen.dcm` et `examen.png`. Les valeurs positives du masque désignent le premier plan. Un lot accepte jusqu’à 64 cas.
+DICOM decoding applies modality rescaling and honors MONOCHROME1. Convert multiframe files or unsupported compressed encodings before uploading. Intensities outside the 8-bit range are scaled per field. For studies that depend on a particular physical window, apply the study’s windowing protocol first. Match images and masks by filename stem, such as `scan.dcm` and `scan.png`. Positive mask values represent foreground. Each upload accepts up to 64 cases.
 
-## Entraîner un modèle
+## Train a segmentation model
 
-Ouvrez **Atelier d’imagerie → Entraînement de segmentation**. Sélectionnez les images, les masques, l’encodeur, le décodeur et le nombre d’époques. Le worker applique le redimensionnement commun, la normalisation de l’image et la conversion en tenseurs avec Albumentations. Il construit le réseau SMP avec un encodeur universel timm, apprend avec AdamW et la perte d’entropie croisée binaire, puis dépose le dictionnaire d’état au format safetensors. Les familles exécutables du formulaire sont testées séparément du catalogue bibliographique, qui couvre un ensemble plus large. [Encodeurs timm](https://huggingface.co/docs/timm/main/reference/models) · [Modèles SMP](https://smp.readthedocs.io/en/latest/models.html) · [Transformations conjointes](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
+In **Imaging workshop**, select segmentation training, images, masks, encoder, decoder and epoch count. Albumentations applies the same spatial transform to image and mask and normalizes the image. SMP builds the network with a timm encoder. Training uses AdamW and binary cross-entropy with logits. Download the trained state dictionary in safetensors format. The form offers the tested training architectures. The scientific catalogue covers additional candidates. [timm encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP models](https://smp.readthedocs.io/en/latest/models.html) · [Joint transformations](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
-## Compter des objets
+## Train and use an instance counter
 
-Le responsable du service installe un fichier local `count.pt` issu d’un entraînement annoté en boîtes ou en polygones. Les classes et les seuils font partie du protocole de l’équipe. Pour entraîner un détecteur sur site, préparez le fichier de données et les annotations au format Ultralytics, puis lancez par exemple la commande suivante dans l’environnement imagerie.
+A site operator supplies a trusted local `count.pt` detector or instance segmenter. Record the classes, confidence threshold, tile settings and evaluation protocol. You can train a local starting detector with Ultralytics.
 
 ```sh
 uv run --locked yolo detect train model=yolo11n.yaml data=/site/annotations/data.yaml pretrained=False
 ```
 
-Avec des masques d’instances, utilisez `yolo segment train model=yolo11n-seg.yaml` avec les mêmes arguments et les annotations polygonales. Placez les poids retenus dans le montage privé du bon établissement. Dans le portail, sélectionnez **Comptage d’instances** et envoyez les images. Les résultats utilisent les classes du fichier de poids. [Détection et boîtes](https://docs.ultralytics.com/tasks/detect/) · [Segmentation d’instances](https://docs.ultralytics.com/tasks/segment/)
+For instance masks, use `yolo segment train model=yolo11n-seg.yaml` and polygon annotations. Mount the selected checkpoint in the correct hospital. To fine-tune it through the portal, choose **Train counting model** and the name of its annotated local dataset. Completed segmentation and counting models can be shared through a [cross-hospital study](federation.md).
 
-Le JSON indique le nombre par classe pour chaque champ ou coupe, y compris les zéros, les boîtes `[gauche, haut, droite, bas]` en pixels dans l’image d’origine, les scores, les seuils, les dimensions et l’empreinte SHA-256 des poids. Le numéro de cas suit l’ordre alphabétique des noms de base du lot, en commençant à 1. Les plans sont indexés à partir de 0. La fusion entre tuiles compare les prédictions de la même classe avec une IoU de boîtes ou de masques. Elle peut encore manquer des doublons tronqués à la bordure. Sur une pile, un objet peut apparaître dans plusieurs coupes. Le rapport conserve un résultat par coupe. Voir le [protocole d’évaluation](benchmark.md).
+For inference, choose **Instance counting** and upload images. The worker tiles large images, maps predictions into the original coordinate system and removes duplicates in overlapping tiles. The JSON result records the checkpoint hash, thresholds, per-image and per-plane counts, class, confidence and coordinates. Review false positives and missed objects using independent annotations. [Counting benchmark](benchmark.md)
 
-## Suivre les calculs et consulter les articles
+## Follow a job
 
-L’atelier distingue le transfert, la file, l’exécution, la réussite et l’échec. La barre représente les lots d’apprentissage, les tuiles d’inférence ou les étapes de la ronde fédérée. Une tâche interrompue devient réattribuable à l’expiration de son bail de cinq minutes. La progression et le téléchargement dépendent du domaine et de la session du propriétaire.
+The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.
 
-Dans **Catalogue scientifique**, indiquez l’objectif, le format et éventuellement le nom d’une architecture. Le service construit un index SQLite FTS5 à partir des registres installés, des fiches officielles timm et des métadonnées arXiv archivées. Les relations distinguent un article d’architecture, une fiche de poids, une famille, la bibliographie d’un module et une méthode apparentée. Les variantes CSATv2 portent une référence de contexte aux méthodes fréquentielles. La publication originale vérifiée de MA-Net est chez IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
+## Search the scientific catalogue
 
-La recherche fonctionne hors ligne avec le catalogue fourni. Un serveur Ollama privé configuré par `OLLAMA_URL` et `OLLAMA_MODEL` peut classer les candidats retrouvés. Il reçoit des noms, titres et descripteurs de tâche. Les liens publiés proviennent de l’index. Un choix de modèle exige ensuite une comparaison sur des patients distincts, idéalement dans un autre établissement. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+Select the task, image format and optional architecture. A local SQLite FTS5 index connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
 
-Pour actualiser les références, exécutez depuis `imaging/` :
+The LangChain retriever uses arXiv and PubMed abstracts. A private Ollama server can compare candidates against the retrieved passages. The service validates citation IDs for each candidate. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+
+Refresh the public references from `imaging/`.
 
 ```sh
 uv run --locked python tools/refresh_cards.py
-uv run --locked python tools/refresh_papers.py
-uv run --locked python -m atelier_ml.catalog
+uv run --locked --extra rag python tools/refresh_literature.py
+uv run --locked --extra rag python -m atelier_ml.catalog
 ```

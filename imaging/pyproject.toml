@@ -1,26 +1,29 @@
 [project]
 name = "aimer-imaging"
 version = "0.1.0"
-requires-python = ">=3.12,<3.13"
+requires-python = "==3.15.2"
 dependencies = [
     "albumentations==2.0.8",
-    "flwr==1.25.0",
+    "flwr==1.45.0",
     "granian==2.8.10",
+    "grpcio>=1.70,<2",
     "httpx>=0.28.1,<1",
+    "mlflow-skinny==3.18.0",
     "nibabel==5.5.0",
     "numpy>=1.26,<3",
     "openslide-bin==4.0.1.2",
     "openslide-python==1.4.7",
     "pillow>=11",
     "pydicom==3.0.2",
+    "pyyaml>=6,<7",
     "safetensors>=0.5",
     "segmentation-models-pytorch==0.6.0",
     "starlette>=0.46,<2",
     "timm==1.0.31",
-    "torch==2.13.0+cpu; sys_platform != 'darwin'",
-    "torch==2.13.0; sys_platform == 'darwin'",
-    "torchvision==0.28.0+cpu; sys_platform != 'darwin'",
-    "torchvision==0.28.0; sys_platform == 'darwin'",
+    "torch==2.15.0+cpu; sys_platform != 'darwin'",
+    "torch==2.15.0; sys_platform == 'darwin'",
+    "torchvision==0.29.2+cpu; sys_platform != 'darwin'",
+    "torchvision==0.29.2; sys_platform == 'darwin'",
     "ultralytics>=8.3,<9",
 ]
 
@@ -28,16 +31,17 @@ dependencies = [
 dev = ["coverage==7.18.0", "tifffile>=2025.10.16"]
 
 [project.optional-dependencies]
-syft = ["syft-flwr==0.5.3"]
+tracking-server = ["mlflow==3.18.0"]
+rag = [
+    "langchain-core==1.9.2",
+    "langchain-community==0.4.2",
+    "langfuse==5.3.0",
+    "arxiv==4.1.0",
+    "xmltodict>=0.14,<2",
+]
 
 [tool.uv]
-# syft-flwr requests the simulation and public-dataset examples as dependencies.
-# Our sites train on local images over gRPC or SyftBox. Neither transport uses these.
-exclude-dependencies = ["ray", "flwr-datasets"]
-# Flower 1.25 supplies the wire format expected by syft-flwr 0.5.3.
-# Its crypto pin and syft-core's glob pin predate the security fixes.
-override-dependencies = ["cryptography>=50.0.0,<51", "wcmatch>=11.2,<12"]
-constraint-dependencies = ["fsspec>=2026.6.0"]
+constraint-dependencies = ["fsspec>=2026.6.0", "requests>=2.33.0"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -67,4 +71,4 @@ directory = "reports/coverage/html"
 
 [tool.ruff]
 extend = "../pyproject.toml"
-target-version = "py312"
+target-version = "py315"

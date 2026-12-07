@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import flwr as fl
+import grpc
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -12,10 +13,10 @@ from torch.utils.data import DataLoader
 from .training import Patches, network, train
 
 
-def dataset_at_site(directory, study):
+def dataset_at_site(directory, study=None):
     root = Path(directory).resolve(strict=True)
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["study"] != study:
+    if study is not None and manifest.get("study") != study:
         raise ValueError("Local dataset belongs to another federation")
     cases = []
     for item in manifest["cases"]:
@@ -30,9 +31,10 @@ def dataset_at_site(directory, study):
 
 
 class Site(fl.client.NumPyClient):
-    def __init__(self, model, data, study, epochs, progress):
+    def __init__(self, model, data, study, epochs, progress, tracking=None):
         self.model, self.data, self.study, self.epochs = model, data, study, epochs
         self.progress = progress
+        self.tracking = tracking
         self.finished = False
 
     def get_parameters(self, config):
@@ -54,7 +56,14 @@ class Site(fl.client.NumPyClient):
         def progress(done, total):
             self.progress((round_id - 1) * (total + 1) + done, rounds * (total + 1))
 
-        train(self.model, self.data, self.epochs, progress)
+        train(
+            self.model,
+            self.data,
+            self.epochs,
+            progress,
+            tracking=self.tracking,
+            first_epoch=(round_id - 1) * self.epochs,
+        )
         return self.get_parameters({}), len(self.data), {}
 
     def evaluate(self, parameters, config):
@@ -69,24 +78,34 @@ class Site(fl.client.NumPyClient):
         steps = self.epochs * ((len(self.data) + 1) // 2) + 1
         self.progress(config["round"] * steps, config["rounds"] * steps)
         self.finished = config["round"] == config["rounds"]
+        if self.tracking:
+            self.tracking.metric("federated_local_bce", loss / len(self.data), config["round"])
         return loss / len(self.data), len(self.data), {}
 
 
 def launch_site(site):
-    if os.environ.get("FEDERATION_TRANSPORT", "grpc") == "syft":
-        from .syft import run_site
-
-        return run_site(site)
     ca = os.environ.get("FLOWER_CA")
     insecure = os.environ.get("FLOWER_DEMO_INSECURE") == "1"
     if not ca and not insecure:
         raise ValueError("Configure FLOWER_CA for the federation")
+    address = os.environ["FLOWER_ADDRESS"]
+    roots = Path(ca).read_bytes() if ca else None
+    channel = (
+        grpc.secure_channel(address, grpc.ssl_channel_credentials(roots))
+        if ca
+        else grpc.insecure_channel(address)
+    )
+    # Flower's bidirectional Join stream fails immediately if the coordinator is still starting.
+    with channel:
+        try:
+            grpc.channel_ready_future(channel).result(timeout=120)
+        except grpc.FutureTimeoutError as exc:
+            raise TimeoutError("Flower coordinator was unreachable for 120 seconds") from exc
     fl.client.start_client(
-        server_address=os.environ["FLOWER_ADDRESS"],
+        server_address=address,
         client=site.to_client(),
-        root_certificates=Path(ca).read_bytes() if ca else None,
+        root_certificates=roots,
         insecure=not ca,
-        max_wait_time=120,
     )
     if not site.finished:
         raise RuntimeError("Federation ended before the final aggregate reached this hospital")
@@ -100,11 +119,7 @@ class StudyAverage(fl.server.strategy.FedAvg):
 
 
 def coordinate():
-    if os.environ.get("FEDERATION_TRANSPORT", "grpc") == "syft":
-        from .syft import run_server
-
-        return run_server()
-    sites = int(os.environ.get("FLOWER_SITES", "2"))
+    sites = int(os.environ.get("FLOWER_SITES", "3"))
     rounds = int(os.environ.get("FLOWER_ROUNDS", "1"))
     study = os.environ["FLOWER_STUDY"]
     if sites < 2 or rounds < 1:

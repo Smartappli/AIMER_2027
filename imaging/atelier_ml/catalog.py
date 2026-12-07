@@ -41,6 +41,14 @@ ENCODER_FAMILIES = {
 
 def inventory():
     cards = json.loads((EVIDENCE / "timm-cards.json").read_text())
+    docs = json.loads((EVIDENCE / "timm-docs.json").read_text(encoding="utf-8"))
+    if docs["version"] != timm.__version__:
+        raise ValueError("Refresh the bibliography for the installed timm version")
+    families = {
+        model: (family, entry["papers"])
+        for family, entry in docs["families"].items()
+        for model in entry["models"]
+    }
     refs_by_arch = {}
     modules = {}
     for model in sorted(set(timm.list_models()) | set(timm.list_models(include_tags=True))):
@@ -67,6 +75,11 @@ def inventory():
         if not refs and arch.startswith("csatv2"):
             # The upstream implementation lists the architecture paper as TBD.
             refs["2002.12416"] = ("related-method", "https://arxiv.org/abs/2002.12416")
+        if arch in families:
+            family, papers = families[arch]
+            doc_url = f"https://github.com/huggingface/pytorch-image-models/blob/v{timm.__version__}/hfdocs/source/models/{family}.mdx#papers"
+            for pid in papers:
+                refs.setdefault(pid, ("documentation-family", doc_url))
         if model == arch:
             refs_by_arch[arch] = refs
         yield "timm", model, "classification", source, refs
@@ -102,6 +115,7 @@ def inventory():
         if name == "manet":
             refs[MANET] = ("architecture", source)
             refs["2206.01653"] = ("validation-method", "https://arxiv.org/abs/2206.01653")
+        refs["pmid:35840566"] = ("validation-method", "https://pubmed.ncbi.nlm.nih.gov/35840566/")
         yield "smp", name, "segmentation", source, refs
     yield (
         "ultralytics",
@@ -114,9 +128,22 @@ def inventory():
 
 def build(destination):
     titles = json.loads((EVIDENCE / "papers.json").read_text(encoding="utf-8"))
+    articles = json.loads((EVIDENCE / "articles.json").read_text(encoding="utf-8"))["articles"]
+    titles.update({pid: item["title"] for pid, item in articles.items()})
     db = sqlite3.connect(destination)
     with db:
         db.execute("DROP TABLE IF EXISTS documents")
+        db.execute("DROP TABLE IF EXISTS articles")
+        db.execute("DROP TABLE IF EXISTS model_articles")
+        db.execute("CREATE VIRTUAL TABLE articles USING fts5(pid UNINDEXED, title, abstract)")
+        db.execute(
+            "CREATE TABLE model_articles (document_id INTEGER, pid TEXT, PRIMARY KEY (document_id,pid))"
+        )
+        db.execute("CREATE INDEX article_models ON model_articles(pid)")
+        db.executemany(
+            "INSERT INTO articles VALUES (?,?,?)",
+            ((pid, item["title"], item["abstract"]) for pid, item in articles.items()),
+        )
         db.execute(
             "CREATE VIRTUAL TABLE documents USING fts5(library,model,goal,titles,source UNINDEXED,refs UNINDEXED)"
         )
@@ -128,14 +155,13 @@ def build(destination):
                 references.append(
                     {
                         "title": titles[pid],
-                        "url": pid
-                        if pid.startswith("https://")
-                        else "https://arxiv.org/abs/" + pid,
+                        "id": pid,
+                        "url": publication_url(pid),
                         "relation": relation,
                         "source": provenance,
                     }
                 )
-            db.execute(
+            row = db.execute(
                 "INSERT INTO documents VALUES(?,?,?,?,?,?)",
                 (
                     lib,
@@ -146,6 +172,10 @@ def build(destination):
                     json.dumps(references),
                 ),
             )
+            db.executemany(
+                "INSERT INTO model_articles VALUES (?,?)",
+                ((row.lastrowid, r["id"]) for r in references if r["id"] in articles),
+            )
     db.close()
 
 
@@ -155,11 +185,24 @@ def retrieve(db, goal, query="", limit=8):
         return []
     if terms:
         search = " AND ".join('"' + term + '"*' for term in terms)
-        rows = db.execute(
-            "SELECT library,model,source,refs FROM documents WHERE documents MATCH ? "
-            "AND (goal=? OR ?='all') ORDER BY (model=? COLLATE NOCASE) DESC,rank,model LIMIT ?",
-            (search, goal, goal, query, limit),
+        rows = list(
+            db.execute(
+                "SELECT library,model,source,refs FROM documents WHERE documents MATCH ? "
+                "AND (goal=? OR ?='all') ORDER BY (model=? COLLATE NOCASE) DESC,rank,model LIMIT ?",
+                (search, goal, goal, query, limit),
+            )
         )
+        if len(rows) < limit:
+            papers = db.execute(
+                "SELECT d.library,d.model,d.source,d.refs FROM documents d JOIN "
+                "(SELECT m.document_id,MIN(a.rank) AS score FROM articles a "
+                "JOIN model_articles m ON m.pid=a.pid WHERE articles MATCH ? GROUP BY m.document_id) hits "
+                "ON hits.document_id=d.rowid WHERE (d.goal=? OR ?='all') ORDER BY hits.score,d.model LIMIT ?",
+                (search, goal, goal, limit * 2),
+            )
+            known = {(r[0], r[1]) for r in rows}
+            rows.extend(r for r in papers if (r[0], r[1]) not in known)
+            rows = rows[:limit]
     else:
         defaults = {
             "segmentation": ("unet", "unetplusplus", "fpn"),
@@ -172,10 +215,27 @@ def retrieve(db, goal, query="", limit=8):
             "AND model IN (?,?,?) ORDER BY (model=?) DESC,model LIMIT ?",
             (goal, *wanted, wanted[0], limit),
         )
-    return [
-        {"library": lib, "model": name, "source": source, "references": json.loads(refs)}
-        for lib, name, source, refs in rows
-    ]
+    results = []
+    for lib, name, source, refs in rows:
+        references = json.loads(refs)
+        ids = [r["id"] for r in references]
+        abstracts = dict(
+            db.execute(
+                "SELECT pid,abstract FROM articles WHERE pid IN (SELECT value FROM json_each(?))",
+                (json.dumps(ids),),
+            )
+        )
+        for ref in references:
+            if ref["id"] in abstracts:
+                ref["abstract"] = abstracts[ref["id"]]
+        results.append({"library": lib, "model": name, "source": source, "references": references})
+    return results
+
+
+def publication_url(pid):
+    if pid.startswith("pmid:"):
+        return "https://pubmed.ncbi.nlm.nih.gov/" + pid.removeprefix("pmid:") + "/"
+    return pid if pid.startswith("https://") else "https://arxiv.org/abs/" + pid
 
 
 if __name__ == "__main__":
