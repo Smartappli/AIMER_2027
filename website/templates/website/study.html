@@ -15,7 +15,7 @@
             <div id="study-progress">
             <ol class="roster">
                 {% for site in sites %}
-                    <li><div><strong>{{ site.tenant.name }}</strong>
+                    <li><div><strong>{{ site.tenant.name }}</strong><small>{{ site.tenant.institution_label }}{% if site.tenant.parent_hospital_id %} · {{ site.tenant.parent_hospital.name }}{% endif %}</small>
                         {% if site.job %}
                             <small>{{ site.job.get_state_display }} · {{ site.job.completed }}/{{ site.job.total }}</small>
                             <progress aria-label="{{ site.tenant.name }}" {% if site.job.total %}value="{{ site.job.completed }}" max="{{ site.job.total }}"{% endif %}></progress>

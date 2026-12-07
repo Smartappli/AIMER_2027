@@ -30,7 +30,7 @@ def create_team(hospital, form):
     slug = form.cleaned_data["slug"]
     primary = hospital.get_primary_domain()
     if primary is None:
-        form.add_error(None, tr("Configurez d’abord le domaine principal de l’hôpital."))
+        form.add_error(None, tr("Configurez d’abord le domaine principal de l’établissement."))
         return
     host = f"{slug}.{primary.domain}"
     schema = f"team_{hospital.pk}__{slug.replace('-', '_')}"

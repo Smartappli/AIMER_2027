@@ -3,70 +3,83 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AIMER2027 · Visite du portail Django multi-locataire</title>
-    <meta name="description" content="Camille est propriétaire d’Atelier Horizon et membre de Studio Rivage. Comparez les tableaux de bord que Django lui présente sur chaque sous-domaine.">
+    <title>AIMER2027 · Atelier de recherche en imagerie médicale</title>
+    <meta name="description" content="Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.">
     <link rel="canonical" href="https://smartappli.github.io/AIMER_2027/">
     <link rel="alternate" hreflang="fr" href="https://smartappli.github.io/AIMER_2027/">
     <link rel="alternate" hreflang="en" href="https://smartappli.github.io/AIMER_2027/en/">
+    <link rel="alternate" hreflang="nl" href="https://smartappli.github.io/AIMER_2027/nl/">
+    <link rel="alternate" hreflang="de" href="https://smartappli.github.io/AIMER_2027/de/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="AIMER2027 · Un compte dans deux organisations">
-    <meta property="og:description" content="Camille est propriétaire d’Atelier Horizon et membre de Studio Rivage. Comparez les tableaux de bord que Django lui présente sur chaque sous-domaine.">
+    <meta property="og:title" content="AIMER2027 · Atelier de recherche en imagerie médicale">
+    <meta property="og:description" content="Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.">
     <meta property="og:url" content="https://smartappli.github.io/AIMER_2027/">
-    <meta property="og:image" content="https://smartappli.github.io/AIMER_2027/images/aimer2027.png">
-    <meta property="og:image:alt" content="AIMER2027 · Atelier Horizon / Studio Rivage">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image" content="https://smartappli.github.io/AIMER_2027/images/hopital-fr.png">
+    <meta property="og:image:alt" content="Hôpital Horizon · Propriétaire">
+    <meta property="og:image:width" content="1180">
+    <meta property="og:image:height" content="800">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="visite.css">
 </head>
 <body>
     <a class="skip" href="#tour">Aller à la visite</a>
     <header class="masthead">
-        <a class="brand" href="https://github.com/Smartappli/AIMER_2027" aria-label="AIMER2027 · GitHub">AIMER<span>2027</span></a>
-        <nav aria-label="Navigation principale">
+        <a class="brand" href="https://github.com/Smartappli/AIMER_2027">AIMER<span>2027</span></a>
+        <nav aria-label="Langue">
+            <a href="index.html" hreflang="fr" lang="fr" aria-current="page">Français</a>
             <a href="en/index.html" hreflang="en" lang="en">English</a>
-            <a href="https://github.com/Smartappli/AIMER_2027">GitHub <span aria-hidden="true">↗</span></a>
+            <a href="nl/index.html" hreflang="nl" lang="nl">Nederlands</a>
+            <a href="de/index.html" hreflang="de" lang="de">Deutsch</a>
         </nav>
     </header>
     <main id="tour">
         <section class="intro" aria-labelledby="heading">
-            <h1 id="heading">Un compte dans deux organisations</h1>
-            <p class="lead">Camille est propriétaire d’Atelier Horizon et membre de Studio Rivage. Comparez les tableaux de bord que Django lui présente sur chaque sous-domaine.</p>
+            <h1 id="heading">Atelier de recherche en imagerie médicale</h1>
+            <p class="lead">Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.</p>
             <div class="actions">
-                <a class="button" href="https://github.com/Smartappli/AIMER_2027/blob/main/README.md#run-the-workshop">Installer en local <span aria-hidden="true">↗</span></a>
-                <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md#test-the-two-roles">Reproduire le test</a>
+                <a class="button" href="https://github.com/Smartappli/AIMER_2027/blob/main/README.md#run-the-workshop">Installer en local</a>
+                <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/atelier.md">Guide de l’atelier</a>
             </div>
             <details>
-                <summary>Comment Django choisit l’espace</summary>
-                <p>Le sous-domaine de la requête détermine le schéma PostgreSQL. Camille retrouve son compte dans les deux espaces. Ses permissions et les invitations dépendent de l’organisation ouverte.</p>
+                <summary>Comment sont attribués les accès ?</summary>
+                <p>Chaque établissement dispose de son sous-domaine. Le propriétaire gère les équipes et leurs membres. Les études partagées nécessitent une invitation.</p>
             </details>
         </section>
         <fieldset class="switcher">
-            <legend>Choisir l’organisation de Camille</legend>
-            <input id="horizon" name="organization" type="radio" aria-controls="horizon-view" checked>
-            <label for="horizon">Atelier Horizon <span>Propriétaire</span></label>
-            <input id="rivage" name="organization" type="radio" aria-controls="rivage-view">
-            <label for="rivage">Studio Rivage <span>Membre</span></label>
+            <legend>Choisir un établissement</legend>
+            <input id="hopital" name="institution" type="radio" aria-controls="hopital-view" checked>
+            <label for="hopital">Hôpital</label>
+            <input id="centre" name="institution" type="radio" aria-controls="centre-view">
+            <label for="centre">Centre de recherche</label>
+            <input id="universite" name="institution" type="radio" aria-controls="universite-view">
+            <label for="universite">Université</label>
             <div class="views">
-                <figure id="horizon-view">
-                    <img src="images/tableau-de-bord.png" alt="Capture du portail d’Atelier Horizon. Camille est propriétaire. Deux comptes figurent dans la liste des membres et une invitation est en attente." width="1620" height="1314">
+                <figure id="hopital-view">
+                    <img src="images/hopital-fr.png" alt="Hôpital Horizon · Propriétaire" width="1180" height="800">
                     <figcaption>
-                        <p>À l’atelier, Camille peut ajouter un membre, renvoyer une invitation ou l’annuler.</p>
-                        <a href="images/tableau-de-bord.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                        <p>À l’hôpital Horizon, Camille gère le service de radiologie et les invitations de son établissement.</p>
+                        <a href="images/hopital-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
                     </figcaption>
                 </figure>
-                <figure id="rivage-view">
-                    <img src="images/espace-membre.png" alt="Capture de Studio Rivage. Le même compte Camille a le rôle Membre, la période d’essai est en cours et la date de paiement est vide." width="1620" height="695">
+                <figure id="centre-view">
+                    <img src="images/centre-fr.png" alt="Centre de recherche Rivage · Propriétaire" width="1180" height="800">
                     <figcaption>
-                        <p>Au studio, Camille peut consulter son rôle, le domaine de l’organisation et l’état de la période d’essai.</p>
-                        <a href="images/espace-membre.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                        <p>Au centre Rivage, Camille ouvre le laboratoire Iris pour y gérer ses membres et ses traitements d’imagerie.</p>
+                        <a href="images/centre-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                </figure>
+                <figure id="universite-view">
+                    <img src="images/universite-fr.png" alt="Université Valmont · Membre" width="1180" height="800">
+                    <figcaption>
+                        <p>À l’université Valmont, Camille retrouve sa faculté de médecine et consulte le catalogue scientifique.</p>
+                        <a href="images/universite-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
                     </figcaption>
                 </figure>
             </div>
         </fieldset>
     </main>
-    <footer aria-label="Liens du projet">
-        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md">Contribuer au projet</a>
+    <footer>
+        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md">Contribuer</a>
         <a href="https://github.com/Smartappli/AIMER_2027/blob/main/LICENSE">Licence AGPLv3</a>
     </footer>
 </body>
