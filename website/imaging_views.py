@@ -178,7 +178,7 @@ async def evidence(request):
         params = {name: request.GET.get(name, "")[:80] for name in ("goal", "format", "model")}
         params["lang"] = get_language() or "fr"
         try:
-            async with httpx.AsyncClient(timeout=15) as session:
+            async with httpx.AsyncClient(timeout=30) as session:
                 response = await session.get(f"{settings.KNOWLEDGE_URL}/recommend", params=params)
                 response.raise_for_status()
                 answer = response.json()

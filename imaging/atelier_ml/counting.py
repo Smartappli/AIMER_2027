@@ -12,6 +12,8 @@ from ultralytics import YOLO, __version__
 
 from .images import open_image, rgb, windows
 
+MAX_DETECTIONS = 3000
+
 
 def counter(weights):
     path = Path(weights or "")
@@ -38,11 +40,19 @@ def predictions(model, src, window, size, confidence, iou):
     _, x, y, width, height = window
     bgr = np.ascontiguousarray(rgb(src.region(*window))[:, :, ::-1])
     output = model.predict(
-        bgr, imgsz=size, conf=confidence, iou=iou, retina_masks=True, max_det=3000, verbose=False
+        bgr,
+        imgsz=size,
+        conf=confidence,
+        iou=iou,
+        retina_masks=True,
+        max_det=MAX_DETECTIONS,
+        verbose=False,
     )[0]
     if output.boxes is None or not len(output.boxes):
         return
     boxes = output.boxes
+    if len(boxes) >= MAX_DETECTIONS:
+        raise ValueError("Detector output reached the per-tile limit; use smaller counting tiles")
     masks = output.masks
     if model.task == "segment" and (masks is None or len(masks.data) != len(boxes)):
         raise ValueError("Missing predicted instance masks")
@@ -163,6 +173,7 @@ def count(cases, model, output, progress, tile=640, overlap_px=128, confidence=0
         "task": model.task,
         "ultralytics": __version__,
         "checkpoint_sha256": model.count_checkpoint_sha256,
+        "max_detections_per_tile": MAX_DETECTIONS,
         "classes": names,
         "cases": results,
     }
