@@ -6,6 +6,8 @@ Les médecins et les chercheurs disposent d’un espace par établissement pour 
 
 [Guide de l’atelier](docs/atelier.md) · [Installation et exploitation](docs/exploitation.md) · [Benchmark et qualité](docs/benchmark.md) · [English](README.en.md)
 
+Le propriétaire de chaque hôpital peut créer des espaces pour ses services ou équipes. Chaque équipe possède son sous-domaine, un responsable, ses membres et ses traitements. [Créer une équipe](docs/atelier.md#créer-un-service-ou-une-équipe)
+
 | Pour… | Dans l’atelier |
 | --- | --- |
 | Délimiter une structure | Fournir des paires image–masque. Albumentations les transforme ensemble, un encodeur timm et un décodeur SMP apprennent la segmentation binaire. |

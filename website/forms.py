@@ -26,3 +26,26 @@ class MemberForm(forms.Form):
         label=tr("Adresse e-mail"),
         widget=forms.EmailInput(attrs={"placeholder": "nom@exemple.be"}),
     )
+
+
+class TeamForm(forms.Form):
+    name = forms.CharField(max_length=100, label=tr("Nom du service ou de l’équipe"))
+    slug = forms.RegexField(
+        r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        max_length=35,
+        label=tr("Sous-domaine"),
+        error_messages={
+            "invalid": tr("Utilisez des minuscules, des chiffres et des tirets entre les mots.")
+        },
+    )
+
+    def __init__(self, hospital, team, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["owner"] = forms.ModelChoiceField(
+            queryset=hospital.user_set.filter(is_active=True).order_by("email"),
+            label=tr("Responsable de l’équipe"),
+            help_text=tr("Choisissez un membre actif de l’hôpital."),
+        )
+        if team:
+            self.fields["slug"].disabled = True
+            self.initial.update(name=team.name, slug=team.slug, owner=team.owner_id)

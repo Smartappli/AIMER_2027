@@ -6,6 +6,14 @@ Le domaine public sert l’administration. Créez d’abord un compte actif dans
 
 Le propriétaire se connecte sur le sous-domaine de l’hôpital. Il peut ajouter un compte existant, envoyer une invitation, la renvoyer, l’annuler ou retirer un membre. Un compte partagé entre deux établissements conserve des rôles et des sessions propres à chaque espace. Le catalogue est accessible aux membres. Les dépôts, les comptes rendus et la progression des calculs sont réservés au propriétaire. Le sélecteur de langue applique la préférence du navigateur à la session suivante.
 
+## Créer un service ou une équipe
+
+1. Connectez-vous avec le compte propriétaire sur le sous-domaine de l’hôpital, par exemple `alpha.localhost:8000`. Ajoutez le futur responsable aux membres de l’hôpital si nécessaire.
+2. Dans **Services et équipes**, choisissez **Créer une équipe**, indiquez son nom et son sous-domaine, puis sélectionnez le responsable. Avec l’identifiant `radiologie`, le portail affiche le lien `radiologie.alpha.localhost:8000`. Un autre hôpital peut réutiliser cet identifiant.
+3. Le responsable se connecte sur ce nouveau domaine. Son tableau de bord permet d’inviter ou de retirer les membres de l’équipe. L’**Atelier d’imagerie** lui permet de lancer les calculs, de suivre leur progression et de télécharger les résultats.
+
+Le propriétaire de l’hôpital peut renommer une équipe et transférer sa responsabilité dans **Gérer l’équipe**. Les invitations, les sessions et les traitements appartiennent à l’espace où ils ont été créés. Une personne peut appartenir à plusieurs équipes. Les anciens traitements de l’hôpital restent sur son tableau de bord.
+
 ## Préparer des données
 
 | Format | Unité de traitement | Annotation de segmentation |

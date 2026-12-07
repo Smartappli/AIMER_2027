@@ -9,10 +9,20 @@ from .models import ImagingJob
 from .storage import assignment, client, result_key, signed
 
 
+def worker_scope(hospital):
+    # Federated jobs read a local dataset mounted for one specific tenant.
+    # Uploaded images can be processed by that tenant or its hospital's worker.
+    return Q(hospital=hospital) | (
+        Q(hospital__parent_hospital=hospital) & ~Q(task=ImagingJob.Task.FEDERATED)
+    )
+
+
 @transaction.atomic
 def claim(hospital):
     now = timezone.now()
-    candidates = ImagingJob.objects.select_for_update(skip_locked=True).filter(hospital=hospital)
+    candidates = ImagingJob.objects.select_for_update(skip_locked=True, of=("self",)).filter(
+        worker_scope(hospital)
+    )
     job = (
         candidates.filter(
             Q(state=ImagingJob.State.QUEUED) | Q(state=ImagingJob.State.RUNNING, expires__lte=now)
@@ -37,8 +47,8 @@ def update(hospital, pk, data):
 
     now = timezone.now()
     job = (
-        ImagingJob.objects.select_for_update()
-        .filter(hospital=hospital, pk=pk, state=ImagingJob.State.RUNNING, expires__gt=now)
+        ImagingJob.objects.select_for_update(of=("self",))
+        .filter(worker_scope(hospital), pk=pk, state=ImagingJob.State.RUNNING, expires__gt=now)
         .first()
     )
     if not job or str(job.lease) != data.get("lease"):

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -157,22 +158,47 @@ for name in ('alpha','beta'):
 
         stack.callback(stop)
         wait_http(url + "/connexion/", "alpha.localhost")
-        browsers = {}
-        for name in ("alpha", "beta"):
+
+        def login(host, owner):
             session = stack.enter_context(
-                httpx.Client(base_url=url, headers={"Host": name + ".localhost"}, trust_env=False)
+                httpx.Client(base_url=url, headers={"Host": host}, trust_env=False)
             )
             session.get("/connexion/").raise_for_status()
             response = session.post(
                 "/connexion/",
                 data={
-                    "username": name + "@example.org",
+                    "username": owner + "@example.org",
                     "password": password,
                     "csrfmiddlewaretoken": session.cookies["csrftoken"],
                 },
             )
             assert response.status_code == 302, response.status_code
-            browsers[name] = session
+            return session
+
+        browsers = {name: login(f"{name}.localhost", name) for name in ("alpha", "beta")}
+        teams = {}
+        for hospital, slug in (
+            ("alpha", "radiologie"),
+            ("alpha", "cardio"),
+            ("beta", "radiologie"),
+        ):
+            admin = browsers[hospital]
+            form = admin.get("/equipes/ajouter/")
+            form.raise_for_status()
+            owner_id = re.search(r'<option value="(\d+)">', form.text)
+            assert owner_id
+            response = admin.post(
+                "/equipes/ajouter/",
+                data={
+                    "name": slug,
+                    "slug": slug,
+                    "owner": owner_id[1],
+                    "csrfmiddlewaretoken": admin.cookies["csrftoken"],
+                },
+            )
+            assert response.status_code == 302, response.status_code
+            host = f"{slug}.{hospital}.localhost"
+            teams[host] = login(host, hospital)
         mlpython = ML / ".venv" / BIN / PY
         env.update(
             HOSPITAL_TOKEN=token,
@@ -192,7 +218,7 @@ model.save(os.environ['COUNT_WEIGHTS'])
 render(128,128,[[0,18,24,36,42],[1,84,48,100,64]],100001).save(os.environ['SMOKE_IMAGE'])
 """
         run([str(mlpython), "-c", build], ML)
-        alpha = browsers["alpha"]
+        alpha = teams.pop("radiologie.alpha.localhost")
         response = alpha.post(
             "/atelier/",
             data={"task": "count", "csrfmiddlewaretoken": alpha.cookies["csrftoken"]},
@@ -212,10 +238,11 @@ with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['
         assert completed["state"] == "done" and completed["completed"] == completed["total"]
         report = alpha.get(completed["download"]).json()
         assert report["unit"] == "instances-per-plane" and len(report["cases"]) == 1
-        assert browsers["beta"].get("/atelier/progress/").json()["jobs"] == []
-        assert browsers["beta"].get(completed["download"]).status_code == 404
+        for isolated in (*browsers.values(), *teams.values()):
+            assert isolated.get("/atelier/progress/").json()["jobs"] == []
+            assert isolated.get(completed["download"]).status_code == 404
         print(
-            "Granian / PostgreSQL 19 / RustFS / Ultralytics: two hospitals, job complete, result isolated."
+            "Granian / PostgreSQL 19 / RustFS / Ultralytics: two hospitals, three teams, isolated results."
         )
 
 
