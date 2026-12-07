@@ -1,0 +1,85 @@
+import albumentations as A
+import numpy as np
+import segmentation_models_pytorch as smp
+import timm
+import torch
+from albumentations.pytorch import ToTensorV2
+from safetensors.torch import save_file
+from torch.utils.data import DataLoader, Dataset
+
+from .images import binary_mask, open_image, rgb, windows
+
+
+class Patches(Dataset):
+    def __init__(self, cases, size=128, tile=512):
+        self.items = []
+        self.transform = A.Compose(
+            [A.Resize(size, size), A.Normalize(mean=(0, 0, 0), std=(1, 1, 1)), ToTensorV2()]
+        )
+        for case in cases:
+            with open_image(case["image"]) as image, open_image(case["mask"], mask=True) as mask:
+                if (
+                    (image.width, image.height, image.planes)
+                    != (mask.width, mask.height, mask.planes)
+                    or (image.affine is None) != (mask.affine is None)
+                    or (image.affine is not None and not np.allclose(image.affine, mask.affine))
+                ):
+                    raise ValueError("Image and mask must share a pixel grid and orientation")
+                self.items.extend((case, window) for window in windows(image, tile))
+        if not self.items:
+            raise ValueError("Empty dataset")
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, index):
+        case, window = self.items[index]
+        with open_image(case["image"]) as image, open_image(case["mask"], mask=True) as mask:
+            pair = self.transform(
+                image=rgb(image.region(*window)), mask=binary_mask(mask.region(*window))
+            )
+        return pair["image"], pair["mask"].unsqueeze(0).float()
+
+
+def network(encoder="resnet18", decoder="unet"):
+    if not timm.is_model(encoder):
+        raise ValueError("Unknown timm encoder")
+    return smp.create_model(
+        decoder,
+        encoder_name=f"tu-{encoder}",
+        encoder_weights=None,
+        in_channels=3,
+        classes=1,
+        activation=None,
+    )
+
+
+def train(model, dataset, epochs, progress, device="cpu"):
+    if not 1 <= epochs <= 100:
+        raise ValueError("Invalid epoch count")
+    loader = DataLoader(dataset, batch_size=2, shuffle=True)
+    total = epochs * len(loader)
+    progress(0, total)
+    model.to(device).train()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003)
+    loss_fn = torch.nn.BCEWithLogitsLoss()
+    done = 0
+    for _ in range(epochs):
+        for images, masks in loader:
+            optimizer.zero_grad(set_to_none=True)
+            loss = loss_fn(model(images.to(device)), masks.to(device))
+            if not torch.isfinite(loss):
+                raise ValueError("Non-finite training loss")
+            loss.backward()
+            optimizer.step()
+            done += 1
+            progress(done, total)
+    return model.cpu()
+
+
+def save_model(model, path, encoder, decoder):
+    save_file(
+        {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()},
+        str(path),
+        metadata={"encoder": encoder, "decoder": decoder, "task": "binary-segmentation"},
+    )

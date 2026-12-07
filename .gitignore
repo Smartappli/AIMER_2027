@@ -1,4 +1,13 @@
 __pycache__/
+/sites/
+/syft-identities/
+/imaging/runs/
+.venv/
+/staticfiles/
+/.env
+/imaging/.coverage*
+/imaging/reports/
+/imaging/catalog.sqlite3
 /.coverage
 /.coverage.*
 /reports/coverage/

@@ -1,47 +1,52 @@
 {% extends "website/base.html" %}
+{% load i18n %}
 {% block content %}
     <header class="page-heading">
-        <p class="overline">Tableau de bord</p>
+        <p class="overline">{% translate "Tableau de bord" %}</p>
         <h1>{{ tenant.name }}</h1>
         {% if domain %}<p class="host">{{ domain.domain }}</p>{% endif %}
     </header>
+    <nav class="workshop-nav" aria-label="{% translate 'Outils de recherche' %}">
+        {% if is_owner %}<a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>{% endif %}
+        <a href="{% url 'website:evidence' %}">{% translate "Catalogue scientifique" %}</a>
+    </nav>
     <dl class="summary">
-        <div><dt>Votre rôle</dt><dd>{% if is_owner %}Propriétaire{% else %}Membre{% endif %}</dd></div>
-        <div><dt>Période d’essai</dt><dd>{{ tenant.on_trial|yesno:"En cours,Non" }}</dd></div>
-        <div><dt>Payé jusqu’au</dt><dd>{% if tenant.paid_until %}{{ tenant.paid_until|date:"d/m/Y" }}{% else %}Non renseigné{% endif %}</dd></div>
+        <div><dt>{% translate "Votre rôle" %}</dt><dd>{% if is_owner %}{% translate "Propriétaire" %}{% else %}{% translate "Membre" %}{% endif %}</dd></div>
+        <div><dt>{% translate "Période d’essai" %}</dt><dd>{% if tenant.on_trial %}{% translate "En cours" %}{% else %}{% translate "Non" %}{% endif %}</dd></div>
+        <div><dt>{% translate "Payé jusqu’au" %}</dt><dd>{% if tenant.paid_until %}{{ tenant.paid_until|date:"d/m/Y" }}{% else %}{% translate "Non renseigné" %}{% endif %}</dd></div>
     </dl>
     {% if is_owner %}
         <div class="members-layout">
             <section aria-labelledby="members-title">
-                <h2 id="members-title">Membres <span class="count">{{ members|length }}</span></h2>
+                <h2 id="members-title">{% translate "Membres" %} <span class="count">{{ members|length }}</span></h2>
                 <ul class="roster">
                     {% for member in members %}
                         <li>
-                            <div><strong>{{ member.email }}</strong><small>{% if member.pk == tenant.owner_id %}Propriétaire{% else %}Membre{% endif %}</small></div>
+                            <div><strong>{{ member.email }}</strong><small>{% if member.pk == tenant.owner_id %}{% translate "Propriétaire" %}{% else %}{% translate "Membre" %}{% endif %}</small></div>
                             {% if member.pk != tenant.owner_id %}
                                 <form method="post" action="{% url 'website:remove-member' member.pk %}">
                                     {% csrf_token %}
-                                    <button class="remove" aria-label="Retirer {{ member.email }}" type="submit">Retirer</button>
+                                    <button class="remove" aria-label="{% translate 'Retirer' %} {{ member.email }}" type="submit">{% translate "Retirer" %}</button>
                                 </form>
                             {% endif %}
                         </li>
                     {% endfor %}
                 </ul>
                 {% if invitations %}
-                    <h2>Invitations en attente</h2>
+                    <h2>{% translate "Invitations en attente" %}</h2>
                     <ul class="roster">
                         {% for invitation in invitations %}
                             <li>
-                                <div><strong>{{ invitation.email }}</strong><small>Invitée le {{ invitation.sent_at|date:"d/m/Y" }}</small></div>
+                                <div><strong>{{ invitation.email }}</strong><small>{% translate "Invitée le" %} {{ invitation.sent_at|date:"d/m/Y" }}</small></div>
                                 <div class="row-actions">
                                     <form method="post" action="{% url 'website:add-member' %}">
                                         {% csrf_token %}
                                         <input type="hidden" name="email" value="{{ invitation.email }}">
-                                        <button class="secondary" type="submit">Renvoyer</button>
+                                        <button class="secondary" type="submit">{% translate "Renvoyer" %}</button>
                                     </form>
                                     <form method="post" action="{% url 'website:cancel-invitation' invitation.pk %}">
                                         {% csrf_token %}
-                                        <button class="remove" type="submit">Annuler</button>
+                                        <button class="remove" type="submit">{% translate "Annuler" %}</button>
                                     </form>
                                 </div>
                             </li>
@@ -50,12 +55,12 @@
                 {% endif %}
             </section>
             <section class="add-panel" aria-labelledby="add-title">
-                <h2 id="add-title">Ajouter un membre</h2>
-                <p>Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail.</p>
+                <h2 id="add-title">{% translate "Ajouter un membre" %}</h2>
+                <p>{% translate "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail." %}</p>
                 <form method="post" action="{% url 'website:add-member' %}" class="stack">
                     {% csrf_token %}
                     <div>{{ member_form.email.label_tag }}{{ member_form.email }}{{ member_form.email.errors }}</div>
-                    <button type="submit">Ajouter à l’espace</button>
+                    <button type="submit">{% translate "Ajouter à l’espace" %}</button>
                 </form>
             </section>
         </div>
