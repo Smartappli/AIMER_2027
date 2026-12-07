@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import jobs, storage
+from .forms import LocalTrainingForm
 from .models import ImagingJob
 
 
@@ -44,6 +45,16 @@ async def recent_jobs(hospital):
     return result
 
 
+def available_tasks(tenant):
+    if tenant.parent_hospital_id and not settings.WORKER_TOKENS.get(tenant.schema_name):
+        return [
+            choice
+            for choice in ImagingJob.Task.choices
+            if choice[0] not in {ImagingJob.Task.FEDERATED, ImagingJob.Task.TRAIN_COUNTER}
+        ]
+    return ImagingJob.Task.choices
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -60,16 +71,17 @@ async def workshop(request):
             error = _("Paramètres de traitement invalides.")
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
+    tasks = available_tasks(request.tenant)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
         {
             "jobs": await recent_jobs(request.tenant),
-            "tasks": ImagingJob.Task.choices,
+            "tasks": tasks,
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
-            "study": settings.FEDERATION_STUDY,
+            "study": settings.FEDERATION_STUDY if ImagingJob.Task.FEDERATED in dict(tasks) else "",
         },
         status=400 if error else 200,
     )
@@ -85,11 +97,25 @@ def submit(request):
     encoder = request.POST.get("encoder", "resnet18")
     decoder = request.POST.get("decoder", "unet")
     if (
-        task not in ImagingJob.Task.values
+        task not in dict(available_tasks(request.tenant))
         or not 1 <= epochs <= 100
         or (encoder not in ENCODERS or decoder not in DECODERS)
     ):
         raise ValueError
+    if task == ImagingJob.Task.TRAIN_COUNTER:
+        form = LocalTrainingForm(request.POST)
+        if request.FILES or not form.is_valid():
+            raise ValidationError(
+                _("Indiquez le jeu de données annoté sur le serveur de votre établissement.")
+            )
+        ImagingJob.objects.create(
+            hospital=request.tenant,
+            task=task,
+            dataset=form.cleaned_data["dataset"],
+            epochs=epochs,
+            state=ImagingJob.State.QUEUED,
+        )
+        return
     if task == ImagingJob.Task.FEDERATED:
         if request.FILES or (encoder, decoder) != ("resnet18", "unet"):
             raise ValidationError(
@@ -131,6 +157,10 @@ async def result(request, pk):
     await require_owner(request)
     job = await aget_object_or_404(ImagingJob, pk=pk, hospital=request.tenant, state="done")
     key = storage.result_key(job)
+    return await stream_result(key, job.pk)
+
+
+async def stream_result(key, job_id):
     obj = await asyncio.to_thread(
         lambda: storage.client().get_object(Bucket=settings.OBJECT_BUCKET, Key=key)
     )
@@ -144,7 +174,7 @@ async def result(request, pk):
             await asyncio.to_thread(body.close)
 
     response = StreamingHttpResponse(chunks(), content_type="application/octet-stream")
-    response["Content-Disposition"] = f'attachment; filename="{job.pk}.{key.rsplit(".", 1)[1]}"'
+    response["Content-Disposition"] = f'attachment; filename="{job_id}.{key.rsplit(".", 1)[1]}"'
     return response
 
 
@@ -178,7 +208,7 @@ async def evidence(request):
         params = {name: request.GET.get(name, "")[:80] for name in ("goal", "format", "model")}
         params["lang"] = get_language() or "fr"
         try:
-            async with httpx.AsyncClient(timeout=15) as session:
+            async with httpx.AsyncClient(timeout=30) as session:
                 response = await session.get(f"{settings.KNOWLEDGE_URL}/recommend", params=params)
                 response.raise_for_status()
                 answer = response.json()

@@ -1,65 +1,63 @@
-# Benchmark longitudinal de comptage
+# Longitudinal counting benchmark
 
-Le benchmark répond à deux questions. Une modification change-t-elle les objets retrouvés sur les mêmes images ? Combien de temps prend le même lot sur un poste comparable ?
+The benchmark runs the workshop’s counting code on fixed images and records which objects it finds, which it misses and how long the batch takes.
 
-## Rejouer la référence publique
+## Reproduce the public baseline
 
 ```sh
 cd imaging
-uv sync --locked --extra syft --python 3.12
-uv run --locked --extra syft python -m benchmarks.count --baseline benchmarks/reference.json
+uv sync --locked --python 3.15.2
+uv run --locked python -m benchmarks.count --baseline benchmarks/reference.json
 ```
 
-Les huit champs du jeu d’essai contiennent 18 formes annotées de deux classes. Ils incluent un champ vide, des objets adjacents et des objets dans des tuiles chevauchantes. Le petit détecteur Ultralytics a été entraîné sur d’autres formes géométriques. Les données, la géométrie des annotations, l’architecture, les poids figés au format safetensors et la référence mesurée sont versionnés. Le banc exécute la chaîne de comptage de l’atelier sur CPU, avec un échauffement, puis cinq passages par défaut. `--repeats` et `--threads` règlent la mesure.
+Eight fields contain 18 annotated shapes in two classes, including an empty field, adjacent objects and overlapping tiles. A small Ultralytics detector was trained on separate synthetic images. The fixtures, annotations, architecture, frozen safetensors weights and baseline are versioned. The CPU run uses a warm-up followed by five measured passes by default. Change `--repeats` and `--threads` as needed.
 
-| Indicateur | Définition |
+| Metric | Definition |
 | --- | --- |
-| MAE | Moyenne des erreurs absolues entre total prédit et total annoté par champ. |
-| MAE par classe et macro-MAE | Erreur par classe sur tous les champs, puis moyenne entre classes. |
-| Biais par classe | Moyenne signée des comptes prédits moins les comptes de référence. |
-| Précision, rappel, FP, FN | Appariement de même classe un-à-un par confiance décroissante avec IoU de boîte ≥ 0,5. |
-| Durée médiane et p95 | Temps du lot complet incluant lecture, inférence, déduplication et écriture du résultat. Le chargement initial et l’échauffement précèdent la mesure. |
+| MAE | Mean absolute difference between predicted and annotated counts per field |
+| Per-class MAE and macro-MAE | Error for each class across fields, then the mean across classes |
+| Per-class bias | Mean signed difference between predicted and reference counts |
+| Precision, recall, FP and FN | One-to-one, same-class matching in descending confidence order with box IoU of at least 0.5 |
+| Median and p95 latency | Full batch read, inference, deduplication and output time after model loading and warm-up |
 
-La référence versionnée donne 18 objets retrouvés et un faux positif, soit une MAE de **0,125 objet par champ** sur ce jeu synthétique. Un total exact peut cacher un objet manqué et une détection erronée. Les rapports conservent donc les deux types d’erreur. Les seuils de la CI concernent ce protocole de régression logicielle. La performance médicale doit être mesurée séparément sur la population et les images du protocole.
+The versioned baseline found all 18 objects and one false positive, giving **0.125 objects per field** in MAE. Correct total counts can conceal a missed object and a false positive, so inspect both. The synthetic protocol measures software regressions. Use independent annotations from the target population to evaluate medical performance.
 
-## Lire l’historique
+## Read the history
 
-Chaque push et pull request déclenche le workflow **Imagerie**. La CI récupère un historique réussi de la branche de référence, ajoute la mesure du commit testé et archive `benchmark-comptage` pendant 90 jours. Les nouveaux artefacts reprennent les points plus anciens. Après une période sans artefact disponible, le suivi repart de la référence versionnée. La synthèse apparaît dans GitHub Actions.
+The imaging workflow runs on pushes and pull requests. It imports the latest available successful baseline-branch history, adds the tested commit and retains the `benchmark-comptage` artifact for 90 days. Each new artifact carries previous points forward. If prior artifacts have expired, the versioned reference supplies the baseline.
 
-| Fichier dans `reports/benchmark/` | Contenu |
+| File under `reports/benchmark/` | Contents |
 | --- | --- |
-| `run.json` | Qualité par classe, durées brutes, versions, processeur, threads, commit, date UTC, empreintes des données et des poids. |
-| `comparison.json` | Comparaison au précédent commit comparable et à la référence figée. |
-| `history.json` | Série des points déjà collectés, dédupliqués par commit et protocole. |
-| `summary.md` | Tableau lisible du résultat courant et des régressions. |
-
-Pour maintenir un historique local :
+| `run.json` | Per-class results, raw timings, versions, CPU, threads, commit, UTC time and data/weight hashes |
+| `comparison.json` | Changes against a comparable previous commit and the frozen baseline |
+| `history.json` | Historical points deduplicated by commit and protocol |
+| `summary.md` | Human-readable results and regressions |
 
 ```sh
-uv run --locked --extra syft python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
+uv run --locked python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
 ```
 
-Les variations de qualité sont comparées à données, poids, résolution, couverture des tuiles et seuils identiques. Une hausse de MAE supérieure à 0,125 ou une baisse de précision ou de rappel supérieure à 0,03 fait échouer le contrôle. Une modification de référence nécessite une régénération explicite et une revue du protocole. Les variations temporelles sont présentées lorsque la machine, le système et le nombre de threads sont comparables. Sur des runners partagés, l’ordonnancement peut affecter les temps.
+Quality comparisons require identical images, weights, resolution, tile overlap and thresholds. An MAE increase greater than 0.125, or a precision or recall decrease greater than 0.03, fails the gate. Changing the reference requires deliberately regenerating and reviewing the protocol. Timing comparisons require comparable machines, operating systems and thread counts. Shared-runner load may affect timings.
 
-## Évaluer un jeu privé sur site
+## Evaluate a private dataset
 
-Préparez les annotations indépendamment de l’inférence. Dans le manifeste JSON, listez les classes dans l’ordre du checkpoint et les boîtes de chaque plan, dans le repère original, avec borne droite et borne basse exclusives. Une image 2D a un plan. Chaque boîte contient `[classe, gauche, haut, droite, bas]`.
+Annotate cases independently of inference. List classes in the checkpoint’s order and boxes in original image coordinates with exclusive right and bottom bounds. Each box is `[class, left, top, right, bottom]`. A 2D image has one plane.
 
 ```json
 {
-  "classes": ["cellule", "marqueur"],
+  "classes": ["cell", "marker"],
   "cases": [
-    {"image": "champ.png", "planes": [[[0, 12, 14, 30, 32], [1, 50, 42, 64, 56]]]}
+    {"image": "field.png", "planes": [[[0, 12, 14, 30, 32], [1, 50, 42, 64, 56]]]}
   ]
 }
 ```
 
 ```sh
-uv run --locked --extra syft python -m benchmarks.count --weights /site/count.pt --manifest /site/evaluation/manifest.json --tile 640 --overlap 128 --output /site/rapports/comptage
+uv run --locked python -m benchmarks.count --weights /site/count.pt --manifest /site/evaluation/manifest.json --tile 640 --overlap 128 --output /site/reports/counting
 ```
 
-Conservez les rapports privés sur le site. Pour comparer une nouvelle série, réutilisez `run.json` comme `--baseline` avec le même protocole. Pour comparer des poids différents, consultez les résultats des deux protocoles sur le même lot et documentez le changement d’empreinte. Une séparation par patient et par établissement permet d’examiner l’effet du changement d’hôpital. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+Keep private outputs on site. Reuse a previous `run.json` as the baseline for the same protocol. To compare different checkpoints, evaluate both on the same held-out cases and record the changed fingerprint. Split by patient and report hospital-specific results to examine differences between sites. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
-## Recréer les poids synthétiques
+## Regenerate the synthetic checkpoint
 
-Depuis `imaging/`, exécutez `uv run --locked --extra syft python benchmarks/train_fixture.py`. Le script utilise la graine 274, génère 96 champs d’entraînement et 24 champs de validation puis apprend un petit détecteur pendant 80 époques. Il réécrit uniquement le fichier de poids synthétiques dans `benchmarks/`. Une révision des poids ouvre une nouvelle série de mesure.
+From `imaging/`, run `uv run --locked python benchmarks/train_fixture.py`. With seed 274 it creates 96 training fields and 24 validation fields, trains the compact detector for 80 epochs and rewrites the synthetic weights in `benchmarks/`. Start a new measurement series when the weights change.

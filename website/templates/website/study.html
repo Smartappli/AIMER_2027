@@ -1,0 +1,64 @@
+{% extends "website/base.html" %}
+{% load i18n static %}
+{% block title %}{{ study.title }}{% endblock %}
+{% block content %}
+    <header class="page-heading">
+        <a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>
+        <h1>{{ study.title }}</h1>
+        <p>{{ study.get_mode_display }} · {{ study.seed.hospital.name }} · {{ study.seed.get_task_display }}</p>
+        {% if study.cancelled %}<p role="status">{% translate "Étude annulée" %}</p>{% endif %}
+        {% if organizer and can_edit %}<a href="{% url 'website:study-edit' study.pk %}">{% translate "Modifier l’étude" %}</a>{% endif %}
+    </header>
+    <div class="members-layout work-area">
+        <section>
+            <h2>{% translate "Participants" %}</h2>
+            <div id="study-progress">
+            <ol class="roster">
+                {% for site in sites %}
+                    <li><div><strong>{{ site.tenant.name }}</strong><small>{{ site.tenant.institution_label }}{% if site.tenant.parent_hospital_id %} · {{ site.tenant.parent_hospital.name }}{% endif %}</small>
+                        {% if site.job %}
+                            <small>{{ site.job.get_state_display }} · {{ site.job.completed }}/{{ site.job.total }}</small>
+                            <progress aria-label="{{ site.tenant.name }}" {% if site.job.total %}value="{{ site.job.completed }}" max="{{ site.job.total }}"{% endif %}></progress>
+                        {% elif site.declined %}<small>{% translate "Invitation déclinée" %}</small>
+                        {% else %}<small>{% translate "En attente de participation" %}</small>{% endif %}</div></li>
+                {% endfor %}
+            </ol>
+            {% for job in aggregations %}
+                <p>{% translate "Agrégation" %} {{ job.iteration }}/{{ study.rounds }} · {{ job.get_state_display }}</p>
+                {% if organizer and job.state == "failed" and not study.cancelled %}
+                    <form method="post" action="{% url 'website:study-action' study.pk %}">
+                        {% csrf_token %}<button type="submit" name="action" value="retry-aggregate">{% translate "Relancer l’agrégation" %}</button>
+                    </form>
+                {% endif %}
+            {% endfor %}
+            {% if final %}<a href="{% url 'website:study-result' study.pk %}">{% translate "Télécharger le modèle commun" %}</a>{% endif %}
+            {% if mine.job.state == "done" %}<a href="{% url 'website:result' mine.job.pk %}">{% translate "Télécharger ma version" %}</a>{% endif %}
+            </div>
+        </section>
+        <section class="add-panel" id="study-training" data-available="{% if can_train %}yes{% else %}no{% endif %}">
+            {% if can_train %}
+                <h2>{% translate "Entraîner sur mes données" %}</h2>
+                <p>{% translate "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement." %}</p>
+                <form method="post" class="stack">
+                    {% csrf_token %}
+                    {{ form.as_div }}
+                    <button type="submit">{% translate "Lancer" %}</button>
+                </form>
+            {% else %}
+                {{ form.errors }}
+                <a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>
+            {% endif %}
+            {% if mine and not mine.job_id and not mine.declined and not study.cancelled %}
+                <form method="post" action="{% url 'website:study-action' study.pk %}">{% csrf_token %}
+                    <button type="submit" class="quiet" name="action" value="decline">{% translate "Décliner l’invitation" %}</button>
+                </form>
+            {% endif %}
+            {% if organizer and not study.cancelled and not final %}
+                <form method="post" action="{% url 'website:study-action' study.pk %}">{% csrf_token %}
+                    <button type="submit" class="quiet" name="action" value="cancel">{% translate "Annuler l’étude" %}</button>
+                </form>
+            {% endif %}
+        </section>
+    </div>
+    <script defer src="{% static 'website/study-progress.js' %}"></script>
+{% endblock %}

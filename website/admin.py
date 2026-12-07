@@ -3,12 +3,13 @@ from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.core.validators import DomainNameValidator, validate_ipv4_address
+from django.db.models import Q
 from django.forms.models import BaseInlineFormSet
 from django.utils.translation import gettext_lazy as tr
 from django_tenants.admin import TenantAdminMixin
 from django_tenants.utils import get_public_schema_name, remove_www, schema_exists
 
-from .models import Client, Domain
+from .models import Client, Domain, ModelStudy, StudySite
 
 
 class ClientForm(forms.ModelForm):
@@ -16,7 +17,7 @@ class ClientForm(forms.ModelForm):
         r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
         max_length=50,
         label=tr("Sous-domaine"),
-        help_text=tr("Par exemple, « acme » crée acme.%(domain)s.")
+        help_text=tr("Par exemple, « radiologie » crée radiologie.%(domain)s.")
         % {"domain": settings.TENANT_USERS_DOMAIN},
         error_messages={
             "invalid": tr("Utilisez des minuscules, des chiffres et des tirets entre les mots.")
@@ -25,13 +26,29 @@ class ClientForm(forms.ModelForm):
 
     class Meta:
         model = Client
-        fields = ("name", "slug", "owner", "paid_until", "on_trial")
+        fields = ("name", "institution_type", "slug", "owner", "paid_until", "on_trial")
         labels = {
             "name": tr("Nom"),
             "owner": tr("Propriétaire"),
             "paid_until": tr("Payé jusqu’au"),
             "on_trial": tr("En essai"),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields.get("institution_type")
+        if isinstance(field, forms.ChoiceField):
+            field.choices = Client.InstitutionType.choices
+            self.initial["institution_type"] = (
+                self.instance.institution_type or Client.InstitutionType.HOSPITAL
+            )
+
+    def clean_institution_type(self):
+        return (
+            self.cleaned_data["institution_type"]
+            or self.instance.institution_type
+            or Client.InstitutionType.HOSPITAL
+        )
 
     def clean_slug(self):
         slug = self.cleaned_data["slug"]
@@ -94,15 +111,47 @@ class DomainInline(admin.TabularInline):
     verbose_name_plural = tr("Domaines")
 
 
+class InstitutionTypeFilter(admin.SimpleListFilter):
+    title = tr("Type d’établissement")
+    parameter_name = "institution_type"
+
+    def lookups(self, request, model_admin):
+        return Client.InstitutionType.choices
+
+    def queryset(self, request, queryset):
+        if kind := self.value():
+            return queryset.filter(
+                Q(institution_type=kind) | Q(parent_hospital__institution_type=kind)
+            )
+        return queryset
+
+
 @admin.register(Client)
 class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
     form = ClientForm
-    fields = ("name", "slug", "owner", "paid_until", "on_trial")
-    list_display = ("name", "primary_domain", "owner", "paid_until", "on_trial")
-    list_filter = ("on_trial",)
+    fields = ClientForm.Meta.fields
+    list_display = (
+        "name",
+        "institution_kind",
+        "parent_hospital",
+        "primary_domain",
+        "owner",
+        "on_trial",
+        "paid_until",
+    )
+    list_filter = (InstitutionTypeFilter, "on_trial")
     search_fields = ("name", "schema_name", "domains__domain", "owner__email")
     ordering = ("name",)
     inlines = (DomainInline,)
+
+    def get_fields(self, request, obj=None):
+        if obj and (obj.parent_hospital_id or obj.schema_name == get_public_schema_name()):
+            return tuple(field for field in self.fields if field != "institution_type")
+        return self.fields
+
+    @admin.display(description=tr("Type d’établissement"))
+    def institution_kind(self, obj):
+        return obj.institution_label
 
     def get_inlines(self, request, obj):
         return self.inlines if obj else ()
@@ -113,7 +162,12 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
         return ("slug",) if obj else ()
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("owner").prefetch_related("domains")
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("owner", "parent_hospital")
+            .prefetch_related("domains")
+        )
 
     @admin.display(description=tr("Domaine principal"))
     def primary_domain(self, obj):
@@ -138,10 +192,52 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
         current = Client.objects.select_for_update().get(pk=obj.pk)
         if "owner" in form.changed_data and obj.owner_id != current.owner_id:
             current.transfer_ownership(obj.owner)
-        fields = [name for name in ("name", "paid_until", "on_trial") if name in form.changed_data]
+        fields = [
+            name
+            for name in ("name", "institution_type", "paid_until", "on_trial")
+            if name in form.changed_data
+        ]
         if fields:
             obj.save(update_fields=[*fields, "modified"])
 
     def has_delete_permission(self, request, obj=None):
         # TenantBase reserves schema deletion for explicit deprovisioning.
+        return False
+
+
+class StudySiteInline(admin.TabularInline):
+    model = StudySite
+    fields = ("position", "tenant", "declined", "job")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ModelStudy)
+class ModelStudyAdmin(admin.ModelAdmin):
+    list_display = ("title", "origin", "mode", "rounds", "cancelled", "created")
+    list_filter = ("mode", "cancelled")
+    search_fields = ("title", "seed__hospital__name", "sites__tenant__name")
+    readonly_fields = ("title", "seed", "mode", "rounds", "created", "cancelled")
+    inlines = [StudySiteInline]
+    actions = ["cancel_studies"]
+
+    @admin.display(description=tr("Établissement d’origine"), ordering="seed__hospital__name")
+    def origin(self, study):
+        return study.seed.hospital.name
+
+    @admin.action(description=tr("Annuler les études sélectionnées"), permissions=["change"])
+    def cancel_studies(self, request, queryset):
+        from .studies import cancel
+
+        for pk in queryset.filter(cancelled=False).values_list("pk", flat=True):
+            cancel(pk)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

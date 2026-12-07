@@ -115,6 +115,12 @@ class CountingTests(unittest.TestCase):
             counter(path)
 
     def test_invalid_predictions_and_settings(self):
+        saturated = Detector([[[2, 2, 4, 4, 1, 0]]])
+        with (
+            patch("atelier_ml.counting.MAX_DETECTIONS", 1),
+            self.assertRaisesRegex(ValueError, "per-tile limit"),
+        ):
+            count([{"image": self.path}], saturated, self.result, lambda *_: None)
         model = Detector([[[2, 2, 2, 2, 1, 0], [2, 2, 4, 4, 1, 0]]])
         model.task = "segment"
         with self.assertRaises(ValueError):
