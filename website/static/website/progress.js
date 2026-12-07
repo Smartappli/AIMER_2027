@@ -1,0 +1,39 @@
+const list = document.getElementById("job-list");
+const errorNotice = document.getElementById("jobs-error");
+
+function row(job) {
+    const item = document.createElement("li");
+    const box = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = job.task;
+    const label = document.createElement("small");
+    label.textContent = job.total ? `${job.label} · ${job.completed}/${job.total}` : job.label;
+    box.append(title, label);
+    if (job.state === "running" || job.total) {
+        const bar = document.createElement("progress");
+        bar.setAttribute("aria-label", job.task);
+        if (job.total) { bar.max = job.total; bar.value = job.completed; }
+        box.append(bar);
+    }
+    if (job.download) {
+        const link = document.createElement("a");
+        link.href = job.download;
+        link.textContent = list.dataset.result;
+        box.append(link);
+    }
+    item.append(box);
+    return item;
+}
+
+async function refresh() {
+    try {
+        const response = await fetch(list.dataset.url, {cache: "no-store"});
+        if (response.status === 403 || response.redirected) { location.reload(); return; }
+        if (!response.ok) throw new Error();
+        const {jobs} = await response.json();
+        if (jobs.length) list.replaceChildren(...jobs.map(row));
+        errorNotice.hidden = true;
+    } catch { errorNotice.hidden = false; }
+    window.setTimeout(refresh, document.hidden ? 15000 : 3000);
+}
+window.setTimeout(refresh, 1500);

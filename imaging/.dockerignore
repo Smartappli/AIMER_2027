@@ -1,0 +1,9 @@
+.venv
+__pycache__
+**/__pycache__
+.coverage*
+reports
+*.sqlite3
+*.pt
+*.safetensors
+datasets

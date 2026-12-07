@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Langue"
+msgstr "Langue"
+
+msgid "Appliquer"
+msgstr "Appliquer"
+
+msgid "Déconnexion"
+msgstr "Déconnexion"
+
+msgid "Tableau de bord"
+msgstr "Tableau de bord"
+
+msgid "Votre rôle"
+msgstr "Votre rôle"
+
+msgid "Propriétaire"
+msgstr "Propriétaire"
+
+msgid "Membre"
+msgstr "Membre"
+
+msgid "Période d’essai"
+msgstr "Période d’essai"
+
+msgid "En cours"
+msgstr "En cours"
+
+msgid "Non"
+msgstr "Non"
+
+msgid "Payé jusqu’au"
+msgstr "Payé jusqu’au"
+
+msgid "Non renseigné"
+msgstr "Non renseigné"
+
+msgid "Membres"
+msgstr "Membres"
+
+msgid "Retirer"
+msgstr "Retirer"
+
+msgid "Invitations en attente"
+msgstr "Invitations en attente"
+
+msgid "Invitée le"
+msgstr "Invitée le"
+
+msgid "Renvoyer"
+msgstr "Renvoyer"
+
+msgid "Annuler"
+msgstr "Annuler"
+
+msgid "Ajouter un membre"
+msgstr "Ajouter un membre"
+
+msgid "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail."
+msgstr "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail."
+
+msgid "Ajouter à l’espace"
+msgstr "Ajouter à l’espace"
+
+msgid "Invitation"
+msgstr "Invitation"
+
+msgid "Rejoindre l’espace"
+msgstr "Rejoindre l’espace"
+
+msgid "Invitation pour"
+msgstr "Invitation pour"
+
+msgid "Accepter l’invitation"
+msgstr "Accepter l’invitation"
+
+msgid "Connexion"
+msgstr "Connexion"
+
+msgid "Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace."
+msgstr "Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace."
+
+msgid "Se connecter"
+msgstr "Se connecter"
+
+msgid "Outils de recherche"
+msgstr "Outils de recherche"
+
+msgid "Atelier d’imagerie"
+msgstr "Atelier d’imagerie"
+
+msgid "Catalogue scientifique"
+msgstr "Catalogue scientifique"
+
+msgid "Traitements de l’établissement"
+msgstr "Traitements de l’établissement"
+
+msgid "Actualisation interrompue. Nouvelle tentative en cours."
+msgstr "Actualisation interrompue. Nouvelle tentative en cours."
+
+msgid "Télécharger le résultat"
+msgstr "Télécharger le résultat"
+
+msgid "Aucun traitement lancé."
+msgstr "Aucun traitement lancé."
+
+msgid "Lancer un traitement"
+msgstr "Lancer un traitement"
+
+msgid "Traitement"
+msgstr "Traitement"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Masques binaires"
+msgstr "Masques binaires"
+
+msgid "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
+msgstr "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
+
+msgid "Encodeur de segmentation"
+msgstr "Encodeur de segmentation"
+
+msgid "Décodeur de segmentation"
+msgstr "Décodeur de segmentation"
+
+msgid "Étude fédérée"
+msgstr "Étude fédérée"
+
+msgid "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
+msgstr "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
+
+msgid "Époques locales"
+msgstr "Époques locales"
+
+msgid "Lancer"
+msgstr "Lancer"
+
+msgid "Objectif"
+msgstr "Objectif"
+
+msgid "Segmentation"
+msgstr "Segmentation"
+
+msgid "Classification"
+msgstr "Classification"
+
+msgid "Format des données"
+msgstr "Format des données"
+
+msgid "Architecture ou variante"
+msgstr "Architecture ou variante"
+
+msgid "Rechercher"
+msgstr "Rechercher"
+
+msgid "Pistes pour votre protocole de recherche"
+msgstr "Pistes pour votre protocole de recherche"
+
+msgid "Aucune référence arXiv vérifiée."
+msgstr "Aucune référence arXiv vérifiée."
+
+msgid "Aucun modèle correspondant."
+msgstr "Aucun modèle correspondant."
+
+msgid "Établissement de santé"
+msgstr "Établissement de santé"
+
+msgid "Établissements de santé"
+msgstr "Établissements de santé"
+
+msgid "Entraînement de segmentation"
+msgstr "Entraînement de segmentation"
+
+msgid "Comptage d’instances"
+msgstr "Comptage d’instances"
+
+msgid "Entraînement fédéré"
+msgstr "Entraînement fédéré"
+
+msgid "Transfert"
+msgstr "Transfert"
+
+msgid "En attente"
+msgstr "En attente"
+
+msgid "Terminé"
+msgstr "Terminé"
+
+msgid "Échec"
+msgstr "Échec"
+
+msgid "Paramètres de traitement invalides."
+msgstr "Paramètres de traitement invalides."
+
+msgid "Stockage indisponible. Réessayez le transfert."
+msgstr "Stockage indisponible. Réessayez le transfert."
+
+msgid "L’étude fédérée utilise les images locales et le modèle resnet18 / unet."
+msgstr "L’étude fédérée utilise les images locales et le modèle resnet18 / unet."
+
+msgid "Le catalogue est temporairement indisponible."
+msgstr "Le catalogue est temporairement indisponible."
+
+msgid "Fichier vide, format non pris en charge ou nom en double."
+msgstr "Fichier vide, format non pris en charge ou nom en double."
+
+msgid "Associez chaque image à un masque de même nom pour la segmentation."
+msgstr "Associez chaque image à un masque de même nom pour la segmentation."
+
+msgid "Administration des établissements de santé"
+msgstr "Administration des établissements de santé"
+
+msgid "Administration · AIMER2027"
+msgstr "Administration · AIMER2027"
+
+msgid "Administration centrale"
+msgstr "Administration centrale"
+
+msgid "Adresse e-mail"
+msgstr "Adresse e-mail"
+
+msgid "Mot de passe"
+msgstr "Mot de passe"
+
+msgid "Sous-domaine"
+msgstr "Sous-domaine"
+
+msgid "Nom"
+msgstr "Nom"
+
+msgid "En essai"
+msgstr "En essai"
+
+msgid "Cet identifiant est réservé ou déjà utilisé."
+msgstr "Cet identifiant est réservé ou déjà utilisé."
+
+msgid "Ce sous-domaine est déjà attribué."
+msgstr "Ce sous-domaine est déjà attribué."
+
+msgid "Nom de domaine"
+msgstr "Nom de domaine"
+
+msgid "Principal"
+msgstr "Principal"
+
+msgid "Conservez exactement un domaine principal."
+msgstr "Conservez exactement un domaine principal."
+
+msgid "Domaine principal"
+msgstr "Domaine principal"
+
+msgid "Domaines"
+msgstr "Domaines"
+
+msgid "domaine"
+msgstr "domaine"
+
+msgid "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+msgstr "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+
+msgid "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+msgstr "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+
+msgid "Ce compte ne peut pas être ajouté."
+msgstr "Ce compte ne peut pas être ajouté."
+
+msgid "Ce compte est déjà membre de cet espace."
+msgstr "Ce compte est déjà membre de cet espace."
+
+msgid "L’invitation a été annulée."
+msgstr "L’invitation a été annulée."
+
+msgid "Invitation acceptée. Vous pouvez vous connecter à cet espace."
+msgstr "Invitation acceptée. Vous pouvez vous connecter à cet espace."
+
+msgid "Invitation à un espace AIMER2027"
+msgstr "Invitation à un espace AIMER2027"
+
+msgid "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+msgstr "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+
+msgid "Une invitation a été envoyée à %(email)s."
+msgstr "Une invitation a été envoyée à %(email)s."
+
+msgid "%(email)s a rejoint l’espace."
+msgstr "%(email)s a rejoint l’espace."
+
+msgid "L’accès de %(email)s à cet espace a été retiré."
+msgstr "L’accès de %(email)s à cet espace a été retiré."
+
+msgid "Par exemple, « acme » crée acme.%(domain)s."
+msgstr "Par exemple, « acme » crée acme.%(domain)s."
+
+msgid "Vous êtes invité à rejoindre %(name)s."
+msgstr "Vous êtes invité à rejoindre %(name)s."
