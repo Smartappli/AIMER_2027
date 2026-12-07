@@ -29,7 +29,7 @@ pass_filenames = false
 id = "uv-lock-imagerie"
 name = "Vérifier le verrou du service imagerie"
 language = "system"
-entry = "uv lock --project imaging --check"
+entry = "uv lock --project imaging --python 3.12 --check"
 files = '^imaging/(pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
