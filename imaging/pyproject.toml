@@ -17,10 +17,10 @@ dependencies = [
     "segmentation-models-pytorch==0.6.0",
     "starlette>=0.46,<2",
     "timm==1.0.31",
-    "torch==2.9.1+cpu; sys_platform != 'darwin'",
-    "torch==2.9.1; sys_platform == 'darwin'",
-    "torchvision==0.24.1+cpu; sys_platform != 'darwin'",
-    "torchvision==0.24.1; sys_platform == 'darwin'",
+    "torch==2.13.0+cpu; sys_platform != 'darwin'",
+    "torch==2.13.0; sys_platform == 'darwin'",
+    "torchvision==0.28.0+cpu; sys_platform != 'darwin'",
+    "torchvision==0.28.0; sys_platform == 'darwin'",
     "ultralytics>=8.3,<9",
 ]
 
@@ -29,6 +29,15 @@ dev = ["coverage==7.18.0", "tifffile>=2025.10.16"]
 
 [project.optional-dependencies]
 syft = ["syft-flwr==0.5.3"]
+
+[tool.uv]
+# syft-flwr requests the simulation and public-dataset examples as dependencies.
+# Our sites train on local images over gRPC or SyftBox. Neither transport uses these.
+exclude-dependencies = ["ray", "flwr-datasets"]
+# Flower 1.25 supplies the wire format expected by syft-flwr 0.5.3.
+# Its crypto pin and syft-core's glob pin predate the security fixes.
+override-dependencies = ["cryptography>=50.0.0,<51", "wcmatch>=11.2,<12"]
+constraint-dependencies = ["fsspec>=2026.6.0"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
