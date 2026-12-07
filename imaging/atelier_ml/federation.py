@@ -12,10 +12,10 @@ from torch.utils.data import DataLoader
 from .training import Patches, network, train
 
 
-def dataset_at_site(directory, study):
+def dataset_at_site(directory, study=None):
     root = Path(directory).resolve(strict=True)
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["study"] != study:
+    if study is not None and manifest.get("study") != study:
         raise ValueError("Local dataset belongs to another federation")
     cases = []
     for item in manifest["cases"]:
@@ -30,9 +30,10 @@ def dataset_at_site(directory, study):
 
 
 class Site(fl.client.NumPyClient):
-    def __init__(self, model, data, study, epochs, progress):
+    def __init__(self, model, data, study, epochs, progress, tracking=None):
         self.model, self.data, self.study, self.epochs = model, data, study, epochs
         self.progress = progress
+        self.tracking = tracking
         self.finished = False
 
     def get_parameters(self, config):
@@ -54,7 +55,14 @@ class Site(fl.client.NumPyClient):
         def progress(done, total):
             self.progress((round_id - 1) * (total + 1) + done, rounds * (total + 1))
 
-        train(self.model, self.data, self.epochs, progress)
+        train(
+            self.model,
+            self.data,
+            self.epochs,
+            progress,
+            tracking=self.tracking,
+            first_epoch=(round_id - 1) * self.epochs,
+        )
         return self.get_parameters({}), len(self.data), {}
 
     def evaluate(self, parameters, config):
@@ -69,14 +77,12 @@ class Site(fl.client.NumPyClient):
         steps = self.epochs * ((len(self.data) + 1) // 2) + 1
         self.progress(config["round"] * steps, config["rounds"] * steps)
         self.finished = config["round"] == config["rounds"]
+        if self.tracking:
+            self.tracking.metric("federated_local_bce", loss / len(self.data), config["round"])
         return loss / len(self.data), len(self.data), {}
 
 
 def launch_site(site):
-    if os.environ.get("FEDERATION_TRANSPORT", "grpc") == "syft":
-        from .syft import run_site
-
-        return run_site(site)
     ca = os.environ.get("FLOWER_CA")
     insecure = os.environ.get("FLOWER_DEMO_INSECURE") == "1"
     if not ca and not insecure:
@@ -100,10 +106,6 @@ class StudyAverage(fl.server.strategy.FedAvg):
 
 
 def coordinate():
-    if os.environ.get("FEDERATION_TRANSPORT", "grpc") == "syft":
-        from .syft import run_server
-
-        return run_server()
     sites = int(os.environ.get("FLOWER_SITES", "2"))
     rounds = int(os.environ.get("FLOWER_ROUNDS", "1"))
     study = os.environ["FLOWER_STUDY"]

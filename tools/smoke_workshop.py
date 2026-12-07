@@ -208,6 +208,7 @@ for name in ('alpha','beta'):
             SMOKE_IMAGE=str(Path(tmp) / "phantom.png"),
         )
         build = """import os
+from pathlib import Path
 from safetensors.torch import load_file
 from ultralytics import YOLO
 from benchmarks.fixtures import HERE, render
@@ -216,6 +217,15 @@ model.model.load_state_dict(load_file(str(HERE/'phantoms.safetensors')))
 model.model.names={0:'cell',1:'marker'}
 model.save(os.environ['COUNT_WEIGHTS'])
 render(128,128,[[0,18,24,36,42],[1,84,48,100,64]],100001).save(os.environ['SMOKE_IMAGE'])
+for who, offset in (('alpha', 0), ('beta', 8)):
+    ds = Path(os.environ['SMOKE_IMAGE']).parent / who / 'fields'
+    (ds / 'images/train').mkdir(parents=True)
+    (ds / 'labels/train').mkdir(parents=True)
+    (ds / 'data.yaml').write_text('train: images/train\\nnames: [cell, marker]\\n')
+    for i in range(2):
+        x = 20 + offset
+        render(64, 64, [[i,x,16,x+16,32]], 410+i+offset).save(ds / f'images/train/{i}.png')
+        (ds / f'labels/train/{i}.txt').write_text(f'{i} {(x+8)/64} 0.375 0.25 0.25\\n')
 """
         run([str(mlpython), "-c", build], ML)
         alpha = teams.pop("radiologie.alpha.localhost")
@@ -241,8 +251,62 @@ with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['
         for isolated in (*browsers.values(), *teams.values()):
             assert isolated.get("/atelier/progress/").json()["jobs"] == []
             assert isolated.get(completed["download"]).status_code == 404
+
+        def post(browser, path, **values):
+            return browser.post(
+                path, data={**values, "csrfmiddlewaretoken": browser.cookies["csrftoken"]}
+            )
+
+        def run_site(name):
+            env.update(
+                HOSPITAL_TOKEN=json.loads(env["HOSPITAL_WORKER_TOKENS"])[name],
+                HOSPITAL_HOST=f"{name}.localhost",
+                SITE_DATASETS_DIR=str(Path(tmp) / name),
+                COUNT_TRAIN_SIZE="64",
+            )
+            run([str(mlpython), "-c", jobrun], ML)
+
+        first, second = browsers["alpha"], browsers["beta"]
+        assert (
+            post(first, "/atelier/", task="train_counter", dataset="fields", epochs=1).status_code
+            == 302
+        )
+        run_site("alpha")
+        seed = first.get("/atelier/progress/").json()["jobs"][0]
+        assert seed["state"] == "done"
+        for mode in ("individual", "successive", "average"):
+            created = post(
+                first,
+                "/atelier/etudes/",
+                title=mode,
+                seed=seed["id"],
+                mode=mode,
+                rounds=1,
+                participants="alpha.localhost,beta.localhost",
+            )
+            assert created.status_code == 302, created.text[:300]
+            study = created.headers["location"]
+            if mode == "successive":
+                assert post(second, study, dataset="fields", epochs=1).status_code == 400
+            for name in ("alpha", "beta"):
+                assert post(browsers[name], study, dataset="fields", epochs=1).status_code == 302
+                run_site(name)
+            if mode == "average":
+                run_site("alpha")
+            endpoint = study + "result/"
+            if mode == "individual":
+                assert first.get(endpoint).status_code == 404
+                own = second.get("/atelier/progress/").json()["jobs"][0]
+                assert (
+                    second.get(own["download"]).is_success
+                    and first.get(own["download"]).status_code == 404
+                )
+            else:
+                one, two = first.get(endpoint), second.get(endpoint)
+                assert one.is_success and one.content and one.content == two.content
+                assert alpha.get(endpoint).status_code == 404
         print(
-            "Granian / PostgreSQL 19 / RustFS / Ultralytics: two hospitals, three teams, isolated results."
+            "Granian / PostgreSQL 19 / RustFS / Ultralytics: two hospitals, three teams, private adaptations, successive training and Flower averaging."
         )
 
 

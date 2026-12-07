@@ -54,7 +54,7 @@ def network(encoder="resnet18", decoder="unet"):
     )
 
 
-def train(model, dataset, epochs, progress, device="cpu"):
+def train(model, dataset, epochs, progress, device="cpu", *, tracking=None, first_epoch=0):
     if not 1 <= epochs <= 100:
         raise ValueError("Invalid epoch count")
     loader = DataLoader(dataset, batch_size=2, shuffle=True)
@@ -64,7 +64,8 @@ def train(model, dataset, epochs, progress, device="cpu"):
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003)
     loss_fn = torch.nn.BCEWithLogitsLoss()
     done = 0
-    for _ in range(epochs):
+    for epoch in range(1, epochs + 1):
+        sum_loss = 0.0
         for images, masks in loader:
             optimizer.zero_grad(set_to_none=True)
             loss = loss_fn(model(images.to(device)), masks.to(device))
@@ -72,14 +73,21 @@ def train(model, dataset, epochs, progress, device="cpu"):
                 raise ValueError("Non-finite training loss")
             loss.backward()
             optimizer.step()
+            if tracking:
+                sum_loss += loss.detach().item() * len(images)
             done += 1
             progress(done, total)
+        if tracking:
+            tracking.metric("train_bce", sum_loss / len(dataset), first_epoch + epoch)
     return model.cpu()
 
 
-def save_model(model, path, encoder, decoder):
+def save_model(model, path, encoder, decoder, training_examples=None):
+    metadata = {"encoder": encoder, "decoder": decoder, "task": "binary-segmentation"}
+    if training_examples is not None:
+        metadata["training_examples"] = str(training_examples)
     save_file(
         {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()},
         str(path),
-        metadata={"encoder": encoder, "decoder": decoder, "task": "binary-segmentation"},
+        metadata=metadata,
     )

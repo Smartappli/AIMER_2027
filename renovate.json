@@ -2,10 +2,17 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
-      "description": "Conserver Python 3.12 pour le service d’imagerie et ses roues PyTorch CPU",
-      "matchFileNames": ["imaging/pyproject.toml", "imaging/Dockerfile"],
+      "description": "Keep the portal on Python 3.15",
+      "matchPackageNames": [
+        "python"
+      ],
+      "allowedVersions": "/^3\\.15([.-]|$)/"
+    },
+    {
+      "description": "Keep the imaging interpreter, container and CI on the same patch",
       "matchPackageNames": ["python"],
-      "allowedVersions": "/^3\\.12([.-]|$)/"
+      "matchFileNames": ["imaging/**", ".github/workflows/imaging.yml"],
+      "allowedVersions": "/^3\\.15\\.2(-|$)/"
     }
   ]
 }

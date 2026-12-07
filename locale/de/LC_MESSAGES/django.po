@@ -338,3 +338,135 @@ msgstr "Beispielsweise erzeugt „acme“ die Adresse acme.%(domain)s."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "Sie sind eingeladen, %(name)s beizutreten."
+
+msgid "Agrégation"
+msgstr "Aggregation"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Ausgewählte Studien abbrechen"
+
+msgid "Annuler l’étude"
+msgstr "Studie abbrechen"
+
+msgid "Annulé"
+msgstr "Abgebrochen"
+
+msgid "Aucune étude pour le moment."
+msgstr "Noch keine Studien vorhanden."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "Diese Studie wurde bereits gestartet oder abgebrochen."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Jedes teilnehmende Team benötigt einen eigenen Worker."
+
+msgid "Créer l’étude"
+msgstr "Studie erstellen"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Teilnehmende Domains in Reihenfolge"
+
+msgid "Décliner l’invitation"
+msgstr "Einladung ablehnen"
+
+msgid "En attente de participation"
+msgstr "Teilnahme ausstehend"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Zählmodell trainieren"
+
+msgid "Entraîner sur mes données"
+msgstr "Mit meinen Daten trainieren"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Geben Sie den annotierten Datensatz auf dem Server Ihrer Einrichtung an."
+
+msgid "Invitation déclinée"
+msgstr "Einladung abgelehnt"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Laden Sie mindestens eine andere Einrichtung ein und nennen Sie jeden Teilnehmer nur einmal."
+
+msgid "Jeu de données local"
+msgstr "Lokaler Datensatz"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Lokaler Datensatz für das Training des Zählmodells"
+
+msgid "La participation à cette étude est fermée."
+msgstr "Die Teilnahme an dieser Studie ist geschlossen."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Das Modell des vorherigen Schritts steht noch aus."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "Der Modellspeicher ist nicht verfügbar."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Teilnehmer können eigene Versionen trainieren, Gewichte der Reihe nach weitergeben oder ihre Aktualisierungen mit Flower mitteln."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Runden gelten für die föderierte Mittelung."
+
+msgid "Mode d’entraînement"
+msgstr "Trainingsmodus"
+
+msgid "Modifier l’étude"
+msgstr "Studie bearbeiten"
+
+msgid "Modèle commun successif"
+msgstr "Schrittweise gemeinsames Modell"
+
+msgid "Modèle de départ"
+msgstr "Ausgangsmodell"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Föderierte Mittelung mit Flower"
+
+msgid "Nom de l’étude"
+msgstr "Studienname"
+
+msgid "Partager un modèle entraîné"
+msgstr "Trainiertes Modell teilen"
+
+msgid "Participants"
+msgstr "Teilnehmer"
+
+msgid "Relancer l’agrégation"
+msgstr "Aggregation erneut starten"
+
+msgid "Rondes Flower"
+msgstr "Flower-Runden"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Geben Sie den Namen des Datensatzes auf dem Server Ihrer Einrichtung ein."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Trennen Sie Domains mit Kommas, etwa beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Gemeinsames Modell herunterladen"
+
+msgid "Télécharger ma version"
+msgstr "Meine Version herunterladen"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "Eine Teilnehmer-Domain ist unbekannt."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Die föderierte Mittelung erfordert mindestens zwei Standorte."
+
+msgid "Versions individuelles"
+msgstr "Individuelle Versionen"
+
+msgid "Établissement d’origine"
+msgstr "Ursprungseinrichtung"
+
+msgid "Étude annulée"
+msgstr "Studie abgebrochen"
+
+msgid "Études de votre espace"
+msgstr "Studien in Ihrem Arbeitsbereich"
+
+msgid "Études entre établissements"
+msgstr "Krankenhausübergreifende Studien"
