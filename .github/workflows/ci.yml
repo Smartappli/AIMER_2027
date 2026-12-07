@@ -17,12 +17,26 @@ jobs:
         with:
           version: "0.13.13"
           python-version: "3.15"
+      - name: Tester les seuils de couverture
+        run: uv run --locked python -m unittest discover -s .github/scripts
       - name: Vérifier tous les fichiers suivis
-        run: uv run --locked prek run --stage pre-commit --all-files
+        shell: bash
+        run: |
+          uv run --locked prek run --stage pre-commit --all-files --color never 2>&1 | tee "$RUNNER_TEMP/prek.txt"
+      - name: Résumer les contrôles statiques
+        if: ${{ !cancelled() }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/prek.txt" ]]; then
+            echo '### Contrôles statiques' >> "$GITHUB_STEP_SUMMARY"
+            sed -nE '/\.{2,}.*(Passed|Failed|Skipped)$/s/^/    /p' "$RUNNER_TEMP/prek.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   django:
     name: Tests Django sur deux locataires
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     env:
       PGPASSWORD: django-ci
     services:
@@ -45,7 +59,42 @@ jobs:
         with:
           version: "0.13.13"
           python-version: "3.15"
-      - name: Exécuter la suite Django
+      - name: Rechercher la couverture du commit de référence
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then exit 0; fi
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --event push \
+            --branch "$BASE_BRANCH" --commit "$BASE_SHA" --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$run_id" ]] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name couverture --dir "$RUNNER_TEMP/coverage-base"; then
+            echo "COVERAGE_BASE_REPORT=$RUNNER_TEMP/coverage-base/coverage.json" >> "$GITHUB_ENV"
+            echo "[Mesure de référence](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run_id})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Tester les locataires et vérifier la couverture
         env:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
         run: uv run --locked prek run --stage pre-push --all-files --verbose
+      - name: Générer les rapports de couverture
+        id: reports
+        if: ${{ !cancelled() && hashFiles('.coverage') != '' }}
+        run: |
+          if [[ ! -s reports/coverage/coverage.json ]]; then
+            echo 'Mesure partielle après interruption des tests.' >> "$GITHUB_STEP_SUMMARY"
+            uv run --locked coverage json --fail-under=0
+          fi
+          uv run --locked coverage html --fail-under=0
+          uv run --locked coverage xml --fail-under=0
+      - name: Archiver la couverture
+        if: ${{ !cancelled() && steps.reports.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: couverture
+          path: reports/coverage/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
