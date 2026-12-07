@@ -2,7 +2,7 @@
 
 Pour travailler sur le portail, installez les dépendances avec uv et démarrez PostgreSQL. Pour modifier la visite publique, ouvrez `docs/index.html` ou `docs/en/index.html` dans votre navigateur. [Installation en français](README.md#démarrer-en-local)
 
-To work on the portal, install the dependencies with uv and start PostgreSQL. To edit the public tour, open either HTML page in your browser. The screenshots use fictional organizations and `.example` addresses. [Setup in English](README.en.md#run-locally)
+To work on the portal, install the dependencies with uv and start PostgreSQL. To edit the public tour, open either HTML page in your browser. The screenshots use fictional organizations and `.example` addresses. [Setup in English](README.en.md#local-setup)
 
 ## Test the two roles
 
@@ -24,6 +24,21 @@ Describe the behavior you observed and expected, including the subdomain and the
 uv run --locked prek run --stage pre-commit --all-files
 uv run --locked prek run --stage pre-push --all-files --verbose
 ```
+
+## Imagerie et SyftBox
+
+Le service imagerie utilise son propre environnement Python 3.12. Exécutez les tests avec l’extra Syft pour inclure une ronde chiffrée entre deux établissements. Depuis `imaging/`, lancez les commandes suivantes.
+
+```sh
+uv sync --locked --extra syft
+uv run --locked --extra syft coverage erase
+uv run --locked --extra syft coverage run -m unittest discover -s tests
+uv run --locked --extra syft coverage combine
+uv run --locked --extra syft python ../.github/scripts/coverage_quality.py
+uv run --locked --extra syft python -m benchmarks.count --baseline benchmarks/reference.json
+```
+
+Depuis la racine, `uv run --locked python tools/smoke_workshop.py` démarre un PostgreSQL 19 et un RustFS jetables dans Docker, lance Granian, connecte deux hôpitaux et vérifie le comptage réel jusqu’au téléchargement. Les deux environnements uv doivent être installés. [Guide du benchmark](docs/benchmark.md)
 
 ## Coverage
 

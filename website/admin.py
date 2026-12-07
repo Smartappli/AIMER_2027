@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.core.validators import DomainNameValidator, validate_ipv4_address
 from django.forms.models import BaseInlineFormSet
+from django.utils.translation import gettext_lazy as tr
 from django_tenants.admin import TenantAdminMixin
 from django_tenants.utils import get_public_schema_name, remove_www, schema_exists
 
@@ -14,10 +15,11 @@ class ClientForm(forms.ModelForm):
     slug = forms.RegexField(
         r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
         max_length=50,
-        label="Sous-domaine",
-        help_text=f"Par exemple, « acme » crée acme.{settings.TENANT_USERS_DOMAIN}.",
+        label=tr("Sous-domaine"),
+        help_text=tr("Par exemple, « acme » crée acme.%(domain)s.")
+        % {"domain": settings.TENANT_USERS_DOMAIN},
         error_messages={
-            "invalid": "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+            "invalid": tr("Utilisez des minuscules, des chiffres et des tirets entre les mots.")
         },
     )
 
@@ -25,10 +27,10 @@ class ClientForm(forms.ModelForm):
         model = Client
         fields = ("name", "slug", "owner", "paid_until", "on_trial")
         labels = {
-            "name": "Nom",
-            "owner": "Propriétaire",
-            "paid_until": "Payé jusqu’au",
-            "on_trial": "En essai",
+            "name": tr("Nom"),
+            "owner": tr("Propriétaire"),
+            "paid_until": tr("Payé jusqu’au"),
+            "on_trial": tr("En essai"),
         }
 
     def clean_slug(self):
@@ -40,9 +42,9 @@ class ClientForm(forms.ModelForm):
             or schema_exists(schema)
             or Client.objects.filter(schema_name__iexact=schema).exists()
         ):
-            raise ValidationError("Cet identifiant est réservé ou déjà utilisé.")
+            raise ValidationError(tr("Cet identifiant est réservé ou déjà utilisé."))
         if Domain.objects.filter(domain__iexact=f"{slug}.{settings.TENANT_USERS_DOMAIN}").exists():
-            raise ValidationError("Ce sous-domaine est déjà attribué.")
+            raise ValidationError(tr("Ce sous-domaine est déjà attribué."))
         return slug
 
 
@@ -50,7 +52,7 @@ class DomainForm(forms.ModelForm):
     class Meta:
         model = Domain
         fields = ("domain", "is_primary")
-        labels = {"domain": "Nom de domaine", "is_primary": "Principal"}
+        labels = {"domain": tr("Nom de domaine"), "is_primary": tr("Principal")}
 
     def clean_domain(self):
         host = remove_www(self.cleaned_data["domain"].lower().removesuffix("."))
@@ -62,7 +64,7 @@ class DomainForm(forms.ModelForm):
                     validate_ipv4_address(host)
                 except ValidationError as error:
                     raise ValidationError(
-                        "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+                        tr("Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin.")
                     ) from error
         return host
 
@@ -80,7 +82,7 @@ class DomainFormSet(BaseInlineFormSet):
             and form.cleaned_data.get("domain")
         )
         if primary_count != 1:
-            raise ValidationError("Conservez exactement un domaine principal.")
+            raise ValidationError(tr("Conservez exactement un domaine principal."))
 
 
 class DomainInline(admin.TabularInline):
@@ -88,8 +90,8 @@ class DomainInline(admin.TabularInline):
     form = DomainForm
     formset = DomainFormSet
     extra = 0
-    verbose_name = "domaine"
-    verbose_name_plural = "Domaines"
+    verbose_name = tr("domaine")
+    verbose_name_plural = tr("Domaines")
 
 
 @admin.register(Client)
@@ -113,7 +115,7 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("owner").prefetch_related("domains")
 
-    @admin.display(description="Domaine principal")
+    @admin.display(description=tr("Domaine principal"))
     def primary_domain(self, obj):
         return next((domain.domain for domain in obj.domains.all() if domain.is_primary), None)
 

@@ -1,0 +1,114 @@
+"""Private RustFS objects. Keys are assigned by the server, never supplied by a browser."""
+
+from pathlib import Path
+from uuid import uuid4
+
+import boto3
+from botocore.config import Config
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
+
+
+def client():
+    return boto3.client(
+        "s3",
+        endpoint_url=settings.OBJECT_ENDPOINT,
+        region_name=settings.OBJECT_REGION,
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"},
+            connect_timeout=5,
+            read_timeout=60,
+        ),
+    )
+
+
+def pair_uploads(images, masks, training):
+    def index(files):
+        indexed = {}
+        for file in files:
+            name = Path(file.name).name.lower()
+            suffix = ".nii.gz" if name.endswith(".nii.gz") else Path(name).suffix
+            stem = name.removesuffix(suffix)
+            if (
+                not stem
+                or stem in indexed
+                or not file.size
+                or suffix not in {".png", ".tif", ".tiff", ".svs", ".dcm", ".nii", ".nii.gz"}
+            ):
+                raise ValidationError(
+                    _("Fichier vide, format non pris en charge ou nom en double.")
+                )
+            indexed[stem] = (file, suffix)
+        return indexed
+
+    inputs, labels = index(images), index(masks)
+    if (
+        not inputs
+        or len(inputs) > 64
+        or (training and inputs.keys() != labels.keys())
+        or (not training and labels)
+    ):
+        raise ValidationError(
+            _("Associez chaque image à un masque de même nom pour la segmentation.")
+        )
+    return [(inputs[key], labels.get(key)) for key in sorted(inputs)]
+
+
+def upload(job, pairs):
+    s3 = client()
+    prefix = f"hospitals/{job.hospital_id}/{job.pk}"
+    keys = []
+    manifest = []
+    try:
+        for image, mask in pairs:
+            record = {}
+            for role, item in (("image", image), ("mask", mask)):
+                if item:
+                    file, suffix = item
+                    key = f"{prefix}/{uuid4().hex}{suffix}"
+                    keys.append({"Key": key})
+                    s3.upload_fileobj(file, settings.OBJECT_BUCKET, key)
+                    record[role] = {"key": key, "suffix": suffix}
+            manifest.append(record)
+        job.inputs = manifest
+        job.state = job.State.QUEUED
+        job.save(update_fields=["inputs", "state"])
+    except Exception:
+        job.state = job.State.FAILED
+        job.save(update_fields=["state"])
+        if keys:
+            s3.delete_objects(Bucket=settings.OBJECT_BUCKET, Delete={"Objects": keys})
+        raise
+
+
+def result_key(job):
+    extension = "json" if job.task == job.Task.COUNT else "safetensors"
+    return f"hospitals/{job.hospital_id}/{job.pk}/results/{job.lease}.{extension}"
+
+
+def signed(s3, method, key):
+    return s3.generate_presigned_url(
+        method, Params={"Bucket": settings.OBJECT_BUCKET, "Key": key}, ExpiresIn=3600
+    )
+
+
+def assignment(job):
+    s3 = client()
+    return {
+        "id": str(job.pk),
+        "lease": str(job.lease),
+        "task": job.task,
+        "epochs": job.epochs,
+        "inputs": [
+            {
+                role: {"url": signed(s3, "get_object", item["key"]), "suffix": item["suffix"]}
+                for role, item in record.items()
+            }
+            for record in job.inputs
+        ],
+        "encoder": job.encoder,
+        "decoder": job.decoder,
+        "study": job.study,
+    }

@@ -1,0 +1,13 @@
+**/.venv
+**/__pycache__
+.git
+.idea
+.env
+**/.coverage*
+**/reports
+**/*.sqlite3
+**/*.pt
+**/*.safetensors
+**/datasets
+sites
+syft-identities

@@ -1,6 +1,7 @@
 from datetime import timedelta
 from uuid import uuid4
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -12,6 +13,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as tr
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -39,8 +41,8 @@ def render_dashboard(request, member_form=None):
 
 @login_required
 @require_GET
-def dashboard(request):
-    return render_dashboard(request)
+async def dashboard(request):
+    return await sync_to_async(render_dashboard)(request)
 
 
 def owned_tenant_for_update(request):
@@ -54,8 +56,11 @@ def send_invitation(request, tenant, email):
     invitation, _ = tenant.invitations.update_or_create(email=email, defaults={"token": uuid4()})
     link = request.build_absolute_uri(reverse("website:invitation", args=[invitation.token]))
     message = EmailMessage(
-        subject="Invitation à un espace AIMER2027",
-        body=f"Vous êtes invité à rejoindre {tenant.name}.\n\nAccepter l’invitation\n{link}\n",
+        subject=tr("Invitation à un espace AIMER2027"),
+        body=tr("Vous êtes invité à rejoindre %(name)s.") % {"name": tenant.name}
+        + "\n\n"
+        + tr("Accepter l’invitation")
+        + f"\n{link}\n",
         to=[email],
     )
 
@@ -64,10 +69,13 @@ def send_invitation(request, tenant, email):
             message.send()
         except OSError:
             messages.error(
-                request, "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+                request,
+                tr("L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."),
             )
         else:
-            messages.success(request, f"Une invitation a été envoyée à {email}.")
+            messages.success(
+                request, tr("Une invitation a été envoyée à %(email)s.") % {"email": email}
+            )
 
     transaction.on_commit(deliver)
 
@@ -86,15 +94,17 @@ def add_member(request):
             send_invitation(request, tenant, email)
             return redirect("website:dashboard")
         elif not member.is_active:
-            form.add_error("email", "Ce compte ne peut pas être ajouté.")
+            form.add_error("email", tr("Ce compte ne peut pas être ajouté."))
         else:
             try:
                 tenant.add_user(member)
             except ExistsError:
-                form.add_error("email", "Ce compte est déjà membre de cet espace.")
+                form.add_error("email", tr("Ce compte est déjà membre de cet espace."))
             else:
                 tenant.invitations.filter(email=email).delete()
-                messages.success(request, f"{member.email} a rejoint l’espace.")
+                messages.success(
+                    request, tr("%(email)s a rejoint l’espace.") % {"email": member.email}
+                )
                 return redirect("website:dashboard")
     return render_dashboard(request, form)
 
@@ -108,7 +118,9 @@ def remove_member(request, user_id):
     if member.pk == tenant.owner_id:
         raise PermissionDenied
     tenant.remove_user(member)
-    messages.success(request, f"L’accès de {member.email} à cet espace a été retiré.")
+    messages.success(
+        request, tr("L’accès de %(email)s à cet espace a été retiré.") % {"email": member.email}
+    )
     return redirect("website:dashboard")
 
 
@@ -119,7 +131,7 @@ def cancel_invitation(request, invitation_id):
     tenant = owned_tenant_for_update(request)
     invitation = get_object_or_404(tenant.invitations, pk=invitation_id)
     invitation.delete()
-    messages.success(request, "L’invitation a été annulée.")
+    messages.success(request, tr("L’invitation a été annulée."))
     return redirect("website:dashboard")
 
 
@@ -163,6 +175,8 @@ def accept_invitation(request, token):
         if not tenant.user_set.filter(pk=member.pk).exists():
             tenant.add_user(member)
         invitation.delete()
-        messages.success(request, "Invitation acceptée. Vous pouvez vous connecter à cet espace.")
+        messages.success(
+            request, tr("Invitation acceptée. Vous pouvez vous connecter à cet espace.")
+        )
         return redirect("website:login")
     return render(request, "website/invitation.html", {"invitation": invitation, "form": form})

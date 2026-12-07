@@ -1,0 +1,5911 @@
+{
+ "MobileCLIP2-B-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "MobileCLIP2-L-14-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "MobileCLIP2-S0-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "MobileCLIP2-S2-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "MobileCLIP2-S3-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "MobileCLIP2-S4-OpenCLIP": [
+  "2103.00020",
+  "2303.15343",
+  "2309.17425",
+  "2508.20691"
+ ],
+ "PE-Core-B-16": [
+  "2504.13181"
+ ],
+ "PE-Core-L-14-336": [
+  "2504.13181"
+ ],
+ "PE-Core-S-16-384": [
+  "2504.13181"
+ ],
+ "PE-Core-T-16-384": [
+  "2504.13181"
+ ],
+ "PE-Core-bigG-14-448": [
+  "2504.13181"
+ ],
+ "ViT-B-16-SigLIP": [
+  "2303.15343"
+ ],
+ "ViT-B-16-SigLIP-256": [
+  "2303.15343"
+ ],
+ "ViT-B-16-SigLIP-384": [
+  "2303.15343"
+ ],
+ "ViT-B-16-SigLIP-512": [
+  "2303.15343"
+ ],
+ "ViT-B-16-SigLIP-i18n-256": [
+  "2303.15343"
+ ],
+ "ViT-B-16-SigLIP2": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-B-16-SigLIP2-256": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-B-16-SigLIP2-384": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-B-16-SigLIP2-512": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-B-16-SigLIP2-naflex": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-B-32-SigLIP2-256": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-L-16-SigLIP-256": [
+  "2303.15343"
+ ],
+ "ViT-L-16-SigLIP-384": [
+  "2303.15343"
+ ],
+ "ViT-L-16-SigLIP2-256": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-L-16-SigLIP2-384": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-L-16-SigLIP2-512": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-14-SigLIP": [
+  "2303.15343"
+ ],
+ "ViT-SO400M-14-SigLIP-384": [
+  "2303.15343"
+ ],
+ "ViT-SO400M-14-SigLIP2": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-14-SigLIP2-378": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-16-SigLIP-i18n-256": [
+  "2303.15343"
+ ],
+ "ViT-SO400M-16-SigLIP2-256": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-16-SigLIP2-384": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-16-SigLIP2-512": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-SO400M-16-SigLIP2-naflex": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-gopt-16-SigLIP2-256": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "ViT-gopt-16-SigLIP2-384": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "aimv2_1b_patch14_224.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_1b_patch14_336.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_1b_patch14_448.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_3b_patch14_224.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_3b_patch14_336.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_3b_patch14_448.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_huge_patch14_224.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_huge_patch14_336.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_huge_patch14_448.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_large_patch14_224.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_large_patch14_224.apple_pt_dist": [
+  "2411.14402"
+ ],
+ "aimv2_large_patch14_336.apple_pt": [
+  "2411.14402"
+ ],
+ "aimv2_large_patch14_336.apple_pt_dist": [
+  "2411.14402"
+ ],
+ "aimv2_large_patch14_448.apple_pt": [
+  "2411.14402"
+ ],
+ "bat_resnext26ts.ch_in1k": [
+  "1611.05431"
+ ],
+ "beit3_base_patch16_224.in22k_ft_in1k": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_base_patch16_224.indomain_in22k_ft_in1k": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_base_patch16_224.indomain_pt": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_base_patch16_224.pt": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_large_patch16_224.in22k_ft_in1k": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_large_patch16_224.indomain_in22k_ft_in1k": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_large_patch16_224.indomain_pt": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit3_large_patch16_224.pt": [
+  "2010.11929",
+  "2208.10442"
+ ],
+ "beit_base_patch16_224.in22k_ft_in22k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_base_patch16_224.in22k_ft_in22k_in1k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_base_patch16_384.in22k_ft_in22k_in1k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_large_patch16_224.in22k_ft_in22k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_large_patch16_224.in22k_ft_in22k_in1k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_large_patch16_384.in22k_ft_in22k_in1k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beit_large_patch16_512.in22k_ft_in22k_in1k": [
+  "2010.11929",
+  "2106.08254"
+ ],
+ "beitv2_base_patch16_224.in1k_ft_in1k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "beitv2_base_patch16_224.in1k_ft_in22k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "beitv2_base_patch16_224.in1k_ft_in22k_in1k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "beitv2_large_patch16_224.in1k_ft_in1k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "beitv2_large_patch16_224.in1k_ft_in22k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "beitv2_large_patch16_224.in1k_ft_in22k_in1k": [
+  "2010.11929",
+  "2208.06366"
+ ],
+ "botnet26t_256.c1_in1k": [
+  "2101.11605",
+  "2110.00476"
+ ],
+ "caformer_b36.sail_in1k": [
+  "2210.13452"
+ ],
+ "caformer_b36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_b36.sail_in22k": [
+  "2210.13452"
+ ],
+ "caformer_b36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "caformer_b36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_m36.sail_in1k": [
+  "2210.13452"
+ ],
+ "caformer_m36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_m36.sail_in22k": [
+  "2210.13452"
+ ],
+ "caformer_m36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "caformer_m36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_s18.sail_in1k": [
+  "2210.13452"
+ ],
+ "caformer_s18.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_s18.sail_in22k": [
+  "2210.13452"
+ ],
+ "caformer_s18.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "caformer_s18.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_s36.sail_in1k": [
+  "2210.13452"
+ ],
+ "caformer_s36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "caformer_s36.sail_in22k": [
+  "2210.13452"
+ ],
+ "caformer_s36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "caformer_s36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "cait_m36_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_m48_448.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_s24_224.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_s24_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_s36_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_xs24_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_xxs24_224.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_xxs24_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_xxs36_224.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "cait_xxs36_384.fb_dist_in1k": [
+  "2103.17239"
+ ],
+ "coat_lite_medium.in1k": [
+  "2104.06399"
+ ],
+ "coat_lite_medium_384.in1k": [
+  "2104.06399"
+ ],
+ "coat_lite_mini.in1k": [
+  "2104.06399"
+ ],
+ "coat_lite_small.in1k": [
+  "2104.06399"
+ ],
+ "coat_lite_tiny.in1k": [
+  "2104.06399"
+ ],
+ "coat_mini.in1k": [
+  "2104.06399"
+ ],
+ "coat_small.in1k": [
+  "2104.06399"
+ ],
+ "coat_tiny.in1k": [
+  "2104.06399"
+ ],
+ "coatnet_0_rw_224.sw_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_1_rw_224.sw_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_2_rw_224.sw_in12k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_2_rw_224.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_3_rw_224.sw_in12k": [
+  "2106.04803"
+ ],
+ "coatnet_bn_0_rw_224.sw_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_nano_rw_224.sw_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_1_rw2_224.sw_in12k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_1_rw2_224.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_1_rw_224.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_2_rw_224.sw_in12k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_2_rw_224.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_2_rw_224.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_2_rw_384.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnet_rmlp_nano_rw_224.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545"
+ ],
+ "coatnext_nano_rw_224.sw_in1k": [
+  "2106.04803",
+  "2201.03545"
+ ],
+ "convformer_b36.sail_in1k": [
+  "2210.13452"
+ ],
+ "convformer_b36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_b36.sail_in22k": [
+  "2210.13452"
+ ],
+ "convformer_b36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "convformer_b36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_m36.sail_in1k": [
+  "2210.13452"
+ ],
+ "convformer_m36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_m36.sail_in22k": [
+  "2210.13452"
+ ],
+ "convformer_m36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "convformer_m36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_s18.sail_in1k": [
+  "2210.13452"
+ ],
+ "convformer_s18.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_s18.sail_in22k": [
+  "2210.13452"
+ ],
+ "convformer_s18.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "convformer_s18.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_s36.sail_in1k": [
+  "2210.13452"
+ ],
+ "convformer_s36.sail_in1k_384": [
+  "2210.13452"
+ ],
+ "convformer_s36.sail_in22k": [
+  "2210.13452"
+ ],
+ "convformer_s36.sail_in22k_ft_in1k": [
+  "2210.13452"
+ ],
+ "convformer_s36.sail_in22k_ft_in1k_384": [
+  "2210.13452"
+ ],
+ "convit_base.fb_in1k": [
+  "2103.10697"
+ ],
+ "convit_small.fb_in1k": [
+  "2103.10697"
+ ],
+ "convit_tiny.fb_in1k": [
+  "2103.10697"
+ ],
+ "convmixer_1024_20_ks9_p14.in1k": [
+  "2201.09792"
+ ],
+ "convmixer_1536_20.in1k": [
+  "2201.09792"
+ ],
+ "convmixer_768_32.in1k": [
+  "2201.09792"
+ ],
+ "convnext_atto.d2_in1k": [
+  "2201.03545"
+ ],
+ "convnext_atto_ols.a2_in1k": [
+  "2201.03545"
+ ],
+ "convnext_base.clip_laion2b_augreg_ft_in12k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_base.clip_laion2b_augreg_ft_in12k_in1k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_base.clip_laion2b_augreg_ft_in12k_in1k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_base.clip_laion2b_augreg_ft_in1k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_base.clip_laiona_augreg_ft_in1k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_base.dinov3_lvd1689m": [
+  "2201.03545",
+  "2508.10104"
+ ],
+ "convnext_base.eupe_lvd1689m": [
+  "2201.03545",
+  "2603.22387"
+ ],
+ "convnext_base.fb_in1k": [
+  "2201.03545"
+ ],
+ "convnext_base.fb_in22k": [
+  "2201.03545"
+ ],
+ "convnext_base.fb_in22k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_base.fb_in22k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_femto.d1_in1k": [
+  "2201.03545"
+ ],
+ "convnext_femto_ols.d1_in1k": [
+  "2201.03545"
+ ],
+ "convnext_large.dinov3_lvd1689m": [
+  "2201.03545",
+  "2508.10104"
+ ],
+ "convnext_large.fb_in1k": [
+  "2201.03545"
+ ],
+ "convnext_large.fb_in22k": [
+  "2201.03545"
+ ],
+ "convnext_large.fb_in22k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_large.fb_in22k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_large_mlp.clip_laion2b_augreg_ft_in12k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_augreg_ft_in1k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_soup_ft_in12k_320": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_soup_ft_in12k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_large_mlp.laion2b_ft_augreg_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "convnext_nano.d1h_in1k": [
+  "2201.03545"
+ ],
+ "convnext_nano.in12k": [
+  "2201.03545"
+ ],
+ "convnext_nano.in12k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_nano.r384_ad_in12k": [
+  "2201.03545"
+ ],
+ "convnext_nano.r384_in12k": [
+  "2201.03545"
+ ],
+ "convnext_nano.r384_in12k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_nano_ols.d1h_in1k": [
+  "2201.03545"
+ ],
+ "convnext_pico.d1_in1k": [
+  "2201.03545"
+ ],
+ "convnext_pico_ols.d1_in1k": [
+  "2201.03545"
+ ],
+ "convnext_small.dinov3_lvd1689m": [
+  "2201.03545",
+  "2508.10104"
+ ],
+ "convnext_small.eupe_lvd1689m": [
+  "2201.03545",
+  "2603.22387"
+ ],
+ "convnext_small.fb_in1k": [
+  "2201.03545"
+ ],
+ "convnext_small.fb_in22k": [
+  "2201.03545"
+ ],
+ "convnext_small.fb_in22k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_small.fb_in22k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_small.in12k": [
+  "2201.03545"
+ ],
+ "convnext_small.in12k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_small.in12k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_tiny.dinov3_lvd1689m": [
+  "2201.03545",
+  "2508.10104"
+ ],
+ "convnext_tiny.eupe_lvd1689m": [
+  "2201.03545",
+  "2603.22387"
+ ],
+ "convnext_tiny.fb_in1k": [
+  "2201.03545"
+ ],
+ "convnext_tiny.fb_in22k": [
+  "2201.03545"
+ ],
+ "convnext_tiny.fb_in22k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_tiny.fb_in22k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_tiny.in12k": [
+  "2201.03545"
+ ],
+ "convnext_tiny.in12k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_tiny.in12k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_tiny_hnf.a2h_in1k": [
+  "2201.03545"
+ ],
+ "convnext_xlarge.fb_in22k": [
+  "2201.03545"
+ ],
+ "convnext_xlarge.fb_in22k_ft_in1k": [
+  "2201.03545"
+ ],
+ "convnext_xlarge.fb_in22k_ft_in1k_384": [
+  "2201.03545"
+ ],
+ "convnext_xxlarge.clip_laion2b_soup_ft_in12k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_xxlarge.clip_laion2b_soup_ft_in1k": [
+  "2103.00020",
+  "2201.03545",
+  "2210.08402"
+ ],
+ "convnext_zepto_rms.ra4_e3600_r224_in1k": [
+  "2201.03545"
+ ],
+ "convnext_zepto_rms_ols.ra4_e3600_r224_in1k": [
+  "2201.03545"
+ ],
+ "convnextv2_atto.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_atto.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_base.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_base.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_base.fcmae_ft_in22k_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_base.fcmae_ft_in22k_in1k_384": [
+  "2301.00808"
+ ],
+ "convnextv2_femto.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_femto.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_huge.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_huge.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_huge.fcmae_ft_in22k_in1k_384": [
+  "2301.00808"
+ ],
+ "convnextv2_huge.fcmae_ft_in22k_in1k_512": [
+  "2301.00808"
+ ],
+ "convnextv2_large.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_large.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_large.fcmae_ft_in22k_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_large.fcmae_ft_in22k_in1k_384": [
+  "2301.00808"
+ ],
+ "convnextv2_nano.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_nano.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_nano.fcmae_ft_in22k_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_nano.fcmae_ft_in22k_in1k_384": [
+  "2301.00808"
+ ],
+ "convnextv2_pico.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_pico.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_tiny.fcmae": [
+  "2301.00808"
+ ],
+ "convnextv2_tiny.fcmae_ft_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_tiny.fcmae_ft_in22k_in1k": [
+  "2301.00808"
+ ],
+ "convnextv2_tiny.fcmae_ft_in22k_in1k_384": [
+  "2301.00808"
+ ],
+ "cpubone_b0_bfrobust.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_b1_bfrobust.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_b1_dwnorm.timm_r256_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_b2_bfrobust.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_b2pt5_dwnorm.timm_r256_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_b3.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_nano.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_s0.r224_in1k": [
+  "2603.26425"
+ ],
+ "cpubone_t0.r224_in1k": [
+  "2603.26425"
+ ],
+ "crossvit_15_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_15_dagger_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_15_dagger_408.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_18_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_18_dagger_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_18_dagger_408.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_9_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_9_dagger_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_base_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_small_240.in1k": [
+  "2103.14899"
+ ],
+ "crossvit_tiny_240.in1k": [
+  "2103.14899"
+ ],
+ "cs3darknet_focus_l.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3darknet_focus_m.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3darknet_focus_s.ra4_e3600_r256_in1k": [
+  "1911.11929"
+ ],
+ "cs3darknet_l.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3darknet_m.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3darknet_x.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3edgenet_x.c2_in1k": [
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3se_edgenet_x.c2ns_in1k": [
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3sedarknet_l.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cs3sedarknet_x.c2ns_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cspdarknet53.ra_in1k": [
+  "1804.02767",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cspresnet50.ra_in1k": [
+  "1512.03385",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "cspresnext50.ra_in1k": [
+  "1611.05431",
+  "1911.11929",
+  "2110.00476"
+ ],
+ "darknet53.c2ns_in1k": [
+  "1804.02767",
+  "2110.00476"
+ ],
+ "darknetaa53.c2ns_in1k": [
+  "1804.02767",
+  "2110.00476"
+ ],
+ "davit_base.msft_in1k": [
+  "2204.03645"
+ ],
+ "davit_small.msft_in1k": [
+  "2204.03645"
+ ],
+ "davit_tiny.msft_in1k": [
+  "2204.03645"
+ ],
+ "deit3_base_patch16_224.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_base_patch16_224.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_base_patch16_384.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_base_patch16_384.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_huge_patch14_224.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_huge_patch14_224.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_large_patch16_224.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_large_patch16_224.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_large_patch16_384.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_large_patch16_384.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_medium_patch16_224.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_medium_patch16_224.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_small_patch16_224.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_small_patch16_224.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit3_small_patch16_384.fb_in1k": [
+  "2204.07118"
+ ],
+ "deit3_small_patch16_384.fb_in22k_ft_in1k": [
+  "2204.07118"
+ ],
+ "deit_base_distilled_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_base_distilled_patch16_384.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_base_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_base_patch16_384.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_small_distilled_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_small_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_tiny_distilled_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "deit_tiny_patch16_224.fb_in1k": [
+  "2012.12877"
+ ],
+ "densenet121.ra_in1k": [
+  "1608.06993",
+  "2110.00476"
+ ],
+ "densenet121.tv_in1k": [
+  "1608.06993"
+ ],
+ "densenet161.tv_in1k": [
+  "1608.06993"
+ ],
+ "densenet169.tv_in1k": [
+  "1608.06993"
+ ],
+ "densenet201.tv_in1k": [
+  "1608.06993"
+ ],
+ "densenetblur121d.ra_in1k": [
+  "1608.06993",
+  "1904.11486",
+  "2110.00476"
+ ],
+ "dla102.in1k": [
+  "1707.06484"
+ ],
+ "dla102x.in1k": [
+  "1707.06484"
+ ],
+ "dla102x2.in1k": [
+  "1707.06484"
+ ],
+ "dla169.in1k": [
+  "1707.06484"
+ ],
+ "dla34.in1k": [
+  "1707.06484"
+ ],
+ "dla46_c.in1k": [
+  "1707.06484"
+ ],
+ "dla46x_c.in1k": [
+  "1707.06484"
+ ],
+ "dla60.in1k": [
+  "1707.06484"
+ ],
+ "dla60_res2net.in1k": [
+  "1707.06484",
+  "1904.01169"
+ ],
+ "dla60_res2next.in1k": [
+  "1707.06484",
+  "1904.01169"
+ ],
+ "dla60x.in1k": [
+  "1707.06484"
+ ],
+ "dla60x_c.in1k": [
+  "1707.06484"
+ ],
+ "dm_nfnet_f0.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f1.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f2.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f3.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f4.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f5.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dm_nfnet_f6.dm_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "dpn107.mx_in1k": [
+  "1707.01629"
+ ],
+ "dpn131.mx_in1k": [
+  "1707.01629"
+ ],
+ "dpn68.mx_in1k": [
+  "1707.01629"
+ ],
+ "dpn68b.mx_in1k": [
+  "1707.01629"
+ ],
+ "dpn68b.ra_in1k": [
+  "1707.01629",
+  "2110.00476"
+ ],
+ "dpn92.mx_in1k": [
+  "1707.01629"
+ ],
+ "dpn98.mx_in1k": [
+  "1707.01629"
+ ],
+ "eca_botnext26ts_256.c1_in1k": [
+  "2101.11605",
+  "2110.00476"
+ ],
+ "eca_halonext26ts.c1_in1k": [
+  "2103.12731",
+  "2110.00476"
+ ],
+ "eca_nfnet_l0": [
+  "1903.10520",
+  "1906.02659",
+  "1909.13719",
+  "1910.03151",
+  "2010.15052",
+  "2102.06171"
+ ],
+ "eca_nfnet_l0.ra2_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "eca_nfnet_l1.ra2_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "eca_nfnet_l2.ra3_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "eca_resnet33ts.ra2_in1k": [
+  "1910.03151"
+ ],
+ "eca_resnext26ts.ch_in1k": [
+  "1611.05431",
+  "1910.03151"
+ ],
+ "ecaresnet101d.miil_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151"
+ ],
+ "ecaresnet101d_pruned.miil_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151"
+ ],
+ "ecaresnet269d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnet26t.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnet50d.miil_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151"
+ ],
+ "ecaresnet50d_pruned.miil_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151"
+ ],
+ "ecaresnet50t.a1_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnet50t.a2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnet50t.a3_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnet50t.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151",
+  "2110.00476"
+ ],
+ "ecaresnetlight.miil_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1910.03151"
+ ],
+ "edgenext_base.in21k_ft_in1k": [
+  "2206.10589"
+ ],
+ "edgenext_base.usi_in1k": [
+  "2204.03475",
+  "2206.10589"
+ ],
+ "edgenext_small.usi_in1k": [
+  "2204.03475",
+  "2206.10589"
+ ],
+ "edgenext_small_rw.sw_in1k": [
+  "2206.10589"
+ ],
+ "edgenext_x_small.in1k": [
+  "2206.10589"
+ ],
+ "edgenext_xx_small.in1k": [
+  "2206.10589"
+ ],
+ "efficientformer_l1.snap_dist_in1k": [
+  "2206.01191"
+ ],
+ "efficientformer_l3.snap_dist_in1k": [
+  "2206.01191"
+ ],
+ "efficientformer_l7.snap_dist_in1k": [
+  "2206.01191"
+ ],
+ "efficientformerv2_l.snap_dist_in1k": [
+  "2212.08059"
+ ],
+ "efficientformerv2_s0.snap_dist_in1k": [
+  "2212.08059"
+ ],
+ "efficientformerv2_s1.snap_dist_in1k": [
+  "2212.08059"
+ ],
+ "efficientformerv2_s2.snap_dist_in1k": [
+  "2212.08059"
+ ],
+ "efficientnet_b0.ra4_e3600_r224_in1k": [
+  "1905.11946",
+  "2404.10518"
+ ],
+ "efficientnet_b0.ra_in1k": [
+  "1905.11946",
+  "2110.00476"
+ ],
+ "efficientnet_b1.ft_in1k": [
+  "1905.11946"
+ ],
+ "efficientnet_b1.ra4_e3600_r240_in1k": [
+  "1905.11946",
+  "2404.10518"
+ ],
+ "efficientnet_b1_pruned.in1k": [
+  "1905.11946",
+  "2002.08258"
+ ],
+ "efficientnet_b2.ra_in1k": [
+  "1905.11946",
+  "2110.00476"
+ ],
+ "efficientnet_b2_pruned.in1k": [
+  "1905.11946",
+  "2002.08258"
+ ],
+ "efficientnet_b3.ra2_in1k": [
+  "1905.11946",
+  "2110.00476"
+ ],
+ "efficientnet_b3_pruned.in1k": [
+  "1905.11946",
+  "2002.08258"
+ ],
+ "efficientnet_b4.ra2_in1k": [
+  "1905.11946",
+  "2110.00476"
+ ],
+ "efficientnet_b5.sw_in12k": [
+  "1905.11946"
+ ],
+ "efficientnet_b5.sw_in12k_ft_in1k": [
+  "1905.11946"
+ ],
+ "efficientnet_el.ra_in1k": [
+  "1905.11946",
+  "2003.02838",
+  "2110.00476"
+ ],
+ "efficientnet_el_pruned.in1k": [
+  "1905.11946",
+  "2002.08258",
+  "2003.02838"
+ ],
+ "efficientnet_em.ra2_in1k": [
+  "1905.11946",
+  "2003.02838",
+  "2110.00476"
+ ],
+ "efficientnet_es.ra_in1k": [
+  "1905.11946",
+  "2003.02838",
+  "2110.00476"
+ ],
+ "efficientnet_es_pruned.in1k": [
+  "1905.11946",
+  "2002.08258",
+  "2003.02838"
+ ],
+ "efficientnet_h_b5.sw_r448_e450_in1k": [
+  "1905.11946"
+ ],
+ "efficientnet_lite0.ra_in1k": [
+  "1905.11946",
+  "2110.00476"
+ ],
+ "efficientnet_x_b5.sw_r448_e450_in1k": [
+  "1905.11946"
+ ],
+ "efficientnetv2_rw_m.agc_in1k": [
+  "2104.00298",
+  "2110.00476"
+ ],
+ "efficientnetv2_rw_s.ra2_in1k": [
+  "2104.00298",
+  "2110.00476"
+ ],
+ "efficientnetv2_rw_t.ra2_in1k": [
+  "2104.00298",
+  "2110.00476"
+ ],
+ "efficientvim_m1.e300_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m1.e450_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m1_dist.in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m2.e300_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m2.e450_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m2_dist.in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m3.e300_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m3.e450_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m3_dist.in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m4.e300_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m4.e450_in1k": [
+  "2411.15241"
+ ],
+ "efficientvim_m4_dist.in1k": [
+  "2411.15241"
+ ],
+ "efficientvit_b0.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b1.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b1.r256_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b1.r288_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b2.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b2.r256_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b2.r288_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b3.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b3.r256_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_b3.r288_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l1.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l2.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l2.r256_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l2.r288_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l2.r384_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l3.r224_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l3.r256_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l3.r320_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_l3.r384_in1k": [
+  "2205.14756"
+ ],
+ "efficientvit_m0.r224_in1k": [
+  "2305.07027"
+ ],
+ "efficientvit_m1.r224_in1k": [
+  "2305.07027"
+ ],
+ "efficientvit_m2.r224_in1k": [
+  "2305.07027"
+ ],
+ "efficientvit_m3.r224_in1k": [
+  "2305.07027"
+ ],
+ "efficientvit_m4.r224_in1k": [
+  "2305.07027"
+ ],
+ "efficientvit_m5.r224_in1k": [
+  "2305.07027"
+ ],
+ "emo2_1m.dist_in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_1m.in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_2m.dist_in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_2m.in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_5m.dist_in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_5m.in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo2_5m_512.dist_in1k": [
+  "2301.01146",
+  "2412.06674"
+ ],
+ "emo_1m.in1k": [
+  "2301.01146"
+ ],
+ "emo_2m.in1k": [
+  "2301.01146"
+ ],
+ "emo_5m.in1k": [
+  "2301.01146"
+ ],
+ "emo_6m.in1k": [
+  "2301.01146"
+ ],
+ "ese_vovnet19b_dw.ra_in1k": [
+  "1904.09730",
+  "1911.06667",
+  "2110.00476"
+ ],
+ "ese_vovnet39b.ra_in1k": [
+  "1904.09730",
+  "1911.06667",
+  "2110.00476"
+ ],
+ "ese_vovnet57b.ra4_e3600_r256_in1k": [
+  "1904.09730",
+  "1911.06667",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "eva02_base_patch14_224.mim_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_base_patch14_448.mim_in22k_ft_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_base_patch14_448.mim_in22k_ft_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_base_patch14_448.mim_in22k_ft_in22k_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_224.mim_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_224.mim_m38m": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_in22k_ft_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_in22k_ft_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_in22k_ft_in22k_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_m38m_ft_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_m38m_ft_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_448.mim_m38m_ft_in22k_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_large_patch14_clip_336.merged2b_ft_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "eva02_small_patch14_224.mim_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_small_patch14_336.mim_in22k_ft_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_tiny_patch14_224.mim_in22k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva02_tiny_patch14_336.mim_in22k_ft_in1k": [
+  "2303.11331",
+  "2303.15389"
+ ],
+ "eva_giant_patch14_224.clip_ft_in1k": [
+  "2303.15389"
+ ],
+ "eva_giant_patch14_336.clip_ft_in1k": [
+  "2303.15389"
+ ],
+ "eva_giant_patch14_336.m30m_ft_in22k_in1k": [
+  "2211.07636"
+ ],
+ "eva_giant_patch14_560.m30m_ft_in22k_in1k": [
+  "2211.07636"
+ ],
+ "eva_large_patch14_196.in22k_ft_in1k": [
+  "2211.07636"
+ ],
+ "eva_large_patch14_196.in22k_ft_in22k_in1k": [
+  "2211.07636"
+ ],
+ "eva_large_patch14_336.in22k_ft_in1k": [
+  "2211.07636"
+ ],
+ "eva_large_patch14_336.in22k_ft_in22k_in1k": [
+  "2211.07636"
+ ],
+ "fasternet_l.in1k": [
+  "2303.03667"
+ ],
+ "fasternet_m.in1k": [
+  "2303.03667"
+ ],
+ "fasternet_s.in1k": [
+  "2303.03667"
+ ],
+ "fasternet_t0.in1k": [
+  "2303.03667"
+ ],
+ "fasternet_t1.in1k": [
+  "2303.03667"
+ ],
+ "fasternet_t2.in1k": [
+  "2303.03667"
+ ],
+ "fastvit_ma36.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_ma36.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_mci0.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "fastvit_mci2.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "fastvit_mci3.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "fastvit_mci4.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "fastvit_s12.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_s12.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa12.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa12.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa24.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa24.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa36.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_sa36.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_t12.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_t12.apple_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_t8.apple_dist_in1k": [
+  "2303.14189"
+ ],
+ "fastvit_t8.apple_in1k": [
+  "2303.14189"
+ ],
+ "fbnetc_100.rmsp_in1k": [
+  "1812.03443"
+ ],
+ "fbnetv3_b.ra2_in1k": [
+  "2006.02049",
+  "2110.00476"
+ ],
+ "fbnetv3_d.ra2_in1k": [
+  "2006.02049",
+  "2110.00476"
+ ],
+ "fbnetv3_g.ra2_in1k": [
+  "2006.02049",
+  "2110.00476"
+ ],
+ "flexivit_base.1000ep_in21k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.1200ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.300ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.300ep_in21k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.600ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.patch16_in21k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_base.patch30_in21k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_large.1200ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_large.300ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_large.600ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_small.1200ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_small.300ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "flexivit_small.600ep_in1k": [
+  "2010.11929",
+  "2212.08013"
+ ],
+ "focalnet_base_lrf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_base_srf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_huge_fl3.ms_in22k": [
+  "2203.11926"
+ ],
+ "focalnet_huge_fl4.ms_in22k": [
+  "2203.11926"
+ ],
+ "focalnet_large_fl3.ms_in22k": [
+  "2203.11926"
+ ],
+ "focalnet_large_fl4.ms_in22k": [
+  "2203.11926"
+ ],
+ "focalnet_small_lrf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_small_srf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_tiny_lrf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_tiny_srf.ms_in1k": [
+  "2203.11926"
+ ],
+ "focalnet_xlarge_fl3.ms_in22k": [
+  "2203.11926"
+ ],
+ "focalnet_xlarge_fl4.ms_in22k": [
+  "2203.11926"
+ ],
+ "gc_efficientnetv2_rw_t.agc_in1k": [
+  "1904.11492",
+  "2104.00298",
+  "2110.00476"
+ ],
+ "gcresnet33ts.ra2_in1k": [
+  "1904.11492"
+ ],
+ "gcresnet50t.ra2_in1k": [
+  "1904.11492"
+ ],
+ "gcresnext26ts.ch_in1k": [
+  "1611.05431",
+  "1904.11492"
+ ],
+ "gcresnext50ts.ch_in1k": [
+  "1611.05431",
+  "1904.11492"
+ ],
+ "gernet_l.idstcv_in1k": [
+  "2006.14090"
+ ],
+ "gernet_m.idstcv_in1k": [
+  "2006.14090"
+ ],
+ "gernet_s.idstcv_in1k": [
+  "2006.14090"
+ ],
+ "ghostnet_100.in1k": [
+  "1911.11907"
+ ],
+ "ghostnetv2_100.in1k": [
+  "2211.12905"
+ ],
+ "ghostnetv2_130.in1k": [
+  "2211.12905"
+ ],
+ "ghostnetv2_160.in1k": [
+  "2211.12905"
+ ],
+ "ghostnetv3_100.in1k": [
+  "2404.11202"
+ ],
+ "gmlp_s16_224.ra3_in1k": [
+  "2105.08050"
+ ],
+ "halo2botnet50ts_256.a1h_in1k": [
+  "2101.11605",
+  "2103.12731",
+  "2110.00476"
+ ],
+ "halonet26t.a1h_in1k": [
+  "2103.12731",
+  "2110.00476"
+ ],
+ "halonet50ts.a1h_in1k": [
+  "2103.12731",
+  "2110.00476"
+ ],
+ "haloregnetz_b.ra3_in1k": [
+  "2103.12731",
+  "2110.00476"
+ ],
+ "hardcorenas_a.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hardcorenas_b.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hardcorenas_c.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hardcorenas_d.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hardcorenas_e.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hardcorenas_f.miil_green_in1k": [
+  "2102.11646"
+ ],
+ "hgnet_base.ssld_in1k": [
+  "2103.05959"
+ ],
+ "hgnet_small.paddle_in1k": [
+  "2103.05959"
+ ],
+ "hgnet_small.ssld_in1k": [
+  "2103.05959"
+ ],
+ "hgnet_tiny.paddle_in1k": [
+  "2103.05959"
+ ],
+ "hgnet_tiny.ssld_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b0.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b0.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b1.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b1.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b2.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b2.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b3.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b3.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b4.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b4.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b5.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b5.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b6.ssld_stage1_in22k_in1k": [
+  "2103.05959"
+ ],
+ "hgnetv2_b6.ssld_stage2_ft_in1k": [
+  "2103.05959"
+ ],
+ "hiera_base_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_base_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_base_plus_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_base_plus_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_huge_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_huge_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_large_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_large_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_small_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_small_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_small_abswin_256.sbb2_e200_in12k": [
+  "2306.00989",
+  "2311.05613"
+ ],
+ "hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k": [
+  "2306.00989",
+  "2311.05613"
+ ],
+ "hiera_small_abswin_256.sbb2_pd_e200_in12k": [
+  "2306.00989",
+  "2311.05613"
+ ],
+ "hiera_small_abswin_256.sbb2_pd_e200_in12k_ft_in1k": [
+  "2306.00989",
+  "2311.05613"
+ ],
+ "hiera_tiny_224.mae": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hiera_tiny_224.mae_in1k_ft_in1k": [
+  "2111.06377",
+  "2306.00989"
+ ],
+ "hrnet_w18.ms_aug_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18_small.gluon_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18_small.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18_small_v2.gluon_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18_small_v2.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w18_ssld.paddle_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w30.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w32.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w40.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w44.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w48.ms_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w48_ssld.paddle_in1k": [
+  "1908.07919"
+ ],
+ "hrnet_w64.ms_in1k": [
+  "1908.07919"
+ ],
+ "iformer_h.in1k": [
+  "2501.15369"
+ ],
+ "iformer_l.in1k": [
+  "2501.15369"
+ ],
+ "iformer_l2_distilled.in1k": [
+  "2501.15369"
+ ],
+ "iformer_l_distilled.in1k": [
+  "2501.15369"
+ ],
+ "iformer_m.in1k": [
+  "2501.15369"
+ ],
+ "iformer_m_distilled.in1k": [
+  "2501.15369"
+ ],
+ "iformer_s.in1k": [
+  "2501.15369"
+ ],
+ "iformer_t.in1k": [
+  "2501.15369"
+ ],
+ "inception_next_atto.sail_in1k": [
+  "2303.16900"
+ ],
+ "inception_next_base.sail_in1k": [
+  "2303.16900"
+ ],
+ "inception_next_base.sail_in1k_384": [
+  "2303.16900"
+ ],
+ "inception_next_small.sail_in1k": [
+  "2303.16900"
+ ],
+ "inception_next_tiny.sail_in1k": [
+  "2303.16900"
+ ],
+ "inception_resnet_v2.tf_ens_adv_in1k": [
+  "1602.07261",
+  "1804.00097"
+ ],
+ "inception_resnet_v2.tf_in1k": [
+  "1602.07261"
+ ],
+ "inception_v3.gluon_in1k": [
+  "1512.00567"
+ ],
+ "inception_v3.tf_adv_in1k": [
+  "1512.00567",
+  "1804.00097"
+ ],
+ "inception_v3.tf_in1k": [
+  "1512.00567"
+ ],
+ "inception_v3.tv_in1k": [
+  "1512.00567"
+ ],
+ "inception_v4.tf_in1k": [
+  "1602.07261"
+ ],
+ "lambda_resnet26rpt_256.c1_in1k": [
+  "2102.08602",
+  "2110.00476"
+ ],
+ "lambda_resnet26t.c1_in1k": [
+  "2102.08602",
+  "2110.00476"
+ ],
+ "lambda_resnet50ts.a1h_in1k": [
+  "2102.08602",
+  "2110.00476"
+ ],
+ "lamhalobotnet50ts_256.a1h_in1k": [
+  "2101.11605",
+  "2102.08602",
+  "2103.12731",
+  "2110.00476"
+ ],
+ "lcnet_050.ra2_in1k": [
+  "2109.15099",
+  "2110.00476"
+ ],
+ "lcnet_075.ra2_in1k": [
+  "2109.15099",
+  "2110.00476"
+ ],
+ "lcnet_100.ra2_in1k": [
+  "2109.15099",
+  "2110.00476"
+ ],
+ "lcnetv2_base.paddle_in1k": [
+  "2109.15099"
+ ],
+ "lcnetv2_base.ssld_in1k": [
+  "2109.15099"
+ ],
+ "lcnetv2_large.paddle_in1k": [
+  "2109.15099"
+ ],
+ "lcnetv2_small.paddle_in1k": [
+  "2109.15099"
+ ],
+ "levit_128.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_128s.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_192.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_256.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_384.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_conv_128.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_conv_128s.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_conv_192.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_conv_256.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "levit_conv_384.fb_dist_in1k": [
+  "2104.01136"
+ ],
+ "lowformer_b0.in1k": [
+  "2409.03460"
+ ],
+ "lowformer_b1.in1k": [
+  "2409.03460"
+ ],
+ "lowformer_b15.in1k": [
+  "2409.03460"
+ ],
+ "lowformer_b3.in1k": [
+  "2409.03460"
+ ],
+ "lowformer_e1.in1k": [
+  "2409.03460",
+  "2603.26551"
+ ],
+ "lowformer_e2.in1k": [
+  "2409.03460",
+  "2603.26551"
+ ],
+ "lowformer_e3.in1k": [
+  "2409.03460",
+  "2603.26551"
+ ],
+ "mambaout_base.in1k": [
+  "2405.07992"
+ ],
+ "mambaout_base_plus_rw.sw_e150_in12k": [
+  "2405.07992"
+ ],
+ "mambaout_base_plus_rw.sw_e150_in12k_ft_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_base_short_rw.sw_e500_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_base_tall_rw.sw_e500_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_base_wide_rw.sw_e500_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_femto.in1k": [
+  "2405.07992"
+ ],
+ "mambaout_kobe.in1k": [
+  "2405.07992"
+ ],
+ "mambaout_small.in1k": [
+  "2405.07992"
+ ],
+ "mambaout_small_rw.sw_e450_in1k": [
+  "2405.07992"
+ ],
+ "mambaout_tiny.in1k": [
+  "2405.07992"
+ ],
+ "maxvit_base_tf_224.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_base_tf_224.in21k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_base_tf_384.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_base_tf_384.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_base_tf_512.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_base_tf_512.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_224.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_224.in21k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_384.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_384.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_512.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_large_tf_512.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_nano_rw_256.sw_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_base_rw_224.sw_in12k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_base_rw_224.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_base_rw_384.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_nano_rw_256.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_pico_rw_256.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_small_rw_224.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_rmlp_tiny_rw_256.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2204.01697"
+ ],
+ "maxvit_small_tf_224.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_small_tf_384.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_small_tf_512.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_tiny_rw_224.sw_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_tiny_tf_224.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_tiny_tf_384.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_tiny_tf_512.in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_xlarge_tf_224.in21k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_xlarge_tf_384.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxvit_xlarge_tf_512.in21k_ft_in1k": [
+  "2106.04803",
+  "2204.01697"
+ ],
+ "maxxvit_rmlp_nano_rw_256.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "maxxvit_rmlp_small_rw_256.sw_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "maxxvitv2_nano_rw_256.sw_in1k": [
+  "2106.04803",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "maxxvitv2_rmlp_base_rw_224.sw_in12k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "maxxvitv2_rmlp_base_rw_224.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k": [
+  "2106.04803",
+  "2111.09883",
+  "2201.03545",
+  "2204.01697"
+ ],
+ "mixer_b16_224.goog_in21k": [
+  "2105.01601"
+ ],
+ "mixer_b16_224.goog_in21k_ft_in1k": [
+  "2105.01601"
+ ],
+ "mixer_b16_224.miil_in21k": [
+  "2104.10972",
+  "2105.01601"
+ ],
+ "mixer_b16_224.miil_in21k_ft_in1k": [
+  "2104.10972",
+  "2105.01601"
+ ],
+ "mixer_l16_224.goog_in21k": [
+  "2105.01601"
+ ],
+ "mixer_l16_224.goog_in21k_ft_in1k": [
+  "2105.01601"
+ ],
+ "mixnet_l.ft_in1k": [
+  "1907.09595"
+ ],
+ "mixnet_m.ft_in1k": [
+  "1907.09595"
+ ],
+ "mixnet_s.ft_in1k": [
+  "1907.09595"
+ ],
+ "mixnet_xl.ra_in1k": [
+  "1907.09595",
+  "2110.00476"
+ ],
+ "mnasnet_100.rmsp_in1k": [
+  "1807.11626"
+ ],
+ "mnasnet_small.lamb_in1k": [
+  "1807.11626",
+  "2110.00476"
+ ],
+ "mobilenet_edgetpu_v2_m.ra4_e3600_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv1_100.ra4_e3600_r224_in1k": [
+  "1704.04861",
+  "2404.10518"
+ ],
+ "mobilenetv1_100h.ra4_e3600_r224_in1k": [
+  "1704.04861",
+  "2404.10518"
+ ],
+ "mobilenetv1_125.ra4_e3600_r224_in1k": [
+  "1704.04861",
+  "2404.10518"
+ ],
+ "mobilenetv2_050.lamb_in1k": [
+  "1801.04381",
+  "2110.00476"
+ ],
+ "mobilenetv2_100.ra_in1k": [
+  "1801.04381",
+  "2110.00476"
+ ],
+ "mobilenetv2_110d.ra_in1k": [
+  "1801.04381",
+  "2110.00476"
+ ],
+ "mobilenetv2_120d.ra_in1k": [
+  "1801.04381",
+  "2110.00476"
+ ],
+ "mobilenetv2_140.ra_in1k": [
+  "1801.04381",
+  "2110.00476"
+ ],
+ "mobilenetv3_large_100.miil_in21k": [
+  "1905.02244"
+ ],
+ "mobilenetv3_large_100.miil_in21k_ft_in1k": [
+  "1905.02244"
+ ],
+ "mobilenetv3_large_100.ra4_e3600_r224_in1k": [
+  "1905.02244",
+  "2404.10518"
+ ],
+ "mobilenetv3_large_100.ra_in1k": [
+  "1905.02244",
+  "2110.00476"
+ ],
+ "mobilenetv3_large_150d.ra4_e3600_r256_in1k": [
+  "1905.02244",
+  "2404.10518"
+ ],
+ "mobilenetv3_rw.rmsp_in1k": [
+  "1905.02244"
+ ],
+ "mobilenetv3_small_050.lamb_in1k": [
+  "1905.02244",
+  "2110.00476"
+ ],
+ "mobilenetv3_small_075.lamb_in1k": [
+  "1905.02244",
+  "2110.00476"
+ ],
+ "mobilenetv3_small_100.lamb_in1k": [
+  "1905.02244",
+  "2110.00476"
+ ],
+ "mobilenetv4_conv_aa_large.e230_r384_in12k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_aa_large.e230_r384_in12k_ft_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_aa_large.e230_r448_in12k_ft_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_aa_large.e600_r384_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_blur_medium.e500_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_large.e500_r256_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_large.e600_r384_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_medium.e180_ad_r384_in12k": [
+  "2404.10518",
+  "2411.02853"
+ ],
+ "mobilenetv4_conv_medium.e180_r384_in12k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_medium.e250_r384_in12k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_medium.e250_r384_in12k_ft_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_medium.e500_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_medium.e500_r256_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_small.e1200_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_small.e2400_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_small.e3600_r256_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_conv_small_050.e3000_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_large.e600_r384_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_large.ix_e600_r384_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_medium.e200_r256_in12k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_medium.e200_r256_in12k_ft_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_medium.e500_r224_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_medium.ix_e550_r256_in1k": [
+  "2404.10518"
+ ],
+ "mobilenetv4_hybrid_medium.ix_e550_r384_in1k": [
+  "2404.10518"
+ ],
+ "mobileone_s0.apple_in1k": [
+  "2206.04040"
+ ],
+ "mobileone_s1.apple_in1k": [
+  "2206.04040"
+ ],
+ "mobileone_s2.apple_in1k": [
+  "2206.04040"
+ ],
+ "mobileone_s3.apple_in1k": [
+  "2206.04040"
+ ],
+ "mobileone_s4.apple_in1k": [
+  "2206.04040"
+ ],
+ "mobilevit_s.cvnets_in1k": [
+  "2110.02178"
+ ],
+ "mobilevit_xs.cvnets_in1k": [
+  "2110.02178"
+ ],
+ "mobilevit_xxs.cvnets_in1k": [
+  "2110.02178"
+ ],
+ "mobilevitv2_050.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_075.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_100.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_125.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_150.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_150.cvnets_in22k_ft_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_150.cvnets_in22k_ft_in1k_384": [
+  "2206.02680"
+ ],
+ "mobilevitv2_175.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_175.cvnets_in22k_ft_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_175.cvnets_in22k_ft_in1k_384": [
+  "2206.02680"
+ ],
+ "mobilevitv2_200.cvnets_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_200.cvnets_in22k_ft_in1k": [
+  "2206.02680"
+ ],
+ "mobilevitv2_200.cvnets_in22k_ft_in1k_384": [
+  "2206.02680"
+ ],
+ "mvitv2_base.fb_in1k": [
+  "2112.01526"
+ ],
+ "mvitv2_base_cls.fb_inw21k": [
+  "2112.01526"
+ ],
+ "mvitv2_huge_cls.fb_inw21k": [
+  "2112.01526"
+ ],
+ "mvitv2_large.fb_in1k": [
+  "2112.01526"
+ ],
+ "mvitv2_large_cls.fb_inw21k": [
+  "2112.01526"
+ ],
+ "mvitv2_small.fb_in1k": [
+  "2112.01526"
+ ],
+ "mvitv2_tiny.fb_in1k": [
+  "2112.01526"
+ ],
+ "naflexvit_base_patch16_gap.e300_s576_in1k": [
+  "2212.08013",
+  "2307.06304",
+  "2502.14786"
+ ],
+ "naflexvit_base_patch16_par_gap.e300_s576_in1k": [
+  "2212.08013",
+  "2307.06304",
+  "2502.14786"
+ ],
+ "naflexvit_base_patch16_parfac_gap.e300_s576_in1k": [
+  "2212.08013",
+  "2307.06304",
+  "2502.14786"
+ ],
+ "naflexvit_base_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "naflexvit_base_patch16_siglip.v2_webli": [
+  "2502.14786"
+ ],
+ "naflexvit_giant_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "naflexvit_huge_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "naflexvit_huge_patch16_radio_v4.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025",
+  "2601.17237"
+ ],
+ "naflexvit_large_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "naflexvit_so400m_patch16_radio_v4.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025",
+  "2601.17237"
+ ],
+ "naflexvit_so400m_patch16_siglip.v2_webli": [
+  "2502.14786"
+ ],
+ "nasnetalarge.tf_in1k": [
+  "1707.07012"
+ ],
+ "nest_base_jx.goog_in1k": [
+  "2105.12723"
+ ],
+ "nest_small_jx.goog_in1k": [
+  "2105.12723"
+ ],
+ "nest_tiny_jx.goog_in1k": [
+  "2105.12723"
+ ],
+ "nextvit_base.bd_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_base.bd_in1k_384": [
+  "2207.05501"
+ ],
+ "nextvit_base.bd_ssld_6m_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_base.bd_ssld_6m_in1k_384": [
+  "2207.05501"
+ ],
+ "nextvit_large.bd_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_large.bd_in1k_384": [
+  "2207.05501"
+ ],
+ "nextvit_large.bd_ssld_6m_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_large.bd_ssld_6m_in1k_384": [
+  "2207.05501"
+ ],
+ "nextvit_small.bd_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_small.bd_in1k_384": [
+  "2207.05501"
+ ],
+ "nextvit_small.bd_ssld_6m_in1k": [
+  "2207.05501"
+ ],
+ "nextvit_small.bd_ssld_6m_in1k_384": [
+  "2207.05501"
+ ],
+ "nf_regnet_b1.ra2_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "nf_resnet50.ra2_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "nfnet_l0.ra2_in1k": [
+  "2101.08692",
+  "2102.06171"
+ ],
+ "pit_b_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_b_distilled_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_s_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_s_distilled_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_ti_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_ti_distilled_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_xs_224.in1k": [
+  "2103.16302"
+ ],
+ "pit_xs_distilled_224.in1k": [
+  "2103.16302"
+ ],
+ "pnasnet5large.tf_in1k": [
+  "1712.00559"
+ ],
+ "poolformer_m36.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformer_m48.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformer_s12.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformer_s24.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformer_s36.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformerv2_m36.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformerv2_m48.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformerv2_s12.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformerv2_s24.sail_in1k": [
+  "2210.13452"
+ ],
+ "poolformerv2_s36.sail_in1k": [
+  "2210.13452"
+ ],
+ "pvt_v2_b0.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b1.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b2.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b2_li.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b3.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b4.in1k": [
+  "2106.13797"
+ ],
+ "pvt_v2_b5.in1k": [
+  "2106.13797"
+ ],
+ "qwen3_vit_306m.qwen3_vl_4b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_306m.qwen_drive_1_0_4b": [
+  "2609.00111"
+ ],
+ "qwen3_vit_306m_enc.qwen3_vl_4b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_306m_enc.qwen_drive_1_0_4b": [
+  "2609.00111"
+ ],
+ "qwen3_vit_306m_merge.qwen3_vl_4b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_306m_merge.qwen_drive_1_0_4b": [
+  "2609.00111"
+ ],
+ "qwen3_vit_416m.qwen3_vl_235b_a22b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m.qwen3_vl_30b_a3b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m.qwen3_vl_32b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m.qwen3_vl_8b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_enc.qwen3_vl_235b_a22b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_enc.qwen3_vl_30b_a3b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_enc.qwen3_vl_32b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_enc.qwen3_vl_8b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_merge.qwen3_vl_235b_a22b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_merge.qwen3_vl_30b_a3b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_merge.qwen3_vl_32b": [
+  "2511.21631"
+ ],
+ "qwen3_vit_416m_merge.qwen3_vl_8b": [
+  "2511.21631"
+ ],
+ "regnetx_002.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_004.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_004_tv.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_006.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_008.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_008.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_016.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_016.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_032.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_032.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_040.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_064.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_080.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_080.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_120.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_160.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_160.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_320.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnetx_320.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_002.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_004.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_004.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_006.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_008.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_008_tv.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_016.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_016.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_032.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_032.ra_in1k": [
+  "2003.13678"
+ ],
+ "regnety_032.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_040.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_040.ra3_in1k": [
+  "2003.13678"
+ ],
+ "regnety_064.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_064.ra3_in1k": [
+  "2003.13678"
+ ],
+ "regnety_080.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_080.ra3_in1k": [
+  "2003.13678"
+ ],
+ "regnety_080_tv.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_120.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_120.sw_in12k": [
+  "2003.13678"
+ ],
+ "regnety_120.sw_in12k_ft_in1k": [
+  "2003.13678"
+ ],
+ "regnety_1280.seer": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_1280.seer_ft_in1k": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_1280.swag_ft_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_1280.swag_lc_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_160.deit_in1k": [
+  "2003.13678"
+ ],
+ "regnety_160.lion_in12k_ft_in1k": [
+  "2003.13678"
+ ],
+ "regnety_160.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_160.sw_in12k": [
+  "2003.13678"
+ ],
+ "regnety_160.sw_in12k_ft_in1k": [
+  "2003.13678"
+ ],
+ "regnety_160.swag_ft_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_160.swag_lc_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_160.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_2560.seer_ft_in1k": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_320.pycls_in1k": [
+  "2003.13678"
+ ],
+ "regnety_320.seer": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_320.seer_ft_in1k": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_320.swag_ft_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_320.swag_lc_in1k": [
+  "2003.13678",
+  "2201.08371"
+ ],
+ "regnety_320.tv2_in1k": [
+  "2003.13678"
+ ],
+ "regnety_640.seer": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnety_640.seer_ft_in1k": [
+  "2003.13678",
+  "2103.01988",
+  "2202.08360"
+ ],
+ "regnetz_040.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_040_h.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_b16.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_c16.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_c16_evos.ch_in1k": [
+  "2004.02967",
+  "2103.06877"
+ ],
+ "regnetz_d32.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_d8.ra3_in1k": [
+  "2103.06877"
+ ],
+ "regnetz_d8_evos.ch_in1k": [
+  "2004.02967",
+  "2103.06877"
+ ],
+ "regnetz_e8.ra3_in1k": [
+  "2103.06877"
+ ],
+ "repghostnet_050.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_058.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_080.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_100.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_111.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_130.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_150.in1k": [
+  "2211.06088"
+ ],
+ "repghostnet_200.in1k": [
+  "2211.06088"
+ ],
+ "repvgg_a0.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_a1.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_a2.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b0.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b1.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b1g4.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b2.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b2g4.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b3.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_b3g4.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvgg_d2se.rvgg_in1k": [
+  "2101.03697"
+ ],
+ "repvit_m0_9.dist_300e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m0_9.dist_450e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1.dist_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_0.dist_300e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_0.dist_450e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_1.dist_300e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_1.dist_450e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_5.dist_300e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m1_5.dist_450e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m2.dist_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m2_3.dist_300e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m2_3.dist_450e_in1k": [
+  "2307.09283"
+ ],
+ "repvit_m3.dist_in1k": [
+  "2307.09283"
+ ],
+ "res2net101_26w_4s.in1k": [
+  "1904.01169"
+ ],
+ "res2net101d.in1k": [
+  "1904.01169"
+ ],
+ "res2net50_14w_8s.in1k": [
+  "1904.01169"
+ ],
+ "res2net50_26w_4s.in1k": [
+  "1904.01169"
+ ],
+ "res2net50_26w_6s.in1k": [
+  "1904.01169"
+ ],
+ "res2net50_26w_8s.in1k": [
+  "1904.01169"
+ ],
+ "res2net50_48w_2s.in1k": [
+  "1904.01169"
+ ],
+ "res2net50d.in1k": [
+  "1904.01169"
+ ],
+ "res2next50.in1k": [
+  "1904.01169"
+ ],
+ "resmlp_12_224.fb_dino": [
+  "2105.03404"
+ ],
+ "resmlp_12_224.fb_distilled_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_12_224.fb_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_24_224.fb_dino": [
+  "2105.03404"
+ ],
+ "resmlp_24_224.fb_distilled_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_24_224.fb_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_36_224.fb_distilled_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_36_224.fb_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_big_24_224.fb_distilled_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_big_24_224.fb_in1k": [
+  "2105.03404"
+ ],
+ "resmlp_big_24_224.fb_in22k_ft_in1k": [
+  "2105.03404"
+ ],
+ "resnest101e.in1k": [
+  "2004.08955"
+ ],
+ "resnest14d.gluon_in1k": [
+  "2004.08955"
+ ],
+ "resnest200e.in1k": [
+  "2004.08955"
+ ],
+ "resnest269e.in1k": [
+  "2004.08955"
+ ],
+ "resnest26d.gluon_in1k": [
+  "2004.08955"
+ ],
+ "resnest50d.in1k": [
+  "2004.08955"
+ ],
+ "resnest50d_1s4x24d.in1k": [
+  "2004.08955"
+ ],
+ "resnest50d_4s2x40d.in1k": [
+  "2004.08955"
+ ],
+ "resnet101.a1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet101.a1h_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet101.a2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet101.a3_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet101.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet101.tv2_in1k": [
+  "1512.03385"
+ ],
+ "resnet101.tv_in1k": [
+  "1512.03385"
+ ],
+ "resnet101c.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet101d.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet101d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet101s.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet10t.c3_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet14t.c3_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet152.a1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet152.a1h_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet152.a2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet152.a3_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet152.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet152.tv2_in1k": [
+  "1512.03385"
+ ],
+ "resnet152.tv_in1k": [
+  "1512.03385"
+ ],
+ "resnet152c.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet152d.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet152d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet152s.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet18.a1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet18.a2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet18.a3_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet18.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1905.00546"
+ ],
+ "resnet18.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1905.00546"
+ ],
+ "resnet18.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet18.tv_in1k": [
+  "1512.03385"
+ ],
+ "resnet18d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet18d.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnet200d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet26.bt_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet26d.bt_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet26t.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet34.a1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet34.a2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet34.a3_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet34.bt_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet34.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet34.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnet34.tv_in1k": [
+  "1512.03385"
+ ],
+ "resnet34d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet50.a1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.a1h_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.a2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.a3_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.am_in1k": [
+  "1512.03385"
+ ],
+ "resnet50.b1k_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.b2k_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.bamboo": [
+  "2203.07845"
+ ],
+ "resnet50.bt_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet50.c1_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.c2_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.d_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1905.00546"
+ ],
+ "resnet50.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1905.00546"
+ ],
+ "resnet50.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet50.ra_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50.ram_in1k": [
+  "1512.03385"
+ ],
+ "resnet50.tv2_in1k": [
+  "1512.03385"
+ ],
+ "resnet50.tv_in1k": [
+  "1512.03385"
+ ],
+ "resnet50_gn.a1h_in1k": [
+  "1512.03385",
+  "2110.00476"
+ ],
+ "resnet50c.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet50d.a1_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet50d.a2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet50d.a3_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet50d.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnet50d.ra2_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "resnet50d.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnet50s.gluon_in1k": [
+  "1512.03385",
+  "1812.01187"
+ ],
+ "resnetaa101d.sw_in12k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "resnetaa101d.sw_in12k_ft_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "resnetaa50.a1h_in1k": [
+  "1512.03385",
+  "1904.11486",
+  "2110.00476"
+ ],
+ "resnetaa50d.d_in12k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486",
+  "2110.00476"
+ ],
+ "resnetaa50d.sw_in12k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "resnetaa50d.sw_in12k_ft_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "resnetblur50.bt_in1k": [
+  "1512.03385",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "resnetrs101.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs152.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs200.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs270.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs350.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs420.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetrs50.tf_in1k": [
+  "1512.03385",
+  "2103.07579"
+ ],
+ "resnetv2_101.a1h_in1k": [
+  "1603.05027",
+  "2110.00476"
+ ],
+ "resnetv2_101x1_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_101x1_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_101x3_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_101x3_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_152x2_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_152x2_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_152x2_bit.goog_teacher_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370",
+  "2106.05237"
+ ],
+ "resnetv2_152x2_bit.goog_teacher_in21k_ft_in1k_384": [
+  "1603.05027",
+  "1912.11370",
+  "2106.05237"
+ ],
+ "resnetv2_152x4_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_152x4_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_18.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnetv2_18d.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnetv2_34.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnetv2_34d.ra4_e3600_r224_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnetv2_34d.ra4_e3600_r384_in1k": [
+  "1512.03385",
+  "2110.00476",
+  "2404.10518"
+ ],
+ "resnetv2_50.a1h_in1k": [
+  "1603.05027",
+  "2110.00476"
+ ],
+ "resnetv2_50d_evos.ah_in1k": [
+  "1603.05027",
+  "2004.02967",
+  "2110.00476"
+ ],
+ "resnetv2_50d_gn.ah_in1k": [
+  "1603.05027",
+  "2110.00476"
+ ],
+ "resnetv2_50x1_bit.goog_distilled_in1k": [
+  "1603.05027",
+  "1912.11370",
+  "2106.05237"
+ ],
+ "resnetv2_50x1_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_50x1_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_50x3_bit.goog_in21k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnetv2_50x3_bit.goog_in21k_ft_in1k": [
+  "1603.05027",
+  "1912.11370"
+ ],
+ "resnext101_32x16d.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x16d.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x16d.fb_wsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1805.00932"
+ ],
+ "resnext101_32x32d.fb_wsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1805.00932"
+ ],
+ "resnext101_32x4d.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x4d.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1812.01187"
+ ],
+ "resnext101_32x8d.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x8d.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext101_32x8d.fb_wsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1805.00932"
+ ],
+ "resnext101_32x8d.tv2_in1k": [
+  "1512.03385",
+  "1611.05431"
+ ],
+ "resnext101_32x8d.tv_in1k": [
+  "1512.03385",
+  "1611.05431"
+ ],
+ "resnext101_64x4d.c1_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext101_64x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1812.01187"
+ ],
+ "resnext101_64x4d.tv_in1k": [
+  "1512.03385",
+  "1611.05431"
+ ],
+ "resnext26ts.ra2_in1k": [
+  "1611.05431"
+ ],
+ "resnext50_32x4d.a1_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext50_32x4d.a1h_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext50_32x4d.a2_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext50_32x4d.a3_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext50_32x4d.fb_ssl_yfcc100m_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext50_32x4d.fb_swsl_ig1b_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1905.00546"
+ ],
+ "resnext50_32x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1812.01187"
+ ],
+ "resnext50_32x4d.ra_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "2110.00476"
+ ],
+ "resnext50_32x4d.tv2_in1k": [
+  "1512.03385",
+  "1611.05431"
+ ],
+ "resnext50_32x4d.tv_in1k": [
+  "1512.03385",
+  "1611.05431"
+ ],
+ "resnext50d_32x4d.bt_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1812.01187"
+ ],
+ "rexnet_100.nav_in1k": [
+  "2007.00992"
+ ],
+ "rexnet_130.nav_in1k": [
+  "2007.00992"
+ ],
+ "rexnet_150.nav_in1k": [
+  "2007.00992"
+ ],
+ "rexnet_200.nav_in1k": [
+  "2007.00992"
+ ],
+ "rexnet_300.nav_in1k": [
+  "2007.00992"
+ ],
+ "rexnetr_200.sw_in12k": [
+  "2007.00992"
+ ],
+ "rexnetr_200.sw_in12k_ft_in1k": [
+  "2007.00992"
+ ],
+ "rexnetr_300.sw_in12k": [
+  "2007.00992"
+ ],
+ "rexnetr_300.sw_in12k_ft_in1k": [
+  "2007.00992"
+ ],
+ "samvit_base_patch16.sa1b": [
+  "2010.11929",
+  "2304.02643"
+ ],
+ "samvit_huge_patch16.sa1b": [
+  "2010.11929",
+  "2304.02643"
+ ],
+ "samvit_large_patch16.sa1b": [
+  "2010.11929",
+  "2304.02643"
+ ],
+ "sebotnet33ts_256.a1h_in1k": [
+  "2101.11605",
+  "2110.00476"
+ ],
+ "sehalonet33ts.ra2_in1k": [
+  "2103.12731",
+  "2110.00476"
+ ],
+ "selecsls42b.in1k": [
+  "1907.00837"
+ ],
+ "selecsls60.in1k": [
+  "1907.00837"
+ ],
+ "selecsls60b.in1k": [
+  "1907.00837"
+ ],
+ "semnasnet_075.rmsp_in1k": [
+  "1807.11626"
+ ],
+ "semnasnet_100.rmsp_in1k": [
+  "1807.11626"
+ ],
+ "senet154.gluon_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "sequencer2d_l.in1k": [
+  "2205.01972"
+ ],
+ "sequencer2d_m.in1k": [
+  "2205.01972"
+ ],
+ "sequencer2d_s.in1k": [
+  "2205.01972"
+ ],
+ "seresnet152d.ra2_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "seresnet33ts.ra2_in1k": [
+  "1709.01507"
+ ],
+ "seresnet50.a1_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnet50.a2_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnet50.a3_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnet50.ra2_in1k": [
+  "1512.03385",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnext101_32x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "seresnext101_32x8d.ah_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnext101_64x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "seresnext101d_32x8d.ah_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "2110.00476"
+ ],
+ "seresnext26d_32x4d.bt_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "seresnext26t_32x4d.bt_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "seresnext26ts.ch_in1k": [
+  "1611.05431",
+  "1709.01507"
+ ],
+ "seresnext50_32x4d.gluon_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187"
+ ],
+ "seresnext50_32x4d.racm_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "2110.00476"
+ ],
+ "seresnextaa101d_32x8d.ah_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486",
+  "2110.00476"
+ ],
+ "seresnextaa101d_32x8d.sw_in12k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "seresnextaa101d_32x8d.sw_in12k_ft_in1k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "seresnextaa101d_32x8d.sw_in12k_ft_in1k_288": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "seresnextaa201d_32x8d.sw_in12k": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "seresnextaa201d_32x8d.sw_in12k_ft_in1k_384": [
+  "1512.03385",
+  "1611.05431",
+  "1709.01507",
+  "1812.01187",
+  "1904.11486"
+ ],
+ "shvit_s1.in1k": [
+  "2401.16456"
+ ],
+ "shvit_s2.in1k": [
+  "2401.16456"
+ ],
+ "shvit_s3.in1k": [
+  "2401.16456"
+ ],
+ "shvit_s4.in1k": [
+  "2401.16456"
+ ],
+ "skresnet18.ra_in1k": [
+  "1903.06586"
+ ],
+ "skresnet34.ra_in1k": [
+  "1903.06586"
+ ],
+ "skresnext50_32x4d.ra_in1k": [
+  "1903.06586"
+ ],
+ "spnasnet_100.rmsp_in1k": [
+  "1904.02877"
+ ],
+ "starnet_s1.in1k": [
+  "2403.19967"
+ ],
+ "starnet_s2.in1k": [
+  "2403.19967"
+ ],
+ "starnet_s3.in1k": [
+  "2403.19967"
+ ],
+ "starnet_s4.in1k": [
+  "2403.19967"
+ ],
+ "swiftformer_l1.dist_in1k": [
+  "2303.15446"
+ ],
+ "swiftformer_l3.dist_in1k": [
+  "2303.15446"
+ ],
+ "swiftformer_s.dist_in1k": [
+  "2303.15446"
+ ],
+ "swiftformer_xs.dist_in1k": [
+  "2303.15446"
+ ],
+ "swin_base_patch4_window12_384.ms_in1k": [
+  "2103.14030"
+ ],
+ "swin_base_patch4_window12_384.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_base_patch4_window12_384.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swin_base_patch4_window7_224.ms_in1k": [
+  "2103.14030"
+ ],
+ "swin_base_patch4_window7_224.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_base_patch4_window7_224.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swin_large_patch4_window12_384.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_large_patch4_window12_384.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swin_large_patch4_window7_224.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_large_patch4_window7_224.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swin_s3_base_224.ms_in1k": [
+  "2103.14030",
+  "2111.1472"
+ ],
+ "swin_s3_small_224.ms_in1k": [
+  "2103.14030",
+  "2111.1472"
+ ],
+ "swin_s3_tiny_224.ms_in1k": [
+  "2103.14030",
+  "2111.1472"
+ ],
+ "swin_small_patch4_window7_224.ms_in1k": [
+  "2103.14030"
+ ],
+ "swin_small_patch4_window7_224.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_small_patch4_window7_224.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swin_tiny_patch4_window7_224.ms_in1k": [
+  "2103.14030"
+ ],
+ "swin_tiny_patch4_window7_224.ms_in22k": [
+  "2103.14030"
+ ],
+ "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k": [
+  "2103.14030"
+ ],
+ "swinv2_base_window12_192.ms_in22k": [
+  "2111.09883"
+ ],
+ "swinv2_base_window12to16_192to256.ms_in22k_ft_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_base_window12to24_192to384.ms_in22k_ft_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_base_window16_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_base_window8_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_cr_small_224.sw_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_cr_small_ns_224.sw_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_cr_tiny_ns_224.sw_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_large_window12_192.ms_in22k": [
+  "2111.09883"
+ ],
+ "swinv2_large_window12to16_192to256.ms_in22k_ft_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_large_window12to24_192to384.ms_in22k_ft_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_small_window16_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_small_window8_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_tiny_window16_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "swinv2_tiny_window8_256.ms_in1k": [
+  "2111.09883"
+ ],
+ "tf_efficientnet_b0.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b0.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b0.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b0.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b1.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b1.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b1.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b1.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b2.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b2.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b2.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b2.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b3.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b3.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b3.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b3.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b4.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b4.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b4.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b4.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b5.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b5.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b5.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_b5.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b5.ra_in1k": [
+  "1905.11946",
+  "1909.13719"
+ ],
+ "tf_efficientnet_b6.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b6.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b6.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b7.aa_in1k": [
+  "1805.09501",
+  "1905.11946"
+ ],
+ "tf_efficientnet_b7.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b7.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_b7.ra_in1k": [
+  "1905.11946",
+  "1909.13719"
+ ],
+ "tf_efficientnet_b8.ap_in1k": [
+  "1905.11946",
+  "1911.09665"
+ ],
+ "tf_efficientnet_b8.ra_in1k": [
+  "1905.11946",
+  "1909.13719"
+ ],
+ "tf_efficientnet_cc_b0_4e.in1k": [
+  "1904.04971",
+  "1905.11946"
+ ],
+ "tf_efficientnet_cc_b0_8e.in1k": [
+  "1904.04971",
+  "1905.11946"
+ ],
+ "tf_efficientnet_cc_b1_8e.in1k": [
+  "1904.04971",
+  "1905.11946"
+ ],
+ "tf_efficientnet_el.in1k": [
+  "1905.11946",
+  "2003.02838"
+ ],
+ "tf_efficientnet_em.in1k": [
+  "1905.11946",
+  "2003.02838"
+ ],
+ "tf_efficientnet_es.in1k": [
+  "1905.11946",
+  "2003.02838"
+ ],
+ "tf_efficientnet_l2.ns_jft_in1k": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_l2.ns_jft_in1k_475": [
+  "1905.11946",
+  "1911.04252"
+ ],
+ "tf_efficientnet_lite0.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_lite1.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_lite2.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_lite3.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnet_lite4.in1k": [
+  "1905.11946"
+ ],
+ "tf_efficientnetv2_b0.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_b1.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_b2.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_b3.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_b3.in21k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_b3.in21k_ft_in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_l.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_l.in21k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_l.in21k_ft_in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_m.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_m.in21k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_m.in21k_ft_in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_s.in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_s.in21k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_s.in21k_ft_in1k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_xl.in21k": [
+  "2104.00298"
+ ],
+ "tf_efficientnetv2_xl.in21k_ft_in1k": [
+  "2104.00298"
+ ],
+ "tf_mixnet_l.in1k": [
+  "1907.09595"
+ ],
+ "tf_mixnet_m.in1k": [
+  "1907.09595"
+ ],
+ "tf_mixnet_s.in1k": [
+  "1907.09595"
+ ],
+ "tf_mobilenetv3_large_075.in1k": [
+  "1905.02244"
+ ],
+ "tf_mobilenetv3_large_100.in1k": [
+  "1905.02244"
+ ],
+ "tf_mobilenetv3_large_minimal_100.in1k": [
+  "1905.02244"
+ ],
+ "tf_mobilenetv3_small_075.in1k": [
+  "1905.02244"
+ ],
+ "tf_mobilenetv3_small_100.in1k": [
+  "1905.02244"
+ ],
+ "tf_mobilenetv3_small_minimal_100.in1k": [
+  "1905.02244"
+ ],
+ "tiny_vit_11m_224.dist_in22k": [
+  "2207.10666"
+ ],
+ "tiny_vit_11m_224.dist_in22k_ft_in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_11m_224.in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_21m_224.dist_in22k": [
+  "2207.10666"
+ ],
+ "tiny_vit_21m_224.dist_in22k_ft_in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_21m_224.in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_21m_384.dist_in22k_ft_in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_21m_512.dist_in22k_ft_in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_5m_224.dist_in22k": [
+  "2207.10666"
+ ],
+ "tiny_vit_5m_224.dist_in22k_ft_in1k": [
+  "2207.10666"
+ ],
+ "tiny_vit_5m_224.in1k": [
+  "2207.10666"
+ ],
+ "tinynet_a.in1k": [
+  "2010.14819"
+ ],
+ "tinynet_b.in1k": [
+  "2010.14819"
+ ],
+ "tinynet_c.in1k": [
+  "2010.14819"
+ ],
+ "tinynet_d.in1k": [
+  "2010.14819"
+ ],
+ "tinynet_e.in1k": [
+  "2010.14819"
+ ],
+ "tnt_b_patch16_224.in1k": [
+  "2103.00112"
+ ],
+ "tnt_s_legacy_patch16_224.in1k": [
+  "2103.00112"
+ ],
+ "tnt_s_patch16_224.in1k": [
+  "2103.00112"
+ ],
+ "tresnet_l.miil_in1k": [
+  "2003.13630"
+ ],
+ "tresnet_l.miil_in1k_448": [
+  "2003.13630"
+ ],
+ "tresnet_m.miil_in1k": [
+  "2003.13630"
+ ],
+ "tresnet_m.miil_in1k_448": [
+  "2003.13630"
+ ],
+ "tresnet_m.miil_in21k": [
+  "2003.13630",
+  "2104.10972"
+ ],
+ "tresnet_m.miil_in21k_ft_in1k": [
+  "2003.13630",
+  "2104.10972"
+ ],
+ "tresnet_v2_l.miil_in21k": [
+  "2003.13630",
+  "2104.10972"
+ ],
+ "tresnet_v2_l.miil_in21k_ft_in1k": [
+  "2003.13630",
+  "2104.10972"
+ ],
+ "tresnet_xl.miil_in1k": [
+  "2003.13630"
+ ],
+ "tresnet_xl.miil_in1k_448": [
+  "2003.13630"
+ ],
+ "twins_pcpvt_base.in1k": [
+  "2104.13840"
+ ],
+ "twins_pcpvt_large.in1k": [
+  "2104.13840"
+ ],
+ "twins_pcpvt_small.in1k": [
+  "2104.13840"
+ ],
+ "twins_svt_base.in1k": [
+  "2104.13840"
+ ],
+ "twins_svt_large.in1k": [
+  "2104.13840"
+ ],
+ "twins_svt_small.in1k": [
+  "2104.13840"
+ ],
+ "vgg11.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg11_bn.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg13.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg13_bn.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg16.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg16_bn.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg19.tv_in1k": [
+  "1409.1556"
+ ],
+ "vgg19_bn.tv_in1k": [
+  "1409.1556"
+ ],
+ "visformer_small.in1k": [
+  "2104.12533"
+ ],
+ "visformer_tiny.in1k": [
+  "2104.12533"
+ ],
+ "vit_5b_patch16_sapiens2.fb": [
+  "2604.21681"
+ ],
+ "vit_7b_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_7b_patch16_dinov3.sat493m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_base_mci_224.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "vit_base_patch14_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193"
+ ],
+ "vit_base_patch14_reg1_tipsv2.webli": [
+  "2010.11929",
+  "2309.16588",
+  "2604.12012"
+ ],
+ "vit_base_patch14_reg4_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193",
+  "2309.16588"
+ ],
+ "vit_base_patch16_224.augreg2_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_224.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_224.bamboo": [
+  "2203.07845"
+ ],
+ "vit_base_patch16_224.dino": [
+  "2010.11929",
+  "2104.14294"
+ ],
+ "vit_base_patch16_224.mae": [
+  "2010.11929",
+  "2111.06377"
+ ],
+ "vit_base_patch16_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_base_patch16_224.orig_in21k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_base_patch16_224.sam_in1k": [
+  "2010.11929",
+  "2106.01548"
+ ],
+ "vit_base_patch16_224_miil.in21k": [
+  "2010.11929",
+  "2104.10972"
+ ],
+ "vit_base_patch16_224_miil.in21k_ft_in1k": [
+  "2010.11929",
+  "2104.10972"
+ ],
+ "vit_base_patch16_384.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch16_384.orig_in21k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_base_patch16_clip_224.laion2b_ft_in12k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_224.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_224.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_224.openai": [
+  "1908.04913",
+  "2103.00020"
+ ],
+ "vit_base_patch16_clip_224.openai_ft_in12k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_224.openai_ft_in12k_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_224.openai_ft_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_384.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_384.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_384.openai_ft_in12k_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch16_clip_384.openai_ft_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_base_patch16_dinov3_qkvb.eupe_lvd1689m": [
+  "2010.11929",
+  "2603.22387"
+ ],
+ "vit_base_patch16_dinov3_qkvb.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_base_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "vit_base_patch16_rope_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_base_patch16_rope_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_base_patch16_rope_mixed_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_base_patch16_rope_mixed_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_base_patch16_rope_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2303.11331",
+  "2309.16588"
+ ],
+ "vit_base_patch16_rpn_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_base_patch16_sapiens2.fb": [
+  "2604.21681"
+ ],
+ "vit_base_patch16_siglip_224.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_gap_224.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_gap_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_gap_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch16_siglip_gap_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch32_224.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch32_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch32_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch32_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_base_patch32_224.sam_in1k": [
+  "2010.11929",
+  "2106.01548"
+ ],
+ "vit_base_patch32_384.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch32_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch32_clip_224.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch32_clip_224.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch32_clip_224.openai": [
+  "1908.04913",
+  "2103.00020"
+ ],
+ "vit_base_patch32_clip_224.openai_ft_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch32_clip_384.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch32_clip_384.openai_ft_in12k_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_base_patch32_clip_448.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_base_patch32_siglip_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch32_siglip_gap_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_base_patch8_224.augreg2_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch8_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch8_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_base_patch8_224.dino": [
+  "2010.11929",
+  "2104.14294"
+ ],
+ "vit_base_r50_s16_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_base_r50_s16_384.orig_in21k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_betwixt_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_256.sbb2_e200_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_256.sbb2_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_256.sbb_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_256.sbb_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_betwixt_patch16_rope_reg4_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2303.11331",
+  "2309.16588"
+ ],
+ "vit_dlittle_patch16_reg1_gap_256.sbb_nadamuon_in1k": [
+  "2010.11929",
+  "2309.16588",
+  "2410.05258"
+ ],
+ "vit_dpwee_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588",
+  "2410.05258"
+ ],
+ "vit_dpwee_patch16_reg1_gap_256.sbb_nadamuon_in1k": [
+  "2010.11929",
+  "2309.16588",
+  "2410.05258"
+ ],
+ "vit_dwee_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588",
+  "2410.05258"
+ ],
+ "vit_dwee_patch16_reg1_gap_256.sbb_nadamuon_in1k": [
+  "2010.11929",
+  "2309.16588",
+  "2410.05258"
+ ],
+ "vit_giant_patch14_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193"
+ ],
+ "vit_giant_patch14_reg1_tipsv2.webli": [
+  "2010.11929",
+  "2309.16588",
+  "2604.12012"
+ ],
+ "vit_giant_patch14_reg4_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193",
+  "2309.16588"
+ ],
+ "vit_giant_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "vit_giant_patch16_sapiens2.fb": [
+  "2604.21681"
+ ],
+ "vit_giantopt_patch16_siglip_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_giantopt_patch16_siglip_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_giantopt_patch16_siglip_gap_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_giantopt_patch16_siglip_gap_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_gigantic_patch14_clip_224.metaclip2_worldwide": [
+  "2507.22062"
+ ],
+ "vit_gigantic_patch14_clip_378.metaclip2_worldwide": [
+  "2507.22062"
+ ],
+ "vit_huge_patch14_224.mae": [
+  "2010.11929",
+  "2111.06377"
+ ],
+ "vit_huge_patch14_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_huge_patch14_clip_224.laion2b_ft_in12k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_huge_patch14_clip_224.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_huge_patch14_clip_224.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_huge_patch14_clip_224.metaclip2_worldwide": [
+  "2507.22062"
+ ],
+ "vit_huge_patch14_clip_224.metaclip_altogether": [
+  "2410.17251"
+ ],
+ "vit_huge_patch14_clip_336.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_huge_patch14_clip_378.metaclip2_worldwide": [
+  "2507.22062"
+ ],
+ "vit_huge_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "vit_huge_patch16_radio_v4.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025",
+  "2601.17237"
+ ],
+ "vit_huge_patch16_sapiens2.fb": [
+  "2604.21681"
+ ],
+ "vit_huge_plus_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_huge_plus_patch16_dinov3_qkvb.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_intern300m_patch14_448.ogvl_2pt5": [
+  "2312.14238",
+  "2412.05271"
+ ],
+ "vit_intern300m_patch14_448.ogvl_dist": [
+  "2312.14238"
+ ],
+ "vit_large_patch14_clip_224.apple_mclip2_dfndr2b": [
+  "2508.20691"
+ ],
+ "vit_large_patch14_clip_224.laion2b_ft_in12k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_224.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_224.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_224.openai": [
+  "1908.04913",
+  "2103.00020"
+ ],
+ "vit_large_patch14_clip_224.openai_ft_in12k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_224.openai_ft_in12k_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_224.openai_ft_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_336.datacompxl_ft_augreg_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "vit_large_patch14_clip_336.datacompxl_ft_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "vit_large_patch14_clip_336.laion2b_ft_augreg_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "vit_large_patch14_clip_336.laion2b_ft_in12k_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_336.laion2b_ft_in12k_in1k_inat21": [
+  "2212.07143",
+  "2303.11331",
+  "2304.14108"
+ ],
+ "vit_large_patch14_clip_336.laion2b_ft_in1k": [
+  "2010.11929",
+  "2210.08402",
+  "2212.07143"
+ ],
+ "vit_large_patch14_clip_336.openai": [
+  "1908.04913",
+  "2103.00020"
+ ],
+ "vit_large_patch14_clip_336.openai_ft_in12k_in1k": [
+  "2010.11929",
+  "2103.00020",
+  "2212.07143"
+ ],
+ "vit_large_patch14_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193"
+ ],
+ "vit_large_patch14_reg1_tipsv2.webli": [
+  "2010.11929",
+  "2309.16588",
+  "2604.12012"
+ ],
+ "vit_large_patch14_reg4_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193",
+  "2309.16588"
+ ],
+ "vit_large_patch16_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_large_patch16_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_large_patch16_224.mae": [
+  "2010.11929",
+  "2111.06377"
+ ],
+ "vit_large_patch16_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_large_patch16_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_large_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_large_patch16_dinov3.sat493m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_large_patch16_dinov3_qkvb.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_large_patch16_dinov3_qkvb.sat493m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_large_patch16_radio_v3.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025"
+ ],
+ "vit_large_patch16_rope_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_large_patch16_rope_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_large_patch16_rope_mixed_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_large_patch16_rope_mixed_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_large_patch16_sapiens2.fb": [
+  "2604.21681"
+ ],
+ "vit_large_patch16_siglip_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch16_siglip_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch16_siglip_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch16_siglip_gap_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch16_siglip_gap_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch16_siglip_gap_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_large_patch32_224.orig_in21k": [
+  "2010.11929"
+ ],
+ "vit_large_patch32_384.orig_in21k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_large_r50_s32_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_large_r50_s32_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_large_r50_s32_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_little_patch16_reg1_gap_256.sbb_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_little_patch16_reg1_gap_256.sbb_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_little_patch16_reg4_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_medium_patch16_gap_240.sw_in12k": [
+  "2010.11929"
+ ],
+ "vit_medium_patch16_gap_256.sw_in12k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_medium_patch16_gap_384.sw_in12k_ft_in1k": [
+  "2010.11929"
+ ],
+ "vit_medium_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_medium_patch16_reg4_gap_256.sbb_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_medium_patch16_reg4_gap_256.sbb_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_medium_patch16_reg4_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_medium_patch16_rope_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2303.11331",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_reg4_gap_256.sbb2_e200_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_reg4_gap_256.sbb2_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_reg4_gap_256.sbb_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_reg4_gap_256.sbb_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_reg4_gap_384.sbb2_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_mediumd_patch16_rope_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2303.11331",
+  "2309.16588"
+ ],
+ "vit_pe_core_base_patch16_224.fb": [
+  "2504.13181"
+ ],
+ "vit_pe_core_gigantic_patch14_448.fb": [
+  "2504.13181"
+ ],
+ "vit_pe_core_large_patch14_336.fb": [
+  "2504.13181"
+ ],
+ "vit_pe_lang_gigantic_patch14_448.fb": [
+  "2504.13180",
+  "2504.13181"
+ ],
+ "vit_pe_lang_large_patch14_448.fb": [
+  "2504.13180",
+  "2504.13181"
+ ],
+ "vit_pe_spatial_gigantic_patch14_448.fb": [
+  "2504.13181"
+ ],
+ "vit_pwee_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_relpos_base_patch16_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_base_patch16_clsgap_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_base_patch32_plus_rpn_256.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_medium_patch16_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_medium_patch16_cls_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_medium_patch16_rpn_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_relpos_small_patch16_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_small_patch14_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193"
+ ],
+ "vit_small_patch14_reg4_dinov2.lvd142m": [
+  "2010.11929",
+  "2304.07193",
+  "2309.16588"
+ ],
+ "vit_small_patch16_224.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch16_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch16_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch16_224.dino": [
+  "2010.11929",
+  "2104.14294"
+ ],
+ "vit_small_patch16_384.augreg_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch16_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_small_patch16_dinov3_qkvb.eupe_lvd1689m": [
+  "2010.11929",
+  "2603.22387"
+ ],
+ "vit_small_patch16_dinov3_qkvb.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_small_patch16_rope_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_small_patch16_rope_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_small_patch16_rope_mixed_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_small_patch16_rope_mixed_ape_224.naver_in1k": [
+  "2403.13298"
+ ],
+ "vit_small_patch32_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch32_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch32_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_patch8_224.dino": [
+  "2010.11929",
+  "2104.14294"
+ ],
+ "vit_small_plus_patch16_dinov3.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_small_plus_patch16_dinov3_qkvb.lvd1689m": [
+  "2010.11929",
+  "2508.10104"
+ ],
+ "vit_small_r26_s32_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_r26_s32_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_small_r26_s32_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_so150m2_patch16_reg1_gap_256.sbb_e200_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m2_patch16_reg1_gap_256.sbb_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m2_patch16_reg1_gap_384.sbb_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m2_patch16_reg1_gap_448.sbb_e200_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m_patch16_reg4_gap_256.sbb_e250_in12k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m_patch16_reg4_gap_256.sbb_e250_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so150m_patch16_reg4_gap_384.sbb_e250_in12k_ft_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "vit_so400m_patch14_reg1_tipsv2.webli": [
+  "2010.11929",
+  "2309.16588",
+  "2604.12012"
+ ],
+ "vit_so400m_patch14_siglip_224.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch14_siglip_378.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch14_siglip_378.webli_ft_in1k": [
+  "2010.11929",
+  "2303.15343"
+ ],
+ "vit_so400m_patch14_siglip_gap_224.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch14_siglip_gap_378.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch14_siglip_gap_378.webli_ft_in1k": [
+  "2010.11929",
+  "2303.15343"
+ ],
+ "vit_so400m_patch16_radio_v4.c_radio": [
+  "2312.06709",
+  "2410.01680",
+  "2412.07679",
+  "2502.16025",
+  "2601.17237"
+ ],
+ "vit_so400m_patch16_siglip_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch16_siglip_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch16_siglip_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch16_siglip_gap_256.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch16_siglip_gap_384.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_so400m_patch16_siglip_gap_512.v2_webli": [
+  "2303.15343",
+  "2502.14786"
+ ],
+ "vit_srelpos_medium_patch16_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_srelpos_small_patch16_224.sw_in1k": [
+  "2010.11929",
+  "2111.09883"
+ ],
+ "vit_tiny_patch16_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_tiny_patch16_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_tiny_patch16_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_tiny_patch16_dinov3_qkvb.eupe_lvd1689m": [
+  "2010.11929",
+  "2603.22387"
+ ],
+ "vit_tiny_r_s16_p8_224.augreg_in21k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_tiny_r_s16_p8_224.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_tiny_r_s16_p8_384.augreg_in21k_ft_in1k": [
+  "2010.11929",
+  "2106.10270"
+ ],
+ "vit_wee_patch16_reg1_gap_256.sbb_in1k": [
+  "2010.11929",
+  "2309.16588"
+ ],
+ "volo_d1_224.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d1_384.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d2_224.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d2_384.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d3_224.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d3_448.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d4_224.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d4_448.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d5_224.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d5_448.sail_in1k": [
+  "2106.13112"
+ ],
+ "volo_d5_512.sail_in1k": [
+  "2106.13112"
+ ],
+ "wide_resnet101_2.tv2_in1k": [
+  "1512.03385",
+  "1605.07146"
+ ],
+ "wide_resnet101_2.tv_in1k": [
+  "1512.03385",
+  "1605.07146"
+ ],
+ "wide_resnet50_2.racm_in1k": [
+  "1512.03385",
+  "1605.07146",
+  "2110.00476"
+ ],
+ "wide_resnet50_2.tv2_in1k": [
+  "1512.03385",
+  "1605.07146"
+ ],
+ "wide_resnet50_2.tv_in1k": [
+  "1512.03385",
+  "1605.07146"
+ ],
+ "xception41.tf_in1k": [
+  "1610.02357",
+  "1802.02611"
+ ],
+ "xception41p.ra3_in1k": [
+  "1610.02357",
+  "1802.02611",
+  "2110.00476"
+ ],
+ "xception65.ra3_in1k": [
+  "1610.02357",
+  "1802.02611",
+  "2110.00476"
+ ],
+ "xception65.tf_in1k": [
+  "1610.02357",
+  "1802.02611"
+ ],
+ "xception65p.ra3_in1k": [
+  "1610.02357",
+  "1802.02611",
+  "2110.00476"
+ ],
+ "xception71.tf_in1k": [
+  "1610.02357",
+  "1802.02611"
+ ],
+ "xcit_large_24_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_large_24_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_large_24_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_large_24_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_large_24_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_large_24_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_medium_24_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_nano_12_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_12_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_small_24_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_12_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p16_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p16_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p16_384.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p8_224.fb_dist_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p8_224.fb_in1k": [
+  "2106.09681"
+ ],
+ "xcit_tiny_24_p8_384.fb_dist_in1k": [
+  "2106.09681"
+ ]
+}
