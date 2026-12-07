@@ -1,4 +1,4 @@
-# AIMER2027 · Atelier de modélisation en imagerie médicale
+# AIMER 2027 · Atelier de modélisation en imagerie médicale
 
 [![Contrôles Django](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imagerie et benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml)
 
