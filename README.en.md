@@ -61,6 +61,8 @@ uv run --locked python manage.py runserver
 
 Run the same-account, two-tenant test or the full PostgreSQL suite using the contributor guide. [Test the two roles](CONTRIBUTING.md#test-the-two-roles)
 
+CI requires **90% line coverage and 90% branch coverage**. Each run publishes the measurements and a downloadable report with per-file details. [Coverage and quality reports](CONTRIBUTING.md#coverage)
+
 ## License
 
 GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). [Full license](LICENSE)
