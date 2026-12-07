@@ -99,7 +99,10 @@ async def recommend(request):
                         {
                             "id": i,
                             "model": m["model"],
-                            "papers": [r["title"] for r in m["references"]],
+                            "papers": [
+                                {"id": j, "title": r["title"], "relation": r["relation"]}
+                                for j, r in enumerate(m["references"])
+                            ],
                         }
                         for i, m in enumerate(supported)
                     ],
@@ -114,17 +117,38 @@ async def recommend(request):
                             "model": os.environ["OLLAMA_MODEL"],
                             "stream": False,
                             "format": "json",
-                            "system": "Select supported research candidates, not a diagnosis. Return a JSON object with ranked_ids (integer indices). Never invent sources.",
+                            "system": (
+                                "Suggest research comparisons in the requested language. "
+                                "Use only the supplied titles, scope of each citation and protocol. "
+                                "Do not infer clinical performance or invent publications. "
+                                "Return JSON with a recommendations list. Each item must have "
+                                "an integer model_id, a one-sentence reason, and paper_ids "
+                                "from that model's evidence. Omit unsupported candidates."
+                            ),
                             "prompt": prompt,
                         },
                     )
                     answer.raise_for_status()
-                    ids = json.loads(answer.json()["response"])["ranked_ids"]
-                    ranking = [
-                        supported[i]
-                        for i in dict.fromkeys(ids)
-                        if type(i) is int and 0 <= i < len(supported)
-                    ]
+                    ranking = []
+                    for suggestion in json.loads(answer.json()["response"])["recommendations"]:
+                        i = suggestion["model_id"]
+                        if type(i) is not int or not 0 <= i < len(supported):
+                            continue
+                        item = supported[i]
+                        reason = suggestion["reason"]
+                        citations = [
+                            item["references"][j]
+                            for j in dict.fromkeys(suggestion["paper_ids"])
+                            if type(j) is int and 0 <= j < len(item["references"])
+                        ]
+                        if (
+                            item not in ranking
+                            and isinstance(reason, str)
+                            and reason.strip()
+                            and citations
+                        ):
+                            item.update(rationale=reason.strip()[:500], citations=citations)
+                            ranking.append(item)
                     matches = ranking + [m for m in matches if m not in ranking]
             except (httpx.HTTPError, ValueError, TypeError, KeyError):
                 pass
