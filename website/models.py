@@ -4,15 +4,24 @@ from typing import TYPE_CHECKING, ClassVar
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
+from django_tenants.utils import get_public_schema_name
 from tenant_users.tenants.models import TenantBase
 
 
 class Client(TenantBase):
+    class InstitutionType(models.TextChoices):
+        HOSPITAL = "hospital", _("Hôpital")
+        RESEARCH_CENTER = "research_center", _("Centre de recherche")
+        UNIVERSITY = "university", _("Université")
+
     if TYPE_CHECKING:
         # TenantMixin inherits Django's model and manager in an untyped package.
         _default_manager: ClassVar[models.Manager["Client"]]
 
     name = models.CharField(max_length=100)
+    institution_type = models.CharField(
+        _("Type d’établissement"), max_length=16, choices=InstitutionType, blank=True, default=""
+    )
     parent_hospital = models.ForeignKey(
         "self",
         related_name="teams",
@@ -20,15 +29,15 @@ class Client(TenantBase):
         null=True,
         blank=True,
         editable=False,
-        verbose_name=_("Hôpital de rattachement"),
+        verbose_name=_("Établissement de rattachement"),
     )
     paid_until = models.DateField(null=True, blank=True)
     on_trial = models.BooleanField(default=False)
     created_on = models.DateField(auto_now_add=True)
 
     class Meta:
-        verbose_name = _("Établissement de santé")
-        verbose_name_plural = _("Établissements de santé")
+        verbose_name = _("Établissement")
+        verbose_name_plural = _("Établissements")
         constraints = [
             models.UniqueConstraint(
                 fields=("parent_hospital", "slug"), name="unique_hospital_team"
@@ -36,7 +45,36 @@ class Client(TenantBase):
             models.CheckConstraint(
                 condition=~models.Q(pk=models.F("parent_hospital_id")), name="team_is_not_parent"
             ),
+            models.CheckConstraint(
+                condition=models.Q(parent_hospital__isnull=True) | models.Q(institution_type=""),
+                name="team_inherits_institution_type",
+            ),
         ]
+
+    def save(self, *args, **kwargs):
+        if (
+            self._state.adding
+            and not self.institution_type
+            and not self.parent_hospital_id
+            and self.schema_name != get_public_schema_name()
+        ):
+            self.institution_type = self.InstitutionType.HOSPITAL
+        super().save(*args, **kwargs)
+
+    @property
+    def institution_label(self):
+        institution = self.parent_hospital or self
+        if institution.schema_name == get_public_schema_name():
+            return _("Administration centrale")
+        return institution.get_institution_type_display()
+
+    @property
+    def team_section_title(self):
+        return {
+            self.InstitutionType.HOSPITAL.value: _("Services cliniques et équipes"),
+            self.InstitutionType.RESEARCH_CENTER.value: _("Laboratoires et équipes"),
+            self.InstitutionType.UNIVERSITY.value: _("Facultés, laboratoires et équipes"),
+        }.get(self.institution_type, _("Services et équipes"))
 
     def __str__(self):
         return self.name

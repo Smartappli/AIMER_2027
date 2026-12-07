@@ -1,0 +1,46 @@
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories: ["/", "/imaging"]
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: Europe/Brussels
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: Europe/Brussels
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: docker
+    directory: "/imaging"
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: Europe/Brussels
+    ignore:
+      # The imaging interpreter is pinned in the lock, container and CI.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: Europe/Brussels
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: cron
+      cronjob: "0 6 * * *"
+      timezone: Europe/Brussels

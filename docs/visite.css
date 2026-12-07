@@ -28,10 +28,11 @@ a:focus-visible, summary:focus-visible, .switcher input:focus-visible + label {
     gap: 1.4rem;
 }
 .masthead, footer { justify-content: space-between; }
-.masthead { min-height: 5rem; border-bottom: 1px solid var(--line); }
+.masthead { min-height: 5rem; flex-wrap: wrap; padding-block: .6rem; border-bottom: 1px solid var(--line); }
 .brand { font-size: 1.65rem; font-weight: 780; letter-spacing: -.06em; text-decoration: none; }
 .brand span { color: #477168; font-weight: 460; }
-nav { font-size: .95rem; }
+nav { flex-wrap: wrap; font-size: .95rem; }
+nav a[aria-current="page"] { font-weight: 700; }
 .skip { position: absolute; top: .6rem; left: .6rem; transform: translateY(-180%); }
 .skip:focus { transform: none; z-index: 1; background: white; padding: .5rem; }
 
@@ -92,7 +93,10 @@ details p { margin: .65rem 0 0; color: var(--muted); }
 .switcher input:checked + label { background: var(--forest); color: white; border-color: var(--forest); }
 .views { margin-top: .5rem; }
 figure { margin: 0; padding: clamp(.55rem, 1.5vw, 1.45rem); background: #e4ecdf; border-radius: .65rem; }
-#horizon:checked ~ .views #rivage-view, #rivage:checked ~ .views #horizon-view { display: none; }
+.views figure { display: none; }
+#hopital:checked ~ .views #hopital-view,
+#centre:checked ~ .views #centre-view,
+#universite:checked ~ .views #universite-view { display: block; }
 figure img {
     display: block;
     width: 100%;
@@ -120,6 +124,6 @@ footer { border-top: 1px solid var(--line); padding-block: 1.35rem; font-size: .
     .actions { gap: .6rem; font-size: .9rem; }
     .button { padding: .55rem .7rem; }
     details { margin-top: 1rem; padding-top: .7rem; }
-    .switcher label { width: calc(50% - .35rem); margin-right: 0; padding: .45rem .55rem; vertical-align: top; }
+    .switcher label { margin-right: .15rem; padding: .45rem .55rem; vertical-align: top; }
     .switcher label span { display: block; flex-basis: 100%; }
 }
