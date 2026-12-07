@@ -1,0 +1,159 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import nibabel as nib
+import numpy as np
+import torch
+from PIL import Image
+from pydicom.dataset import FileDataset, FileMetaDataset
+from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage, generate_uid
+from safetensors import safe_open
+
+from atelier_ml import federation
+from atelier_ml.images import binary_mask, open_image, rgb, windows
+from atelier_ml.training import Patches, network, save_model, train
+
+
+class TrainingTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        torch.set_num_threads(1)
+
+    def test_joint_augmentations_train_real_timm_encoder_and_smp_decoder(self):
+        pixels = np.zeros((80, 80), dtype=np.uint8)
+        pixels[20:40, 20:40] = 255
+        path = self.root / "pair.png"
+        Image.fromarray(pixels).save(path)
+        case = {"image": path, "mask": path}
+        data = Patches([case], size=64)
+        image, mask = data[0]
+        self.assertEqual(image.shape, (3, 64, 64))
+        self.assertTrue(torch.equal(image[:1] > 0.5, mask.bool()))
+        model = network()
+        before = next(model.encoder.parameters()).detach().clone()
+        progress = []
+        train(model, data, 1, lambda done, total: progress.append((done, total)))
+        self.assertFalse(torch.equal(before, next(model.encoder.parameters())))
+        self.assertEqual(progress, [(0, 1), (1, 1)])
+        checkpoint = self.root / "out.safetensors"
+        save_model(model, checkpoint, "resnet18", "unet")
+        with safe_open(checkpoint, framework="pt") as state:
+            self.assertEqual(state.metadata()["encoder"], "resnet18")
+            self.assertTrue(any("decoder" in key for key in state.keys()))
+        with self.assertRaises(ValueError):
+            network("missing-model")
+        with self.assertRaises(ValueError):
+            train(model, data, 0, lambda *_: None)
+        with patch("torch.isfinite", return_value=False), self.assertRaises(ValueError):
+            train(model, data, 1, lambda *_: None)
+
+    def dicom(self, frames=1):
+        meta = FileMetaDataset()
+        meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        meta.MediaStorageSOPClassUID = SecondaryCaptureImageStorage
+        meta.MediaStorageSOPInstanceUID = generate_uid()
+        path = self.root / "slice.dcm"
+        ds = FileDataset(str(path), {}, file_meta=meta, preamble=b"\0" * 128)
+        ds.Rows = 2
+        ds.Columns = 2
+        ds.SamplesPerPixel = 1
+        ds.PhotometricInterpretation = "MONOCHROME1"
+        ds.BitsStored = 16
+        ds.BitsAllocated = 16
+        ds.HighBit = 15
+        ds.PixelRepresentation = 0
+        ds.NumberOfFrames = frames
+        ds.RescaleIntercept = -10
+        ds.RescaleSlope = 2
+        ds.PixelData = np.arange(4 * frames, dtype="<u2").tobytes()
+        ds.save_as(path, enforce_file_format=True)
+        return path
+
+    def test_single_dicom_orientation_and_dynamic_range(self):
+        path = self.dicom()
+        with open_image(path) as src:
+            values = src.region(0, 0, 0, 2, 2)
+            self.assertEqual(values.tolist(), [[10, 8], [6, 4]])
+            self.assertEqual(rgb(values).shape, (2, 2, 3))
+        with open_image(path, mask=True) as src:
+            self.assertEqual(src.region(0, 0, 0, 2, 2).tolist(), [[0, 1], [2, 3]])
+        with self.assertRaises(ValueError), open_image(self.dicom(2)):
+            pass
+        self.assertFalse(rgb(np.ones((4, 4), dtype="float32")).any())
+        with self.assertRaises(ValueError):
+            rgb(np.full((4, 4), float("nan")))
+
+    def test_volume_grids_masks_and_tiled_reads(self):
+        path = self.root / "f.nii.gz"
+        volume = np.zeros((5, 7, 2), dtype=np.int16)
+        volume[2, 3, 1] = 8
+        nib.save(nib.Nifti1Image(volume, np.eye(4)), path)
+        with open_image(path) as src:
+            self.assertEqual(src.region(1, 1, 2, 3, 4)[1, 1], 8)
+            self.assertEqual(len(list(windows(src, 4, 1))), 8)
+            with self.assertRaises(ValueError):
+                list(windows(src, 4, 4))
+        self.assertEqual(len(Patches([{"image": path, "mask": path}])), 2)
+        mask = self.root / "mask.nii"
+        nib.save(nib.Nifti1Image(volume, 2 * np.eye(4)), mask)
+        with self.assertRaises(ValueError):
+            Patches([{"image": path, "mask": mask}])
+        nib.save(nib.Nifti1Image(np.zeros((2, 2)), np.eye(4)), mask)
+        with self.assertRaises(ValueError), open_image(mask):
+            pass
+        with self.assertRaises(ValueError):
+            Patches([])
+        with self.assertRaises(ValueError):
+            binary_mask(np.zeros(4))
+        with self.assertRaises(ValueError):
+            binary_mask(np.array([[[0, 1, 0]]]))
+        self.assertEqual(binary_mask(np.ones((1, 1, 3))).item(), 1)
+        import tifffile
+
+        slide = self.root / "slide.tif"
+        tifffile.imwrite(
+            slide, np.zeros((64, 96, 3), dtype=np.uint8), tile=(32, 32), photometric="rgb"
+        )
+        with open_image(slide) as src:
+            self.assertEqual(src.region(0, 40, 4, 24, 16).shape, (16, 24, 3))
+        frame = Image.new("L", (9, 9))
+        frame.save(self.root / "multi.tiff", save_all=True, append_images=[frame])
+        with self.assertRaises(ValueError), open_image(self.root / "multi.tiff"):
+            pass
+
+    def test_site_protocol_and_local_manifest(self):
+        file = self.root / "local.png"
+        Image.new("L", (64, 64), 128).save(file)
+        manifest = self.root / "manifest.json"
+
+        def write(study, image):
+            manifest.write_text(
+                json.dumps({"study": study, "cases": [{"image": image, "mask": "local.png"}]})
+            )
+
+        write("study", "local.png")
+        data = federation.dataset_at_site(self.root, "study")
+        model = torch.nn.Conv2d(3, 1, 1)
+        progress = []
+        site = federation.Site(model, data, "study", 1, lambda d, t: progress.append((d, t)))
+        config = {"study": "study", "round": 1, "rounds": 1}
+        arrays, n, _ = site.fit(site.get_parameters({}), config)
+        self.assertEqual(n, 1)
+        loss, n, _ = site.evaluate(arrays, config)
+        self.assertGreater(loss, 0)
+        self.assertTrue(site.finished)
+        self.assertEqual(progress[-1], (2, 2))
+        with self.assertRaises(ValueError):
+            site.receive(arrays, {**config, "study": "another"})
+        with self.assertRaises(ValueError):
+            site.receive([np.zeros((2,))], config)
+        with self.assertRaises(ValueError):
+            federation.dataset_at_site(self.root, "other")
+        write("study", str(Path(__file__).resolve()))
+        with self.assertRaises(ValueError):
+            federation.dataset_at_site(self.root, "study")

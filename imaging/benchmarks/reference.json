@@ -1,0 +1,40 @@
+{
+  "protocol": {
+    "revision": 1,
+    "dataset": "4eaf5585cf30f4324ec84540344e7d5da7e146311ad64d7d6ddb182aeed00b68",
+    "weights": "90f728eab13c97d614ea16b54c994a4e92e1241da8e7b993b4b205a864a139f7",
+    "tile": 128,
+    "overlap": 32,
+    "confidence": 0.25,
+    "merge_iou": 0.5,
+    "matching_iou": 0.5,
+    "device": "cpu"
+  },
+  "quality": {
+    "fields": 8,
+    "reference_instances": 18,
+    "tp": 18,
+    "fp": 1,
+    "fn": 0,
+    "mae": 0.125,
+    "macro_mae": 0.0625,
+    "precision": 0.9473684210526315,
+    "recall": 1,
+    "by_class": {
+      "cell": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 0,
+        "bias": 0.125,
+        "mae": 0.125
+      },
+      "marker": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "bias": 0,
+        "mae": 0
+      }
+    }
+  }
+}

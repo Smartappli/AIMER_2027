@@ -1,0 +1,87 @@
+name: aimer
+x-portal: &portal
+  build: .
+  environment: &portal-env
+    PGHOST: postgres
+    PGUSER: postgres
+    PGDATABASE: postgres
+    PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    DJANGO_DEBUG: "0"
+    OBJECT_ENDPOINT: http://rustfs:9000
+    AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:?}
+    AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?}
+    HOSPITAL_WORKER_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}"}'
+    KNOWLEDGE_URL: http://knowledge:8010
+    FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
+
+x-worker: &worker
+  build: ./imaging
+  depends_on:
+    portal:
+      condition: service_started
+  restart: on-failure
+
+x-worker-env: &worker-env
+  PORTAL_URL: http://portal:8000
+  COUNT_WEIGHTS: /site/count.pt
+  FEDERATION_DATA_DIR: /site/federation
+  FLOWER_ADDRESS: flower:8080
+  FLOWER_DEMO_INSECURE: "1"
+
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}
+    volumes: [rustfs-data:/data]
+  migrate:
+    <<: *portal
+    command: ["python", "manage.py", "migrate_schemas", "--noinput"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  portal:
+    <<: *portal
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rustfs: {condition: service_started}
+  knowledge:
+    build: ./imaging
+    command: ["sh", "-ec", "python -m atelier_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 atelier_ml.knowledge:app"]
+  alpha-worker:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      HOSPITAL_HOST: alpha.localhost
+      HOSPITAL_TOKEN: ${ALPHA_TOKEN:?}
+    volumes: ["${ALPHA_SITE_DATA:-./sites/alpha}:/site:ro"]
+  beta-worker:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      HOSPITAL_HOST: beta.localhost
+      HOSPITAL_TOKEN: ${BETA_TOKEN:?}
+    volumes: ["${BETA_SITE_DATA:-./sites/beta}:/site:ro"]
+  flower:
+    build: ./imaging
+    profiles: [federation]
+    command: ["python", "-m", "atelier_ml.federation"]
+    environment:
+      FLOWER_DEMO_INSECURE: "1"
+      FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
+      FLOWER_ROUNDS: ${FLOWER_ROUNDS:-1}
+volumes:
+  postgres-data:
+  rustfs-data:

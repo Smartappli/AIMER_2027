@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+
+msgid "Langue"
+msgstr "Sprache"
+
+msgid "Appliquer"
+msgstr "Anwenden"
+
+msgid "Déconnexion"
+msgstr "Abmelden"
+
+msgid "Tableau de bord"
+msgstr "Übersicht"
+
+msgid "Votre rôle"
+msgstr "Ihre Rolle"
+
+msgid "Propriétaire"
+msgstr "Verantwortliche Person"
+
+msgid "Membre"
+msgstr "Mitglied"
+
+msgid "Période d’essai"
+msgstr "Testzeitraum"
+
+msgid "En cours"
+msgstr "Läuft"
+
+msgid "Non"
+msgstr "Nein"
+
+msgid "Payé jusqu’au"
+msgstr "Bezahlt bis"
+
+msgid "Non renseigné"
+msgstr "Keine Angabe"
+
+msgid "Membres"
+msgstr "Mitglieder"
+
+msgid "Retirer"
+msgstr "Entfernen"
+
+msgid "Invitations en attente"
+msgstr "Ausstehende Einladungen"
+
+msgid "Invitée le"
+msgstr "Eingeladen am"
+
+msgid "Renvoyer"
+msgstr "Erneut senden"
+
+msgid "Annuler"
+msgstr "Abbrechen"
+
+msgid "Ajouter un membre"
+msgstr "Mitglied hinzufügen"
+
+msgid "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail."
+msgstr "Bestehende Konten erhalten sofort Zugang. Neue Mitglieder erhalten eine Einladung per E-Mail."
+
+msgid "Ajouter à l’espace"
+msgstr "Zum Arbeitsbereich hinzufügen"
+
+msgid "Invitation"
+msgstr "Einladung"
+
+msgid "Rejoindre l’espace"
+msgstr "Dem Arbeitsbereich beitreten"
+
+msgid "Invitation pour"
+msgstr "Einladung für"
+
+msgid "Accepter l’invitation"
+msgstr "Einladung annehmen"
+
+msgid "Connexion"
+msgstr "Anmelden"
+
+msgid "Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace."
+msgstr "Anmeldung fehlgeschlagen. Prüfen Sie Ihre Anmeldedaten und den Zugriff auf diesen Arbeitsbereich."
+
+msgid "Se connecter"
+msgstr "Anmelden"
+
+msgid "Outils de recherche"
+msgstr "Forschungswerkzeuge"
+
+msgid "Atelier d’imagerie"
+msgstr "Bildgebungswerkstatt"
+
+msgid "Catalogue scientifique"
+msgstr "Wissenschaftlicher Katalog"
+
+msgid "Traitements de l’établissement"
+msgstr "Aufträge der Einrichtung"
+
+msgid "Actualisation interrompue. Nouvelle tentative en cours."
+msgstr "Aktualisierung unterbrochen. Erneuter Versuch läuft."
+
+msgid "Télécharger le résultat"
+msgstr "Ergebnis herunterladen"
+
+msgid "Aucun traitement lancé."
+msgstr "Keine Aufträge gestartet."
+
+msgid "Lancer un traitement"
+msgstr "Auftrag starten"
+
+msgid "Traitement"
+msgstr "Aufgabe"
+
+msgid "Images"
+msgstr "Bilder"
+
+msgid "Masques binaires"
+msgstr "Binärmasken"
+
+msgid "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
+msgstr "Für das Training benötigt jedes Bild eine Maske mit gleichem Basisnamen. Die Zählung verwendet die Detektorgewichte Ihrer Einrichtung."
+
+msgid "Encodeur de segmentation"
+msgstr "Segmentierungsencoder"
+
+msgid "Décodeur de segmentation"
+msgstr "Segmentierungsdecoder"
+
+msgid "Étude fédérée"
+msgstr "Föderierte Studie"
+
+msgid "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
+msgstr "Die Studienbilder und Masken bleiben auf Ihrem Einrichtungsserver. Verwenden Sie resnet18 / unet und lassen Sie die Dateifelder leer."
+
+msgid "Époques locales"
+msgstr "Lokale Epochen"
+
+msgid "Lancer"
+msgstr "Starten"
+
+msgid "Objectif"
+msgstr "Forschungsziel"
+
+msgid "Segmentation"
+msgstr "Segmentierung"
+
+msgid "Classification"
+msgstr "Klassifikation"
+
+msgid "Format des données"
+msgstr "Datenformat"
+
+msgid "Architecture ou variante"
+msgstr "Architektur oder Variante"
+
+msgid "Rechercher"
+msgstr "Suchen"
+
+msgid "Pistes pour votre protocole de recherche"
+msgstr "Kandidaten für Ihr Forschungsprotokoll"
+
+msgid "Aucune référence arXiv vérifiée."
+msgstr "Keine geprüfte arXiv-Referenz."
+
+msgid "Aucun modèle correspondant."
+msgstr "Kein passendes Modell."
+
+msgid "Établissement de santé"
+msgstr "Gesundheitseinrichtung"
+
+msgid "Établissements de santé"
+msgstr "Gesundheitseinrichtungen"
+
+msgid "Entraînement de segmentation"
+msgstr "Segmentierungstraining"
+
+msgid "Comptage d’instances"
+msgstr "Instanzzählung"
+
+msgid "Entraînement fédéré"
+msgstr "Föderiertes Training"
+
+msgid "Transfert"
+msgstr "Übertragung"
+
+msgid "En attente"
+msgstr "In Warteschlange"
+
+msgid "Terminé"
+msgstr "Abgeschlossen"
+
+msgid "Échec"
+msgstr "Fehlgeschlagen"
+
+msgid "Paramètres de traitement invalides."
+msgstr "Ungültige Auftragsparameter."
+
+msgid "Stockage indisponible. Réessayez le transfert."
+msgstr "Speicher nicht verfügbar. Wiederholen Sie den Upload."
+
+msgid "L’étude fédérée utilise les images locales et le modèle resnet18 / unet."
+msgstr "Die föderierte Studie verwendet lokale Bilder und das Modell resnet18 / unet."
+
+msgid "Le catalogue est temporairement indisponible."
+msgstr "Der Katalog ist vorübergehend nicht verfügbar."
+
+msgid "Fichier vide, format non pris en charge ou nom en double."
+msgstr "Leere Datei, nicht unterstütztes Format oder doppelter Name."
+
+msgid "Associez chaque image à un masque de même nom pour la segmentation."
+msgstr "Ordnen Sie für die Segmentierung jedem Bild eine Maske mit gleichem Basisnamen zu."
+
+msgid "Administration des établissements de santé"
+msgstr "Verwaltung der Gesundheitseinrichtungen"
+
+msgid "Administration · AIMER2027"
+msgstr "Verwaltung · AIMER2027"
+
+msgid "Administration centrale"
+msgstr "Zentrale Verwaltung"
+
+msgid "Adresse e-mail"
+msgstr "E-Mail-Adresse"
+
+msgid "Mot de passe"
+msgstr "Passwort"
+
+msgid "Sous-domaine"
+msgstr "Subdomain"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "En essai"
+msgstr "Im Testzeitraum"
+
+msgid "Cet identifiant est réservé ou déjà utilisé."
+msgstr "Diese Kennung ist reserviert oder bereits vergeben."
+
+msgid "Ce sous-domaine est déjà attribué."
+msgstr "Diese Subdomain ist bereits vergeben."
+
+msgid "Nom de domaine"
+msgstr "Domainname"
+
+msgid "Principal"
+msgstr "Primär"
+
+msgid "Conservez exactement un domaine principal."
+msgstr "Legen Sie genau eine primäre Domain fest."
+
+msgid "Domaine principal"
+msgstr "Primäre Domain"
+
+msgid "Domaines"
+msgstr "Domains"
+
+msgid "domaine"
+msgstr "Domain"
+
+msgid "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+msgstr "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche zwischen Wörtern."
+
+msgid "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+msgstr "Geben Sie einen Host wie acme.localhost ohne Port oder Pfad ein."
+
+msgid "Ce compte ne peut pas être ajouté."
+msgstr "Dieses Konto kann nicht hinzugefügt werden."
+
+msgid "Ce compte est déjà membre de cet espace."
+msgstr "Dieses Konto gehört bereits zu diesem Arbeitsbereich."
+
+msgid "L’invitation a été annulée."
+msgstr "Die Einladung wurde zurückgezogen."
+
+msgid "Invitation acceptée. Vous pouvez vous connecter à cet espace."
+msgstr "Einladung angenommen. Sie können sich jetzt anmelden."
+
+msgid "Invitation à un espace AIMER2027"
+msgstr "Einladung zu einem AIMER2027-Arbeitsbereich"
+
+msgid "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+msgstr "Die Einladung wurde gespeichert. Der Versand ist fehlgeschlagen und kann wiederholt werden."
+
+msgid "Une invitation a été envoyée à %(email)s."
+msgstr "Eine Einladung wurde an %(email)s gesendet."
+
+msgid "%(email)s a rejoint l’espace."
+msgstr "%(email)s ist dem Arbeitsbereich beigetreten."
+
+msgid "L’accès de %(email)s à cet espace a été retiré."
+msgstr "Der Zugriff für %(email)s wurde entzogen."
+
+msgid "Par exemple, « acme » crée acme.%(domain)s."
+msgstr "Beispielsweise erzeugt „acme“ die Adresse acme.%(domain)s."
+
+msgid "Vous êtes invité à rejoindre %(name)s."
+msgstr "Sie sind eingeladen, %(name)s beizutreten."

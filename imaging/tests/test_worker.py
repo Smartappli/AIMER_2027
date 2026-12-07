@@ -1,0 +1,152 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import httpx
+import torch
+from PIL import Image
+from safetensors import safe_open
+from ultralytics import YOLO
+
+from atelier_ml import worker
+
+
+class WorkerTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        torch.set_num_threads(1)
+        self.job = {
+            "id": "job",
+            "lease": "unique",
+            "task": "count",
+            "epochs": 1,
+            "encoder": "resnet18",
+            "decoder": "unet",
+            "inputs": [{"image": {"url": "http://objects/input", "suffix": ".png"}}],
+        }
+        self.actions = []
+        self.received = None
+
+        def control(req):
+            self.assertEqual(req.headers["Authorization"], "Bearer site")
+            if "claim" in req.url.path:
+                return httpx.Response(200, json={"job": self.job})
+            body = json.loads(req.content)
+            self.actions.append(body)
+            return httpx.Response(200, json={"url": "http://objects/output"})
+
+        def objects(req):
+            self.assertNotIn("Authorization", req.headers)
+            if req.method == "PUT":
+                self.received = req.content
+                return httpx.Response(200)
+            return httpx.Response(200, content=(self.root / "image.png").read_bytes())
+
+        Image.new("RGB", (64, 64)).save(self.root / "image.png")
+        self.portal = httpx.Client(
+            base_url="http://control",
+            headers={"Authorization": "Bearer site"},
+            transport=httpx.MockTransport(control),
+        )
+        self.files = httpx.Client(transport=httpx.MockTransport(objects))
+        self.addCleanup(self.portal.close)
+        self.addCleanup(self.files.close)
+
+    def test_worker_count_uses_private_signed_objects(self):
+        path = self.root / "bench.pt"
+        YOLO("yolo11n.yaml").save(path)
+        with patch.dict(os.environ, {"COUNT_WEIGHTS": str(path)}):
+            self.assertTrue(worker.poll(self.portal, self.files))
+        self.assertEqual(self.actions[-1]["action"], "done")
+        self.assertEqual(json.loads(self.received)["cases"][0]["planes"][0]["count"], 0)
+        self.assertTrue(all(b["lease"] == "unique" for b in self.actions))
+        self.job = None
+        self.assertIsNone(worker.poll(self.portal, self.files))
+
+    def test_failures_are_reported_and_manifest_paths_checked(self):
+        self.job["inputs"][0]["image"]["suffix"] = "../../invalid"
+        self.assertFalse(worker.process(self.portal, self.files, self.job))
+        self.assertEqual(self.actions[-1]["action"], "failed")
+
+    def test_segment_and_federated_execution(self):
+        cases = [{"image": self.root / "image.png", "mask": self.root / "image.png"}]
+        path = self.root / "weights.safetensors"
+        self.job["task"] = "segment"
+        worker.compute(self.job, cases, path, lambda *_: None)
+        with safe_open(path, framework="pt") as data:
+            self.assertEqual(data.metadata()["decoder"], "unet")
+        self.job.update(task="federated", study="study")
+        (self.root / "manifest.json").write_text(
+            json.dumps({"study": "study", "cases": [{"image": "image.png", "mask": "image.png"}]})
+        )
+        with (
+            patch.dict(os.environ, {"FEDERATION_DATA_DIR": str(self.root)}),
+            patch("atelier_ml.federation.launch_site") as launch,
+        ):
+            worker.compute(self.job, [], path, lambda *_: None)
+            self.assertEqual(launch.call_args.args[0].study, "study")
+        with self.assertRaises(ValueError):
+            worker.compute({**self.job, "task": "unknown"}, cases, path, lambda *_: None)
+
+    def test_poll_loop_and_heartbeat(self):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "HOSPITAL_HOST": "alpha.localhost",
+                    "PORTAL_URL": "http://portal",
+                    "HOSPITAL_TOKEN": "s",
+                },
+            ),
+            patch.object(
+                worker,
+                "poll",
+                side_effect=[True, None, httpx.ConnectError("offline"), KeyboardInterrupt],
+            ),
+            patch.object(worker.time, "sleep") as pause,
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            worker.main()
+        self.assertEqual(pause.call_count, 2)
+
+        class ImmediateThread:
+            def __init__(self, target, daemon):
+                self.target = target
+
+            def start(self):
+                self.target()
+
+            def join(self):
+                pass
+
+        for broken in (False, True):
+            self.job.update(task="count")
+            stops = MagicMock()
+            stops.wait.side_effect = [False, True]
+            lost = MagicMock()
+            lost.is_set.return_value = broken
+
+            def compute(job, cases, dest, progress):
+                for i in [0, 1, 2]:
+                    progress(i, 2)
+                dest.write_text("{}")
+
+            oldpost = self.portal.post
+
+            def post(path, **args):
+                if broken and args["json"]["action"] == "heartbeat":
+                    raise httpx.ConnectError("offline")
+                return oldpost(path, **args)
+
+            with (
+                patch.object(worker.threading, "Thread", ImmediateThread),
+                patch.object(worker.threading, "Event", side_effect=[stops, lost]),
+                patch.object(worker, "compute", side_effect=compute),
+                patch.object(self.portal, "post", side_effect=post),
+            ):
+                self.assertEqual(worker.process(self.portal, self.files, self.job), not broken)
