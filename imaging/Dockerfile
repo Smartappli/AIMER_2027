@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
-FROM python:3.15-slim-trixie
+FROM python:3.12-slim-trixie
 COPY --from=uv /uv /usr/local/bin/uv
 ENV PATH="/app/.venv/bin:$PATH" NO_ALBUMENTATIONS_UPDATE=1 YOLO_OFFLINE=true YOLO_CONFIG_DIR=/tmp/ultralytics OMP_NUM_THREADS=2
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0t64 libgomp1 && rm -rf /var/lib/apt/lists/*
