@@ -131,7 +131,7 @@ def create(tenant, data, pk=None):
 
 
 def sites_in_order(study):
-    return list(study.sites.select_related("job", "tenant").order_by("position"))
+    return list(study.sites.select_related("job", "tenant__parent_hospital").order_by("position"))
 
 
 def starting_model(study, sites, site):

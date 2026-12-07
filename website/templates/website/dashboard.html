@@ -2,26 +2,28 @@
 {% load i18n %}
 {% block content %}
     <header class="page-heading">
-        <p class="overline">{% translate "Tableau de bord" %}</p>
+        <p class="overline">{% translate "Tableau de bord" %} · {{ tenant.institution_label }}</p>
         <h1>{{ tenant.name }}</h1>
-        {% if tenant.parent_hospital_id %}<p>{{ tenant.parent_hospital.name }}</p>{% endif %}
         {% if domain %}<p class="host">{{ domain.domain }}</p>{% endif %}
     </header>
     <nav class="workshop-nav" aria-label="{% translate 'Outils de recherche' %}">
         {% if is_owner %}<a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>{% endif %}
         <a href="{% url 'website:evidence' %}">{% translate "Catalogue scientifique" %}</a>
+        {% if is_owner %}<a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>{% endif %}
     </nav>
     <dl class="summary">
         <div><dt>{% translate "Votre rôle" %}</dt><dd>{% if is_owner %}{% translate "Propriétaire" %}{% else %}{% translate "Membre" %}{% endif %}</dd></div>
-        {% if not tenant.parent_hospital_id %}
-        <div><dt>{% translate "Période d’essai" %}</dt><dd>{% if tenant.on_trial %}{% translate "En cours" %}{% else %}{% translate "Non" %}{% endif %}</dd></div>
-        <div><dt>{% translate "Payé jusqu’au" %}</dt><dd>{% if tenant.paid_until %}{{ tenant.paid_until|date:"d/m/Y" }}{% else %}{% translate "Non renseigné" %}{% endif %}</dd></div>
+        {% if tenant.parent_hospital_id %}
+            <div><dt>{% translate "Établissement de rattachement" %}</dt><dd>{{ tenant.parent_hospital.name }}</dd></div>
+        {% else %}
+            <div><dt>{% translate "Équipes accessibles" %}</dt><dd>{{ teams|length }}</dd></div>
         {% endif %}
+        {% if is_owner %}<div><dt>{% translate "Traitements en cours" %}</dt><dd><a href="{% url 'website:workshop' %}">{{ running_jobs }}</a></dd></div>{% endif %}
     </dl>
     {% if not tenant.parent_hospital_id %}
         {% if is_owner or teams %}
             <section aria-labelledby="team-heading">
-                <h2 id="team-heading">{% translate "Services et équipes" %}</h2>
+                <h2 id="team-heading">{{ tenant.team_section_title }}</h2>
                 {% if is_owner %}<p><a href="{% url 'website:add-team' %}">{% translate "Créer une équipe" %}</a></p>{% endif %}
                 <ul class="roster">
                     {% for row in teams %}
@@ -88,5 +90,14 @@
                 </form>
             </section>
         </div>
+    {% endif %}
+    {% if not tenant.parent_hospital_id %}
+        <details class="subscription">
+            <summary>{% translate "Abonnement" %}</summary>
+            <dl>
+                <dt>{% translate "Période d’essai" %}</dt><dd>{% if tenant.on_trial %}{% translate "En cours" %}{% else %}{% translate "Non" %}{% endif %}</dd>
+                <dt>{% translate "Payé jusqu’au" %}</dt><dd>{% if tenant.paid_until %}{{ tenant.paid_until|date:"d/m/Y" }}{% else %}{% translate "Non renseigné" %}{% endif %}</dd>
+            </dl>
+        </details>
     {% endif %}
 {% endblock %}
