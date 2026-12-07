@@ -10,4 +10,4 @@
 **/*.safetensors
 **/datasets
 sites
-syft-identities
+*-identities

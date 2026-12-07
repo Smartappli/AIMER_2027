@@ -338,3 +338,135 @@ msgstr "Zo maakt ‘acme’ het adres acme.%(domain)s."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "U bent uitgenodigd voor %(name)s."
+
+msgid "Agrégation"
+msgstr "Aggregatie"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Geselecteerde studies annuleren"
+
+msgid "Annuler l’étude"
+msgstr "Studie annuleren"
+
+msgid "Annulé"
+msgstr "Geannuleerd"
+
+msgid "Aucune étude pour le moment."
+msgstr "Er zijn nog geen studies."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "Deze studie is gestart of geannuleerd."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Elk deelnemend team heeft een eigen worker nodig."
+
+msgid "Créer l’étude"
+msgstr "Studie aanmaken"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Deelnemende domeinen in volgorde"
+
+msgid "Décliner l’invitation"
+msgstr "Uitnodiging afwijzen"
+
+msgid "En attente de participation"
+msgstr "In afwachting van deelname"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Telmodel trainen"
+
+msgid "Entraîner sur mes données"
+msgstr "Trainen op mijn gegevens"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Geef de geannoteerde dataset op de server van uw instelling op."
+
+msgid "Invitation déclinée"
+msgstr "Uitnodiging afgewezen"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Nodig minstens één andere instelling uit en vermeld elke deelnemer één keer."
+
+msgid "Jeu de données local"
+msgstr "Lokale dataset"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Lokale dataset voor training van het telmodel"
+
+msgid "La participation à cette étude est fermée."
+msgstr "De deelname aan deze studie is gesloten."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Wachten op het model uit de vorige stap."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "De modelopslag is niet beschikbaar."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Deelnemers kunnen eigen versies trainen, de gewichten op volgorde doorgeven of hun updates met Flower middelen."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Rondes gelden voor het federatief middelen."
+
+msgid "Mode d’entraînement"
+msgstr "Trainingsmodus"
+
+msgid "Modifier l’étude"
+msgstr "Studie bewerken"
+
+msgid "Modèle commun successif"
+msgstr "Opeenvolgend gedeeld model"
+
+msgid "Modèle de départ"
+msgstr "Startmodel"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Federatief middelen met Flower"
+
+msgid "Nom de l’étude"
+msgstr "Studienaam"
+
+msgid "Partager un modèle entraîné"
+msgstr "Een getraind model delen"
+
+msgid "Participants"
+msgstr "Deelnemers"
+
+msgid "Relancer l’agrégation"
+msgstr "Aggregatie opnieuw starten"
+
+msgid "Rondes Flower"
+msgstr "Flower-rondes"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Geef de naam op van de dataset op de server van uw instelling."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Scheid domeinen met komma’s, bijvoorbeeld beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Gedeeld model downloaden"
+
+msgid "Télécharger ma version"
+msgstr "Mijn versie downloaden"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "Een deelnemersdomein is onbekend."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Federatief middelen vereist minstens twee locaties."
+
+msgid "Versions individuelles"
+msgstr "Afzonderlijke versies"
+
+msgid "Établissement d’origine"
+msgstr "Instelling van herkomst"
+
+msgid "Étude annulée"
+msgstr "Studie geannuleerd"
+
+msgid "Études de votre espace"
+msgstr "Studies in uw werkruimte"
+
+msgid "Études entre établissements"
+msgstr "Ziekenhuisoverstijgende studies"

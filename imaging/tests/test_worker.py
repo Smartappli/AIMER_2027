@@ -131,7 +131,7 @@ class WorkerTests(unittest.TestCase):
             lost = MagicMock()
             lost.is_set.return_value = broken
 
-            def compute(job, cases, dest, progress):
+            def compute(job, cases, dest, progress, tracking=None, parent=None):
                 for i in [0, 1, 2]:
                     progress(i, 2)
                 dest.write_text("{}")

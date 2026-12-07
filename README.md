@@ -1,44 +1,51 @@
-# AIMER 2027 · Atelier de modélisation en imagerie médicale
+# AIMER 2027 · Medical imaging research workshop
 
-[![Contrôles Django](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imagerie et benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml)
+[![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
 
-Les médecins et les chercheurs disposent d’un espace par établissement pour entraîner un modèle de segmentation, compter des objets annotables et consulter les publications qui décrivent les architectures candidates. Plusieurs hôpitaux peuvent participer à une même étude fédérée en gardant leurs images sur site. L’interface est disponible en français, anglais, néerlandais et allemand.
+AIMER2027 gives physicians and researchers a private workspace for each hospital or research team. Train a segmentation model on paired images and masks, count individual objects in tissue images, or find the paper behind a model before committing to an experiment. The interface supports English, French, Dutch and German.
 
-[Guide de l’atelier](docs/atelier.md) · [Installation et exploitation](docs/exploitation.md) · [Benchmark et qualité](docs/benchmark.md) · [English](README.en.md)
-
-Le propriétaire de chaque hôpital peut créer des espaces pour ses services ou équipes. Chaque équipe possède son sous-domaine, un responsable, ses membres et ses traitements. [Créer une équipe](docs/atelier.md#créer-un-service-ou-une-équipe)
-
-| Pour… | Dans l’atelier |
+| Research task | What you can do |
 | --- | --- |
-| Délimiter une structure | Fournir des paires image–masque. Albumentations les transforme ensemble, un encodeur timm et un décodeur SMP apprennent la segmentation binaire. |
-| Compter des objets distincts | Utiliser un détecteur ou un modèle de segmentation d’instances Ultralytics adapté au tissu. Le rapport contient les comptes par classe et les coordonnées de chaque détection. |
-| Choisir des candidats | Rechercher une architecture dans le catalogue et consulter ses références scientifiques, leur provenance et leur lien avec la variante. |
-| Entraîner à plusieurs | Démarrer une étude Flower entre des établissements ayant chacun des données locales. Le transport chiffré par fichiers utilise syft-flwr et SyftBox. |
-| Suivre un traitement | Le propriétaire voit la progression, les tentatives et le résultat sur le sous-domaine de son établissement. |
+| Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |
+| Count individual objects | Use an Ultralytics detector or instance segmenter. Inspect counts by class, plane and image alongside each detection’s coordinates and confidence. |
+| Train with other hospitals | Invite sites to start from a shared checkpoint. Each can keep a private adaptation, or the sites can pass one model along in an agreed order. A separate Flower FedAvg workflow averages concurrent local updates. |
+| Choose a model | Search the timm and SMP catalogue with citations from arXiv and PubMed. Each link identifies its relationship to the architecture or weight variant. |
+| Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
-## Démarrer en local
+## Run the workshop
 
-1. Installez Docker avec Compose. Copiez `.env.example` dans `.env` et renseignez six valeurs privées distinctes. Les prérequis, chemins et commandes PowerShell figurent dans le guide d’exploitation.
-2. Démarrez les services, puis initialisez le stockage et le compte administrateur. La deuxième commande demande le mot de passe.
+1. Install Docker with Compose. Copy `.env.example` to `.env` and set six independent secrets as described in the [installation guide](docs/exploitation.md#start-with-docker).
+2. Start the services and create the public administrator. The second command prompts for a password.
 
 ```sh
 docker compose up -d --build
 docker compose exec portal python manage.py initialize_workshop --email admin@example.org
 ```
 
-3. Connectez-vous à l’[administration locale](http://localhost:8000/admin/). Dans **Website → Établissements de santé**, créez un établissement et attribuez son propriétaire. Les identifiants de démonstration `alpha` et `beta` correspondent aux deux workers de Compose. Le premier propriétaire retrouve ses traitements sous [alpha.localhost](http://alpha.localhost:8000/atelier/).
+3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account and add a healthcare institution under **Website**. The example workers serve `alpha.localhost` and `beta.localhost`. An owner can create departments with their own subdomains, members and jobs.
+
+## Share a model between hospitals
+
+In **Imaging workshop → Cross-hospital studies**, the owner of Hospital A selects a completed training run, chooses a mode and invites hospitals by domain. Each invited owner selects a dataset on their own worker and the number of local epochs.
+
+- **Individual versions** gives B and C the same starting weights. Each hospital owns its resulting model and can share it in a later study.
+- **Successive shared model** sends A’s weights to B, then B’s trained weights to C. The originator and invited sites can download the final version.
+- **Flower federated averaging** trains the same model at each site for a round. AIMER2027 weights the updates by the number of local training examples, then distributes the aggregate for the next round.
+
+The portal exchanges model tensors. Study images, masks and detection labels stay on the participating worker. [Study setup and dataset formats](docs/federation.md)
 
 ## Documentation
 
-- [Installation, services, exploitation et dépannage](docs/exploitation.md)
-- [Hôpitaux, membres, images, entraînement, comptage et catalogue](docs/atelier.md)
-- [Fédération Flower et transport SyftBox](docs/federation.md)
-- [Benchmark longitudinal, métriques, seuils et reproduction](docs/benchmark.md)
-- [Qualité logicielle et contribution](CONTRIBUTING.md)
-- [Visite illustrée de la gestion des membres](https://smartappli.github.io/AIMER_2027/)
+| Guide | Contents |
+| --- | --- |
+| [Workshop guide](docs/atelier.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
+| [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
+| [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
+| [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |
+| [Literature and experiment tracking](docs/observabilite.md) | Corpus provenance, LangChain, Langfuse and MLflow |
+| [Contributing](CONTRIBUTING.md) | PostgreSQL integration tests, coverage thresholds and local quality checks |
+| [Illustrated portal tour](https://smartappli.github.io/AIMER_2027/en/) | Membership and permissions with fictional organizations |
 
-Le dépôt fournit un détecteur miniature entraîné sur des formes géométriques pour vérifier les régressions. Chaque équipe choisit les poids et documente les performances de son protocole sur ses propres images de recherche.
+## License
 
-## Licence
-
-Le code d’AIMER2027 est distribué sous AGPL-3.0-only. Les poids importés et les données de chaque établissement ont leur propre provenance et leurs conditions d’utilisation. [Licence du dépôt](LICENSE) · [Licence d’Ultralytics](https://www.ultralytics.com/license)
+AIMER2027 is licensed under AGPL-3.0-only. Imported checkpoints and hospital datasets retain their own licenses and provenance. [Repository license](LICENSE) · [Ultralytics licensing](https://www.ultralytics.com/license)

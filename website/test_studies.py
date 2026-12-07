@@ -1,0 +1,207 @@
+import io
+from unittest.mock import MagicMock, patch
+from uuid import uuid4
+
+from botocore.exceptions import ClientError
+from django.contrib import admin
+from django.test import override_settings
+from tenant_users.tenants.tasks import provision_tenant
+
+from . import jobs, storage
+from .admin import ModelStudyAdmin, StudySiteInline
+from .models import ImagingJob, ModelStudy
+from .tests import HospitalFixtures
+
+
+@override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second"})
+class StudyTests(HospitalFixtures):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        provision_tenant("Other hospital", "gamma", cls.member, schema_name="gamma")
+
+    def setUp(self):
+        super().setUp()
+        self.a = self.login(self.alice, "alpha.localhost")
+        self.b = self.login(self.bob, "beta.localhost")
+        self.other = self.login(self.member, "gamma.localhost")
+        self.seed = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="done",
+            lease=uuid4(),
+            inputs=[{"image": {"key": "private-patient", "suffix": ".png"}}],
+        )
+        self.base = "/atelier/etudes/"
+        self.form = {
+            "seed": str(self.seed.pk),
+            "mode": "individual",
+            "title": "Histology study",
+            "participants": "alpha.localhost, beta.localhost",
+            "rounds": "1",
+        }
+        self.s3 = MagicMock()
+        self.s3.generate_presigned_url.side_effect = lambda method, Params, ExpiresIn: (
+            "https://objects/" + Params["Key"]
+        )
+        self.s3.get_object.return_value = {"Body": io.BytesIO(b"frozen")}
+        for module in (storage, jobs):
+            patcher = patch.object(module, "client", return_value=self.s3)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def start(self, mode, **kwargs):
+        response = self.a.post(self.base, {**self.form, "mode": mode, **kwargs})
+        self.assertEqual(response.status_code, 302)
+        study = ModelStudy.objects.get(pk=response.url.rstrip("/").split("/")[-1])
+        return study, response.url
+
+    def join(self, browser, url, data="private-cases"):
+        return browser.post(url, {"dataset": data, "epochs": 1})
+
+    def finish(self, tenant, job, success=True):
+        self.assertEqual(
+            jobs.update(
+                tenant,
+                job["id"],
+                {"lease": job["lease"], "action": "progress", "completed": 1, "total": 1},
+            )[0],
+            200,
+        )
+        action = "done" if success else "failed"
+        self.assertEqual(
+            jobs.update(tenant, job["id"], {"lease": job["lease"], "action": action})[0], 200
+        )
+
+    def test_independent_models_authorization_retry_and_lineage(self):
+        study, url = self.start("individual")
+        self.s3.copy_object.assert_called_once()
+        self.assertContains(self.b.get(self.base), study.title)
+        self.assertEqual(self.b.post(self.base, self.form).status_code, 400)
+        self.assertEqual(self.other.get(url).status_code, 404)
+        self.assertEqual(self.other.get(url + "result/").status_code, 404)
+        self.assertEqual(self.join(self.other, url).status_code, 404)
+        self.assertEqual(self.join(self.b, url, "../foreign").status_code, 400)
+        for browser in (self.a, self.b, self.b):
+            self.assertEqual(self.join(browser, url).status_code, 302)
+        self.assertEqual(study.training_jobs.count(), 2)
+        a, b = jobs.claim(self.alpha), jobs.claim(self.beta)
+        self.assertEqual(a["parent_model"], b["parent_model"])
+        self.assertIn("/checkpoints/", b["parent_model"]["url"])
+        self.assertNotIn("private-patient", str(b))
+        self.assertEqual(b["inputs"], [])
+        self.finish(self.beta, b, False)
+        self.join(self.b, url)
+        retry = jobs.claim(self.beta)
+        self.assertNotEqual(retry["lease"], b["lease"])
+        self.finish(self.beta, retry)
+        self.finish(self.alpha, a)
+        self.assertEqual(self.a.get(f"/atelier/result/{b['id']}/").status_code, 404)
+        self.assertEqual(self.b.get(url + "result/").status_code, 404)
+        self.assertContains(self.b.get(url), "Télécharger ma version")
+        self.assertEqual(
+            self.b.post(
+                self.base, {**self.form, "seed": b["id"], "participants": "alpha.localhost"}
+            ).status_code,
+            302,
+        )
+
+    def test_successive_jobs_use_previous_checkpoint_and_authorized_final(self):
+        study, url = self.start("successive")
+        self.assertEqual(self.join(self.b, url).status_code, 400)
+        self.join(self.a, url)
+        a = jobs.claim(self.alpha)
+        self.finish(self.alpha, a)
+        self.join(self.b, url)
+        b = jobs.claim(self.beta)
+        self.assertEqual(b["parent_model"]["id"], a["id"])
+        self.finish(self.beta, b)
+        self.assertContains(self.a.get(url), "Télécharger le modèle commun")
+        for browser in (self.a, self.b):
+            self.assertEqual(browser.get(url + "result/").status_code, 200)
+        self.assertEqual(self.other.get(url + "result/").status_code, 404)
+
+    def test_flower_rounds_wait_for_both_sites_and_resume_after_failure(self):
+        study, url = self.start("average", rounds="2")
+        self.join(self.a, url)
+        self.join(self.b, url)
+        for iteration in (1, 2):
+            a = jobs.claim(self.alpha)
+            b = jobs.claim(self.beta)
+            self.assertEqual(a["parent_model"], b["parent_model"])
+            self.finish(self.beta, b)
+            self.assertIsNone(jobs.claim(self.beta))
+            self.finish(self.alpha, a)
+            aggregate = jobs.claim(self.alpha)
+            self.assertEqual(len(aggregate["contributions"]), 2)
+            self.assertEqual(aggregate["dataset"], "")
+            if iteration == 1:
+                self.finish(self.alpha, aggregate, False)
+                self.assertEqual(
+                    self.b.post(url + "action/", {"action": "retry-aggregate"}).status_code, 404
+                )
+                self.assertContains(self.a.get(url), "Relancer")
+                self.assertEqual(
+                    self.a.post(url + "action/", {"action": "retry-aggregate"}).status_code, 302
+                )
+                aggregate = jobs.claim(self.alpha)
+            self.finish(self.alpha, aggregate)
+        self.assertEqual(study.training_jobs.count(), 6)
+        self.assertEqual(self.b.get(url + "result/").status_code, 200)
+        self.assertIsNone(jobs.claim(self.alpha))
+
+    def test_study_management_and_local_detector(self):
+        self.assertContains(self.a.get(self.base), "Partager un modèle")
+        for values in (
+            {"participants": "unknown.localhost"},
+            {"participants": "beta.localhost,beta.localhost"},
+            {"participants": "alpha.localhost"},
+            {"rounds": 2},
+            {"mode": "average", "participants": "beta.localhost"},
+        ):
+            self.assertEqual(self.a.post(self.base, {**self.form, **values}).status_code, 400)
+        study, url = self.start("individual", participants="beta.localhost")
+        self.assertEqual(self.join(self.a, url).status_code, 404)
+        self.assertEqual(self.b.get(url + "edit/").status_code, 404)
+        self.assertEqual(self.a.get(url + "edit/").status_code, 200)
+        self.assertEqual(self.b.post(url + "action/", {"action": "decline"}).status_code, 302)
+        self.assertContains(self.a.get(url), "Invitation déclinée")
+        self.assertEqual(self.join(self.b, url).status_code, 400)
+        self.assertEqual(self.a.post(url + "edit/", self.form).status_code, 302)
+        self.join(self.b, url)
+        self.assertEqual(self.a.post(url + "edit/", self.form).status_code, 400)
+        job = jobs.claim(self.beta)
+        self.assertEqual(self.b.post(url + "action/", {"action": "cancel"}).status_code, 404)
+        self.assertEqual(self.a.post(url + "action/", {"action": "cancel"}).status_code, 302)
+        self.assertEqual(
+            jobs.update(self.beta, job["id"], {"lease": job["lease"], "action": "heartbeat"})[0],
+            409,
+        )
+        self.assertContains(self.a.get(url), "Étude annulée")
+        self.assertEqual(
+            self.a.post(
+                "/atelier/", {"task": "train_counter", "dataset": "slides", "epochs": 1}
+            ).status_code,
+            302,
+        )
+        self.assertEqual(jobs.claim(self.alpha)["dataset"], "slides")
+        self.assertEqual(
+            self.a.post("/atelier/", {"task": "train_counter", "dataset": "../slides"}).status_code,
+            400,
+        )
+        self.s3.copy_object.side_effect = ClientError(
+            {"Error": {"Code": "503", "Message": "offline"}}, "CopyObject"
+        )
+        self.seed.checkpoint_shared = False
+        self.seed.save(update_fields=["checkpoint_shared"])
+        self.assertEqual(self.a.post(self.base, self.form).status_code, 400)
+        registry = ModelStudyAdmin(ModelStudy, admin.site)
+        self.assertEqual(registry.origin(study), self.alpha.name)
+        self.assertFalse(registry.has_add_permission(None))
+        self.assertFalse(registry.has_delete_permission(None))
+        self.assertFalse(StudySiteInline(ModelStudy, admin.site).has_add_permission(None))
+        registry.cancel_studies(None, ModelStudy.objects.all())
+        self.alpha.add_user(self.member)
+        guest = self.login(self.member, "alpha.localhost")
+        self.assertEqual(guest.get(url).status_code, 403)
+        self.assertEqual(guest.post(self.base, self.form).status_code, 403)

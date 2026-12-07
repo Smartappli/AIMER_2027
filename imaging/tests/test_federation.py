@@ -6,24 +6,15 @@ from unittest.mock import MagicMock, patch
 
 import torch
 
-from atelier_ml import federation, syft
+from atelier_ml import federation
 
 
 class FederationTests(unittest.TestCase):
-    def test_grpc_and_syft_dispatch_and_tls(self):
+    def test_grpc_tls_and_incomplete_studies(self):
         site = MagicMock()
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(ValueError):
                 federation.launch_site(site)
-            with (
-                patch.dict(os.environ, {"FEDERATION_TRANSPORT": "syft"}),
-                patch.object(syft, "run_site") as start,
-                patch.object(syft, "run_server") as server,
-            ):
-                federation.launch_site(site)
-                start.assert_called_once_with(site)
-                federation.coordinate()
-                server.assert_called_once()
             with (
                 patch.dict(os.environ, {"FLOWER_STUDY": "study", "FLOWER_SITES": "1"}),
                 self.assertRaises(ValueError),
@@ -60,43 +51,3 @@ class FederationTests(unittest.TestCase):
                     site.finished = False
                     with self.assertRaises(RuntimeError):
                         federation.launch_site(site)
-
-    def test_syft_configuration_and_incomplete_studies(self):
-        valid = {
-            "FLOWER_STUDY": "demo",
-            "SYFT_DATASITES": "a@example.org,b@example.org",
-            "SYFT_AGGREGATOR": "c@example.org",
-        }
-        with patch.dict(os.environ, valid):
-            self.assertEqual(syft.configuration()[0], "demo")
-            for key, val in (
-                ("FLOWER_STUDY", "../x"),
-                ("SYFT_DATASITES", "a@example.org"),
-                ("SYFT_AGGREGATOR", "a@example.org"),
-                ("SYFT_FLWR_ENCRYPTION_ENABLED", "false"),
-            ):
-                with patch.dict(os.environ, {key: val}), self.assertRaises(ValueError):
-                    syft.configuration()
-            grid = MagicMock()
-            with self.assertRaises(ValueError):
-                syft.run_rounds(grid, "demo", 2, 1, None)
-            grid.send_and_receive.return_value = []
-            with self.assertRaises(RuntimeError):
-                syft.exchange(grid, [1, 2], "train", syft.ArrayRecord(), {"round": 1})
-            with (
-                patch("syft_flwr.client.create_client") as client,
-                patch("syft_flwr.fl_orchestrator.syftbox_flwr_client"),
-                patch("syft_flwr.fl_orchestrator.syftbox_flwr_server"),
-            ):
-                site = MagicMock(study="demo", finished=False)
-                client.return_value.email = "foreign@example.org"
-                with self.assertRaises(ValueError):
-                    syft.run_site(site)
-                with self.assertRaises(ValueError):
-                    syft.run_server()
-                client.return_value.email = "a@example.org"
-                with self.assertRaises(RuntimeError):
-                    syft.run_site(site)
-                client.return_value.email = "c@example.org"
-                with self.assertRaises(RuntimeError):
-                    syft.run_server()

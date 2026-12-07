@@ -28,6 +28,11 @@ class MemberForm(forms.Form):
     )
 
 
+class LocalTrainingForm(forms.Form):
+    dataset = forms.SlugField(max_length=80, label=tr("Jeu de données local"))
+    epochs = forms.IntegerField(min_value=1, max_value=100, initial=1, label=tr("Époques locales"))
+
+
 class TeamForm(forms.Form):
     name = forms.CharField(max_length=100, label=tr("Nom du service ou de l’équipe"))
     slug = forms.RegexField(

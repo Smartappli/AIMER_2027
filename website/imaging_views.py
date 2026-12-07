@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import jobs, storage
+from .forms import LocalTrainingForm
 from .models import ImagingJob
 
 
@@ -47,7 +48,9 @@ async def recent_jobs(hospital):
 def available_tasks(tenant):
     if tenant.parent_hospital_id and not settings.WORKER_TOKENS.get(tenant.schema_name):
         return [
-            choice for choice in ImagingJob.Task.choices if choice[0] != ImagingJob.Task.FEDERATED
+            choice
+            for choice in ImagingJob.Task.choices
+            if choice[0] not in {ImagingJob.Task.FEDERATED, ImagingJob.Task.TRAIN_COUNTER}
         ]
     return ImagingJob.Task.choices
 
@@ -99,6 +102,20 @@ def submit(request):
         or (encoder not in ENCODERS or decoder not in DECODERS)
     ):
         raise ValueError
+    if task == ImagingJob.Task.TRAIN_COUNTER:
+        form = LocalTrainingForm(request.POST)
+        if request.FILES or not form.is_valid():
+            raise ValidationError(
+                _("Indiquez le jeu de données annoté sur le serveur de votre établissement.")
+            )
+        ImagingJob.objects.create(
+            hospital=request.tenant,
+            task=task,
+            dataset=form.cleaned_data["dataset"],
+            epochs=epochs,
+            state=ImagingJob.State.QUEUED,
+        )
+        return
     if task == ImagingJob.Task.FEDERATED:
         if request.FILES or (encoder, decoder) != ("resnet18", "unet"):
             raise ValidationError(
@@ -140,6 +157,10 @@ async def result(request, pk):
     await require_owner(request)
     job = await aget_object_or_404(ImagingJob, pk=pk, hospital=request.tenant, state="done")
     key = storage.result_key(job)
+    return await stream_result(key, job.pk)
+
+
+async def stream_result(key, job_id):
     obj = await asyncio.to_thread(
         lambda: storage.client().get_object(Bucket=settings.OBJECT_BUCKET, Key=key)
     )
@@ -153,7 +174,7 @@ async def result(request, pk):
             await asyncio.to_thread(body.close)
 
     response = StreamingHttpResponse(chunks(), content_type="application/octet-stream")
-    response["Content-Disposition"] = f'attachment; filename="{job.pk}.{key.rsplit(".", 1)[1]}"'
+    response["Content-Disposition"] = f'attachment; filename="{job_id}.{key.rsplit(".", 1)[1]}"'
     return response
 
 

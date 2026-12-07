@@ -1,6 +1,6 @@
 __pycache__/
 /sites/
-/syft-identities/
+/*-identities/
 /imaging/runs/
 .venv/
 /staticfiles/

@@ -338,3 +338,135 @@ msgstr "For example, “acme” creates acme.%(domain)s."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "You are invited to join %(name)s."
+
+msgid "Agrégation"
+msgstr "Aggregation"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Cancel selected studies"
+
+msgid "Annuler l’étude"
+msgstr "Cancel study"
+
+msgid "Annulé"
+msgstr "Cancelled"
+
+msgid "Aucune étude pour le moment."
+msgstr "No studies yet."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "This study has started or has been cancelled."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Each participating team needs its own worker."
+
+msgid "Créer l’étude"
+msgstr "Create study"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Participating domains in order"
+
+msgid "Décliner l’invitation"
+msgstr "Decline invitation"
+
+msgid "En attente de participation"
+msgstr "Awaiting participation"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Train counting model"
+
+msgid "Entraîner sur mes données"
+msgstr "Train on my data"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Enter the annotated dataset on your institution’s server."
+
+msgid "Invitation déclinée"
+msgstr "Invitation declined"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Invite at least one other institution and list each participant once."
+
+msgid "Jeu de données local"
+msgstr "Local dataset"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Local dataset for counting model training"
+
+msgid "La participation à cette étude est fermée."
+msgstr "Participation in this study is closed."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Waiting for the previous stage’s model."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "Model storage is unavailable."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Participants can train independent versions, pass the weights in order or average their updates with Flower."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Rounds apply to federated averaging."
+
+msgid "Mode d’entraînement"
+msgstr "Training mode"
+
+msgid "Modifier l’étude"
+msgstr "Edit study"
+
+msgid "Modèle commun successif"
+msgstr "Successive shared model"
+
+msgid "Modèle de départ"
+msgstr "Starting model"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Flower federated averaging"
+
+msgid "Nom de l’étude"
+msgstr "Study name"
+
+msgid "Partager un modèle entraîné"
+msgstr "Share a trained model"
+
+msgid "Participants"
+msgstr "Participants"
+
+msgid "Relancer l’agrégation"
+msgstr "Retry aggregation"
+
+msgid "Rondes Flower"
+msgstr "Flower rounds"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Enter the name of the dataset prepared on your institution’s server."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Separate domains with commas, for example beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Download shared model"
+
+msgid "Télécharger ma version"
+msgstr "Download my version"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "A participant domain is unknown."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Federated averaging requires at least two sites."
+
+msgid "Versions individuelles"
+msgstr "Individual versions"
+
+msgid "Établissement d’origine"
+msgstr "Originating institution"
+
+msgid "Étude annulée"
+msgstr "Study cancelled"
+
+msgid "Études de votre espace"
+msgstr "Studies in your workspace"
+
+msgid "Études entre établissements"
+msgstr "Cross-hospital studies"
