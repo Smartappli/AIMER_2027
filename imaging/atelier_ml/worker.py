@@ -44,7 +44,16 @@ def compute(job, cases, destination, progress):
         from .counting import count, counter
 
         model = counter(os.environ.get("COUNT_WEIGHTS"))
-        count(cases, model, destination, progress)
+        count(
+            cases,
+            model,
+            destination,
+            progress,
+            tile=int(os.environ.get("COUNT_TILE", "640")),
+            overlap_px=int(os.environ.get("COUNT_OVERLAP", "128")),
+            confidence=float(os.environ.get("COUNT_CONFIDENCE", ".25")),
+            iou=float(os.environ.get("COUNT_IOU", ".5")),
+        )
         return
     from .training import Patches, network, save_model, train
 
