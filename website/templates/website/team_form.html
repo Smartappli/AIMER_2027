@@ -1,0 +1,14 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block content %}
+    <header class="page-heading">
+        <a href="{% url 'website:dashboard' %}">{{ request.tenant.name }}</a>
+        <h1>{% if team %}{% translate "Gérer l’équipe" %}{% else %}{% translate "Créer une équipe" %}{% endif %}</h1>
+        {% if team %}<p>{% translate "Schéma PostgreSQL" %} <code>{{ team.schema_name }}</code></p>{% endif %}
+    </header>
+    <form method="post" class="stack add-panel">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button type="submit">{% translate "Enregistrer" %}</button>
+    </form>
+{% endblock %}

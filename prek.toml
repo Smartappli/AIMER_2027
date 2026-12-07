@@ -26,6 +26,14 @@ files = '^(pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
+id = "uv-lock-imagerie"
+name = "Vérifier le verrou du service imagerie"
+language = "system"
+entry = "uv lock --project imaging --python 3.15.2 --check"
+files = '^imaging/(\.python-version|pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "django-upgrade"
 name = "Compatibilité Django 6.1"
 language = "system"
@@ -66,7 +74,19 @@ files = '(^|/)templates/.*\.html$'
 id = "django-tenant-tests"
 name = "Tests Django sur deux locataires"
 language = "system"
-entry = "uv run --locked python manage.py test --noinput"
+entry = "uv run --locked coverage run manage.py test --noinput"
+priority = 0
+fail_fast = true
+stages = ["pre-push"]
+always_run = true
+pass_filenames = false
+
+[[repos.hooks]]
+id = "coverage-quality"
+name = "Couverture des lignes et des branches"
+language = "system"
+entry = "uv run --locked python .github/scripts/coverage_quality.py"
+priority = 1
 stages = ["pre-push"]
 always_run = true
 pass_filenames = false

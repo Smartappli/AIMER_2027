@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!doctype html>
-<html lang="fr">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,12 +12,22 @@
     <header class="topbar">
         <div class="topbar-inner">
             <a class="brand" href="{% url 'website:dashboard' %}">AIMER<span>2027</span></a>
+            <form method="post" action="{% url 'website:set_language' %}" class="language">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label for="site-language">{% translate "Langue" %}</label>
+                <select id="site-language" name="language">
+                    {% get_available_languages as languages %}
+                    {% for code, name in languages %}<option value="{{ code }}" {% if code == LANGUAGE_CODE %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <button class="quiet" type="submit">{% translate "Appliquer" %}</button>
+            </form>
             {% if user.is_authenticated %}
                 <div class="account">
                     <span>{{ user.email }}</span>
                     <form method="post" action="{% url 'website:logout' %}">
                         {% csrf_token %}
-                        <button class="quiet" type="submit">Déconnexion</button>
+                        <button class="quiet" type="submit">{% translate "Déconnexion" %}</button>
                     </form>
                 </div>
             {% endif %}

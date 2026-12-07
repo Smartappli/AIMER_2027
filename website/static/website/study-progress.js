@@ -1,0 +1,20 @@
+// Update the roster without interrupting an owner's dataset form.
+async function updateStudy() {
+    const current = document.getElementById("study-progress");
+    try {
+        if (!current || document.hidden) return;
+        const response = await fetch(window.location.href, {credentials: "same-origin", cache: "no-store"});
+        if (!response.ok || response.redirected) return;
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        const updated = page.getElementById("study-progress");
+        if (updated) current.replaceWith(updated);
+        const form = document.getElementById("study-training");
+        const next = page.getElementById("study-training");
+        if (form && next && form.dataset.available !== next.dataset.available) form.replaceWith(next);
+    } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+    } finally {
+        window.setTimeout(updateStudy, 5000);
+    }
+}
+window.setTimeout(updateStudy, 5000);

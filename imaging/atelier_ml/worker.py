@@ -1,0 +1,210 @@
+"""One worker per hospital. Portal credentials never accompany a signed object URL."""
+
+import logging
+import os
+import threading
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import httpx
+
+from .tracking import worker_experiment
+
+LOG = logging.getLogger(__name__)
+
+
+def download(files, url, target):
+    with files.stream("GET", url) as response:
+        response.raise_for_status()
+        with target.open("wb") as stream:
+            for part in response.iter_bytes(1024 * 1024):
+                stream.write(part)
+
+
+def fetch_cases(files, inputs, directory):
+    cases = []
+    for idx, record in enumerate(inputs):
+        case = {}
+        for role, item in record.items():
+            suffix = item["suffix"]
+            if role not in {"image", "mask"} or suffix not in {
+                ".png",
+                ".tif",
+                ".tiff",
+                ".svs",
+                ".dcm",
+                ".nii",
+                ".nii.gz",
+            }:
+                raise ValueError("Invalid object manifest")
+            target = directory / f"{idx}-{role}{suffix}"
+            download(files, item["url"], target)
+            case[role] = target
+        cases.append(case)
+    return cases
+
+
+def compute(job, cases, destination, progress, tracking=None, parent=None):
+    if job["task"] == "count":
+        from .counting import count, counter
+
+        model = counter(os.environ.get("COUNT_WEIGHTS"))
+        report = count(
+            cases,
+            model,
+            destination,
+            progress,
+            tile=int(os.environ.get("COUNT_TILE", "640")),
+            overlap_px=int(os.environ.get("COUNT_OVERLAP", "128")),
+            confidence=float(os.environ.get("COUNT_CONFIDENCE", ".25")),
+            iou=float(os.environ.get("COUNT_IOU", ".5")),
+        )
+        if tracking:
+            tracking.metric("images_processed", len(report["cases"]))
+            tracking.metric(
+                "planes_processed", sum(len(case["planes"]) for case in report["cases"])
+            )
+        return
+    from .site_training import dataset_directory, restore, train_counter
+
+    directory = dataset_directory(job["dataset"]) if job.get("dataset") else None
+    if job["task"] == "train_counter" and directory is not None:
+        train_counter(directory, parent, destination, job["epochs"], progress, tracking)
+        return
+    from .training import Patches, network, save_model, train
+
+    encoder, decoder = job["encoder"], job["decoder"]
+    model = network(encoder, decoder)
+    if job["task"] == "federated":
+        from .federation import Site, dataset_at_site, launch_site
+
+        study = job["study"]
+        data = dataset_at_site(os.environ["FEDERATION_DATA_DIR"], study)
+        launch_site(Site(model, data, study, job["epochs"], progress, tracking=tracking))
+    elif job["task"] == "segment":
+        if parent is not None:
+            restore(
+                model,
+                parent,
+                {"task": "binary-segmentation", "encoder": encoder, "decoder": decoder},
+            )
+        if directory is not None:
+            from .federation import dataset_at_site
+
+            data = dataset_at_site(directory)
+        else:
+            data = Patches(cases)
+        train(model, data, job["epochs"], progress, tracking=tracking)
+    else:
+        raise ValueError("Unsupported task")
+    save_model(model, destination, encoder, decoder, len(data))
+
+
+def process(portal, files, job):
+    path = f"/api/v1/jobs/{job['id']}/"
+
+    def update(action, **values):
+        response = portal.post(path, json={"lease": job["lease"], "action": action, **values})
+        response.raise_for_status()
+        return response.json()
+
+    stop = threading.Event()
+    lost = threading.Event()
+
+    def renew():
+        while not stop.wait(30):
+            try:
+                update("heartbeat")
+            except httpx.HTTPError:
+                lost.set()
+                return
+
+    thread = threading.Thread(target=renew, daemon=True)
+    thread.start()
+    try:
+        last_time = 0.0
+
+        def progress(done, total):
+            nonlocal last_time
+            if lost.is_set():
+                raise RuntimeError("Lease lost")
+            now = time.monotonic()
+            if done in (0, total) or now - last_time >= 1:
+                update("progress", completed=done, total=total)
+                last_time = now
+
+        with worker_experiment(job) as tracking, TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            cases = fetch_cases(files, job["inputs"], directory)
+            destination = directory / (
+                "counts.json" if job["task"] == "count" else "model.safetensors"
+            )
+            parent = None
+            if job.get("parent_model"):
+                parent = directory / "parent.safetensors"
+                download(files, job["parent_model"]["url"], parent)
+            if job.get("contributions"):
+                from .averaging import average_checkpoints
+                from .counting import counter
+                from .training import network
+
+                paths = []
+                for index, url in enumerate(job["contributions"]):
+                    target = directory / f"contribution-{index}.safetensors"
+                    download(files, url, target)
+                    paths.append(target)
+                model = (
+                    counter(os.environ.get("COUNT_WEIGHTS")).model
+                    if job["task"] == "train_counter"
+                    else network(job["encoder"], job["decoder"])
+                )
+                average_checkpoints(model, parent, paths, destination, progress)
+            else:
+                compute(job, cases, destination, progress, tracking=tracking, parent=parent)
+            url = update("output")["url"]
+            with destination.open("rb") as stream:
+                response = files.put(
+                    url, content=stream, headers={"Content-Length": str(destination.stat().st_size)}
+                )
+                response.raise_for_status()
+            update("done")
+    except Exception as error:
+        # Logs shared with operators include no body, signed URL or medical identifiers.
+        LOG.error("Job %s failed (%s)", job["id"], type(error).__name__)
+        update("failed")
+        return False
+    finally:
+        stop.set()
+        thread.join()
+    return True
+
+
+def poll(portal, files):
+    response = portal.post("/api/v1/jobs/claim/")
+    response.raise_for_status()
+    job = response.json()["job"]
+    if job is not None:
+        return process(portal, files, job)
+    return None
+
+
+def main():
+    headers = {"Authorization": "Bearer " + os.environ["HOSPITAL_TOKEN"]}
+    if host := os.environ.get("HOSPITAL_HOST"):
+        headers["Host"] = host
+    with (
+        httpx.Client(base_url=os.environ["PORTAL_URL"], headers=headers, timeout=60) as portal,
+        httpx.Client(timeout=120) as files,
+    ):
+        while True:
+            try:
+                if poll(portal, files) is True:
+                    continue
+            except httpx.HTTPError as error:
+                LOG.error("Portal unavailable (%s)", type(error).__name__)
+            time.sleep(3)
+
+
+if __name__ == "__main__":
+    main()

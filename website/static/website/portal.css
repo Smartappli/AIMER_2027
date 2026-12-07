@@ -50,6 +50,14 @@ button:hover { background: #0c3937; }
 .secondary:hover { background: #e4ede6; }
 .field-help { color: var(--muted); font-size: .85rem; }
 :focus-visible { outline: 3px solid #ce8c28; outline-offset: 3px; }
+.language, .workshop-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.language label { margin: 0; }
+.topbar-inner { flex-wrap: wrap; padding-block: .6rem; }
+.workshop-nav { margin-block: 1.4rem; gap: 1.5rem; }
+.work-area { margin-top: 2rem; }
+.work-area select { display: block; width: 100%; padding: .6rem; font: inherit; }
+.work-area progress { display: block; width: min(20rem, 100%); accent-color: var(--ink); margin-block: .5rem; }
+.work-area .roster a { display: block; overflow-wrap: anywhere; }
 .notice, .error, .errorlist { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: .4rem; }
 .notice { background: #e0eee4; color: #205036; }
 .error, .errorlist { color: #852d2b; background: #fff0ef; }

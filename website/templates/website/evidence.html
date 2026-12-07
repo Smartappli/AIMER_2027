@@ -1,0 +1,29 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Catalogue scientifique" %}{% endblock %}
+{% block content %}
+    <h1>{% translate "Catalogue scientifique" %}</h1>
+    <div class="members-layout work-area">
+        <form class="stack add-panel" method="get">
+            <label>{% translate "Objectif" %}<select name="goal">
+                <option value="segmentation">{% translate "Segmentation" %}</option><option value="count">{% translate "Comptage d’instances" %}</option><option value="classification">{% translate "Classification" %}</option>
+            </select></label>
+            <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume">NIfTI</option><option value="slide">WSI</option></select></label>
+            <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18"></label>
+            <button type="submit">{% translate "Rechercher" %}</button>
+        </form>
+        <section aria-live="polite">
+            {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+            {% if answer %}
+                <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
+                <p>{{ answer.guidance }}</p>
+                <ul class="roster">{% for item in answer.matches %}
+                    <li><div><strong>{{ item.model }}</strong>
+                    {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
+                    {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
+                    </div></li>
+                {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}
