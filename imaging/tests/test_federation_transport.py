@@ -9,12 +9,21 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from syft_core.permissions import PermissionRule
 from syft_flwr.utils import create_temp_client
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class SyftTransportTests(unittest.TestCase):
+    def test_datasite_permission_pattern_is_scoped_to_its_directory(self):
+        rule = PermissionRule.from_rule_dict(
+            Path("alpha"), {"path": "**/*.bin", "user": "*", "permissions": ["read"]}, 0
+        )
+        self.assertTrue(rule.filepath_matches_rule_path(Path("alpha/round/weights.bin"))[0])
+        self.assertFalse(rule.filepath_matches_rule_path(Path("beta/round/weights.bin"))[0])
+        self.assertFalse(rule.filepath_matches_rule_path(Path("alpha/round/data.png"))[0])
+
     def test_encrypted_two_site_round(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
