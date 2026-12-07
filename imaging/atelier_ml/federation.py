@@ -119,7 +119,7 @@ class StudyAverage(fl.server.strategy.FedAvg):
 
 
 def coordinate():
-    sites = int(os.environ.get("FLOWER_SITES", "2"))
+    sites = int(os.environ.get("FLOWER_SITES", "3"))
     rounds = int(os.environ.get("FLOWER_ROUNDS", "1"))
     study = os.environ["FLOWER_STUDY"]
     if sites < 2 or rounds < 1:
