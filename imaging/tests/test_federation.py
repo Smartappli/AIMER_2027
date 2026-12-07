@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import grpc
 import torch
 
 from atelier_ml import federation
@@ -34,11 +35,18 @@ class FederationTests(unittest.TestCase):
                             "FLOWER_STUDY": "test",
                         },
                     ),
+                    patch.object(grpc, "ssl_channel_credentials") as credentials,
+                    patch.object(grpc, "secure_channel") as channel,
+                    patch.object(grpc, "channel_ready_future") as ready,
                     patch.object(federation.fl.client, "start_client") as start,
                     patch.object(federation.fl.server, "start_server") as server,
                     patch.object(federation, "network", return_value=torch.nn.Conv2d(3, 1, 1)),
                 ):
                     federation.launch_site(site)
+                    credentials.assert_called_once_with(b"fixture")
+                    channel.assert_called_once_with("localhost:8100", credentials.return_value)
+                    ready.return_value.result.assert_called_once_with(timeout=120)
+                    self.assertEqual(start.call_args.kwargs["root_certificates"], b"fixture")
                     self.assertFalse(start.call_args.kwargs["insecure"])
                     federation.coordinate()
                     params = server.call_args.kwargs
@@ -51,3 +59,8 @@ class FederationTests(unittest.TestCase):
                     site.finished = False
                     with self.assertRaises(RuntimeError):
                         federation.launch_site(site)
+                    start.reset_mock()
+                    ready.return_value.result.side_effect = grpc.FutureTimeoutError()
+                    with self.assertRaisesRegex(TimeoutError, "coordinator"):
+                        federation.launch_site(site)
+                    start.assert_not_called()

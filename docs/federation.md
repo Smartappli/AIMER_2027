@@ -58,7 +58,7 @@ Start the coordinator for this study.
 docker compose --profile federation up -d flower
 ```
 
-Each owner opens **Federated training**, selects `resnet18 / unet`, enters the local epochs and leaves uploads empty. Restart the coordinator for a new study. Set `FLOWER_SITES` and `FLOWER_ROUNDS` to configure the participant count and number of rounds.
+Each owner opens **Federated training**, selects `resnet18 / unet`, enters the local epochs and leaves uploads empty. A hospital can join while the coordinator is starting. It waits up to two minutes for the gRPC connection before training begins. Restart the coordinator for a new study. Set `FLOWER_SITES` and `FLOWER_ROUNDS` to configure the participant count and number of rounds.
 
 The local demo uses a private Compose network. For inter-hospital deployment, configure site authentication at the gateway and TLS on the coordinator and clients. Set `FLOWER_CA` on clients and `FLOWER_CA`, `FLOWER_CERT`, `FLOWER_KEY` on the coordinator, with `FLOWER_DEMO_INSECURE` disabled. `FLOWER_ADDRESS` is the client destination and `FLOWER_LISTEN` is the server bind address. The coordinator receives each individual update. Secure aggregation and differential privacy require an additional protocol. [Flower documentation](https://flower.ai/docs/framework/)
 
