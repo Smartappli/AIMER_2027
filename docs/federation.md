@@ -29,6 +29,8 @@ Après la fin d’une étude, relancez un processus de coordination pour la suiv
 
 ## Transport chiffré par fichiers avec syft-flwr
 
+Installez le service avec `uv sync --project imaging --locked --extra syft --python 3.12`. Le verrou conserve le protocole Flower attendu par SyftBox et applique les correctifs de `cryptography` et de `wcmatch` au-delà des bornes déclarées par Flower et syft-core. Le profil de déploiement exclut le simulateur Ray et les exemples Flower Datasets. Le test d’intégration exerce le transport chiffré sur deux sites avec leurs images locales.
+
 L’extra `syft` du service imagerie verrouille `syft-flwr 0.5.3` et `flwr 1.25.0`, la version demandée par sa distribution. Les identités SyftBox des deux responsables des données et celle du coordinateur doivent être distinctes. Installez et connectez un client SyftBox par identité au réseau retenu par les établissements. Ce client assure la synchronisation du répertoire local. Les services AIMER consomment les configurations existantes. [Projet syft-flwr](https://github.com/OpenMined/syft-flwr) · [SyftBox](https://github.com/OpenMined/syftbox)
 
 - Renseignez `SYFT_AGGREGATOR` et `SYFT_DATASITES` (adresses des participants séparées par une virgule).
