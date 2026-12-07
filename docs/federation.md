@@ -43,7 +43,7 @@ Place the images in `images/train/` and their labels in `labels/train/`. In the 
 
 Use Flower when multiple sites should train in parallel from the same weights in each round. Each site fits an SMP U-Net with a timm ResNet18 encoder, sends its trainable parameters and the number of local fields, then evaluates the weighted mean locally. Each site saves the final aggregate with its own normalization buffers. The returned loss describes local training data.
 
-Prepare a private `manifest.json` in `FEDERATION_DATA_DIR` at each site. Compose mounts `sites/alpha/federation/` and `sites/beta/federation/`. Include the shared study identifier.
+Prepare a private `manifest.json` in `FEDERATION_DATA_DIR` at each site. Compose mounts `sites/alpha/federation/`, `sites/beta/federation/` and `sites/gamma/federation/` on their respective workers. Include the shared study identifier.
 
 ```json
 {
@@ -58,8 +58,8 @@ Start the coordinator for this study.
 docker compose --profile federation up -d flower
 ```
 
-Each owner opens **Federated training**, selects `resnet18 / unet`, enters the local epochs and leaves uploads empty. A hospital can join while the coordinator is starting. It waits up to two minutes for the gRPC connection before training begins. Restart the coordinator for a new study. Set `FLOWER_SITES` and `FLOWER_ROUNDS` to configure the participant count and number of rounds.
+Each owner opens **Federated training**, selects `resnet18 / unet`, enters the local epochs and leaves uploads empty. A hospital can join while the coordinator is starting. It waits up to two minutes for the gRPC connection before training begins. The coordinator expects three hospitals and one round by default. Set `FLOWER_SITES` and `FLOWER_ROUNDS` for a different study and restart the coordinator.
 
 The local demo uses a private Compose network. For inter-hospital deployment, configure site authentication at the gateway and TLS on the coordinator and clients. Set `FLOWER_CA` on clients and `FLOWER_CA`, `FLOWER_CERT`, `FLOWER_KEY` on the coordinator, with `FLOWER_DEMO_INSECURE` disabled. `FLOWER_ADDRESS` is the client destination and `FLOWER_LISTEN` is the server bind address. The coordinator receives each individual update. Secure aggregation and differential privacy require an additional protocol. [Flower documentation](https://flower.ai/docs/framework/)
 
-The transport test runs a real gRPC coordinator and two hospital processes on loopback. From `imaging/`, run `uv run --locked python -m unittest discover -s tests -p test_federation_transport.py`.
+The transport test runs a real gRPC coordinator and three hospital processes on loopback. It verifies that Alpha, Beta and Gamma each finish local training and receive identical aggregate weights. From `imaging/`, run `uv run --locked python -m unittest discover -s tests -p test_federation_transport.py`.

@@ -50,7 +50,8 @@ def run_site(role, directory):
 
 
 class FederationTransportTests(unittest.TestCase):
-    def test_two_hospitals_train_on_their_own_images_and_receive_the_same_aggregate(self):
+    def test_three_hospitals_train_on_their_own_images_and_receive_the_same_aggregate(self):
+        hospitals = ("alpha", "beta", "gamma")
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             address = f"127.0.0.1:{sock.getsockname()[1]}"
@@ -60,7 +61,7 @@ class FederationTransportTests(unittest.TestCase):
             "FLOWER_STUDY": "test-study",
             "FLOWER_ADDRESS": address,
             "FLOWER_LISTEN": address,
-            "FLOWER_SITES": "2",
+            "FLOWER_SITES": str(len(hospitals)),
             "FLOWER_ROUNDS": "1",
             "FLOWER_DEMO_INSECURE": "1",
             "FLWR_TELEMETRY_ENABLED": "0",
@@ -89,7 +90,7 @@ class FederationTransportTests(unittest.TestCase):
                     time.sleep(0.1)
 
             try:
-                for index, role in enumerate(("alpha", "beta", "coordinator"), start=1):
+                for index, role in enumerate((*hospitals, "coordinator"), start=1):
                     site = root / role
                     site.mkdir()
                     if role == "coordinator":
@@ -101,7 +102,9 @@ class FederationTransportTests(unittest.TestCase):
                         )
                     else:
                         Image.new("L", (64, 64), index * 75).save(site / "image.png")
-                        Image.new("L", (64, 64), (index - 1) * 255).save(site / "mask.png")
+                        mask = Image.new("L", (64, 64))
+                        mask.paste(255, (0, 0, index * 16, 64))
+                        mask.save(site / "mask.png")
                         (site / "manifest.json").write_text(
                             json.dumps(
                                 {
@@ -122,14 +125,16 @@ class FederationTransportTests(unittest.TestCase):
                     lambda codes: all(code == 0 for code in codes.values()),
                     "The Flower round did not complete successfully",
                 )
-                alpha, beta = [
-                    json.loads((root / name / "result.json").read_text())
-                    for name in ("alpha", "beta")
-                ]
-                self.assertEqual(alpha[1], beta[1])
-                self.assertNotEqual(alpha[0], alpha[1])
-                self.assertEqual(alpha[2][-1], [2, 2])
-                self.assertEqual(beta[2][-1], [2, 2])
+                aggregates = set()
+                for name in hospitals:
+                    with self.subTest(hospital=name):
+                        initial, final, progress = json.loads(
+                            (root / name / "result.json").read_text()
+                        )
+                        self.assertNotEqual(initial, final)
+                        self.assertEqual(progress[-1], [2, 2])
+                        aggregates.add(final)
+                self.assertEqual(len(aggregates), 1)
             finally:
                 for process in processes.values():
                     if process.poll() is None:
