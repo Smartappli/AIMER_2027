@@ -11,7 +11,7 @@ x-portal: &portal
     OBJECT_ENDPOINT: http://rustfs:9000
     AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:?}
     AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?}
-    HOSPITAL_WORKER_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}"}'
+    HOSPITAL_WORKER_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}'
     KNOWLEDGE_URL: http://knowledge:8010
     FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
 
@@ -86,6 +86,13 @@ services:
       HOSPITAL_HOST: beta.localhost
       HOSPITAL_TOKEN: ${BETA_TOKEN:?}
     volumes: ["${BETA_SITE_DATA:-./sites/beta}:/site:ro"]
+  gamma-worker:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      HOSPITAL_HOST: gamma.localhost
+      HOSPITAL_TOKEN: ${GAMMA_TOKEN:?}
+    volumes: ["${GAMMA_SITE_DATA:-./sites/gamma}:/site:ro"]
   mlflow:
     build:
       context: ./imaging
@@ -101,6 +108,7 @@ services:
     environment:
       FLOWER_DEMO_INSECURE: "1"
       FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
+      FLOWER_SITES: ${FLOWER_SITES:-3}
       FLOWER_ROUNDS: ${FLOWER_ROUNDS:-1}
 volumes:
   postgres-data:

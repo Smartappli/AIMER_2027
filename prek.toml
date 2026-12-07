@@ -72,7 +72,7 @@ files = '(^|/)templates/.*\.html$'
 
 [[repos.hooks]]
 id = "django-tenant-tests"
-name = "Tests Django sur deux locataires"
+name = "Tests Django sur trois hôpitaux"
 language = "system"
 entry = "uv run --locked coverage run manage.py test --noinput"
 priority = 0

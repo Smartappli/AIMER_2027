@@ -22,7 +22,7 @@ docker compose up -d --build
 docker compose exec portal python manage.py initialize_workshop --email admin@example.org
 ```
 
-3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost` and `beta.localhost`. Each institution can create teams with their own subdomains, members and jobs.
+3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost`, `beta.localhost` and `gamma.localhost`. Each institution can create teams with their own subdomains, members and jobs.
 
 ## Share a model between hospitals
 
