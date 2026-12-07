@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as tr
 from django_tenants.admin import TenantAdminMixin
 from django_tenants.utils import get_public_schema_name, remove_www, schema_exists
 
-from .models import Client, Domain
+from .models import Client, Domain, ModelStudy, StudySite
 
 
 class ClientForm(forms.ModelForm):
@@ -149,4 +149,42 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         # TenantBase reserves schema deletion for explicit deprovisioning.
+        return False
+
+
+class StudySiteInline(admin.TabularInline):
+    model = StudySite
+    fields = ("position", "tenant", "declined", "job")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ModelStudy)
+class ModelStudyAdmin(admin.ModelAdmin):
+    list_display = ("title", "origin", "mode", "rounds", "cancelled", "created")
+    list_filter = ("mode", "cancelled")
+    search_fields = ("title", "seed__hospital__name", "sites__tenant__name")
+    readonly_fields = ("title", "seed", "mode", "rounds", "created", "cancelled")
+    inlines = [StudySiteInline]
+    actions = ["cancel_studies"]
+
+    @admin.display(description=tr("Établissement d’origine"), ordering="seed__hospital__name")
+    def origin(self, study):
+        return study.seed.hospital.name
+
+    @admin.action(description=tr("Annuler les études sélectionnées"), permissions=["change"])
+    def cancel_studies(self, request, queryset):
+        from .studies import cancel
+
+        for pk in queryset.filter(cancelled=False).values_list("pk", flat=True):
+            cancel(pk)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

@@ -9,7 +9,17 @@ from tempfile import TemporaryDirectory
 
 import httpx
 
+from .tracking import worker_experiment
+
 LOG = logging.getLogger(__name__)
+
+
+def download(files, url, target):
+    with files.stream("GET", url) as response:
+        response.raise_for_status()
+        with target.open("wb") as stream:
+            for part in response.iter_bytes(1024 * 1024):
+                stream.write(part)
 
 
 def fetch_cases(files, inputs, directory):
@@ -29,22 +39,18 @@ def fetch_cases(files, inputs, directory):
             }:
                 raise ValueError("Invalid object manifest")
             target = directory / f"{idx}-{role}{suffix}"
-            with files.stream("GET", item["url"]) as response:
-                response.raise_for_status()
-                with target.open("wb") as stream:
-                    for part in response.iter_bytes(1024 * 1024):
-                        stream.write(part)
+            download(files, item["url"], target)
             case[role] = target
         cases.append(case)
     return cases
 
 
-def compute(job, cases, destination, progress):
+def compute(job, cases, destination, progress, tracking=None, parent=None):
     if job["task"] == "count":
         from .counting import count, counter
 
         model = counter(os.environ.get("COUNT_WEIGHTS"))
-        count(
+        report = count(
             cases,
             model,
             destination,
@@ -54,6 +60,17 @@ def compute(job, cases, destination, progress):
             confidence=float(os.environ.get("COUNT_CONFIDENCE", ".25")),
             iou=float(os.environ.get("COUNT_IOU", ".5")),
         )
+        if tracking:
+            tracking.metric("images_processed", len(report["cases"]))
+            tracking.metric(
+                "planes_processed", sum(len(case["planes"]) for case in report["cases"])
+            )
+        return
+    from .site_training import dataset_directory, restore, train_counter
+
+    directory = dataset_directory(job["dataset"]) if job.get("dataset") else None
+    if job["task"] == "train_counter" and directory is not None:
+        train_counter(directory, parent, destination, job["epochs"], progress, tracking)
         return
     from .training import Patches, network, save_model, train
 
@@ -64,12 +81,24 @@ def compute(job, cases, destination, progress):
 
         study = job["study"]
         data = dataset_at_site(os.environ["FEDERATION_DATA_DIR"], study)
-        launch_site(Site(model, data, study, job["epochs"], progress))
+        launch_site(Site(model, data, study, job["epochs"], progress, tracking=tracking))
     elif job["task"] == "segment":
-        train(model, Patches(cases), job["epochs"], progress)
+        if parent is not None:
+            restore(
+                model,
+                parent,
+                {"task": "binary-segmentation", "encoder": encoder, "decoder": decoder},
+            )
+        if directory is not None:
+            from .federation import dataset_at_site
+
+            data = dataset_at_site(directory)
+        else:
+            data = Patches(cases)
+        train(model, data, job["epochs"], progress, tracking=tracking)
     else:
         raise ValueError("Unsupported task")
-    save_model(model, destination, encoder, decoder)
+    save_model(model, destination, encoder, decoder, len(data))
 
 
 def process(portal, files, job):
@@ -105,13 +134,34 @@ def process(portal, files, job):
                 update("progress", completed=done, total=total)
                 last_time = now
 
-        with TemporaryDirectory() as tmp:
+        with worker_experiment(job) as tracking, TemporaryDirectory() as tmp:
             directory = Path(tmp)
             cases = fetch_cases(files, job["inputs"], directory)
             destination = directory / (
                 "counts.json" if job["task"] == "count" else "model.safetensors"
             )
-            compute(job, cases, destination, progress)
+            parent = None
+            if job.get("parent_model"):
+                parent = directory / "parent.safetensors"
+                download(files, job["parent_model"]["url"], parent)
+            if job.get("contributions"):
+                from .averaging import average_checkpoints
+                from .counting import counter
+                from .training import network
+
+                paths = []
+                for index, url in enumerate(job["contributions"]):
+                    target = directory / f"contribution-{index}.safetensors"
+                    download(files, url, target)
+                    paths.append(target)
+                model = (
+                    counter(os.environ.get("COUNT_WEIGHTS")).model
+                    if job["task"] == "train_counter"
+                    else network(job["encoder"], job["decoder"])
+                )
+                average_checkpoints(model, parent, paths, destination, progress)
+            else:
+                compute(job, cases, destination, progress, tracking=tracking, parent=parent)
             url = update("output")["url"]
             with destination.open("rb") as stream:
                 response = files.put(

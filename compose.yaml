@@ -26,8 +26,12 @@ x-worker-env: &worker-env
   PORTAL_URL: http://portal:8000
   COUNT_WEIGHTS: /site/count.pt
   FEDERATION_DATA_DIR: /site/federation
+  SITE_DATASETS_DIR: /site/datasets
   FLOWER_ADDRESS: flower:8080
   FLOWER_DEMO_INSECURE: "1"
+  MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+  MLFLOW_HTTP_REQUEST_TIMEOUT: "3"
+  MLFLOW_HTTP_REQUEST_MAX_RETRIES: "1"
 
 services:
   postgres:
@@ -58,7 +62,15 @@ services:
       migrate: {condition: service_completed_successfully}
       rustfs: {condition: service_started}
   knowledge:
-    build: ./imaging
+    build:
+      context: ./imaging
+      args: {WITH_RAG: "1"}
+    environment:
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
     command: ["sh", "-ec", "python -m atelier_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 atelier_ml.knowledge:app"]
   alpha-worker:
     <<: *worker
@@ -74,6 +86,14 @@ services:
       HOSPITAL_HOST: beta.localhost
       HOSPITAL_TOKEN: ${BETA_TOKEN:?}
     volumes: ["${BETA_SITE_DATA:-./sites/beta}:/site:ro"]
+  mlflow:
+    build:
+      context: ./imaging
+      args: {WITH_MLFLOW: "1"}
+    profiles: [tracking]
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////tracking/mlflow.db", "--no-serve-artifacts", "--allowed-hosts", "mlflow:5000,localhost:*,127.0.0.1:*"]
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [mlflow-data:/tracking]
   flower:
     build: ./imaging
     profiles: [federation]
@@ -85,3 +105,4 @@ services:
 volumes:
   postgres-data:
   rustfs-data:
+  mlflow-data:
