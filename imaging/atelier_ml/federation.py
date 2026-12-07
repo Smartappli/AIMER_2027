@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import flwr as fl
+import grpc
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -87,12 +88,24 @@ def launch_site(site):
     insecure = os.environ.get("FLOWER_DEMO_INSECURE") == "1"
     if not ca and not insecure:
         raise ValueError("Configure FLOWER_CA for the federation")
+    address = os.environ["FLOWER_ADDRESS"]
+    roots = Path(ca).read_bytes() if ca else None
+    channel = (
+        grpc.secure_channel(address, grpc.ssl_channel_credentials(roots))
+        if ca
+        else grpc.insecure_channel(address)
+    )
+    # Flower's bidirectional Join stream fails immediately if the coordinator is still starting.
+    with channel:
+        try:
+            grpc.channel_ready_future(channel).result(timeout=120)
+        except grpc.FutureTimeoutError as exc:
+            raise TimeoutError("Flower coordinator was unreachable for 120 seconds") from exc
     fl.client.start_client(
-        server_address=os.environ["FLOWER_ADDRESS"],
+        server_address=address,
         client=site.to_client(),
-        root_certificates=Path(ca).read_bytes() if ca else None,
+        root_certificates=roots,
         insecure=not ca,
-        max_wait_time=120,
     )
     if not site.finished:
         raise RuntimeError("Federation ended before the final aggregate reached this hospital")
