@@ -2,7 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path, reverse_lazy
 from django.views.i18n import set_language
 
-from . import imaging_views, views
+from . import imaging_views, teams, views
 from .forms import TenantAuthenticationForm
 
 app_name = "website"
@@ -15,6 +15,8 @@ urlpatterns = [
     path("api/v1/jobs/claim/", imaging_views.worker, name="claim"),
     path("api/v1/jobs/<uuid:pk>/", imaging_views.worker, name="update-job"),
     path("", views.dashboard, name="dashboard"),
+    path("equipes/ajouter/", teams.manage, name="add-team"),
+    path("equipes/<int:pk>/", teams.manage, name="edit-team"),
     path(
         "connexion/",
         LoginView.as_view(

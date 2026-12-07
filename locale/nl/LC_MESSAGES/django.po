@@ -3,6 +3,45 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: nl\n"
 
+msgid "Hôpital de rattachement"
+msgstr "Bovenliggend ziekenhuis"
+
+msgid "Nom du service ou de l’équipe"
+msgstr "Naam van de afdeling of het team"
+
+msgid "Responsable de l’équipe"
+msgstr "Teamverantwoordelijke"
+
+msgid "Choisissez un membre actif de l’hôpital."
+msgstr "Kies een actief lid van het ziekenhuis."
+
+msgid "Configurez d’abord le domaine principal de l’hôpital."
+msgstr "Stel eerst het hoofddomein van het ziekenhuis in."
+
+msgid "Ce sous-domaine est indisponible."
+msgstr "Dit subdomein is niet beschikbaar."
+
+msgid "Gérer l’équipe"
+msgstr "Team beheren"
+
+msgid "Créer une équipe"
+msgstr "Team aanmaken"
+
+msgid "Schéma PostgreSQL"
+msgstr "PostgreSQL-schema"
+
+msgid "Enregistrer"
+msgstr "Opslaan"
+
+msgid "Services et équipes"
+msgstr "Afdelingen en teams"
+
+msgid "Aucune équipe pour le moment."
+msgstr "Er zijn nog geen teams."
+
+msgid "Traitements de l’équipe"
+msgstr "Verwerkingstaken van het team"
+
 msgid "Langue"
 msgstr "Taal"
 
