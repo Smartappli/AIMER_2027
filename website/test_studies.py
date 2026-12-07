@@ -5,7 +5,6 @@ from uuid import uuid4
 from botocore.exceptions import ClientError
 from django.contrib import admin
 from django.test import override_settings
-from tenant_users.tenants.tasks import provision_tenant
 
 from . import jobs, storage
 from .admin import ModelStudyAdmin, StudySiteInline
@@ -13,18 +12,13 @@ from .models import ImagingJob, ModelStudy
 from .tests import HospitalFixtures
 
 
-@override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second"})
+@override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class StudyTests(HospitalFixtures):
-    @classmethod
-    def setUpTestData(cls):
-        super().setUpTestData()
-        provision_tenant("Other hospital", "gamma", cls.member, schema_name="gamma")
-
     def setUp(self):
         super().setUp()
         self.a = self.login(self.alice, "alpha.localhost")
         self.b = self.login(self.bob, "beta.localhost")
-        self.other = self.login(self.member, "gamma.localhost")
+        self.c = self.login(self.carol, "gamma.localhost")
         self.seed = ImagingJob.objects.create(
             hospital=self.alpha,
             task="segment",
@@ -78,9 +72,9 @@ class StudyTests(HospitalFixtures):
         self.s3.copy_object.assert_called_once()
         self.assertContains(self.b.get(self.base), study.title)
         self.assertEqual(self.b.post(self.base, self.form).status_code, 400)
-        self.assertEqual(self.other.get(url).status_code, 404)
-        self.assertEqual(self.other.get(url + "result/").status_code, 404)
-        self.assertEqual(self.join(self.other, url).status_code, 404)
+        self.assertEqual(self.c.get(url).status_code, 404)
+        self.assertEqual(self.c.get(url + "result/").status_code, 404)
+        self.assertEqual(self.join(self.c, url).status_code, 404)
         self.assertEqual(self.join(self.b, url, "../foreign").status_code, 400)
         for browser in (self.a, self.b, self.b):
             self.assertEqual(self.join(browser, url).status_code, 302)
@@ -119,21 +113,27 @@ class StudyTests(HospitalFixtures):
         self.assertContains(self.a.get(url), "Télécharger le modèle commun")
         for browser in (self.a, self.b):
             self.assertEqual(browser.get(url + "result/").status_code, 200)
-        self.assertEqual(self.other.get(url + "result/").status_code, 404)
+        self.assertEqual(self.c.get(url + "result/").status_code, 404)
 
-    def test_flower_rounds_wait_for_both_sites_and_resume_after_failure(self):
-        study, url = self.start("average", rounds="2")
-        self.join(self.a, url)
-        self.join(self.b, url)
+    def test_flower_rounds_wait_for_all_three_sites_and_resume_after_failure(self):
+        study, url = self.start(
+            "average", rounds="2", participants="alpha.localhost,beta.localhost,gamma.localhost"
+        )
+        for browser in (self.a, self.b, self.c):
+            self.assertEqual(self.join(browser, url).status_code, 302)
         for iteration in (1, 2):
             a = jobs.claim(self.alpha)
             b = jobs.claim(self.beta)
+            c = jobs.claim(self.gamma)
             self.assertEqual(a["parent_model"], b["parent_model"])
+            self.assertEqual(a["parent_model"], c["parent_model"])
             self.finish(self.beta, b)
             self.assertIsNone(jobs.claim(self.beta))
             self.finish(self.alpha, a)
+            self.assertIsNone(jobs.claim(self.alpha))
+            self.finish(self.gamma, c)
             aggregate = jobs.claim(self.alpha)
-            self.assertEqual(len(aggregate["contributions"]), 2)
+            self.assertEqual(len(aggregate["contributions"]), 3)
             self.assertEqual(aggregate["dataset"], "")
             if iteration == 1:
                 self.finish(self.alpha, aggregate, False)
@@ -146,8 +146,9 @@ class StudyTests(HospitalFixtures):
                 )
                 aggregate = jobs.claim(self.alpha)
             self.finish(self.alpha, aggregate)
-        self.assertEqual(study.training_jobs.count(), 6)
-        self.assertEqual(self.b.get(url + "result/").status_code, 200)
+        self.assertEqual(study.training_jobs.count(), 8)
+        for browser in (self.a, self.b, self.c):
+            self.assertEqual(browser.get(url + "result/").status_code, 200)
         self.assertIsNone(jobs.claim(self.alpha))
 
     def test_study_management_and_local_detector(self):
