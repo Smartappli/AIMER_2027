@@ -2,6 +2,7 @@ import uuid
 from typing import TYPE_CHECKING, ClassVar
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
 from tenant_users.tenants.models import TenantBase
 
@@ -12,9 +13,30 @@ class Client(TenantBase):
         _default_manager: ClassVar[models.Manager["Client"]]
 
     name = models.CharField(max_length=100)
+    parent_hospital = models.ForeignKey(
+        "self",
+        related_name="teams",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_("Hôpital de rattachement"),
+    )
     paid_until = models.DateField(null=True, blank=True)
     on_trial = models.BooleanField(default=False)
     created_on = models.DateField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("Établissement de santé")
+        verbose_name_plural = _("Établissements de santé")
+        constraints = [
+            models.UniqueConstraint(
+                fields=("parent_hospital", "slug"), name="unique_hospital_team"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(pk=models.F("parent_hospital_id")), name="team_is_not_parent"
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -35,4 +57,91 @@ class MembershipInvitation(models.Model):
             models.UniqueConstraint(
                 fields=("tenant", "email"), name="unique_invitation_per_tenant_email"
             )
+        ]
+
+
+class ImagingJob(models.Model):
+    class Task(models.TextChoices):
+        SEGMENT = "segment", _("Entraînement de segmentation")
+        COUNT = "count", _("Comptage d’instances")
+        FEDERATED = "federated", _("Entraînement fédéré")
+        TRAIN_COUNTER = "train_counter", _("Entraînement du modèle de comptage")
+
+    class State(models.TextChoices):
+        UPLOAD = "upload", _("Transfert")
+        QUEUED = "queued", _("En attente")
+        RUNNING = "running", _("En cours")
+        DONE = "done", _("Terminé")
+        FAILED = "failed", _("Échec")
+        CANCELLED = "cancelled", _("Annulé")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    hospital = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="imaging_jobs")
+    task = models.CharField(max_length=16, choices=Task)
+    state = models.CharField(max_length=10, choices=State, default=State.UPLOAD)
+    inputs = models.JSONField(default=list)
+    epochs = models.PositiveSmallIntegerField(default=1)
+    encoder = models.CharField(max_length=40, default="resnet18")
+    decoder = models.CharField(max_length=40, default="unet")
+    study = models.CharField(max_length=100, blank=True)
+    dataset = models.SlugField(blank=True, max_length=80)
+    parent_model = models.ForeignKey(
+        "self", on_delete=models.PROTECT, null=True, blank=True, related_name="adaptations"
+    )
+    checkpoint_shared = models.BooleanField(default=False, editable=False)
+    model_study = models.ForeignKey(
+        "ModelStudy", on_delete=models.PROTECT, null=True, blank=True, related_name="training_jobs"
+    )
+    iteration = models.PositiveSmallIntegerField(default=1)
+    aggregate = models.BooleanField(default=False)
+    completed = models.PositiveIntegerField(default=0)
+    total = models.PositiveIntegerField(default=0)
+    attempt = models.PositiveIntegerField(default=0)
+    lease = models.UUIDField(null=True)
+    expires = models.DateTimeField(null=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["hospital", "state", "created"], name="hospital_job_queue")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["model_study", "iteration"],
+                condition=models.Q(aggregate=True),
+                name="one_aggregate_per_study_round",
+            )
+        ]
+
+
+class ModelStudy(models.Model):
+    class Mode(models.TextChoices):
+        INDIVIDUAL = "individual", _("Versions individuelles")
+        SUCCESSIVE = "successive", _("Modèle commun successif")
+        AVERAGE = "average", _("Moyenne fédérée Flower")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=100)
+    mode = models.CharField(max_length=12, choices=Mode)
+    seed = models.ForeignKey(ImagingJob, on_delete=models.PROTECT, related_name="model_studies")
+    created = models.DateTimeField(auto_now_add=True)
+    rounds = models.PositiveSmallIntegerField(default=1)
+    cancelled = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.title
+
+
+class StudySite(models.Model):
+    study = models.ForeignKey(ModelStudy, on_delete=models.CASCADE, related_name="sites")
+    tenant = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="study_invitations")
+    position = models.PositiveIntegerField()
+    declined = models.BooleanField(default=False)
+    job = models.OneToOneField(
+        ImagingJob, null=True, blank=True, on_delete=models.PROTECT, related_name="study_site"
+    )
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["study", "tenant"], name="unique_study_site"),
+            models.UniqueConstraint(fields=["study", "position"], name="unique_study_position"),
         ]

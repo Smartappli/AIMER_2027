@@ -1,75 +1,51 @@
-# AIMER2027
+# AIMER 2027 · Medical imaging research workshop
 
-[![État des contrôles GitHub Actions sur main](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml)
+[![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
 
-[Visite du portail](https://smartappli.github.io/AIMER_2027/) · [English guide](README.en.md) · [Contribuer](CONTRIBUTING.md)
+AIMER2027 gives physicians and researchers a private workspace for each hospital or research team. Train a segmentation model on paired images and masks, count individual objects in tissue images, or find the paper behind a model before committing to an experiment. The interface supports English, French, Dutch and German.
 
-AIMER2027 est un portail Django qui donne à chaque organisation son propre sous-domaine. Un même compte peut gérer les membres d’**Atelier Horizon** sur `atelier-horizon.localhost` et être simple membre d’un autre espace.
-
-[Démarrer en local](#démarrer-en-local) · [Créer un locataire](#créer-votre-premier-locataire) · [Lancer les contrôles](#lancer-les-contrôles)
-
-![Tableau de bord d’Atelier Horizon avec la liste des membres, une invitation en attente et le formulaire d’ajout de membre](docs/images/tableau-de-bord.png)
-
-| Rôle | Actions disponibles |
+| Research task | What you can do |
 | --- | --- |
-| Administrateur central | Créer un locataire, attribuer ou transférer sa propriété, gérer ses domaines et les comptes partagés. |
-| Propriétaire | Ajouter un compte existant à son espace, inviter une personne par e-mail, renvoyer ou annuler une invitation et retirer un accès. |
-| Membre | Consulter le tableau de bord de son organisation, son domaine et les informations sur sa période d’essai ou de paiement. |
+| Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |
+| Count individual objects | Use an Ultralytics detector or instance segmenter. Inspect counts by class, plane and image alongside each detection’s coordinates and confidence. |
+| Train with other hospitals | Invite sites to start from a shared checkpoint. Each can keep a private adaptation, or the sites can pass one model along in an agreed order. A separate Flower FedAvg workflow averages concurrent local updates. |
+| Choose a model | Search the timm and SMP catalogue with citations from arXiv and PubMed. Each link identifies its relationship to the architecture or weight variant. |
+| Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
-## Démarrer en local
+## Run the workshop
 
-Prévoyez **uv**, **Python 3.15** et **PostgreSQL**. La CI utilise PostgreSQL 19. [Installer uv](https://docs.astral.sh/uv/getting-started/installation/)
-
-```sh
-git clone https://github.com/Smartappli/AIMER_2027.git
-cd AIMER_2027
-uv sync --locked --python 3.15
-```
-
-Django se connecte à la base `postgres` avec le rôle `postgres` sur `127.0.0.1`. Dans le terminal qui lancera Django, définissez `PGPASSWORD` avec le mot de passe de cette instance. Le port par défaut est `5432` et peut être changé avec `PGPORT`.
-
-<details>
-<summary>Essayer avec une base PostgreSQL vierge dans Docker</summary>
-
-Si le port `5432` est libre, lancez cette instance de démonstration locale.
+1. Install Docker with Compose. Copy `.env.example` to `.env` and set six independent secrets as described in the [installation guide](docs/exploitation.md#start-with-docker).
+2. Start the services and create the public administrator. The second command prompts for a password.
 
 ```sh
-docker run --name aimer2027-postgres -d -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=aimer-demo-local postgres:19
+docker compose up -d --build
+docker compose exec portal python manage.py initialize_workshop --email admin@example.org
 ```
 
-Dans PowerShell, exécutez `$env:PGPASSWORD = 'aimer-demo-local'`. Dans Bash ou Zsh, utilisez `export PGPASSWORD='aimer-demo-local'`. Vérifiez que la base accepte les connexions avec `docker exec aimer2027-postgres pg_isready -h 127.0.0.1 -U postgres`. Pour la redémarrer ultérieurement, utilisez `docker start aimer2027-postgres`.
+3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account and add a healthcare institution under **Website**. The example workers serve `alpha.localhost` and `beta.localhost`. An owner can create departments with their own subdomains, members and jobs.
 
-</details>
+## Share a model between hospitals
 
-Sur une base vide, créez le schéma partagé, le domaine public et votre compte administrateur. Les deux adresses ci-dessous distinguent le propriétaire technique de l’espace public du compte qui vous servira à vous connecter.
+In **Imaging workshop → Cross-hospital studies**, the owner of Hospital A selects a completed training run, chooses a mode and invites hospitals by domain. Each invited owner selects a dataset on their own worker and the number of local epochs.
 
-```sh
-uv run manage.py migrate_schemas --shared
-uv run manage.py create_public_tenant --domain_url localhost --owner_email system@example.test
-uv run manage.py createsuperuser --email admin@example.test
-uv run manage.py runserver
-```
+- **Individual versions** gives B and C the same starting weights. Each hospital owns its resulting model and can share it in a later study.
+- **Successive shared model** sends A’s weights to B, then B’s trained weights to C. The originator and invited sites can download the final version.
+- **Flower federated averaging** trains the same model at each site for a round. AIMER2027 weights the updates by the number of local training examples, then distributes the aggregate for the next round.
 
-## Créer votre premier locataire
+The portal exchanges model tensors. Study images, masks and detection labels stay on the participating worker. [Study setup and dataset formats](docs/federation.md)
 
-1. Connectez-vous avec `admin@example.test` et le mot de passe choisi à l’étape précédente. Ouvrez **Website → Clients → Ajouter**. [Administration locale](http://localhost:8000/admin/)
-2. Saisissez **Atelier Horizon** et le sous-domaine `atelier-horizon`. Sélectionnez le propriétaire ou créez son compte avec le bouton **+**, puis enregistrez.
-3. Connectez-vous avec le compte du propriétaire pour ajouter un membre ou envoyer une invitation. En développement, le lien d’invitation apparaît dans la console du serveur. [Espace Atelier Horizon](http://atelier-horizon.localhost:8000/)
+## Documentation
 
-## Comment les espaces sont isolés
+| Guide | Contents |
+| --- | --- |
+| [Workshop guide](docs/atelier.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
+| [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
+| [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
+| [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |
+| [Literature and experiment tracking](docs/observabilite.md) | Corpus provenance, LangChain, Langfuse and MLflow |
+| [Contributing](CONTRIBUTING.md) | PostgreSQL integration tests, coverage thresholds and local quality checks |
+| [Illustrated portal tour](https://smartappli.github.io/AIMER_2027/en/) | Membership and permissions with fictional organizations |
 
-`django-tenants` sélectionne le schéma PostgreSQL à partir du domaine de la requête. `django-tenant-users` partage l’identité du compte et conserve ses permissions dans chaque espace. `tenant-schemas-celery` transmet le schéma courant au worker quand une tâche est publiée. [Modèles des locataires](website/models.py) · [Configuration Celery](AIMER2027/celery.py)
+## License
 
-## Lancer les contrôles
-
-```sh
-uv run --locked prek install
-uv run --locked prek run --stage pre-commit --all-files
-uv run --locked prek run --stage pre-push --all-files --verbose
-```
-
-Le hook `pre-commit` lance notamment Ruff, mypy et djLint. Le hook `pre-push` exécute la suite Django sur PostgreSQL. Les tests utilisent deux locataires pour vérifier le routage, les invitations, les droits des membres et le schéma utilisé par les tâches Celery. [Tests d’intégration](website/tests.py) · [Workflow GitHub Actions](.github/workflows/ci.yml)
-
-## Licence
-
-AIMER2027 est distribué sous la GNU Affero General Public License, version 3 uniquement (`AGPL-3.0-only`). [Texte intégral de la licence](LICENSE)
+AIMER2027 is licensed under AGPL-3.0-only. Imported checkpoints and hospital datasets retain their own licenses and provenance. [Repository license](LICENSE) · [Ultralytics licensing](https://www.ultralytics.com/license)

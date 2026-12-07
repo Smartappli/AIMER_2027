@@ -1,10 +1,11 @@
 {% extends "website/base.html" %}
-{% block title %}Invitation · {{ request.tenant.name }}{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Invitation" %} · {{ request.tenant.name }}{% endblock %}
 {% block content %}
     <section class="login-panel">
         <p class="overline">{{ request.tenant.name }}</p>
-        <h1>Rejoindre l’espace</h1>
-        <p class="host">Invitation pour {{ invitation.email }}</p>
+        <h1>{% translate "Rejoindre l’espace" %}</h1>
+        <p class="host">{% translate "Invitation pour" %} {{ invitation.email }}</p>
         <form method="post" class="stack">
             {% csrf_token %}
             {% if form %}
@@ -14,7 +15,7 @@
                     </div>
                 {% endfor %}
             {% endif %}
-            <button type="submit">Accepter l’invitation</button>
+            <button type="submit">{% translate "Accepter l’invitation" %}</button>
         </form>
     </section>
 {% endblock %}

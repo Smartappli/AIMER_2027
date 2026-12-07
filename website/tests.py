@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from celery.contrib.testing.worker import start_worker
 from django.core import mail
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import Client as Browser
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -19,12 +19,13 @@ from accounts.models import User
 from AIMER2027 import celery_app
 
 from .models import Client, Domain, MembershipInvitation
+from .views import create_invited_account
 
 TEST_PASSWORD = "a-password-only-for-these-tests"
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class TenantInterfaceTests(TestCase):
+class HospitalFixtures(TestCase):
     operator: User
     alice: User
     bob: User
@@ -63,6 +64,8 @@ class TenantInterfaceTests(TestCase):
         self.assertEqual(response.status_code, 302)
         return browser
 
+
+class TenantInterfaceTests(HospitalFixtures):
     def test_public_admin_creates_an_account_and_a_routable_tenant(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         self.assertEqual(admin.get("/admin/website/client/add/").status_code, 200)
@@ -140,6 +143,56 @@ class TenantInterfaceTests(TestCase):
                 self.assertEqual(tenant.get_primary_domain().domain, host)
                 page = Browser(HTTP_HOST=host).get("/connexion/")
                 self.assertContains(page, tenant.name)
+
+    def test_admin_lists_primary_domains_and_keeps_public_ownership_readonly(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        listing = admin.get("/admin/website/client/")
+        for domain in (self.alpha_domain, self.beta_domain):
+            self.assertContains(listing, domain.domain)
+
+        public = Client.objects.get(schema_name="public")
+        page = admin.get(f"/admin/website/client/{public.pk}/change/")
+        self.assertEqual(page.status_code, 200)
+        form = page.context["adminform"].form
+        self.assertNotIn("owner", form.fields)
+        self.assertNotIn("slug", form.fields)
+
+    def test_admin_cannot_provision_a_subdomain_used_as_an_alias(self):
+        alias = Domain.objects.create(tenant=self.beta, domain="bureau.localhost", is_primary=False)
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        page = admin.post(
+            "/admin/website/client/add/",
+            {"name": "Bureau", "slug": "bureau", "owner": self.alice.pk},
+        )
+        self.assertContains(page, "Ce sous-domaine est déjà attribué.")
+        self.assertFalse(Client.objects.filter(schema_name="bureau").exists())
+        self.assertEqual(Domain.objects.get(domain=alias.domain).tenant_id, self.beta.pk)
+
+    def test_editing_trial_status_preserves_ownership_and_the_other_tenant(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        url = f"/admin/website/client/{self.alpha.pk}/change/"
+        page = admin.post(
+            url,
+            {
+                "name": "Atelier Horizon",
+                "on_trial": "on",
+                "owner": self.alice.pk,
+                "domains-TOTAL_FORMS": "1",
+                "domains-INITIAL_FORMS": "1",
+                "domains-0-id": self.alpha_domain.pk,
+                "domains-0-tenant": self.alpha.pk,
+                "domains-0-domain": self.alpha_domain.domain,
+                "domains-0-is_primary": "on",
+            },
+        )
+        self.assertEqual(page.status_code, 302)
+        self.alpha.refresh_from_db()
+        self.beta.refresh_from_db()
+        self.assertEqual(self.alpha.name, "Atelier Horizon")
+        self.assertTrue(self.alpha.on_trial)
+        self.assertEqual(self.alpha.owner_id, self.alice.pk)
+        self.assertEqual(self.beta.name, "Studio Bêta")
+        self.assertEqual(self.beta.owner_id, self.bob.pk)
 
     def test_each_host_has_its_own_dashboard_and_login(self):
         public = Browser(HTTP_HOST="localhost")
@@ -240,6 +293,19 @@ class TenantInterfaceTests(TestCase):
                 browser = self.login(self.member, domain.domain)
                 self.assertContains(browser.get("/"), domain.tenant.name)
 
+    def test_owner_cannot_add_an_invalid_address_or_a_disabled_account(self):
+        self.beta.add_user(self.member)
+        User.objects.filter(pk=self.member.pk).update(is_active=False)
+        owner = self.login(self.alice, self.alpha_domain.domain)
+        for email in ("invalid-address", self.member.email):
+            with self.subTest(email=email):
+                page = owner.post("/membres/ajouter/", {"email": email})
+                self.assertEqual(page.status_code, 200)
+                self.assertTrue(page.context["member_form"].has_error("email"))
+                self.assertFalse(self.alpha.invitations.filter(email=email).exists())
+        self.assertFalse(self.member.tenants.filter(pk=self.alpha.pk).exists())
+        self.assertTrue(self.member.tenants.filter(pk=self.beta.pk).exists())
+
     def invite(self, owner, host, email):
         browser = self.login(owner, host)
         with self.captureOnCommitCallbacks(execute=True):
@@ -267,6 +333,45 @@ class TenantInterfaceTests(TestCase):
         member = User.objects.get(email=email)
         for host in ("alpha.localhost", "beta.localhost"):
             self.assertContains(self.login(member, host).get("/"), "Membre")
+
+    def test_pending_invitation_rechecks_account_status_and_membership(self):
+        email = "returning@example.test"
+        link = self.invite(self.alice, self.alpha_domain.domain, email)
+        self.invite(self.bob, self.beta_domain.domain, email)
+        Client.deactivate()
+        member = User.objects.create_user(email, TEST_PASSWORD)
+        User.objects.filter(pk=member.pk).update(is_active=False)
+        guest = Browser(HTTP_HOST=self.alpha_domain.domain)
+        self.assertEqual(guest.post(link).status_code, 403)
+        self.assertTrue(self.alpha.invitations.filter(email=email).exists())
+        self.assertFalse(member.tenants.filter(pk=self.alpha.pk).exists())
+
+        User.objects.filter(pk=member.pk).update(is_active=True)
+        self.alpha.add_user(member)
+        self.assertRedirects(guest.post(link), "/connexion/", fetch_redirect_response=False)
+        self.assertFalse(self.alpha.invitations.filter(email=email).exists())
+        self.assertTrue(self.beta.invitations.filter(email=email).exists())
+        self.assertEqual(member.tenants.filter(pk=self.alpha.pk).count(), 1)
+        self.assertFalse(member.tenants.filter(pk=self.beta.pk).exists())
+
+    def test_account_created_by_another_invitation_keeps_its_password(self):
+        with tenant_context(self.beta):
+            existing = create_invited_account(self.alice.email, "another-registration-password")
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT current_schema()")
+                self.assertEqual(cursor.fetchone()[0], self.beta.schema_name)
+        self.assertEqual(existing.pk, self.alice.pk)
+        self.assertTrue(existing.check_password(TEST_PASSWORD))
+        self.assertFalse(existing.tenants.filter(pk=self.beta.pk).exists())
+
+    def test_account_creation_propagates_an_unrelated_database_error(self):
+        email = "unregistered@example.test"
+        error = IntegrityError("account creation failed")
+        with patch.object(User.objects, "create_user", side_effect=error):
+            with self.assertRaises(IntegrityError) as raised:
+                create_invited_account(email, TEST_PASSWORD)
+        self.assertIs(raised.exception, error)
+        self.assertFalse(User.objects.filter(email=email).exists())
 
     def test_invitation_can_be_resent_cancelled_and_expire(self):
         email = "pending@example.test"

@@ -1,0 +1,472 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Hôpital de rattachement"
+msgstr "Parent hospital"
+
+msgid "Nom du service ou de l’équipe"
+msgstr "Department or team name"
+
+msgid "Responsable de l’équipe"
+msgstr "Team owner"
+
+msgid "Choisissez un membre actif de l’hôpital."
+msgstr "Choose an active member of the hospital."
+
+msgid "Configurez d’abord le domaine principal de l’hôpital."
+msgstr "Set the hospital’s primary domain first."
+
+msgid "Ce sous-domaine est indisponible."
+msgstr "This subdomain is unavailable."
+
+msgid "Gérer l’équipe"
+msgstr "Manage team"
+
+msgid "Créer une équipe"
+msgstr "Create a team"
+
+msgid "Schéma PostgreSQL"
+msgstr "PostgreSQL schema"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Services et équipes"
+msgstr "Departments and teams"
+
+msgid "Aucune équipe pour le moment."
+msgstr "No teams yet."
+
+msgid "Traitements de l’équipe"
+msgstr "Team jobs"
+
+msgid "Langue"
+msgstr "Language"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Déconnexion"
+msgstr "Sign out"
+
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Votre rôle"
+msgstr "Your role"
+
+msgid "Propriétaire"
+msgstr "Owner"
+
+msgid "Membre"
+msgstr "Member"
+
+msgid "Période d’essai"
+msgstr "Trial period"
+
+msgid "En cours"
+msgstr "In progress"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Payé jusqu’au"
+msgstr "Paid through"
+
+msgid "Non renseigné"
+msgstr "Unspecified"
+
+msgid "Membres"
+msgstr "Members"
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Invitations en attente"
+msgstr "Pending invitations"
+
+msgid "Invitée le"
+msgstr "Invited on"
+
+msgid "Renvoyer"
+msgstr "Resend"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Ajouter un membre"
+msgstr "Add a member"
+
+msgid "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail."
+msgstr "Existing accounts join immediately. New members receive an email invitation."
+
+msgid "Ajouter à l’espace"
+msgstr "Add to workspace"
+
+msgid "Invitation"
+msgstr "Invitation"
+
+msgid "Rejoindre l’espace"
+msgstr "Join the workspace"
+
+msgid "Invitation pour"
+msgstr "Invitation for"
+
+msgid "Accepter l’invitation"
+msgstr "Accept invitation"
+
+msgid "Connexion"
+msgstr "Sign in"
+
+msgid "Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace."
+msgstr "Unable to sign in. Check your credentials and access to this workspace."
+
+msgid "Se connecter"
+msgstr "Sign in"
+
+msgid "Outils de recherche"
+msgstr "Research tools"
+
+msgid "Atelier d’imagerie"
+msgstr "Imaging workshop"
+
+msgid "Catalogue scientifique"
+msgstr "Scientific catalogue"
+
+msgid "Traitements de l’établissement"
+msgstr "Hospital jobs"
+
+msgid "Actualisation interrompue. Nouvelle tentative en cours."
+msgstr "Update interrupted. Retrying."
+
+msgid "Télécharger le résultat"
+msgstr "Download result"
+
+msgid "Aucun traitement lancé."
+msgstr "No jobs submitted."
+
+msgid "Lancer un traitement"
+msgstr "Start a job"
+
+msgid "Traitement"
+msgstr "Task"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Masques binaires"
+msgstr "Binary masks"
+
+msgid "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
+msgstr "For training, supply one mask per image with the same base name. Counting uses your hospital’s detector weights."
+
+msgid "Encodeur de segmentation"
+msgstr "Segmentation encoder"
+
+msgid "Décodeur de segmentation"
+msgstr "Segmentation decoder"
+
+msgid "Étude fédérée"
+msgstr "Federated study"
+
+msgid "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
+msgstr "The study images and masks stay on your hospital server. Use resnet18 / unet and leave the file inputs empty."
+
+msgid "Époques locales"
+msgstr "Local epochs"
+
+msgid "Lancer"
+msgstr "Start"
+
+msgid "Objectif"
+msgstr "Research task"
+
+msgid "Segmentation"
+msgstr "Segmentation"
+
+msgid "Classification"
+msgstr "Classification"
+
+msgid "Format des données"
+msgstr "Data format"
+
+msgid "Architecture ou variante"
+msgstr "Architecture or variant"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Pistes pour votre protocole de recherche"
+msgstr "Candidates for your research protocol"
+
+msgid "Aucune référence arXiv vérifiée."
+msgstr "No verified arXiv reference."
+
+msgid "Aucun modèle correspondant."
+msgstr "No matching model."
+
+msgid "Établissement de santé"
+msgstr "Healthcare institution"
+
+msgid "Établissements de santé"
+msgstr "Healthcare institutions"
+
+msgid "Entraînement de segmentation"
+msgstr "Segmentation training"
+
+msgid "Comptage d’instances"
+msgstr "Instance counting"
+
+msgid "Entraînement fédéré"
+msgstr "Federated training"
+
+msgid "Transfert"
+msgstr "Uploading"
+
+msgid "En attente"
+msgstr "Queued"
+
+msgid "Terminé"
+msgstr "Completed"
+
+msgid "Échec"
+msgstr "Failed"
+
+msgid "Paramètres de traitement invalides."
+msgstr "Invalid job parameters."
+
+msgid "Stockage indisponible. Réessayez le transfert."
+msgstr "Storage unavailable. Please retry the upload."
+
+msgid "L’étude fédérée utilise les images locales et le modèle resnet18 / unet."
+msgstr "The federated study uses local images and the resnet18 / unet model."
+
+msgid "Le catalogue est temporairement indisponible."
+msgstr "The catalogue is temporarily unavailable."
+
+msgid "Fichier vide, format non pris en charge ou nom en double."
+msgstr "Empty file, unsupported format or duplicate name."
+
+msgid "Associez chaque image à un masque de même nom pour la segmentation."
+msgstr "For segmentation, match each image with a mask with the same base name."
+
+msgid "Administration des établissements de santé"
+msgstr "Healthcare administration"
+
+msgid "Administration · AIMER2027"
+msgstr "Administration · AIMER2027"
+
+msgid "Administration centrale"
+msgstr "Central administration"
+
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Sous-domaine"
+msgstr "Subdomain"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "En essai"
+msgstr "On trial"
+
+msgid "Cet identifiant est réservé ou déjà utilisé."
+msgstr "This identifier is reserved or already in use."
+
+msgid "Ce sous-domaine est déjà attribué."
+msgstr "This subdomain is already assigned."
+
+msgid "Nom de domaine"
+msgstr "Domain name"
+
+msgid "Principal"
+msgstr "Primary"
+
+msgid "Conservez exactement un domaine principal."
+msgstr "Keep exactly one primary domain."
+
+msgid "Domaine principal"
+msgstr "Primary domain"
+
+msgid "Domaines"
+msgstr "Domains"
+
+msgid "domaine"
+msgstr "domain"
+
+msgid "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+msgstr "Use lowercase letters, digits and hyphens between words."
+
+msgid "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+msgstr "Enter a host such as acme.localhost without a port or path."
+
+msgid "Ce compte ne peut pas être ajouté."
+msgstr "This account cannot be added."
+
+msgid "Ce compte est déjà membre de cet espace."
+msgstr "This account is already a member of this workspace."
+
+msgid "L’invitation a été annulée."
+msgstr "The invitation was cancelled."
+
+msgid "Invitation acceptée. Vous pouvez vous connecter à cet espace."
+msgstr "Invitation accepted. You can now sign in to this workspace."
+
+msgid "Invitation à un espace AIMER2027"
+msgstr "Invitation to an AIMER2027 workspace"
+
+msgid "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+msgstr "The invitation was saved. Delivery failed and can be retried."
+
+msgid "Une invitation a été envoyée à %(email)s."
+msgstr "An invitation was sent to %(email)s."
+
+msgid "%(email)s a rejoint l’espace."
+msgstr "%(email)s joined the workspace."
+
+msgid "L’accès de %(email)s à cet espace a été retiré."
+msgstr "Access for %(email)s was removed."
+
+msgid "Par exemple, « acme » crée acme.%(domain)s."
+msgstr "For example, “acme” creates acme.%(domain)s."
+
+msgid "Vous êtes invité à rejoindre %(name)s."
+msgstr "You are invited to join %(name)s."
+
+msgid "Agrégation"
+msgstr "Aggregation"
+
+msgid "Annuler les études sélectionnées"
+msgstr "Cancel selected studies"
+
+msgid "Annuler l’étude"
+msgstr "Cancel study"
+
+msgid "Annulé"
+msgstr "Cancelled"
+
+msgid "Aucune étude pour le moment."
+msgstr "No studies yet."
+
+msgid "Cette étude a déjà démarré ou a été annulée."
+msgstr "This study has started or has been cancelled."
+
+msgid "Chaque équipe participante doit disposer de son propre worker."
+msgstr "Each participating team needs its own worker."
+
+msgid "Créer l’étude"
+msgstr "Create study"
+
+msgid "Domaines des participants, dans l’ordre"
+msgstr "Participating domains in order"
+
+msgid "Décliner l’invitation"
+msgstr "Decline invitation"
+
+msgid "En attente de participation"
+msgstr "Awaiting participation"
+
+msgid "Entraînement du modèle de comptage"
+msgstr "Train counting model"
+
+msgid "Entraîner sur mes données"
+msgstr "Train on my data"
+
+msgid "Indiquez le jeu de données annoté sur le serveur de votre établissement."
+msgstr "Enter the annotated dataset on your institution’s server."
+
+msgid "Invitation déclinée"
+msgstr "Invitation declined"
+
+msgid "Invitez au moins un autre établissement et indiquez chaque participant une seule fois."
+msgstr "Invite at least one other institution and list each participant once."
+
+msgid "Jeu de données local"
+msgstr "Local dataset"
+
+msgid "Jeu de données local pour entraîner le modèle de comptage"
+msgstr "Local dataset for counting model training"
+
+msgid "La participation à cette étude est fermée."
+msgstr "Participation in this study is closed."
+
+msgid "Le modèle de l’étape précédente est en attente."
+msgstr "Waiting for the previous stage’s model."
+
+msgid "Le stockage du modèle est indisponible."
+msgstr "Model storage is unavailable."
+
+msgid "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower."
+msgstr "Participants can train independent versions, pass the weights in order or average their updates with Flower."
+
+msgid "Les rondes s’appliquent à la moyenne fédérée."
+msgstr "Rounds apply to federated averaging."
+
+msgid "Mode d’entraînement"
+msgstr "Training mode"
+
+msgid "Modifier l’étude"
+msgstr "Edit study"
+
+msgid "Modèle commun successif"
+msgstr "Successive shared model"
+
+msgid "Modèle de départ"
+msgstr "Starting model"
+
+msgid "Moyenne fédérée Flower"
+msgstr "Flower federated averaging"
+
+msgid "Nom de l’étude"
+msgstr "Study name"
+
+msgid "Partager un modèle entraîné"
+msgstr "Share a trained model"
+
+msgid "Participants"
+msgstr "Participants"
+
+msgid "Relancer l’agrégation"
+msgstr "Retry aggregation"
+
+msgid "Rondes Flower"
+msgstr "Flower rounds"
+
+msgid "Saisissez le nom du jeu de données préparé sur le serveur de votre établissement."
+msgstr "Enter the name of the dataset prepared on your institution’s server."
+
+msgid "Séparez les domaines par des virgules, par exemple beta.localhost, gamma.localhost."
+msgstr "Separate domains with commas, for example beta.localhost, gamma.localhost."
+
+msgid "Télécharger le modèle commun"
+msgstr "Download shared model"
+
+msgid "Télécharger ma version"
+msgstr "Download my version"
+
+msgid "Un domaine de participant est inconnu."
+msgstr "A participant domain is unknown."
+
+msgid "Une moyenne fédérée demande au moins deux sites."
+msgstr "Federated averaging requires at least two sites."
+
+msgid "Versions individuelles"
+msgstr "Individual versions"
+
+msgid "Établissement d’origine"
+msgstr "Originating institution"
+
+msgid "Étude annulée"
+msgstr "Study cancelled"
+
+msgid "Études de votre espace"
+msgstr "Studies in your workspace"
+
+msgid "Études entre établissements"
+msgstr "Cross-hospital studies"

@@ -1,0 +1,56 @@
+# Imaging workshop guide
+
+## Hospitals, departments and teams
+
+On the public domain, create an active account in **Accounts**, then add a healthcare institution in **Website**. Enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The public administrator can update the primary domain, aliases and owner.
+
+Owners sign in on their hospital subdomain. They can add existing accounts, send, resend and cancel invitations, or remove members. A person belonging to several institutions has separate permissions and sessions in each. Members can browse the scientific catalogue. Job submission, progress, downloads and study management require the current workspace’s owner account.
+
+1. Sign in as the owner of `alpha.localhost:8000`. Add the future team owner to the hospital if needed.
+2. Under **Departments and teams**, create a team and choose its owner. A slug of `radiology` produces `radiology.alpha.localhost:8000`. A second hospital can use the same slug.
+3. Sign in on the team domain to manage its members and imaging jobs. The hospital owner can rename the team or transfer ownership. Existing hospital jobs stay with their original tenant.
+
+## Prepare images and annotations
+
+| Format | Processing unit | Binary segmentation label |
+| --- | --- | --- |
+| PNG, flat TIFF | 2D image | Aligned binary mask |
+| DICOM `.dcm` | Single grayscale or RGB frame | Mask with the same pixel dimensions |
+| NIfTI `.nii` or `.nii.gz` | Native-grid slice along the z axis | Volume with matching shape and affine |
+| OpenSlide-compatible SVS or pyramidal TIFF | Level-zero tile | Mask aligned with the slide grid |
+
+DICOM decoding applies modality rescaling and honors MONOCHROME1. Convert multiframe files or unsupported compressed encodings before uploading. Intensities outside the 8-bit range are scaled per field. For studies that depend on a particular physical window, apply the study’s windowing protocol first. Match images and masks by filename stem, such as `scan.dcm` and `scan.png`. Positive mask values represent foreground. Each upload accepts up to 64 cases.
+
+## Train a segmentation model
+
+In **Imaging workshop**, select segmentation training, images, masks, encoder, decoder and epoch count. Albumentations applies the same spatial transform to image and mask and normalizes the image. SMP builds the network with a timm encoder. Training uses AdamW and binary cross-entropy with logits. Download the trained state dictionary in safetensors format. The form offers the tested training architectures. The scientific catalogue covers additional candidates. [timm encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP models](https://smp.readthedocs.io/en/latest/models.html) · [Joint transformations](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
+
+## Train and use an instance counter
+
+A site operator supplies a trusted local `count.pt` detector or instance segmenter. Record the classes, confidence threshold, tile settings and evaluation protocol. You can train a local starting detector with Ultralytics.
+
+```sh
+uv run --locked yolo detect train model=yolo11n.yaml data=/site/annotations/data.yaml pretrained=False
+```
+
+For instance masks, use `yolo segment train model=yolo11n-seg.yaml` and polygon annotations. Mount the selected checkpoint in the correct hospital. To fine-tune it through the portal, choose **Train counting model** and the name of its annotated local dataset. Completed segmentation and counting models can be shared through a [cross-hospital study](federation.md).
+
+For inference, choose **Instance counting** and upload images. The worker tiles large images, maps predictions into the original coordinate system and removes duplicates in overlapping tiles. The JSON result records the checkpoint hash, thresholds, per-image and per-plane counts, class, confidence and coordinates. Review false positives and missed objects using independent annotations. [Counting benchmark](benchmark.md)
+
+## Follow a job
+
+The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.
+
+## Search the scientific catalogue
+
+Select the task, image format and optional architecture. A local SQLite FTS5 index connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
+
+The LangChain retriever uses arXiv and PubMed abstracts. A private Ollama server can compare candidates against the retrieved passages. The service validates citation IDs for each candidate. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+
+Refresh the public references from `imaging/`.
+
+```sh
+uv run --locked python tools/refresh_cards.py
+uv run --locked --extra rag python tools/refresh_literature.py
+uv run --locked --extra rag python -m atelier_ml.catalog
+```
