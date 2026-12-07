@@ -14,6 +14,8 @@ body { margin: 0; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
 .brand { color: white; text-decoration: none; font-size: 1.35rem; font-weight: 750; letter-spacing: -.04em; }
 .brand span { color: #b7d5c7; font-weight: 450; }
+.workspace-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .9rem; }
+.workspace-name { color: #d3e4dc; font-size: .9rem; overflow-wrap: anywhere; }
 .account { display: flex; gap: 1rem; align-items: center; font-size: .9rem; }
 main { padding-block: clamp(2rem, 6vw, 5rem); }
 h1, h2, p, dl, dd { margin: 0; }
@@ -54,6 +56,11 @@ button:hover { background: #0c3937; }
 .language label { margin: 0; }
 .topbar-inner { flex-wrap: wrap; padding-block: .6rem; }
 .workshop-nav { margin-block: 1.4rem; gap: 1.5rem; }
+.workshop-nav a, main a { color: var(--ink); text-underline-offset: .2em; }
+.workshop-nav a { font-weight: 650; }
+.subscription { margin-block-start: 2rem; border-top: 1px solid var(--line); padding-block-start: 1rem; }
+.subscription summary { cursor: pointer; color: var(--muted); }
+.subscription dl { display: grid; grid-template-columns: max-content auto; align-items: baseline; gap: .35rem 1rem; margin-block-start: .7rem; }
 .work-area { margin-top: 2rem; }
 .work-area select { display: block; width: 100%; padding: .6rem; font: inherit; }
 .work-area progress { display: block; width: min(20rem, 100%); accent-color: var(--ink); margin-block: .5rem; }
