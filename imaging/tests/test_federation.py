@@ -51,11 +51,12 @@ class FederationTests(unittest.TestCase):
                     federation.coordinate()
                     params = server.call_args.kwargs
                     self.assertEqual(params["certificates"], (b"fixture",) * 3)
+                    self.assertEqual(params["strategy"].min_available_clients, 3)
                     self.assertEqual(params["strategy"].on_fit_config_fn(1)["study"], "test")
                     with self.assertRaises(RuntimeError):
-                        params["strategy"].aggregate_fit(1, [], [])
+                        params["strategy"].aggregate_fit(1, [1, 2], [])
                     with patch("flwr.server.strategy.FedAvg.aggregate_fit", return_value="ok"):
-                        self.assertEqual(params["strategy"].aggregate_fit(1, [1, 2], []), "ok")
+                        self.assertEqual(params["strategy"].aggregate_fit(1, [1, 2, 3], []), "ok")
                     site.finished = False
                     with self.assertRaises(RuntimeError):
                         federation.launch_site(site)
