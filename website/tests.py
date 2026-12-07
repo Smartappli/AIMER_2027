@@ -25,7 +25,7 @@ TEST_PASSWORD = "a-password-only-for-these-tests"
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
-class TenantInterfaceTests(TestCase):
+class HospitalFixtures(TestCase):
     operator: User
     alice: User
     bob: User
@@ -64,6 +64,8 @@ class TenantInterfaceTests(TestCase):
         self.assertEqual(response.status_code, 302)
         return browser
 
+
+class TenantInterfaceTests(HospitalFixtures):
     def test_public_admin_creates_an_account_and_a_routable_tenant(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         self.assertEqual(admin.get("/admin/website/client/add/").status_code, 200)

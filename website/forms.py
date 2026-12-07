@@ -1,14 +1,15 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.utils.translation import gettext_lazy as tr
 
 
 class TenantAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(
-        label="Adresse e-mail",
+        label=tr("Adresse e-mail"),
         widget=forms.EmailInput(attrs={"autocomplete": "username", "autofocus": True}),
     )
     password = forms.CharField(
-        label="Mot de passe",
+        label=tr("Mot de passe"),
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
@@ -22,6 +23,6 @@ class TenantAuthenticationForm(AuthenticationForm):
 
 class MemberForm(forms.Form):
     email = forms.EmailField(
-        label="Adresse e-mail",
+        label=tr("Adresse e-mail"),
         widget=forms.EmailInput(attrs={"placeholder": "nom@exemple.be"}),
     )

@@ -26,6 +26,14 @@ files = '^(pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
+id = "uv-lock-imagerie"
+name = "Vérifier le verrou du service imagerie"
+language = "system"
+entry = "uv lock --project imaging --check"
+files = '^imaging/(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "django-upgrade"
 name = "Compatibilité Django 6.1"
 language = "system"

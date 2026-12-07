@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+
+msgid "Langue"
+msgstr "Taal"
+
+msgid "Appliquer"
+msgstr "Toepassen"
+
+msgid "Déconnexion"
+msgstr "Afmelden"
+
+msgid "Tableau de bord"
+msgstr "Overzicht"
+
+msgid "Votre rôle"
+msgstr "Uw rol"
+
+msgid "Propriétaire"
+msgstr "Eigenaar"
+
+msgid "Membre"
+msgstr "Lid"
+
+msgid "Période d’essai"
+msgstr "Proefperiode"
+
+msgid "En cours"
+msgstr "In uitvoering"
+
+msgid "Non"
+msgstr "Nee"
+
+msgid "Payé jusqu’au"
+msgstr "Betaald tot"
+
+msgid "Non renseigné"
+msgstr "Niet ingevuld"
+
+msgid "Membres"
+msgstr "Leden"
+
+msgid "Retirer"
+msgstr "Verwijderen"
+
+msgid "Invitations en attente"
+msgstr "Openstaande uitnodigingen"
+
+msgid "Invitée le"
+msgstr "Uitgenodigd op"
+
+msgid "Renvoyer"
+msgstr "Opnieuw versturen"
+
+msgid "Annuler"
+msgstr "Annuleren"
+
+msgid "Ajouter un membre"
+msgstr "Een lid toevoegen"
+
+msgid "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail."
+msgstr "Bestaande accounts krijgen onmiddellijk toegang. Nieuwe leden ontvangen een uitnodiging per e-mail."
+
+msgid "Ajouter à l’espace"
+msgstr "Toevoegen aan de werkruimte"
+
+msgid "Invitation"
+msgstr "Uitnodiging"
+
+msgid "Rejoindre l’espace"
+msgstr "Deelnemen aan de werkruimte"
+
+msgid "Invitation pour"
+msgstr "Uitnodiging voor"
+
+msgid "Accepter l’invitation"
+msgstr "Uitnodiging accepteren"
+
+msgid "Connexion"
+msgstr "Aanmelden"
+
+msgid "Connexion impossible. Vérifiez vos identifiants et votre accès à cet espace."
+msgstr "Aanmelden mislukt. Controleer uw gegevens en toegang tot deze werkruimte."
+
+msgid "Se connecter"
+msgstr "Aanmelden"
+
+msgid "Outils de recherche"
+msgstr "Onderzoekstools"
+
+msgid "Atelier d’imagerie"
+msgstr "Beeldvormingsatelier"
+
+msgid "Catalogue scientifique"
+msgstr "Wetenschappelijke catalogus"
+
+msgid "Traitements de l’établissement"
+msgstr "Taken van het ziekenhuis"
+
+msgid "Actualisation interrompue. Nouvelle tentative en cours."
+msgstr "Vernieuwen onderbroken. Nieuwe poging loopt."
+
+msgid "Télécharger le résultat"
+msgstr "Resultaat downloaden"
+
+msgid "Aucun traitement lancé."
+msgstr "Geen taken gestart."
+
+msgid "Lancer un traitement"
+msgstr "Een taak starten"
+
+msgid "Traitement"
+msgstr "Taak"
+
+msgid "Images"
+msgstr "Beelden"
+
+msgid "Masques binaires"
+msgstr "Binaire maskers"
+
+msgid "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement."
+msgstr "Geef bij training voor elk beeld een masker met dezelfde basisnaam. Tellen gebruikt de detectorgewichten van uw ziekenhuis."
+
+msgid "Encodeur de segmentation"
+msgstr "Segmentatie-encoder"
+
+msgid "Décodeur de segmentation"
+msgstr "Segmentatie-decoder"
+
+msgid "Étude fédérée"
+msgstr "Federatief onderzoek"
+
+msgid "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides."
+msgstr "De studiebeelden en maskers blijven op uw ziekenhuisserver. Gebruik resnet18 / unet en laat de bestandsvelden leeg."
+
+msgid "Époques locales"
+msgstr "Lokale epochs"
+
+msgid "Lancer"
+msgstr "Starten"
+
+msgid "Objectif"
+msgstr "Onderzoeksdoel"
+
+msgid "Segmentation"
+msgstr "Segmentatie"
+
+msgid "Classification"
+msgstr "Classificatie"
+
+msgid "Format des données"
+msgstr "Gegevensformaat"
+
+msgid "Architecture ou variante"
+msgstr "Architectuur of variant"
+
+msgid "Rechercher"
+msgstr "Zoeken"
+
+msgid "Pistes pour votre protocole de recherche"
+msgstr "Kandidaten voor uw onderzoeksprotocol"
+
+msgid "Aucune référence arXiv vérifiée."
+msgstr "Geen geverifieerde arXiv-referentie."
+
+msgid "Aucun modèle correspondant."
+msgstr "Geen overeenkomend model."
+
+msgid "Établissement de santé"
+msgstr "Zorginstelling"
+
+msgid "Établissements de santé"
+msgstr "Zorginstellingen"
+
+msgid "Entraînement de segmentation"
+msgstr "Segmentatietraining"
+
+msgid "Comptage d’instances"
+msgstr "Instanties tellen"
+
+msgid "Entraînement fédéré"
+msgstr "Federatief trainen"
+
+msgid "Transfert"
+msgstr "Uploaden"
+
+msgid "En attente"
+msgstr "In wachtrij"
+
+msgid "Terminé"
+msgstr "Voltooid"
+
+msgid "Échec"
+msgstr "Mislukt"
+
+msgid "Paramètres de traitement invalides."
+msgstr "Ongeldige taakparameters."
+
+msgid "Stockage indisponible. Réessayez le transfert."
+msgstr "Opslag niet beschikbaar. Probeer opnieuw te uploaden."
+
+msgid "L’étude fédérée utilise les images locales et le modèle resnet18 / unet."
+msgstr "De federatieve studie gebruikt lokale beelden en het model resnet18 / unet."
+
+msgid "Le catalogue est temporairement indisponible."
+msgstr "De catalogus is tijdelijk niet beschikbaar."
+
+msgid "Fichier vide, format non pris en charge ou nom en double."
+msgstr "Leeg bestand, niet-ondersteund formaat of dubbele naam."
+
+msgid "Associez chaque image à un masque de même nom pour la segmentation."
+msgstr "Koppel bij segmentatie elk beeld aan een masker met dezelfde basisnaam."
+
+msgid "Administration des établissements de santé"
+msgstr "Beheer van zorginstellingen"
+
+msgid "Administration · AIMER2027"
+msgstr "Beheer · AIMER2027"
+
+msgid "Administration centrale"
+msgstr "Centraal beheer"
+
+msgid "Adresse e-mail"
+msgstr "E-mailadres"
+
+msgid "Mot de passe"
+msgstr "Wachtwoord"
+
+msgid "Sous-domaine"
+msgstr "Subdomein"
+
+msgid "Nom"
+msgstr "Naam"
+
+msgid "En essai"
+msgstr "Op proef"
+
+msgid "Cet identifiant est réservé ou déjà utilisé."
+msgstr "Deze identificatie is gereserveerd of al in gebruik."
+
+msgid "Ce sous-domaine est déjà attribué."
+msgstr "Dit subdomein is al toegewezen."
+
+msgid "Nom de domaine"
+msgstr "Domeinnaam"
+
+msgid "Principal"
+msgstr "Primair"
+
+msgid "Conservez exactement un domaine principal."
+msgstr "Behoud precies één primair domein."
+
+msgid "Domaine principal"
+msgstr "Primair domein"
+
+msgid "Domaines"
+msgstr "Domeinen"
+
+msgid "domaine"
+msgstr "domein"
+
+msgid "Utilisez des minuscules, des chiffres et des tirets entre les mots."
+msgstr "Gebruik kleine letters, cijfers en verbindingsstreepjes tussen woorden."
+
+msgid "Saisissez un nom d’hôte comme acme.localhost, sans port ni chemin."
+msgstr "Voer een host zoals acme.localhost in zonder poort of pad."
+
+msgid "Ce compte ne peut pas être ajouté."
+msgstr "Dit account kan niet worden toegevoegd."
+
+msgid "Ce compte est déjà membre de cet espace."
+msgstr "Dit account is al lid van deze werkruimte."
+
+msgid "L’invitation a été annulée."
+msgstr "De uitnodiging is geannuleerd."
+
+msgid "Invitation acceptée. Vous pouvez vous connecter à cet espace."
+msgstr "Uitnodiging geaccepteerd. U kunt zich nu aanmelden."
+
+msgid "Invitation à un espace AIMER2027"
+msgstr "Uitnodiging voor een AIMER2027-werkruimte"
+
+msgid "L’invitation est enregistrée. L’envoi a échoué, vous pouvez le relancer."
+msgstr "De uitnodiging is opgeslagen. Het verzenden is mislukt en kan worden herhaald."
+
+msgid "Une invitation a été envoyée à %(email)s."
+msgstr "Een uitnodiging is verstuurd naar %(email)s."
+
+msgid "%(email)s a rejoint l’espace."
+msgstr "%(email)s is lid geworden van de werkruimte."
+
+msgid "L’accès de %(email)s à cet espace a été retiré."
+msgstr "De toegang van %(email)s is ingetrokken."
+
+msgid "Par exemple, « acme » crée acme.%(domain)s."
+msgstr "Zo maakt ‘acme’ het adres acme.%(domain)s."
+
+msgid "Vous êtes invité à rejoindre %(name)s."
+msgstr "U bent uitgenodigd voor %(name)s."
