@@ -42,7 +42,7 @@ dev = [
     "django-upgrade==1.33.0",
     "djlint==1.54.5",
     "mypy==2.4.1",
-    "prek==0.6.0",
+    "prek==0.6.1",
     "ruff==0.17.6",
 ]
 
