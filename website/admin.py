@@ -98,7 +98,7 @@ class DomainInline(admin.TabularInline):
 class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
     form = ClientForm
     fields = ("name", "slug", "owner", "paid_until", "on_trial")
-    list_display = ("name", "primary_domain", "owner", "paid_until", "on_trial")
+    list_display = ("name", "parent_hospital", "primary_domain", "owner", "paid_until", "on_trial")
     list_filter = ("on_trial",)
     search_fields = ("name", "schema_name", "domains__domain", "owner__email")
     ordering = ("name",)
@@ -113,7 +113,12 @@ class ClientAdmin(TenantAdminMixin, admin.ModelAdmin):
         return ("slug",) if obj else ()
 
     def get_queryset(self, request):
-        return super().get_queryset(request).select_related("owner").prefetch_related("domains")
+        return (
+            super()
+            .get_queryset(request)
+            .select_related("owner", "parent_hospital")
+            .prefetch_related("domains")
+        )
 
     @admin.display(description=tr("Domaine principal"))
     def primary_domain(self, obj):

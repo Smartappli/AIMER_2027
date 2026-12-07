@@ -44,6 +44,14 @@ async def recent_jobs(hospital):
     return result
 
 
+def available_tasks(tenant):
+    if tenant.parent_hospital_id and not settings.WORKER_TOKENS.get(tenant.schema_name):
+        return [
+            choice for choice in ImagingJob.Task.choices if choice[0] != ImagingJob.Task.FEDERATED
+        ]
+    return ImagingJob.Task.choices
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -60,16 +68,17 @@ async def workshop(request):
             error = _("Paramètres de traitement invalides.")
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
+    tasks = available_tasks(request.tenant)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
         {
             "jobs": await recent_jobs(request.tenant),
-            "tasks": ImagingJob.Task.choices,
+            "tasks": tasks,
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
-            "study": settings.FEDERATION_STUDY,
+            "study": settings.FEDERATION_STUDY if ImagingJob.Task.FEDERATED in dict(tasks) else "",
         },
         status=400 if error else 200,
     )
@@ -85,7 +94,7 @@ def submit(request):
     encoder = request.POST.get("encoder", "resnet18")
     decoder = request.POST.get("decoder", "unet")
     if (
-        task not in ImagingJob.Task.values
+        task not in dict(available_tasks(request.tenant))
         or not 1 <= epochs <= 100
         or (encoder not in ENCODERS or decoder not in DECODERS)
     ):

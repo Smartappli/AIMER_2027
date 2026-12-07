@@ -3,6 +3,45 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 
+msgid "Hôpital de rattachement"
+msgstr "Parent hospital"
+
+msgid "Nom du service ou de l’équipe"
+msgstr "Department or team name"
+
+msgid "Responsable de l’équipe"
+msgstr "Team owner"
+
+msgid "Choisissez un membre actif de l’hôpital."
+msgstr "Choose an active member of the hospital."
+
+msgid "Configurez d’abord le domaine principal de l’hôpital."
+msgstr "Set the hospital’s primary domain first."
+
+msgid "Ce sous-domaine est indisponible."
+msgstr "This subdomain is unavailable."
+
+msgid "Gérer l’équipe"
+msgstr "Manage team"
+
+msgid "Créer une équipe"
+msgstr "Create a team"
+
+msgid "Schéma PostgreSQL"
+msgstr "PostgreSQL schema"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Services et équipes"
+msgstr "Departments and teams"
+
+msgid "Aucune équipe pour le moment."
+msgstr "No teams yet."
+
+msgid "Traitements de l’équipe"
+msgstr "Team jobs"
+
 msgid "Langue"
 msgstr "Language"
 
