@@ -3,20 +3,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
-msgid "Hôpital de rattachement"
-msgstr "Hôpital de rattachement"
+msgid "Établissement de rattachement"
+msgstr "Établissement de rattachement"
 
-msgid "Nom du service ou de l’équipe"
-msgstr "Nom du service ou de l’équipe"
+msgid "Nom du service, du laboratoire ou de l’équipe"
+msgstr "Nom du service, du laboratoire ou de l’équipe"
 
 msgid "Responsable de l’équipe"
 msgstr "Responsable de l’équipe"
 
-msgid "Choisissez un membre actif de l’hôpital."
-msgstr "Choisissez un membre actif de l’hôpital."
+msgid "Choisissez un membre actif de l’établissement."
+msgstr "Choisissez un membre actif de l’établissement."
 
-msgid "Configurez d’abord le domaine principal de l’hôpital."
-msgstr "Configurez d’abord le domaine principal de l’hôpital."
+msgid "Configurez d’abord le domaine principal de l’établissement."
+msgstr "Configurez d’abord le domaine principal de l’établissement."
 
 msgid "Ce sous-domaine est indisponible."
 msgstr "Ce sous-domaine est indisponible."
@@ -207,11 +207,11 @@ msgstr "Aucune référence arXiv vérifiée."
 msgid "Aucun modèle correspondant."
 msgstr "Aucun modèle correspondant."
 
-msgid "Établissement de santé"
-msgstr "Établissement de santé"
+msgid "Établissement"
+msgstr "Établissement"
 
-msgid "Établissements de santé"
-msgstr "Établissements de santé"
+msgid "Établissements"
+msgstr "Établissements"
 
 msgid "Entraînement de segmentation"
 msgstr "Entraînement de segmentation"
@@ -252,8 +252,8 @@ msgstr "Fichier vide, format non pris en charge ou nom en double."
 msgid "Associez chaque image à un masque de même nom pour la segmentation."
 msgstr "Associez chaque image à un masque de même nom pour la segmentation."
 
-msgid "Administration des établissements de santé"
-msgstr "Administration des établissements de santé"
+msgid "Administration des établissements de santé et de recherche"
+msgstr "Administration des établissements de santé et de recherche"
 
 msgid "Administration · AIMER2027"
 msgstr "Administration · AIMER2027"
@@ -333,8 +333,8 @@ msgstr "%(email)s a rejoint l’espace."
 msgid "L’accès de %(email)s à cet espace a été retiré."
 msgstr "L’accès de %(email)s à cet espace a été retiré."
 
-msgid "Par exemple, « acme » crée acme.%(domain)s."
-msgstr "Par exemple, « acme » crée acme.%(domain)s."
+msgid "Par exemple, « radiologie » crée radiologie.%(domain)s."
+msgstr "Par exemple, « radiologie » crée radiologie.%(domain)s."
 
 msgid "Vous êtes invité à rejoindre %(name)s."
 msgstr "Vous êtes invité à rejoindre %(name)s."
@@ -470,3 +470,33 @@ msgstr "Études de votre espace"
 
 msgid "Études entre établissements"
 msgstr "Études entre établissements"
+
+msgid "Hôpital"
+msgstr "Hôpital"
+
+msgid "Centre de recherche"
+msgstr "Centre de recherche"
+
+msgid "Université"
+msgstr "Université"
+
+msgid "Type d’établissement"
+msgstr "Type d’établissement"
+
+msgid "Services cliniques et équipes"
+msgstr "Services cliniques et équipes"
+
+msgid "Laboratoires et équipes"
+msgstr "Laboratoires et équipes"
+
+msgid "Facultés, laboratoires et équipes"
+msgstr "Facultés, laboratoires et équipes"
+
+msgid "Équipes accessibles"
+msgstr "Équipes accessibles"
+
+msgid "Traitements en cours"
+msgstr "Traitements en cours"
+
+msgid "Abonnement"
+msgstr "Abonnement"

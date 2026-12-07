@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client as Browser
 from django.test import override_settings
+from django.utils.translation import override
 from django_tenants.utils import schema_context, schema_exists
 from tenant_users.permissions.models import UserTenantPermissions
 
@@ -18,6 +19,84 @@ class HospitalTeamTests(HospitalFixtures):
     radio: Client
     cardio: Client
     foreign: Client
+
+    def test_institution_type_follows_the_parent_and_keeps_teams_isolated(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        owner = self.login(self.alice, self.alpha_domain.domain)
+        member = self.login(self.member, "radiologie.alpha.localhost")
+        for space in (self.alpha, self.radio, self.beta):
+            ImagingJob.objects.create(
+                hospital=space, task=ImagingJob.Task.COUNT, state=ImagingJob.State.RUNNING
+            )
+        self.assertEqual(owner.get("/").context["running_jobs"], 1)
+        self.assertNotContains(
+            self.login(self.member, self.alpha_domain.domain).get("/"), "Traitements en cours"
+        )
+        url = f"/admin/website/client/{self.alpha.pk}/change/"
+        self.assertContains(owner.get("/"), "Services cliniques et équipes")
+        types = Client.InstitutionType
+        self.assertEqual(self.alpha.institution_type, types.HOSPITAL)
+        for kind, heading in (
+            (types.RESEARCH_CENTER, "Laboratoires et équipes"),
+            (types.UNIVERSITY, "Facultés, laboratoires et équipes"),
+        ):
+            with self.subTest(kind=kind):
+                result = admin.post(
+                    url,
+                    {
+                        "name": self.alpha.name,
+                        "owner": self.alice.pk,
+                        "institution_type": kind,
+                        "domains-TOTAL_FORMS": "1",
+                        "domains-INITIAL_FORMS": "1",
+                        "domains-0-id": self.alpha_domain.pk,
+                        "domains-0-tenant": self.alpha.pk,
+                        "domains-0-domain": self.alpha_domain.domain,
+                        "domains-0-is_primary": "on",
+                    },
+                )
+                self.assertEqual(result.status_code, 302)
+                self.assertContains(owner.get("/"), heading)
+                self.assertContains(member.get("/"), kind.label)
+                self.assertNotContains(member.get("/"), self.beta.name)
+                listing = admin.get("/admin/website/client/", {"institution_type": kind})
+                self.assertContains(listing, self.radio.name)
+                self.assertNotContains(listing, self.foreign.name)
+        for lang, translated in (
+            ("en", "University"),
+            ("fr", "Université"),
+            ("nl", "Universiteit"),
+            ("de", "Universität"),
+        ):
+            page = Browser(HTTP_HOST="radiologie.alpha.localhost", HTTP_ACCEPT_LANGUAGE=lang).get(
+                "/connexion/"
+            )
+            self.assertContains(page, translated)
+        for obj in (self.radio, Client.objects.get(schema_name="public")):
+            page = admin.get(f"/admin/website/client/{obj.pk}/change/")
+            self.assertNotIn("institution_type", page.context["adminform"].form.fields)
+        self.radio.refresh_from_db()
+        self.assertEqual(self.radio.institution_type, "")
+        self.assertEqual(self.beta.institution_type, types.HOSPITAL)
+
+    def test_admin_provisions_a_research_center_and_rejects_unknown_types(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        url = "/admin/website/client/add/"
+        page = admin.get(url)
+        for kind in Client.InstitutionType:
+            self.assertContains(page, kind.label)
+        data = {"name": "Centre Iris", "slug": "iris", "owner": self.alice.pk}
+        invalid = admin.post(url, {**data, "institution_type": "unknown"})
+        self.assertTrue(
+            invalid.context["adminform"].form.has_error("institution_type", "invalid_choice")
+        )
+        self.assertEqual(
+            admin.post(url, {**data, "institution_type": "research_center"}).status_code, 302
+        )
+        site = Client.objects.get(schema_name="iris")
+        self.assertEqual(site.institution_type, Client.InstitutionType.RESEARCH_CENTER)
+        with override("en"):
+            self.assertEqual(site.institution_label, "Research center")
 
     @classmethod
     def setUpTestData(cls):

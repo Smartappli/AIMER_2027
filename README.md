@@ -2,7 +2,7 @@
 
 [![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
 
-AIMER2027 gives physicians and researchers a private workspace for each hospital or research team. Train a segmentation model on paired images and masks, count individual objects in tissue images, or find the paper behind a model before committing to an experiment. The interface supports English, French, Dutch and German.
+AIMER2027 gives physicians and researchers at hospitals, research centers and universities a private medical imaging workspace. Clinical departments, laboratories and faculties can run their own teams. Train a segmentation model on paired images and masks, count objects in tissue images, or find the paper behind a model. The interface supports English, French, Dutch and German. [Explore the three workspaces](https://smartappli.github.io/AIMER_2027/en/)
 
 | Research task | What you can do |
 | --- | --- |
@@ -22,11 +22,11 @@ docker compose up -d --build
 docker compose exec portal python manage.py initialize_workshop --email admin@example.org
 ```
 
-3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account and add a healthcare institution under **Website**. The example workers serve `alpha.localhost` and `beta.localhost`. An owner can create departments with their own subdomains, members and jobs.
+3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost` and `beta.localhost`. Each institution can create teams with their own subdomains, members and jobs.
 
 ## Share a model between hospitals
 
-In **Imaging workshop → Cross-hospital studies**, the owner of Hospital A selects a completed training run, chooses a mode and invites hospitals by domain. Each invited owner selects a dataset on their own worker and the number of local epochs.
+In **Imaging workshop → Cross-institution studies**, the owner selects a completed training run, chooses a mode and invites institutions by domain. Each invited owner selects a dataset on their own worker and the number of local epochs.
 
 - **Individual versions** gives B and C the same starting weights. Each hospital owns its resulting model and can share it in a later study.
 - **Successive shared model** sends A’s weights to B, then B’s trained weights to C. The originator and invited sites can download the final version.

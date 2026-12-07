@@ -21,7 +21,7 @@ from django_tenants.utils import get_public_schema_name, schema_context
 from tenant_users.tenants.models import ExistsError
 
 from .forms import MemberForm
-from .models import Client
+from .models import Client, ImagingJob
 from .teams import dashboard_teams
 
 
@@ -36,6 +36,7 @@ def render_dashboard(request, member_form=None):
     if tenant.parent_hospital_id is None:
         context["teams"] = dashboard_teams(request)
     if is_owner:
+        context["running_jobs"] = tenant.imaging_jobs.filter(state=ImagingJob.State.RUNNING).count()
         context["members"] = tenant.user_set.order_by("email")
         context["invitations"] = tenant.invitations.order_by("email")
         context["member_form"] = member_form if member_form is not None else MemberForm()
