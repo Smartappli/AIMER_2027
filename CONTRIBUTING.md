@@ -25,4 +25,19 @@ uv run --locked prek run --stage pre-commit --all-files
 uv run --locked prek run --stage pre-push --all-files --verbose
 ```
 
+## Coverage
+
+Le hook `pre-push` lance les tests Django sur deux locataires PostgreSQL avec `coverage.py`. Il exige **au moins 90 % des lignes et 90 % des branches** sur l’ensemble du code Python applicatif, migrations et points d’entrée Django compris. Les fichiers de tests et l’environnement virtuel sont exclus. Le projet applique les seuils aux comptes bruts avant l’arrondi d’affichage.
+
+The pre-push hook requires **90% line coverage and 90% branch coverage** across the application, including migrations and Django entry points. Run the pre-push command above, then inspect the missing lines and branches locally. The HTML report opens at `reports/coverage/html/index.html`.
+
+```sh
+uv run --locked coverage report --show-missing
+uv run --locked coverage html
+```
+
+Le résumé GitHub Actions affiche les contrôles statiques, les taux de couverture et leur évolution en points. Sur une pull request, la référence est le commit de la branche cible. Sur un push, c’est le commit précédent. La comparaison apparaît lorsqu’un rapport de référence est disponible.
+
+Each CI run publishes the HTML report, Cobertura XML and JSON in the `couverture` artifact for 90 days. The run summary shows the static checks and coverage changes against the reference commit when available. [Historique des contrôles · CI history](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml)
+
 [Signaler un problème · Report an issue](https://github.com/Smartappli/AIMER_2027/issues/new/choose) · [Tests Django](website/tests.py)
