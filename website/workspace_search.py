@@ -84,7 +84,7 @@ def features(text, key):
 
 
 def object_key(doc):
-    return f"hospitals/{doc.base.tenant_id}/{doc.pk}/knowledge.txt"
+    return f"hospitals/{doc.base.tenant_id}/{doc.pk}/knowledge-{doc.base_id.hex}.txt"
 
 
 def read_document(doc):

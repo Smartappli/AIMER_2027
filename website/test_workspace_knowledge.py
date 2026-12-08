@@ -114,6 +114,11 @@ class PrivateKnowledgeTests(HospitalFixtures):
             "Other-site calibration.",
         )
         wrong = [foreign.passages.first().pk, private.passages.first().pk]
+        original_base = doc.base
+        doc.base = private.base
+        with self.assertRaises(search.SourceUnavailable):
+            search.read_document(doc)
+        doc.base = original_base
         with patch.object(search, "nearest", return_value=(wrong, True)):
             response = self.reader.post(group, {"action": "search", "query": "calibration fields"})
         self.assertContains(response, marker)
