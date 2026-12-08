@@ -3,7 +3,9 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$/imaging">
       <sourceFolder url="file://$MODULE_DIR$/imaging/src" />
+      <excludeFolder url="file://$MODULE_DIR$/imaging/.venv" />
     </content>
+    <orderEntry type="jdk" jdkName="D:\SPECIAL\imaging\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

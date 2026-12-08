@@ -21,6 +21,11 @@ CREATE TABLE IF NOT EXISTS kb.citation (
     relation text NOT NULL, source text NOT NULL, PRIMARY KEY(model_id, pid)
 );
 CREATE INDEX IF NOT EXISTS citation_paper ON kb.citation(pid);
+CREATE TABLE IF NOT EXISTS kb.study_evidence (
+    model_id integer NOT NULL, pid text NOT NULL, study_id text NOT NULL, card jsonb NOT NULL,
+    PRIMARY KEY(model_id,pid,study_id),
+    FOREIGN KEY(model_id,pid) REFERENCES kb.citation(model_id,pid) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS omop.vocabulary (
     vocabulary_id text PRIMARY KEY, vocabulary_name text NOT NULL, vocabulary_reference text,
     vocabulary_version text, vocabulary_concept_id integer NOT NULL

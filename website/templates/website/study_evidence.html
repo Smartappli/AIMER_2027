@@ -1,0 +1,19 @@
+{% load i18n %}
+{% if card.reviewed %}
+    <details>
+        <summary>{% translate "Study evidence" %} · {% translate card.title %}</summary>
+        <dl>
+            {% for key, field in card.fields.items %}
+                <dt>{% if key == "annotations" %}{% translate "Annotations" %}{% elif key == "population" %}{% translate "Study population" %}{% elif key == "metrics" %}{% translate "Reported metrics" %}{% else %}{% translate "External validation" %}{% endif %}</dt>
+                <dd>
+                    {% if field.status == "reported" %}
+                        {% translate field.value %}
+                        {% for passage in field.passages %}<blockquote><q lang="en">{{ passage.quote }}</q> <a href="{{ passage.url }}">{{ card.publication_id }}{{ card.version }} · {{ passage.locator }} · p. {{ passage.page }}</a></blockquote>{% endfor %}
+                    {% else %}{% translate "Not documented in the reviewed passages." %}{% endif %}
+                </dd>
+            {% endfor %}
+        </dl>
+    </details>
+{% else %}
+    <small>{% translate "Study findings have not been reviewed for this model." %}</small>
+{% endif %}

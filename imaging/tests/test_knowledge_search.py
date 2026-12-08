@@ -182,7 +182,7 @@ class DiscoveryTests(unittest.TestCase):
             return own_lookup(desc)
 
         def external(source, query):
-            self.assertEqual(query, "public test phrase")
+            self.assertEqual(query, "medical image segmentation")
             barrier.wait()
             return {
                 "source": source,
@@ -197,7 +197,7 @@ class DiscoveryTests(unittest.TestCase):
             TestClient(knowledge.app) as api,
         ):
             data = api.get(
-                "/recommend?goal=count&model=YOLO&public_query=public+test+phrase"
+                "/recommend?goal=count&model=YOLO&public_query=medical+image+segmentation"
             ).json()
         self.assertEqual(data["catalog_status"], "ok")
         self.assertEqual([s["source"] for s in data["literature"]], ["arxiv", "pubmed"])

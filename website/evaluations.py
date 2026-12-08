@@ -1,0 +1,209 @@
+"""One blinded, immutable institutional assessment per research panel and hospital."""
+
+import secrets
+
+import httpx
+from django import forms
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.datastructures import MultiValueDict
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+from django_tenants.utils import get_public_schema_name
+
+from imaging.atelier_ml.descriptors import descriptors
+
+from .models import Client, HospitalBallot, RecommendationPanel
+
+ARMS = ("hybrid", "multiagent")
+METHODS = {"hybrid": _("Hybrid retrieval"), "multiagent": _("Graph retrieval with evidence review")}
+
+
+class PanelForm(forms.ModelForm):
+    hospitals = forms.ModelMultipleChoiceField(
+        label=_("Participating hospitals"),
+        queryset=Client.objects.filter(
+            institution_type=Client.InstitutionType.HOSPITAL, parent_hospital__isnull=True
+        )
+        .exclude(schema_name=get_public_schema_name())
+        .order_by("name"),
+    )
+    packet: dict
+
+    class Meta:
+        model = RecommendationPanel
+        fields = ("question", "goal", "hospitals")
+
+    def clean_question(self):
+        try:
+            return descriptors({"public_query": self.cleaned_data["question"]})["query"]
+        except ValueError as exc:
+            raise forms.ValidationError(
+                _("Use research descriptors without personal identifiers.")
+            ) from exc
+
+    def clean_hospitals(self):
+        hospitals = self.cleaned_data["hospitals"]
+        if len(hospitals) != 3:
+            raise forms.ValidationError(_("Select three distinct hospitals."))
+        return hospitals
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        try:
+            response = httpx.post(
+                f"{settings.KNOWLEDGE_URL}/review-packet",
+                json={"q": self.cleaned_data["question"], "goal": self.cleaned_data["goal"]},
+                timeout=30,
+            )
+            response.raise_for_status()
+            packet = response.json()
+            if (
+                not isinstance(packet, dict)
+                or not isinstance(packet.get("edition"), str)
+                or not packet["edition"]
+                or set(packet["arms"]) != set(ARMS)
+            ):
+                raise ValueError
+            for arm in ARMS:
+                rows = packet["arms"][arm]
+                if (
+                    not isinstance(rows, list)
+                    or not 1 <= len(rows) <= 3
+                    or any(
+                        not isinstance(row, dict)
+                        or set(row) != {"library", "model", "references"}
+                        or not row["references"]
+                        for row in rows
+                    )
+                ):
+                    raise ValueError
+            self.packet = packet
+        except (httpx.HTTPError, ValueError, TypeError, KeyError) as exc:
+            raise forms.ValidationError(
+                _("Two complete recommendations are required to open voting.")
+            ) from exc
+        return data
+
+
+def invite_hospitals(panel, hospitals):
+    normal, reverse = list(ARMS), list(reversed(ARMS))
+    orders = [normal, reverse, secrets.choice((normal, reverse))]
+    secrets.SystemRandom().shuffle(orders)
+    HospitalBallot.objects.bulk_create(
+        [
+            HospitalBallot(panel=panel, hospital=hospital, arm_order=order)
+            for hospital, order in zip(hospitals, orders, strict=True)
+        ]
+    )
+
+
+class ScoreForm(forms.Form):
+    a_relevance = forms.IntegerField(min_value=1, max_value=5, label=_("A · Research relevance"))
+    a_evidence = forms.IntegerField(min_value=1, max_value=5, label=_("A · Evidence support"))
+    b_relevance = forms.IntegerField(min_value=1, max_value=5, label=_("B · Research relevance"))
+    b_evidence = forms.IntegerField(min_value=1, max_value=5, label=_("B · Evidence support"))
+
+    def clean(self):
+        data = super().clean()
+        if set(self.data) - self.fields.keys() - {"csrfmiddlewaretoken"} or (
+            isinstance(self.data, MultiValueDict)
+            and any(len(values) != 1 for _, values in self.data.lists())
+        ):
+            raise forms.ValidationError(_("Submit one score for each criterion."))
+        return data
+
+
+def hospital_ballots(request):
+    hospital = request.tenant
+    if (
+        hospital.parent_hospital_id
+        or hospital.institution_type != Client.InstitutionType.HOSPITAL
+        or not hospital.user_set.filter(pk=request.user.pk).exists()
+    ):
+        raise PermissionDenied
+    return HospitalBallot.objects.filter(hospital=hospital).select_related("panel")
+
+
+@transaction.atomic
+def record_vote(ballot, user, ratings):
+    # All three sites acquire their panel lock first, including concurrent votes by the same user.
+    panel = RecommendationPanel.objects.select_for_update().get(pk=ballot.panel_id)
+    current = panel.ballots.get(pk=ballot.pk)
+    if current.submitted_at:
+        return current.submitted_by_id == user.pk and current.ratings == ratings
+    if panel.ballots.filter(submitted_by=user).exists():
+        return False
+    current.submitted_at = timezone.now()
+    current.submitted_by = user
+    current.ratings = ratings
+    current.save(update_fields=("submitted_at", "submitted_by", "ratings"))
+    return True
+
+
+def results(ballot):
+    submissions = list(ballot.panel.ballots.filter(submitted_at__isnull=False))
+    if len(submissions) != 3:
+        return []
+    rows = []
+    for label, arm in zip("AB", ballot.arm_order, strict=True):
+        scores = [b.ratings["ab"[b.arm_order.index(arm)] + "_relevance"] for b in submissions]
+        support = [b.ratings["ab"[b.arm_order.index(arm)] + "_evidence"] for b in submissions]
+        rows.append(
+            {
+                "label": label,
+                "method": METHODS[arm],
+                "relevance": sum(scores) / 3,
+                "evidence": sum(support) / 3,
+            }
+        )
+    return rows
+
+
+@login_required
+@never_cache
+@require_GET
+def index(request):
+    ballots = hospital_ballots(request).order_by("-panel__created")
+    return render(request, "website/evaluations.html", {"ballots": ballots})
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def ballot(request, pk):
+    vote = get_object_or_404(hospital_ballots(request), pk=pk)
+    status = 200
+    form = ScoreForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        if not form.is_valid():
+            status = 400
+        elif record_vote(vote, request.user, form.cleaned_data):
+            return redirect("website:ballot", pk=pk)
+        else:
+            form.add_error(
+                None, _("This evaluation already has a submission from this hospital or reviewer.")
+            )
+            status = 409
+    alternatives = list(
+        zip("AB", (vote.panel.snapshots[arm] for arm in vote.arm_order), strict=True)
+    )
+    return render(
+        request,
+        "website/ballot.html",
+        {
+            "question": vote.panel.question,
+            "alternatives": alternatives,
+            "form": form,
+            "submitted": vote.submitted_at,
+            "results": results(vote),
+        },
+        status=status,
+    )

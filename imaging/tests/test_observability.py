@@ -84,16 +84,19 @@ class ArticlePipelineTests(unittest.TestCase):
             with TestClient(knowledge.app) as api:
                 result = api.get("/recommend?goal=segmentation&model=unet").json()["matches"][0]
                 self.assertEqual(len(result["citations"]), 1)
-                self.assertIn("Comparer", result["rationale"])
+                self.assertEqual(result["rationale"], knowledge.TEXT["fr"]["segmentation"])
                 self.assertEqual(
                     api.get("/retrieve?q=private-patient-marker").json()["literature"], []
                 )
         backend.flush()
         spans = exporter.get_finished_spans()
-        self.assertEqual({s.name for s in spans}, set(observability.STAGES))
+        self.assertEqual(
+            {s.name for s in spans},
+            set(observability.STAGES) - {"arxiv-retrieval-agent", "pubmed-retrieval-agent"},
+        )
         root = next(s for s in spans if s.name == "literature-rag")
         children = [s for s in spans if s.context.trace_id == root.context.trace_id]
-        self.assertEqual(len(children), 4)
+        self.assertEqual(len(children), 6)
         self.assertTrue(all(s.parent is not None for s in children if s is not root))
         exported = str([dict(s.attributes) for s in spans])
         self.assertNotIn("private-patient-marker", exported)

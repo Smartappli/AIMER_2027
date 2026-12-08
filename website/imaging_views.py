@@ -19,6 +19,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from imaging.atelier_ml.descriptors import descriptors
+
 from . import jobs, storage
 from .forms import LocalTrainingForm
 from .models import ImagingJob
@@ -225,20 +227,34 @@ async def worker(request, pk=None):
 
 
 @login_required
-@require_GET
+@never_cache
+@require_http_methods(["GET", "POST"])
 async def evidence(request):
     answer, error = None, ""
-    if "goal" in request.GET:
-        params = {name: request.GET.get(name, "")[:80] for name in ("goal", "format", "model")}
-        params["public_query"] = request.GET.get("public_query", "")[:160].strip()
-        params["lang"] = get_language() or "fr"
+    status = 200
+    data = request.POST if request.method == "POST" else request.GET
+    if data or request.method == "POST":
+        params = {k: v for k, v in data.items() if k != "csrfmiddlewaretoken"}
         try:
-            async with httpx.AsyncClient(timeout=30) as session:
-                response = await session.get(f"{settings.KNOWLEDGE_URL}/recommend", params=params)
-                response.raise_for_status()
-                answer = response.json()
-        except httpx.HTTPError, ValueError:
-            error = _("Le catalogue est temporairement indisponible.")
+            if any(len(values) != 1 for _, values in data.lists()):
+                raise ValueError
+            params["lang"] = get_language() or "fr"
+            descriptors(params)
+        except ValueError:
+            error, status = _("Use research descriptors without personal identifiers."), 400
+        else:
+            try:
+                async with httpx.AsyncClient(timeout=30) as session:
+                    response = await session.post(
+                        f"{settings.KNOWLEDGE_URL}/recommend", json=params
+                    )
+                    response.raise_for_status()
+                    answer = response.json()
+            except httpx.HTTPError, ValueError:
+                error = _("Le catalogue est temporairement indisponible.")
     return await sync_to_async(render)(
-        request, "website/evidence.html", {"answer": answer, "error": error}
+        request,
+        "website/evidence.html",
+        {"answer": answer, "error": error, "language_next": request.path},
+        status=status,
     )

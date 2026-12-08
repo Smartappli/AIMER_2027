@@ -1,0 +1,360 @@
+[
+  {
+    "id": "1505.04597",
+    "version": "v1",
+    "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+    "passages": {
+      "mask": [
+        6,
+        "§4, EM challenge reference",
+        "cells (white) and membranes (black)"
+      ],
+      "cohort": [
+        6,
+        "§4, EM training set",
+        "30 images (512x512 pixels)"
+      ],
+      "source": [
+        6,
+        "§4, specimen",
+        "Drosophila first instar larva ventral nerve cord"
+      ],
+      "scores": [
+        6,
+        "Table 1, U-Net",
+        "0.000353 0.0382 0.0611"
+      ]
+    },
+    "studies": [
+      {
+        "model": [
+          "smp",
+          "unet"
+        ],
+        "id": "isbi-em",
+        "title": "ISBI electron microscopy challenge",
+        "fields": {
+          "annotations": [
+            "Cell and membrane segmentation masks.",
+            [
+              "mask"
+            ]
+          ],
+          "population": [
+            "30 training sections from larval Drosophila nervous tissue.",
+            [
+              "cohort",
+              "source"
+            ]
+          ],
+          "metrics": [
+            "Warping error 0.000353, Rand error 0.0382, pixel error 0.0611.",
+            [
+              "scores"
+            ]
+          ],
+          "external_validation": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "1807.10165",
+    "version": "v1",
+    "title": "UNet++: A Nested U-Net Architecture for Medical Image Segmentation",
+    "passages": {
+      "polyps": [
+        5,
+        "Table 1, colon polyp row",
+        "colon polyp 7,379"
+      ],
+      "nuclei": [
+        5,
+        "Table 1, nuclei row",
+        "cell nuclei 670"
+      ],
+      "targets": [
+        1,
+        "Abstract, segmentation tasks",
+        "polyp segmentation in colonoscopy videos"
+      ],
+      "scores": [
+        7,
+        "Table 3, UNet++ with deep supervision; columns nuclei / colon / liver / lung",
+        "92.52 32.12 82.90 77.21"
+      ]
+    },
+    "studies": [
+      {
+        "model": [
+          "smp",
+          "unetplusplus"
+        ],
+        "id": "asu-mayo-polyps",
+        "title": "ASU–Mayo colon polyp experiment",
+        "fields": {
+          "annotations": [
+            "Polyp segmentation target in colonoscopy video.",
+            [
+              "targets"
+            ]
+          ],
+          "population": [
+            "7,379 colon polyp images in the reported dataset.",
+            [
+              "polyps"
+            ]
+          ],
+          "metrics": [
+            "32.12% IoU for UNet++ with deep supervision on the colon polyp task.",
+            [
+              "scores"
+            ]
+          ],
+          "external_validation": null
+        }
+      },
+      {
+        "model": [
+          "smp",
+          "unetplusplus"
+        ],
+        "id": "dsb-nuclei",
+        "title": "Data Science Bowl nuclei experiment",
+        "fields": {
+          "annotations": null,
+          "population": [
+            "670 cell nuclei images in the microscopy dataset.",
+            [
+              "nuclei"
+            ]
+          ],
+          "metrics": [
+            "92.52% IoU for UNet++ with deep supervision on the nuclei task.",
+            [
+              "scores"
+            ]
+          ],
+          "external_validation": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "2006.11392",
+    "version": "v4",
+    "title": "PraNet: Parallel Reverse Attention Network for Polyp Segmentation",
+    "passages": {
+      "mask": [
+        5,
+        "§2, reference map and Fig. 2 (GT)",
+        "ground-truth map"
+      ],
+      "cohort": [
+        6,
+        "§3.1, Generalization Capability",
+        "380 images from 15 short colonoscopy sequences"
+      ],
+      "held": [
+        6,
+        "§3.1, Generalization Capability",
+        "three unseen datasets"
+      ],
+      "unet": [
+        7,
+        "Table 2, ColonDB, U-Net, mean Dice / mean IoU",
+        "0.512 0.444"
+      ],
+      "plusplus": [
+        7,
+        "Table 2, ColonDB, U-Net++, mean Dice / mean IoU",
+        "0.483 0.410"
+      ]
+    },
+    "studies": [
+      {
+        "model": [
+          "smp",
+          "unet"
+        ],
+        "id": "colondb",
+        "title": "CVC-ColonDB • published baseline",
+        "fields": {
+          "annotations": [
+            "Reference polyp segmentation maps.",
+            [
+              "mask"
+            ]
+          ],
+          "population": [
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB.",
+            [
+              "cohort"
+            ]
+          ],
+          "metrics": [
+            "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB.",
+            [
+              "unet"
+            ]
+          ],
+          "external_validation": [
+            "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage.",
+            [
+              "held",
+              "cohort"
+            ]
+          ]
+        }
+      },
+      {
+        "model": [
+          "smp",
+          "unetplusplus"
+        ],
+        "id": "colondb",
+        "title": "CVC-ColonDB • published baseline",
+        "fields": {
+          "annotations": [
+            "Reference polyp segmentation maps.",
+            [
+              "mask"
+            ]
+          ],
+          "population": [
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB.",
+            [
+              "cohort"
+            ]
+          ],
+          "metrics": [
+            "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB.",
+            [
+              "plusplus"
+            ]
+          ],
+          "external_validation": [
+            "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage.",
+            [
+              "held",
+              "cohort"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "1512.03385",
+    "version": "v1",
+    "title": "Deep Residual Learning for Image Recognition",
+    "passages": {
+      "labels": [
+        4,
+        "§4.1, ImageNet Classification",
+        "1000 classes"
+      ],
+      "train": [
+        4,
+        "§4.1, training cohort",
+        "1.28 million training images"
+      ],
+      "valid": [
+        4,
+        "§4.1, validation cohort",
+        "50k validation images"
+      ],
+      "scores": [
+        5,
+        "Table 2, top-1 error, 18-layer ResNet column",
+        "18 layers 27.94 27.88"
+      ]
+    },
+    "studies": [
+      {
+        "model": [
+          "timm",
+          "resnet18"
+        ],
+        "id": "imagenet-2012",
+        "title": "ImageNet 2012 • published 18-layer classifier",
+        "fields": {
+          "annotations": [
+            "Image classification into 1,000 categories.",
+            [
+              "labels"
+            ]
+          ],
+          "population": [
+            "ImageNet 2012: 1.28 million training and 50,000 validation images.",
+            [
+              "train",
+              "valid"
+            ]
+          ],
+          "metrics": [
+            "Top-1 error 27.88% on ImageNet validation with 10-crop testing.",
+            [
+              "scores"
+            ]
+          ],
+          "external_validation": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "1506.02640",
+    "version": "v5",
+    "title": "You Only Look Once: Unified, Real-Time Object Detection",
+    "passages": {
+      "boxes": [
+        1,
+        "Abstract, detection outputs",
+        "bounding boxes and associated class probabilities"
+      ],
+      "cohort": [
+        6,
+        "Table 1, evaluation dataset",
+        "PASCAL VOC 2007"
+      ],
+      "scores": [
+        6,
+        "Table 1, original YOLO, training years / mAP / FPS",
+        "YOLO 2007+2012 63.4 45"
+      ]
+    },
+    "studies": [
+      {
+        "model": [
+          "ultralytics",
+          "YOLO"
+        ],
+        "id": "voc-2007",
+        "title": "PASCAL VOC • original YOLO detector",
+        "fields": {
+          "annotations": [
+            "Object localization boxes and object classes.",
+            [
+              "boxes"
+            ]
+          ],
+          "population": [
+            "PASCAL VOC 2007 test benchmark, with 2007 and 2012 training data.",
+            [
+              "cohort",
+              "scores"
+            ]
+          ],
+          "metrics": [
+            "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric.",
+            [
+              "scores"
+            ]
+          ],
+          "external_validation": null
+        }
+      }
+    ]
+  }
+]
