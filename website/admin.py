@@ -9,7 +9,8 @@ from django.utils.translation import gettext_lazy as tr
 from django_tenants.admin import TenantAdminMixin
 from django_tenants.utils import get_public_schema_name, remove_www, schema_exists
 
-from .models import Client, Domain, ModelStudy, StudySite
+from .evaluations import PanelForm, invite_hospitals
+from .models import Client, Domain, ModelStudy, RecommendationPanel, StudySite
 
 
 class ClientForm(forms.ModelForm):
@@ -241,3 +242,28 @@ class ModelStudyAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(RecommendationPanel)
+class RecommendationPanelAdmin(admin.ModelAdmin):
+    form = PanelForm
+    list_display = ("question", "goal", "created")
+    fields = ("question", "goal", "hospitals")
+
+    def get_fields(self, request, obj=None):
+        return ("question", "goal", "created", "edition") if obj else self.fields
+
+    def get_readonly_fields(self, request, obj=None):
+        return self.get_fields(request, obj) if obj else ()
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        obj.edition = form.packet["edition"]
+        obj.snapshots = form.packet["arms"]
+        super().save_model(request, obj, form, change)
+        invite_hospitals(obj, form.cleaned_data["hospitals"])

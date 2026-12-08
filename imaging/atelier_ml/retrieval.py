@@ -7,8 +7,8 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from psycopg.types.json import Jsonb
 
+from . import evidence, terminology, vectors
 from . import graph as knowledge_graph
-from . import terminology, vectors
 
 DEFAULTS = {
     "segmentation": ["unet", "unetplusplus", "fpn"],
@@ -21,8 +21,11 @@ class CatalogUnavailable(RuntimeError):
     pass
 
 
-def publish(papers, models):
-    payload = json.dumps([papers, models], sort_keys=True, ensure_ascii=False).encode()
+def publish(papers, models, cards=None):
+    cards = cards or {}
+    payload = json.dumps(
+        [papers, models, sorted(cards.items())], sort_keys=True, ensure_ascii=False
+    ).encode()
     fingerprint = hashlib.sha256(b"local-lsa64-v1\0" + payload).hexdigest()
     with terminology.connect() as db, vectors.client() as api:
         terminology.begin_update(db)
@@ -62,6 +65,14 @@ def publish(papers, models):
                     for i, row in enumerate(models)
                     for pid, link in sorted(row[4].items())
                     if pid in papers
+                ),
+            )
+            ids = {(row[0], row[1]): i for i, row in enumerate(models)}
+            cur.executemany(
+                "INSERT INTO kb.study_evidence VALUES (%s,%s,%s,%s)",
+                (
+                    (ids[lib, model], pid, key, Jsonb(card))
+                    for (lib, model, pid, key), card in cards.items()
                 ),
             )
         terminology.annotate(db)
@@ -130,6 +141,12 @@ def hydrate(db, ids, graph, ranked):
             "SELECT id,library,model,source FROM kb.model WHERE id=ANY(%s)", (ids,)
         )
     }
+    studies = {}
+    for i, pid, card in db.execute(
+        "SELECT model_id,pid,card FROM kb.study_evidence WHERE model_id=ANY(%s) ORDER BY study_id",
+        (ids,),
+    ):
+        studies.setdefault((i, pid), []).append(card)
     for i, pid, meta, relation, source in db.execute(
         """
         SELECT c.model_id,c.pid,p.metadata,c.relation,c.source FROM kb.citation c JOIN kb.paper p USING(pid)
@@ -138,6 +155,9 @@ def hydrate(db, ids, graph, ranked):
         (ids,),
     ):
         citation = {**meta, "id": pid, "relation": relation, "source": source}
+        citation["studies"] = studies.get((i, pid)) or [
+            evidence.unreviewed(found[i]["library"], found[i]["model"], pid, meta["title"])
+        ]
         if pid in graph:
             citation["concept_path"] = graph[pid]
         found[i]["references"].append(citation)

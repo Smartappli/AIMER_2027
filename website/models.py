@@ -203,3 +203,46 @@ class StudySite(models.Model):
             models.UniqueConstraint(fields=["study", "tenant"], name="unique_study_site"),
             models.UniqueConstraint(fields=["study", "position"], name="unique_study_position"),
         ]
+
+
+class RecommendationPanel(models.Model):
+    class Goal(models.TextChoices):
+        SEGMENTATION = "segmentation", _("Segmentation")
+        CLASSIFICATION = "classification", _("Classification")
+        COUNT = "count", _("Comptage d’instances")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    question = models.CharField(_("Research keywords"), max_length=160)
+    goal = models.CharField(_("Objectif"), max_length=16, choices=Goal)
+    created = models.DateTimeField(auto_now_add=True)
+    edition = models.TextField(editable=False)
+    snapshots = models.JSONField(editable=False)
+
+    class Meta:
+        verbose_name = _("Blinded recommendation evaluation")
+        verbose_name_plural = _("Blinded recommendation evaluations")
+
+    def __str__(self):
+        return self.question
+
+
+class HospitalBallot(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    panel = models.ForeignKey(RecommendationPanel, on_delete=models.PROTECT, related_name="ballots")
+    hospital = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="recommendation_ballots"
+    )
+    arm_order = models.JSONField(editable=False)
+    ratings = models.JSONField(default=dict, editable=False)
+    submitted_at = models.DateTimeField(null=True, editable=False)
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, editable=False
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("panel", "hospital"), name="one_ballot_per_hospital"),
+            models.UniqueConstraint(
+                fields=("panel", "submitted_by"), name="one_reviewer_per_panel"
+            ),
+        ]

@@ -1,0 +1,38 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{{ question }}{% endblock %}
+{% block content %}
+    <p><a href="{% url 'website:evaluations' %}">{% translate "Blinded recommendation evaluations" %}</a></p>
+    <h1>{{ question }}</h1>
+    <p>{% translate "Score each recommendation from 1 (weak) to 5 (strong) for relevance to the question and support from the cited studies. Each hospital submits once." %}</p>
+    {% for label, items in alternatives %}
+        <section>
+            <h2>{% translate "Recommendation" %} {{ label }}</h2>
+            <ol>
+                {% for item in items %}
+                    <li><strong>{{ item.model }}</strong> · {{ item.library }}
+                        {% for ref in item.references %}
+                            <p><a href="{{ ref.url }}">{{ ref.title }}</a></p>
+                            {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card only %}{% endfor %}
+                        {% endfor %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endfor %}
+    {{ form.non_field_errors }}
+    {% if results %}
+        <h2>{% translate "Mean scores from three hospitals" %}</h2>
+        <table>
+            <thead><tr><th>{% translate "Recommendation" %}</th><th>{% translate "Method" %}</th><th>{% translate "Relevance" %}</th><th>{% translate "Evidence support" %}</th></tr></thead>
+            <tbody>{% for row in results %}<tr><th>{{ row.label }}</th><td>{{ row.method }}</td><td>{{ row.relevance|floatformat:2 }}</td><td>{{ row.evidence|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% elif submitted %}<p role="status">{% translate "Your hospital has submitted. Results open after all three hospitals have scored." %}</p>
+    {% else %}
+        <form class="stack add-panel" method="post">
+            {% csrf_token %}
+            {% for field in form %}<div>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>{% endfor %}
+            <button type="submit">{% translate "Submit hospital scores" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}
