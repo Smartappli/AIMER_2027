@@ -97,7 +97,7 @@ Training images and annotations remain on their site mounts for these studies. E
 
 ## Scientific search and evidence
 
-The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. A separate Qdrant collection holds keyed character-trigram vectors and opaque identifiers. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. Only the task, image format and language reach the public catalogue during a combined search. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
+The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. A separate Qdrant collection holds keyed character-trigram vectors and opaque identifiers. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. The public catalogue receives only the selected task, image format, annotation type, reading perspective and language during a combined search. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
 
 The knowledge service runs on Granian and uses a separate PostgreSQL database. The arrows below follow the evidence from its source to the response. Dotted paths require a configured external or private service. [Knowledge deployment](../compose.knowledge.yaml)
 
@@ -114,10 +114,19 @@ flowchart TB
     pm["PubMed agent"]
     ev["Evidence agent"]
     gen["Private Ollama ranker"]
+    profile["Site input profiler"]
+    watch["Literature watch"]
+    fetch["PDF retrieval by publication ID or DOI"]
+    archive[("RustFS · research PDFs")]
+    index["PDF passage indexer"]
     answer["Candidates, citations and source status"]
     pg --> cat
     qd --> cat
     neo --> cat
+    profile -->|format and annotation coverage status| cat
+    words --> watch --> fetch --> archive --> index
+    index --> pg
+    index --> qd
     cat --> ev
     words -.-> ax
     words -.-> pm
@@ -131,6 +140,8 @@ flowchart TB
 The catalogue builds publication metadata in PostgreSQL and publishes dense article vectors to Qdrant. The on-demand Athena importer loads a licensed OMOP vocabulary, including SNOMED CT, into PostgreSQL. The graph indexer projects an edition into Neo4j and publishes it only after validation. The catalogue agent fuses lexical, dense and graph rankings. The LangChain arXiv and PubMed agents search concurrently using approved public terms. Private queries stay local. The evidence agent checks study claims against versioned passages, and a live paper can be matched to a citation by its canonical identifier. [Retrieval, Athena and graph recovery](knowledge.md)
 
 An ordinary search can retain lexical and available graph results during a vector outage. A blinded panel requires the requested retrieval methods and freezes two rankings from one snapshot. Three hospitals score masked lists before the portal reveals the methods. Optional Langfuse traces capture timings, source status, counts and public identifiers. [Blinded evaluations](knowledge.md#three-hospital-blinded-evaluation) · [Research telemetry](observabilite.md)
+
+The background watch hands publication IDs to the PDF retrieval worker through PostgreSQL. The indexer consumes archived PDFs, writes page passages and publishes their vectors. The catalogue displays this reading list separately from reviewed model evidence. The site input profiler reads local images and annotations and supplies only structured study descriptors during a user search. [PDF acquisition and indexing](knowledge.md#watch-retrieve-and-index-research-pdfs) · [Input profiling](knowledge.md#profile-the-input-data-on-site)
 
 ## Operations and verification
 

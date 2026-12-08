@@ -27,7 +27,7 @@ docker compose exec portal python manage.py initialize_workshop --email admin@ex
 
 3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost`, `beta.localhost` and `gamma.localhost`. Each institution can create teams with their own subdomains, members and jobs.
 
-To try the multi-agent literature search, open **Scientific catalogue** on an institution’s dashboard. Choose **Segmentation**, enter `polyp segmentation` in **Public research keywords**, then expand a paper’s **Study evidence**. The portal shows the model, population, annotations, metrics and any documented external validation. Local retrieval works with the bundled corpus. Live arXiv and PubMed discovery, the Athena vocabulary, a private Ollama generator and Langfuse tracing each have their own configuration. [Check the running search service](docs/knowledge.md#verify-a-running-search)
+To compare research models, open **Scientific catalogue** on an institution’s dashboard. Describe what you want to measure, select the image format and annotations, and choose a reading perspective. **Models to compare** links each candidate to a reviewed study and its cited passages. For example, compare U-Net and U-Net++ on colonoscopy images and inspect which external validation the authors reported. Live arXiv and PubMed search can supplement the reading list. [Choose models for a study](docs/knowledge.md#choosing-models-for-a-study)
 
 ## Share a model between hospitals
 
@@ -51,6 +51,7 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Imaging benchmarks](docs/benchmark.md) | Reproduce the segmentation, classification and counting baselines, inspect quality over time and evaluate private count annotations |
+| [Three-hospital poisoning benchmark](docs/benchmark.md#three-hospital-poisoning-detection) | Track detection of subtle and coordinated incidents and false alerts in MLflow |
 | [Practice workshop and model validation](docs/model-validation.md) | Try three synthetic exercises, interpret local explanations, trace quarantine decisions and inspect longitudinal results |
 | [Encrypted medical records](docs/medical-records.md) | Configure institutional keys, audit access, rotate keys and rehearse recovery |
 | [Orthanc connector](docs/orthanc.md) | Count instances in an authorized hospital DICOM series without moving the source images to the portal |

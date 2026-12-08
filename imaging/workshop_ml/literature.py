@@ -50,12 +50,21 @@ def arxiv_client():
 
 
 class PublicArxiv(ArxivRetriever):
+    recent: bool = False
+
     def _fetch_results(self, query):
         # The integration's legacy Search.results API was removed in arxiv.py 4.
-        return arxiv_client().results(arxiv.Search(query=query, max_results=self.top_k_results))
+        order = (
+            arxiv.SortCriterion.LastUpdatedDate if self.recent else arxiv.SortCriterion.Relevance
+        )
+        return arxiv_client().results(
+            arxiv.Search(query=query, max_results=self.top_k_results, sort_by=order)
+        )
 
 
 class PublicPubMed(PubMedRetriever):
+    recent: bool = False
+
     def lazy_load(self, query):
         # Bound both HTTP calls, batch EFetch and let LangChain parse each record.
         with httpx.Client(timeout=5) as api:
@@ -67,6 +76,7 @@ class PublicPubMed(PubMedRetriever):
                     "term": query,
                     "retmode": "json",
                     "retmax": self.top_k_results,
+                    **({"sort": "pub date"} if self.recent else {}),
                 },
             ) as response:
                 response.raise_for_status()
@@ -99,18 +109,23 @@ def published_date(value):
 
 
 @lru_cache(maxsize=128)
-def citations(source, query, hour):
+def citations(source, query, hour, *, recent=False):
     retriever = (
-        PublicArxiv(top_k_results=MAX_RESULTS, get_full_documents=False)
+        PublicArxiv(
+            top_k_results=MAX_RESULTS,
+            get_full_documents=False,
+            recent=recent,
+            load_all_available_meta=recent,
+        )
         if source == "arxiv"
-        else PublicPubMed(top_k_results=MAX_RESULTS)
+        else PublicPubMed(top_k_results=MAX_RESULTS, recent=recent)
     )
     found = {}
     for doc in retriever.invoke(query, config={"callbacks": []}):
         meta = doc.metadata
         if source == "arxiv":
             match = re.fullmatch(
-                r"https?://arxiv\.org/abs/([a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?",
+                r"https?://arxiv\.org/abs/([a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5})(v\d+)?",
                 meta.get("Entry ID", ""),
             )
             if not match:
@@ -131,6 +146,11 @@ def citations(source, query, hour):
                 "url": publication_url(pid),
                 "source": source,
                 "published": published_date(meta.get("Published", "")),
+                **(
+                    {"revision": match[2] or "", "doi": meta.get("doi") or ""}
+                    if recent and source == "arxiv"
+                    else {}
+                ),
             }
     return list(found.values())
 

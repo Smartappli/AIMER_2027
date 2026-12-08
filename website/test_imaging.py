@@ -286,8 +286,160 @@ class WorkshopTests(HospitalFixtures):
             call = get.await_args
             assert call is not None
             self.assertEqual(call.kwargs["json"]["public_query"], "microscopy")
+            passage = {
+                "url": "https://arxiv.org/pdf/2006.11392v4#page=7",
+                "page": 7,
+                "quote": "0.512",
+            }
+            metric = {"status": "reported", "value": "Mean Dice 0.512", "passages": [passage]}
+            study = {
+                "title": "CVC-ColonDB",
+                "publication_id": "2006.11392",
+                "version": "v4",
+                "reviewed": True,
+                "fields": {
+                    "metrics": metric,
+                    "population": {"status": "not_documented"},
+                    "external_validation": {"status": "not_documented"},
+                },
+            }
+            response.json.return_value["advice"] = {
+                "status": "candidates",
+                "focus_field": "metrics",
+                "follow_up": "Which patient-level split will you use?",
+                "candidates": [
+                    {
+                        "model": "unet",
+                        "library": "smp",
+                        "study": study,
+                        "focus": metric,
+                    }
+                ],
+            }
+            inputs = {
+                "q": "Compare polyp segmentation",
+                "goal": "segmentation",
+                "annotations": "masks",
+                "audience": "analyst",
+            }
+            for lang, heading in (
+                ("en", "Models to compare"),
+                ("fr", "Modèles à comparer"),
+                ("nl", "Te vergelijken modellen"),
+                ("de", "Zu vergleichende Modelle"),
+            ):
+                page = member.post("/modeles/", inputs, HTTP_ACCEPT_LANGUAGE=lang)
+                self.assertContains(page, heading)
+                self.assertContains(page, "https://arxiv.org/pdf/2006.11392v4#page=7")
+                self.assertContains(page, "Which patient-level split")
+                call = get.await_args
+                assert call is not None
+                self.assertEqual(call.kwargs["json"], {**inputs, "lang": lang})
             get.side_effect = httpx.ConnectError("unavailable")
             self.assertContains(member.get("/modeles/?goal=count"), "indisponible")
+
+    def test_input_profile_stays_local_and_archived_pdf_requires_membership(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        report = {
+            "version": 1,
+            "images": 3,
+            "formats": {"2d": 3, "slide": 0, "volume": 0},
+            "dimensions": {"width": [300, 400], "height": [250, 250], "planes": [1, 1]},
+            "annotations": {"masks": 2, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+        }
+        digest = "f" * 64
+        article = {
+            "id": "pmid:1",
+            "title": "Study PDF",
+            "sha256": digest,
+            "license": "cc-by",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/1/",
+            "pdf_url": "https://arxiv.org/pdf/1807.10165v1#page=2",
+            "page": 2,
+            "passage": "A cited passage.",
+        }
+        sent = []
+
+        def responder(req):
+            if req.method == "POST":
+                sent.append(json.loads(req.content))
+                return httpx.Response(
+                    200, json={"catalog_status": "ok", "article_passages": [article]}
+                )
+            return httpx.Response(200, content=b"%PDF-example")
+
+        real = httpx.AsyncClient
+        with patch(
+            "website.imaging_views.httpx.AsyncClient",
+            side_effect=lambda **kwargs: real(transport=httpx.MockTransport(responder), **kwargs),
+        ):
+            path = f"/modeles/articles/{digest}.pdf"
+            upload = SimpleUploadedFile("summary.json", json.dumps(report).encode())
+            result = member.post(
+                "/modeles/", {"goal": "segmentation", "profile": upload}, HTTP_ACCEPT_LANGUAGE="en"
+            )
+            self.assertContains(result, "Width × height")
+            self.assertContains(result, "Identify the labelled subset")
+            self.assertContains(result, path)
+            self.assertEqual(
+                sent,
+                [
+                    {
+                        "goal": "segmentation",
+                        "lang": "en",
+                        "format": "2d",
+                        "annotations": "masks",
+                        "data_status": "partial",
+                    }
+                ],
+            )
+            self.assertEqual(member.get(path).content, b"%PDF-example")
+            self.assertEqual(member.get("/modeles/articles/invalid.pdf").status_code, 404)
+            self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(path).status_code, 302)
+            for raw in (b"{}", b"x" * 4097):
+                result = member.post(
+                    "/modeles/", {"profile": SimpleUploadedFile("invalid.json", raw)}
+                )
+                self.assertEqual(result.status_code, 400)
+            self.assertEqual(len(sent), 1)
+
+    def test_pdf_gateway_failures_and_invalid_profile_cannot_start_a_search(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        path = "/modeles/articles/" + "f" * 64 + ".pdf"
+        real = httpx.AsyncClient
+        replies = iter(
+            [
+                httpx.Response(404),
+                httpx.Response(503),
+                httpx.Response(200, content=b"login"),
+                httpx.Response(200, content=b"%PDF-oversize"),
+            ]
+        )
+        with (
+            patch(
+                "website.imaging_views.httpx.AsyncClient",
+                side_effect=lambda **kw: real(
+                    transport=httpx.MockTransport(lambda req: next(replies)), **kw
+                ),
+            ),
+            patch("website.imaging_views.MAX_ARTICLE_BYTES", 8),
+        ):
+            for expected in [404, 503, 502, 502]:
+                self.assertEqual(member.get(path).status_code, expected)
+        with patch("website.imaging_views.httpx.AsyncClient") as http:
+            for payload in (
+                {"data_status": "ready"},
+                {"images": SimpleUploadedFile("file.png", b"data")},
+                {
+                    "profile": [
+                        SimpleUploadedFile("a.json", b"{}"),
+                        SimpleUploadedFile("b.json", b"{}"),
+                    ]
+                },
+            ):
+                self.assertEqual(member.post("/modeles/", payload).status_code, 400)
+            http.assert_not_called()
 
     def test_storage_and_idempotent_initialization(self):
         for suffix in ("nii.gz", "dcm"):

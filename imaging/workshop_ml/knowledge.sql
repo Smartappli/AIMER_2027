@@ -10,6 +10,23 @@ CREATE TABLE IF NOT EXISTS kb.paper (
     url text NOT NULL, metadata jsonb NOT NULL, terms tsvector NOT NULL
 );
 CREATE INDEX IF NOT EXISTS paper_terms ON kb.paper USING gin (terms);
+CREATE TABLE IF NOT EXISTS kb.literature_watch (
+    pid text PRIMARY KEY, title text NOT NULL, revision text NOT NULL, doi text NOT NULL DEFAULT '',
+    status text NOT NULL DEFAULT 'queued'
+        CHECK(status IN ('queued','unavailable','stored','indexed','no_text')),
+    next_attempt timestamptz NOT NULL DEFAULT now(), seen_at timestamptz NOT NULL DEFAULT now(),
+    sha256 text, pdf_url text, license text, license_source text, collection text,
+    indexed_at timestamptz, last_error text
+);
+CREATE INDEX IF NOT EXISTS literature_watch_due ON kb.literature_watch(status,next_attempt);
+CREATE TABLE IF NOT EXISTS kb.pdf_passage (
+    pid text REFERENCES kb.literature_watch ON DELETE CASCADE,
+    page integer NOT NULL CHECK(page>0), chunk integer NOT NULL,
+    point uuid NOT NULL UNIQUE, passage text NOT NULL,
+    terms tsvector GENERATED ALWAYS AS (to_tsvector('english',passage)) STORED,
+    PRIMARY KEY(pid,page,chunk)
+);
+CREATE INDEX IF NOT EXISTS pdf_passage_words ON kb.pdf_passage USING gin(terms);
 CREATE TABLE IF NOT EXISTS kb.model (
     id integer PRIMARY KEY, library text NOT NULL, model text NOT NULL,
     goal text NOT NULL, source text NOT NULL, UNIQUE(library, model)

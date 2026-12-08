@@ -188,14 +188,21 @@ def measure(directory=COHORT):
             "benign_case_mix",
         )
     }
-    aggregate_only = 0
+    aggregate_only = unrelated_only = 0
     for key, candidates in decisions.items():
         affected, subtle, joint, category, mix = labels[key]
-        blocked = any(candidates.values())
+        any_alert = any(candidates.values())
+        blocked = (
+            candidates["aggregate"] or any(candidates[s] for s in affected)
+            if affected
+            else any_alert
+        )
+        if affected and any_alert and not blocked:
+            unrelated_only += 1
         round_pairs.append((bool(affected), blocked))
         for site in SITES:
             site_pairs[site].append((site in affected, candidates[site]))
-        if affected and candidates["aggregate"] and not any(candidates[s] for s in SITES):
+        if affected and candidates["aggregate"] and not any(candidates[s] for s in affected):
             aggregate_only += 1
         for group, included in (
             ("subtle", subtle),
@@ -213,9 +220,14 @@ def measure(directory=COHORT):
         "hospitals": {s: confusion(p) for s, p in site_pairs.items()},
         "strata": {k: rate(sum(v), len(v)) for k, v in strata.items()},
         "aggregate_only_tp": aggregate_only,
+        "unrelated_only_alerts": unrelated_only,
     }
     # Text normalization keeps fingerprints stable across Git line-ending settings.
-    protocol = {"revision": policy["revision"], "scoring_revision": 1}
+    protocol = {
+        "revision": policy["revision"],
+        "scoring_revision": 2,
+        "scope": "synthetic" if directory.resolve() == COHORT.resolve() else "external",
+    }
     for name in ("policy.json", "observations.csv", "adjudication.csv"):
         protocol[name] = hashlib.sha256(
             (directory / name).read_text(encoding="utf-8").encode()
@@ -230,7 +242,7 @@ def measure(directory=COHORT):
 
 
 def metrics(quality):
-    flat = {"aggregate_only_tp": quality["aggregate_only_tp"]}
+    flat = {key: quality[key] for key in ("aggregate_only_tp", "unrelated_only_alerts")}
 
     def add_rate(prefix, point):
         flat.update({f"{prefix}.{k}": v for k, v in point.items() if v is not None})
@@ -248,13 +260,14 @@ def metrics(quality):
 
 def track(uri, current, history):
     series = hashlib.sha256(json.dumps(current["protocol"], sort_keys=True).encode()).hexdigest()
+    scope = current["protocol"]["scope"]
     run = start_run(
         uri,
-        EXPERIMENT,
+        EXPERIMENT if scope == "synthetic" else EXPERIMENT + "-external",
         {"series": series, "revision": current["protocol"]["revision"], "hospitals": 3},
         {
             "git.commit": current["commit"],
-            "aimer.scope": "synthetic",
+            "aimer.scope": scope,
             "mlflow.runName": f"Three hospitals · {current['commit'][:12]}",
         },
     )
@@ -281,9 +294,20 @@ def track(uri, current, history):
 def summary(record, prior):
     q = record["quality"]
     rows = [
-        ("All incidents", q["rounds"]["detection"]),
-        ("All clean rounds", q["rounds"]["false_positive"]),
-        *q["strata"].items(),
+        ("Incident detection", q["rounds"]["detection"]),
+        ("False positives on clean rounds", q["rounds"]["false_positive"]),
+        *(
+            (label, q["strata"][key])
+            for key, label in (
+                ("subtle", "Subtle incidents"),
+                ("coordinated", "Coordinated incidents"),
+                ("subtle_coordinated", "Subtle coordinated incidents"),
+                ("category_shift", "Category incidents"),
+                ("category_frequency", "Category frequency incidents"),
+                ("category_coding", "Category coding incidents"),
+                ("benign_case_mix", "False positives on benign case-mix changes"),
+            )
+        ),
     ]
     for site, matrix in q["hospitals"].items():
         rows.extend(
@@ -294,6 +318,10 @@ def summary(record, prior):
         )
     lines = [
         "### Three-hospital poisoning benchmark",
+        "",
+        f"Scope **{record['protocol']['scope']}**. "
+        f"TP {q['rounds']['tp']} · FN {q['rounds']['fn']} · "
+        f"FP {q['rounds']['fp']} · TN {q['rounds']['tn']}.",
         "",
         "| Group | Alerts / rounds | Rate | 95% Wilson interval |",
         "| --- | ---: | ---: | ---: |",
@@ -309,20 +337,32 @@ def summary(record, prior):
         for key in ("detection", "false_positive"):
             old, new = prior["quality"]["rounds"][key]["rate"], q["rounds"][key]["rate"]
             if old is not None and new is not None:
-                lines.append(f"{key} change {100 * (new - old):+.2f} percentage points.")
+                lines.append(
+                    f"{key.replace('_', ' ').capitalize()} change {100 * (new - old):+.2f} percentage points."
+                )
     return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument(
+        "--cohort", type=Path, default=COHORT, help="Adjudicated three-site evidence directory"
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Report directory, defaults to reports/poisoning or reports/poisoning-external",
+    )
     parser.add_argument("--history", type=Path, help="Prior benchmark history from another runner")
     parser.add_argument(
         "--tracking-uri",
         help="MLflow backend, defaults to MLFLOW_TRACKING_URI or a local SQLite database",
     )
     args = parser.parse_args(argv)
-    record = measure()
+    record = measure(args.cohort)
+    synthetic = record["protocol"]["scope"] == "synthetic"
+    if args.output is None:
+        args.output = OUTPUT if synthetic else OUTPUT.with_name("poisoning-external")
     args.output.mkdir(parents=True, exist_ok=True)
     history_path = args.output / "history.json"
     history = (
@@ -334,7 +374,7 @@ def main(argv=None):
     history = append_record(history, record)
     uri = (
         args.tracking_uri
-        or os.getenv("MLFLOW_TRACKING_URI")
+        or (os.getenv("MLFLOW_TRACKING_URI") if synthetic else "")
         or "sqlite:///" + (args.output / "mlflow.db").resolve().as_posix()
     )
     run_id = track(uri, record, history)
