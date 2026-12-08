@@ -674,3 +674,6 @@ msgstr "Aucune publication trouvée."
 
 msgid "This literature source is temporarily unavailable."
 msgstr "Cette source bibliographique est temporairement indisponible."
+
+msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
+msgstr "Les relations de l’ontologie sont temporairement indisponibles. Les résultats lexicaux et vectoriels sont affichés."

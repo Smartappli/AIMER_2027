@@ -57,14 +57,25 @@ TEXT = {
 
 def lookup(descriptors):
     goal, query = descriptors["goal"], descriptors["query"]
+    diagnostics = {"graph_status": "not_requested"}
     with terminology.connect() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        matches = retrieve(db, goal, query, model_only=descriptors.get("model_only", False))
+        matches = retrieve(
+            db,
+            goal,
+            query,
+            model_only=descriptors.get("model_only", False),
+            diagnostics=diagnostics,
+        )
         if query and not matches and goal == "segmentation":
             matches = retrieve(
-                db, "encoder", query, model_only=descriptors.get("model_only", False)
+                db,
+                "encoder",
+                query,
+                model_only=descriptors.get("model_only", False),
+                diagnostics=diagnostics,
             )
-        return matches
+        return matches, diagnostics["graph_status"]
 
 
 async def retrieve_public(descriptors):
@@ -74,12 +85,19 @@ async def retrieve_public(descriptors):
         asyncio.to_thread(lookup, descriptors), *searches, return_exceptions=True
     )
     if isinstance(local, (psycopg.Error, httpx.HTTPError, CatalogUnavailable)):
-        local_status, local = "unavailable", []
+        local_status, matches, graph_status = "unavailable", [], "unavailable"
     elif isinstance(local, BaseException):
         raise local
     else:
         local_status = "ok"
-    return {**descriptors, "matches": local, "catalog_status": local_status, "literature": external}
+        matches, graph_status = local
+    return {
+        **descriptors,
+        "matches": matches,
+        "catalog_status": local_status,
+        "graph_status": graph_status,
+        "literature": external,
+    }
 
 
 async def local_generation(evidence):
@@ -187,6 +205,7 @@ async def synthesize(context):
         "goal": goal,
         "literature": context["literature"],
         "catalog_status": context["catalog_status"],
+        "graph_status": context["graph_status"],
     }
 
 
@@ -236,7 +255,9 @@ async def search(request):
         },
         config=trace_config("literature-retrieval"),
     )
-    return response({k: result[k] for k in ("matches", "catalog_status", "literature")})
+    return response(
+        {k: result[k] for k in ("matches", "catalog_status", "graph_status", "literature")}
+    )
 
 
 app = Starlette(routes=[Route("/recommend", recommend), Route("/retrieve", search)])
