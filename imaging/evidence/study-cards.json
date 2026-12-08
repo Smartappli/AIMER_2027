@@ -54,9 +54,60 @@
             ]
           ],
           "external_validation": null
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "Warping Error",
+            "value": "0.000353",
+            "anchor": "scores",
+            "table": 1,
+            "row": 3,
+            "column": 3,
+            "row_header": [
+              2,
+              "u-net"
+            ],
+            "column_header": [
+              1,
+              "Warping Error"
+            ]
+          },
+          {
+            "name": "Rand Error",
+            "value": "0.0382",
+            "anchor": "scores",
+            "table": 1,
+            "row": 3,
+            "column": 4,
+            "row_header": [
+              2,
+              "u-net"
+            ],
+            "column_header": [
+              1,
+              "Rand Error"
+            ]
+          },
+          {
+            "name": "Pixel Error",
+            "value": "0.0611",
+            "anchor": "scores",
+            "table": 1,
+            "row": 3,
+            "column": 5,
+            "row_header": [
+              2,
+              "u-net"
+            ],
+            "column_header": [
+              1,
+              "Pixel Error"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "pdf_sha256": "a3172b2124f38e260dc2c7ed968d87c31bc94dbc19a42a7ab3dcbd7534319c44"
   },
   {
     "id": "1807.10165",
@@ -112,7 +163,25 @@
             ]
           ],
           "external_validation": null
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "IoU (%)",
+            "value": "32.12",
+            "anchor": "scores",
+            "table": 3,
+            "row": 6,
+            "column": 4,
+            "row_header": [
+              1,
+              "UNet++ w/ DS"
+            ],
+            "column_header": [
+              2,
+              "colon polyp"
+            ]
+          }
+        ]
       },
       {
         "model": [
@@ -136,9 +205,28 @@
             ]
           ],
           "external_validation": null
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "IoU (%)",
+            "value": "92.52",
+            "anchor": "scores",
+            "table": 3,
+            "row": 6,
+            "column": 3,
+            "row_header": [
+              1,
+              "UNet++ w/ DS"
+            ],
+            "column_header": [
+              2,
+              "cell nuclei"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "pdf_sha256": "fd3fdf5bf3841b1b4aa033c0b2ba222145f4c47b5f79a3f1cc5a977dea463fdb"
   },
   {
     "id": "2006.11392",
@@ -205,7 +293,51 @@
               "cohort"
             ]
           ]
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "mean Dice",
+            "value": "0.512",
+            "anchor": "unet",
+            "table": 2,
+            "row": 2,
+            "column": 3,
+            "row_header": [
+              2,
+              "U-Net(MICCAI’15) [22]"
+            ],
+            "column_header": [
+              1,
+              "mean Dice"
+            ],
+            "group_header": [
+              2,
+              1,
+              "ColonDB"
+            ]
+          },
+          {
+            "name": "mean IoU",
+            "value": "0.444",
+            "anchor": "unet",
+            "table": 2,
+            "row": 2,
+            "column": 4,
+            "row_header": [
+              2,
+              "U-Net(MICCAI’15) [22]"
+            ],
+            "column_header": [
+              1,
+              "mean IoU"
+            ],
+            "group_header": [
+              2,
+              1,
+              "ColonDB"
+            ]
+          }
+        ]
       },
       {
         "model": [
@@ -240,9 +372,54 @@
               "cohort"
             ]
           ]
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "mean Dice",
+            "value": "0.483",
+            "anchor": "plusplus",
+            "table": 2,
+            "row": 3,
+            "column": 3,
+            "row_header": [
+              2,
+              "U-Net++(TMI’19) [39]"
+            ],
+            "column_header": [
+              1,
+              "mean Dice"
+            ],
+            "group_header": [
+              2,
+              1,
+              "ColonDB"
+            ]
+          },
+          {
+            "name": "mean IoU",
+            "value": "0.410",
+            "anchor": "plusplus",
+            "table": 2,
+            "row": 3,
+            "column": 4,
+            "row_header": [
+              2,
+              "U-Net++(TMI’19) [39]"
+            ],
+            "column_header": [
+              1,
+              "mean IoU"
+            ],
+            "group_header": [
+              2,
+              1,
+              "ColonDB"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "pdf_sha256": "9892ac94c5319bbf3606582124cedc6946cce9afd4624b3d36f433569982c743"
   },
   {
     "id": "1512.03385",
@@ -299,9 +476,28 @@
             ]
           ],
           "external_validation": null
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "Top-1 error (%)",
+            "value": "27.88",
+            "anchor": "scores",
+            "table": 2,
+            "row": 2,
+            "column": 3,
+            "row_header": [
+              1,
+              "18 layers"
+            ],
+            "column_header": [
+              1,
+              "ResNet"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "pdf_sha256": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a"
   },
   {
     "id": "1506.02640",
@@ -353,8 +549,27 @@
             ]
           ],
           "external_validation": null
-        }
+        },
+        "metric_cells": [
+          {
+            "name": "mAP (%)",
+            "value": "63.4",
+            "anchor": "scores",
+            "table": 1,
+            "row": 5,
+            "column": 3,
+            "row_header": [
+              1,
+              "YOLO"
+            ],
+            "column_header": [
+              1,
+              "mAP"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "pdf_sha256": "54bcd2dd05dc618849e8a94d8b88fe3eeb37f80e96e200600d38f1f733931678"
   }
 ]
