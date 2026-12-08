@@ -147,7 +147,7 @@ def index(db, pid, digest, collection):
         cur.executemany(
             """INSERT INTO kb.pdf_enrichment AS e(pid,page,sha256,plan) VALUES (%s,%s,%s,%s)
             ON CONFLICT(pid,page) DO UPDATE SET sha256=excluded.sha256,plan=excluded.plan,
-            completed=false,ocr_text='',next_attempt=now(),last_error=NULL
+            completed=false,ocr_text='',extractor=NULL,next_attempt=now(),last_error=NULL
             WHERE (e.sha256,e.plan) IS DISTINCT FROM (excluded.sha256,excluded.plan)""",
             (
                 (pid, p, digest, Jsonb({"ocr": p in scans, "cells": tables.get(p, [])}))
@@ -196,8 +196,9 @@ def search(db, query):
         for i, uid in enumerate(hits):
             ranks[uid] += 1 / (61 + i)
     rows = db.execute(
-        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.extractor,p.point::text
+        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.extractor,e.extractor,p.point::text
         FROM kb.pdf_passage p JOIN kb.literature_watch w USING(pid)
+        LEFT JOIN kb.pdf_enrichment e ON (e.pid,e.page,e.sha256)=(p.pid,p.page,w.sha256) AND p.extractor='docling-ocr'
         WHERE w.status='indexed' AND p.point=ANY(%s::uuid[])""",
         (list(ranks),),
     )
@@ -212,9 +213,10 @@ def search(db, query):
             "pdf_url": f"{url}#page={page}",
             "page": page,
             "extractor": extractor,
+            "extractor_version": release,
             "passage": text[:420],
         }
-        for pid, title, sha, license_code, source, url, page, text, extractor, _ in sorted(
+        for pid, title, sha, license_code, source, url, page, text, extractor, release, _ in sorted(
             rows, key=lambda row: -ranks[row[-1]]
         )[:5]
     ]

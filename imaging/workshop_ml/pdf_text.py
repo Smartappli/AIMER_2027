@@ -11,11 +11,17 @@ MAX_PAGES = 400
 MAX_TEXT = 800_000
 
 
-def needs_ocr(page, body):
+def needs_ocr(page, text, body):
     # A running title or a page number can coexist with a full-page raster.
-    if sum(char.isalnum() for char in body) >= 64:
+    chars = sum(char.isalnum() for char in body)
+    if chars >= 512:
         return False
     left, bottom, right, top = page.get_bbox()
+    if chars >= 64:
+        margin = (top - bottom) * 0.12
+        middle = text.get_text_bounded(left, bottom + margin, right, top - margin)
+        if sum(char.isalnum() for char in middle) >= 64:
+            return False
     area = (right - left) * (top - bottom)
     covered = 0.0
     for obj in page.get_objects(filter=[FPDF_PAGEOBJ_IMAGE]):
@@ -39,7 +45,7 @@ def inspect_pdf(pdf):
                 if total > MAX_TEXT:
                     raise ValueError("PDF text budget exceeded")
                 body = " ".join(text.get_text_bounded().replace("\x00", "").split())
-                if needs_ocr(page, body):
+                if needs_ocr(page, text, body):
                     scans.append(index + 1)
             for i in range(0, len(body), 1200):
                 result.append((index + 1, i // 1200, body[i : i + 1200]))

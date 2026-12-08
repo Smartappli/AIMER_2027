@@ -101,8 +101,9 @@ def read_cards(papers, models, path=SOURCES):
                 "fields": fields,
                 "pdf_sha256": paper["pdf_sha256"],
             }
-            if fields["metrics"]["status"] == "reported":
-                fields["metrics"]["cells"] = metric_cells(study, passages, paper["pdf_sha256"])
+            cells = metric_cells(study, passages, paper["pdf_sha256"])
+            if cells:
+                fields["metrics"]["cells"] = cells
     return cards
 
 

@@ -13,11 +13,14 @@ from uuid import uuid4
 
 from kb_fixtures import start
 from pypdf import PdfWriter
+from starlette.testclient import TestClient
+from test_literature_watch import example_pdf
 
 from benchmarks import pdf_extraction
 from workshop_ml import (
     docling_page,
     evidence,
+    knowledge,
     literature_watch,
     pdf_enrichment,
     pdf_library,
@@ -80,6 +83,105 @@ def image_extract(raw, page, plan):
 
 
 class TableEvidenceTests(unittest.TestCase):
+    def test_only_the_requested_page_enters_ocr_and_oversize_or_empty_results_are_handled(self):
+        raw = example_pdf()
+        doc = SimpleNamespace(
+            pages={1: object()},
+            export_to_markdown=lambda: "<!-- image -->\n segmentation\x00  result",
+        )
+
+        def backend(stream, full_page, languages):
+            self.assertEqual(
+                pdf_text.passages(stream.getvalue()),
+                [(1, 0, "Independent polyp segmentation validation cohort")],
+            )
+            self.assertEqual(languages, ["eng", "fra"])
+            return doc, "docling-fixture"
+
+        with (
+            patch.object(docling_page, "read_document", side_effect=backend),
+            patch.dict(os.environ, {"DOCLING_OCR_LANGUAGES": "eng,fra"}),
+        ):
+            plan = {"ocr": True, "cells": []}
+            self.assertEqual(docling_page.convert_page(raw, 2, plan)["text"], "segmentation result")
+            self.assertEqual(docling_page.convert_page(raw, 2, plan | {"ocr": False})["text"], "")
+            doc.export_to_markdown = lambda: "<!-- image --> ##"
+            self.assertEqual(docling_page.convert_page(raw, 2, plan)["text"], "")
+            doc.export_to_markdown = lambda: "x" * 50_001
+            with self.assertRaisesRegex(ValueError, "text exceeds"):
+                docling_page.convert_page(raw, 2, plan)
+            doc.pages = {}
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                docling_page.convert_page(raw, 2, plan)
+            with self.assertRaisesRegex(ValueError, "physical PDF page"):
+                docling_page.convert_page(raw, 3, plan)
+            with (
+                patch.object(docling_page, "MAX_PDF", 20),
+                self.assertRaisesRegex(ValueError, "budget"),
+            ):
+                docling_page.convert_page(raw, 1, plan)
+            with (
+                patch.dict(os.environ, {"DOCLING_OCR_LANGUAGES": "xx"}),
+                self.assertRaisesRegex(ValueError, "languages"),
+            ):
+                docling_page.convert_page(raw, 1, plan)
+
+    def test_a_native_margin_and_small_logos_do_not_define_the_scan_body(self):
+        image = SimpleNamespace(get_bounds=lambda: (0, 0, 500, 700))
+        page = SimpleNamespace(get_bbox=lambda: (0, 0, 500, 700), get_objects=lambda **kw: [image])
+        text = SimpleNamespace(get_text_bounded=lambda *bounds: "")
+        self.assertTrue(pdf_text.needs_ocr(page, text, "Header" * 21))
+        text.get_text_bounded = lambda *bounds: "Content" * 20
+        self.assertFalse(pdf_text.needs_ocr(page, text, "Content" * 20))
+        self.assertFalse(pdf_text.needs_ocr(page, text, "Content" * 120))
+        image.get_bounds = lambda: (0, 0, 10, 10)
+        self.assertFalse(pdf_text.needs_ocr(page, text, "Page 1"))
+
+    def test_catalogue_rejects_missing_duplicate_or_misattributed_metric_coordinates(self):
+        paper = json.loads(evidence.SOURCES.read_text(encoding="utf-8"))[1]
+        study = paper["studies"][0]
+        source = {
+            k: {"page": p, "quote": q, "url": "source"}
+            for k, (p, _, q) in paper["passages"].items()
+        }
+        cell = study["metric_cells"][0]
+        for variant in ([], [cell, cell], [cell | {"row": 0}], [cell | {"value": "92.52"}]):
+            with self.subTest(variant=variant), self.assertRaises(ValueError):
+                evidence.metric_cells(
+                    study | {"metric_cells": variant}, source, paper["pdf_sha256"]
+                )
+        self.assertEqual(
+            evidence.metric_cells(
+                study | {"fields": {"metrics": None}, "metric_cells": []},
+                source,
+                paper["pdf_sha256"],
+            ),
+            [],
+        )
+
+    def test_detached_caption_requires_a_unique_nearby_table_on_the_same_column(self):
+        def located(left, top, right, bottom):
+            box = SimpleNamespace(l=left, t=top, r=right, b=bottom)
+            return [SimpleNamespace(bbox=SimpleNamespace(to_top_left_origin=lambda h: box))]
+
+        title = SimpleNamespace(text="Table 2. Results", prov=located(15, 100, 170, 113))
+        target = SimpleNamespace(
+            caption_text=lambda d: "Figure 4. Chart", prov=located(20, 120, 190, 195)
+        )
+        other = SimpleNamespace(caption_text=lambda d: "", prov=located(220, 120, 370, 195))
+        doc = SimpleNamespace(
+            pages={1: SimpleNamespace(size=SimpleNamespace(height=792))},
+            tables=[target, other],
+            texts=[title, SimpleNamespace(text="Table 2 shows the results", prov=title.prov)],
+        )
+        self.assertEqual(docling_page.adjacent_captions(doc), [title.text, ""])
+        other.prov = target.prov
+        self.assertNotIn(title.text, docling_page.adjacent_captions(doc))
+        other.prov = []
+        doc.texts.append(SimpleNamespace(text="Table 3. Other results", prov=title.prov))
+        self.assertNotIn(title.text, docling_page.adjacent_captions(doc))
+        self.assertEqual(docling_page.inspect_tables(doc, []), [])
+
     def test_numeric_value_requires_one_table_and_the_exact_model_and_column(self):
         labels = (("Group", "Model", "Dice"), ("Alpha", "Iris", "0.72"), ("", "Aspen", "0.72"))
         grid = [[SimpleNamespace(text=t, row_span=1, col_span=1) for t in line] for line in labels]
@@ -180,6 +282,121 @@ class TableEvidenceTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("LITERATURE_OBJECT_ENDPOINT"), "requires the research PDF library")
 class EnrichmentIntegrationTests(unittest.TestCase):
+    def test_api_exposes_the_checked_cell_only_on_its_own_study_and_model(self):
+        start()
+        card = evidence.approved_cards()["smp", "unet", "2006.11392", "colondb"]
+        cell = card["fields"]["metrics"]["cells"][0]
+        result = {
+            "extractor": "docling-test",
+            "metrics": [
+                {
+                    "table": 2,
+                    "row": 2,
+                    "column": 3,
+                    "status": "confirmed",
+                    "observed": {"value": "0.512"},
+                }
+            ],
+        }
+        with terminology.connect() as db:
+            pdf_enrichment.save_checks(db, card["pdf_sha256"], 7, [cell], result)
+
+        def cleanup():
+            with terminology.connect() as db:
+                db.execute(
+                    "DELETE FROM kb.metric_extraction WHERE sha256=%s", (card["pdf_sha256"],)
+                )
+
+        self.addCleanup(cleanup)
+        with TestClient(knowledge.app) as api:
+            data = api.post(
+                "/recommend",
+                json={
+                    "q": "Compare polyp segmentation in colonoscopy",
+                    "goal": "segmentation",
+                    "annotations": "masks",
+                    "audience": "analyst",
+                },
+            ).json()
+            targets = {item["model"]: item for item in data["advice"]["candidates"]}
+            self.assertEqual(targets["unet"]["focus"]["cells"][0]["extraction_status"], "confirmed")
+            self.assertNotIn("extraction_status", targets["unetplusplus"]["focus"]["cells"][0])
+            search = api.get("/search", params={"model": "unet"}).json()
+            returned = [
+                s
+                for model in search["matches"]
+                for ref in model["references"]
+                for s in ref["studies"]
+                if s["publication_id"] == "2006.11392" and s["model"] == "unet"
+            ]
+            self.assertEqual(returned[0]["fields"]["metrics"]["cells"][0]["column"], 3)
+            self.assertEqual(
+                returned[0]["fields"]["metrics"]["cells"][0]["extractor"], "docling-test"
+            )
+
+    def test_operator_checks_exact_local_edition_and_the_watch_seeds_reviewed_editions(self):
+        start()
+        card = copy.deepcopy(
+            evidence.approved_cards()["smp", "unetplusplus", "1807.10165", "asu-mayo-polyps"]
+        )
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "local.pdf"
+        path.write_bytes(example_pdf())
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        card["pdf_sha256"] = digest
+        self.enterContext(patch.object(evidence, "approved_cards", return_value={"local": card}))
+        cell = card["fields"]["metrics"]["cells"][0]
+        result = {
+            "text": "",
+            "extractor": "docling-test",
+            "metrics": [
+                {
+                    "table": cell["table"],
+                    "row": cell["row"],
+                    "column": cell["column"],
+                    "status": "needs_review",
+                    "observed": {"value": "different"},
+                }
+            ],
+        }
+        with patch.object(pdf_enrichment, "extract", return_value=result):
+            pdf_enrichment.main(["--evidence-pdf", str(path)])
+        with terminology.connect() as db:
+            checks = evidence.metric_checks(db, [{"references": [{"id": card["publication_id"]}]}])
+            self.assertEqual(checks[evidence.cell_id(digest, cell)][1], "needs_review")
+            self.assertEqual(evidence.metric_checks(db, []), {})
+            self.assertFalse(
+                db.execute(
+                    "SELECT 1 FROM kb.literature_watch WHERE sha256=%s", (digest,)
+                ).fetchone()
+            )
+            db.execute("DELETE FROM kb.metric_extraction WHERE sha256=%s", (digest,))
+        with (
+            patch.dict(os.environ, {"LITERATURE_LIVE": "1"}),
+            patch.object(literature_watch, "discover"),
+            patch.object(literature_watch, "fetch_one", return_value=False),
+            patch.object(literature_watch, "index_one", return_value=False),
+        ):
+            literature_watch.cycle(["medical imaging"], 1)
+            literature_watch.cycle(["medical imaging"], 1)
+        with terminology.connect() as db:
+            self.assertEqual(
+                db.execute(
+                    "SELECT revision FROM kb.literature_watch WHERE pid=%s",
+                    (card["publication_id"],),
+                ).fetchall(),
+                [(card["version"],)],
+            )
+            db.execute("DELETE FROM kb.literature_watch WHERE pid=%s", (card["publication_id"],))
+        with patch.object(pdf_enrichment, "process_one", side_effect=[True, False]) as step:
+            pdf_enrichment.main([])
+            self.assertEqual(step.call_count, 2)
+        with (
+            patch.object(pdf_enrichment, "process_one", return_value=False),
+            patch.object(pdf_enrichment.time, "sleep", side_effect=KeyboardInterrupt),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            pdf_enrichment.main(["--watch"])
+
     def test_native_then_ocr_retry_reindex_and_metric_provenance(self):
         collection = start()
         temp = self.enterContext(tempfile.TemporaryDirectory())
