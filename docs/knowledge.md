@@ -13,7 +13,7 @@ The evidence agent marks a catalogue citation when the live search returns the s
 
 ## Verify a running search
 
-Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segmentation** and enter `polyp segmentation` in **Public research keywords**. To inspect the same response, open a Python shell in the running service with `docker compose exec knowledge python` and enter this example.
+Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segmentation** and enter `polyp segmentation` in **Public research keywords**. To inspect the same response, open a Python shell in the running service with `docker compose -p aimer -f compose.knowledge.yaml exec knowledge python` and enter this example.
 
 ```python
 import httpx
@@ -63,6 +63,8 @@ Supply independent `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` and `NEO4J_PASSWORD
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index
 ```
+
+The knowledge API, graph indexer, PostgreSQL, Qdrant and Neo4j use the `unless-stopped` restart policy. After a Docker restart, use `docker compose -p aimer -f compose.knowledge.yaml ps` to check their state and repeat the [running search check](#verify-a-running-search) to confirm that the published catalogue and ontology are available.
 
 For a single incoming archive, set `ATHENA_EXPORT_DIR` to an existing directory (for example `D:/OMOP` on Windows). The importer mounts it read-only, waits for one stable ZIP with a readable central directory, validates the input during streaming and exits after importing it. Keep only the intended ZIP in this inbox. Run the same command with `--force-recreate athena-import` for a subsequent release.
 
