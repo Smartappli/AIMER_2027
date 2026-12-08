@@ -1,6 +1,4 @@
 {
-  "2002.12416": "Learning in the Frequency Domain",
-  "2206.01653": "Metrics Reloaded: Recommendations for image analysis validation",
   "1409.1556": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
   "1505.04597": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
   "1506.02640": "You Only Look Once: Unified, Real-Time Object Detection",
@@ -61,6 +59,7 @@
   "1912.11370": "Big Transfer (BiT): General Visual Representation Learning",
   "2001.06268": "Compounding the Performance Improvements of Assembled Techniques in a Convolutional Neural Network",
   "2002.08258": "Knapsack Pruning with Inner Distillation",
+  "2002.12416": "Learning in the Frequency Domain",
   "2003.02838": "Accelerator-aware Neural Network Design using AutoML",
   "2003.13630": "TResNet: High Performance GPU-Dedicated Architecture",
   "2003.13678": "Designing Network Design Spaces",
@@ -137,6 +136,7 @@
   "2205.01972": "Sequencer: Deep LSTM for Image Classification",
   "2205.14756": "EfficientViT: Multi-Scale Linear Attention for High-Resolution Dense Prediction",
   "2206.01191": "EfficientFormer: Vision Transformers at MobileNet Speed",
+  "2206.01653": "Metrics Reloaded: Recommendations for image analysis validation",
   "2206.02680": "Separable Self-attention for Mobile Vision Transformers",
   "2206.04040": "MobileOne: An Improved One millisecond Mobile Backbone",
   "2206.09959": "Global Context Vision Transformers",
@@ -155,6 +155,7 @@
   "2212.08013": "FlexiViT: One Model for All Patch Sizes",
   "2212.08059": "Rethinking Vision Transformers for MobileNet Size and Speed",
   "2301.00808": "ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders",
+  "2301.01146": "Rethinking Mobile Block for Efficient Attention-based Models",
   "2301.08243": "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture",
   "2302.05442": "Scaling Vision Transformers to 22 Billion Parameters",
   "2303.03667": "Run, Don't Walk: Chasing Higher FLOPS for Faster Neural Networks",
@@ -201,6 +202,7 @@
   "2411.15241": "EfficientViM: Efficient Vision Mamba with Hidden State Mixer based State Space Duality",
   "2412.03555": "PaliGemma 2: A Family of Versatile VLMs for Transfer",
   "2412.05271": "Expanding Performance Boundaries of Open-Source Multimodal Models with Model, Data, and Test-Time Scaling",
+  "2412.06674": "EMOv2: Pushing 5M Vision Model Frontier",
   "2412.07679": "RADIOv2.5: Improved Baselines for Agglomerative Vision Foundation Models",
   "2501.15369": "iFormer: Integrating ConvNet and Transformer for Mobile Application",
   "2502.14786": "SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features",
@@ -222,5 +224,6 @@
   "2609.00111": "Qwen-Drive-1.0: An Initial Step towards a Vision-Language Foundation Model for Autonomous Driving",
   "2609.19969": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression",
   "https://docs.ultralytics.com/tasks/detect/": "Ultralytics object detection",
+  "https://doi.org/10.1109/ICCV51701.2025.01852": "An Efficient Hybrid Vision Transformer for TinyML Applications",
   "https://ieeexplore.ieee.org/document/9201310": "MA-Net: A Multi-Scale Attention Network for Liver and Tumor Segmentation"
 }

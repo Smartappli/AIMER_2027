@@ -10,14 +10,15 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from workshop_ml.catalog import EVIDENCE, MANET, YOLO, inventory
+from workshop_ml.catalog import EVIDENCE, MANET, VERIFIED_DOIS, YOLO, inventory
 
 
 def main():
     identifiers = sorted(
-        {pid for *_, refs in inventory() for pid in refs if not pid.startswith("https://")}
+        {pid for *_, refs in inventory() for pid in refs if re.fullmatch(r"\d{4}\.\d{4,5}", pid)}
     )
     titles = {
+        **VERIFIED_DOIS,
         MANET: "MA-Net: A Multi-Scale Attention Network for Liver and Tumor Segmentation",
         YOLO: "Ultralytics object detection",
     }

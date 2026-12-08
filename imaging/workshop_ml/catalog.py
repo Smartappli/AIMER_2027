@@ -25,6 +25,9 @@ DECODERS = {
 }
 MANET = "https://ieeexplore.ieee.org/document/9201310"
 YOLO = "https://docs.ultralytics.com/tasks/detect/"
+VERIFIED_DOIS = {
+    "https://doi.org/10.1109/ICCV51701.2025.01852": "An Efficient Hybrid Vision Transformer for TinyML Applications",
+}
 ENCODER_FAMILIES = {
     "efficientnet": "1905.11946",
     "tf_efficientnet": "1905.11946",
@@ -42,7 +45,9 @@ def inventory():
     cards = json.loads((EVIDENCE / "timm-cards.json").read_text())
     docs = json.loads((EVIDENCE / "timm-docs.json").read_text(encoding="utf-8"))
     if docs["version"] != timm.__version__:
-        raise ValueError("Refresh the bibliography for the installed timm version")
+        raise ValueError(
+            f"Bibliography {docs['version']} does not match timm {timm.__version__}. Run python tools/refresh_literature.py --catalog-only from imaging/."
+        )
     families = {
         model: (family, entry["papers"])
         for family, entry in docs["families"].items()
