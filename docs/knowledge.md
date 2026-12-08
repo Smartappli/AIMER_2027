@@ -4,6 +4,8 @@ The workshop answers a model-selection question by finding public papers and fol
 
 ## How retrieval works
 
+The [scientific search diagram](architecture.md#scientific-search-and-evidence) shows how the local stores, the two public agents and the optional private generator contribute to an answer.
+
 1. An architecture name resolves directly to the installed model catalogue. For a research topic, PostgreSQL ranks titles and abstracts using full-text search. Qdrant searches the same corpus with cosine similarity. Latent semantic indexing learns a 64-dimensional basis (or fewer dimensions for a small corpus) from those papers. It runs locally and needs no external embedding credentials.
 2. With a vocabulary installed, the retriever resolves normalized phrases, synonyms and codes against OMOP. Neo4j executes a parameterized Cypher traversal. A path can follow a direct mention, one immediate SNOMED CT descendant or an active `Maps to` relationship. It then follows the paper’s attributed citation to the model. The response exposes the publication, source and destination codes, relationship and vocabulary release. A mention describes text in a paper. Read its context before interpreting it as evidence.
 3. Reciprocal rank fusion combines lexical, vector and graph results. The graph provides a local, inspectable path for entity-centred questions. Global community summaries would address a different question, such as themes across all papers. The current benchmark evaluates retrieval for individual research questions. [Microsoft GraphRAG query modes](https://microsoft.github.io/graphrag/query/overview/) · [Qdrant hybrid search](https://qdrant.tech/documentation/search/hybrid-queries/)

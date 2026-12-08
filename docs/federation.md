@@ -2,6 +2,8 @@
 
 The workshop offers independent fine-tuning, successive training and Flower federated averaging. Each owner authorizes local training. The site worker reads annotations from its own mounted directory.
 
+The [architecture guide](architecture.md#cross-institution-training-and-release) maps the roles of the portal, the site workers and the three independent model evaluators.
+
 ## Start a cross-hospital study
 
 1. Train a segmentation or counting model in the imaging workshop. A completed federated segmentation run can also be the starting model. A counting report contains detections and cannot serve as a checkpoint.
