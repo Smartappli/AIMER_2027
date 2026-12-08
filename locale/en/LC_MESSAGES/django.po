@@ -1008,3 +1008,93 @@ msgstr "No matching passage in this knowledge base."
 
 msgid "Read the matching passages"
 msgstr "Read the matching passages"
+
+msgid "Study team"
+msgstr "Study team"
+
+msgid "Physician"
+msgstr "Physician"
+
+msgid "Researcher"
+msgstr "Researcher"
+
+msgid "Data analyst"
+msgstr "Data analyst"
+
+msgid "To be specified"
+msgstr "To be specified"
+
+msgid "Pixel masks"
+msgstr "Pixel masks"
+
+msgid "One label per image"
+msgstr "One label per image"
+
+msgid "Boxes or polygons per object"
+msgstr "Boxes or polygons per object"
+
+msgid "One point per object"
+msgstr "One point per object"
+
+msgid "Total count per image"
+msgstr "Total count per image"
+
+msgid "Unlabelled images"
+msgstr "Unlabelled images"
+
+msgid "Available annotations"
+msgstr "Available annotations"
+
+msgid "Reading perspective"
+msgstr "Reading perspective"
+
+msgid "What do you want to measure or predict?"
+msgstr "What do you want to measure or predict?"
+
+msgid "Describe the research objective without patient identifiers. Your question stays in the local search."
+msgstr "Describe the research objective without patient identifiers. Your question stays in the local search."
+
+msgid "With a private base selected, only the structured choices go to the public catalogue."
+msgstr "With a private base selected, only the structured choices go to the public catalogue."
+
+msgid "Models to compare"
+msgstr "Models to compare"
+
+msgid "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate."
+msgstr "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate."
+
+msgid "The selected annotations do not directly support training for this task in the workshop."
+msgstr "The selected annotations do not directly support training for this task in the workshop."
+
+msgid "Confirm the available annotations before training these candidates."
+msgstr "Confirm the available annotations before training these candidates."
+
+msgid "Local input profile (optional JSON)"
+msgstr "Local input profile (optional JSON)"
+
+msgid "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search."
+msgstr "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search."
+
+msgid "Input data profile"
+msgstr "Input data profile"
+
+msgid "Width × height in pixels"
+msgstr "Width × height in pixels"
+
+msgid "Planes per image"
+msgstr "Planes per image"
+
+msgid "Check image and mask alignment before comparing segmentation models."
+msgstr "Check image and mask alignment before comparing segmentation models."
+
+msgid "Split the dataset by image format before choosing a pipeline."
+msgstr "Split the dataset by image format before choosing a pipeline."
+
+msgid "Identify the labelled subset or complete the annotations for the selected task."
+msgstr "Identify the labelled subset or complete the annotations for the selected task."
+
+msgid "Passages from the research PDF library"
+msgstr "Passages from the research PDF library"
+
+msgid "Download the archived PDF"
+msgstr "Download the archived PDF"

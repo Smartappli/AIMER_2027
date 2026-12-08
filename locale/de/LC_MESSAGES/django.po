@@ -1008,3 +1008,93 @@ msgstr "Keine passende Textstelle in dieser Wissensbasis."
 
 msgid "Read the matching passages"
 msgstr "Passende Textstellen lesen"
+
+msgid "Study team"
+msgstr "Studienteam"
+
+msgid "Physician"
+msgstr "Ärztlicher Dienst"
+
+msgid "Researcher"
+msgstr "Forschende"
+
+msgid "Data analyst"
+msgstr "Datenanalyse"
+
+msgid "To be specified"
+msgstr "Noch offen"
+
+msgid "Pixel masks"
+msgstr "Pixelmasken"
+
+msgid "One label per image"
+msgstr "Eine Kennzeichnung pro Bild"
+
+msgid "Boxes or polygons per object"
+msgstr "Rahmen oder Polygone pro Objekt"
+
+msgid "One point per object"
+msgstr "Ein Punkt pro Objekt"
+
+msgid "Total count per image"
+msgstr "Gesamtzahl pro Bild"
+
+msgid "Unlabelled images"
+msgstr "Bilder ohne Annotation"
+
+msgid "Available annotations"
+msgstr "Verfügbare Annotationen"
+
+msgid "Reading perspective"
+msgstr "Perspektive"
+
+msgid "What do you want to measure or predict?"
+msgstr "Was möchten Sie messen oder vorhersagen?"
+
+msgid "Describe the research objective without patient identifiers. Your question stays in the local search."
+msgstr "Beschreiben Sie das Forschungsziel ohne Patientenkennungen. Ihre Frage bleibt in der lokalen Suche."
+
+msgid "With a private base selected, only the structured choices go to the public catalogue."
+msgstr "Bei einer privaten Wissensdatenbank werden nur die strukturierten Angaben an den öffentlichen Katalog übermittelt."
+
+msgid "Models to compare"
+msgstr "Zu vergleichende Modelle"
+
+msgid "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate."
+msgstr "Die geprüften Studien im Katalog liefern zu wenig Evidenz für diese Anfrage. Das Literaturverzeichnis hilft bei der weiteren Recherche."
+
+msgid "The selected annotations do not directly support training for this task in the workshop."
+msgstr "Für das Training dieser Aufgabe im Workshop müssen die gewählten Annotationen präzisiert oder ergänzt werden."
+
+msgid "Confirm the available annotations before training these candidates."
+msgstr "Prüfen Sie die verfügbaren Annotationen vor dem Training dieser Modelle."
+
+msgid "Local input profile (optional JSON)"
+msgstr "Lokales Datenprofil (optionale JSON-Datei)"
+
+msgid "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search."
+msgstr "Erstellen Sie das Profil vor Ort aus Ihren Bildern. Fügen Sie den aggregierten Bericht hinzu, um Format, Abmessungen und Annotationen für diese Suche zu prüfen."
+
+msgid "Input data profile"
+msgstr "Profil der Eingabedaten"
+
+msgid "Width × height in pixels"
+msgstr "Breite × Höhe in Pixeln"
+
+msgid "Planes per image"
+msgstr "Ebenen pro Bild"
+
+msgid "Check image and mask alignment before comparing segmentation models."
+msgstr "Prüfen Sie die Ausrichtung von Bildern und Masken vor dem Vergleich der Segmentierungsmodelle."
+
+msgid "Split the dataset by image format before choosing a pipeline."
+msgstr "Teilen Sie den Datensatz vor der Wahl des Verfahrens nach Bildformat auf."
+
+msgid "Identify the labelled subset or complete the annotations for the selected task."
+msgstr "Bestimmen Sie die annotierte Teilmenge oder vervollständigen Sie die Annotationen für die gewählte Aufgabe."
+
+msgid "Passages from the research PDF library"
+msgstr "Passagen aus der wissenschaftlichen PDF-Bibliothek"
+
+msgid "Download the archived PDF"
+msgstr "Archivierte PDF herunterladen"

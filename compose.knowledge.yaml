@@ -52,7 +52,43 @@ services:
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      LITERATURE_OBJECT_ENDPOINT: ${LITERATURE_OBJECT_ENDPOINT:-http://knowledge-rustfs:9000}
+      LITERATURE_OBJECT_ACCESS_KEY: ${LITERATURE_OBJECT_ACCESS_KEY:-}
+      LITERATURE_OBJECT_SECRET_KEY: ${LITERATURE_OBJECT_SECRET_KEY:-}
+      LITERATURE_OBJECT_BUCKET: ${LITERATURE_OBJECT_BUCKET:-aimer-literature}
     command: ["sh", "-ec", "python -m workshop_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 workshop_ml.knowledge:app"]
+  knowledge-rustfs:
+    image: rustfs/rustfs:1.0.7
+    profiles: [literature-watch]
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${LITERATURE_OBJECT_ACCESS_KEY:-}
+      RUSTFS_SECRET_KEY: ${LITERATURE_OBJECT_SECRET_KEY:-}
+    volumes: [knowledge-pdfs:/data]
+  literature-watch:
+    image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
+    profiles: [literature-watch]
+    restart: unless-stopped
+    depends_on:
+      knowledge: {condition: service_started}
+      knowledge-rustfs: {condition: service_started}
+    environment:
+      PGHOST: knowledge-postgres
+      PGDATABASE: aimer_knowledge
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?}
+      LITERATURE_OBJECT_ENDPOINT: ${LITERATURE_OBJECT_ENDPOINT:-http://knowledge-rustfs:9000}
+      LITERATURE_OBJECT_ACCESS_KEY: ${LITERATURE_OBJECT_ACCESS_KEY:-}
+      LITERATURE_OBJECT_SECRET_KEY: ${LITERATURE_OBJECT_SECRET_KEY:-}
+      LITERATURE_OBJECT_BUCKET: ${LITERATURE_OBJECT_BUCKET:-aimer-literature}
+      LITERATURE_LIVE: ${LITERATURE_LIVE:-1}
+      LITERATURE_WATCH_TOPICS: ${LITERATURE_WATCH_TOPICS:-polyp segmentation,medical image classification,cell counting}
+      LITERATURE_WATCH_INTERVAL: ${LITERATURE_WATCH_INTERVAL:-86400}
+      UNPAYWALL_EMAIL: ${UNPAYWALL_EMAIL:-}
+      LITERATURE_PDF_HOSTS: ${LITERATURE_PDF_HOSTS:-}
+    command: ["python", "-m", "workshop_ml.literature_watch", "--watch"]
   knowledge-graph-index:
     image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
     restart: unless-stopped
@@ -85,6 +121,7 @@ services:
         bind: {create_host_path: false}
     command: ["python", "-m", "workshop_ml.terminology", "/athena", "--wait-for-zip"]
 volumes:
+  knowledge-pdfs:
   knowledge-graph:
   knowledge-postgres-data:
   knowledge-vectors:

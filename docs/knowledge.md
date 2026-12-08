@@ -2,6 +2,60 @@
 
 The workshop answers a model-selection question by finding public papers and following their attributed links to installed timm, SMP and Ultralytics models. The knowledge service has its own PostgreSQL 19 database. It holds titles, abstracts, identifiers, upstream attribution, available reuse information, models and citation scopes. Qdrant holds a UUID and a dense vector for each publication. A dedicated Neo4j Community database stores the publication and terminology edges used for local GraphRAG. The institutional databases and medical object store are separate.
 
+## Choosing models for a study
+
+Open **Scientific catalogue** and describe what you want to measure. Select the task, image format and available annotations. For example, enter *Which models could segment colorectal polyps on colonoscopy images?*, select segmentation, 2D and pixel masks, and optionally approve `polyp segmentation colonoscopy` for public literature discovery. A model identifier is optional.
+
+**Models to compare** shows up to three candidates with a reviewed study for the exact catalogue model. For the example above, both U-Net and U-Net++ have a published CVC-ColonDB evaluation. Its 380 images came from 15 sequences. The source documents a held-out dataset. Establishing independence between hospitals requires further evidence. Open the linked passage to check the population and each model's own metrics. [Reviewed study, PDF](https://arxiv.org/pdf/2006.11392v4#page=7)
+
+The reading perspective changes the follow-up question and highlights one field from the same study. Physicians see the population, researchers see the external validation, and data analysts see the reported metrics. The study-team view highlights annotations. The complete evidence card remains available in each view. Classification studies on ImageNet and detection studies on PASCAL VOC carry their original population labels.
+
+| Stage | What the workshop supplies |
+| --- | --- |
+| Clarify the task | Questions in English, French, Dutch or German check whether pixel masks, image labels or per-instance boxes or polygons are available. An unknown annotation type yields a provisional shortlist. An incompatible type yields a clarification. |
+| Retrieve studies | Local search accepts the full research question. PubMed searches approved terms in titles and abstracts. arXiv searches them in abstracts. Each agent can broaden an empty result once. Privately scoped sources use their own access-controlled passage search. |
+| Compare candidates | The optional local generator uses a task-specific comparison prompt with supplied public records. The server verifies cited identifiers. A shortlist entry requires a model-bound, reviewed study. Recognised subject terms are matched to the reviewed population and annotations. Unrecognised topics and unmatched populations can still return bibliography for investigation. |
+
+The presentations share one evidence policy. A paper found in live discovery enters the reading list. A reviewed model–study link is required before its findings can support a candidate. Seven reviewed model–study pairs currently cover four models. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
+
+### Profile the input data on site
+
+Prepare a local manifest with a `cases` list. Each case has a relative `image` path and optionally a `mask`, an image-level `label`, or a `planes` list of reference boxes in the [counting benchmark format](benchmark.md#evaluate-a-private-dataset). Run this command in the imaging environment and attach the resulting JSON to the scientific catalogue form.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > input-profile.json
+```
+
+The site profiler measures image counts, format, ranges of width, height and slice count, annotation coverage and image–mask grid alignment. It uses the same image readers and alignment check as segmentation training. The uploaded summary accepts only the versioned schema and numeric aggregates. The portal sends the derived image format, annotation category and review status to the catalogue. A mixed format, incomplete reference labels or misaligned masks prompts a data review before suggesting training candidates. Class names, paths, pixels and DICOM identifiers stay on site. Label correctness and cohort independence require separate assessment.
+
+## Watch, retrieve and index research PDFs
+
+The indexing worker uses PDFium. A paired benchmark compares its page citations, model–cohort attribution, scan handling and resource usage with Docling. [PDF extraction evaluation](pdf-extraction.md)
+
+The optional `literature-watch` service maintains a shared library of reusable scientific PDFs. It runs once at startup and then daily by default. Configure `LITERATURE_OBJECT_ACCESS_KEY` and `LITERATURE_OBJECT_SECRET_KEY` for the dedicated RustFS service. Set `UNPAYWALL_EMAIL` to an institutional contact to enable DOI fallback. The portal uses its own membership check to serve archived PDFs.
+
+```sh
+docker compose --profile literature-watch up -d --build knowledge knowledge-rustfs literature-watch
+docker compose logs literature-watch
+```
+
+| Agent | Input and handoff |
+| --- | --- |
+| Literature watch | Searches recent arXiv and PubMed results for the configured public topics. Up to four results per provider and topic enter a PostgreSQL queue keyed by publication ID. The default topics cover segmentation, classification and counting. |
+| Article retrieval | Checks versioned arXiv license metadata or resolves a PMID to the official PMC Open Data dataset. A DOI can locate additional open copies through Unpaywall. The agent fetches PDF bytes over HTTPS, stores them under their SHA-256 digest in RustFS, and records the source URL and license evidence. |
+| Article indexing | Reads the stored bytes, verifies the digest and extracts text in a bounded subprocess. PostgreSQL stores passages with page numbers. Qdrant indexes passage vectors under the active catalogue projection. Catalogue rebuilds make previously indexed documents eligible for reindexing. |
+
+Set `LITERATURE_WATCH_TOPICS` to comma-separated public keywords and `LITERATURE_WATCH_INTERVAL` to seconds. Search is bounded recent-result monitoring. Run a single cycle with `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --topic "polyp segmentation" --limit 4`. `LITERATURE_LIVE=0` pauses acquisition. Already indexed passages remain searchable locally.
+
+The automatic shared-library policy accepts CC0, CC BY and CC BY-SA copies. The resolver validates HTTPS destinations and redirects against configured scholarly hosts. Add an institutional repository host through `LITERATURE_PDF_HOSTS` when needed. A publisher login page or an unresolved DOI leaves the article awaiting access. The service retries missing copies after seven days and transient failures after one hour when the next cycle runs. Each worker locks one queue row at a time. The queue retains its handoff between restarts. [arXiv licensing](https://info.arxiv.org/help/license/index.html) · [PMC distribution and licenses](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/) · [Unpaywall DOI service](https://unpaywall.org/products/api)
+
+In the catalogue, search for a subject and open **Passages from the research PDF library**. Each excerpt shows its source page and a link to the archived PDF. Verify the study design before curating a model–study card. PDF keywords alone never establish an annotation method, a performance metric or external validation for a model. A PDF with no extractable text is marked `no_text`. Back up the RustFS bucket, PostgreSQL and Qdrant together. Operators can inspect progress in PostgreSQL.
+
+```sql
+SELECT status, count(*) FROM kb.literature_watch GROUP BY status ORDER BY status;
+SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watch ORDER BY seen_at DESC LIMIT 20;
+```
+
 ## Workspace knowledge bases
 
 Sign in on a hospital or team subdomain and open **Scientific catalogue → Workspace knowledge bases**. Every member can create a **Personal** base. The workspace owner can also create a **Group** base and select readers from active members, or an **Entire workspace** base for all members. A user who belongs to two hospitals has independent bases and rights in each. The workspace owner has no automatic access to another person's personal base. The creator manages a group or personal base, and the current workspace owner manages workspace-wide sources.
@@ -31,16 +85,22 @@ Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segm
 ```python
 import httpx
 
-query = {"goal": "segmentation", "format": "2d", "lang": "en", "public_query": "polyp segmentation"}
+query = {
+    "q": "Which models could segment colorectal polyps on colonoscopy images?",
+    "goal": "segmentation", "format": "2d", "annotations": "masks", "audience": "researcher",
+    "lang": "en", "public_query": "polyp segmentation colonoscopy",
+}
 response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=45)
 response.raise_for_status()
 answer = response.json()
 print({key: answer[key] for key in ("catalog_status", "vector_status", "graph_status", "generation_status")})
 print([(source["source"], source["status"], len(source["publications"])) for source in answer["literature"]])
+print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"]["candidates"]])
 ```
 
 | Response field | Interpretation |
 | --- | --- |
+| `advice` | `candidates`, `provisional`, `needs_annotations` or `insufficient_evidence`, plus the follow-up question and cited studies. |
 | `catalog_status` | `ok` means PostgreSQL answered. The result can contain zero matching models. |
 | `vector_status` | `ready` means the dense branch completed. `not_requested` is normal for direct model lookups. When Qdrant is unavailable, the service keeps PostgreSQL results and available ontology paths. |
 | `graph_status` | `ready` indicates a published ontology traversal. `no_match` means the vocabulary contained no matching active term. `pending`, `no_vocabulary` and `unavailable` identify separate operational conditions. |

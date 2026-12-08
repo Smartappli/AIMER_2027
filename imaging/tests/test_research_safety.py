@@ -35,6 +35,8 @@ class ResearchGuardTests(unittest.TestCase):
                 {"model": "Jane Doe"},
                 {"format": "text"},
                 {"lang": "es"},
+                {"annotations": "private text"},
+                {"audience": "unknown role"},
                 {"goal": "count", "hospital": "site"},
                 None,
                 ["count"],
@@ -83,7 +85,7 @@ class ResearchGuardTests(unittest.TestCase):
                 self.assertEqual(asyncio.run(agent.ainvoke("Polyp Segmentation")), hit)
                 self.assertEqual(
                     [x.args for x in fetch.await_args_list],
-                    [(source, "polyp segmentation"), (source, expanded)],
+                    [(source, expanded.replace(" OR ", " AND ")), (source, expanded)],
                 )
             with patch.object(literature, "search_source", side_effect=TimeoutError):
                 self.assertEqual(
@@ -208,6 +210,136 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
     def setUpClass(cls):
         start()
         synthetic()
+
+    def test_advice_selects_the_study_for_the_question_in_all_four_languages(self):
+        requests = (
+            (
+                "fr",
+                "Quels modèles pour segmenter les polypes en coloscopie ?",
+                "clinician",
+                "population",
+                "hôpital",
+            ),
+            ("en", "Compare polyp segmentation in colonoscopy", "analyst", "metrics", "metric"),
+            (
+                "nl",
+                "Poliepen segmenteren bij colonoscopie",
+                "researcher",
+                "external_validation",
+                "cohort",
+            ),
+            (
+                "de",
+                "Polypen bei der Koloskopie segmentieren",
+                "general",
+                "annotations",
+                "Population",
+            ),
+        )
+        with TestClient(knowledge.app) as api:
+            for lang, question, audience, field, phrase in requests:
+                with self.subTest(lang=lang):
+                    data = api.post(
+                        "/recommend",
+                        json={
+                            "q": question,
+                            "goal": "segmentation",
+                            "annotations": "masks",
+                            "audience": audience,
+                            "lang": lang,
+                        },
+                    ).json()
+                    advice = data["advice"]
+                    self.assertEqual(advice["status"], "candidates")
+                    self.assertEqual(advice["focus_field"], field)
+                    self.assertIn(phrase, advice["follow_up"])
+                    self.assertEqual(
+                        {m["model"] for m in advice["candidates"]}, {"unet", "unetplusplus"}
+                    )
+                    for row in advice["candidates"]:
+                        self.assertEqual(row["study"]["id"], "colondb")
+                        self.assertEqual(row["focus"], row["study"]["fields"][field])
+                        self.assertIn("#page=", row["focus"]["passages"][0]["url"])
+                        self.assertIn(
+                            "independence was not established",
+                            row["study"]["fields"]["external_validation"]["value"],
+                        )
+                    self.assertNotIn(question, str(data))
+
+    def test_advice_withholds_training_or_population_claims_and_checks_exact_variant(self):
+        with TestClient(knowledge.app) as api:
+            for request, status in (
+                ({"goal": "count", "annotations": "points"}, "needs_annotations"),
+                ({"goal": "count", "annotations": "counts"}, "needs_annotations"),
+                ({"goal": "classification", "annotations": "none"}, "needs_annotations"),
+                (
+                    {
+                        "goal": "segmentation",
+                        "annotations": "masks",
+                        "q": "pediatric liver MRI",
+                        "model": "unet",
+                    },
+                    "insufficient_evidence",
+                ),
+                (
+                    {"goal": "segmentation", "q": "retinal atrophy", "model": "unet"},
+                    "insufficient_evidence",
+                ),
+                ({"goal": "classification", "model": "resnet18.a1_in1k"}, "insufficient_evidence"),
+                ({"goal": "segmentation", "model": "resnet18"}, "insufficient_evidence"),
+                ({"goal": "count", "model": "YOLO"}, "provisional"),
+                (
+                    {"goal": "classification", "model": "resnet18", "annotations": "image_labels"},
+                    "candidates",
+                ),
+            ):
+                with self.subTest(request=request):
+                    advice = api.post("/recommend", json=request).json()["advice"]
+                    self.assertEqual(advice["status"], status)
+                    self.assertEqual(
+                        bool(advice["candidates"]), status in {"provisional", "candidates"}
+                    )
+            query = {"model": "unetplusplus", "annotations": "masks", "q": "noyaux"}
+            nuclei = api.post("/recommend", json=query).json()["advice"]["candidates"][0]
+            self.assertEqual(nuclei["study"]["id"], "dsb-nuclei")
+            self.assertEqual(
+                nuclei["study"]["fields"]["external_validation"]["status"], "not_documented"
+            )
+
+    def test_local_question_never_reaches_public_agents_or_generator(self):
+        with (
+            TestClient(knowledge.app) as api,
+            patch.dict(
+                os.environ,
+                {"LITERATURE_LIVE": "1", "OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"},
+            ),
+            patch.object(literature, "search_source", new_callable=AsyncMock) as fetch,
+            patch.object(knowledge, "generator") as generator,
+        ):
+            fetch.side_effect = lambda provider, query: {
+                "status": "ok",
+                "source": provider,
+                "publications": [],
+            }
+            generator.ainvoke = AsyncMock(return_value={"recommendations": []})
+            query = {
+                "model": "unet",
+                "q": "internal cohort zephyr polypes",
+                "public_query": "polyp segmentation",
+                "annotations": "masks",
+            }
+            data = api.post("/recommend", json=query).json()
+            self.assertEqual(data["advice"]["status"], "candidates")
+            self.assertNotIn("zephyr", str(fetch.await_args_list))
+            self.assertNotIn("zephyr", str(generator.ainvoke.await_args))
+            self.assertEqual(
+                generator.ainvoke.await_args.args[0]["public_subject"], "polyp segmentation"
+            )
+            fetch.reset_mock()
+            generator.ainvoke.reset_mock()
+            api.post("/recommend", json={**query, "public_query": "private zephyr"})
+            fetch.assert_not_awaited()
+            self.assertEqual(generator.ainvoke.await_args.args[0]["public_subject"], "")
 
     def test_original_and_external_studies_keep_their_own_population_and_metrics(self):
         with TestClient(knowledge.app) as api:
