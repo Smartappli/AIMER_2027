@@ -25,6 +25,14 @@ The automated score requires the exact printed decimal on the expected page. The
 | Preselected values attributable on the scanned twin | 0/4 | 4/4 |
 | Synthetic documents with correct two-column reading order | 0/2 | 0/2 |
 
+| CPU cost for the complete 34-page corpus | PDFium 5.15.2 | Docling 2.157.0 |
+| --- | ---: | ---: |
+| Warm pass, sum of per-document conversion times | 0.474 s | 60.943 s |
+| Total wall time, fresh process and two passes | 1.143 s | 134.284 s |
+| Peak sampled process-tree RSS over both passes | 160.8 MiB | 3,212.9 MiB |
+
+The measurements used an Intel Core Ultra 7 255H under Linux/WSL2, Python 3.15.2, CPU PyTorch 2.15.0, Heron layout, TableFormer accurate and Tesseract 5.5.0 English OCR. Dependency installation and model downloads preceded timing. Two passes returned identical automated scores. These timings describe one machine. [Machine-readable baseline](../imaging/benchmarks/pdf_extraction_baseline.json)
+
 Docling returned table cells with explicit rows and columns. For example, the UNet++ table retained the difference between **33.45%** IoU without deep supervision and **32.12%** with it for colon polyps. Both values also remained recoverable from PDFium's text. On the scan, PDFium returned an empty page and Docling recovered both model names, both hospitals and all four Dice values. [UNet++ table 3](https://arxiv.org/pdf/1807.10165v1#page=7)
 
 A further inspection identified an error outside the prespecified cells. On the same PraNet page, Docling placed three method names in one cell of table 3 and left the next two method cells empty. The numeric values survived. PDFium kept each of these names adjacent to its figures. Promoting a number based only on the appearance of a structured table could assign another model's result to a recommendation. [PraNet table 3](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -36,6 +44,8 @@ The sample contains three English-language articles and one clean synthetic scan
 Retain PDFium for ordinary native text. A separate Docling worker is worth piloting for pages with no usable native text and for tables selected to support a study evidence card. Route at page level so a scanned supplement inside a native PDF can be recovered. Keep the original in RustFS. Record its digest, physical page, extractor version, table caption, row and column alongside the derived passage. Verify ambiguous model names and merged cells against the original before publishing a metric.
 
 The current worker allows 40 seconds per document and sets a 768 MiB address-space limit on Linux. A Docling worker needs its own resource allocation. A decision to enable it can use a larger held-out set of articles from the three hospitals, with separate measures for correct model–cohort attribution, citation accuracy, retrieval ranking and cost. Docling Graph concerns the subsequent extraction of entities and relationships. This comparison evaluated PDF conversion. [Worker limits](../imaging/workshop_ml/pdf_text.py) · [Docling conversion options](https://docling-project.github.io/docling/usage/advanced_options/) · [Docling Graph](https://docling-project.github.io/docling-graph/)
+
+The standard Docling 2.157.0 distribution also declares `pypdfium2` as a dependency. Switching the application's parser to that distribution would still install PDFium bindings. [Pinned package metadata](https://github.com/docling-project/docling/blob/v2.157.0/pyproject.toml)
 
 ## Repeat the comparison
 
