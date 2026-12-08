@@ -20,9 +20,9 @@ from PIL import Image
 from safetensors.torch import load_file
 from ultralytics import YOLO
 
-from atelier_ml.count_metrics import metrics
-from atelier_ml.counting import count, counter
-from atelier_ml.tracking import experiment
+from workshop_ml.count_metrics import metrics
+from workshop_ml.counting import count, counter
+from workshop_ml.tracking import experiment
 
 from .fixtures import HERE, public_cases
 

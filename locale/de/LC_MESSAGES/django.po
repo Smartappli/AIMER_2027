@@ -129,8 +129,8 @@ msgstr "Anmelden"
 msgid "Outils de recherche"
 msgstr "Forschungswerkzeuge"
 
-msgid "Atelier d’imagerie"
-msgstr "Bildgebungswerkstatt"
+msgid "Imaging workshop"
+msgstr "Workshop für Bildgebung"
 
 msgid "Catalogue scientifique"
 msgstr "Wissenschaftlicher Katalog"
@@ -502,7 +502,7 @@ msgid "Abonnement"
 msgstr "Abonnement"
 
 msgid "Practice workshop"
-msgstr "Übungswerkstatt"
+msgstr "Übungsworkshop"
 
 msgid "Synthetic research data. Your answers are saved in this session."
 msgstr "Synthetische Forschungsdaten. Ihre Antworten werden in dieser Sitzung gespeichert."
@@ -619,7 +619,7 @@ msgid "Model cards"
 msgstr "Modellkarten"
 
 msgid "Workshop help"
-msgstr "Hilfe zur Werkstatt"
+msgstr "Hilfe zum Workshop"
 
 msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
 msgstr "Verwenden Sie Bild-Masken-Paare für die Segmentierung. Wählen Sie zum Detektortraining einen zugelassenen lokalen Datensatz. Prüfen Sie danach die Freigabe im Validierungsverlauf."
@@ -675,8 +675,18 @@ msgstr "Keine Publikationen gefunden."
 msgid "This literature source is temporarily unavailable."
 msgstr "Diese Literaturquelle ist vorübergehend nicht verfügbar."
 
-msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
-msgstr "Die Ontologiepfade sind vorübergehend nicht verfügbar. Lexikalische Treffer und Vektorsuchergebnisse werden angezeigt."
+msgid "Ontology paths are temporarily unavailable."
+msgstr "Ontologiepfade sind vorübergehend nicht verfügbar."
+
+msgid "Vector search is unavailable. Results use the remaining catalogue sources."
+msgstr "Die Vektorsuche ist nicht verfügbar. Die Ergebnisse stammen aus den übrigen Katalogquellen."
+
+msgid "The private generator is unavailable. Catalogue rankings are shown."
+msgstr "Der private Generator ist nicht verfügbar. Die Rangfolge des Katalogs wird angezeigt."
+
+#, python-format
+msgid "Also found by %(provider)s in this search."
+msgstr "Bei dieser Suche auch von %(provider)s gefunden."
 
 msgid "Research keywords"
 msgstr "Suchbegriffe für die Forschung"

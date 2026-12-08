@@ -268,7 +268,7 @@ model=YOLO(str(HERE/'tiny.yaml'))
 model.model.load_state_dict(load_file(str(HERE/'phantoms.safetensors')))
 model.model.names={0:'cell',1:'marker'}
 model.save(os.environ['COUNT_WEIGHTS'])
-from atelier_ml.quality_data import file_hash
+from workshop_ml.quality_data import file_hash
 Path(os.environ['COUNT_WEIGHTS']+'.sha256').write_text(file_hash(os.environ['COUNT_WEIGHTS']))
 render(128,128,[[0,18,24,36,42],[1,84,48,100,64]],100001).save(os.environ['SMOKE_IMAGE'])
 for index, who in enumerate(json.loads(os.environ['HOSPITAL_WORKER_TOKENS'])):
@@ -341,7 +341,7 @@ d.save_as(os.environ["SMOKE_DICOM"],enforce_file_format=True)
                     "127.0.0.1",
                     "--port",
                     str(port),
-                    "atelier_ml.quality_gate:app",
+                    "workshop_ml.quality_gate:app",
                 ],
                 cwd=ML,
                 env={
@@ -356,15 +356,15 @@ d.save_as(os.environ["SMOKE_DICOM"],enforce_file_format=True)
             endpoints[name] = {"url": endpoint, "token": token}
         env["REVIEW_ENDPOINTS"] = json.dumps(endpoints)
         jobrun = """import os, httpx
-from atelier_ml.worker import poll
+from workshop_ml.worker import poll
 with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['HOSPITAL_HOST'],
         'Authorization':'Bearer '+os.environ['HOSPITAL_TOKEN']}) as portal, httpx.Client() as files:
     assert poll(portal,files) is True
-from atelier_ml.release import poll as review
+from workshop_ml.release import poll as review
 with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':'localhost',
         'Authorization':'Bearer '+os.environ['MODEL_REVIEW_TOKEN']}) as portal, httpx.Client() as files:
     review(portal,files)
-from atelier_ml.quality_audit import flush
+from workshop_ml.quality_audit import flush
 flush()
 """
 
@@ -385,44 +385,44 @@ flush()
         for name in hospitals:
             team = teams[f"radiologie.{name}.localhost"]
             response = team.post(
-                "/atelier/",
+                "/workshop/",
                 data={"task": "count", "csrfmiddlewaretoken": team.cookies["csrftoken"]},
                 files={"images": ("case.png", Path(env["SMOKE_IMAGE"]).read_bytes(), "image/png")},
             )
             assert response.status_code == 302, response.text[:300]
-            assigned = team.get("/atelier/progress/").json()["jobs"][0]
+            assigned = team.get("/workshop/progress/").json()["jobs"][0]
             assert assigned["state"] == "queued"
             run_site(name)
-            completed = team.get("/atelier/progress/").json()["jobs"][0]
+            completed = team.get("/workshop/progress/").json()["jobs"][0]
             assert completed["id"] == assigned["id"] and completed["state"] == "done"
             assert completed["completed"] == completed["total"]
             report = team.get(completed["download"]).json()
             assert report["unit"] == "instances-per-plane" and len(report["cases"]) == 1
             for other in (*browsers.values(), *teams.values()):
                 if other is not team:
-                    visible = other.get("/atelier/progress/").json()["jobs"]
+                    visible = other.get("/workshop/progress/").json()["jobs"]
                     assert all(job["id"] != completed["id"] for job in visible)
                     assert other.get(completed["download"]).status_code == 404
 
         first = browsers["alpha"]
         request = {"task": "count", "orthanc_resource": "series", "orthanc_id": series_id}
-        assert post(browsers["beta"], "/atelier/", **request).status_code == 400
-        assert post(first, "/atelier/", **request).status_code == 302
+        assert post(browsers["beta"], "/workshop/", **request).status_code == 400
+        assert post(first, "/workshop/", **request).status_code == 302
         run_site("alpha")
-        orthanc_job = first.get("/atelier/progress/").json()["jobs"][0]
+        orthanc_job = first.get("/workshop/progress/").json()["jobs"][0]
         assert orthanc_job["state"] == "done"
         assert len(first.get(orthanc_job["download"]).json()["cases"]) == 1
         assert (
-            post(first, "/atelier/", task="train_counter", dataset="fields", epochs=1).status_code
+            post(first, "/workshop/", task="train_counter", dataset="fields", epochs=1).status_code
             == 302
         )
         run_site("alpha")
-        seed = first.get("/atelier/progress/").json()["jobs"][0]
+        seed = first.get("/workshop/progress/").json()["jobs"][0]
         assert seed["state"] == "done"
         for mode in ("individual", "successive", "average"):
             created = post(
                 first,
-                "/atelier/etudes/",
+                "/workshop/etudes/",
                 title=mode,
                 seed=seed["id"],
                 mode=mode,
@@ -445,7 +445,7 @@ flush()
             if mode == "individual":
                 for owner in browsers.values():
                     assert owner.get(endpoint).status_code == 404
-                    own = owner.get("/atelier/progress/").json()["jobs"][0]
+                    own = owner.get("/workshop/progress/").json()["jobs"][0]
                     assert owner.get(own["download"]).is_success
                     for other in browsers.values():
                         if other is not owner:
@@ -462,13 +462,13 @@ flush()
         policy["holdout"][0]["patient"] = "training"
         gamma_policy.write_text(json.dumps(policy))
         assert (
-            post(first, "/atelier/", task="train_counter", dataset="fields", epochs=1).status_code
+            post(first, "/workshop/", task="train_counter", dataset="fields", epochs=1).status_code
             == 302
         )
         run_site("alpha")
-        held = first.get("/atelier/progress/").json()["jobs"][0]
+        held = first.get("/workshop/progress/").json()["jobs"][0]
         assert held["state"] == "quarantine" and not held["download"]
-        assert first.get(f"/atelier/result/{held['id']}/").status_code == 404
+        assert first.get(f"/workshop/result/{held['id']}/").status_code == 404
         env["HELD_ID"] = held["id"]
         run(
             [

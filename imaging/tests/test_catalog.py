@@ -1,14 +1,14 @@
 import json
 import os
 import unittest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import Mock, patch
 
 import httpx
 from kb_fixtures import start
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, knowledge, terminology
-from atelier_ml.retrieval import retrieve
+from workshop_ml import catalog, knowledge, terminology
+from workshop_ml.retrieval import retrieve
 
 
 class CatalogueTests(unittest.TestCase):
@@ -69,39 +69,43 @@ class CatalogueTests(unittest.TestCase):
             )
 
     def test_optional_private_generator_ranking_and_failure(self):
+        suggestions = [
+            {"model_id": 99},
+            {"model_id": 1, "reason": "Comparez les niveaux de résolution.", "paper_ids": [0, 999]},
+            {"model_id": 0, "reason": "Sans source", "paper_ids": [999]},
+        ]
+        replies = Mock(
+            side_effect=[
+                httpx.Response(
+                    200, json={"response": json.dumps({"recommendations": suggestions})}
+                ),
+                httpx.ConnectError("offline"),
+                httpx.Response(200, content=b" " * (64 * 1024 + 1)),
+                httpx.Response(200, json={"response": '{"recommendations": []}'}),
+            ]
+        )
+        client = httpx.AsyncClient
         with (
             patch.dict(
                 os.environ,
                 {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"},
             ),
-            patch("atelier_ml.knowledge.httpx.AsyncClient") as http,
+            patch(
+                "workshop_ml.knowledge.httpx.AsyncClient",
+                side_effect=lambda **kwargs: client(
+                    transport=httpx.MockTransport(replies), **kwargs
+                ),
+            ),
         ):
-            response = MagicMock()
-            response.json.return_value = {
-                "response": json.dumps(
-                    {
-                        "recommendations": [
-                            {"model_id": 99},
-                            {
-                                "model_id": 1,
-                                "reason": "Comparez les niveaux de résolution.",
-                                "paper_ids": [0, 999],
-                            },
-                            {"model_id": 0, "reason": "Sans source", "paper_ids": [999]},
-                        ]
-                    }
-                )
-            }
-            post = AsyncMock(return_value=response)
-            http.return_value.__aenter__.return_value.post = post
             result = self.api.get("/recommend?goal=segmentation").json()
+            self.assertEqual(result["generation_status"], "applied")
             self.assertNotEqual(result["matches"][0]["model"], "unet")
             self.assertEqual(
                 result["matches"][0]["rationale"], knowledge.TEXT["fr"]["segmentation"]
             )
             self.assertEqual(len(result["matches"][0]["citations"]), 1)
             self.assertNotIn("rationale", result["matches"][1])
-            post.side_effect = httpx.ConnectError("offline")
-            self.assertEqual(
-                self.api.get("/recommend?goal=segmentation").json()["matches"][0]["model"], "unet"
-            )
+            for status in ("unavailable", "unavailable", "no_selection"):
+                result = self.api.get("/recommend?goal=segmentation").json()
+                self.assertEqual(result["matches"][0]["model"], "unet")
+                self.assertEqual(result["generation_status"], status)

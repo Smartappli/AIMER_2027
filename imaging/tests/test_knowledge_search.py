@@ -13,8 +13,8 @@ from kb_fixtures import CASES, dump, start, synthetic
 from langchain_core.documents import Document
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, graph, knowledge, literature, retrieval, terminology, vectors
 from benchmarks import retrieval as benchmark
+from workshop_ml import catalog, graph, knowledge, literature, retrieval, terminology, vectors
 
 
 class KnowledgeTests(unittest.TestCase):
@@ -94,6 +94,32 @@ class KnowledgeTests(unittest.TestCase):
             self.assertRaises(InterruptedError),
         ):
             graph.watch()
+
+    def test_qdrant_outage_preserves_local_results_and_blocks_incomplete_comparisons(self):
+        with (
+            patch.object(vectors, "nearest", side_effect=httpx.ConnectError("offline")),
+            TestClient(knowledge.app) as api,
+        ):
+            data = api.get("/retrieve", params={"q": CASES[1]["query"]}).json()
+            self.assertEqual(
+                (data["catalog_status"], data["vector_status"], data["graph_status"]),
+                ("ok", "unavailable", "ready"),
+            )
+            self.assertTrue(
+                any(
+                    ref.get("concept_path")
+                    for model in data["matches"]
+                    for ref in model["references"]
+                )
+            )
+            query = {"q": "neuronal structures", "goal": "segmentation"}
+            self.assertEqual(api.post("/review-packet", json=query).status_code, 503)
+            with patch.object(graph, "paths", return_value=({}, "unavailable")):
+                data = api.post("/recommend", json=query).json()
+                self.assertEqual(data["graph_status"], "unavailable")
+                self.assertTrue(data["matches"])
+            with terminology.connect() as db, self.assertRaises(httpx.ConnectError):
+                retrieval.ranked_papers(db, query["q"], "hybrid")
 
     def test_import_rollback_and_repeatable_catalogue(self):
         with tempfile.TemporaryDirectory() as tmp:

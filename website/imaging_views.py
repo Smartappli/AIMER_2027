@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from imaging.atelier_ml.descriptors import descriptors
+from imaging.workshop_ml.descriptors import descriptors
 
 from . import jobs, storage
 from .forms import LocalTrainingForm
@@ -244,7 +244,7 @@ async def evidence(request):
             error, status = _("Use research descriptors without personal identifiers."), 400
         else:
             try:
-                async with httpx.AsyncClient(timeout=30) as session:
+                async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
                         f"{settings.KNOWLEDGE_URL}/recommend", json=params
                     )

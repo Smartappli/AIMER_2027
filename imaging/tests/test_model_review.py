@@ -15,9 +15,9 @@ from PIL import Image
 from review_fixtures import SITES, segmentation_policies
 from starlette.testclient import TestClient
 
-from atelier_ml import explain, quality_audit, quality_gate, release, training, validation
-from atelier_ml.federation import dataset_at_site
-from atelier_ml.quality_data import file_hash, metadata, segmentation_inventory
+from workshop_ml import explain, quality_audit, quality_gate, release, training, validation
+from workshop_ml.federation import dataset_at_site
+from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
 
 class ReviewIntegrationTests(unittest.TestCase):
@@ -205,7 +205,7 @@ class ReviewIntegrationTests(unittest.TestCase):
         check(lambda x: None, "unverifiable")
 
     def test_capped_reconstruction_and_leave_one_out(self):
-        from atelier_ml.averaging import average_checkpoints, capped_weights
+        from workshop_ml.averaging import average_checkpoints, capped_weights
 
         self.assertEqual(capped_weights([2, 2, 100]), [2, 2, 4])
         parts = []
@@ -301,7 +301,7 @@ class ReviewIntegrationTests(unittest.TestCase):
 
         from flwr.common import ndarrays_to_parameters
 
-        from atelier_ml.round_review import RoundReview, signature
+        from workshop_ml.round_review import RoundReview, signature
 
         tokens = {s: s + "-train" for s in SITES}
         with patch.dict(os.environ, {"FLOWER_SITE_TOKENS": "{}"}), self.assertRaises(ValueError):
@@ -413,8 +413,8 @@ class ReviewIntegrationTests(unittest.TestCase):
         from safetensors.torch import load_file, save_file
         from ultralytics import YOLO
 
-        from atelier_ml.site_training import detector_identity
         from benchmarks.fixtures import HERE, render
+        from workshop_ml.site_training import detector_identity
 
         model = YOLO(str(HERE / "tiny.yaml"))
         model.model.load_state_dict(load_file(str(HERE / "phantoms.safetensors")))

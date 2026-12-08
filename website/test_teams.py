@@ -203,7 +203,7 @@ class HospitalTeamTests(HospitalFixtures):
             s3.return_value.generate_presigned_url.return_value = "https://objects.example.test/job"
             self.assertEqual(
                 owner.post(
-                    "/atelier/",
+                    "/workshop/",
                     {"task": "count", "images": SimpleUploadedFile("slice.png", b"sample")},
                 ).status_code,
                 302,
@@ -221,14 +221,14 @@ class HospitalTeamTests(HospitalFixtures):
             self.assertEqual(
                 self.worker_call("alpha.localhost", "alpha-test", job.pk, report).status_code, 200
             )
-            self.assertContains(owner.get("/atelier/"), '<progress aria-label=')
-            self.assertEqual(owner.get("/atelier/progress/").json()["jobs"][0]["completed"], 1)
+            self.assertContains(owner.get("/workshop/"), '<progress aria-label=')
+            self.assertEqual(owner.get("/workshop/progress/").json()["jobs"][0]["completed"], 1)
             for browser in (sibling, parent, other):
-                self.assertEqual(browser.get("/atelier/progress/").json()["jobs"], [])
+                self.assertEqual(browser.get("/workshop/progress/").json()["jobs"], [])
             report["completed"] = 2
             self.worker_call("alpha.localhost", "alpha-test", job.pk, report)
             self.worker_call("alpha.localhost", "alpha-test", job.pk, {**report, "action": "done"})
-            url = owner.get("/atelier/progress/").json()["jobs"][0]["download"]
+            url = owner.get("/workshop/progress/").json()["jobs"][0]["download"]
             self.assertTrue(url)
             for browser in (sibling, parent, other):
                 self.assertEqual(browser.get(url).status_code, 404)
@@ -242,8 +242,8 @@ class HospitalTeamTests(HospitalFixtures):
     def test_team_federation_uses_only_its_dedicated_worker(self):
         owner = self.login(self.member, "radiologie.alpha.localhost")
         with override_settings(WORKER_TOKENS={"alpha": "alpha-test"}):
-            self.assertNotContains(owner.get("/atelier/"), 'value="federated"')
-            self.assertEqual(owner.post("/atelier/", {"task": "federated"}).status_code, 400)
+            self.assertNotContains(owner.get("/workshop/"), 'value="federated"')
+            self.assertEqual(owner.post("/workshop/", {"task": "federated"}).status_code, 400)
         with (
             override_settings(
                 WORKER_TOKENS={
@@ -254,7 +254,7 @@ class HospitalTeamTests(HospitalFixtures):
             ),
             patch.object(storage, "client"),
         ):
-            self.assertEqual(owner.post("/atelier/", {"task": "federated"}).status_code, 302)
+            self.assertEqual(owner.post("/workshop/", {"task": "federated"}).status_code, 302)
             self.assertIsNone(self.worker_call("alpha.localhost", "alpha-test").json()["job"])
             self.assertIsNone(
                 self.worker_call("cardio.alpha.localhost", "cardio-test").json()["job"]

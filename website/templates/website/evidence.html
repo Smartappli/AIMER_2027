@@ -22,11 +22,15 @@
             {% if answer %}
                 <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
                 {% if answer.catalog_status == "unavailable" %}<p role="status">{% translate "The local catalogue is unavailable." %}</p>{% else %}<p>{{ answer.guidance }}</p>{% endif %}
-                {% if answer.catalog_status == "ok" %}{% if answer.graph_status == "pending" or answer.graph_status == "unavailable" %}<p role="status">{% translate "Ontology paths are temporarily unavailable. Lexical and vector results are shown." %}</p>{% endif %}{% endif %}
+                {% if answer.catalog_status == "ok" %}
+                    {% if answer.graph_status == "pending" or answer.graph_status == "unavailable" %}<p role="status">{% translate "Ontology paths are temporarily unavailable." %}</p>{% endif %}
+                    {% if answer.vector_status == "unavailable" %}<p role="status">{% translate "Vector search is unavailable. Results use the remaining catalogue sources." %}</p>{% endif %}
+                    {% if answer.generation_status == "unavailable" %}<p role="status">{% translate "The private generator is unavailable. Catalogue rankings are shown." %}</p>{% endif %}
+                {% endif %}
                 <ul class="roster">{% for item in answer.matches %}
                     <li><div><strong>{{ item.model }}</strong>
                     {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
-                    {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}
+                    {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.also_found_by %}<small>{% blocktranslate with provider=ref.also_found_by %}Also found by {{ provider }} in this search.{% endblocktranslate %}</small>{% endif %}{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}
                         {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card only %}{% endfor %}
                     {% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
                     </div></li>
