@@ -3,9 +3,10 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
+import httpx
 from kb_fixtures import start
 from langfuse import Langfuse
 from mlflow import MlflowClient
@@ -13,8 +14,8 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from starlette.testclient import TestClient
 
-from atelier_ml import knowledge, observability, terminology, tracking
-from atelier_ml.retrieval import retrieve
+from workshop_ml import knowledge, observability, terminology, tracking
+from workshop_ml.retrieval import retrieve
 
 
 class ArticlePipelineTests(unittest.TestCase):
@@ -55,32 +56,36 @@ class ArticlePipelineTests(unittest.TestCase):
             "OLLAMA_MODEL": "test",
         }
 
-        def response(*args, **kwargs):
-            evidence = json.loads(kwargs["json"]["prompt"])["evidence"]
+        def response(request):
+            evidence = json.loads(json.loads(request.content)["prompt"])["evidence"]
             paper = evidence[0]["papers"][0]
             self.assertTrue(paper["abstract"] or paper["reviewed_studies"])
-            result = MagicMock()
-            result.json.return_value = {
-                "response": json.dumps(
-                    {
-                        "recommendations": [
-                            {
-                                "model_id": 0,
-                                "reason": "Comparer cette architecture sur les annotations locales.",
-                                "paper_ids": [paper["id"], "invalid-id"],
-                            },
-                        ]
-                    }
-                )
-            }
-            return result
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(
+                        {
+                            "recommendations": [
+                                {
+                                    "model_id": 0,
+                                    "reason": "Comparer cette architecture sur les annotations locales.",
+                                    "paper_ids": [paper["id"], "invalid-id"],
+                                },
+                            ]
+                        }
+                    )
+                },
+            )
 
         with (
             patch.dict(os.environ, env),
             patch.object(observability, "client", return_value=backend),
-            patch.object(knowledge.httpx, "AsyncClient") as http,
+            patch.object(
+                knowledge.httpx,
+                "AsyncClient",
+                return_value=httpx.AsyncClient(transport=httpx.MockTransport(response)),
+            ),
         ):
-            http.return_value.__aenter__.return_value.post = AsyncMock(side_effect=response)
             with TestClient(knowledge.app) as api:
                 result = api.get("/recommend?goal=segmentation&model=unet").json()["matches"][0]
                 self.assertEqual(len(result["citations"]), 1)

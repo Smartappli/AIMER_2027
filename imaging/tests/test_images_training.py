@@ -13,9 +13,9 @@ from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage, generate_uid
 from safetensors import safe_open
 
-from atelier_ml import federation
-from atelier_ml.images import binary_mask, open_image, rgb, windows
-from atelier_ml.training import Patches, network, save_model, train
+from workshop_ml import federation
+from workshop_ml.images import binary_mask, open_image, rgb, windows
+from workshop_ml.training import Patches, network, save_model, train
 
 
 class TrainingTests(unittest.TestCase):

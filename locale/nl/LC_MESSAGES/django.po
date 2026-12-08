@@ -129,8 +129,8 @@ msgstr "Aanmelden"
 msgid "Outils de recherche"
 msgstr "Onderzoekstools"
 
-msgid "Atelier d’imagerie"
-msgstr "Beeldvormingsatelier"
+msgid "Imaging workshop"
+msgstr "Workshop beeldvorming"
 
 msgid "Catalogue scientifique"
 msgstr "Wetenschappelijke catalogus"
@@ -502,7 +502,7 @@ msgid "Abonnement"
 msgstr "Abonnement"
 
 msgid "Practice workshop"
-msgstr "Oefenatelier"
+msgstr "Oefenworkshop"
 
 msgid "Synthetic research data. Your answers are saved in this session."
 msgstr "Synthetische onderzoeksgegevens. Uw antwoorden worden in deze sessie opgeslagen."
@@ -619,7 +619,7 @@ msgid "Model cards"
 msgstr "Modelkaarten"
 
 msgid "Workshop help"
-msgstr "Hulp bij het atelier"
+msgstr "Hulp bij de workshop"
 
 msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
 msgstr "Koppel beelden en maskers voor segmentatie. Kies een goedgekeurde lokale dataset voor detectortraining. Bekijk na de training de vrijgave in de validatiegeschiedenis."
@@ -675,8 +675,18 @@ msgstr "Geen publicaties gevonden."
 msgid "This literature source is temporarily unavailable."
 msgstr "Deze literatuurbron is tijdelijk niet beschikbaar."
 
-msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
-msgstr "De ontologierelaties zijn tijdelijk niet beschikbaar. De lexicale en vectoriële zoekresultaten worden getoond."
+msgid "Ontology paths are temporarily unavailable."
+msgstr "Ontologiepaden zijn tijdelijk niet beschikbaar."
+
+msgid "Vector search is unavailable. Results use the remaining catalogue sources."
+msgstr "Vectorzoeken is niet beschikbaar. De resultaten komen uit de overige catalogusbronnen."
+
+msgid "The private generator is unavailable. Catalogue rankings are shown."
+msgstr "De privégenerator is niet beschikbaar. De rangschikking van de catalogus wordt weergegeven."
+
+#, python-format
+msgid "Also found by %(provider)s in this search."
+msgstr "Bij deze zoekopdracht ook gevonden door %(provider)s."
 
 msgid "Research keywords"
 msgstr "Onderzoekstrefwoorden"

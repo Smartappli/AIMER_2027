@@ -1,7 +1,7 @@
 [project]
 name = "special"
 version = "0.1.0"
-description = "Atelier de recherche en imagerie médicale par établissement, segmentation, comptage d’instances et entraînement fédéré."
+description = "Workshop de recherche en imagerie médicale par établissement, segmentation, comptage d’instances et entraînement fédéré."
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
@@ -34,7 +34,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://smartappli.github.io/AIMER_2027/"
 Repository = "https://github.com/Smartappli/AIMER_2027"
-Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/atelier.md"
+Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/workshop.md"
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]

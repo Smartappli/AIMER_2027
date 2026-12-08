@@ -28,7 +28,7 @@ class StudyTests(HospitalFixtures):
             lease=uuid4(),
             inputs=[{"image": {"key": "private-patient", "suffix": ".png"}}],
         )
-        self.base = "/atelier/etudes/"
+        self.base = "/workshop/etudes/"
         self.form = {
             "seed": str(self.seed.pk),
             "mode": "individual",
@@ -99,7 +99,7 @@ class StudyTests(HospitalFixtures):
         self.assertNotEqual(retry["lease"], b["lease"])
         self.finish(self.beta, retry)
         self.finish(self.alpha, a)
-        self.assertEqual(self.a.get(f"/atelier/result/{b['id']}/").status_code, 404)
+        self.assertEqual(self.a.get(f"/workshop/result/{b['id']}/").status_code, 404)
         self.assertEqual(self.b.get(url + "result/").status_code, 404)
         self.assertContains(self.b.get(url), "Télécharger ma version")
         self.assertEqual(
@@ -190,13 +190,15 @@ class StudyTests(HospitalFixtures):
         self.assertContains(self.a.get(url), "Étude annulée")
         self.assertEqual(
             self.a.post(
-                "/atelier/", {"task": "train_counter", "dataset": "slides", "epochs": 1}
+                "/workshop/", {"task": "train_counter", "dataset": "slides", "epochs": 1}
             ).status_code,
             302,
         )
         self.assertEqual(jobs.claim(self.alpha)["dataset"], "slides")
         self.assertEqual(
-            self.a.post("/atelier/", {"task": "train_counter", "dataset": "../slides"}).status_code,
+            self.a.post(
+                "/workshop/", {"task": "train_counter", "dataset": "../slides"}
+            ).status_code,
             400,
         )
         self.s3.copy_object.side_effect = ClientError(

@@ -47,7 +47,7 @@
                 </form>
             {% else %}
                 {{ form.errors }}
-                <a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>
+                <a href="{% url 'website:workshop' %}">{% translate "Imaging workshop" %}</a>
             {% endif %}
             {% if mine and not mine.job_id and not mine.declined and not study.cancelled %}
                 <form method="post" action="{% url 'website:study-action' study.pk %}">{% csrf_token %}

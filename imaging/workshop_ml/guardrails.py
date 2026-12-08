@@ -33,6 +33,12 @@ def safe_title(title):
     return safe_text(title, 600) and bool(title.strip())
 
 
+def append_bounded(buffer, chunk, limit):
+    if len(chunk) > limit - len(buffer):
+        raise ValueError("Upstream response exceeds the size limit")
+    buffer.extend(chunk)
+
+
 def public_reference(pid):
     from .catalog import MANET, YOLO, publication_url
 

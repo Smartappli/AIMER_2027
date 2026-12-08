@@ -9,6 +9,33 @@ The workshop answers a model-selection question by finding public papers and fol
 3. Reciprocal rank fusion combines lexical, vector and graph results. The graph provides a local, inspectable path for entity-centred questions. Global community summaries would address a different question, such as themes across all papers. The current benchmark evaluates retrieval for individual research questions. [Microsoft GraphRAG query modes](https://microsoft.github.io/graphrag/query/overview/) · [Qdrant hybrid search](https://qdrant.tech/documentation/search/hybrid-queries/)
 4. The catalogue agent runs alongside separate LangChain retrieval agents for arXiv and PubMed. Each public agent can broaden an empty successful result once, using arXiv abstract syntax or PubMed Title/Abstract syntax. Each has a 16-second total deadline. The evidence agent checks study findings against the versioned source file. If a topical search lacks reviewed findings, the catalogue searches curated studies and prioritizes verified cards. Public discoveries appear under their provider with canonical links.
 
+The evidence agent marks a catalogue citation when the live search returns the same arXiv ID or PMID from its provider. This shows how the publication was found. Validation evidence comes from the population and results documented in the study card. A newly discovered paper requires a curated model link before it can support a recommendation.
+
+## Verify a running search
+
+Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segmentation** and enter `polyp segmentation` in **Public research keywords**. To inspect the same response, open a Python shell in the running service with `docker compose exec knowledge python` and enter this example.
+
+```python
+import httpx
+
+query = {"goal": "segmentation", "format": "2d", "lang": "en", "public_query": "polyp segmentation"}
+response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=45)
+response.raise_for_status()
+answer = response.json()
+print({key: answer[key] for key in ("catalog_status", "vector_status", "graph_status", "generation_status")})
+print([(source["source"], source["status"], len(source["publications"])) for source in answer["literature"]])
+```
+
+| Response field | Interpretation |
+| --- | --- |
+| `catalog_status` | `ok` means PostgreSQL answered. The result can contain zero matching models. |
+| `vector_status` | `ready` means the dense branch completed. `not_requested` is normal for direct model lookups. When Qdrant is unavailable, the service keeps PostgreSQL results and available ontology paths. |
+| `graph_status` | `ready` indicates a published ontology traversal. `no_match` means the vocabulary contained no matching active term. `pending`, `no_vocabulary` and `unavailable` identify separate operational conditions. |
+| `literature` | Each live provider reports `ok`, `busy`, `unavailable` or `local_only`. An empty list is expected when live search is disabled or no public topic was requested. |
+| `generation_status` | `applied` means Ollama returned at least one valid model and citation selection. `disabled`, `no_selection` and `unavailable` retain the catalogue ranking. `not_requested` means there was no supported candidate to rank. |
+
+Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.
@@ -19,7 +46,7 @@ Only phrases composed entirely of approved scientific terms can reach the public
 
 Expand **Study evidence** below a publication to see annotations, population, reported metrics and external validation for that exact model and study. Each reported finding links to a short source passage, publication version and PDF page. The first release contains seven reviewed model–study pairs from five papers. It includes separate datasets in the same paper and separate model results on the same dataset. An unreviewed relationship or an undocumented field is marked explicitly. A benchmark on an unseen dataset establishes only the scope described in its source.
 
-To curate another study, add its publication version, page locators, short excerpts, exact catalogue model, study identifier and four fields to `imaging/evidence/study-cards.json`. Use `null` for a field missing from the reviewed passages. Rebuild the catalogue with `python -m atelier_ml.catalog` in the knowledge environment. PostgreSQL binds each card to its model and publication and includes it in the catalogue fingerprint. For example, the CVC-ColonDB cards identify the separate U-Net and U-Net++ baseline rows. [PraNet, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+To curate another study, add its publication version, page locators, short excerpts, exact catalogue model, study identifier and four fields to `imaging/evidence/study-cards.json`. Use `null` for a field missing from the reviewed passages. Rebuild the catalogue with `python -m workshop_ml.catalog` in the knowledge environment. PostgreSQL binds each card to its model and publication and includes it in the catalogue fingerprint. For example, the CVC-ColonDB cards identify the separate U-Net and U-Net++ baseline rows. [PraNet, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
 ## Three-hospital blinded evaluation
 
@@ -47,11 +74,11 @@ docker compose -p aimer -f compose.knowledge.yaml logs -f athena-import
 To select an explicit file or an extracted directory in the mount, run the importer directly.
 
 ```sh
-docker compose -p aimer -f compose.knowledge.yaml run --rm athena-import python -m atelier_ml.terminology /athena/vocabulary.zip
+docker compose -p aimer -f compose.knowledge.yaml run --rm athena-import python -m workshop_ml.terminology /athena/vocabulary.zip
 docker compose -p aimer -f compose.knowledge.yaml exec knowledge-postgres psql -U aimer_knowledge -c 'SELECT version, imported_at, fingerprint FROM kb.vocabulary_release'
 ```
 
-Keep the archive and database backups in licensed storage. Size the PostgreSQL data volume for the uncompressed tables, indexes, WAL and temporary space. Container ports are internal. Use a protected network and encrypted connections for cross-host deployment. For a catalogue rebuild, run `python -m atelier_ml.catalog` in the knowledge container. Publication switches to the new Qdrant collection after vector upload and metadata validation. The previous collection stays readable by requests already in progress. Back up PostgreSQL and Qdrant together. Operators can remove superseded or interrupted `aimer_papers_*` collections after confirming the active name in `kb.catalog`, draining readers and verifying a backup.
+Keep the archive and database backups in licensed storage. Size the PostgreSQL data volume for the uncompressed tables, indexes, WAL and temporary space. Container ports are internal. Use a protected network and encrypted connections for cross-host deployment. For a catalogue rebuild, run `python -m workshop_ml.catalog` in the knowledge container. Publication switches to the new Qdrant collection after vector upload and metadata validation. The previous collection stays readable by requests already in progress. Back up PostgreSQL and Qdrant together. Operators can remove superseded or interrupted `aimer_papers_*` collections after confirming the active name in `kb.catalog`, draining readers and verifying a backup.
 
 ## Neo4j projection and recovery
 
@@ -65,7 +92,7 @@ flowchart LR
     Source -->|MAPS_TO| Concept
 ```
 
-The service writes a new Neo4j edition, verifies each batch, and then publishes its ID in `kb.graph_release`. An interrupted build leaves the last published edition intact. The retriever uses an edition only when both fingerprints match. If it is pending or unavailable, the API reports `graph_status` and continues with PostgreSQL and Qdrant. Direct model lookups do not need the graph. Use `docker compose exec knowledge python -m atelier_ml.graph` to reconcile immediately. Keep Neo4j’s data volume private. A missing Neo4j volume can be regenerated from a restored PostgreSQL catalogue and vocabulary. Old editions can be retired after draining readers and checking `kb.graph_release`. [Neo4j Query API](https://neo4j.com/docs/query-api/current/query/)
+The service writes a new Neo4j edition, verifies each batch, and then publishes its ID in `kb.graph_release`. An interrupted build leaves the last published edition intact. The retriever uses an edition only when both fingerprints match. If it is pending or unavailable, the API reports `graph_status` and continues with PostgreSQL and Qdrant. Direct model lookups do not need the graph. Use `docker compose exec knowledge python -m workshop_ml.graph` to reconcile immediately. Keep Neo4j’s data volume private. A missing Neo4j volume can be regenerated from a restored PostgreSQL catalogue and vocabulary. Old editions can be retired after draining readers and checking `kb.graph_release`. [Neo4j Query API](https://neo4j.com/docs/query-api/current/query/)
 
 ## Compare retrieval over time
 

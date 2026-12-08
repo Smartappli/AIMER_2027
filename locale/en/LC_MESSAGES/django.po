@@ -129,7 +129,7 @@ msgstr "Sign in"
 msgid "Outils de recherche"
 msgstr "Research tools"
 
-msgid "Atelier d’imagerie"
+msgid "Imaging workshop"
 msgstr "Imaging workshop"
 
 msgid "Catalogue scientifique"
@@ -675,8 +675,18 @@ msgstr "No publications found."
 msgid "This literature source is temporarily unavailable."
 msgstr "This literature source is temporarily unavailable."
 
-msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
-msgstr "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
+msgid "Ontology paths are temporarily unavailable."
+msgstr "Ontology paths are temporarily unavailable."
+
+msgid "Vector search is unavailable. Results use the remaining catalogue sources."
+msgstr "Vector search is unavailable. Results use the remaining catalogue sources."
+
+msgid "The private generator is unavailable. Catalogue rankings are shown."
+msgstr "The private generator is unavailable. Catalogue rankings are shown."
+
+#, python-format
+msgid "Also found by %(provider)s in this search."
+msgstr "Also found by %(provider)s in this search."
 
 msgid "Research keywords"
 msgstr "Research keywords"

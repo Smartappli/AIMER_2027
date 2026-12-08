@@ -16,7 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 from django_tenants.utils import get_public_schema_name
 
-from imaging.atelier_ml.descriptors import descriptors
+from imaging.workshop_ml.descriptors import descriptors
 
 from .models import Client, HospitalBallot, RecommendationPanel
 
@@ -62,6 +62,7 @@ class PanelForm(forms.ModelForm):
                 f"{settings.KNOWLEDGE_URL}/review-packet",
                 json={"q": self.cleaned_data["question"], "goal": self.cleaned_data["goal"]},
                 timeout=30,
+                trust_env=False,
             )
             response.raise_for_status()
             packet = response.json()
