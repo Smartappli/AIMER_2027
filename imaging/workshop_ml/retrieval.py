@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
+import httpx
 from psycopg.types.json import Jsonb
 
 from . import evidence, terminology, vectors
@@ -116,8 +117,15 @@ def ranked_papers(db, query, mode="graph", limit=24, diagnostics=None):
     if not state:
         raise CatalogUnavailable("No published scientific catalogue")
     (collection,) = state
-    with vectors.client() as api:
-        ids = vectors.nearest(api, collection, projection(db, collection).vector(query), limit)
+    vector_status = "ready"
+    try:
+        with vectors.client() as api:
+            ids = vectors.nearest(api, collection, projection(db, collection).vector(query), limit)
+    except httpx.HTTPError:
+        # Benchmarks and blinded comparisons must measure the method they advertise.
+        if diagnostics is None:
+            raise
+        vector_status, ids = "unavailable", []
     mapped = dict(
         db.execute("SELECT point::text,pid FROM kb.paper WHERE point=ANY(%s::uuid[])", (ids,))
     )
@@ -125,6 +133,7 @@ def ranked_papers(db, query, mode="graph", limit=24, diagnostics=None):
     graph, status = knowledge_graph.paths(db, query) if mode == "graph" else ({}, "disabled")
     if diagnostics is not None:
         diagnostics["graph_status"] = status
+        diagnostics["vector_status"] = vector_status
     ranks = Counter()
     for results in (lexical, dense, graph):
         for i, pid in enumerate(results):

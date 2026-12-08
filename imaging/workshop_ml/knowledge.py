@@ -60,7 +60,7 @@ TEXT = {
 
 def candidates(db, descriptors, mode="graph"):
     goal, query = descriptors["goal"], descriptors["query"]
-    diagnostics = {"graph_status": "not_requested"}
+    diagnostics = {"graph_status": "not_requested", "vector_status": "not_requested"}
     options = dict(
         mode=mode, model_only=descriptors.get("model_only", False), diagnostics=diagnostics
     )
@@ -69,7 +69,7 @@ def candidates(db, descriptors, mode="graph"):
         matches = retrieve(db, "encoder", query, **options)
     if mode == "graph":
         matches = agents.review_candidates(db, descriptors, matches)
-    return matches, diagnostics["graph_status"]
+    return matches, diagnostics
 
 
 def lookup(descriptors):
@@ -103,24 +103,26 @@ async def retrieve_public(descriptors):
                 "publications": [],
             }
     if isinstance(local, (psycopg.Error, httpx.HTTPError, CatalogUnavailable)):
-        local_status, matches, graph_status = "unavailable", [], "unavailable"
+        local_status, matches = "unavailable", []
+        diagnostics = {"graph_status": "unavailable", "vector_status": "unavailable"}
     elif isinstance(local, BaseException):
         raise local
     else:
         local_status = "ok"
-        matches, graph_status = local
+        matches, diagnostics = local
     return {
         **descriptors,
         "matches": matches,
         "catalog_status": local_status,
-        "graph_status": graph_status,
+        **diagnostics,
         "literature": external,
     }
 
 
 async def local_generation(evidence):
-    async with httpx.AsyncClient(timeout=20) as session:
-        response = await session.post(
+    async with asyncio.timeout(10), httpx.AsyncClient(timeout=8, trust_env=False) as session:
+        async with session.stream(
+            "POST",
             os.environ["OLLAMA_URL"].rstrip("/") + "/api/generate",
             json={
                 "model": os.environ["OLLAMA_MODEL"],
@@ -134,9 +136,12 @@ async def local_generation(evidence):
                 ),
                 "prompt": json.dumps(evidence, ensure_ascii=False),
             },
-        )
-        response.raise_for_status()
-        output = response.json()["response"]
+        ) as response:
+            response.raise_for_status()
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                guardrails.append_bounded(body, chunk, 64 * 1024)
+        output = json.loads(body)["response"]
         if not isinstance(output, str) or len(output) > 8192:
             raise ValueError("Invalid selection")
         return json.loads(output)
@@ -156,11 +161,14 @@ async def synthesize(context):
     matches = context["matches"]
     supported = [m for m in matches if any(supports_comparison(m, ref) for ref in m["references"])]
     guidance = TEXT[lang]["none"]
+    generation_status = "not_requested"
     if supported:
         guidance = TEXT[lang][goal] + " " + TEXT[lang][fmt]
         # An optional local generator receives only retrieved public records. Resolve its
         # cited candidates against those records; references are always rendered by the server.
-        if os.environ.get("OLLAMA_URL"):
+        url, model = os.getenv("OLLAMA_URL"), os.getenv("OLLAMA_MODEL")
+        generation_status = "unavailable" if url or model else "disabled"
+        if url and model:
             evidence = {
                 "language": lang,
                 "task": goal,
@@ -212,8 +220,9 @@ async def synthesize(context):
                         candidate.update(rationale=TEXT[lang][goal], citations=citations)
                         ranking.append(candidate)
                 matches = ranking + [m for m in matches if m not in ranking]
-            except httpx.HTTPError, ValueError, TypeError, KeyError, RecursionError:
-                pass
+                generation_status = "applied" if ranking else "no_selection"
+            except httpx.HTTPError, ValueError, TypeError, KeyError, RecursionError, TimeoutError:
+                generation_status = "unavailable"
     return {
         "guidance": guidance,
         "matches": matches,
@@ -222,6 +231,8 @@ async def synthesize(context):
         "literature": context["literature"],
         "catalog_status": context["catalog_status"],
         "graph_status": context["graph_status"],
+        "vector_status": context["vector_status"],
+        "generation_status": generation_status,
     }
 
 
@@ -290,7 +301,10 @@ async def search(request):
             descriptors, config=trace_config("literature-search")
         )
     return response(
-        {k: result[k] for k in ("matches", "catalog_status", "graph_status", "literature")}
+        {
+            k: result[k]
+            for k in ("matches", "catalog_status", "graph_status", "vector_status", "literature")
+        }
     )
 
 
@@ -320,9 +334,11 @@ def compare(descriptors):
             COALESCE((SELECT edition FROM kb.graph_release),'') FROM kb.catalog""").fetchone()
         if not release:
             raise CatalogUnavailable("Missing catalogue")
-        baseline, _ = candidates(db, descriptors, "hybrid")
+        baseline, baseline_status = candidates(db, descriptors, "hybrid")
         augmented, status = candidates(db, descriptors, "graph")
-        if status in {"unavailable", "pending", "no_vocabulary"}:
+        if "unavailable" in (baseline_status["vector_status"], status["vector_status"]):
+            raise CatalogUnavailable("Vector search unavailable")
+        if status["graph_status"] in {"unavailable", "pending", "no_vocabulary"}:
             raise CatalogUnavailable("Ontology unavailable")
         return {
             "edition": " / ".join(piece for piece in release if piece),
