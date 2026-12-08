@@ -126,6 +126,7 @@ def inventory():
 
 
 def build():
+    from .evidence import read_cards
     from .retrieval import publish
 
     titles = json.loads((EVIDENCE / "papers.json").read_text(encoding="utf-8"))
@@ -133,7 +134,11 @@ def build():
     papers = {pid: {"title": title, "url": publication_url(pid)} for pid, title in titles.items()}
     for pid, record in articles.items():
         papers[pid] = {**record, "url": publication_url(pid)}
-    return publish(papers, list(inventory()))
+    models = [
+        (lib, model, goal, source, dict(links)) for lib, model, goal, source, links in inventory()
+    ]
+    cards = read_cards(papers, models)
+    return publish(papers, models, cards)
 
 
 def publication_url(pid):

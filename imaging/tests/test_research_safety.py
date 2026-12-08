@@ -1,0 +1,222 @@
+import asyncio
+import copy
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+import httpx
+from kb_fixtures import CASES, start, synthetic
+from starlette.testclient import TestClient
+
+from atelier_ml import agents, evidence, graph, guardrails, knowledge, literature, terminology
+
+
+class ResearchGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.api = TestClient(knowledge.app)
+
+    def test_invalid_inputs_never_reach_a_tool_or_trace(self):
+        with (
+            patch.object(knowledge, "trace_config") as trace,
+            patch.object(knowledge, "compare") as compare,
+        ):
+            for params in (
+                {"public_query": "study@example.test"},
+                {"public_query": "abc＠example.test"},
+                {"public_query": "12345678901"},
+                {"public_query": "nuclei\u200b"},
+                {"public_query": "patient ID 123"},
+                {"public_query": ["segmentation"]},
+                {"model": "x" * 81},
+                {"model": "Jane Doe"},
+                {"format": "text"},
+                {"lang": "es"},
+                {"goal": "count", "hospital": "site"},
+                None,
+                ["count"],
+            ):
+                with self.subTest(params=params):
+                    result = self.api.post(
+                        "/recommend",
+                        content=json.dumps(params),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    self.assertEqual(result.status_code, 400)
+                    self.assertEqual(result.json(), {"error": "Invalid research descriptor"})
+            for path in ("/recommend?goal=count&goal=segmentation", "/retrieve?q=" + "x" * 2100):
+                self.assertEqual(self.api.get(path).status_code, 400)
+            for raw in ('{"q":"one","q":"two"}', "x" * 2049, "{"):
+                self.assertEqual(
+                    self.api.post(
+                        "/retrieve", content=raw, headers={"content-type": "application/json"}
+                    ).status_code,
+                    400,
+                )
+            self.assertEqual(
+                self.api.post("/review-packet", json={"q": "date de naissance"}).status_code, 400
+            )
+            self.assertEqual(self.api.post("/recommend", data={"goal": "count"}).status_code, 400)
+            self.assertEqual(self.api.post("/recommend?goal=count", json={}).status_code, 400)
+            trace.assert_not_called()
+            compare.assert_not_called()
+
+    def test_public_agents_only_use_approved_words_and_source_specific_retries(self):
+        for agent, source, expanded in (
+            (agents.arxiv_agent, "arxiv", 'abs:"polyp" OR abs:"segmentation"'),
+            (
+                agents.pubmed_agent,
+                "pubmed",
+                '"polyp"[Title/Abstract] OR "segmentation"[Title/Abstract]',
+            ),
+        ):
+            empty = {"status": "ok", "source": source, "publications": []}
+            hit = {"status": "ok", "source": source, "publications": [{"id": "1505.04597"}]}
+            with patch.object(literature, "search_source", new_callable=AsyncMock) as fetch:
+                restricted = asyncio.run(agent.ainvoke("polyp private-cohort-alias"))
+                self.assertEqual(restricted["status"], "local_only")
+                fetch.assert_not_awaited()
+                fetch.side_effect = [empty, hit]
+                self.assertEqual(asyncio.run(agent.ainvoke("Polyp Segmentation")), hit)
+                self.assertEqual(
+                    [x.args for x in fetch.await_args_list],
+                    [(source, "polyp segmentation"), (source, expanded)],
+                )
+            with patch.object(literature, "search_source", side_effect=TimeoutError):
+                self.assertEqual(
+                    asyncio.run(agent.ainvoke("medical image"))["status"], "unavailable"
+                )
+        self.assertFalse(guardrails.public_topic("polyp " * 17))
+        with (
+            patch.object(knowledge, "lookup", return_value=([], "not_requested")),
+            patch.dict(os.environ, {"LITERATURE_LIVE": "1"}),
+            patch.object(literature, "search_source", new_callable=AsyncMock) as fetch,
+        ):
+            data = self.api.post("/recommend", json={"public_query": "private-cohort-alias"}).json()
+            self.assertTrue(all(s["status"] == "local_only" for s in data["literature"]))
+            self.assertNotIn("private-cohort-alias", str(data))
+            fetch.assert_not_awaited()
+
+    def test_output_is_bound_to_the_exact_model_study_and_versioned_passages(self):
+        key = ("smp", "unet", "2006.11392", "colondb")
+        card = evidence.approved_cards()[key]
+        base = {"library": "smp", "model": "unet", "source": "catalogue", "references": []}
+        ref = {
+            "id": key[2],
+            "title": "PraNet",
+            "url": "https://invalid.example",
+            "source": "catalogue",
+            "relation": "evaluation-study",
+            "abstract": "study@example.test",
+            "extra_private": "hidden",
+            "studies": [card],
+        }
+        base["references"] = [ref, {"id": "https://invalid.example", "title": "Other"}]
+        clean = guardrails.output_candidate(base)
+        self.assertEqual(len(clean["references"]), 1)
+        result = clean["references"][0]
+        self.assertNotIn("extra_private", result)
+        self.assertNotIn("invalid.example", str(result))
+        self.assertFalse(result["abstract"])
+        self.assertTrue(result["studies"][0]["reviewed"])
+        for change in (
+            {"version": "v99"},
+            {"model": "unetplusplus"},
+            {"publication_id": "1505.04597"},
+            {"fields": {}},
+            {"id": "imagined"},
+        ):
+            ref["studies"] = [card | change]
+            self.assertFalse(
+                guardrails.output_candidate(base)["references"][0]["studies"][0]["reviewed"]
+            )
+        self.assertFalse(guardrails.safe_title("Contact a@b.test"))
+        self.assertTrue(guardrails.public_reference("hep-th/1234567"))
+        self.assertFalse(guardrails.public_reference("../1234567"))
+
+    def test_incomplete_or_duplicate_curated_claims_abort_publication(self):
+        paper = json.loads(evidence.SOURCES.read_text(encoding="utf-8"))[0]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "studies.json"
+
+            def invalid(mutate):
+                entry = copy.deepcopy(paper)
+                mutate(entry)
+                path.write_text(json.dumps([entry]), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    evidence.read_cards({}, [("smp", "unet", "segmentation", "", {})], path)
+
+            invalid(lambda p: p.update(version="latest"))
+            invalid(lambda p: p["passages"]["mask"].__setitem__(0, 0))
+            invalid(lambda p: p["studies"].append(p["studies"][0]))
+            invalid(lambda p: p["studies"][0]["fields"].pop("metrics"))
+            invalid(lambda p: p["studies"][0]["fields"].update(metrics=["Finding", ["missing"]]))
+
+
+class StudyEvidenceIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        start()
+        synthetic()
+
+    def test_original_and_external_studies_keep_their_own_population_and_metrics(self):
+        with TestClient(knowledge.app) as api:
+            models = api.post("/recommend", json={"model": "unet", "goal": "segmentation"}).json()[
+                "matches"
+            ]
+            cards = {
+                (c["model"], c["id"]): c for model in models for c in evidence.verified_cards(model)
+            }
+            colon = cards["unetplusplus", "asu-mayo-polyps"]
+            nuclei = cards["unetplusplus", "dsb-nuclei"]
+            self.assertIn("32.12", colon["fields"]["metrics"]["value"])
+            self.assertIn("92.52", nuclei["fields"]["metrics"]["value"])
+            self.assertEqual(nuclei["fields"]["external_validation"]["status"], "not_documented")
+            for model, dice in (("unet", "0.512"), ("unetplusplus", "0.483")):
+                card = cards[model, "colondb"]
+                self.assertIn(dice, card["fields"]["metrics"]["value"])
+                passage = card["fields"]["metrics"]["passages"][0]
+                self.assertIn(dice, passage["quote"])
+                self.assertEqual(passage["url"], "https://arxiv.org/pdf/2006.11392v4#page=7")
+            variant = api.post(
+                "/recommend", json={"goal": "classification", "model": "resnet18.a1_in1k"}
+            ).json()["matches"][0]
+            self.assertEqual(variant["reviewed_studies"], 0)
+            self.assertTrue(
+                all(
+                    c["fields"]["population"]["status"] == "not_reviewed"
+                    for ref in variant["references"]
+                    for c in ref["studies"]
+                )
+            )
+            with terminology.connect() as db:
+                self.assertTrue(evidence.study_lookup(db, "segmentation", "polyp"))
+                self.assertTrue(
+                    agents.review_candidates(db, {"query": "polyp", "goal": "segmentation"}, [])
+                )
+
+    def test_comparison_freezes_two_locally_generated_arms_without_live_egress(self):
+        with (
+            TestClient(knowledge.app) as api,
+            patch.object(literature, "search_source", new_callable=AsyncMock) as remote,
+        ):
+            data = api.post("/review-packet", json={"q": CASES[1]["query"], "goal": "segmentation"})
+            self.assertEqual(data.status_code, 200)
+            packet = data.json()
+            self.assertTrue(packet["edition"])
+            self.assertEqual(set(packet["arms"]), {"multiagent", "hybrid"})
+            self.assertTrue(packet["arms"]["multiagent"])
+            for arm in packet["arms"].values():
+                for model in arm:
+                    self.assertEqual(set(model), {"library", "model", "references"})
+                    for ref in model["references"]:
+                        self.assertEqual(set(ref), {"id", "title", "url", "studies"})
+            remote.assert_not_awaited()
+            with patch.object(graph, "paths", return_value=({}, "pending")):
+                self.assertEqual(
+                    api.post("/review-packet", json={"q": "medical image"}).status_code, 503
+                )
+            with patch.object(knowledge, "compare", side_effect=httpx.ConnectError("offline")):
+                self.assertEqual(api.post("/review-packet", json={}).status_code, 503)
