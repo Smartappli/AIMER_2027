@@ -3,6 +3,7 @@
 import json
 import math
 import os
+from copy import deepcopy
 from unittest.mock import patch
 
 import httpx
@@ -11,10 +12,10 @@ import torch
 from flwr.common import Code, FitRes, Status, ndarrays_to_parameters, parameters_to_ndarrays
 from mlflow import MlflowClient
 from PIL import Image
+from review_case import ThreeHospitalReviewCase
 from review_fixtures import SITES, pin_fixture, policy
 from safetensors import safe_open
 from safetensors.torch import load_file, save_file
-from test_model_review import ThreeHospitalReviewCase
 
 from benchmarks.fixtures import HERE, render
 from workshop_ml import quality_gate, release, training, validation
@@ -183,6 +184,30 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
         self.assertEqual(len(decisions), 1)
         self.assertEqual(decisions[0]["decision"], "approved")
         self.assertEqual(decisions[0]["digest"], file_hash(self.candidate))
+
+    def test_invalid_floating_point_tensors_and_sample_counts_are_quarantined(self):
+        healthy = quality_gate.assess(self.ctx, self.candidate)["sites"]
+        for samples in (None, False, True, 0, -1, 1.5, "1"):
+            with self.subTest(samples=samples):
+                reports = deepcopy(healthy)
+                reports["alpha"]["samples"] = samples
+                report = quality_gate.assess(self.ctx, self.candidate, send=lambda *_: reports)
+                self.assertEqual(report["decision"], "quarantine")
+                self.assertEqual(report["samples"], 0)
+                self.assertEqual(report["sites"]["alpha"]["reasons"], ["unverified_samples"])
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                model = self.network()
+                with torch.no_grad():
+                    model.bias.fill_(value)
+                training.save_model(
+                    model, self.candidate, "resnet18", "unet", 1, metadata(self.snapshot)
+                )
+                report = quality_gate.assess(self.ctx, self.candidate)
+                self.assertEqual(report["decision"], "quarantine")
+                for site in SITES:
+                    self.assertEqual(report["sites"][site]["reasons"], ["invalid_tensor"])
+                json.dumps(report, allow_nan=False)
 
     def test_only_the_trusted_flower_seed_can_be_reviewed_without_contributions(self):
         seed_context = {**self.ctx, "aggregate": True, "origin": "seed", "round": 0}
