@@ -677,3 +677,183 @@ msgstr "This literature source is temporarily unavailable."
 
 msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
 msgstr "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
+
+msgid "Research keywords"
+msgstr "Research keywords"
+
+msgid "Blinded recommendation evaluation"
+msgstr "Blinded recommendation evaluation"
+
+msgid "Blinded recommendation evaluations"
+msgstr "Blinded recommendation evaluations"
+
+msgid "Participating hospitals"
+msgstr "Participating hospitals"
+
+msgid "Use research descriptors without personal identifiers."
+msgstr "Use research descriptors without personal identifiers."
+
+msgid "Select three distinct hospitals."
+msgstr "Select three distinct hospitals."
+
+msgid "Two complete recommendations are required to open voting."
+msgstr "Two complete recommendations are required to open voting."
+
+msgid "Hybrid retrieval"
+msgstr "Hybrid retrieval"
+
+msgid "Graph retrieval with evidence review"
+msgstr "Graph retrieval with evidence review"
+
+msgid "A · Research relevance"
+msgstr "A · Research relevance"
+
+msgid "B · Research relevance"
+msgstr "B · Research relevance"
+
+msgid "A · Evidence support"
+msgstr "A · Evidence support"
+
+msgid "B · Evidence support"
+msgstr "B · Evidence support"
+
+msgid "Submit one score for each criterion."
+msgstr "Submit one score for each criterion."
+
+msgid "This evaluation already has a submission from this hospital or reviewer."
+msgstr "This evaluation already has a submission from this hospital or reviewer."
+
+msgid "Only approved research keywords can be sent to arXiv and PubMed."
+msgstr "Only approved research keywords can be sent to arXiv and PubMed."
+
+msgid "These keywords were searched only in the local catalogue."
+msgstr "These keywords were searched only in the local catalogue."
+
+msgid "Study evidence"
+msgstr "Study evidence"
+
+msgid "Annotations"
+msgstr "Annotations"
+
+msgid "Study population"
+msgstr "Study population"
+
+msgid "Reported metrics"
+msgstr "Reported metrics"
+
+msgid "External validation"
+msgstr "External validation"
+
+msgid "Not documented in the reviewed passages."
+msgstr "Not documented in the reviewed passages."
+
+msgid "Study findings have not been reviewed for this model."
+msgstr "Study findings have not been reviewed for this model."
+
+msgid "Submitted"
+msgstr "Submitted"
+
+msgid "Open for scoring"
+msgstr "Open for scoring"
+
+msgid "No evaluations assigned to your hospital."
+msgstr "No evaluations assigned to your hospital."
+
+msgid "Score each recommendation from 1 (weak) to 5 (strong) for relevance to the question and support from the cited studies. Each hospital submits once."
+msgstr "Score each recommendation from 1 (weak) to 5 (strong) for relevance to the question and support from the cited studies. Each hospital submits once."
+
+msgid "Recommendation"
+msgstr "Recommendation"
+
+msgid "Mean scores from three hospitals"
+msgstr "Mean scores from three hospitals"
+
+msgid "Method"
+msgstr "Method"
+
+msgid "Relevance"
+msgstr "Relevance"
+
+msgid "Evidence support"
+msgstr "Evidence support"
+
+msgid "Your hospital has submitted. Results open after all three hospitals have scored."
+msgstr "Your hospital has submitted. Results open after all three hospitals have scored."
+
+msgid "Submit hospital scores"
+msgstr "Submit hospital scores"
+
+msgid "ISBI electron microscopy challenge"
+msgstr "ISBI electron microscopy challenge"
+
+msgid "Cell and membrane segmentation masks."
+msgstr "Cell and membrane segmentation masks."
+
+msgid "30 training sections from larval Drosophila nervous tissue."
+msgstr "30 training sections from larval Drosophila nervous tissue."
+
+msgid "Warping error 0.000353, Rand error 0.0382, pixel error 0.0611."
+msgstr "Warping error 0.000353, Rand error 0.0382, pixel error 0.0611."
+
+msgid "ASU–Mayo colon polyp experiment"
+msgstr "ASU–Mayo colon polyp experiment"
+
+msgid "Polyp segmentation target in colonoscopy video."
+msgstr "Polyp segmentation target in colonoscopy video."
+
+msgid "7,379 colon polyp images in the reported dataset."
+msgstr "7,379 colon polyp images in the reported dataset."
+
+msgid "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
+msgstr "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
+
+msgid "Data Science Bowl nuclei experiment"
+msgstr "Data Science Bowl nuclei experiment"
+
+msgid "670 cell nuclei images in the microscopy dataset."
+msgstr "670 cell nuclei images in the microscopy dataset."
+
+msgid "92.52% IoU for UNet++ with deep supervision on the nuclei task."
+msgstr "92.52% IoU for UNet++ with deep supervision on the nuclei task."
+
+msgid "CVC-ColonDB • published baseline"
+msgstr "CVC-ColonDB • published baseline"
+
+msgid "Reference polyp segmentation maps."
+msgstr "Reference polyp segmentation maps."
+
+msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB."
+msgstr "380 colonoscopy images from 15 sequences in CVC-ColonDB."
+
+msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
+msgstr "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
+
+msgid "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
+msgstr "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
+
+msgid "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
+msgstr "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
+
+msgid "ImageNet 2012 • published 18-layer classifier"
+msgstr "ImageNet 2012 • published 18-layer classifier"
+
+msgid "Image classification into 1,000 categories."
+msgstr "Image classification into 1,000 categories."
+
+msgid "ImageNet 2012: 1.28 million training and 50,000 validation images."
+msgstr "ImageNet 2012: 1.28 million training and 50,000 validation images."
+
+msgid "Top-1 error 27.88% on ImageNet validation with 10-crop testing."
+msgstr "Top-1 error 27.88% on ImageNet validation with 10-crop testing."
+
+msgid "PASCAL VOC • original YOLO detector"
+msgstr "PASCAL VOC • original YOLO detector"
+
+msgid "Object localization boxes and object classes."
+msgstr "Object localization boxes and object classes."
+
+msgid "PASCAL VOC 2007 test benchmark, with 2007 and 2012 training data."
+msgstr "PASCAL VOC 2007 test benchmark, with 2007 and 2012 training data."
+
+msgid "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric."
+msgstr "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric."

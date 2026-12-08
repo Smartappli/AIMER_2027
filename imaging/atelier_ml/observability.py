@@ -13,6 +13,10 @@ STAGES = {
     "literature-retrieval": "retriever",
     "literature-synthesis": "chain",
     "local-generation": "generation",
+    "catalogue-agent": "retriever",
+    "arxiv-retrieval-agent": "retriever",
+    "pubmed-retrieval-agent": "retriever",
+    "evidence-audit-agent": "chain",
 }
 PUBLICATION_ID = re.compile(r"(?:\d{4}\.\d{4,5}|pmid:\d+)")
 
@@ -28,6 +32,7 @@ class LiteratureTrace(BaseCallbackHandler):
     def __init__(self, backend):
         self.backend = backend
         self.observations = {}
+        self.names = {}
 
     def on_chain_start(
         self, serialized, inputs, *, run_id, parent_run_id=None, name=None, **kwargs
@@ -40,6 +45,7 @@ class LiteratureTrace(BaseCallbackHandler):
             if parent
             else {"trace_id": run_id.hex}
         )
+        self.names[run_id] = name
         self.observations[run_id] = self.backend.start_observation(
             trace_context=trace,
             name=name,
@@ -49,7 +55,9 @@ class LiteratureTrace(BaseCallbackHandler):
     def on_chain_end(self, outputs, *, run_id, **kwargs):
         span = self.observations.pop(run_id, None)
         if span is not None:
-            rows = outputs.get("matches", []) if isinstance(outputs, dict) else []
+            stage = self.names.pop(run_id)
+            output = outputs if isinstance(outputs, dict) and stage != "local-generation" else {}
+            rows = output.get("matches", [])
             ids = sorted(
                 {
                     ref["id"]
@@ -58,10 +66,14 @@ class LiteratureTrace(BaseCallbackHandler):
                     if PUBLICATION_ID.fullmatch(ref.get("id", ""))
                 }
             )
-            sources = outputs.get("literature", []) if isinstance(outputs, dict) else []
+            sources = output.get("literature", [])
+            if stage in {"arxiv-retrieval-agent", "pubmed-retrieval-agent"}:
+                sources = [output]
             discovery = {
                 s["source"]: {"status": s["status"], "count": len(s["publications"])}
                 for s in sources
+                if s.get("source") in {"arxiv", "pubmed"}
+                and s.get("status") in {"ok", "busy", "local_only", "unavailable"}
             }
             span.update(
                 metadata={
@@ -75,6 +87,7 @@ class LiteratureTrace(BaseCallbackHandler):
     def on_chain_error(self, error, *, run_id, **kwargs):
         span = self.observations.pop(run_id, None)
         if span is not None:
+            self.names.pop(run_id, None)
             span.update(level="ERROR", status_message=type(error).__name__)
             span.end()
 

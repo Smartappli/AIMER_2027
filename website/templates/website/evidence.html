@@ -4,15 +4,17 @@
 {% block content %}
     <details><summary>{% translate "Catalogue help" %}</summary><p>{% translate "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model." %}</p></details>
     <h1>{% translate "Catalogue scientifique" %}</h1>
+    {% if request.tenant.institution_type == "hospital" %}<p><a href="{% url 'website:evaluations' %}">{% translate "Blinded recommendation evaluations" %}</a></p>{% endif %}
     <div class="members-layout work-area">
-        <form class="stack add-panel" method="get">
+        <form class="stack add-panel" method="post" action="{% url 'website:evidence' %}">
+            {% csrf_token %}
             <label>{% translate "Objectif" %}<select name="goal">
                 <option value="segmentation">{% translate "Segmentation" %}</option><option value="count">{% translate "Comptage d’instances" %}</option><option value="classification">{% translate "Classification" %}</option>
             </select></label>
             <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume">NIfTI</option><option value="slide">WSI</option></select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18"></label>
-            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ request.GET.public_query }}"></label>
-            <small>{% translate "These keywords are sent to arXiv and PubMed. Use public research terms only." %}</small>
+            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160"></label>
+            <small>{% translate "Only approved research keywords can be sent to arXiv and PubMed." %}</small>
             <button type="submit">{% translate "Rechercher" %}</button>
         </form>
         <section aria-live="polite">
@@ -24,12 +26,15 @@
                 <ul class="roster">{% for item in answer.matches %}
                     <li><div><strong>{{ item.model }}</strong>
                     {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
-                    {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}{% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
+                    {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}
+                        {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card only %}{% endfor %}
+                    {% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
                     </div></li>
                 {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>
                 {% for source in answer.literature %}
                     <h2>{% if source.source == "arxiv" %}arXiv{% else %}PubMed{% endif %}</h2>
                     {% if source.status == "ok" %}<ul>{% for paper in source.publications %}<li><a href="{{ paper.url }}">{{ paper.title }}</a> · {{ paper.published }}</li>{% empty %}<li>{% translate "No publications found." %}</li>{% endfor %}</ul>
+                    {% elif source.status == "local_only" %}<p>{% translate "These keywords were searched only in the local catalogue." %}</p>
                     {% else %}<p>{% translate "This literature source is temporarily unavailable." %}</p>{% endif %}
                 {% endfor %}
             {% endif %}
