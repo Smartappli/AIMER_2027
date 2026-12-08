@@ -8,6 +8,13 @@
                 <dd>
                     {% if field.status == "reported" %}
                         {% translate field.value %}
+                        {% if field.cells %}
+                            <ul>{% for cell in field.cells %}<li>
+                                <b>{{ cell.name }} {{ cell.value }}</b> · <a href="{{ cell.url }}">{% blocktranslate with page=cell.page table=cell.table row=cell.row column=cell.column %}Page {{ page }}, table {{ table }}, row {{ row }}, column {{ column }}{% endblocktranslate %}</a>
+                                · {{ cell.row_header.1 }} / {{ cell.column_header.1 }}{% if cell.group_header %} / {{ cell.group_header.2 }}{% endif %}
+                                {% if cell.extraction_status == "confirmed" %}<small>{% translate "Cell confirmed by Docling" %}</small>{% elif cell.extraction_status == "needs_review" %}<small>{% translate "Docling could not confirm this cell" %}</small>{% endif %}
+                            </li>{% endfor %}</ul>
+                        {% endif %}
                         {% for passage in field.passages %}<blockquote><q lang="en">{{ passage.quote }}</q> <a href="{{ passage.url }}">{{ card.publication_id }}{{ card.version }} · {{ passage.locator }} · p. {{ passage.page }}</a></blockquote>{% endfor %}
                     {% else %}{% translate "Not documented in the reviewed passages." %}{% endif %}
                 </dd>

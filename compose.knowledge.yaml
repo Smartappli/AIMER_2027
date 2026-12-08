@@ -89,6 +89,31 @@ services:
       UNPAYWALL_EMAIL: ${UNPAYWALL_EMAIL:-}
       LITERATURE_PDF_HOSTS: ${LITERATURE_PDF_HOSTS:-}
     command: ["python", "-m", "workshop_ml.literature_watch", "--watch"]
+  document-indexer:
+    image: ${AIMER_DOCUMENT_INDEX_IMAGE:-aimer-document-indexer:local}
+    build:
+      context: ./imaging
+      target: document-indexer
+      args: {WITH_RAG: "1"}
+    profiles: [literature-watch]
+    restart: unless-stopped
+    depends_on:
+      knowledge: {condition: service_started}
+      knowledge-rustfs: {condition: service_started}
+    cpus: 2
+    mem_limit: 5g
+    environment:
+      PGHOST: knowledge-postgres
+      PGDATABASE: aimer_knowledge
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?}
+      LITERATURE_OBJECT_ENDPOINT: ${LITERATURE_OBJECT_ENDPOINT:-http://knowledge-rustfs:9000}
+      LITERATURE_OBJECT_ACCESS_KEY: ${LITERATURE_OBJECT_ACCESS_KEY:-}
+      LITERATURE_OBJECT_SECRET_KEY: ${LITERATURE_OBJECT_SECRET_KEY:-}
+      LITERATURE_OBJECT_BUCKET: ${LITERATURE_OBJECT_BUCKET:-aimer-literature}
+      DOCLING_OCR_LANGUAGES: ${DOCLING_OCR_LANGUAGES:-eng,fra,nld,deu}
   knowledge-graph-index:
     image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
     restart: unless-stopped

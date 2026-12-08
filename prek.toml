@@ -45,7 +45,7 @@ exclude = '(^|/)migrations/'
 id = "ruff"
 name = "Ruff lint"
 language = "system"
-entry = "uv run --locked ruff check --force-exclude"
+entry = "uv run --locked ruff check --force-exclude --fix"
 types_or = ["python", "pyi"]
 
 [[repos.hooks]]

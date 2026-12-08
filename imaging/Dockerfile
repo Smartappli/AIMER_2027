@@ -24,7 +24,7 @@ COPY workshop_ml workshop_ml
 COPY evidence evidence
 COPY tools/refresh_literature.py tools/refresh_literature.py
 
-FROM code AS document-indexer
+FROM base AS document-indexer
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-nld tesseract-ocr-deu tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
 ENV DOCLING_ARTIFACTS_PATH=/opt/docling HF_HUB_OFFLINE=1 HF_HOME=/tmp/huggingface XDG_CACHE_HOME=/tmp/docling-cache OMP_THREAD_LIMIT=2 OPENBLAS_NUM_THREADS=1
 ADD --chmod=0444 --checksum=sha256:00333a43451945aaf89db8ca9c0a17e75d1537c17db60fdb91aa95f4c7929e0c https://huggingface.co/docling-project/docling-layout-heron/resolve/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8/model.safetensors /opt/docling/docling-project--docling-layout-heron/model.safetensors
@@ -32,7 +32,10 @@ ADD --chmod=0444 --checksum=sha256:fdea30805ce2f5666b147fca941dcdd27ad468e27d6ed
 ADD --chmod=0444 --checksum=sha256:cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1 https://huggingface.co/docling-project/docling-layout-heron/resolve/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8/preprocessor_config.json /opt/docling/docling-project--docling-layout-heron/preprocessor_config.json
 ADD --chmod=0444 --checksum=sha256:2a7d6c924b3cd12fb99a09280ca9c33a89c5d60b93253617d2e088c1a40374d9 https://huggingface.co/docling-project/docling-models/resolve/fc0f2d45e2218ea24bce5045f58a389aed16dc23/model_artifacts/tableformer/accurate/tableformer_accurate.safetensors /opt/docling/docling-project--docling-models/model_artifacts/tableformer/accurate/tableformer_accurate.safetensors
 ADD --chmod=0444 --checksum=sha256:984e122ceb8ccf84d84c9d2882f6f2302a44b4f1e577babd6289892c36f3cffd https://huggingface.co/docling-project/docling-models/resolve/fc0f2d45e2218ea24bce5045f58a389aed16dc23/model_artifacts/tableformer/accurate/tm_config.json /opt/docling/docling-project--docling-models/model_artifacts/tableformer/accurate/tm_config.json
+RUN chmod -R a+X /opt/docling
 COPY --from=document-dependencies /app/.venv /app/.venv
+COPY --from=code /app/workshop_ml /app/workshop_ml
+COPY --from=code /app/evidence /app/evidence
 USER 65532:65532
 CMD ["python","-m","workshop_ml.pdf_enrichment","--watch"]
 
