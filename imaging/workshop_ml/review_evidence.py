@@ -31,8 +31,10 @@ def valid_site(entry, required_metrics):
             isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", s)
             for s in entry["reasons"]
         )
+    digest = entry.get("policy_digest")
     if (
-        not re.fullmatch("[0-9a-f]{64}", str(entry.get("policy_digest", "")))
+        not isinstance(digest, str)
+        or not re.fullmatch("[0-9a-f]{64}", digest)
         or "relative_update" not in measures
     ):
         return False
@@ -41,4 +43,13 @@ def valid_site(entry, required_metrics):
         for device in devices
         for metric in required_metrics
         for kind in ("reference", "candidate")
+    )
+
+
+def has_provenance(entry):
+    version = entry.get("data_version")
+    return (
+        isinstance(version, str)
+        and bool(re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", version))
+        and "class_shift" in entry["metrics"]
     )

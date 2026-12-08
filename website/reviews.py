@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from imaging.workshop_ml.review_evidence import valid_site
+from imaging.workshop_ml.review_evidence import has_provenance, valid_site
 
 from . import storage
 from .jobs import advance_round, eligible_models
@@ -123,9 +123,9 @@ def decide(pk, lease, report):
             origin = (job.hospital.parent_hospital or job.hospital).schema_name
             evidence = sites.get(origin, {})
             if (
-                evidence.get("samples") != samples
-                or not evidence.get("data_version")
-                or "class_shift" not in evidence["metrics"]
+                type(evidence.get("samples")) is not int
+                or evidence["samples"] != samples
+                or not has_provenance(evidence)
             ):
                 return 400
         elif not study or samples != sum(
