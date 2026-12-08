@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import httpx
 
-from atelier_ml import orthanc
+from workshop_ml import orthanc
 
 
 class OrthancTests(unittest.TestCase):

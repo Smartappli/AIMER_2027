@@ -16,7 +16,7 @@ from langchain_community.retrievers import ArxivRetriever
 from langchain_community.utilities.pubmed import PubMedAPIWrapper
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from atelier_ml.catalog import ARXIV, EVIDENCE
+from workshop_ml.catalog import ARXIV, EVIDENCE
 
 # This publication is openly licensed. Include attribution alongside its abstract.
 PUBMED = {

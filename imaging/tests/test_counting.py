@@ -12,7 +12,7 @@ from PIL import Image
 from ultralytics import YOLO
 from ultralytics.engine.results import Results
 
-from atelier_ml.counting import Instance, count, counter, deduplicate
+from workshop_ml.counting import Instance, count, counter, deduplicate
 
 
 class Detector:
@@ -112,12 +112,12 @@ class CountingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             counter(self.dir / "missing.pt")
         with (
-            patch("atelier_ml.counting.YOLO", return_value=SimpleNamespace(task="classify")),
+            patch("workshop_ml.counting.YOLO", return_value=SimpleNamespace(task="classify")),
             self.assertRaises(ValueError),
         ):
             counter(path)
 
-        with patch("atelier_ml.counting.YOLO") as loader:
+        with patch("workshop_ml.counting.YOLO") as loader:
             path.with_suffix(".pt.sha256").write_text("0" * 64)
             with self.assertRaises(ValueError):
                 counter(path)
@@ -129,7 +129,7 @@ class CountingTests(unittest.TestCase):
     def test_invalid_predictions_and_settings(self):
         saturated = Detector([[[2, 2, 4, 4, 1, 0]]])
         with (
-            patch("atelier_ml.counting.MAX_DETECTIONS", 1),
+            patch("workshop_ml.counting.MAX_DETECTIONS", 1),
             self.assertRaisesRegex(ValueError, "per-tile limit"),
         ):
             count([{"image": self.path}], saturated, self.result, lambda *_: None)

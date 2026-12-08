@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 from safetensors.torch import save_file
 
-from atelier_ml.quality_data import file_hash, inventory, segmentation_inventory
+from workshop_ml.quality_data import file_hash, inventory, segmentation_inventory
 
 SITES = ("alpha", "beta", "gamma")
 
@@ -66,8 +66,8 @@ def policy(root, site, profile, seed, snapshot, images, name):
 
 
 def segmentation_policies(root, model):
-    from atelier_ml.federation import dataset_at_site
-    from atelier_ml.training import save_model
+    from workshop_ml.federation import dataset_at_site
+    from workshop_ml.training import save_model
 
     seed = root / "baseline.safetensors"
     save_model(model, seed, "resnet18", "unet")
@@ -82,8 +82,8 @@ def segmentation_policies(root, model):
 
 
 def counting_policies(root):
-    from atelier_ml.counting import counter
-    from atelier_ml.site_training import detector_identity
+    from workshop_ml.counting import counter
+    from workshop_ml.site_training import detector_identity
 
     yolo = counter(os.environ["COUNT_WEIGHTS"])
     seed = root / "count.safetensors"

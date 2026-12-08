@@ -13,8 +13,8 @@ from kb_fixtures import CASES, dump, start, synthetic
 from langchain_core.documents import Document
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, graph, knowledge, literature, retrieval, terminology, vectors
 from benchmarks import retrieval as benchmark
+from workshop_ml import catalog, graph, knowledge, literature, retrieval, terminology, vectors
 
 
 class KnowledgeTests(unittest.TestCase):

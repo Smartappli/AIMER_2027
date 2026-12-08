@@ -10,7 +10,7 @@ Refresh from `imaging/` with network access.
 
 ```sh
 uv run --locked --extra rag python tools/refresh_literature.py
-uv run --locked --extra rag python -m atelier_ml.catalog
+uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
 Local retrieval works offline. Live arXiv and PubMed discovery runs concurrently when enabled. [Retrieval and OMOP vocabulary](knowledge.md) LangChain retrieves model candidates and abstracts matching the research task. With `OLLAMA_URL` and `OLLAMA_MODEL` configured, the private generator receives selected passages. The service checks returned citation IDs against the candidate’s retrieved papers. Clinical performance requires a separate evaluation on the intended population.

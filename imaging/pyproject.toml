@@ -55,7 +55,7 @@ torchvision = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
 
 [tool.coverage.run]
 branch = true
-source = ["atelier_ml"]
+source = ["workshop_ml"]
 relative_files = true
 patch = ["subprocess"]
 
