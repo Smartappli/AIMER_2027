@@ -9,6 +9,11 @@ function row(job) {
     const label = document.createElement("small");
     label.textContent = job.total ? `${job.label} · ${job.completed}/${job.total}` : job.label;
     box.append(title, label);
+    if (job.resource_label) {
+        const resources = document.createElement("small");
+        resources.textContent = job.resource_label;
+        box.append(resources);
+    }
     if (job.state === "running" || job.total) {
         const bar = document.createElement("progress");
         bar.setAttribute("aria-label", job.task);

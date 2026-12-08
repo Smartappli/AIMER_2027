@@ -22,6 +22,21 @@ Balanced accuracy averages per-class recall. Macro-F1 gives each class equal wei
 
 The `benchmark-segmentation-classification` Actions artifact contains `run.json`, `comparison.json`, `history.json` and `summary.md` from `reports/segmentation-classification/`. It records the commit, software versions, hardware, split fingerprints and training recipe. Timings cover full-batch inference after warm-up, with median, p95 and individual samples. Compare timings on matching hardware. A different evaluation fingerprint or recipe requires a reviewed reference. Pass `--history path/to/history.json` to reproduce a longitudinal comparison. [Frozen reference](../imaging/benchmarks/vision_reference.json)
 
+### Compare training augmentation and explain a prediction
+
+Run both commands from `imaging/` on the same commit. The first is the control. The second uses a separately versioned reference and writes its results under `augmentation/`.
+
+```sh
+uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json --explain-case 1
+uv run --locked python -m benchmarks.vision --augmentation --control reports/segmentation-classification/run.json --baseline benchmarks/augmentation_reference.json --explain-case 1
+```
+
+The treatment applies one seeded training view per field using a translation of up to 8% plus optional brightness and contrast changes. The image and its mask share the same spatial transform. Masks use nearest-neighbour interpolation. The original cases, held-out images, class labels, initialization and epoch count are identical between arms. CI retains both histories and the paired change in the quality scores. On the synthetic reference, Dice moved from 0.9494 to 0.9510 and IoU from 0.9040 to 0.9067. Both classifiers labelled 18 of 18 fields correctly. Performance on a patient population needs a separate evaluation with clinically appropriate transforms. [Augmented reference](../imaging/benchmarks/augmentation_reference.json) · [Training transforms](../imaging/workshop_ml/training.py)
+
+Each `run.json` includes pooled pixel precision, sensitivity and specificity, and precision, sensitivity, specificity, F1 and support for each classifier class. Precision is recorded as zero when a class has no predictions. Per-class specificity uses all other classes as negatives. Inspect the confusion matrix alongside these scores. The warmed median batch time gives throughput in fields per second. CPU, RAM and temporary-filesystem measurements are recorded alongside model quality. [Resource definitions](observabilite.md#worker-resources-and-network-traffic)
+
+`--explain-case 1` selects the second held-out field. The `class-explanation/` directory contains the field, its occlusion map and the measured probability changes for the original predicted class. [How to interpret the explanation](model-validation.md#explain-a-case-locally)
+
 ## Reproduce the public baseline
 
 ```sh

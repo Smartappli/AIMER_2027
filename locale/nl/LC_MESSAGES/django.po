@@ -867,3 +867,47 @@ msgstr "Evaluatie op PASCAL VOC 2007 met trainingsgegevens van 2007 en 2012."
 
 msgid "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric."
 msgstr "Detectie-mAP van 63,4% voor de oorspronkelijke detector. De telfout werd hiermee niet gemeten."
+
+msgid "Workspace activity"
+msgstr "Activiteit in de werkruimte"
+
+msgid "Requests by workspace users, with their HTTP outcome and response time."
+msgstr "Verzoeken van gebruikers van de werkruimte, met HTTP-status en responstijd."
+
+msgid "Time"
+msgstr "Tijdstip"
+
+msgid "User ID"
+msgstr "Gebruikers-ID"
+
+msgid "Action"
+msgstr "Actie"
+
+msgid "No activity recorded yet."
+msgstr "Er is nog geen activiteit geregistreerd."
+
+msgid "Previous page"
+msgstr "Vorige pagina"
+
+msgid "Next page"
+msgstr "Volgende pagina"
+
+#, python-format
+msgid "Elapsed %(wall)s s · CPU %(cpu)s%%"
+msgstr "Verstreken %(wall)s s · CPU %(cpu)s%%"
+
+#, python-format
+msgid "Peak RAM %(memory)s MiB"
+msgstr "Geheugenpiek %(memory)s MiB"
+
+#, python-format
+msgid "Disk used %(used)s / %(total)s GiB · free %(free)s GiB"
+msgstr "Schijf gebruikt %(used)s / %(total)s GiB · vrij %(free)s GiB"
+
+#, python-format
+msgid "I/O read %(read)s / written %(written)s MiB"
+msgstr "I/O gelezen %(read)s / geschreven %(written)s MiB"
+
+#, python-format
+msgid "Network received %(rx)s / sent %(tx)s bytes"
+msgstr "Netwerk ontvangen %(rx)s / verzonden %(tx)s bytes"

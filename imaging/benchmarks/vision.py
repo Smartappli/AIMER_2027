@@ -17,6 +17,8 @@ import torch
 from PIL import Image, ImageDraw
 from torch.utils.data import DataLoader, TensorDataset
 
+from workshop_ml.explain import class_occlusion, write_explanation
+from workshop_ml.resources import ProcessResources
 from workshop_ml.training import Patches, network, train
 
 from .fixtures import render
@@ -26,6 +28,7 @@ CLASSES = ("empty", "cell", "marker")
 SIZE = 64
 EPOCHS = 5
 TRAIN_SEED, TEST_SEED, MODEL_SEED = 274, 7331, 41
+AUGMENTATION_SEED = 143
 CLASSIFIER_LR = 0.0003
 CLASSIFIER_BATCH = 6
 # Maximum tolerated absolute change from each comparable reference.
@@ -39,7 +42,7 @@ TOLERANCES = {
 }
 
 
-def phantom_split(root, seed, per_class):
+def phantom_split(root, seed, per_class, *, augmentation_seed=None):
     """Use separate draws for the annotated geometry and the background noise."""
     root.mkdir()
     rng = np.random.default_rng(seed)
@@ -63,7 +66,7 @@ def phantom_split(root, seed, per_class):
         mask.save(paths["mask"])
         cases.append(paths)
         labels.append(label)
-    patches = Patches(cases, size=SIZE)
+    patches = Patches(cases, size=SIZE, augmentation_seed=augmentation_seed)
     images, masks = zip(*patches, strict=True)
     return torch.stack(images), torch.stack(masks), torch.tensor(labels), digest.hexdigest()
 
@@ -78,10 +81,17 @@ def segmentation_scores(prediction, reference):
     hits = (pred & truth).sum(1)[positive]
     dice = 2 * hits / (pred.sum(1) + truth.sum(1))[positive]
     iou = hits / (pred | truth).sum(1)[positive]
+    tp = int((pred & truth).sum())
+    fp = int((pred & ~truth).sum())
+    tn = int((~pred & ~truth).sum())
+    fn = int((~pred & truth).sum())
     return {
         "dice": dice.mean().item(),
         "iou": iou.mean().item(),
         "empty_false_positive_rate": pred[~positive].any(dim=1).float().mean().item(),
+        "pixel_precision": tp / (tp + fp) if tp + fp else 0.0,
+        "pixel_sensitivity": tp / (tp + fn),
+        "pixel_specificity": tn / (tn + fp),
     }
 
 
@@ -96,11 +106,25 @@ def classification_scores(prediction, truth):
     if not support.all():
         raise ValueError("All reference classes must be represented")
     correct = matrix.diag()
+    predicted = matrix.sum(0)
+    negatives = support.sum() - support
+    specificity = (negatives - (predicted - correct)) / negatives
+    per_class = {
+        label: {
+            "support": int(support[index]),
+            "precision": float(correct[index] / predicted[index].clamp(min=1)),
+            "sensitivity": float(correct[index] / support[index]),
+            "specificity": float(specificity[index]),
+            "f1": float(2 * correct[index] / (support[index] + predicted[index])),
+        }
+        for index, label in enumerate(CLASSES)
+    }
     return {
         "accuracy": (correct.sum() / support.sum()).item(),
         "balanced_accuracy": (correct / support).mean().item(),
-        "macro_f1": (2 * correct / (support + matrix.sum(0))).mean().item(),
+        "macro_f1": (2 * correct / (support + predicted)).mean().item(),
         "confusion_matrix": matrix.tolist(),
+        "per_class": per_class,
     }
 
 
@@ -141,22 +165,53 @@ def measure(model, images, repeats):
     }
 
 
-def evaluate(repeats):
+def evaluate(repeats, *, augmentation=False, explain_case=None, output=None):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     with TemporaryDirectory() as tmp:
         train_x, train_y, train_labels, train_hash = phantom_split(
-            Path(tmp) / "train", TRAIN_SEED, 8
+            Path(tmp) / "train",
+            TRAIN_SEED,
+            8,
+            augmentation_seed=AUGMENTATION_SEED if augmentation else None,
         )
         test_x, test_y, test_labels, test_hash = phantom_split(Path(tmp) / "test", TEST_SEED, 6)
+    if explain_case is not None and not 0 <= explain_case < len(test_x):
+        raise ValueError(f"Select an evaluation field between 0 and {len(test_x) - 1}")
     torch.manual_seed(MODEL_SEED)
     segmenter = train(network(), TensorDataset(train_x, train_y), EPOCHS, lambda *_: None)
     masks, seg_time = measure(segmenter, test_x, repeats)
     torch.manual_seed(MODEL_SEED)
     classifier = fit_classifier(train_x, train_labels)
     logits, class_time = measure(classifier, test_x, repeats)
+    commit = commit_id()
+    if explain_case is not None:
+        field = test_x[explain_case]
+        report = class_occlusion(classifier, field, CLASSES)
+        report.update(
+            field=explain_case,
+            truth=CLASSES[test_labels[explain_case]],
+            evaluation_sha256=test_hash,
+            commit=commit,
+            augmentation=augmentation,
+        )
+        directory = output / "class-explanation"
+        write_explanation(directory, report)
+        Image.fromarray((field * 255).round().byte().permute(1, 2, 0).numpy()).save(
+            directory / "field.png"
+        )
+    protocol_variant = {}
+    if augmentation:
+        protocol_variant["augmentation"] = {
+            "preset": "translation-brightness-contrast-v1",
+            "seed": AUGMENTATION_SEED,
+            "views_per_training_field": 1,
+            "transformed_training_sha256": hashlib.sha256(
+                (train_x * 255).round().byte().numpy().tobytes() + train_y.byte().numpy().tobytes()
+            ).hexdigest(),
+        }
     return {
-        "commit": commit_id(),
+        "commit": commit,
         "date": datetime.now(timezone.utc).isoformat(),
         "protocol": {
             "revision": 1,
@@ -178,6 +233,7 @@ def evaluate(repeats):
             "classifier_norm": "groupnorm",
             "classifier_batch": CLASSIFIER_BATCH,
             "classifier_adamw_lr": CLASSIFIER_LR,
+            **protocol_variant,
         },
         "hardware": cpu_hardware(1),
         "versions": {
@@ -207,16 +263,55 @@ def regressions(current, reference):
     return failed
 
 
+def augmentation_effect(treatment, control):
+    protocol = dict(treatment["protocol"])
+    if (
+        not protocol.pop("augmentation", None)
+        or protocol != control["protocol"]
+        or treatment["commit"] != control["commit"]
+    ):
+        raise ValueError(
+            "The control must use the same commit, source data and training recipe without augmentation"
+        )
+    return {
+        metric: treatment["quality"][metric] - control["quality"][metric] for metric in TOLERANCES
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--history", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("reports/segmentation-classification"))
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument(
+        "--augmentation", action="store_true", help="Apply seeded transforms to training fields"
+    )
+    parser.add_argument("--control", type=Path, help="Unaugmented run.json for the same commit")
+    parser.add_argument(
+        "--explain-case",
+        type=int,
+        help="Export class occlusion for a synthetic evaluation field (0–17)",
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("Use a positive number of inference repeats")
-    record = evaluate(args.repeats)
+    if args.control and not args.augmentation:
+        parser.error("--control requires --augmentation")
+    if args.output is None:
+        args.output = Path("reports/segmentation-classification")
+        if args.augmentation:
+            args.output = args.output / "augmentation"
+    with ProcessResources() as usage:
+        record = evaluate(
+            args.repeats,
+            augmentation=args.augmentation,
+            explain_case=args.explain_case,
+            output=args.output,
+        )
+        record["resources"] = usage.snapshot()
+    for timing in record["inference_ms"].values():
+        timing["fields_per_second"] = 1000 * record["protocol"]["test_cases"] / timing["median"]
     history = read(args.history) if args.history else []
     last = previous(history, record)
     checks = {}
@@ -224,16 +319,28 @@ def main():
         checks["reference"] = regressions(record, read(args.baseline))
     if last:
         checks["previous"] = regressions(record, last)
+    effect = augmentation_effect(record, read(args.control)) if args.control else None
+    if effect is not None:
+        record["change_from_unaugmented"] = effect
     write(args.output / "run.json", record)
     write(args.output / "comparison.json", checks)
     write(args.output / "history.json", append_record(history, record))
-    lines = ["### Segmentation and classification", "", "| Metric | Value |", "| --- | ---: |"]
+    title = (
+        "### Training augmentation" if args.augmentation else "### Segmentation and classification"
+    )
+    lines = [title, "", "| Metric | Value |", "| --- | ---: |"]
     for key in TOLERANCES:
         lines.append(f"| {key} | {record['quality'][key]:.4f} |")
     for task, timing in record["inference_ms"].items():
         lines.append(f"| {task} median inference (ms) | {timing['median']:.1f} |")
+        lines.append(f"| {task} fields per second | {timing['fields_per_second']:.2f} |")
+    for key, value in record["resources"].items():
+        lines.append(f"| {key} | {value} |")
     for source, failed in checks.items():
         lines.append(f"| {source} | {', '.join(failed) if failed else 'passed'} |")
+    if effect is not None:
+        lines += ["", "| Metric | Augmented minus control |", "| --- | ---: |"]
+        lines.extend(f"| {key} | {value:+.4f} |" for key, value in effect.items())
     summary = "\n".join(lines) + "\n"
     (args.output / "summary.md").write_text(summary, encoding="utf-8")
     print(summary)

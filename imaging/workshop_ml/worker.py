@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 import httpx
 
+from .resources import ProcessResources
 from .tracking import worker_experiment
 
 LOG = logging.getLogger(__name__)
@@ -20,16 +21,18 @@ def object_request(url):
     return location, ({"Authorization": "AIMER-Object " + capability} if marker else {})
 
 
-def download(files, url, target):
+def download(files, url, target, on_receive=None):
     location, headers = object_request(url)
     with files.stream("GET", location, headers=headers) as response:
         response.raise_for_status()
         with target.open("wb") as stream:
             for part in response.iter_bytes(1024 * 1024):
+                if on_receive:
+                    on_receive(len(part))
                 stream.write(part)
 
 
-def fetch_cases(files, inputs, directory):
+def fetch_cases(files, inputs, directory, on_receive=None):
     cases = []
     for idx, record in enumerate(inputs):
         case = {}
@@ -46,7 +49,7 @@ def fetch_cases(files, inputs, directory):
             }:
                 raise ValueError("Invalid object manifest")
             target = directory / f"{idx}-{role}{suffix}"
-            download(files, item["url"], target)
+            download(files, item["url"], target, on_receive)
             case[role] = target
         cases.append(case)
     return cases
@@ -113,9 +116,16 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
 
 
 def process(portal, files, job):
+    with ProcessResources(track_transfers=True) as resources:
+        return process_attempt(portal, files, job, resources)
+
+
+def process_attempt(portal, files, job, resources):
     path = f"/api/v1/jobs/{job['id']}/"
 
     def update(action, **values):
+        if action in {"heartbeat", "progress", "done", "failed"}:
+            values["resources"] = resources.snapshot()
         response = portal.post(path, json={"lease": job["lease"], "action": action, **values})
         response.raise_for_status()
         return response.json()
@@ -145,25 +155,28 @@ def process(portal, files, job):
                 update("progress", completed=done, total=total)
                 last_time = now
 
-        with worker_experiment(job) as tracking, TemporaryDirectory() as tmp:
+        with worker_experiment(job, resources) as tracking, TemporaryDirectory() as tmp:
             directory = Path(tmp)
             if job["task"] == "count" and job.get("dataset") == "orthanc":
                 from .orthanc import retrieve
 
                 descriptor = directory / "reference.json"
-                download(files, job["inputs"][0]["image"]["url"], descriptor)
+                download(files, job["inputs"][0]["image"]["url"], descriptor, resources.receive)
                 cases = retrieve(
-                    job["tenant_schema"], json.loads(descriptor.read_bytes()), directory
+                    job["tenant_schema"],
+                    json.loads(descriptor.read_bytes()),
+                    directory,
+                    on_receive=resources.receive,
                 )
             else:
-                cases = fetch_cases(files, job["inputs"], directory)
+                cases = fetch_cases(files, job["inputs"], directory, resources.receive)
             destination = directory / (
                 "counts.json" if job["task"] == "count" else "model.safetensors"
             )
             parent = None
             if job.get("parent_model"):
                 parent = directory / "parent.safetensors"
-                download(files, job["parent_model"]["url"], parent)
+                download(files, job["parent_model"]["url"], parent, resources.receive)
             if job.get("contributions"):
                 from .averaging import average_checkpoints
                 from .counting import counter
@@ -173,7 +186,7 @@ def process(portal, files, job):
                 samples = []
                 for index, contribution in enumerate(job["contributions"]):
                     target = directory / f"contribution-{index}.safetensors"
-                    download(files, contribution["url"], target)
+                    download(files, contribution["url"], target, resources.receive)
                     paths.append(target)
                     samples.append(contribution["samples"])
                 model = (
@@ -188,7 +201,7 @@ def process(portal, files, job):
             with destination.open("rb") as stream:
                 response = files.put(
                     url,
-                    content=stream,
+                    content=resources.sending(stream),
                     headers={**headers, "Content-Length": str(destination.stat().st_size)},
                 )
                 response.raise_for_status()

@@ -123,6 +123,65 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(page, f"<h1>{heading}</h1>", html=True)
             self.assertContains(page, label)
 
+    def test_worker_resource_samples_follow_the_lease_and_owner_scope(self):
+        self.upload()
+        job = self.call().json()["job"]
+        metrics = {
+            "wall_seconds": 4.5,
+            "cpu_seconds": 5,
+            "cpu_percent": 111.1,
+            "rss_mib": 25,
+            "peak_rss_mib": 30,
+            "disk_total_gib": 100,
+            "disk_free_gib": 65,
+            "disk_used_gib": 35,
+            "io_read_mib": 12,
+            "io_write_mib": 0.5,
+            "network_received_bytes": 17,
+            "network_sent_bytes": 9,
+        }
+        for invalid in (
+            None,
+            {},
+            {**metrics, "user": "private"},
+            {**metrics, "rss_mib": 99},
+            {**metrics, "cpu_seconds": True},
+            {**metrics, "cpu_percent": -2},
+        ):
+            self.assertEqual(self.call("heartbeat", job, resources=invalid).status_code, 400)
+        self.assertEqual(
+            self.call("progress", job, completed=1, total=3, resources=metrics).status_code, 200
+        )
+        older = {**metrics, "wall_seconds": 1, "network_sent_bytes": 0}
+        self.assertEqual(self.call("heartbeat", job, resources=older).status_code, 200)
+        progress = self.owner.get("/workshop/progress/").json()["jobs"][0]
+        self.assertEqual(progress["resources"], metrics)
+        self.assertIn("111.1%", progress["resource_label"])
+        self.assertIn("17", progress["resource_label"])
+        self.assertNotIn(job["id"], self.second.get("/workshop/progress/").content.decode())
+        next_sample = {**metrics, "peak_rss_mib": 28, "wall_seconds": 5}
+        self.assertEqual(self.call("heartbeat", job, resources=next_sample).status_code, 200)
+        self.assertEqual(ImagingJob.objects.get().resources["peak_rss_mib"], 30)
+        ImagingJob.objects.filter(pk=job["id"]).update(
+            expires=timezone.now() - timedelta(seconds=1)
+        )
+        retry = self.call().json()["job"]
+        self.assertNotEqual(job["lease"], retry["lease"])
+        self.assertEqual(self.call("heartbeat", job, resources=metrics).status_code, 409)
+        self.assertEqual(ImagingJob.objects.get().resources, {})
+        self.assertEqual(self.call("heartbeat", retry).status_code, 200)
+        timing = {"wall_seconds": 1, "cpu_seconds": 0.6, "cpu_percent": 60}
+        self.assertEqual(
+            self.call(
+                "heartbeat", retry, resources={**timing, "network_sent_bytes": 0.5}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(self.call("heartbeat", retry, resources=timing).status_code, 200)
+        result = self.owner.get("/workshop/progress/").json()["jobs"][0]
+        self.assertEqual(result["resources"], timing)
+        self.assertIn("60%", result["resource_label"])
+
     def test_old_workshop_links_and_form_submissions_reach_the_canonical_routes(self):
         card = f"validation/{uuid4()}/card/?tag=a%2Bb&tag=c"
         self.assertRedirects(
