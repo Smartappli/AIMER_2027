@@ -144,24 +144,17 @@ async def local_generation(evidence):
 
 generator = RunnableLambda(local_generation, name="local-generation")
 
+MODEL_SCOPES = {"model-card", "model", "architecture", "family", "evaluation-study"}
+
+
+def supports_comparison(model, reference):
+    return reference["relation"] in MODEL_SCOPES or bool(bound_studies(model, reference))
+
 
 async def synthesize(context):
     goal, fmt, lang = context["goal"], context["format"], context["lang"]
     matches = context["matches"]
-    supported = [
-        m
-        for m in matches
-        if any(
-            ref["relation"]
-            not in {
-                "related-method",
-                "validation-method",
-                "module-bibliography",
-                "documentation-family",
-            }
-            for ref in m["references"]
-        )
-    ]
+    supported = [m for m in matches if any(supports_comparison(m, ref) for ref in m["references"])]
     guidance = TEXT[lang]["none"]
     if supported:
         guidance = TEXT[lang][goal] + " " + TEXT[lang][fmt]
@@ -183,14 +176,15 @@ async def synthesize(context):
                                 "publication_id": r["id"],
                                 "title": r["title"],
                                 "scope": r["relation"],
-                                "abstract": r["abstract"][:1800],
+                                "abstract": r.get("abstract", "")[:1800],
                                 "reviewed_studies": [
                                     {"study": card["id"], "findings": card["fields"]}
                                     for card in bound_studies(m, r)[:3]
                                 ],
                             }
                             for j, r in enumerate(m["references"])
-                            if r.get("abstract")
+                            if supports_comparison(m, r)
+                            and (r.get("abstract") or bound_studies(m, r))
                         ][:5],
                     }
                     for i, m in enumerate(supported)

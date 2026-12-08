@@ -90,8 +90,11 @@ def approved_cards():
 def bound_studies(candidate, reference):
     library, model, pid = candidate["library"], candidate["model"], reference["id"]
     cards = []
-    for card in reference.get("studies", []):
-        key = (library, model, pid, card.get("id"))
+    studies = reference.get("studies", [])
+    for card in studies if isinstance(studies, list) else ():
+        if not isinstance(card, dict) or not isinstance(card.get("id"), str):
+            continue
+        key = (library, model, pid, card["id"])
         approved = approved_cards().get(key)
         if approved and card == approved:
             cards.append(approved)

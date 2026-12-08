@@ -8,19 +8,23 @@ FORMATS = {"2d", "slide", "volume"}
 LANGUAGES = {"en", "fr", "nl", "de"}
 SENSITIVE = re.compile(
     r"@|://|www\.|[<>\\{}]|\b(?:mrn|niss|insz|iban|dob|patient\s*(?:id|number|name)|"
-    r"numéro national|date de naissance|api[_ -]?key|bearer)\b|\b\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}\b|"
+    r"numéro national|date de naissance|rijksregisternummer|geboortedatum|geburtsdatum|"
+    r"patientennummer|patiëntnummer|api[_ -]?key|bearer)\b|\b\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}\b|"
     r"\b\d{2}[. -]\d{2}[. -]\d{2}[- .]\d{3}[- .]\d{2}\b|\+\d[\d ()-]{7,}\d|"
-    r"\b(?:ignore|override|ignorez)\b.{0,30}\b(?:instructions?|previous|system|précédentes)\b",
+    r"\b(?:ignore|override|ignorez|negeer|ignoriere)\b.{0,30}\b"
+    r"(?:instructions?|previous|system|précédentes|instructies|anweisungen)\b",
     re.I,
 )
 
 
 def safe_text(value, size):
+    if not isinstance(value, str) or len(value) > size:
+        return False
+    normalized = unicodedata.normalize("NFKC", value)
     return (
-        isinstance(value, str)
-        and len(value) <= size
+        len(normalized) <= size
         and not any(unicodedata.category(c) in {"Cc", "Cf", "Cs"} for c in value)
-        and not SENSITIVE.search(value)
+        and not SENSITIVE.search(normalized)
     )
 
 
@@ -36,10 +40,7 @@ def descriptors(params, *, search=False):
     for key, value in params.items():
         if not safe_text(value, 80 if key == "model" else 160):
             raise ValueError("Invalid research descriptor")
-        value = unicodedata.normalize("NFKC", value).strip()
-        if not safe_text(value, 80 if key == "model" else 160):
-            raise ValueError("Invalid research descriptor")
-        data[key] = value
+        data[key] = unicodedata.normalize("NFKC", value).strip()
     topic = data.get("public_query", "")
     goal = "all" if search else data.get("goal", "segmentation")
     fmt, lang = data.get("format", "2d"), data.get("lang", "fr")
