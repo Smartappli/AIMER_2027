@@ -6,6 +6,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from copy import deepcopy
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
@@ -75,6 +76,18 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
         approved["reviewed_drift"] = approved["fingerprint"]
         self.assertEqual(validation.check_inventory(observation, approved, shift / 2), (1, shift))
 
+    def test_tiling_changes_the_sample_count_without_counting_annotation_pixels_twice(self):
+        case = {"image": self.root / "alpha/image.png", "mask": self.root / "alpha/mask.png"}
+        retiled = segmentation_inventory(training.Patches([case], tile=16))
+        self.assertEqual(retiled["samples"], 4)
+        self.assertEqual(retiled["class_counts"], self.snapshot["class_counts"])
+        self.assertEqual(retiled["fingerprint"], self.snapshot["fingerprint"])
+        enrollment = json.loads(self.policy("alpha").read_text())["datasets"]["federation"]
+        with self.assertRaisesRegex(validation.ReviewFailure, "dataset_mismatch"):
+            validation.check_inventory(
+                {**metadata(retiled), "training_examples": "4"}, enrollment, 1
+            )
+
     def test_reference_enrollment_detects_overlap_repeated_reader_and_changed_holdout(self):
         path = self.policy("alpha")
         original = path.read_text()
@@ -103,6 +116,20 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 report = quality_gate.assess(self.ctx, self.candidate)
                 self.assertEqual(report["decision"], "quarantine")
                 self.assertIn(reason, report["sites"]["alpha"]["reasons"])
+
+    def test_reference_directory_resolving_to_another_hospital_is_refused(self):
+        alpha_profile = self.policy("alpha").parent
+        beta_profile = self.policy("beta").parent
+        resolve = Path.resolve
+
+        def mounted_directory(path, *args, **kwargs):
+            return beta_profile if path == alpha_profile else resolve(path, *args, **kwargs)
+
+        with patch.object(Path, "resolve", autospec=True, side_effect=mounted_directory):
+            report = validation.evaluate(
+                self.ctx, self.candidate, None, "alpha", self.root / "review/alpha"
+            )
+        self.assertEqual(report["reasons"], ["invalid_reference"])
 
     def test_incomplete_or_unavailable_evaluator_leaves_release_pending_until_retry(self):
         healthy = quality_gate.assess(self.ctx, self.candidate)["sites"]["alpha"]
@@ -210,6 +237,12 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 for site in SITES:
                     self.assertEqual(report["sites"][site]["reasons"], ["invalid_tensor"])
                 json.dumps(report, allow_nan=False)
+        reference = self.root / "numeric-reference"
+        observation = self.root / "numeric-observation"
+        save_file({"x": torch.zeros(1, dtype=torch.float64)}, str(reference))
+        save_file({"x": torch.full((1,), 1e200, dtype=torch.float64)}, str(observation))
+        with self.assertRaisesRegex(validation.ReviewFailure, "invalid_tensor"):
+            validation.relative_update(observation, reference)
 
     def test_concurrent_alerts_and_tracking_recovery_preserve_each_review_once(self):
         from mlflow.exceptions import MlflowException
@@ -385,6 +418,21 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                     "unverified_samples",
                     [r for s in report["sites"].values() for r in s["reasons"]],
                 )
+
+        destination = self.root / "unpublished.safetensors"
+        with (
+            patch("workshop_ml.averaging.aggregate", return_value=[np.array([np.inf])]),
+            self.assertRaisesRegex(ValueError, "Invalid aggregated tensor"),
+        ):
+            average_checkpoints(
+                self.network(),
+                self.seed,
+                [p["path"] for p in parts],
+                destination,
+                lambda *_: None,
+                [p["samples"] for p in parts],
+            )
+        self.assertFalse(destination.exists())
 
     def test_one_hospital_veto_preserves_last_flower_broadcast_and_records_an_alert(self):
         gamma_policy = self.policy("gamma")

@@ -10,7 +10,7 @@ from django.test import override_settings
 from django.utils import timezone
 
 from . import reviews
-from .models import ImagingJob
+from .models import ImagingJob, ModelStudy
 from .tests import HospitalFixtures
 
 SITES = ("alpha", "beta", "gamma")
@@ -107,6 +107,16 @@ class ReleaseTests(HospitalFixtures):
         broken = copy.deepcopy(report)
         broken["sites"]["gamma"]["metrics"] = {}
         self.assertEqual(decide(broken), 400)
+        for field, value in (
+            ("samples", True),
+            ("samples", 2),
+            ("data_version", ""),
+            ("data_version", ["cohort"]),
+        ):
+            with self.subTest(field=field, value=value):
+                broken = copy.deepcopy(report)
+                broken["sites"]["alpha"][field] = value
+                self.assertEqual(decide(broken), 400)
         blocked = copy.deepcopy(report)
         blocked["sites"]["gamma"]["reasons"] = ["regression.scanner.dice"]
         blocked["decision"] = "quarantine"
@@ -143,6 +153,9 @@ class ReleaseTests(HospitalFixtures):
         lease = reviews.claim()["lease"]
         report = approved(baseline="a" * 64)
         self.assertEqual(reviews.decide(second.pk, lease, {**report, "baseline": "other"}), 400)
+        changed_policy = copy.deepcopy(report)
+        changed_policy["sites"]["gamma"]["policy_digest"] = "0" * 64
+        self.assertEqual(reviews.decide(second.pk, lease, changed_policy), 400)
         report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
         self.assertEqual(reviews.decide(second.pk, lease, report), 200)
         rows = self.owner.get("/workshop/validation/").context["rows"]
@@ -150,6 +163,54 @@ class ReleaseTests(HospitalFixtures):
         card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
+
+    def test_aggregate_requires_a_study_and_counts_from_the_same_reviewed_round(self):
+        seed = ImagingJob.objects.create(
+            hospital=self.alpha, task="segment", state="done", review=approved()
+        )
+        study = ModelStudy.objects.create(
+            title="Weight verification", mode="average", seed=seed, rounds=1
+        )
+        for hospital in (self.alpha, self.beta, self.gamma):
+            ImagingJob.objects.create(
+                hospital=hospital,
+                task="segment",
+                model_study=study,
+                iteration=1,
+                state="done",
+                review=approved(hospital.schema_name),
+            )
+        ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            model_study=study,
+            iteration=2,
+            state="done",
+            review=approved(),
+        )
+        report = approved(baseline=seed.review["digest"], aggregate=True)
+        for enrolled_study in (None, study):
+            with self.subTest(study_present=enrolled_study is not None):
+                lease = uuid4()
+                aggregate = ImagingJob.objects.create(
+                    hospital=self.alpha,
+                    task="segment",
+                    state="review",
+                    iteration=1,
+                    aggregate=True,
+                    parent_model=seed,
+                    model_study=enrolled_study,
+                    review_lease=lease,
+                    review_expires=timezone.now() + timedelta(minutes=5),
+                )
+                self.assertEqual(
+                    reviews.decide(aggregate.pk, str(lease), {**report, "samples": 4}), 400
+                )
+                aggregate.refresh_from_db()
+                self.assertEqual(aggregate.state, ImagingJob.State.REVIEW)
+                self.assertEqual(
+                    reviews.decide(aggregate.pk, str(lease), report), 200 if enrolled_study else 400
+                )
 
     def test_every_combination_of_pass_veto_or_missing_review_across_three_hospitals(self):
         for outcome in product(("pass", "veto", "missing"), repeat=3):
