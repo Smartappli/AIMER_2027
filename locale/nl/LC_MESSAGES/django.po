@@ -677,3 +677,183 @@ msgstr "Deze literatuurbron is tijdelijk niet beschikbaar."
 
 msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
 msgstr "De ontologierelaties zijn tijdelijk niet beschikbaar. De lexicale en vectoriële zoekresultaten worden getoond."
+
+msgid "Research keywords"
+msgstr "Onderzoekstrefwoorden"
+
+msgid "Blinded recommendation evaluation"
+msgstr "Geblindeerde beoordeling van aanbevelingen"
+
+msgid "Blinded recommendation evaluations"
+msgstr "Geblindeerde beoordelingen van aanbevelingen"
+
+msgid "Participating hospitals"
+msgstr "Deelnemende ziekenhuizen"
+
+msgid "Use research descriptors without personal identifiers."
+msgstr "Gebruik onderzoekstermen zonder persoonsgegevens."
+
+msgid "Select three distinct hospitals."
+msgstr "Selecteer drie verschillende ziekenhuizen."
+
+msgid "Two complete recommendations are required to open voting."
+msgstr "Twee volledige aanbevelingen zijn nodig om de stemming te openen."
+
+msgid "Hybrid retrieval"
+msgstr "Hybride zoekmethode"
+
+msgid "Graph retrieval with evidence review"
+msgstr "Zoeken in de kennisgraaf met controle van de onderbouwing"
+
+msgid "A · Research relevance"
+msgstr "A · Relevantie voor het onderzoek"
+
+msgid "B · Research relevance"
+msgstr "B · Relevantie voor het onderzoek"
+
+msgid "A · Evidence support"
+msgstr "A · Onderbouwing"
+
+msgid "B · Evidence support"
+msgstr "B · Onderbouwing"
+
+msgid "Submit one score for each criterion."
+msgstr "Geef één score per criterium."
+
+msgid "This evaluation already has a submission from this hospital or reviewer."
+msgstr "Dit ziekenhuis of deze beoordelaar heeft al een beoordeling ingediend."
+
+msgid "Only approved research keywords can be sent to arXiv and PubMed."
+msgstr "Alleen goedgekeurde onderzoekstrefwoorden kunnen naar arXiv en PubMed worden verzonden."
+
+msgid "These keywords were searched only in the local catalogue."
+msgstr "Deze trefwoorden zijn alleen in de lokale catalogus opgezocht."
+
+msgid "Study evidence"
+msgstr "Onderzoeksbewijs"
+
+msgid "Annotations"
+msgstr "Annotaties"
+
+msgid "Study population"
+msgstr "Onderzoekspopulatie"
+
+msgid "Reported metrics"
+msgstr "Gerapporteerde meetwaarden"
+
+msgid "External validation"
+msgstr "Externe validatie"
+
+msgid "Not documented in the reviewed passages."
+msgstr "Niet beschreven in de beoordeelde passages."
+
+msgid "Study findings have not been reviewed for this model."
+msgstr "De bevindingen van deze studie moeten voor dit model nog worden beoordeeld."
+
+msgid "Submitted"
+msgstr "Ingediend"
+
+msgid "Open for scoring"
+msgstr "Open voor beoordeling"
+
+msgid "No evaluations assigned to your hospital."
+msgstr "Er zijn geen beoordelingen aan uw ziekenhuis toegewezen."
+
+msgid "Score each recommendation from 1 (weak) to 5 (strong) for relevance to the question and support from the cited studies. Each hospital submits once."
+msgstr "Beoordeel elke aanbeveling van 1 (zwak) tot 5 (sterk) op relevantie voor de vraag en onderbouwing door de aangehaalde studies. Elk ziekenhuis stemt één keer."
+
+msgid "Recommendation"
+msgstr "Aanbeveling"
+
+msgid "Mean scores from three hospitals"
+msgstr "Gemiddelde scores van drie ziekenhuizen"
+
+msgid "Method"
+msgstr "Methode"
+
+msgid "Relevance"
+msgstr "Relevantie"
+
+msgid "Evidence support"
+msgstr "Onderbouwing"
+
+msgid "Your hospital has submitted. Results open after all three hospitals have scored."
+msgstr "Uw ziekenhuis heeft gestemd. De resultaten zijn zichtbaar zodra alle drie de ziekenhuizen hebben gestemd."
+
+msgid "Submit hospital scores"
+msgstr "Ziekenhuisscores indienen"
+
+msgid "ISBI electron microscopy challenge"
+msgstr "ISBI-wedstrijd voor elektronenmicroscopie"
+
+msgid "Cell and membrane segmentation masks."
+msgstr "Segmentatiemaskers voor cellen en membranen."
+
+msgid "30 training sections from larval Drosophila nervous tissue."
+msgstr "30 trainingsdoorsneden van zenuwweefsel van Drosophila-larven."
+
+msgid "Warping error 0.000353, Rand error 0.0382, pixel error 0.0611."
+msgstr "Vervormingsfout 0,000353, Rand-fout 0,0382 en pixelfout 0,0611."
+
+msgid "ASU–Mayo colon polyp experiment"
+msgstr "ASU–Mayo-onderzoek naar colonpoliepen"
+
+msgid "Polyp segmentation target in colonoscopy video."
+msgstr "Segmentatie van poliepen in colonoscopievideo’s."
+
+msgid "7,379 colon polyp images in the reported dataset."
+msgstr "7.379 beelden van colonpoliepen in de beschreven dataset."
+
+msgid "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
+msgstr "IoU van 32,12% voor UNet++ met diepe supervisie bij colonpoliepen."
+
+msgid "Data Science Bowl nuclei experiment"
+msgstr "Data Science Bowl-onderzoek naar celkernen"
+
+msgid "670 cell nuclei images in the microscopy dataset."
+msgstr "670 beelden van celkernen in de microscopiedataset."
+
+msgid "92.52% IoU for UNet++ with deep supervision on the nuclei task."
+msgstr "IoU van 92,52% voor UNet++ met diepe supervisie bij celkernen."
+
+msgid "CVC-ColonDB • published baseline"
+msgstr "CVC-ColonDB • gepubliceerde referentiewaarde"
+
+msgid "Reference polyp segmentation maps."
+msgstr "Referentiemaskers voor poliepsegmentatie."
+
+msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB."
+msgstr "380 colonoscopiebeelden uit 15 sequenties in CVC-ColonDB."
+
+msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
+msgstr "Gemiddelde Dice-score 0,512 en gemiddelde IoU 0,444 op CVC-ColonDB."
+
+msgid "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
+msgstr "Gemiddelde Dice-score 0,483 en gemiddelde IoU 0,410 op CVC-ColonDB."
+
+msgid "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
+msgstr "Evaluatie op een andere dataset, CVC-ColonDB, die buiten de training bleef. Uit deze passage blijkt niet of de ziekenhuizen onafhankelijk waren."
+
+msgid "ImageNet 2012 • published 18-layer classifier"
+msgstr "ImageNet 2012 • gepubliceerde classificator met 18 lagen"
+
+msgid "Image classification into 1,000 categories."
+msgstr "Classificatie van beelden in 1.000 categorieën."
+
+msgid "ImageNet 2012: 1.28 million training and 50,000 validation images."
+msgstr "ImageNet 2012 omvatte 1,28 miljoen trainingsbeelden en 50.000 validatiebeelden."
+
+msgid "Top-1 error 27.88% on ImageNet validation with 10-crop testing."
+msgstr "Top-1-fout van 27,88% op de ImageNet-validatieset met tien uitsneden per beeld."
+
+msgid "PASCAL VOC • original YOLO detector"
+msgstr "PASCAL VOC • oorspronkelijke YOLO-detector"
+
+msgid "Object localization boxes and object classes."
+msgstr "Begrenzingskaders en bijbehorende objectklassen."
+
+msgid "PASCAL VOC 2007 test benchmark, with 2007 and 2012 training data."
+msgstr "Evaluatie op PASCAL VOC 2007 met trainingsgegevens van 2007 en 2012."
+
+msgid "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric."
+msgstr "Detectie-mAP van 63,4% voor de oorspronkelijke detector. De telfout werd hiermee niet gemeten."
