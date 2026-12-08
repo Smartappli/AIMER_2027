@@ -10,11 +10,15 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 
-def client():
-    return boto3.client(
+def client(actor="service:portal"):
+    from .medical_storage import MedicalStorage
+
+    raw = boto3.client(
         "s3",
         endpoint_url=settings.OBJECT_ENDPOINT,
         region_name=settings.OBJECT_REGION,
+        aws_access_key_id=settings.OBJECT_ACCESS_KEY,
+        aws_secret_access_key=settings.OBJECT_SECRET_KEY,
         config=Config(
             signature_version="s3v4",
             s3={"addressing_style": "path"},
@@ -22,6 +26,7 @@ def client():
             read_timeout=60,
         ),
     )
+    return MedicalStorage(raw, actor)
 
 
 def pair_uploads(images, masks, training):
@@ -56,8 +61,8 @@ def pair_uploads(images, masks, training):
     return [(inputs[key], labels.get(key)) for key in sorted(inputs)]
 
 
-def upload(job, pairs):
-    s3 = client()
+def upload(job, pairs, actor="service:portal"):
+    s3 = client(actor)
     prefix = f"hospitals/{job.hospital_id}/{job.pk}"
     keys = []
     manifest = []
@@ -110,11 +115,12 @@ def signed(s3, method, key):
     )
 
 
-def assignment(job):
-    s3 = client()
+def assignment(job, actor=None):
+    s3 = client(actor or f"worker:{(job.hospital.parent_hospital or job.hospital).schema_name}")
     return {
         "id": str(job.pk),
         "tenant_id": job.hospital_id,
+        "tenant_schema": job.hospital.schema_name,
         "attempt": job.attempt,
         "lease": str(job.lease),
         "task": job.task,
@@ -131,10 +137,16 @@ def assignment(job):
         "study": job.study,
         "dataset": job.dataset,
         "contributions": [
-            signed(s3, "get_object", checkpoint_key(site_job))
+            {
+                "site": (site_job.hospital.parent_hospital or site_job.hospital).schema_name,
+                "url": signed(s3, "get_object", checkpoint_key(site_job)),
+                "samples": site_job.review["samples"],
+            }
             for site_job in job.model_study.training_jobs.filter(
                 iteration=job.iteration, aggregate=False, state=job.State.DONE
-            ).order_by("hospital_id")
+            )
+            .select_related("hospital")
+            .order_by("hospital_id")
         ]
         if job.aggregate
         else [],

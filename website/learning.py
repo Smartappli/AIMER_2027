@@ -1,0 +1,183 @@
+"""Synthetic exercises and owner-scoped evidence from completed three-hospital reviews."""
+
+import json
+
+from asgiref.sync import sync_to_async
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
+from django.shortcuts import aget_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from .imaging_views import require_owner
+from .models import ImagingJob
+
+# Four annotated objects and a faint background artefact. Scores are illustrative.
+FIELD = ((2, 2, 95, True), (5, 1, 84, True), (4, 4, 72, True), (1, 5, 36, True), (6, 5, 52, False))
+HOSPITAL_DICE = (("Alpha", 91, 90), ("Beta", 88, 88), ("Gamma", 89, 76))
+RUNS = (("A", "v1", 4, 10), ("B", "v1", 2, 10), ("C", "v2", 1, 8))
+STEPS = ("count", "release", "benchmark")
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+async def demo(request):
+    user = await request.auser()
+    if not await request.tenant.user_set.filter(pk=user.pk).aexists():
+        raise PermissionDenied
+    key = f"workshop_demo_{request.tenant.pk}_{user.pk}"
+    stage = await request.session.aget(key, 0)
+    threshold = request.POST.get("threshold", "60")
+    threshold = int(threshold) if threshold in {"35", "50", "60", "80"} else 60
+    detections = sum(score >= threshold for _, _, score, _ in FIELD)
+    truth = sum(label for _, _, _, label in FIELD)
+    missed = sum(label and score < threshold for _, _, score, label in FIELD)
+    false = detections - (truth - missed)
+    feedback = None
+    if request.method == "POST":
+        if request.POST.get("action") == "reset":
+            await request.session.aset(key, 0)
+            return redirect("website:demo")
+        if (
+            stage < len(STEPS)
+            and request.POST.get("step") == STEPS[stage]
+            and "answer" in request.POST
+        ):
+            decisions = (
+                str(missed),
+                "hold" if any(old - new > 5 for _, old, new in HOSPITAL_DICE) else "share",
+                "B" if RUNS[1][2] / RUNS[1][3] < RUNS[0][2] / RUNS[0][3] else "A",
+            )
+            feedback = request.POST["answer"] == decisions[stage]
+            if feedback:
+                await request.session.aset(key, stage + 1)
+                return redirect("website:demo")
+    tiles = {(x, y): (score, label) for x, y, score, label in FIELD}
+    field = [[tiles.get((x, y)) for x in range(8)] for y in range(7)]
+    return await sync_to_async(render)(
+        request,
+        "website/demo.html",
+        {
+            "stage": stage,
+            "step": STEPS[stage] if stage < len(STEPS) else "complete",
+            "field": field,
+            "threshold": threshold,
+            "thresholds": (35, 50, 60, 80),
+            "detections": detections,
+            "false": false,
+            "truth": truth,
+            "feedback": feedback,
+            "hospital_scores": HOSPITAL_DICE,
+            "runs": RUNS,
+        },
+    )
+
+
+def comparisons(jobs):
+    previous: dict[tuple, float] = {}
+    rows = []
+    for job in jobs:
+        profile = "count" if job.task == job.Task.TRAIN_COUNTER else f"{job.decoder}-{job.encoder}"
+        for site, review in sorted(job.review["sites"].items()):
+            for name, value in sorted(review["metrics"].items()):
+                if not name.endswith(".candidate"):
+                    continue
+                device, metric, _ = name.split(".")
+                protocol = (
+                    profile,
+                    job.review_policy,
+                    site,
+                    review["policy_digest"],
+                    device,
+                    metric,
+                )
+                last = previous.get(protocol)
+                rows.append(
+                    {
+                        "job": job,
+                        "profile": profile,
+                        "site": site,
+                        "device": device,
+                        "metric": metric,
+                        "value": value,
+                        "reference": review["metrics"].get(f"{device}.{metric}.reference"),
+                        "delta": value - last if last is not None else None,
+                    }
+                )
+                previous[protocol] = value
+    return list(reversed(rows))
+
+
+@login_required
+@never_cache
+@require_GET
+async def history(request):
+    await require_owner(request)
+    jobs = [
+        job
+        async for job in ImagingJob.objects.filter(
+            hospital=request.tenant, state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE]
+        )
+        .exclude(review={})
+        .order_by("created", "pk")
+    ]
+    return await sync_to_async(render)(
+        request, "website/history.html", {"rows": comparisons(jobs), "jobs": reversed(jobs)}
+    )
+
+
+@login_required
+@never_cache
+@require_GET
+async def card(request, pk):
+    await require_owner(request)
+    job = await aget_object_or_404(
+        ImagingJob.objects.select_related("parent_model").exclude(review={}),
+        pk=pk,
+        hospital=request.tenant,
+        state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE],
+    )
+    report = job.review
+    # Export an allowlist. Collection paths, annotations, images and bearer URLs are private.
+    evidence = []
+    for site, entry in sorted(report["sites"].items()):
+        evidence.append(
+            {
+                k: entry[k]
+                for k in ("metrics", "reasons", "policy_digest", "data_version")
+                if k in entry
+            }
+            | {"site": site}
+        )
+    document = {
+        "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
+        "@type": "Dataset",
+        "@id": "urn:sha256:" + report["digest"],
+        "name": f"{job.get_task_display()} · {job.pk}",
+        "identifier": str(job.pk),
+        "dateCreated": job.created.isoformat(),
+        "version": report["digest"],
+        "conditionsOfAccess": "Access controlled by the institution. Research use only.",
+        "usageInfo": "Model and dataset reuse rights require separate institutional authorization.",
+        "measurementTechnique": job.review_policy,
+        "description": "Independent validation of a research checkpoint.",
+        "variableMeasured": [
+            {"@type": "PropertyValue", "propertyID": f"{entry['site']}.{name}", "value": value}
+            for entry in evidence
+            for name, value in entry["metrics"].items()
+        ],
+        "additionalProperty": [
+            {"@type": "PropertyValue", "name": "release decision", "value": report["decision"]}
+        ],
+        "subjectOf": {
+            "@type": "DigitalDocument",
+            "encodingFormat": "application/json",
+            "text": json.dumps(evidence, sort_keys=True),
+        },
+    }
+    parent = job.parent_model
+    if parent and parent.review.get("digest"):
+        document["prov:wasDerivedFrom"] = {"@id": "urn:sha256:" + parent.review["digest"]}
+    return JsonResponse(document, content_type="application/ld+json")

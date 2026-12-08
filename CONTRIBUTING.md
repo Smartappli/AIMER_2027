@@ -49,4 +49,4 @@ uv run --locked coverage report --show-missing
 uv run --locked coverage html
 ```
 
-Open `reports/coverage/html/index.html` to inspect missed lines and branches. GitHub Actions displays static checks and changes in coverage against the base commit when a reference report exists. The `couverture` artifact contains HTML, Cobertura XML and JSON reports for 90 days. The imaging workflow publishes its own coverage and counting history. [CI runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml)
+Open `reports/coverage/html/index.html` to inspect missed lines and branches. GitHub Actions displays static checks and changes in coverage against the base commit when a reference report exists. The `couverture` artifact contains HTML, Cobertura XML and JSON reports for 90 days. The imaging workflow publishes its own coverage, counting history and scientific retrieval benchmark. Imaging tests require reachable PostgreSQL, Qdrant and Neo4j services. The test account creates and removes a disposable PostgreSQL database. [Knowledge service configuration](docs/knowledge.md) [CI runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml)

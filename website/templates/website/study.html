@@ -9,6 +9,7 @@
         {% if study.cancelled %}<p role="status">{% translate "Étude annulée" %}</p>{% endif %}
         {% if organizer and can_edit %}<a href="{% url 'website:study-edit' study.pk %}">{% translate "Modifier l’étude" %}</a>{% endif %}
     </header>
+    <details><summary>{% translate "Study help" %}</summary><p>{% translate "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history." %}</p></details>
     <div class="members-layout work-area">
         <section>
             <h2>{% translate "Participants" %}</h2>

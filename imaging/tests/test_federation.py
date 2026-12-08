@@ -41,6 +41,7 @@ class FederationTests(unittest.TestCase):
                     patch.object(federation.fl.client, "start_client") as start,
                     patch.object(federation.fl.server, "start_server") as server,
                     patch.object(federation, "network", return_value=torch.nn.Conv2d(3, 1, 1)),
+                    patch.object(federation, "RoundReview") as review,
                 ):
                     federation.launch_site(site)
                     credentials.assert_called_once_with(b"fixture")
@@ -55,8 +56,8 @@ class FederationTests(unittest.TestCase):
                     self.assertEqual(params["strategy"].on_fit_config_fn(1)["study"], "test")
                     with self.assertRaises(RuntimeError):
                         params["strategy"].aggregate_fit(1, [1, 2], [])
-                    with patch("flwr.server.strategy.FedAvg.aggregate_fit", return_value="ok"):
-                        self.assertEqual(params["strategy"].aggregate_fit(1, [1, 2, 3], []), "ok")
+                    review.return_value.combine.return_value = "ok"
+                    self.assertEqual(params["strategy"].aggregate_fit(1, [1, 2, 3], []), "ok")
                     site.finished = False
                     with self.assertRaises(RuntimeError):
                         federation.launch_site(site)
