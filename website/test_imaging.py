@@ -187,7 +187,12 @@ class WorkshopTests(HospitalFixtures):
             response.json.return_value = {"guidance": "Test evidence", "matches": []}
             get = AsyncMock(return_value=response)
             client.return_value.__aenter__.return_value.get = get
-            self.assertContains(member.get("/modeles/?goal=count"), "Test evidence")
+            self.assertContains(
+                member.get("/modeles/?goal=count&public_query=microscopy"), "Test evidence"
+            )
+            call = get.await_args
+            assert call is not None
+            self.assertEqual(call.kwargs["params"]["public_query"], "microscopy")
             get.side_effect = httpx.ConnectError("unavailable")
             self.assertContains(member.get("/modeles/?goal=count"), "indisponible")
 

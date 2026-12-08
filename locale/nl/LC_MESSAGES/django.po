@@ -659,3 +659,18 @@ msgstr "Voer de lokale Orthanc-identificator in en laat de uploadvelden leeg. De
 
 msgid "Choose a valid Orthanc instance or series for counting."
 msgstr "Kies een geldige Orthanc-instantie of -serie voor de telling."
+
+msgid "Public research keywords"
+msgstr "Openbare zoektermen voor onderzoek"
+
+msgid "These keywords are sent to arXiv and PubMed. Use public research terms only."
+msgstr "Deze zoektermen worden naar arXiv en PubMed verzonden. Gebruik alleen openbare onderzoekstermen."
+
+msgid "The local catalogue is unavailable."
+msgstr "De lokale catalogus is niet beschikbaar."
+
+msgid "No publications found."
+msgstr "Geen publicaties gevonden."
+
+msgid "This literature source is temporarily unavailable."
+msgstr "Deze literatuurbron is tijdelijk niet beschikbaar."

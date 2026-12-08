@@ -1,3 +1,6 @@
+include:
+  - compose.knowledge.yaml
+
 name: aimer
 x-portal: &portal
   build: .
@@ -95,17 +98,6 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
       rustfs: {condition: service_started}
-  knowledge:
-    build:
-      context: ./imaging
-      args: {WITH_RAG: "1"}
-    environment:
-      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
-      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-      OLLAMA_URL: ${OLLAMA_URL:-}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
-    command: ["sh", "-ec", "python -m atelier_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 atelier_ml.knowledge:app"]
   object-gateway:
     <<: *portal
     command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8000", "AIMER2027.gateway:application"]
