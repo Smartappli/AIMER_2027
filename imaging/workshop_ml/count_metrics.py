@@ -1,5 +1,6 @@
 """Class-aware instance matching and per-field count error."""
 
+import math
 import statistics
 
 
@@ -11,11 +12,14 @@ def iou(a, b):
 
 def metrics(report, truth, classes):
     by_class = [{"tp": 0, "fp": 0, "fn": 0, "absolute_error": 0, "bias": 0} for _ in classes]
-    fields = total_error = 0
+    fields = total_error = squared_error = exact_counts = 0
     for case, expected in zip(report["cases"], truth, strict=True):
         for plane, labels in zip(case["planes"], expected, strict=True):
             fields += 1
-            total_error += abs(plane["count"] - len(labels))
+            count_error = plane["count"] - len(labels)
+            total_error += abs(count_error)
+            squared_error += count_error**2
+            exact_counts += count_error == 0
             for idx, _name in enumerate(classes):
                 local = by_class[idx]
                 remaining = [row[1:] for row in labels if row[0] == idx]
@@ -52,6 +56,8 @@ def metrics(report, truth, classes):
         "fp": fp,
         "fn": fn,
         "mae": total_error / fields,
+        "rmse": math.sqrt(squared_error / fields),
+        "exact_count_rate": exact_counts / fields,
         "macro_mae": statistics.mean(r["mae"] for r in by_class),
         "precision": tp / (tp + fp) if tp + fp else None,
         "recall": tp / (tp + fn) if tp + fn else None,

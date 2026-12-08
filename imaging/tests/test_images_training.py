@@ -89,6 +89,22 @@ class TrainingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rgb(np.full((4, 4), float("nan")))
 
+    def test_dicom_slice_and_equivalent_png_give_the_same_segmentation_logits(self):
+        slice_path = self.dicom()
+        png = self.root / "display.png"
+        Image.fromarray(np.array([[255, 170], [85, 0]], dtype=np.uint8)).save(png)
+        mask = self.root / "annotation.png"
+        Image.fromarray(np.array([[255, 255], [0, 0]], dtype=np.uint8)).save(mask)
+        pairs = Patches([{"image": source, "mask": mask} for source in (slice_path, png)], size=32)
+        dicom_image, dicom_mask = pairs[0]
+        png_image, png_mask = pairs[1]
+        torch.testing.assert_close(dicom_image, png_image, rtol=0, atol=0)
+        self.assertTrue(torch.equal(dicom_mask, png_mask))
+        with torch.inference_mode():
+            outputs = network().eval()(torch.stack((dicom_image, png_image)))
+        self.assertEqual(tuple(outputs.shape), (2, 1, 32, 32))
+        torch.testing.assert_close(outputs[0], outputs[1])
+
     def test_volume_grids_masks_and_tiled_reads(self):
         path = self.root / "f.nii.gz"
         volume = np.zeros((5, 7, 2), dtype=np.int16)

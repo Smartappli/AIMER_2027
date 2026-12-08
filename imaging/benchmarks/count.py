@@ -5,10 +5,7 @@ import hashlib
 import json
 import math
 import os
-import platform
 import statistics
-import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from importlib.metadata import version
@@ -25,18 +22,7 @@ from workshop_ml.counting import count, counter
 from workshop_ml.tracking import experiment
 
 from .fixtures import HERE, public_cases
-
-
-def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def write(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
-    )
+from .reporting import append_record, commit_id, cpu_hardware, previous, read, write
 
 
 def sha(path):
@@ -69,10 +55,6 @@ def private_cases(path):
         cases.append({"image": image})
         truth.append(planes)
     return cases, truth, classes
-
-
-def git_commit():
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=HERE, text=True).strip()
 
 
 def evaluate(args):
@@ -137,23 +119,11 @@ def evaluate(args):
             "matching_iou": 0.5,
             "device": "cpu",
         }
-        hardware = {
-            "system": platform.system(),
-            "arch": platform.machine(),
-            "cpu": platform.processor() or os.environ.get("PROCESSOR_IDENTIFIER", "unknown"),
-            "runner": os.environ.get("RUNNER_ENVIRONMENT", "local"),
-            "threads": args.threads,
-        }
-        if sys.platform == "linux":
-            for line in Path("/proc/cpuinfo").read_text().splitlines():
-                if line.startswith("model name"):
-                    hardware["cpu"] = line.split(":", 1)[1].strip()
-                    break
         return {
-            "commit": os.environ.get("BENCHMARK_COMMIT") or git_commit(),
+            "commit": commit_id(),
             "date": datetime.now(timezone.utc).isoformat(),
             "protocol": protocol,
-            "hardware": hardware,
+            "hardware": cpu_hardware(args.threads),
             "versions": {
                 k: version(k) for k in ("torch", "torchvision", "ultralytics", "numpy", "pillow")
             },
@@ -177,10 +147,12 @@ def compare(current, baseline):
     for name, threshold, sign in [
         ("mae", 0.125, 1),
         ("macro_mae", 0.125, 1),
+        ("rmse", 0.125, 1),
+        ("exact_count_rate", 0.125, -1),
         ("recall", 0.03, -1),
         ("precision", 0.03, -1),
     ]:
-        if b[name] is None:
+        if b.get(name) is None:
             continue
         if a[name] is None or sign * (a[name] - b[name]) > threshold + 1e-9:
             result["regressions"].append(name)
@@ -214,14 +186,7 @@ def main():
         )
     record = evaluate(args)
     history = read(args.history) if args.history else []
-    matching = next(
-        (
-            x
-            for x in reversed(history)
-            if x["protocol"] == record["protocol"] and x["commit"] != record["commit"]
-        ),
-        None,
-    )
+    matching = previous(history, record)
     anchor = read(args.baseline) if args.baseline else None
     diff = compare(record, matching or anchor)
     golden = compare(record, anchor)
@@ -229,10 +194,8 @@ def main():
         parser.error("Reference protocol mismatch: dataset, checkpoint or parameters changed")
     write(args.output / "run.json", record)
     write(args.output / "comparison.json", {"previous": diff, "reference": golden})
-    history = [
-        x for x in history if (x["commit"], x["protocol"]) != (record["commit"], record["protocol"])
-    ]
-    write(args.output / "history.json", [*history, record])
+    history = append_record(history, record)
+    write(args.output / "history.json", history)
     q = record["quality"]
     lines = [
         "### Counting benchmark",
@@ -242,7 +205,7 @@ def main():
         "| Metric | Value |",
         "| --- | ---: |",
     ]
-    for key in ("mae", "macro_mae", "precision", "recall", "fp", "fn"):
+    for key in ("mae", "macro_mae", "rmse", "exact_count_rate", "precision", "recall", "fp", "fn"):
         lines.append(f"| {key} | {q[key]} |")
     lines += [
         f"| Median batch duration (ms) | {record['timing_ms']['median']:.1f} |",
@@ -256,7 +219,17 @@ def main():
     )
     with experiment(scope, record["protocol"], {"git.commit": record["commit"]}) as run:
         if run:
-            for key in ("mae", "macro_mae", "precision", "recall", "tp", "fp", "fn"):
+            for key in (
+                "mae",
+                "macro_mae",
+                "rmse",
+                "exact_count_rate",
+                "precision",
+                "recall",
+                "tp",
+                "fp",
+                "fn",
+            ):
                 if q[key] is not None:
                     run.metric(key, q[key])
             run.metric("median_ms", record["timing_ms"]["median"])
@@ -272,7 +245,7 @@ def main():
             else "First measurement for this protocol."
         ),
     ]
-    comparable = [r for r in [*history, record] if r["protocol"] == record["protocol"]][-12:]
+    comparable = [r for r in history if r["protocol"] == record["protocol"]][-12:]
     lines += ["", "| UTC date | Commit | MAE | FP | FN |", "| --- | --- | ---: | ---: | ---: |"]
     for point in comparable:
         score = point["quality"]

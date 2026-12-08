@@ -55,6 +55,7 @@ jobs:
           version: "0.13.13"
           python-version: "3.15.2"
       - name: Installer le service d’imagerie et le catalogue scientifique
+        id: imaging_env
         run: uv sync --locked --extra rag
       - name: Tester les traitements et les trois hôpitaux
         run: |
@@ -69,14 +70,30 @@ jobs:
         run: |
           set -e
           ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$BASE_BRANCH" -f event=push -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.path==".github/workflows/imaging.yml") | .id][:6][]')
-          for run in $ids; do
-            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name benchmark-comptage --dir "$RUNNER_TEMP/count-history" && test -s "$RUNNER_TEMP/count-history/history.json"; then break; fi
+          for artifact in benchmark-comptage benchmark-segmentation-classification; do
+            for run in $ids; do
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/$artifact" && test -s "$RUNNER_TEMP/$artifact/history.json"; then break; fi
+            done
           done
       - name: Comparer le comptage aux références
         run: |
           args=()
-          if test -s "$RUNNER_TEMP/count-history/history.json"; then args+=(--history "$RUNNER_TEMP/count-history/history.json"); fi
+          if test -s "$RUNNER_TEMP/benchmark-comptage/history.json"; then args+=(--history "$RUNNER_TEMP/benchmark-comptage/history.json"); fi
           uv run --locked --extra rag python -m benchmarks.count --baseline benchmarks/reference.json "${args[@]}"
+      - name: Comparer la segmentation et la classification aux références
+        if: ${{ !cancelled() && steps.imaging_env.outcome == 'success' }}
+        run: |
+          args=()
+          if test -s "$RUNNER_TEMP/benchmark-segmentation-classification/history.json"; then args+=(--history "$RUNNER_TEMP/benchmark-segmentation-classification/history.json"); fi
+          uv run --locked --extra rag python -m benchmarks.vision --baseline benchmarks/vision_reference.json "${args[@]}"
+      - name: Conserver les mesures de segmentation et de classification
+        if: ${{ !cancelled() && hashFiles('imaging/reports/segmentation-classification/run.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-segmentation-classification
+          path: imaging/reports/segmentation-classification/
+          retention-days: 90
+          overwrite: true
       - name: Conserver les mesures et leur historique
         if: ${{ !cancelled() && hashFiles('imaging/reports/benchmark/run.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

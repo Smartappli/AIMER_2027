@@ -1,6 +1,26 @@
-# Longitudinal counting benchmark
+# Longitudinal imaging benchmarks
 
-The benchmark runs the workshop’s counting code on fixed images and records which objects it finds, which it misses and how long the batch takes.
+The imaging workflow measures three different predictions on synthetic data. Segmentation predicts a foreground mask, classification assigns one label to a whole image and counting locates individual objects. All three run on CPU with the locked imaging dependencies and work offline. The classification experiment runs from the command line and CI. The portal offers classification models in its scientific catalogue. [Workshop architecture](architecture.md#from-an-image-to-a-result)
+
+## Segmentation and classification
+
+```sh
+cd imaging
+uv sync --locked --python 3.15.2
+uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json
+```
+
+Each run trains on 24 generated fields and evaluates 18 separate fields, six each for empty background, a cell and a marker. Separate seeds generate the two sets. The masks come from the shape annotations. Both tasks use the workshop's Albumentations image/mask preprocessing. The segmentation benchmark trains the workshop's SMP U-Net with a timm ResNet18 encoder. The whole-image classifier trains a timm ResNet18 with group normalization and three outputs. Both start from seeded weights, run five epochs on one CPU thread and use the held-out fields only for evaluation.
+
+| What the score captures | Frozen synthetic reference | Gate against the reference and the previous comparable commit |
+| --- | ---: | --- |
+| Mean foreground Dice / IoU across nonempty reference masks | 0.9494 / 0.9040 | Maximum absolute drop of 0.04 / 0.05 |
+| Fraction of empty reference images with any predicted foreground | 0 / 6 | Any increase fails |
+| Whole-image accuracy / balanced accuracy / macro-F1 | 1.0 / 1.0 / 1.0 | Maximum absolute drop of 0.04 for each |
+
+Balanced accuracy averages per-class recall. Macro-F1 gives each class equal weight and penalizes an unpredicted class. The confusion matrix lists actual classes by row and predicted classes by column in the order `empty`, `cell`, `marker`. These small synthetic tasks make software changes measurable. Assess medical performance separately on an independent target population.
+
+The `benchmark-segmentation-classification` Actions artifact contains `run.json`, `comparison.json`, `history.json` and `summary.md` from `reports/segmentation-classification/`. It records the commit, software versions, hardware, split fingerprints and training recipe. Timings cover full-batch inference after warm-up, with median, p95 and individual samples. Compare timings on matching hardware. A different evaluation fingerprint or recipe requires a reviewed reference. Pass `--history path/to/history.json` to reproduce a longitudinal comparison. [Frozen reference](../imaging/benchmarks/vision_reference.json)
 
 ## Reproduce the public baseline
 
@@ -16,11 +36,12 @@ Eight fields contain 18 annotated shapes in two classes, including an empty fiel
 | --- | --- |
 | MAE | Mean absolute difference between predicted and annotated counts per field |
 | Per-class MAE and macro-MAE | Error for each class across fields, then the mean across classes |
+| RMSE and exact count rate | Root mean squared count error and fraction of fields with an exactly correct total, including empty fields |
 | Per-class bias | Mean signed difference between predicted and reference counts |
 | Precision, recall, FP and FN | One-to-one, same-class matching in descending confidence order with box IoU of at least 0.5 |
 | Median and p95 latency | Full batch read, inference, deduplication and output time after model loading and warm-up |
 
-The versioned baseline found all 18 objects and one false positive, giving **0.125 objects per field** in MAE. Correct total counts can conceal a missed object and a false positive, so inspect both. The synthetic protocol measures software regressions. Use independent annotations from the target population to evaluate medical performance.
+The versioned counting baseline found all 18 objects and one false positive. Seven of eight fields have the exact count, the MAE is **0.125 objects per field** and the RMSE is **0.354**. Correct total counts can conceal a missed object and a false positive, so inspect both. [Frozen counting reference](../imaging/benchmarks/reference.json)
 
 ## Read the history
 
@@ -37,7 +58,7 @@ The imaging workflow runs on pushes and pull requests. It imports the latest ava
 uv run --locked python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
 ```
 
-Quality comparisons require identical images, weights, resolution, tile overlap and thresholds. An MAE increase greater than 0.125, or a precision or recall decrease greater than 0.03, fails the gate. Changing the reference requires deliberately regenerating and reviewing the protocol. Timing comparisons require comparable machines, operating systems and thread counts. Shared-runner load may affect timings.
+Quality comparisons require identical images, weights, resolution, tile overlap and thresholds. An MAE or RMSE increase greater than 0.125, an exact count rate decrease greater than 0.125, or a precision or recall decrease greater than 0.03 fails the gate. Earlier history entries contribute the metrics they recorded. Changing the reference requires deliberately regenerating and reviewing the protocol. Timing comparisons require comparable machines, operating systems and thread counts. Shared-runner load may affect timings.
 
 ## Evaluate a private dataset
 
