@@ -56,7 +56,7 @@ def start_run(uri, experiment, params, tags):
 
 
 @contextmanager
-def experiment(name, params, tags):
+def experiment(name, params, tags, resources=None):
     run = None
     uri = os.environ.get("MLFLOW_TRACKING_URI")
     if name and uri:
@@ -72,15 +72,21 @@ def experiment(name, params, tags):
     finally:
         if run is not None:
             run.metric("duration_seconds", time.monotonic() - started)
+            if resources is not None:
+                for key, value in resources.snapshot().items():
+                    run.metric(key, value)
             run.finish(status)
 
 
-def worker_experiment(job):
+def worker_experiment(job, resources=None):
     tenant = job.get("tenant_id")
     name = f"aimer/tenant-{tenant}" if type(tenant) is int and tenant > 0 else None
     params = {"task": job["task"]}
     if job["task"] in {"segment", "federated"}:
         params.update({k: job[k] for k in ("encoder", "decoder", "epochs")})
     return experiment(
-        name, params, {"aimer.job_id": job["id"], "aimer.attempt": str(job.get("attempt", 1))}
+        name,
+        params,
+        {"aimer.job_id": job["id"], "aimer.attempt": str(job.get("attempt", 1))},
+        resources,
     )

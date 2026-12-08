@@ -16,6 +16,7 @@
             <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}" data-result="{% translate 'Télécharger le résultat' %}">
                 {% for job in jobs %}
                     <li><div><strong>{{ job.task }}</strong><small>{{ job.label }} · {{ job.completed }}/{{ job.total }}</small>
+                        {% if job.resource_label %}<small>{{ job.resource_label }}</small>{% endif %}
                         <progress aria-label="{{ job.task }}" {% if job.total %}value="{{ job.completed }}" max="{{ job.total }}"{% endif %}></progress>
                         {% if job.download %}<a href="{{ job.download }}">{% translate "Télécharger le résultat" %}</a>{% endif %}</div></li>
                 {% empty %}<li>{% translate "Aucun traitement lancé." %}</li>{% endfor %}

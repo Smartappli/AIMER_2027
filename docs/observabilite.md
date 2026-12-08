@@ -32,3 +32,16 @@ Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experimen
 The local MLflow UI is for operators. Configure MLflow authentication and authorization or run a private server per institution before granting hospital users direct access. The `mlflow-data` volume holds tracking metadata. Images, checkpoints and case-level results stay in their designated storage. [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
 
 Set `MLFLOW_TRACKING_URI` in the benchmark process to log the public synthetic protocol in `aimer/benchmark/comptage`. It records the commit, protocol hashes, precision, recall, mean absolute error and latency. For a private manifest, set `MLFLOW_BENCHMARK_EXPERIMENT` to select the destination explicitly.
+
+## Worker resources and network traffic
+
+Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. MLflow records a final snapshot on successful and failed attempts when tracking is configured. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)
+
+| Measurement | Scope and interpretation |
+| --- | --- |
+| Elapsed time and CPU | Wall seconds, process CPU seconds and average CPU use since the attempt began. Multiple active CPU cores can give a value over 100%. |
+| RAM | Current resident set and highest sampled resident set in MiB. The process is sampled every second and when a report is sent. Very short spikes can occur between samples. |
+| Storage | Total, used and free GiB on the filesystem containing the worker’s temporary directory. Where the operating system exposes them, process read and write counters give transferred MiB over the attempt. Capacity is shared with other users of that filesystem. |
+| Network | Application bytes received for job inputs, checkpoints, contributions and Orthanc responses, plus result bytes handed to the HTTP transport. Totals exclude transport overhead, portal control requests and Flower’s native gRPC traffic. An interrupted upload can include bytes the server never acknowledged. |
+
+The portal accepts resources only from the scoped worker with the current lease and starts a fresh sample on retry. Metrics contain numbers only. The owner’s **Workspace activity** page lists time, user ID, named action, HTTP result and elapsed milliseconds. Actions are scoped to the current hospital or team. Progress polling and service API calls are excluded. The journal stores no image, query text, invitation token, request body or full URL. Set the institution’s access, export and retention policies for these audit records. [Workspace journal](../website/activity.py) · [Medical-object access](medical-records.md)

@@ -170,6 +170,28 @@ class MedicalRecordsTests(HospitalFixtures):
         self.assertTrue(RecordAccess.objects.filter(actor="test:alpha", outcome="failed").exists())
         self.assertFalse(RecordAccess.objects.filter(object_digest__contains="png").exists())
 
+    def test_wrapped_key_and_authenticated_header_are_checked_before_read(self):
+        self.objects.upload_fileobj(io.BytesIO(b"synthetic-image"), self.bucket, self.key)
+        original = self.data[self.key]
+        prefix_end = len(envelope.MAGIC) + 4
+        header_end = prefix_end + int.from_bytes(original[len(envelope.MAGIC) : prefix_end])
+        header = json.loads(original[prefix_end:header_end])
+        for field in ("dek", "nonce", "salt", "wrap_nonce"):
+            altered = dict(header)
+            value = header[field]
+            altered[field] = ("A" if value[0] != "A" else "B") + value[1:]
+            self.data[self.key] = (
+                original[:prefix_end] + envelope.encoded(altered) + original[header_end:]
+            )
+            with self.subTest(field=field), self.assertRaises(InvalidTag):
+                self.objects.get_object(Bucket=self.bucket, Key=self.key)
+        self.assertEqual(
+            RecordAccess.objects.filter(
+                actor="test:alpha", operation="read", outcome="failed"
+            ).count(),
+            4,
+        )
+
     @override_settings(
         ROOT_URLCONF="AIMER2027.gateway_urls",
         MIDDLEWARE=["django.middleware.security.SecurityMiddleware"],

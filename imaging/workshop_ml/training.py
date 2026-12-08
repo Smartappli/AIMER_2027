@@ -1,4 +1,5 @@
 import albumentations as A
+import cv2
 import numpy as np
 import segmentation_models_pytorch as smp
 import timm
@@ -11,11 +12,25 @@ from .images import binary_mask, open_image, rgb, windows
 
 
 class Patches(Dataset):
-    def __init__(self, cases, size=128, tile=512):
+    def __init__(self, cases, size=128, tile=512, *, augmentation_seed=None):
         self.items = []
-        self.transform = A.Compose(
-            [A.Resize(size, size), A.Normalize(mean=(0, 0, 0), std=(1, 1, 1)), ToTensorV2()]
-        )
+        transforms = [A.Resize(size, size)]
+        if augmentation_seed is not None:
+            transforms.extend(
+                [
+                    A.Affine(
+                        translate_percent=(-0.08, 0.08),
+                        interpolation=cv2.INTER_LINEAR,
+                        mask_interpolation=cv2.INTER_NEAREST,
+                        fill=0,
+                        fill_mask=0,
+                        p=1,
+                    ),
+                    A.RandomBrightnessContrast(brightness_limit=0.08, contrast_limit=0.08, p=0.5),
+                ]
+            )
+        transforms.extend([A.Normalize(mean=(0, 0, 0), std=(1, 1, 1)), ToTensorV2()])
+        self.transform = A.Compose(transforms, seed=augmentation_seed)
         for case in cases:
             with open_image(case["image"]) as image, open_image(case["mask"], mask=True) as mask:
                 if (

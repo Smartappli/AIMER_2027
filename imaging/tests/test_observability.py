@@ -136,12 +136,19 @@ class ExperimentTests(unittest.TestCase):
                     "lease": "private-lease",
                     "inputs": [{"url": "private-signed-url"}],
                 }
-                with tracking.worker_experiment(job) as first:
+                from workshop_ml.resources import ProcessResources
+
+                with (
+                    ProcessResources(track_transfers=True) as usage,
+                    tracking.worker_experiment(job, usage) as first,
+                ):
                     self.assertIsNotNone(first)
                     first.metric("train_bce", 0.5, 1)
+                    usage.receive(17)
                 with (
                     self.assertRaises(ValueError),
-                    tracking.worker_experiment({**job, "attempt": 2}) as retry,
+                    ProcessResources(track_transfers=True) as retry_usage,
+                    tracking.worker_experiment({**job, "attempt": 2}, retry_usage) as retry,
                 ):
                     raise ValueError("private-example")
                 with tracking.worker_experiment(
@@ -152,6 +159,9 @@ class ExperimentTests(unittest.TestCase):
                 stored = client.get_run(first.id)
                 self.assertEqual(stored.info.status, "FINISHED")
                 self.assertEqual(stored.data.metrics["train_bce"], 0.5)
+                self.assertEqual(stored.data.metrics["network_received_bytes"], 17)
+                self.assertGreater(stored.data.metrics["peak_rss_mib"], 0)
+                self.assertEqual(client.get_run(retry.id).data.metrics["network_received_bytes"], 0)
                 self.assertEqual(stored.data.params["encoder"], "resnet18")
                 self.assertNotIn("private-", str(stored.data))
                 self.assertEqual(client.get_run(retry.id).info.status, "FAILED")

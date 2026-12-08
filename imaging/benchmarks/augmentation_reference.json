@@ -1,0 +1,58 @@
+{
+  "protocol": {
+    "revision": 1,
+    "training_sha256": "25397980a1a52171a54f2e171fc451739e72369b651cb8a47af9f15aeaed3e2f",
+    "evaluation_sha256": "743d762502441c41409ba1046cc991643cec2cb113d0e252a57ea639b410250c",
+    "train_cases": 24,
+    "test_cases": 18,
+    "classes": [
+      "empty",
+      "cell",
+      "marker"
+    ],
+    "image_size": 64,
+    "model_seed": 41,
+    "epochs": 5,
+    "device": "cpu",
+    "threads": 1,
+    "segmenter": "unet/tu-resnet18",
+    "mask_logit_threshold": 0.0,
+    "train_seed": 274,
+    "test_seed": 7331,
+    "classifier": "resnet18",
+    "classifier_norm": "groupnorm",
+    "classifier_batch": 6,
+    "classifier_adamw_lr": 0.0003,
+    "augmentation": {
+      "preset": "translation-brightness-contrast-v1",
+      "seed": 143,
+      "views_per_training_field": 1,
+      "transformed_training_sha256": "f3247e9aa54af6bf5933a503a05779a2b944f59bfb0f314c994318eca4a1e636"
+    }
+  },
+  "quality": {
+    "dice": 0.9509778618812561,
+    "iou": 0.9066832661628723,
+    "empty_false_positive_rate": 0.0,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion_matrix": [
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        6
+      ]
+    ]
+  }
+}

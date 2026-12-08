@@ -43,10 +43,41 @@ async def recent_jobs(hospital):
                 "completed": job.completed,
                 "total": job.total,
                 "attempt": job.attempt,
+                "resources": job.resources,
+                "resource_label": resource_label(job),
                 "download": reverse("website:result", args=[job.pk]) if job.state == "done" else "",
             }
         )
     return result
+
+
+def resource_label(job):
+    values = job.resources
+    if not values:
+        return ""
+    text = _("Elapsed %(wall)s s · CPU %(cpu)s%%") % {
+        "wall": values["wall_seconds"],
+        "cpu": values["cpu_percent"],
+    }
+    if "peak_rss_mib" in values:
+        text += " · " + _("Peak RAM %(memory)s MiB") % {"memory": values["peak_rss_mib"]}
+    if {"disk_used_gib", "disk_free_gib", "disk_total_gib"} <= values.keys():
+        text += " · " + _("Disk used %(used)s / %(total)s GiB · free %(free)s GiB") % {
+            "used": values["disk_used_gib"],
+            "free": values["disk_free_gib"],
+            "total": values["disk_total_gib"],
+        }
+    if "io_read_mib" in values and "io_write_mib" in values:
+        text += " · " + _("I/O read %(read)s / written %(written)s MiB") % {
+            "read": values["io_read_mib"],
+            "written": values["io_write_mib"],
+        }
+    if "network_received_bytes" in values and "network_sent_bytes" in values:
+        text += " · " + _("Network received %(rx)s / sent %(tx)s bytes") % {
+            "rx": values["network_received_bytes"],
+            "tx": values["network_sent_bytes"],
+        }
+    return text
 
 
 def available_tasks(tenant):

@@ -3,7 +3,7 @@ from django.urls import include, path, reverse_lazy
 from django.views.generic import RedirectView
 from django.views.i18n import set_language
 
-from . import evaluations, imaging_views, learning, studies, teams, views
+from . import activity, evaluations, imaging_views, learning, studies, teams, views
 from .forms import TenantAuthenticationForm
 
 app_name = "website"
@@ -33,6 +33,7 @@ legacy_workshop_urls = [
     for route in workshop_urls
 ]
 urlpatterns = [
+    path("activity/", activity.activity, name="activity"),
     path("language/", set_language, name="set_language"),
     path("workshop/", include(workshop_urls)),
     path("atelier/", include(legacy_workshop_urls)),

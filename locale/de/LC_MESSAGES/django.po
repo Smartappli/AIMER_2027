@@ -867,3 +867,47 @@ msgstr "Evaluation auf PASCAL VOC 2007 mit Trainingsdaten aus 2007 und 2012."
 
 msgid "Detection mAP 63.4% for the original detector. Count error was not assessed by this metric."
 msgstr "Detektions-mAP von 63,4 % für den ursprünglichen Detektor. Der Zählfehler wurde mit dieser Metrik nicht ermittelt."
+
+msgid "Workspace activity"
+msgstr "Aktivitäten im Arbeitsbereich"
+
+msgid "Requests by workspace users, with their HTTP outcome and response time."
+msgstr "Anfragen der Nutzer des Arbeitsbereichs mit HTTP-Status und Antwortzeit."
+
+msgid "Time"
+msgstr "Zeitpunkt"
+
+msgid "User ID"
+msgstr "Benutzer-ID"
+
+msgid "Action"
+msgstr "Aktion"
+
+msgid "No activity recorded yet."
+msgstr "Bisher wurden keine Aktivitäten protokolliert."
+
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+msgid "Next page"
+msgstr "Nächste Seite"
+
+#, python-format
+msgid "Elapsed %(wall)s s · CPU %(cpu)s%%"
+msgstr "Dauer %(wall)s s · CPU %(cpu)s%%"
+
+#, python-format
+msgid "Peak RAM %(memory)s MiB"
+msgstr "RAM-Spitze %(memory)s MiB"
+
+#, python-format
+msgid "Disk used %(used)s / %(total)s GiB · free %(free)s GiB"
+msgstr "Speicher belegt %(used)s / %(total)s GiB · frei %(free)s GiB"
+
+#, python-format
+msgid "I/O read %(read)s / written %(written)s MiB"
+msgstr "E/A gelesen %(read)s / geschrieben %(written)s MiB"
+
+#, python-format
+msgid "Network received %(rx)s / sent %(tx)s bytes"
+msgstr "Netzwerk empfangen %(rx)s / gesendet %(tx)s Byte"

@@ -112,6 +112,19 @@ class RecordAccess(models.Model):
     outcome = models.CharField(max_length=12)
 
 
+class TenantActivity(models.Model):
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE)
+    user_id = models.PositiveBigIntegerField()
+    created = models.DateTimeField(auto_now_add=True)
+    action = models.CharField(max_length=64)
+    method = models.CharField(max_length=8)
+    status = models.PositiveSmallIntegerField()
+    duration_ms = models.PositiveBigIntegerField()
+
+    class Meta:
+        indexes = [models.Index(fields=["tenant", "-id"], name="tenant_activity_recent")]
+
+
 class ImagingJob(models.Model):
     class Task(models.TextChoices):
         SEGMENT = "segment", _("Entraînement de segmentation")
@@ -134,6 +147,7 @@ class ImagingJob(models.Model):
     task = models.CharField(max_length=16, choices=Task)
     state = models.CharField(max_length=10, choices=State, default=State.UPLOAD)
     inputs = models.JSONField(default=list)
+    resources = models.JSONField(default=dict, blank=True)
     epochs = models.PositiveSmallIntegerField(default=1)
     encoder = models.CharField(max_length=40, default="resnet18")
     decoder = models.CharField(max_length=40, default="unet")

@@ -10,6 +10,7 @@ import torch
 from benchmarks.reporting import append_record, previous
 from benchmarks.vision import (
     TOLERANCES,
+    augmentation_effect,
     classification_scores,
     fit_classifier,
     measure,
@@ -17,9 +18,73 @@ from benchmarks.vision import (
     regressions,
     segmentation_scores,
 )
+from workshop_ml.explain import class_occlusion
 
 
 class VisionBenchmarkTests(unittest.TestCase):
+    def test_seeded_augmentation_keeps_labels_and_aligned_binary_masks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw, masks, labels, source = phantom_split(root / "plain", 274, 4)
+            view, moved, targets, same_source = phantom_split(
+                root / "aug", 274, 4, augmentation_seed=143
+            )
+            repeat = phantom_split(root / "repeat", 274, 4, augmentation_seed=143)
+            alternate = phantom_split(root / "alternate", 274, 4, augmentation_seed=978)
+            control = phantom_split(root / "control", 274, 4)
+        self.assertEqual(source, same_source)
+        self.assertTrue(torch.equal(labels, targets))
+        self.assertTrue(torch.equal(view, repeat[0]) and torch.equal(moved, repeat[1]))
+        self.assertFalse(torch.equal(view, alternate[0]))
+        self.assertFalse(torch.equal(raw, view))
+        self.assertFalse(torch.equal(masks, moved))
+        self.assertEqual(moved.unique().tolist(), [0, 1])
+        self.assertTrue(torch.equal(view.amax(1) > 0.5, moved[:, 0].bool()))
+        self.assertFalse(moved[labels == 0].any())
+        self.assertTrue(torch.equal(raw, control[0]) and torch.equal(masks, control[1]))
+
+    def test_paired_effect_requires_identical_commit_and_clean_holdout(self):
+        control = {
+            "commit": "r1",
+            "protocol": {"evaluation_sha256": "heldout"},
+            "quality": dict.fromkeys(TOLERANCES, 0.8),
+        }
+        treatment = {
+            **control,
+            "protocol": {**control["protocol"], "augmentation": {"seed": 143}},
+            "quality": {**control["quality"], "dice": 0.9},
+        }
+        effect = augmentation_effect(treatment, control)
+        self.assertAlmostEqual(effect["dice"], 0.1)
+        self.assertEqual(effect["macro_f1"], 0.0)
+        for wrong in (
+            {**control, "commit": "r2"},
+            {**control, "protocol": {"evaluation_sha256": "other"}},
+            treatment,
+        ):
+            with self.assertRaisesRegex(ValueError, "same commit"):
+                augmentation_effect(treatment, wrong)
+
+    def test_class_occlusion_keeps_target_fixed_and_locates_the_influential_region(self):
+        class RegionClassifier(torch.nn.Module):
+            def forward(self, x):
+                feature = x[:, 0, :2, :2].mean(dim=(1, 2)) - 0.5
+                return torch.stack((-feature, feature), dim=1)
+
+        model = RegionClassifier()
+        field = torch.zeros(3, 4, 4)
+        field[:, :2, :2] = 1
+        report = class_occlusion(model, field, ["empty", "marker"], grid=2)
+        self.assertEqual(report["target"], "marker")
+        self.assertAlmostEqual(sum(report["class_probabilities"].values()), 1)
+        self.assertEqual(report["cells"][0]["box_xyxy"], [0, 0, 2, 2])
+        self.assertGreater(report["cells"][0]["probability_drop"], 0.3)
+        self.assertEqual([x["probability_drop"] for x in report["cells"][1:]], [0, 0, 0])
+        with self.assertRaisesRegex(ValueError, "prediction"):
+            class_occlusion(model, field, ["wrong"])
+        with self.assertRaisesRegex(ValueError, "grid"):
+            class_occlusion(model, field, ["empty", "marker"], grid=5)
+
     def test_partial_segmentation_and_spurious_foreground_on_empty_images(self):
         truth = torch.tensor([[[[1, 1, 0, 0]]], [[[0, 0, 0, 0]]], [[[0, 0, 0, 0]]]])
         pred = torch.tensor([[[[0, 1, 1, 0]]], [[[0, 0, 0, 1]]], [[[0, 0, 0, 0]]]])
@@ -27,10 +92,12 @@ class VisionBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(q["dice"], 0.5)
         self.assertAlmostEqual(q["iou"], 1 / 3)
         self.assertEqual(q["empty_false_positive_rate"], 0.5)
-        self.assertEqual(
-            segmentation_scores(truth, truth),
-            {"dice": 1.0, "iou": 1.0, "empty_false_positive_rate": 0.0},
-        )
+        self.assertAlmostEqual(q["pixel_precision"], 1 / 3)
+        self.assertAlmostEqual(q["pixel_sensitivity"], 0.5)
+        self.assertAlmostEqual(q["pixel_specificity"], 0.8)
+        perfect = segmentation_scores(truth, truth)
+        self.assertTrue(all(v == 1 for k, v in perfect.items() if k != "empty_false_positive_rate"))
+        self.assertEqual(perfect["empty_false_positive_rate"], 0.0)
         self.assertEqual(segmentation_scores(torch.zeros_like(truth), truth)["dice"], 0.0)
         with self.assertRaisesRegex(ValueError, "aligned"):
             segmentation_scores(pred[:, :, :, :2], truth)
@@ -45,6 +112,11 @@ class VisionBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(q["accuracy"], 5 / 6)
         self.assertAlmostEqual(q["balanced_accuracy"], 2 / 3)
         self.assertAlmostEqual(q["macro_f1"], (8 / 9 + 1) / 3)
+        absent = list(q["per_class"].values())[2]
+        self.assertEqual(
+            absent, {"support": 1, "precision": 0, "sensitivity": 0, "specificity": 1, "f1": 0}
+        )
+        self.assertAlmostEqual(list(q["per_class"].values())[0]["specificity"], 0.5)
         self.assertEqual(classification_scores(truth, truth)["macro_f1"], 1)
         with self.assertRaisesRegex(ValueError, "reference classes"):
             classification_scores(pred[:4], truth[:4])
