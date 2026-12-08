@@ -105,3 +105,11 @@ The imaging CI publishes `benchmark-recherche/run.json` per commit. It contains 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+## Updating the timm bibliography
+
+When a dependency pull request changes the timm version, run the following in `imaging/`. Commit the refreshed evidence files on the same branch as the pin and lockfile. The refresh reads the tagged upstream documentation, resolves newly cited arXiv papers, and retains verified publisher DOIs for architectures such as TinyNeXt. CI builds the catalogue offline and checks that every installed model has a citation.
+
+```sh
+uv sync --locked --extra rag --python 3.15.2
+uv run --locked --extra rag python tools/refresh_literature.py --catalog-only
+```

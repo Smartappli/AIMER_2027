@@ -40,11 +40,12 @@ def append_bounded(buffer, chunk, limit):
 
 
 def public_reference(pid):
-    from .catalog import MANET, YOLO, publication_url
+    from .catalog import MANET, VERIFIED_DOIS, YOLO, publication_url
 
     if isinstance(pid, str) and (
         re.fullmatch(r"(?:[a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5}|pmid:\d{1,9})", pid)
         or pid in {MANET, YOLO}
+        or pid in VERIFIED_DOIS
     ):
         return publication_url(pid)
     return ""
