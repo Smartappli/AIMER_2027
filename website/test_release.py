@@ -1,5 +1,6 @@
 import copy
 from datetime import timedelta
+from itertools import product
 from typing import Any
 from unittest.mock import patch
 from uuid import uuid4
@@ -149,6 +150,49 @@ class ReleaseTests(HospitalFixtures):
         card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
+
+    def test_every_combination_of_pass_veto_or_missing_review_across_three_hospitals(self):
+        for outcome in product(("pass", "veto", "missing"), repeat=3):
+            with self.subTest(outcome=outcome):
+                lease = uuid4()
+                job = ImagingJob.objects.create(
+                    hospital=self.alpha,
+                    task="segment",
+                    state="review",
+                    review_lease=lease,
+                    review_expires=timezone.now() + timedelta(minutes=5),
+                )
+                url = self.base + str(job.pk) + "/"
+                report = approved()
+                for site, vote in zip(SITES, outcome, strict=True):
+                    if vote == "veto":
+                        report["sites"][site]["reasons"] = ["update_norm"]
+                    elif vote == "missing":
+                        del report["sites"][site]
+                if "veto" in outcome:
+                    self.assertEqual(
+                        self.reviewer.post(
+                            url,
+                            {"lease": str(lease), "report": report},
+                            content_type="application/json",
+                        ).status_code,
+                        400,
+                    )
+                    report["decision"] = "quarantine"
+                response = self.reviewer.post(
+                    url, {"lease": str(lease), "report": report}, content_type="application/json"
+                )
+                if "missing" in outcome:
+                    self.assertEqual(response.status_code, 400)
+                    expected = ImagingJob.State.REVIEW
+                else:
+                    self.assertEqual(response.status_code, 200)
+                    expected = (
+                        ImagingJob.State.QUARANTINE if "veto" in outcome else ImagingJob.State.DONE
+                    )
+                job.refresh_from_db()
+                self.assertEqual(job.state, expected)
+                self.assertEqual(job.review, {} if expected == ImagingJob.State.REVIEW else report)
 
     def test_four_languages_and_exercise_progress_is_separate_from_real_jobs(self):
         self.alpha.add_user(self.member)
