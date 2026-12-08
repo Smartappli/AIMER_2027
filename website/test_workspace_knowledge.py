@@ -167,6 +167,9 @@ class PrivateKnowledgeTests(HospitalFixtures):
             "format": "2d",
             "public_query": "sensitive unpublished protocol",
             "model": "private",
+            "q": "confidential draft",
+            "annotations": "masks",
+            "audience": "researcher",
         }
         with patch("website.imaging_views.httpx.AsyncClient") as factory:
             factory.return_value.__aenter__.return_value = http
@@ -178,7 +181,13 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
             self.assertEqual(
                 http.post.await_args.kwargs["json"],
-                {"format": "2d", "lang": "fr", "goal": "segmentation"},
+                {
+                    "format": "2d",
+                    "lang": "fr",
+                    "goal": "segmentation",
+                    "annotations": "masks",
+                    "audience": "researcher",
+                },
             )
             http.post.reset_mock()
             self.assertEqual(self.other.post("/modeles/", params).status_code, 404)

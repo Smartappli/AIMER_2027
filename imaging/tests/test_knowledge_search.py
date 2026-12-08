@@ -208,7 +208,13 @@ class DiscoveryTests(unittest.TestCase):
             return own_lookup(desc)
 
         def external(source, query):
-            self.assertEqual(query, "medical image segmentation")
+            words = ("medical", "image", "segmentation")
+            self.assertEqual(
+                query,
+                " AND ".join(
+                    f'abs:"{w}"' if source == "arxiv" else f'"{w}"[Title/Abstract]' for w in words
+                ),
+            )
             barrier.wait()
             return {
                 "source": source,

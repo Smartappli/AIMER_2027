@@ -1,6 +1,5 @@
 import albumentations as A
 import cv2
-import numpy as np
 import segmentation_models_pytorch as smp
 import timm
 import torch
@@ -33,12 +32,7 @@ class Patches(Dataset):
         self.transform = A.Compose(transforms, seed=augmentation_seed)
         for case in cases:
             with open_image(case["image"]) as image, open_image(case["mask"], mask=True) as mask:
-                if (
-                    (image.width, image.height, image.planes)
-                    != (mask.width, mask.height, mask.planes)
-                    or (image.affine is None) != (mask.affine is None)
-                    or (image.affine is not None and not np.allclose(image.affine, mask.affine))
-                ):
+                if not image.same_grid(mask):
                     raise ValueError("Image and mask must share a pixel grid and orientation")
                 self.items.extend((case, window) for window in windows(image, tile))
         if not self.items:

@@ -4,11 +4,14 @@ import asyncio
 
 from langchain_core.runnables import RunnableLambda
 
-from . import evidence, guardrails, literature
+from . import adviser, evidence, guardrails, literature
 
 
 class ArxivAgent:
     source = "arxiv"
+
+    def precise(self, words):
+        return " AND ".join(f'abs:"{word}"' for word in words)
 
     def broaden(self, words):
         return " OR ".join(f'abs:"{word}"' for word in words)
@@ -16,6 +19,9 @@ class ArxivAgent:
 
 class PubMedAgent:
     source = "pubmed"
+
+    def precise(self, words):
+        return " AND ".join(f'"{word}"[Title/Abstract]' for word in words)
 
     def broaden(self, words):
         return " OR ".join(f'"{word}"[Title/Abstract]' for word in words)
@@ -26,10 +32,36 @@ async def discover(agent, topic):
         return {"source": agent.source, "status": "local_only", "publications": []}
     try:
         async with asyncio.timeout(16):
-            result = await literature.search_source(agent.source, approved)
-            words = list(dict.fromkeys(w for w in approved.split() if len(w) > 3))[:3]
+            stop = {
+                "a",
+                "an",
+                "the",
+                "of",
+                "for",
+                "in",
+                "on",
+                "and",
+                "with",
+                "de",
+                "des",
+                "du",
+                "et",
+                "en",
+                "met",
+                "und",
+                "mit",
+                "von",
+                "d",
+                "by",
+            }
+            words = list(
+                dict.fromkeys(adviser.ALIASES.get(w, w) for w in approved.split() if w not in stop)
+            )
+            if not words:
+                return {"source": agent.source, "status": "local_only", "publications": []}
+            result = await literature.search_source(agent.source, agent.precise(words))
             if result["status"] == "ok" and not result["publications"] and len(words) > 1:
-                result = await literature.search_source(agent.source, agent.broaden(words))
+                result = await literature.search_source(agent.source, agent.broaden(words[:3]))
             return result
     except TimeoutError:
         return {"source": agent.source, "status": "unavailable", "publications": []}
@@ -47,12 +79,12 @@ arxiv_agent = RunnableLambda(arxiv_search, name="arxiv-retrieval-agent")
 pubmed_agent = RunnableLambda(pubmed_search, name="pubmed-retrieval-agent")
 
 
-def review_candidates(db, descriptors, candidates):
+def review_candidates(db, descriptors, candidates, *, include_studies=False):
     query = descriptors["query"]
     if (
         query
         and not descriptors.get("model_only")
-        and not any(evidence.verified_cards(c) for c in candidates)
+        and (include_studies or not any(evidence.verified_cards(c) for c in candidates))
     ):
         extra = evidence.study_lookup(db, descriptors["goal"], query)
         known = {(c["library"], c["model"]) for c in candidates}

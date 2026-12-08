@@ -11,7 +11,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
-from django.http import Http404, JsonResponse, StreamingHttpResponse
+from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import get_language
@@ -21,11 +21,14 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from imaging.workshop_ml.descriptors import descriptors
+from imaging.workshop_ml import profile_summary
+from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
 from . import jobs, storage, workspace_search
 from .forms import LocalTrainingForm
 from .models import ImagingJob
+
+MAX_ARTICLE_BYTES = 24 * 1024**2
 
 
 async def require_owner(request):
@@ -261,13 +264,45 @@ async def worker(request, pk=None):
 
 @login_required
 @never_cache
+@require_GET
+async def literature_pdf(request, digest):
+    if not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise Http404
+    async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
+        try:
+            async with session.stream(
+                "GET", f"{settings.KNOWLEDGE_URL}/articles/{digest}.pdf"
+            ) as upstream:
+                if upstream.status_code == 404:
+                    raise Http404
+                upstream.raise_for_status()
+                body = bytearray()
+                async for part in upstream.aiter_bytes():
+                    if len(body) + len(part) > MAX_ARTICLE_BYTES:
+                        return HttpResponse(status=502)
+                    body.extend(part)
+        except httpx.HTTPError:
+            return HttpResponse(status=503)
+    if not body.startswith(b"%PDF-"):
+        return HttpResponse(status=502)
+    response = HttpResponse(bytes(body), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{digest}.pdf"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@login_required
+@never_cache
 @require_http_methods(["GET", "POST"])
-@sensitive_post_parameters("private_query")
+@sensitive_post_parameters("private_query", "q")
 async def evidence(request):
     answer, error = None, ""
     status = 200
     workspace_answer = None
     selected = None
+    submitted = {}
+    profile = None
+    profile_state = ""
     user = await request.auser()
     bases = [
         b
@@ -289,10 +324,27 @@ async def evidence(request):
                 selected = UUID(base_id)
                 if all(base.pk != selected for base in bases):
                     raise Http404
-                params = {k: v for k, v in params.items() if k in {"goal", "format"}}
+                params = {
+                    k: v
+                    for k, v in params.items()
+                    if k in {"goal", "format", "annotations", "audience"}
+                }
             params["lang"] = get_language() or "fr"
-            descriptors(params)
-        except ValueError:
+            if "data_status" in params:
+                raise ValueError
+            validated = descriptors(params)
+            if request.FILES:
+                if set(request.FILES) != {"profile"} or len(request.FILES.getlist("profile")) != 1:
+                    raise ValueError
+                upload = request.FILES["profile"]
+                if upload.size is None or upload.size > 4096:
+                    raise ValueError
+                profile = profile_summary.decode(upload.read(4097))
+                result = profile_summary.assess(profile, validated["goal"])
+                profile_state = result["data_status"]
+                params.update(result)
+            submitted = {**params, "base": str(selected) if selected else ""}
+        except ValueError, RecursionError:
             error, status = _("Use research descriptors without personal identifiers."), 400
         else:
             try:
@@ -319,6 +371,11 @@ async def evidence(request):
             "error": error,
             "bases": bases,
             "workspace_answer": workspace_answer,
+            "annotation_choices": ANNOTATIONS.items(),
+            "audience_choices": AUDIENCES.items(),
+            "submitted": submitted,
+            "input_profile": profile,
+            "profile_state": profile_state,
             "language_next": request.path,
         },
         status=status,

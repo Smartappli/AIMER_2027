@@ -7,31 +7,63 @@
     <p><a href="{% url 'website:libraries' %}">{% translate "Workspace knowledge bases" %}</a></p>
     {% if request.tenant.institution_type == "hospital" %}<p><a href="{% url 'website:evaluations' %}">{% translate "Blinded recommendation evaluations" %}</a></p>{% endif %}
     <div class="members-layout work-area">
-        <form class="stack add-panel" method="post" action="{% url 'website:evidence' %}">
+        <form class="stack add-panel" method="post" enctype="multipart/form-data" action="{% url 'website:evidence' %}">
             {% csrf_token %}
+            <label>{% translate "What do you want to measure or predict?" %}<input name="q" maxlength="160" autocomplete="off" value="{{ submitted.q }}"></label>
+            <small>{% translate "Describe the research objective without patient identifiers. Your question stays in the local search." %}</small>
             <label>{% translate "Objectif" %}<select name="goal">
-                <option value="segmentation">{% translate "Segmentation" %}</option><option value="count">{% translate "Comptage d’instances" %}</option><option value="classification">{% translate "Classification" %}</option>
+                <option value="segmentation">{% translate "Segmentation" %}</option><option value="count" {% if submitted.goal == "count" %}selected{% endif %}>{% translate "Comptage d’instances" %}</option><option value="classification" {% if submitted.goal == "classification" %}selected{% endif %}>{% translate "Classification" %}</option>
             </select></label>
-            <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume">NIfTI</option><option value="slide">WSI</option></select></label>
-            <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18"></label>
-            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160"></label>
+            <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume" {% if submitted.format == "volume" %}selected{% endif %}>NIfTI</option><option value="slide" {% if submitted.format == "slide" %}selected{% endif %}>WSI</option></select></label>
+            <label>{% translate "Available annotations" %}<select name="annotations">{% for value,label in annotation_choices %}<option value="{{ value }}" {% if submitted.annotations == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
+            <label>{% translate "Local input profile (optional JSON)" %}<input type="file" name="profile" accept=".json,application/json"></label>
+            <small>{% translate "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search." %}</small>
+            <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
+            <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
+            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>
             <small>{% translate "Only approved research keywords can be sent to arXiv and PubMed." %}</small>
             {% if bases %}
                 <fieldset class="stack"><legend>{% translate "Workspace knowledge bases" %}</legend>
-                    <label>{% translate "Knowledge base" %}<select name="base"><option value="">{% translate "Public catalogue only" %}</option>{% for base in bases %}<option value="{{ base.pk }}">{{ base.name }} · {{ base.get_scope_display }}</option>{% endfor %}</select></label>
+                    <label>{% translate "Knowledge base" %}<select name="base"><option value="">{% translate "Public catalogue only" %}</option>{% for base in bases %}<option value="{{ base.pk }}" {% if submitted.base == base.pk|stringformat:"s" %}selected{% endif %}>{{ base.name }} · {{ base.get_scope_display }}</option>{% endfor %}</select></label>
                     <label>{% translate "Private research question" %}<input name="private_query" maxlength="160" autocomplete="off"></label>
-                    <small>{% translate "With a private base selected, only the task, image format and language go to the public catalogue." %}</small>
+                    <small>{% translate "With a private base selected, only the structured choices go to the public catalogue." %}</small>
                 </fieldset>
             {% endif %}
             <button type="submit">{% translate "Rechercher" %}</button>
         </form>
         <section aria-live="polite">
+            {% if input_profile %}
+                <h2>{% translate "Input data profile" %}</h2>
+                <p>{% translate "Images" %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
+                <p>{% translate "Pixel masks" %} · {{ input_profile.annotations.masks }}. {% translate "One label per image" %} · {{ input_profile.annotations.image_labels }}. {% translate "Boxes or polygons per object" %} · {{ input_profile.annotations.instances }}.</p>
+                {% if profile_state == "mask_grid" %}<p role="status">{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</p>
+                {% elif profile_state == "mixed_format" %}<p role="status">{% translate "Split the dataset by image format before choosing a pipeline." %}</p>
+                {% elif profile_state == "partial" or profile_state == "missing" %}<p role="status">{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</p>{% endif %}
+            {% endif %}
             {% if workspace_answer %}{% include "website/library_citations.html" with answer=workspace_answer only %}{% endif %}
             {% if error %}<p role="alert">{{ error }}</p>{% endif %}
             {% if answer %}
                 <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
                 {% if answer.catalog_status == "unavailable" %}<p role="status">{% translate "The local catalogue is unavailable." %}</p>{% else %}<p>{{ answer.guidance }}</p>{% endif %}
                 {% if answer.catalog_status == "ok" %}
+                    {% if answer.advice %}
+                        <h3>{% translate "Models to compare" %}</h3>
+                        {% if answer.advice.status == "insufficient_evidence" %}<p>{% translate "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate." %}</p>
+                        {% elif answer.advice.status == "needs_annotations" %}<p>{% translate "The selected annotations do not directly support training for this task in the workshop." %}</p>
+                        {% elif answer.advice.status == "provisional" %}<p>{% translate "Confirm the available annotations before training these candidates." %}</p>{% endif %}
+                        {% if answer.advice.candidates %}<ol>{% for item in answer.advice.candidates %}
+                            <li><strong>{{ item.model }}</strong> · {{ item.library }} · {% translate item.study.title %}
+                                {% if item.study.fields.population.status == "reported" %}<p>{% translate item.study.fields.population.value %}</p>{% endif %}
+                                {% if item.focus.status == "reported" %}
+                                    {% if answer.advice.focus_field != "population" %}<p>{% translate item.focus.value %}</p>{% endif %}
+                                    {% with passage=item.focus.passages.0 %}<a href="{{ passage.url }}">{{ item.study.publication_id }}{{ item.study.version }} · p. {{ passage.page }}</a>{% endwith %}
+                                {% endif %}
+                                {% if item.study.fields.external_validation.status != "reported" %}<small>{% translate "External validation" %} · {% translate "Not documented in the reviewed passages." %}</small>{% endif %}
+                                {% include "website/study_evidence.html" with card=item.study only %}
+                            </li>
+                        {% endfor %}</ol>{% endif %}
+                        {% if answer.advice.status != "needs_annotations" %}<p>{{ answer.advice.follow_up }}</p>{% endif %}
+                    {% endif %}
                     {% if answer.graph_status == "pending" or answer.graph_status == "unavailable" %}<p role="status">{% translate "Ontology paths are temporarily unavailable." %}</p>{% endif %}
                     {% if answer.vector_status == "unavailable" %}<p role="status">{% translate "Vector search is unavailable. Results use the remaining catalogue sources." %}</p>{% endif %}
                     {% if answer.generation_status == "unavailable" %}<p role="status">{% translate "The private generator is unavailable. Catalogue rankings are shown." %}</p>{% endif %}
@@ -44,6 +76,15 @@
                     {% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
                     </div></li>
                 {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>
+                {% if answer.article_passages %}
+                    <h2>{% translate "Passages from the research PDF library" %}</h2>
+                    <ul>{% for article in answer.article_passages %}<li>
+                        <a href="{{ article.url }}">{{ article.title }}</a>
+                        <blockquote>{{ article.passage }}</blockquote>
+                        <a href="{{ article.pdf_url }}">p. {{ article.page }}</a> · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
+                        <a href="{% url 'website:literature-pdf' article.sha256 %}">{% translate "Download the archived PDF" %}</a>
+                    </li>{% endfor %}</ul>
+                {% endif %}
                 {% for source in answer.literature %}
                     <h2>{% if source.source == "arxiv" %}arXiv{% else %}PubMed{% endif %}</h2>
                     {% if source.status == "ok" %}<ul>{% for paper in source.publications %}<li><a href="{{ paper.url }}">{{ paper.title }}</a> · {{ paper.published }}</li>{% empty %}<li>{% translate "No publications found." %}</li>{% endfor %}</ul>

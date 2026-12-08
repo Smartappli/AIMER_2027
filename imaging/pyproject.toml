@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["coverage==7.18.0", "tifffile>=2025.10.16"]
+dev = ["coverage==7.18.0", "pypdf>=6.8,<8", "tifffile>=2025.10.16"]
 
 [project.optional-dependencies]
 tracking-server = ["mlflow==3.18.0"]
@@ -40,6 +40,8 @@ rag = [
     "psycopg[binary]==3.3.10",
     "arxiv==4.1.0",
     "xmltodict>=0.14,<2",
+    "boto3==1.44.21",
+    "pypdfium2>=5.10,<7",
 ]
 
 [tool.uv]
