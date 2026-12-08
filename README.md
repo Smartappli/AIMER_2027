@@ -40,7 +40,7 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 
 | Guide | Contents |
 | --- | --- |
-| [Workshop guide](docs/atelier.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
+| [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |

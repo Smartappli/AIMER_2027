@@ -129,8 +129,8 @@ msgstr "Anmelden"
 msgid "Outils de recherche"
 msgstr "Forschungswerkzeuge"
 
-msgid "Atelier d’imagerie"
-msgstr "Bildgebungswerkstatt"
+msgid "Imaging workshop"
+msgstr "Workshop für Bildgebung"
 
 msgid "Catalogue scientifique"
 msgstr "Wissenschaftlicher Katalog"
@@ -502,7 +502,7 @@ msgid "Abonnement"
 msgstr "Abonnement"
 
 msgid "Practice workshop"
-msgstr "Übungswerkstatt"
+msgstr "Übungsworkshop"
 
 msgid "Synthetic research data. Your answers are saved in this session."
 msgstr "Synthetische Forschungsdaten. Ihre Antworten werden in dieser Sitzung gespeichert."
@@ -619,7 +619,7 @@ msgid "Model cards"
 msgstr "Modellkarten"
 
 msgid "Workshop help"
-msgstr "Hilfe zur Werkstatt"
+msgstr "Hilfe zum Workshop"
 
 msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
 msgstr "Verwenden Sie Bild-Masken-Paare für die Segmentierung. Wählen Sie zum Detektortraining einen zugelassenen lokalen Datensatz. Prüfen Sie danach die Freigabe im Validierungsverlauf."

@@ -11,7 +11,7 @@ from PIL import Image
 from safetensors import safe_open
 from ultralytics import YOLO
 
-from atelier_ml import worker
+from workshop_ml import worker
 
 
 class WorkerTests(unittest.TestCase):
@@ -89,7 +89,7 @@ class WorkerTests(unittest.TestCase):
         )
         with (
             patch.dict(os.environ, {"FEDERATION_DATA_DIR": str(self.root)}),
-            patch("atelier_ml.federation.launch_site") as launch,
+            patch("workshop_ml.federation.launch_site") as launch,
         ):
             worker.compute(self.job, [], path, lambda *_: None)
             self.assertEqual(launch.call_args.args[0].study, "study")

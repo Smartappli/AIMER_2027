@@ -10,7 +10,7 @@ from .forms import TenantAuthenticationForm
 class DomainFormTests(SimpleTestCase):
     def test_normalizes_routable_hostnames(self):
         for raw, expected in (
-            ("WWW.Atelier.LOCALHOST.", "atelier.localhost"),
+            ("WWW.Workshop.LOCALHOST.", "workshop.localhost"),
             ("LOCALHOST.", "localhost"),
             ("127.0.0.1", "127.0.0.1"),
         ):
@@ -36,8 +36,8 @@ class DomainFormTests(SimpleTestCase):
 class ClientFormTests(SimpleTestCase):
     def test_slug_accepts_lowercase_labels_with_internal_hyphens(self):
         field = ClientForm().fields["slug"]
-        self.assertEqual(field.clean("atelier-2"), "atelier-2")
-        for slug in ("Atelier", "atelier_2", "-atelier", "atelier-", "atelier--2", "a" * 51):
+        self.assertEqual(field.clean("workshop-2"), "workshop-2")
+        for slug in ("Workshop", "workshop_2", "-workshop", "workshop-", "workshop--2", "a" * 51):
             with self.subTest(slug=slug), self.assertRaises(ValidationError):
                 field.clean(slug)
 

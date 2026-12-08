@@ -2,6 +2,7 @@ import io
 import json
 from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
+from uuid import uuid4
 
 import httpx
 from asgiref.sync import async_to_sync
@@ -37,7 +38,7 @@ class WorkshopTests(HospitalFixtures):
 
     def upload(self, task="count", **extra):
         data = {"task": task, "images": SimpleUploadedFile("masked.name.PNG", b"pixels"), **extra}
-        return self.owner.post("/atelier/", data)
+        return self.owner.post("/workshop/", data)
 
     def call(self, action=None, job=None, token="first", host="alpha.localhost", **data):
         url = f"/api/v1/jobs/{job['id']}/" if job else "/api/v1/jobs/claim/"
@@ -52,22 +53,22 @@ class WorkshopTests(HospitalFixtures):
     def test_orthanc_descriptor_is_private_and_bound_to_the_authorized_hospital(self):
         uid = "-".join(["a" * 8] * 5)
         values = {"task": "count", "orthanc_id": uid, "orthanc_resource": "series"}
-        self.assertContains(self.owner.get("/atelier/"), "Orthanc")
-        self.assertEqual(self.second.post("/atelier/", values).status_code, 400)
+        self.assertContains(self.owner.get("/workshop/"), "Orthanc")
+        self.assertEqual(self.second.post("/workshop/", values).status_code, 400)
         self.assertEqual(
-            self.owner.post("/atelier/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
+            self.owner.post("/workshop/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
         )
         self.assertEqual(
-            self.owner.post("/atelier/", {**values, "task": "segment"}).status_code, 400
+            self.owner.post("/workshop/", {**values, "task": "segment"}).status_code, 400
         )
-        self.assertEqual(self.owner.post("/atelier/", values).status_code, 302)
+        self.assertEqual(self.owner.post("/workshop/", values).status_code, 302)
         job = self.call().json()["job"]
         self.assertEqual((job["tenant_schema"], job["dataset"]), ("alpha", "orthanc"))
         self.assertNotIn(uid, str(job))
         self.assertNotIn(uid, str(ImagingJob.objects.get(pk=job["id"]).inputs))
 
     def test_three_hospitals_full_count_workflow_and_owner_download(self):
-        self.assertContains(self.owner.get("/atelier/"), "Comptage")
+        self.assertContains(self.owner.get("/workshop/"), "Comptage")
         self.assertEqual(self.upload().status_code, 302)
         for host, token in (("beta.localhost", "second"), ("gamma.localhost", "third")):
             with self.subTest(worker=host):
@@ -91,12 +92,12 @@ class WorkshopTests(HospitalFixtures):
         ]:
             with self.subTest(action=action, args=args):
                 self.assertEqual(self.call(action, job, **args).status_code, code)
-        progress = self.owner.get("/atelier/progress/").json()["jobs"][0]
+        progress = self.owner.get("/workshop/progress/").json()["jobs"][0]
         self.assertEqual(
             (progress["state"], progress["completed"], progress["total"]), ("done", 2, 2)
         )
         for browser in (self.second, self.login(self.carol, "gamma.localhost")):
-            self.assertEqual(browser.get("/atelier/progress/").json(), {"jobs": []})
+            self.assertEqual(browser.get("/workshop/progress/").json(), {"jobs": []})
             self.assertEqual(browser.get(progress["download"]).status_code, 404)
         self.store.get_object.return_value = {"Body": io.BytesIO(b'{"count":3}')}
         response = self.owner.get(progress["download"])
@@ -109,17 +110,30 @@ class WorkshopTests(HospitalFixtures):
 
     def test_owner_switches_the_language_of_the_workshop(self):
         labels = {
-            "fr": "Comptage d’instances",
-            "en": "Instance counting",
-            "nl": "Instanties tellen",
-            "de": "Instanzzählung",
+            "fr": ("Workshop d’imagerie", "Comptage d’instances"),
+            "en": ("Imaging workshop", "Instance counting"),
+            "nl": ("Workshop beeldvorming", "Instanties tellen"),
+            "de": ("Workshop für Bildgebung", "Instanzzählung"),
         }
-        for language, label in labels.items():
-            response = self.owner.post("/language/", {"language": language, "next": "/atelier/"})
-            self.assertEqual(response.status_code, 302)
-            page = self.owner.get("/atelier/")
+        for language, (heading, label) in labels.items():
+            response = self.owner.post("/language/", {"language": language, "next": "/workshop/"})
+            self.assertRedirects(response, "/workshop/", fetch_redirect_response=False)
+            page = self.owner.get("/workshop/")
             self.assertContains(page, f'lang="{language}"')
+            self.assertContains(page, f"<h1>{heading}</h1>", html=True)
             self.assertContains(page, label)
+
+    def test_old_workshop_links_and_form_submissions_reach_the_canonical_routes(self):
+        card = f"validation/{uuid4()}/card/?tag=a%2Bb&tag=c"
+        self.assertRedirects(
+            self.owner.get(f"/atelier/{card}"),
+            f"/workshop/{card}",
+            status_code=308,
+            fetch_redirect_response=False,
+        )
+        response = self.owner.post("/atelier/", {"task": "federated"}, follow=True)
+        self.assertEqual(response.redirect_chain, [("/workshop/", 308), ("/workshop/", 302)])
+        self.assertEqual(ImagingJob.objects.get().task, "federated")
 
     def test_expiry_retry_cannot_overwrite_another_attempt_or_site(self):
         self.upload()
@@ -134,7 +148,7 @@ class WorkshopTests(HospitalFixtures):
             self.call("failed", second, token="second", host="beta.localhost").status_code, 409
         )
         self.assertEqual(self.call("failed", second).status_code, 200)
-        self.assertEqual(self.owner.get("/atelier/progress/").json()["jobs"][0]["attempt"], 2)
+        self.assertEqual(self.owner.get("/workshop/progress/").json()["jobs"][0]["attempt"], 2)
 
     def test_upload_validation_and_local_federation(self):
         self.assertEqual(self.upload("segment").status_code, 400)
@@ -148,7 +162,7 @@ class WorkshopTests(HospitalFixtures):
         ):
             self.assertEqual(self.upload(**extra).status_code, 400)
         self.assertEqual(self.upload("federated").status_code, 400)
-        self.assertEqual(self.owner.post("/atelier/", {"task": "federated"}).status_code, 302)
+        self.assertEqual(self.owner.post("/workshop/", {"task": "federated"}).status_code, 302)
         job = self.call().json()["job"]
         self.assertEqual((job["inputs"], job["study"]), ([], settings.FEDERATION_STUDY))
         self.assertEqual(
@@ -168,9 +182,9 @@ class WorkshopTests(HospitalFixtures):
     def test_membership_worker_input_and_scientific_service(self):
         self.alpha.add_user(self.member)
         member = self.login(self.member, "alpha.localhost")
-        self.assertEqual(member.get("/atelier/").status_code, 403)
-        self.assertEqual(member.get("/atelier/progress/").status_code, 403)
-        self.assertEqual(Browser(HTTP_HOST="alpha.localhost").get("/atelier/").status_code, 302)
+        self.assertEqual(member.get("/workshop/").status_code, 403)
+        self.assertEqual(member.get("/workshop/progress/").status_code, 403)
+        self.assertEqual(Browser(HTTP_HOST="alpha.localhost").get("/workshop/").status_code, 302)
         self.upload()
         job = self.call().json()["job"]
         for raw in ("{", "[]"):

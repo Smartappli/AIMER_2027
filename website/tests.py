@@ -52,7 +52,7 @@ class HospitalFixtures(TestCase):
         cls.carol = User.objects.create_user("carol@example.test", TEST_PASSWORD)
         cls.member = User.objects.create_user("member@example.test", TEST_PASSWORD)
         cls.alpha, cls.alpha_domain = provision_tenant(
-            "Atelier Alpha", "alpha", cls.alice, schema_name="alpha"
+            "Workshop Alpha", "alpha", cls.alice, schema_name="alpha"
         )
         cls.beta, cls.beta_domain = provision_tenant(
             "Studio Bêta", "beta", cls.bob, schema_name="beta"
@@ -181,7 +181,7 @@ class TenantInterfaceTests(HospitalFixtures):
         page = admin.post(
             url,
             {
-                "name": "Atelier Horizon",
+                "name": "Workshop Horizon",
                 "on_trial": "on",
                 "owner": self.alice.pk,
                 "domains-TOTAL_FORMS": "1",
@@ -195,7 +195,7 @@ class TenantInterfaceTests(HospitalFixtures):
         self.assertEqual(page.status_code, 302)
         self.alpha.refresh_from_db()
         self.beta.refresh_from_db()
-        self.assertEqual(self.alpha.name, "Atelier Horizon")
+        self.assertEqual(self.alpha.name, "Workshop Horizon")
         self.assertTrue(self.alpha.on_trial)
         self.assertEqual(self.alpha.owner_id, self.alice.pk)
         self.assertEqual(self.beta.name, "Studio Bêta")

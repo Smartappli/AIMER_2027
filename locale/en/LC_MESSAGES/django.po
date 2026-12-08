@@ -129,7 +129,7 @@ msgstr "Sign in"
 msgid "Outils de recherche"
 msgstr "Research tools"
 
-msgid "Atelier d’imagerie"
+msgid "Imaging workshop"
 msgstr "Imaging workshop"
 
 msgid "Catalogue scientifique"

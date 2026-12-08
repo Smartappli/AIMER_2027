@@ -13,8 +13,8 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from starlette.testclient import TestClient
 
-from atelier_ml import knowledge, observability, terminology, tracking
-from atelier_ml.retrieval import retrieve
+from workshop_ml import knowledge, observability, terminology, tracking
+from workshop_ml.retrieval import retrieve
 
 
 class ArticlePipelineTests(unittest.TestCase):
