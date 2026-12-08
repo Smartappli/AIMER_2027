@@ -229,8 +229,8 @@ async def worker(request, pk=None):
 async def evidence(request):
     answer, error = None, ""
     if "goal" in request.GET:
-        # Only structured research descriptors and architecture names go to the catalogue.
         params = {name: request.GET.get(name, "")[:80] for name in ("goal", "format", "model")}
+        params["public_query"] = request.GET.get("public_query", "")[:160].strip()
         params["lang"] = get_language() or "fr"
         try:
             async with httpx.AsyncClient(timeout=30) as session:

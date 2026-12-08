@@ -9,12 +9,12 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 | Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |
 | Count individual objects | Use an Ultralytics detector or instance segmenter. Inspect counts by class, plane and image alongside each detection’s coordinates and confidence. |
 | Train with other hospitals | Invite sites to start from a shared checkpoint. Each can keep a private adaptation, or the sites can pass one model along in an agreed order. A separate Flower FedAvg workflow averages concurrent local updates. |
-| Choose a model | Search the timm and SMP catalogue with citations from arXiv and PubMed. Each link identifies its relationship to the architecture or weight variant. |
+| Choose a model | Search a PostgreSQL and Qdrant catalogue, follow OMOP/SNOMED CT links, and query arXiv and PubMed in parallel. Each link identifies its relationship to the architecture or weight variant. |
 | Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
 ## Run the workshop
 
-1. Install Docker with Compose. Copy `.env.example` to `.env` and set six independent secrets as described in the [installation guide](docs/exploitation.md#start-with-docker).
+1. Install Docker with Compose. Copy `.env.example` to `.env` and set the independent service credentials as described in the [installation guide](docs/exploitation.md#start-with-docker).
 2. Start the services and create the public administrator. The second command prompts for a password.
 
 ```sh
@@ -23,6 +23,8 @@ docker compose exec portal python manage.py initialize_workshop --email admin@ex
 ```
 
 3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost`, `beta.localhost` and `gamma.localhost`. Each institution can create teams with their own subdomains, members and jobs.
+
+The scientific catalogue accepts an authorized Athena vocabulary ZIP. [Scientific search and Athena import](docs/knowledge.md)
 
 ## Share a model between hospitals
 

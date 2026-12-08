@@ -43,9 +43,9 @@ The owner can follow progress and download a completed result from the workshop 
 
 ## Search the scientific catalogue
 
-Select the task, image format and optional architecture. A local SQLite FTS5 index connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
+Select the task, image format and optional architecture. A hybrid PostgreSQL and Qdrant catalogue connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
 
-The LangChain retriever uses arXiv and PubMed abstracts. A private Ollama server can compare candidates against the retrieved passages. The service validates citation IDs for each candidate. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+The LangChain retriever uses arXiv and PubMed abstracts. A private Ollama server can compare candidates against the retrieved passages. The service validates citation IDs for each candidate. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Scientific search and Athena import](knowledge.md) · [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
 Refresh the public references from `imaging/`.
 

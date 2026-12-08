@@ -1,47 +1,46 @@
 import json
 import os
-import sqlite3
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
+from kb_fixtures import start
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, knowledge
+from atelier_ml import catalog, knowledge, terminology
+from atelier_ml.retrieval import retrieve
 
 
 class CatalogueTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        tmp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(tmp.cleanup)
-        cls.db = Path(tmp.name) / "catalog.sqlite3"
-        catalog.build(cls.db)
+        start()
         cls.api = TestClient(knowledge.app)
 
     def test_complete_real_registries_and_scoped_scientific_evidence(self):
-        with sqlite3.connect(self.db) as db:
-            rows = dict(db.execute("SELECT library,count(*) FROM documents GROUP BY library"))
+        with terminology.connect() as db:
+            rows = dict(db.execute("SELECT library,count(*) FROM kb.model GROUP BY library"))
             self.assertGreater(rows["timm"], 3000)
             self.assertEqual(rows["smp"], len(catalog.smp.MODEL_ARCHITECTURES_MAPPING))
             self.assertEqual(rows["smp-encoder"], len(catalog.smp.encoders.get_encoder_names()))
             self.assertEqual(
-                db.execute("SELECT count(*) FROM documents WHERE refs='[]'").fetchone()[0], 0
+                db.execute(
+                    "SELECT count(*) FROM kb.model m WHERE NOT EXISTS (SELECT 1 FROM kb.citation c WHERE c.model_id=m.id)"
+                ).fetchone()[0],
+                0,
             )
-            self.assertIn("ResNet", str(catalog.retrieve(db, "classification", "resnet18")))
-            self.assertEqual(catalog.retrieve(db, "all", "?"), [])
-            self.assertIn("ieeexplore", str(catalog.retrieve(db, "segmentation", "manet")))
-            refs = catalog.retrieve(db, "classification", "csatv2")[0]["references"]
+            self.assertIn("ResNet", str(retrieve(db, "classification", "resnet18")))
+            self.assertEqual(retrieve(db, "all", "?"), [])
+            self.assertIn("ieeexplore", str(retrieve(db, "segmentation", "manet")))
+            refs = retrieve(db, "classification", "csatv2")[0]["references"]
             self.assertTrue(all(r["relation"] == "related-method" for r in refs))
             self.assertTrue(
-                all("arxiv.org/abs/" in str(row) for row in catalog.retrieve(db, "segmentation"))
+                all("arxiv.org/abs/" in str(row) for row in retrieve(db, "segmentation"))
             )
 
     def test_four_languages_free_search_and_absence_of_direct_evidence(self):
-        with patch.dict(os.environ, {"CATALOG_DB": str(self.db)}):
+        with self.api:
             for lang, label in (
                 ("en", "objects"),
                 ("fr", "objets"),
@@ -73,7 +72,7 @@ class CatalogueTests(unittest.TestCase):
         with (
             patch.dict(
                 os.environ,
-                {"CATALOG_DB": str(self.db), "OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"},
+                {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"},
             ),
             patch("atelier_ml.knowledge.httpx.AsyncClient") as http,
         ):

@@ -659,3 +659,18 @@ msgstr "For counting, enter the local Orthanc identifier and leave the upload fi
 
 msgid "Choose a valid Orthanc instance or series for counting."
 msgstr "Choose a valid Orthanc instance or series for counting."
+
+msgid "Public research keywords"
+msgstr "Public research keywords"
+
+msgid "These keywords are sent to arXiv and PubMed. Use public research terms only."
+msgstr "These keywords are sent to arXiv and PubMed. Use public research terms only."
+
+msgid "The local catalogue is unavailable."
+msgstr "The local catalogue is unavailable."
+
+msgid "No publications found."
+msgstr "No publications found."
+
+msgid "This literature source is temporarily unavailable."
+msgstr "This literature source is temporarily unavailable."
