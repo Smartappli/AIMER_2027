@@ -27,6 +27,8 @@ dependencies = [
     "granian==2.8.10",
     "boto3==1.44.20",
     "httpx==0.29.0",
+    "cryptography>=50.0.2,<51",
+    "liboqs-python==0.16.0.2",
 ]
 
 [project.urls]

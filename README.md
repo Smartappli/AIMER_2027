@@ -42,6 +42,11 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |
+| [Practice workshop and model validation](docs/model-validation.md) | Try three synthetic exercises, interpret local explanations, trace quarantine decisions and inspect longitudinal results |
+| [Encrypted medical records](docs/medical-records.md) | Configure institutional keys, audit access, rotate keys and rehearse recovery |
+| [Orthanc connector](docs/orthanc.md) | Count instances in an authorized hospital DICOM series without moving the source images to the portal |
+| [Security review](docs/security-review.md) | Review findings, regression evidence and outstanding deployment checks |
+| [EU research governance](docs/governance.md) | Review FAIR evidence, Belgian health-data safeguards and the applicability of six EU instruments |
 | [Literature and experiment tracking](docs/observabilite.md) | Corpus provenance, LangChain, Langfuse and MLflow |
 | [Contributing](CONTRIBUTING.md) | PostgreSQL integration tests, coverage thresholds and local quality checks |
 | [Illustrated portal tour](https://smartappli.github.io/AIMER_2027/en/) | Membership and permissions with fictional organizations |

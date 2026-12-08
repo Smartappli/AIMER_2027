@@ -27,6 +27,7 @@
             </form>
             {% if user.is_authenticated %}
                 <div class="account">
+                    <a href="{% url 'website:demo' %}">{% translate "Practice workshop" %}</a>
                     <span>{{ user.email }}</span>
                     <form method="post" action="{% url 'website:logout' %}">
                         {% csrf_token %}

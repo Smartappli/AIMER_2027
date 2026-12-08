@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from benchmarks.count import compare, iou, metrics, private_cases
+from atelier_ml.count_metrics import iou, metrics
+from benchmarks.count import compare, private_cases
 
 
 class BenchmarkTests(unittest.TestCase):

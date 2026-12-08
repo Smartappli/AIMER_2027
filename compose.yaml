@@ -9,11 +9,26 @@ x-portal: &portal
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
     DJANGO_DEBUG: "0"
     OBJECT_ENDPOINT: http://rustfs:9000
-    AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:?}
-    AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?}
+    RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?}
+    RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}
+    MEDICAL_GATEWAY_SECRET: ${MEDICAL_GATEWAY_SECRET:?}
+    MEDICAL_GATEWAY_URL: ${MEDICAL_GATEWAY_URL:-http://object-gateway:8000}
+    TENANT_USERS_DOMAIN: ${TENANT_USERS_DOMAIN:-localhost}
+    DJANGO_TRUST_PROXY_HTTPS: ${DJANGO_TRUST_PROXY_HTTPS:-0}
+    DJANGO_HSTS_SUBDOMAINS: ${DJANGO_HSTS_SUBDOMAINS:-0}
+    DJANGO_HSTS_PRELOAD: ${DJANGO_HSTS_PRELOAD:-0}
+    SMTP_HOST: ${SMTP_HOST:-localhost}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    MEDICAL_KEYRING: /keys/registry.json
     HOSPITAL_WORKER_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}'
     KNOWLEDGE_URL: http://knowledge:8010
+    ORTHANC_TENANTS: ${ORTHANC_TENANTS:-}
+    MODEL_REVIEW_TOKEN: ${MODEL_REVIEW_TOKEN:?}
+    MODEL_REVIEW_POLICY: ${MODEL_REVIEW_POLICY:-v1}
     FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
+  volumes: ["${MEDICAL_KEY_REGISTRY_DIR:-./key-registry}:/keys:ro"]
 
 x-worker: &worker
   build: ./imaging
@@ -23,15 +38,34 @@ x-worker: &worker
   restart: on-failure
 
 x-worker-env: &worker-env
-  PORTAL_URL: http://portal:8000
+  PORTAL_URL: ${INTERNAL_PORTAL_URL:-http://portal:8000}
   COUNT_WEIGHTS: /site/count.pt
   FEDERATION_DATA_DIR: /site/federation
   SITE_DATASETS_DIR: /site/datasets
   FLOWER_ADDRESS: flower:8080
-  FLOWER_DEMO_INSECURE: "1"
+  FLOWER_DEMO_INSECURE: ${FLOWER_DEMO_INSECURE:-0}
+  FLOWER_CA: ${FLOWER_WORKER_CA:-}
   MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
   MLFLOW_HTTP_REQUEST_TIMEOUT: "3"
   MLFLOW_HTTP_REQUEST_MAX_RETRIES: "1"
+
+x-review-site: &review-site
+  build: ./imaging
+  command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8020", "atelier_ml.quality_gate:app"]
+  restart: on-failure
+
+x-review-local: &review-local
+  REVIEW_ROOT: /review
+  COUNT_WEIGHTS: /review/count.pt
+
+x-review-central: &review-central
+  REVIEW_ENDPOINTS: '{"alpha":{"url":"http://alpha-review:8020","token":"${ALPHA_REVIEW_TOKEN:?}"},"beta":{"url":"http://beta-review:8020","token":"${BETA_REVIEW_TOKEN:?}"},"gamma":{"url":"http://gamma-review:8020","token":"${GAMMA_REVIEW_TOKEN:?}"}}'
+  MODEL_REVIEW_POLICY: ${MODEL_REVIEW_POLICY:-v1}
+  QUALITY_AUDIT_DB: /audit/quality.sqlite3
+  MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+  MLFLOW_HTTP_REQUEST_TIMEOUT: "3"
+  MLFLOW_HTTP_REQUEST_MAX_RETRIES: "1"
+  COUNT_WEIGHTS: /reference/count.pt
 
 services:
   postgres:
@@ -72,25 +106,72 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
     command: ["sh", "-ec", "python -m atelier_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 atelier_ml.knowledge:app"]
+  object-gateway:
+    <<: *portal
+    command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8000", "AIMER2027.gateway:application"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
   alpha-worker:
     <<: *worker
     environment:
       <<: *worker-env
-      HOSPITAL_HOST: alpha.localhost
+      HOSPITAL_HOST: alpha.${TENANT_USERS_DOMAIN:-localhost}
+      ORTHANC_TENANT: alpha
+      ORTHANC_URL: ${ALPHA_ORTHANC_URL:-}
+      ORTHANC_USER: ${ALPHA_ORTHANC_USER:-}
+      ORTHANC_PASSWORD_FILE: /site/orthanc-password
       HOSPITAL_TOKEN: ${ALPHA_TOKEN:?}
     volumes: ["${ALPHA_SITE_DATA:-./sites/alpha}:/site:ro"]
+  alpha-review:
+    <<: *review-site
+    environment:
+      <<: *review-local
+      REVIEW_SITE: alpha
+      REVIEW_ACCESS_TOKEN: ${ALPHA_REVIEW_TOKEN:?}
+    volumes: ["${ALPHA_REVIEW_DATA:-./review/alpha}:/review:ro"]
+  beta-review:
+    <<: *review-site
+    environment:
+      <<: *review-local
+      REVIEW_SITE: beta
+      REVIEW_ACCESS_TOKEN: ${BETA_REVIEW_TOKEN:?}
+    volumes: ["${BETA_REVIEW_DATA:-./review/beta}:/review:ro"]
+  gamma-review:
+    <<: *review-site
+    environment:
+      <<: *review-local
+      REVIEW_SITE: gamma
+      REVIEW_ACCESS_TOKEN: ${GAMMA_REVIEW_TOKEN:?}
+    volumes: ["${GAMMA_REVIEW_DATA:-./review/gamma}:/review:ro"]
+  model-release:
+    <<: *worker
+    command: ["python", "-m", "atelier_ml.release"]
+    environment:
+      <<: *review-central
+      PORTAL_URL: ${INTERNAL_PORTAL_URL:-http://portal:8000}
+      REVIEW_PORTAL_HOST: ${TENANT_USERS_DOMAIN:-localhost}
+      MODEL_REVIEW_TOKEN: ${MODEL_REVIEW_TOKEN:?}
+    volumes: ["quality-audit:/audit", "${MODEL_REFERENCES:-./review/reference}:/reference:ro"]
   beta-worker:
     <<: *worker
     environment:
       <<: *worker-env
-      HOSPITAL_HOST: beta.localhost
+      HOSPITAL_HOST: beta.${TENANT_USERS_DOMAIN:-localhost}
+      ORTHANC_TENANT: beta
+      ORTHANC_URL: ${BETA_ORTHANC_URL:-}
+      ORTHANC_USER: ${BETA_ORTHANC_USER:-}
+      ORTHANC_PASSWORD_FILE: /site/orthanc-password
       HOSPITAL_TOKEN: ${BETA_TOKEN:?}
     volumes: ["${BETA_SITE_DATA:-./sites/beta}:/site:ro"]
   gamma-worker:
     <<: *worker
     environment:
       <<: *worker-env
-      HOSPITAL_HOST: gamma.localhost
+      HOSPITAL_HOST: gamma.${TENANT_USERS_DOMAIN:-localhost}
+      ORTHANC_TENANT: gamma
+      ORTHANC_URL: ${GAMMA_ORTHANC_URL:-}
+      ORTHANC_USER: ${GAMMA_ORTHANC_USER:-}
+      ORTHANC_PASSWORD_FILE: /site/orthanc-password
       HOSPITAL_TOKEN: ${GAMMA_TOKEN:?}
     volumes: ["${GAMMA_SITE_DATA:-./sites/gamma}:/site:ro"]
   mlflow:
@@ -106,11 +187,19 @@ services:
     profiles: [federation]
     command: ["python", "-m", "atelier_ml.federation"]
     environment:
-      FLOWER_DEMO_INSECURE: "1"
+      <<: *review-central
+      FLOWER_SITE_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}'
+      FLOWER_BASELINE: /reference/segmentation.safetensors
+      FLOWER_DEMO_INSECURE: ${FLOWER_DEMO_INSECURE:-0}
+      FLOWER_CA: ${FLOWER_SERVER_CA:-}
+      FLOWER_CERT: ${FLOWER_SERVER_CERT:-}
+      FLOWER_KEY: ${FLOWER_SERVER_KEY:-}
       FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
       FLOWER_SITES: ${FLOWER_SITES:-3}
       FLOWER_ROUNDS: ${FLOWER_ROUNDS:-1}
+    volumes: ["quality-audit:/audit", "${MODEL_REFERENCES:-./review/reference}:/reference:ro"]
 volumes:
   postgres-data:
   rustfs-data:
   mlflow-data:
+  quality-audit:

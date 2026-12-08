@@ -60,6 +60,9 @@ class WorkerTests(unittest.TestCase):
     def test_worker_count_uses_private_signed_objects(self):
         path = self.root / "bench.pt"
         YOLO("yolo11n.yaml").save(path)
+        from review_fixtures import pin_fixture
+
+        pin_fixture(path)
         with patch.dict(os.environ, {"COUNT_WEIGHTS": str(path)}):
             self.assertTrue(worker.poll(self.portal, self.files))
         self.assertEqual(self.actions[-1]["action"], "done")

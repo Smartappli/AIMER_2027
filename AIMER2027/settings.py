@@ -25,17 +25,34 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-development-only")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+TENANT_USERS_DOMAIN = os.environ.get("TENANT_USERS_DOMAIN", "localhost")
+LOCAL_DOMAIN = TENANT_USERS_DOMAIN == "localhost" or TENANT_USERS_DOMAIN.endswith(".localhost")
+DEBUG = os.environ.get("DJANGO_DEBUG", "1" if LOCAL_DOMAIN else "0") == "1"
 if not DEBUG and SECRET_KEY == "local-development-only":
     raise RuntimeError("Set DJANGO_SECRET_KEY for deployment")
+if not LOCAL_DOMAIN and (DEBUG or len(SECRET_KEY) < 50):
+    raise RuntimeError(
+        "External deployments require disabled debug and a strong Django signing key"
+    )
 
-TENANT_USERS_DOMAIN = os.environ.get("TENANT_USERS_DOMAIN", "localhost")
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not LOCAL_DOMAIN
+SECURE_HSTS_SECONDS = 0 if LOCAL_DOMAIN else 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get("DJANGO_HSTS_SUBDOMAINS") == "1"
+SECURE_HSTS_PRELOAD = os.environ.get("DJANGO_HSTS_PRELOAD") == "1"
+if os.environ.get("DJANGO_TRUST_PROXY_HTTPS") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 ALLOWED_HOSTS = ["127.0.0.1", f".{TENANT_USERS_DOMAIN}"]
 OBJECT_ENDPOINT = os.environ.get("OBJECT_ENDPOINT", "http://127.0.0.1:9000")
 OBJECT_BUCKET = os.environ.get("OBJECT_BUCKET", "aimer-imaging")
 OBJECT_REGION = os.environ.get("OBJECT_REGION", "us-east-1")
 WORKER_TOKENS = json.loads(os.environ.get("HOSPITAL_WORKER_TOKENS", "{}"))
+if len(set(WORKER_TOKENS.values())) != len(WORKER_TOKENS):
+    raise RuntimeError("Hospital worker credentials must be distinct")
+MODEL_REVIEW_TOKEN = os.environ.get("MODEL_REVIEW_TOKEN", "")
+MODEL_REVIEW_POLICY = os.environ.get("MODEL_REVIEW_POLICY", "v1")
+MODEL_REVIEW_SITES = tuple(os.environ.get("MODEL_REVIEW_SITES", "alpha,beta,gamma").split(","))
 KNOWLEDGE_URL = os.environ.get("KNOWLEDGE_URL", "http://127.0.0.1:8010")
+ORTHANC_TENANTS = set(filter(None, os.environ.get("ORTHANC_TENANTS", "").split(",")))
 FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
 
 
@@ -129,6 +146,18 @@ DATABASES = {
 DATABASE_ROUTERS = ('django_tenants.routers.TenantSyncRouter',)
 
 # Password validation
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
+MEDICAL_GATEWAY_URL = os.environ.get("MEDICAL_GATEWAY_URL", "http://localhost:8002")
+MEDICAL_GATEWAY_SECRET = os.environ.get("MEDICAL_GATEWAY_SECRET", "")
+MEDICAL_KEYRING = os.environ.get("MEDICAL_KEYRING", "")
+OBJECT_ACCESS_KEY = os.environ.get("RUSTFS_ACCESS_KEY")
+OBJECT_SECRET_KEY = os.environ.get("RUSTFS_SECRET_KEY")
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -171,8 +200,22 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
+MAILERS: dict[str, dict[str, object]] = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+if not LOCAL_DOMAIN:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": os.environ.get("SMTP_HOST", "localhost"),
+                "port": int(os.environ.get("SMTP_PORT", "587")),
+                "username": os.environ.get("SMTP_USER", ""),
+                "password": os.environ.get("SMTP_PASSWORD", ""),
+                "use_tls": True,
+                "timeout": 15,
+            },
+        }
+    }

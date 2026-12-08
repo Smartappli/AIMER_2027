@@ -500,3 +500,162 @@ msgstr "Laufende Bildverarbeitungsaufträge"
 
 msgid "Abonnement"
 msgstr "Abonnement"
+
+msgid "Practice workshop"
+msgstr "Übungswerkstatt"
+
+msgid "Synthetic research data. Your answers are saved in this session."
+msgstr "Synthetische Forschungsdaten. Ihre Antworten werden in dieser Sitzung gespeichert."
+
+msgid "Exercises completed"
+msgstr "Abgeschlossene Übungen"
+
+msgid "Try again. Open the hint and compare the measurements."
+msgstr "Versuchen Sie es erneut. Lesen Sie den Hinweis und vergleichen Sie die Messwerte."
+
+msgid "Inspect a synthetic count"
+msgstr "Eine synthetische Zählung prüfen"
+
+msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
+msgstr "Jeder ausgefüllte Kreis ist ein annotiertes Objekt. Das Kreuz gehört zum Hintergrund. Ein Rahmen kennzeichnet eine Erkennung beim gewählten Schwellenwert."
+
+msgid "Synthetic field and detection scores (%)"
+msgstr "Synthetisches Bildfeld und Erkennungswerte (%)"
+
+msgid "Confidence threshold (%)"
+msgstr "Konfidenzschwelle (%)"
+
+msgid "Update detections"
+msgstr "Erkennungen aktualisieren"
+
+msgid "Annotated objects"
+msgstr "Annotierte Objekte"
+
+msgid "Detections"
+msgstr "Erkennungen"
+
+msgid "False positives"
+msgstr "Falsch positive Treffer"
+
+msgid "How many annotated objects were missed?"
+msgstr "Wie viele annotierte Objekte wurden übersehen?"
+
+msgid "Check answer"
+msgstr "Antwort prüfen"
+
+msgid "Hint"
+msgstr "Hinweis"
+
+msgid "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis."
+msgstr "Zählen Sie die ausgefüllten Kreise unter der Schwelle. Der Wert beschreibt die Konfidenz einer Erkennung."
+
+msgid "Review a three-hospital model"
+msgstr "Ein Modell aus drei Krankenhäusern beurteilen"
+
+msgid "Hold the model if Dice falls by more than five percentage points at any hospital."
+msgstr "Sperren Sie das Modell, wenn der Dice-Wert in einem Krankenhaus um mehr als fünf Prozentpunkte fällt."
+
+msgid "Hospital"
+msgstr "Krankenhaus"
+
+msgid "Reference"
+msgstr "Referenz"
+
+msgid "Candidate"
+msgstr "Kandidat"
+
+msgid "Release model"
+msgstr "Modell freigeben"
+
+msgid "Quarantine model"
+msgstr "Modell unter Quarantäne stellen"
+
+msgid "Review Gamma separately. A pooled average can hide a local regression."
+msgstr "Prüfen Sie Gamma gesondert. Ein Gesamtmittel kann eine lokale Verschlechterung verdecken."
+
+msgid "Compare benchmark runs"
+msgstr "Benchmarkläufe vergleichen"
+
+msgid "Which run improves the mean absolute counting error compared with A using the same protocol?"
+msgstr "Welcher Lauf senkt beim gleichen Protokoll den mittleren absoluten Zählfehler gegenüber A?"
+
+msgid "Run"
+msgstr "Lauf"
+
+msgid "Protocol"
+msgstr "Protokoll"
+
+msgid "Total absolute error"
+msgstr "Summe der absoluten Fehler"
+
+msgid "Divide the total absolute error by the number of images. A change of protocol starts a new series."
+msgstr "Teilen Sie die Summe der absoluten Fehler durch die Bildanzahl. Ein Protokollwechsel beginnt eine neue Reihe."
+
+msgid "You inspected a detection, reviewed a release decision and compared two benchmark runs."
+msgstr "Sie haben eine Erkennung geprüft, eine Freigabe beurteilt und zwei Läufe verglichen."
+
+msgid "Restart exercises"
+msgstr "Übungen neu starten"
+
+msgid "Validation history"
+msgstr "Validierungsverlauf"
+
+msgid "Reading the results"
+msgstr "Ergebnisse interpretieren"
+
+msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgstr "Höhere Dice-Werte und Sensitivität sind besser. Ein niedrigerer mittlerer absoluter Fehler (MAE) ist besser. Änderungen beziehen sich auf dasselbe Modellprofil, Krankenhaus, Gerät und dieselbe Prüfrichtlinie."
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Metric"
+msgstr "Messgröße"
+
+msgid "No comparable measurements yet."
+msgstr "Bisher keine vergleichbaren Messwerte."
+
+msgid "Model cards"
+msgstr "Modellkarten"
+
+msgid "Workshop help"
+msgstr "Hilfe zur Werkstatt"
+
+msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
+msgstr "Verwenden Sie Bild-Masken-Paare für die Segmentierung. Wählen Sie zum Detektortraining einen zugelassenen lokalen Datensatz. Prüfen Sie danach die Freigabe im Validierungsverlauf."
+
+msgid "Catalogue help"
+msgstr "Hilfe zum Katalog"
+
+msgid "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model."
+msgstr "Beschreiben Sie Forschungsaufgabe und Bildformat. Lesen Sie die zitierte Arbeit und prüfen Sie Population und Gerät vor der Modellauswahl."
+
+msgid "Study help"
+msgstr "Hilfe zur Studie"
+
+msgid "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history."
+msgstr "Jedes Krankenhaus trainiert mit eigenen zugelassenen Daten. Eine ausstehende Prüfung blockiert die nächste Runde. Der Eigentümer kann den Validierungsverlauf einsehen."
+
+msgid "Validation du modèle"
+msgstr "Modellvalidierung"
+
+msgid "Modèle en quarantaine"
+msgstr "Modell in Quarantäne"
+
+msgid "Resource"
+msgstr "Ressource"
+
+msgid "DICOM instance"
+msgstr "DICOM-Instanz"
+
+msgid "DICOM series"
+msgstr "DICOM-Serie"
+
+msgid "Orthanc identifier"
+msgstr "Orthanc-Kennung"
+
+msgid "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker."
+msgstr "Geben Sie zum Zählen die lokale Orthanc-Kennung ein und lassen Sie die Uploadfelder leer. Die Bilder bleiben auf dem Rechenserver der Einrichtung."
+
+msgid "Choose a valid Orthanc instance or series for counting."
+msgstr "Wählen Sie für die Zählung eine gültige Orthanc-Instanz oder -Serie."

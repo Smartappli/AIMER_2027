@@ -48,6 +48,24 @@ class WorkshopTests(HospitalFixtures):
             HTTP_AUTHORIZATION=f"Bearer {token}",
         )
 
+    @override_settings(ORTHANC_TENANTS={"alpha"})
+    def test_orthanc_descriptor_is_private_and_bound_to_the_authorized_hospital(self):
+        uid = "-".join(["a" * 8] * 5)
+        values = {"task": "count", "orthanc_id": uid, "orthanc_resource": "series"}
+        self.assertContains(self.owner.get("/atelier/"), "Orthanc")
+        self.assertEqual(self.second.post("/atelier/", values).status_code, 400)
+        self.assertEqual(
+            self.owner.post("/atelier/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
+        )
+        self.assertEqual(
+            self.owner.post("/atelier/", {**values, "task": "segment"}).status_code, 400
+        )
+        self.assertEqual(self.owner.post("/atelier/", values).status_code, 302)
+        job = self.call().json()["job"]
+        self.assertEqual((job["tenant_schema"], job["dataset"]), ("alpha", "orthanc"))
+        self.assertNotIn(uid, str(job))
+        self.assertNotIn(uid, str(ImagingJob.objects.get(pk=job["id"]).inputs))
+
     def test_three_hospitals_full_count_workflow_and_owner_download(self):
         self.assertContains(self.owner.get("/atelier/"), "Comptage")
         self.assertEqual(self.upload().status_code, 302)
@@ -193,5 +211,5 @@ class WorkshopTests(HospitalFixtures):
                 call_command("initialize_workshop", email="example@example.test")
         with patch("website.storage.boto3.client") as make:
             # Exercise the actual SigV4/path-style client constructor.
-            self.assertIs(make_object_client(), make.return_value)
+            self.assertIs(make_object_client().raw, make.return_value)
             self.assertEqual(make.call_args.kwargs["config"].s3, {"addressing_style": "path"})

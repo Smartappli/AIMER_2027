@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import secrets
 
 import httpx
@@ -8,6 +9,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files.base import ContentFile
 from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
@@ -81,6 +83,7 @@ async def workshop(request):
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
+            "orthanc": request.tenant.schema_name in settings.ORTHANC_TENANTS,
             "study": settings.FEDERATION_STUDY if ImagingJob.Task.FEDERATED in dict(tasks) else "",
         },
         status=400 if error else 200,
@@ -93,6 +96,8 @@ DECODERS = ("unet", "fpn")
 
 def submit(request):
     task = request.POST.get("task")
+    if request.POST.get("orthanc_id") and task != ImagingJob.Task.COUNT:
+        raise ValidationError(_("Choose a valid Orthanc instance or series for counting."))
     epochs = int(request.POST.get("epochs", "1"))
     encoder = request.POST.get("encoder", "resnet18")
     decoder = request.POST.get("decoder", "unet")
@@ -131,6 +136,24 @@ def submit(request):
             state=ImagingJob.State.QUEUED,
         )
         return
+    if reference := request.POST.get("orthanc_id", "").strip():
+        resource = request.POST.get("orthanc_resource", "instance")
+        if (
+            task != ImagingJob.Task.COUNT
+            or request.FILES
+            or request.tenant.schema_name not in settings.ORTHANC_TENANTS
+            or resource not in {"instance", "series"}
+            or not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{8}){4}", reference)
+        ):
+            raise ValidationError(_("Choose a valid Orthanc instance or series for counting."))
+        descriptor = ContentFile(json.dumps({"resource": resource, "id": reference}).encode())
+        job = ImagingJob.objects.create(hospital=request.tenant, task=task, dataset="orthanc")
+        storage.upload(
+            job,
+            [((descriptor, ".json"), None)],
+            actor=f"user:{request.user.pk}@{request.tenant.pk}",
+        )
+        return
     pairs = storage.pair_uploads(
         request.FILES.getlist("images"),
         request.FILES.getlist("masks"),
@@ -139,7 +162,7 @@ def submit(request):
     job = ImagingJob.objects.create(
         hospital=request.tenant, task=task, epochs=epochs, encoder=encoder, decoder=decoder
     )
-    storage.upload(job, pairs)
+    storage.upload(job, pairs, actor=f"user:{request.user.pk}@{request.tenant.pk}")
 
 
 @login_required
@@ -156,13 +179,15 @@ async def progress(request):
 async def result(request, pk):
     await require_owner(request)
     job = await aget_object_or_404(ImagingJob, pk=pk, hospital=request.tenant, state="done")
-    key = storage.result_key(job)
-    return await stream_result(key, job.pk)
+    key = storage.result_key(job) if job.task == job.Task.COUNT else storage.checkpoint_key(job)
+    return await stream_result(
+        key, job.pk, f"user:{(await request.auser()).pk}@{request.tenant.pk}"
+    )
 
 
-async def stream_result(key, job_id):
+async def stream_result(key, job_id, actor):
     obj = await asyncio.to_thread(
-        lambda: storage.client().get_object(Bucket=settings.OBJECT_BUCKET, Key=key)
+        lambda: storage.client(actor).get_object(Bucket=settings.OBJECT_BUCKET, Key=key)
     )
     body = obj["Body"]
 
