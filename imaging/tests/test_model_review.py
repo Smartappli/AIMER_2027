@@ -20,7 +20,7 @@ from workshop_ml.federation import dataset_at_site
 from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
 
-class ReviewIntegrationTests(unittest.TestCase):
+class ThreeHospitalReviewCase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -101,6 +101,8 @@ class ReviewIntegrationTests(unittest.TestCase):
     def policy(self, site):
         return self.root / "review" / site / "v1" / "unet-resnet18" / "policy.json"
 
+
+class ReviewIntegrationTests(ThreeHospitalReviewCase):
     def test_release_review_and_real_mlflow_quarantine_with_retry(self):
         decision = quality_gate.assess(self.ctx, self.candidate)
         self.assertEqual(decision["decision"], "approved")
