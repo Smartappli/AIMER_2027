@@ -2,6 +2,7 @@ import asyncio
 import json
 import re
 import secrets
+from uuid import UUID
 
 import httpx
 from asgiref.sync import sync_to_async
@@ -10,18 +11,19 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
-from django.http import JsonResponse, StreamingHttpResponse
+from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from imaging.workshop_ml.descriptors import descriptors
 
-from . import jobs, storage
+from . import jobs, storage, workspace_search
 from .forms import LocalTrainingForm
 from .models import ImagingJob
 
@@ -260,15 +262,34 @@ async def worker(request, pk=None):
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("private_query")
 async def evidence(request):
     answer, error = None, ""
     status = 200
+    workspace_answer = None
+    selected = None
+    user = await request.auser()
+    bases = [
+        b
+        async for b in workspace_search.visible_bases(request.tenant, user).only(
+            "id", "name", "scope"
+        )
+    ]
     data = request.POST if request.method == "POST" else request.GET
     if data or request.method == "POST":
         params = {k: v for k, v in data.items() if k != "csrfmiddlewaretoken"}
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
+            base_id = params.pop("base", "")
+            private_query = params.pop("private_query", "").strip()
+            if base_id or private_query:
+                if request.method != "POST" or not base_id or not 1 <= len(private_query) <= 160:
+                    raise ValueError
+                selected = UUID(base_id)
+                if all(base.pk != selected for base in bases):
+                    raise Http404
+                params = {k: v for k, v in params.items() if k in {"goal", "format"}}
             params["lang"] = get_language() or "fr"
             descriptors(params)
         except ValueError:
@@ -283,9 +304,22 @@ async def evidence(request):
                     answer = response.json()
             except httpx.HTTPError, ValueError:
                 error = _("Le catalogue est temporairement indisponible.")
+            if selected:
+                try:
+                    workspace_answer = await sync_to_async(workspace_search.retrieve)(
+                        request.tenant, user, selected, private_query
+                    )
+                except workspace_search.SourceUnavailable:
+                    error, status = _("The institutional source could not be verified."), 503
     return await sync_to_async(render)(
         request,
         "website/evidence.html",
-        {"answer": answer, "error": error, "language_next": request.path},
+        {
+            "answer": answer,
+            "error": error,
+            "bases": bases,
+            "workspace_answer": workspace_answer,
+            "language_next": request.path,
+        },
         status=status,
     )

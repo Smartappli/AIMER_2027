@@ -21,7 +21,7 @@ from django_tenants.utils import get_public_schema_name, schema_context
 from tenant_users.tenants.models import ExistsError
 
 from .forms import MemberForm
-from .models import Client, ImagingJob
+from .models import Client, ImagingJob, KnowledgeBase
 from .teams import dashboard_teams
 
 
@@ -122,6 +122,9 @@ def remove_member(request, user_id):
     if member.pk == tenant.owner_id:
         raise PermissionDenied
     tenant.remove_user(member)
+    member.shared_knowledge_bases.remove(
+        *KnowledgeBase.objects.filter(tenant=tenant, scope="group", members=member)
+    )
     messages.success(
         request, tr("L’accès de %(email)s à cet espace a été retiré.") % {"email": member.email}
     )
