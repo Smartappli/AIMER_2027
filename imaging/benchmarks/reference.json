@@ -17,6 +17,8 @@
     "fp": 1,
     "fn": 0,
     "mae": 0.125,
+    "rmse": 0.3535533905932738,
+    "exact_count_rate": 0.875,
     "macro_mae": 0.0625,
     "precision": 0.9473684210526315,
     "recall": 1,

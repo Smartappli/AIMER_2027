@@ -37,6 +37,35 @@ class BenchmarkTests(unittest.TestCase):
             "latency_change_percent", compare({**anchor, "hardware": {"cpu": "other"}}, anchor)
         )
 
+    def test_per_plane_count_errors_and_historical_metric_compatibility(self):
+        boxes = [[0, 0, 0, 4, 4], [0, 6, 6, 10, 10]]
+        empty = {"count": 0, "instances": []}
+        detection = {"class_id": 0, "confidence": 0.9, "bbox_xyxy": [0, 0, 2, 4]}
+        planes = [empty, empty, {"count": 1, "instances": [detection]}]
+        # The last box has exactly 0.5 IoU. The empty prediction on the middle plane misses two.
+        score = metrics({"cases": [{"planes": planes}]}, [[[], boxes, boxes[:1]]], ["cell"])
+        self.assertEqual((score["tp"], score["fp"], score["fn"]), (1, 0, 2))
+        self.assertAlmostEqual(score["exact_count_rate"], 2 / 3)
+        self.assertAlmostEqual(score["rmse"], (4 / 3) ** 0.5)
+        self.assertAlmostEqual(score["mae"], 2 / 3)
+        current = {"protocol": {"revision": 1}, "hardware": {}, "quality": score}
+        older = {
+            **current,
+            "quality": {k: v for k, v in score.items() if k not in ("rmse", "exact_count_rate")},
+        }
+        self.assertEqual(compare(current, older)["regressions"], [])
+        worse = {**current, "quality": {**score, "rmse": 2, "exact_count_rate": 0.0}}
+        self.assertCountEqual(compare(worse, current)["regressions"], ["rmse", "exact_count_rate"])
+
+    def test_blank_fields_and_missing_reference_planes(self):
+        report = {"cases": [{"planes": [{"count": 0, "instances": []}]}]}
+        score = metrics(report, [[[]]], ["cell"])
+        self.assertEqual((score["exact_count_rate"], score["rmse"]), (1, 0))
+        self.assertIsNone(score["precision"])
+        self.assertIsNone(score["recall"])
+        with self.assertRaises(ValueError):
+            metrics(report, [[[], []]], ["cell"])
+
     def test_private_benchmark_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
