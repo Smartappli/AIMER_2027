@@ -13,8 +13,9 @@ import boto3
 import httpx
 from botocore.config import Config
 from botocore.exceptions import ClientError
+from psycopg.types.json import Jsonb
 
-from . import retrieval, terminology, vectors
+from . import evidence, retrieval, terminology, vectors
 from .article_sources import MAX_PDF
 from .catalog import publication_url
 
@@ -69,20 +70,20 @@ def load_pdf(digest):
     return raw
 
 
-def index(db, pid, digest, collection):
-    raw = load_pdf(digest)
-    out = subprocess.run(
-        [sys.executable, "-m", "workshop_ml.pdf_text"],
-        input=raw,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        timeout=40,
-        check=True,
-    )
-    pages = json.loads(out.stdout)
+EXTRACTION_VERSION = 1
+
+
+def store_passages(db, pid, digest, collection, passages, *, page=None):
     rows = [
-        (pid, page, chunk, uuid5(NAMESPACE_URL, f"{pid}/{digest}/{page}/{chunk}"), text)
-        for page, chunk, text in pages
+        (
+            pid,
+            number,
+            chunk,
+            uuid5(NAMESPACE_URL, f"{pid}/{digest}/{number}/{chunk}"),
+            text,
+            extractor,
+        )
+        for number, chunk, text, extractor in passages
     ]
     target = collection + "_pdfs"
     if rows:
@@ -99,21 +100,73 @@ def index(db, pid, digest, collection):
             for start in range(0, len(rows), 48):
                 points = [
                     {"id": str(uid), "vector": vector}
-                    for *_, uid, text in rows[start : start + 48]
+                    for *_, uid, text, _extractor in rows[start : start + 48]
                     if (vector := projection.vector(text))
                 ]
                 if points:
                     api.put(
                         base + "/points", params={"wait": "true"}, json={"points": points}
                     ).raise_for_status()
-    db.execute("DELETE FROM kb.pdf_passage WHERE pid=%s", (pid,))
+    if page is None:
+        db.execute("DELETE FROM kb.pdf_passage WHERE pid=%s", (pid,))
+    else:
+        db.execute("DELETE FROM kb.pdf_passage WHERE pid=%s AND page=%s", (pid, page))
     with db.cursor() as cur:
         cur.executemany(
-            "INSERT INTO kb.pdf_passage(pid,page,chunk,point,passage) VALUES (%s,%s,%s,%s,%s)", rows
+            "INSERT INTO kb.pdf_passage(pid,page,chunk,point,passage,extractor) VALUES (%s,%s,%s,%s,%s,%s)",
+            rows,
         )
+
+
+def ocr_passages(page, text):
+    return [(page, i // 1200, text[i : i + 1200], "docling-ocr") for i in range(0, len(text), 1200)]
+
+
+def index(db, pid, digest, collection):
+    raw = load_pdf(digest)
+    out = subprocess.run(
+        [sys.executable, "-m", "workshop_ml.pdf_text"],
+        input=raw,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=40,
+        check=True,
+    )
+    native = json.loads(out.stdout)
+    (revision,) = db.execute(
+        "SELECT revision FROM kb.literature_watch WHERE pid=%s", (pid,)
+    ).fetchone()
+    tables = evidence.table_pages(pid, revision, digest)
+    scans = set(native["scans"])
+    planned = sorted(scans | tables.keys())
     db.execute(
-        "UPDATE kb.literature_watch SET status=%s,collection=%s,indexed_at=now(),last_error=NULL WHERE pid=%s",
-        ("indexed" if rows else "no_text", collection, pid),
+        "DELETE FROM kb.pdf_enrichment WHERE pid=%s AND NOT (page=ANY(%s::integer[]))",
+        (pid, planned),
+    )
+    with db.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO kb.pdf_enrichment AS e(pid,page,sha256,plan) VALUES (%s,%s,%s,%s)
+            ON CONFLICT(pid,page) DO UPDATE SET sha256=excluded.sha256,plan=excluded.plan,
+            completed=false,ocr_text='',extractor=NULL,next_attempt=now(),last_error=NULL
+            WHERE (e.sha256,e.plan) IS DISTINCT FROM (excluded.sha256,excluded.plan)""",
+            (
+                (pid, p, digest, Jsonb({"ocr": p in scans, "cells": tables.get(p, [])}))
+                for p in planned
+            ),
+        )
+    cached = dict(
+        db.execute(
+            "SELECT page,ocr_text FROM kb.pdf_enrichment WHERE pid=%s AND completed AND ocr_text<>''",
+            (pid,),
+        )
+    )
+    rows = [(p, c, t, "pdfium") for p, c, t in native["passages"] if p not in cached]
+    for p, text in cached.items():
+        rows.extend(ocr_passages(p, text))
+    store_passages(db, pid, digest, collection, rows)
+    db.execute(
+        "UPDATE kb.literature_watch SET status=%s,collection=%s,extraction_version=%s,indexed_at=now(),last_error=NULL WHERE pid=%s",
+        ("indexed" if rows else "no_text", collection, EXTRACTION_VERSION, pid),
     )
 
 
@@ -143,8 +196,9 @@ def search(db, query):
         for i, uid in enumerate(hits):
             ranks[uid] += 1 / (61 + i)
     rows = db.execute(
-        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.point::text
+        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.extractor,e.extractor,p.point::text
         FROM kb.pdf_passage p JOIN kb.literature_watch w USING(pid)
+        LEFT JOIN kb.pdf_enrichment e ON (e.pid,e.page,e.sha256)=(p.pid,p.page,w.sha256) AND p.extractor='docling-ocr'
         WHERE w.status='indexed' AND p.point=ANY(%s::uuid[])""",
         (list(ranks),),
     )
@@ -158,9 +212,11 @@ def search(db, query):
             "url": publication_url(pid),
             "pdf_url": f"{url}#page={page}",
             "page": page,
+            "extractor": extractor,
+            "extractor_version": release,
             "passage": text[:420],
         }
-        for pid, title, sha, license_code, source, url, page, text, _ in sorted(
+        for pid, title, sha, license_code, source, url, page, text, extractor, release, _ in sorted(
             rows, key=lambda row: -ranks[row[-1]]
         )[:5]
     ]

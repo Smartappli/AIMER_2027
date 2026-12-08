@@ -81,8 +81,8 @@
                     <ul>{% for article in answer.article_passages %}<li>
                         <a href="{{ article.url }}">{{ article.title }}</a>
                         <blockquote>{{ article.passage }}</blockquote>
-                        <a href="{{ article.pdf_url }}">p. {{ article.page }}</a> · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
-                        <a href="{% url 'website:literature-pdf' article.sha256 %}">{% translate "Download the archived PDF" %}</a>
+                        <a href="{{ article.pdf_url }}">p. {{ article.page }}</a>{% if article.extractor == "docling-ocr" %} · {% translate "Text recovered by OCR" %}{% endif %} · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
+                        <a href="{% url 'website:literature-pdf' article.sha256 %}#page={{ article.page }}">{% translate "Download the archived PDF" %}</a>
                     </li>{% endfor %}</ul>
                 {% endif %}
                 {% for source in answer.literature %}

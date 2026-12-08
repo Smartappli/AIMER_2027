@@ -15,7 +15,7 @@ uv run --locked prek run --stage pre-commit --all-files
 uv run --locked prek run --stage pre-push --all-files --verbose
 ```
 
-Pre-commit checks both locks, Django compatibility, Ruff lint and formatting, mypy and Django templates. The pre-push hook runs the three-hospital Django suite and checks coverage. This focused test checks the same account as an owner at Alpha, a member at Beta and an outsider at Gamma.
+Pre-commit checks both locks, Django compatibility, Ruff lint and formatting, mypy and Django templates. The Ruff lint hook applies safe fixes. Review and stage any fixes before retrying the commit. The separate formatting hook runs in check mode. The pre-push hook runs the three-hospital Django suite and checks coverage. This focused test checks the same account as an owner at Alpha, a member at Beta and an outsider at Gamma.
 
 ```sh
 uv run --locked python manage.py test website.tests.TenantInterfaceTests.test_shared_user_can_manage_members_only_where_they_are_owner

@@ -1098,3 +1098,16 @@ msgstr "Passages from the research PDF library"
 
 msgid "Download the archived PDF"
 msgstr "Download the archived PDF"
+
+#, python-format
+msgid "Page %(page)s, table %(table)s, row %(row)s, column %(column)s"
+msgstr "Page %(page)s, table %(table)s, row %(row)s, column %(column)s"
+
+msgid "Cell confirmed by Docling"
+msgstr "Cell confirmed by Docling"
+
+msgid "Docling could not confirm this cell"
+msgstr "Docling could not confirm this cell"
+
+msgid "Text recovered by OCR"
+msgstr "Text recovered by OCR"

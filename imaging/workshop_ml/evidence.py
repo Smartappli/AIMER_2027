@@ -10,6 +10,41 @@ ARXIV_ID = re.compile(r"[0-9]{4}\.[0-9]{4,5}")
 SOURCES = Path(__file__).resolve().parents[1] / "evidence" / "study-cards.json"
 
 
+def metric_cells(study, passages, digest):
+    cells = []
+    seen = set()
+    claim = study["fields"]["metrics"]
+    for cell in study.get("metric_cells", []):
+        source = passages.get(cell["anchor"])
+        row_header, column_header = cell["row_header"], cell["column_header"]
+        group = cell.get("group_header")
+        locations = (cell["table"], cell["row"], cell["column"], row_header[0], column_header[0])
+        labels = [row_header[1], column_header[1], cell["name"]]
+        if group:
+            locations += tuple(group[:2])
+            labels.append(group[2])
+        if (
+            not source
+            or not claim
+            or cell["anchor"] not in claim[1]
+            or not re.fullmatch(r"[a-f0-9]{64}", digest)
+            or not all(type(n) is int and n > 0 for n in locations)
+            or not all(isinstance(s, str) and s.strip() for s in labels)
+            or not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", cell["value"])
+            or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", source["quote"])
+            or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", claim[0])
+        ):
+            raise ValueError("Invalid reviewed metric cell")
+        key = (source["page"], cell["table"], cell["row"], cell["column"])
+        if key in seen:
+            raise ValueError("Duplicate reviewed metric cell")
+        seen.add(key)
+        cells.append(cell | {"page": source["page"], "url": source["url"]})
+    if claim and not cells:
+        raise ValueError("Reported metrics require reviewed table coordinates")
+    return cells
+
+
 def read_cards(papers, models, path=SOURCES):
     """Resolve reviewed passages and study bindings before either store is published."""
     registry = {(lib, name): links for lib, name, _, _, links in models}
@@ -64,7 +99,11 @@ def read_cards(papers, models, path=SOURCES):
                 "model": model,
                 "reviewed": True,
                 "fields": fields,
+                "pdf_sha256": paper["pdf_sha256"],
             }
+            cells = metric_cells(study, passages, paper["pdf_sha256"])
+            if cells:
+                fields["metrics"]["cells"] = cells
     return cards
 
 
@@ -87,6 +126,61 @@ def approved_cards():
     return read_cards({}, [(library, name, "", "", {}) for library, name in models])
 
 
+def table_pages(pid, revision, digest):
+    pages = {}
+    for card in approved_cards().values():
+        if (card["publication_id"], card["version"], card["pdf_sha256"]) == (pid, revision, digest):
+            for cell in card["fields"]["metrics"].get("cells", []):
+                pages.setdefault(cell["page"], []).append(cell)
+    return pages
+
+
+def cell_id(digest, cell):
+    return "/".join(
+        str(v) for v in (digest, cell["page"], cell["table"], cell["row"], cell["column"])
+    )
+
+
+def metric_checks(db, matches):
+    ids = {ref["id"] for candidate in matches for ref in candidate["references"]}
+    hashes = {c["pdf_sha256"] for c in approved_cards().values() if c["publication_id"] in ids}
+    if not hashes:
+        return {}
+    rows = db.execute(
+        "SELECT sha256,definition,status,extractor FROM kb.metric_extraction WHERE sha256=ANY(%s)",
+        (sorted(hashes),),
+    )
+    return {
+        cell_id(digest, cell): (cell, status, extractor) for digest, cell, status, extractor in rows
+    }
+
+
+def display_checks(data, checks):
+    """Attach machine observations after the catalogue's exact-card integrity check."""
+    if not checks:
+        return data
+
+    def checked(card):
+        metrics = card["fields"]["metrics"]
+        if not metrics.get("cells"):
+            return card
+        cells = []
+        for cell in metrics["cells"]:
+            entry = checks.get(cell_id(card["pdf_sha256"], cell))
+            if entry and entry[0] == cell:
+                cell = cell | {"extraction_status": entry[1], "extractor": entry[2]}
+            cells.append(cell)
+        return card | {"fields": card["fields"] | {"metrics": metrics | {"cells": cells}}}
+
+    for candidate in data["matches"]:
+        for ref in candidate["references"]:
+            ref["studies"] = [checked(c) for c in ref["studies"]]
+    for item in data.get("advice", {}).get("candidates", []):
+        item["study"] = checked(item["study"])
+        item["focus"] = item["study"]["fields"][data["advice"]["focus_field"]]
+    return data
+
+
 def bound_studies(candidate, reference):
     library, model, pid = candidate["library"], candidate["model"], reference["id"]
     cards = []
@@ -96,7 +190,15 @@ def bound_studies(candidate, reference):
             continue
         key = (library, model, pid, card["id"])
         approved = approved_cards().get(key)
-        if approved and card == approved:
+        if not approved:
+            continue
+        # A catalogue published before cell anchors existed can still identify its
+        # exact reviewed source. Only the version-controlled copy supplies the anchors.
+        original = {k: v for k, v in approved.items() if k != "pdf_sha256"}
+        original["fields"] = approved["fields"] | {
+            "metrics": {k: v for k, v in approved["fields"]["metrics"].items() if k != "cells"}
+        }
+        if card == approved or card == original:
             cards.append(approved)
     return cards
 
