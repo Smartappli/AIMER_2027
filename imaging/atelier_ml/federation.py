@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import flwr as fl
 import grpc
@@ -10,6 +11,8 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from .quality_data import segmentation_inventory
+from .round_review import RoundReview, signature
 from .training import Patches, network, train
 
 
@@ -64,7 +67,17 @@ class Site(fl.client.NumPyClient):
             tracking=self.tracking,
             first_epoch=(round_id - 1) * self.epochs,
         )
-        return self.get_parameters({}), len(self.data), {}
+        arrays = self.get_parameters({})
+        inventory = segmentation_inventory(self.data)
+        site = os.environ["HOSPITAL_HOST"].split(".")[0]
+        signed = signature(
+            os.environ["HOSPITAL_TOKEN"], config["challenge"], site, inventory, arrays
+        )
+        return (
+            arrays,
+            len(self.data),
+            {"site": site, "inventory": json.dumps(inventory), "signature": signed},
+        )
 
     def evaluate(self, parameters, config):
         self.receive(parameters, config)
@@ -112,25 +125,41 @@ def launch_site(site):
 
 
 class StudyAverage(fl.server.strategy.FedAvg):
+    def __init__(self, review, **kwargs):
+        super().__init__(**kwargs)
+        self.review = review
+
     def aggregate_fit(self, server_round, results, failures):
         if failures or len(results) < self.min_fit_clients:
             raise RuntimeError("The study requires updates from every participating hospital")
-        return super().aggregate_fit(server_round, results, failures)
+        return self.review.combine(server_round, results)
 
 
 def coordinate():
     sites = int(os.environ.get("FLOWER_SITES", "3"))
     rounds = int(os.environ.get("FLOWER_ROUNDS", "1"))
     study = os.environ["FLOWER_STUDY"]
-    if sites < 2 or rounds < 1:
-        raise ValueError("At least two sites and one round are required")
+    if sites != 3 or rounds < 1:
+        raise ValueError("Three enrolled hospitals and at least one round are required")
+    with TemporaryDirectory() as tmp:
+        serve(study, sites, rounds, tmp)
+
+
+def serve(study, sites, rounds, folder):
     model = network()
+    release = RoundReview(model, study, folder)
     weights = fl.common.ndarrays_to_parameters([v.detach().numpy() for v in model.parameters()])
 
     def config(number):
-        return {"round": number, "rounds": rounds, "study": study}
+        return {
+            "round": number,
+            "rounds": rounds,
+            "study": study,
+            "challenge": f"{release.run}.{number}",
+        }
 
     avg = StudyAverage(
+        release,
         fraction_fit=1.0,
         fraction_evaluate=1.0,
         min_fit_clients=sites,

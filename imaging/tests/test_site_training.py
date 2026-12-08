@@ -84,6 +84,9 @@ class SiteTrainingTests(unittest.TestCase):
         local.model.load_state_dict(load_file(str(fixtures / "phantoms.safetensors")))
         local.model.names = {0: "cell", 1: "marker"}
         local.save(template)
+        from review_fixtures import pin_fixture
+
+        pin_fixture(template)
         for sub in ("images/train", "labels/train"):
             (self.data / sub).mkdir(parents=True)
         for i in range(2):
@@ -130,17 +133,19 @@ class SiteTrainingTests(unittest.TestCase):
             save_file(state, str(site), metadata={**metadata, "training_examples": str(i)})
             files.append(site)
         counted = []
-        average_checkpoints(model, seed, files, out, lambda n, total: counted.append((n, total)))
-        self.assertEqual(load_file(str(out))["weight"].tolist(), [2.5, 2.5])
+        average_checkpoints(
+            model, seed, files, out, lambda n, total: counted.append((n, total)), [1, 3]
+        )
+        self.assertEqual(load_file(str(out))["weight"].tolist(), [2, 2])
         self.assertEqual(load_file(str(out))["running_mean"].tolist(), [0, 0])
         self.assertEqual(counted[-1], (2, 2))
         with self.assertRaises(ValueError):
-            average_checkpoints(model, seed, files[:1], out, lambda *_: None)
+            average_checkpoints(model, seed, files[:1], out, lambda *_: None, [1])
         for change in ({"task": "different"}, {"training_examples": "0"}):
             save_file(state, str(site), metadata={**metadata, "training_examples": "2", **change})
             with self.assertRaises(ValueError):
-                average_checkpoints(model, seed, files, out, lambda *_: None)
+                average_checkpoints(model, seed, files, out, lambda *_: None, [1, 3])
         state["weight"].fill_(float("nan"))
         save_file(state, str(site), metadata={**metadata, "training_examples": "2"})
         with self.assertRaises(ValueError):
-            average_checkpoints(model, seed, files, out, lambda *_: None)
+            average_checkpoints(model, seed, files, out, lambda *_: None, [1, 2])

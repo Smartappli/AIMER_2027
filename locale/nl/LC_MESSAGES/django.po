@@ -500,3 +500,177 @@ msgstr "Lopende beeldverwerkingstaken"
 
 msgid "Abonnement"
 msgstr "Abonnement"
+
+msgid "Practice workshop"
+msgstr "Oefenatelier"
+
+msgid "Synthetic research data. Your answers are saved in this session."
+msgstr "Synthetische onderzoeksgegevens. Uw antwoorden worden in deze sessie opgeslagen."
+
+msgid "Exercises completed"
+msgstr "Voltooide oefeningen"
+
+msgid "Try again. Open the hint and compare the measurements."
+msgstr "Probeer opnieuw. Lees de aanwijzing en vergelijk de metingen."
+
+msgid "Inspect a synthetic count"
+msgstr "Een synthetische telling beoordelen"
+
+msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
+msgstr "Elke gevulde cirkel is een geannoteerd object. Het kruis is achtergrond. Een kader markeert een detectie bij de gekozen drempel."
+
+msgid "Synthetic field and detection scores (%)"
+msgstr "Synthetisch veld en detectiescores (%)"
+
+msgid "Confidence threshold (%)"
+msgstr "Betrouwbaarheidsdrempel (%)"
+
+msgid "Update detections"
+msgstr "Detecties bijwerken"
+
+msgid "Annotated objects"
+msgstr "Geannoteerde objecten"
+
+msgid "Detections"
+msgstr "Detecties"
+
+msgid "False positives"
+msgstr "Fout-positieven"
+
+msgid "How many annotated objects were missed?"
+msgstr "Hoeveel geannoteerde objecten zijn gemist?"
+
+msgid "Check answer"
+msgstr "Antwoord controleren"
+
+msgid "Hint"
+msgstr "Aanwijzing"
+
+msgid "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis."
+msgstr "Tel de gevulde cirkels onder de drempel. De score geeft het vertrouwen in een detectie aan."
+
+msgid "Review a three-hospital model"
+msgstr "Een model in drie ziekenhuizen beoordelen"
+
+msgid "Hold the model if Dice falls by more than five percentage points at any hospital."
+msgstr "Blokkeer het model als de Dice-score in een ziekenhuis meer dan vijf procentpunten daalt."
+
+msgid "Hospital"
+msgstr "Ziekenhuis"
+
+msgid "Reference"
+msgstr "Referentie"
+
+msgid "Candidate"
+msgstr "Kandidaat"
+
+msgid "Release model"
+msgstr "Model vrijgeven"
+
+msgid "Quarantine model"
+msgstr "Model in quarantaine plaatsen"
+
+msgid "Review Gamma separately. A pooled average can hide a local regression."
+msgstr "Bekijk Gamma afzonderlijk. Een gemiddelde kan een lokale achteruitgang verbergen."
+
+msgid "Compare benchmark runs"
+msgstr "Benchmarkmetingen vergelijken"
+
+msgid "Which run improves the mean absolute counting error compared with A using the same protocol?"
+msgstr "Welke meting verlaagt de gemiddelde absolute telfout ten opzichte van A bij hetzelfde protocol?"
+
+msgid "Run"
+msgstr "Meting"
+
+msgid "Protocol"
+msgstr "Protocol"
+
+msgid "Total absolute error"
+msgstr "Totale absolute fout"
+
+msgid "Divide the total absolute error by the number of images. A change of protocol starts a new series."
+msgstr "Deel de totale absolute fout door het aantal beelden. Een gewijzigd protocol begint een nieuwe reeks."
+
+msgid "You inspected a detection, reviewed a release decision and compared two benchmark runs."
+msgstr "U hebt een detectie onderzocht, een vrijgave beoordeeld en twee metingen vergeleken."
+
+msgid "Restart exercises"
+msgstr "Oefeningen opnieuw starten"
+
+msgid "Validation history"
+msgstr "Validatiegeschiedenis"
+
+msgid "Reading the results"
+msgstr "Resultaten interpreteren"
+
+msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgstr "Hogere Dice en sensitiviteit zijn beter. Een lagere gemiddelde absolute fout (MAE) is beter. Verschillen gelden voor hetzelfde modelprofiel, ziekenhuis, apparaat en validatiebeleid."
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Metric"
+msgstr "Maatstaf"
+
+msgid "No comparable measurements yet."
+msgstr "Nog geen vergelijkbare metingen."
+
+msgid "Model cards"
+msgstr "Modelkaarten"
+
+msgid "Workshop help"
+msgstr "Hulp bij het atelier"
+
+msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
+msgstr "Koppel beelden en maskers voor segmentatie. Kies een goedgekeurde lokale dataset voor detectortraining. Bekijk na de training de vrijgave in de validatiegeschiedenis."
+
+msgid "Catalogue help"
+msgstr "Hulp bij de catalogus"
+
+msgid "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model."
+msgstr "Beschrijf de onderzoekstaak en het beeldformaat. Lees het geciteerde artikel en controleer populatie en apparaat voordat u een model kiest."
+
+msgid "Study help"
+msgstr "Hulp bij de studie"
+
+msgid "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history."
+msgstr "Elk ziekenhuis traint op eigen goedgekeurde gegevens. Een update in beoordeling blokkeert de volgende ronde. De eigenaar kan de validatiegeschiedenis bekijken."
+
+msgid "Validation du modèle"
+msgstr "Modelvalidatie"
+
+msgid "Modèle en quarantaine"
+msgstr "Model in quarantaine"
+
+msgid "Resource"
+msgstr "Bron"
+
+msgid "DICOM instance"
+msgstr "DICOM-instantie"
+
+msgid "DICOM series"
+msgstr "DICOM-serie"
+
+msgid "Orthanc identifier"
+msgstr "Orthanc-identificator"
+
+msgid "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker."
+msgstr "Voer de lokale Orthanc-identificator in en laat de uploadvelden leeg. De beelden blijven op de rekenserver van de instelling."
+
+msgid "Choose a valid Orthanc instance or series for counting."
+msgstr "Kies een geldige Orthanc-instantie of -serie voor de telling."
+
+msgid "Public research keywords"
+msgstr "Openbare zoektermen voor onderzoek"
+
+msgid "These keywords are sent to arXiv and PubMed. Use public research terms only."
+msgstr "Deze zoektermen worden naar arXiv en PubMed verzonden. Gebruik alleen openbare onderzoekstermen."
+
+msgid "The local catalogue is unavailable."
+msgstr "De lokale catalogus is niet beschikbaar."
+
+msgid "No publications found."
+msgstr "Geen publicaties gevonden."
+
+msgid "This literature source is temporarily unavailable."
+msgstr "Deze literatuurbron is tijdelijk niet beschikbaar."

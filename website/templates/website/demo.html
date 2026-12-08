@@ -1,0 +1,50 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Practice workshop" %}{% endblock %}
+{% block content %}
+    <header class="page-heading">
+        <h1>{% translate "Practice workshop" %}</h1>
+        <p>{% translate "Synthetic research data. Your answers are saved in this session." %}</p>
+        <progress value="{{ stage }}" max="3" aria-label="{% translate 'Exercises completed' %}"></progress> {{ stage }}/3
+    </header>
+    <section class="add-panel practice">
+        {% if feedback == False %}<p role="status">{% translate "Try again. Open the hint and compare the measurements." %}</p>{% endif %}
+        {% if step == "count" %}
+            <h2>{% translate "Inspect a synthetic count" %}</h2>
+            <p>{% translate "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold." %}</p>
+            <table class="phantom"><caption>{% translate "Synthetic field and detection scores (%)" %}</caption>
+                <tbody>{% for row in field %}<tr>{% for cell in row %}<td {% if cell and cell.0 >= threshold %}class="detected"{% endif %}>{% if cell %}{% if cell.1 %}●{% else %}×{% endif %} {{ cell.0 }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+            <form method="post" class="stack">{% csrf_token %}
+                <label>{% translate "Confidence threshold (%)" %}<select name="threshold">{% for t in thresholds %}<option {% if t == threshold %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+                <button type="submit">{% translate "Update detections" %}</button>
+            </form>
+            <p>{% translate "Annotated objects" %} {{ truth }} · {% translate "Detections" %} {{ detections }} · {% translate "False positives" %} {{ false }}</p>
+            <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="step" value="count"><input type="hidden" name="threshold" value="{{ threshold }}">
+                <label>{% translate "How many annotated objects were missed?" %}<input type="number" min="0" max="4" name="answer" required></label>
+                <button type="submit">{% translate "Check answer" %}</button>
+            </form>
+            <details><summary>{% translate "Hint" %}</summary><p>{% translate "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis." %}</p></details>
+        {% elif step == "release" %}
+            <h2>{% translate "Review a three-hospital model" %}</h2>
+            <p>{% translate "Hold the model if Dice falls by more than five percentage points at any hospital." %}</p>
+            <table><thead><tr><th>{% translate "Hospital" %}</th><th>{% translate "Reference" %} (%)</th><th>{% translate "Candidate" %} (%)</th></tr></thead><tbody>
+                {% for site, old, new in hospital_scores %}<tr><th>{{ site }}</th><td>{{ old }}</td><td>{{ new }}</td></tr>{% endfor %}
+            </tbody></table>
+            <form method="post">{% csrf_token %}<input type="hidden" name="step" value="release"><button type="submit" name="answer" value="share">{% translate "Release model" %}</button> <button type="submit" name="answer" value="hold">{% translate "Quarantine model" %}</button></form>
+            <details><summary>{% translate "Hint" %}</summary><p>{% translate "Review Gamma separately. A pooled average can hide a local regression." %}</p></details>
+        {% elif step == "benchmark" %}
+            <h2>{% translate "Compare benchmark runs" %}</h2>
+            <p>{% translate "Which run improves the mean absolute counting error compared with A using the same protocol?" %}</p>
+            <table><thead><tr><th>{% translate "Run" %}</th><th>{% translate "Protocol" %}</th><th>{% translate "Total absolute error" %}</th><th>{% translate "Images" %}</th></tr></thead><tbody>
+                {% for run, protocol, error, n in runs %}<tr><th>{{ run }}</th><td>{{ protocol }}</td><td>{{ error }}</td><td>{{ n }}</td></tr>{% endfor %}
+            </tbody></table>
+            <form method="post">{% csrf_token %}<input type="hidden" name="step" value="benchmark">{% for run, protocol, error, n in runs %}<button type="submit" name="answer" value="{{ run }}">{{ run }}</button> {% endfor %}</form>
+            <details><summary>{% translate "Hint" %}</summary><p>{% translate "Divide the total absolute error by the number of images. A change of protocol starts a new series." %}</p></details>
+        {% else %}
+            <h2>{% translate "Exercises completed" %}</h2>
+            <p>{% translate "You inspected a detection, reviewed a release decision and compared two benchmark runs." %}</p>
+        {% endif %}
+        <form method="post">{% csrf_token %}<button type="submit" class="quiet" name="action" value="reset">{% translate "Restart exercises" %}</button></form>
+    </section>
+{% endblock %}

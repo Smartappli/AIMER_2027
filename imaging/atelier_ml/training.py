@@ -82,10 +82,12 @@ def train(model, dataset, epochs, progress, device="cpu", *, tracking=None, firs
     return model.cpu()
 
 
-def save_model(model, path, encoder, decoder, training_examples=None):
+def save_model(model, path, encoder, decoder, training_examples=None, provenance=None):
     metadata = {"encoder": encoder, "decoder": decoder, "task": "binary-segmentation"}
     if training_examples is not None:
         metadata["training_examples"] = str(training_examples)
+    if provenance:
+        metadata.update(provenance)
     save_file(
         {k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()},
         str(path),

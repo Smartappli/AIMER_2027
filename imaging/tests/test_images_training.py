@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -142,7 +143,10 @@ class TrainingTests(unittest.TestCase):
         progress = []
         site = federation.Site(model, data, "study", 1, lambda d, t: progress.append((d, t)))
         config = {"study": "study", "round": 1, "rounds": 1}
-        arrays, n, _ = site.fit(site.get_parameters({}), config)
+        with patch.dict(
+            os.environ, {"HOSPITAL_HOST": "alpha.localhost", "HOSPITAL_TOKEN": "fixture"}
+        ):
+            arrays, n, _ = site.fit(site.get_parameters({}), {**config, "challenge": "one"})
         self.assertEqual(n, 1)
         loss, n, _ = site.evaluate(arrays, config)
         self.assertGreater(loss, 0)
