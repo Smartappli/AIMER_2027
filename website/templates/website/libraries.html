@@ -1,0 +1,16 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Workspace knowledge bases" %}{% endblock %}
+{% block content %}
+    <h1>{% translate "Workspace knowledge bases" %}</h1>
+    <p><a href="{% url 'website:evidence' %}">{% translate "Catalogue scientifique" %}</a></p>
+    <ul class="roster">
+        {% for base in bases %}<li><a href="{% url 'website:library' base.pk %}">{{ base.name }}</a> · {{ base.get_scope_display }}</li>
+        {% empty %}<li>{% translate "No accessible knowledge bases yet." %}</li>{% endfor %}
+    </ul>
+    <form method="post" class="stack add-panel">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">{% translate "Create knowledge base" %}</button>
+    </form>
+{% endblock %}

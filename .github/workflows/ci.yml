@@ -40,6 +40,10 @@ jobs:
     env:
       PGPASSWORD: django-ci
     services:
+      qdrant:
+        image: qdrant/qdrant:v1.20.3@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649
+        ports: [6333/tcp]
+        env: {QDRANT__SERVICE__API_KEY: workspace-integration}
       postgres:
         image: postgres:19
         env:
@@ -78,6 +82,8 @@ jobs:
       - name: Tester les trois hôpitaux et vérifier la couverture
         env:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          QDRANT_URL: http://127.0.0.1:${{ job.services.qdrant.ports['6333'] }}
+          QDRANT_API_KEY: workspace-integration
         run: |
           sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
           export OQS_INSTALL_PATH="$RUNNER_TEMP/oqs" LD_LIBRARY_PATH="$RUNNER_TEMP/oqs/lib"

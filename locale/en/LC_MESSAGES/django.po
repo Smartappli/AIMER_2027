@@ -911,3 +911,100 @@ msgstr "I/O read %(read)s / written %(written)s MiB"
 #, python-format
 msgid "Network received %(rx)s / sent %(tx)s bytes"
 msgstr "Network received %(rx)s / sent %(tx)s bytes"
+
+msgid "Workspace knowledge bases"
+msgstr "Workspace knowledge bases"
+
+msgid "Personal"
+msgstr "Personal"
+
+msgid "Group"
+msgstr "Group"
+
+msgid "Entire workspace"
+msgstr "Entire workspace"
+
+msgid "Knowledge base name"
+msgstr "Knowledge base name"
+
+msgid "Visibility"
+msgstr "Visibility"
+
+msgid "Group readers"
+msgstr "Group readers"
+
+msgid "Select readers only for a group knowledge base."
+msgstr "Select readers only for a group knowledge base."
+
+msgid "Source title"
+msgstr "Source title"
+
+msgid "Research text"
+msgstr "Research text"
+
+msgid "Use up to 64 passages per source."
+msgstr "Use up to 64 passages per source."
+
+msgid "Private research question"
+msgstr "Private research question"
+
+msgid "Withdraw the sources and finish index cleanup before deleting this base."
+msgstr "Withdraw the sources and finish index cleanup before deleting this base."
+
+msgid "The institutional source could not be verified."
+msgstr "The institutional source could not be verified."
+
+msgid "Knowledge base"
+msgstr "Knowledge base"
+
+msgid "Public catalogue only"
+msgstr "Public catalogue only"
+
+msgid "With a private base selected, only the task, image format and language go to the public catalogue."
+msgstr "With a private base selected, only the task, image format and language go to the public catalogue."
+
+msgid "No accessible knowledge bases yet."
+msgstr "No accessible knowledge bases yet."
+
+msgid "Create knowledge base"
+msgstr "Create knowledge base"
+
+msgid "Search this knowledge base"
+msgstr "Search this knowledge base"
+
+msgid "Research sources"
+msgstr "Research sources"
+
+msgid "Withdraw source"
+msgstr "Withdraw source"
+
+msgid "No sources yet."
+msgstr "No sources yet."
+
+msgid "Use research text you may share with these readers. Exclude patient identifiers."
+msgstr "Use research text you may share with these readers. Exclude patient identifiers."
+
+msgid "Add research source"
+msgstr "Add research source"
+
+msgid "Knowledge base settings"
+msgstr "Knowledge base settings"
+
+msgid "Save settings"
+msgstr "Save settings"
+
+msgid "Delete empty knowledge base"
+msgstr "Delete empty knowledge base"
+
+#, python-format
+msgid "Answer from %(name)s"
+msgstr "Answer from %(name)s"
+
+msgid "Private search is using the word index."
+msgstr "Private search is using the word index."
+
+msgid "No matching passage in this knowledge base."
+msgstr "No matching passage in this knowledge base."
+
+msgid "Read the matching passages"
+msgstr "Read the matching passages"

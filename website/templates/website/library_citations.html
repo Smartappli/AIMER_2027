@@ -1,0 +1,12 @@
+{% load i18n %}
+<h2>{% blocktranslate with name=answer.base.name %}Answer from {{ name }}{% endblocktranslate %}</h2>
+{% if not answer.vectors_ready %}<p role="status">{% translate "Private search is using the word index." %}</p>{% endif %}
+{% for cite in answer.statements %}
+    <blockquote>{{ cite.text }}</blockquote>
+    <p><a href="{% url 'website:library-document' answer.base.pk cite.document %}#passage-{{ cite.ordinal }}">{{ cite.title }} · § {{ cite.ordinal }}</a></p>
+{% empty %}<p>{% translate "No matching passage in this knowledge base." %}</p>{% endfor %}
+{% if answer.citations %}
+    <details><summary>{% translate "Read the matching passages" %}</summary>
+    {% for cite in answer.citations %}<p>{{ cite.text }} <a href="{% url 'website:library-document' answer.base.pk cite.document %}#passage-{{ cite.ordinal }}">{{ cite.title }} · § {{ cite.ordinal }}</a></p>{% endfor %}
+    </details>
+{% endif %}

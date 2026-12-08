@@ -30,6 +30,10 @@ class TenantActivityMiddleware(MiddlewareMixin):
             choice = request.POST.get("action")
             if choice in {"cancel", "decline", "retry-aggregate"}:
                 action = f"study-{choice}"
+        elif action == "library" and request.method == "POST":
+            choice = request.POST.get("action")
+            if choice in {"search", "settings", "add", "delete-base"}:
+                action = f"library-{choice}"
         request.activity_context = (tenant.pk, request.user.pk, action, time.monotonic())
         return None
 
