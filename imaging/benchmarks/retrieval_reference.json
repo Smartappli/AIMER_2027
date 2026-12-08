@@ -1,0 +1,7 @@
+[
+  {"id":"unet","group":"bibliography","query":"contracting path symmetric expanding path biomedical images","expected":["1505.04597"]},
+  {"id":"residual","group":"bibliography","query":"deep residual learning for image recognition","expected":["1512.03385"]},
+  {"id":"unet-plus","group":"bibliography","query":"nested dense skip pathways","expected":["1807.10165"]},
+  {"id":"decathlon","group":"bibliography","query":"medical segmentation decathlon","expected":["pmid:35840566"]},
+  {"id":"yolo","group":"bibliography","query":"unified real time object detection YOLO","expected":["1506.02640"]}
+]

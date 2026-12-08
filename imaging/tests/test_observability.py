@@ -1,39 +1,37 @@
 import json
 import os
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
+from kb_fixtures import start
 from langfuse import Langfuse
 from mlflow import MlflowClient
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, knowledge, observability, tracking
+from atelier_ml import knowledge, observability, terminology, tracking
+from atelier_ml.retrieval import retrieve
 
 
 class ArticlePipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        tmp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(tmp.cleanup)
-        cls.db = Path(tmp.name) / "papers.sqlite3"
-        catalog.build(cls.db)
+        start()
 
     def test_documented_families_pubmed_and_abstract_search(self):
-        with sqlite3.connect(self.db) as db:
-            rows = catalog.retrieve(db, "classification", "resnet18")
+        with terminology.connect() as db:
+            rows = retrieve(db, "classification", "resnet18")
             self.assertTrue(
                 any("hfdocs/source/models/resnet.mdx" in r["source"] for r in rows[0]["references"])
             )
             self.assertTrue(
                 any(r.get("abstract") and r["id"] == "1512.03385" for r in rows[0]["references"])
             )
-            hits = catalog.retrieve(db, "segmentation", "previously unseen task")
+            hits = retrieve(db, "segmentation", "previously unseen task")
             self.assertTrue(hits)
             self.assertTrue(
                 any(r["id"] == "pmid:35840566" and r["abstract"] for r in hits[0]["references"])
@@ -50,7 +48,6 @@ class ArticlePipelineTests(unittest.TestCase):
         )
         self.addCleanup(backend.shutdown)
         env = {
-            "CATALOG_DB": str(self.db),
             "LANGFUSE_BASE_URL": "http://127.0.0.1:1",
             "LANGFUSE_PUBLIC_KEY": "pk-lf-integration-test",
             "LANGFUSE_SECRET_KEY": "local-test-value",
@@ -89,7 +86,7 @@ class ArticlePipelineTests(unittest.TestCase):
                 self.assertEqual(len(result["citations"]), 1)
                 self.assertIn("Comparer", result["rationale"])
                 self.assertEqual(
-                    api.get("/retrieve?q=private-patient-marker").json(), {"matches": []}
+                    api.get("/retrieve?q=private-patient-marker").json()["literature"], []
                 )
         backend.flush()
         spans = exporter.get_finished_spans()

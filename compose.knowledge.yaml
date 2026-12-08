@@ -1,0 +1,87 @@
+services:
+  knowledge-postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: aimer_knowledge
+      POSTGRES_USER: aimer_knowledge
+      POSTGRES_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+    volumes: [knowledge-postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "aimer_knowledge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:v1.20.3@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [knowledge-vectors:/qdrant/storage]
+  neo4j:
+    image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 768m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes: [knowledge-graph:/data]
+  knowledge:
+    image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
+    build:
+      context: ./imaging
+      args: {WITH_RAG: "1"}
+    restart: on-failure
+    depends_on:
+      knowledge-postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    environment:
+      PGHOST: knowledge-postgres
+      PGDATABASE: aimer_knowledge
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?}
+      NEO4J_URL: http://neo4j:7474
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?}
+      LITERATURE_LIVE: ${LITERATURE_LIVE:-1}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    command: ["sh", "-ec", "python -m atelier_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 atelier_ml.knowledge:app"]
+  knowledge-graph-index:
+    image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
+    restart: unless-stopped
+    depends_on:
+      neo4j: {condition: service_started}
+      knowledge: {condition: service_started}
+    environment:
+      PGHOST: knowledge-postgres
+      PGDATABASE: aimer_knowledge
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+      NEO4J_URL: http://neo4j:7474
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?}
+    command: ["python", "-m", "atelier_ml.graph", "--watch"]
+  athena-import:
+    image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
+    profiles: [vocabulary]
+    depends_on:
+      knowledge-graph-index: {condition: service_started}
+    environment:
+      PGHOST: knowledge-postgres
+      PGDATABASE: aimer_knowledge
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
+    volumes:
+      - type: bind
+        source: ${ATHENA_EXPORT_DIR:-./athena}
+        target: /athena
+        read_only: true
+        bind: {create_host_path: false}
+    command: ["python", "-m", "atelier_ml.terminology", "/athena", "--wait-for-zip"]
+volumes:
+  knowledge-graph:
+  knowledge-postgres-data:
+  knowledge-vectors:

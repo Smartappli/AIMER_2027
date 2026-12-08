@@ -100,6 +100,9 @@ class CountingTests(unittest.TestCase):
             with self.subTest(config=config):
                 path = self.dir / "checkpoint.pt"
                 YOLO(config).save(path)
+                from review_fixtures import pin_fixture
+
+                pin_fixture(path)
                 model = counter(path)
                 report = count(
                     [{"image": self.path}], model, self.result, lambda *_: None, 64, 16, 1
@@ -113,6 +116,15 @@ class CountingTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             counter(path)
+
+        with patch("atelier_ml.counting.YOLO") as loader:
+            path.with_suffix(".pt.sha256").write_text("0" * 64)
+            with self.assertRaises(ValueError):
+                counter(path)
+            path.with_suffix(".pt.sha256").unlink()
+            with self.assertRaises(ValueError):
+                counter(path)
+            loader.assert_not_called()
 
     def test_invalid_predictions_and_settings(self):
         saturated = Detector([[[2, 2, 4, 4, 1, 0]]])

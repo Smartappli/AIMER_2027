@@ -21,16 +21,37 @@ def run_site(role, directory):
 
     from atelier_ml import federation
 
-    def model():
+    def model(*_):
         torch.manual_seed(42)
         return torch.nn.Conv2d(3, 1, 1)
 
     torch.set_num_threads(1)
     if role == "coordinator":
+        from review_fixtures import SITES, segmentation_policies
+
+        from atelier_ml import quality_gate, training, validation
+
         federation.network = model
+        training.network = model
+        root = directory.parent
+        segmentation_policies(root, model())
+        os.environ["REVIEW_ENDPOINTS"] = json.dumps(
+            {s: {"url": "http://" + s, "token": "review-" + s} for s in SITES}
+        )
+        os.environ["FLOWER_SITE_TOKENS"] = json.dumps({s: "train-" + s for s in SITES})
+
+        def local_reviews(context, candidate, parent, sites, folder):
+            return {
+                s: validation.evaluate(context, candidate, parent, s, root / "review" / s)
+                for s in sites
+            }
+
+        quality_gate.collect = local_reviews
         federation.coordinate()
         return
     name = os.environ["FLOWER_STUDY"]
+    os.environ["HOSPITAL_HOST"] = role + ".localhost"
+    os.environ["HOSPITAL_TOKEN"] = "train-" + role
     progress = []
     site = federation.Site(
         model(),

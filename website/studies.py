@@ -171,6 +171,7 @@ def enroll(pk, tenant, values):
         hospital=tenant,
         task=task,
         parent_model=parent,
+        review_policy=parent.review_policy,
         dataset=values["dataset"],
         epochs=values["epochs"],
         encoder=parent.encoder,
@@ -233,6 +234,8 @@ async def index(request, pk=None):
 
 
 def final_model(study, sites):
+    if study.cancelled:
+        return None
     if study.mode == ModelStudy.Mode.AVERAGE:
         return study.training_jobs.filter(
             aggregate=True, iteration=study.rounds, state=ImagingJob.State.DONE
@@ -249,7 +252,7 @@ def cancel(study_id):
     study.cancelled = True
     study.save(update_fields=["cancelled"])
     study.training_jobs.filter(
-        state__in=[ImagingJob.State.QUEUED, ImagingJob.State.RUNNING]
+        state__in=[ImagingJob.State.QUEUED, ImagingJob.State.RUNNING, ImagingJob.State.REVIEW]
     ).update(
         state=ImagingJob.State.CANCELLED,
         lease=None,
@@ -335,4 +338,8 @@ async def result(request, pk):
     job = await sync_to_async(final_model)(study, await sync_to_async(sites_in_order)(study))
     if not job:
         raise Http404
-    return await stream_result(storage.checkpoint_key(job), job.pk)
+    return await stream_result(
+        storage.checkpoint_key(job),
+        job.pk,
+        f"user:{(await request.auser()).pk}@{request.tenant.pk}",
+    )

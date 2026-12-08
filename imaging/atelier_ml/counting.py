@@ -1,11 +1,14 @@
 """Count independent instances in each image plane, with tile coordinates in level-0 pixels."""
 
 import hashlib
+import hmac
 import json
+import os
 from collections import defaultdict
 from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from ultralytics import YOLO, __version__
@@ -19,11 +22,26 @@ def counter(weights):
     path = Path(weights or "")
     if path.suffix.lower() != ".pt" or not path.is_file():
         raise ValueError("Configure a local hospital-trained .pt checkpoint in COUNT_WEIGHTS")
-    model = YOLO(str(path))
+    pin = os.environ.get("COUNT_WEIGHTS_SHA256") or ""
+    if not pin:
+        registry = path.with_suffix(path.suffix + ".sha256")
+        if not registry.is_file():
+            raise ValueError("Enroll the trusted detector template SHA-256 before loading it")
+        pin = registry.read_text(encoding="ascii").strip()
+    # Load exactly the bytes whose digest was approved, even during a host-side replacement.
+    with TemporaryDirectory() as tmp:
+        snapshot = Path(tmp) / "detector.pt"
+        digest = hashlib.sha256()
+        with path.open("rb") as source, snapshot.open("wb") as target:
+            while chunk := source.read(1024 * 1024):
+                digest.update(chunk)
+                target.write(chunk)
+        if not hmac.compare_digest(digest.hexdigest(), pin):
+            raise ValueError("Untrusted detector template")
+        model = YOLO(str(snapshot))
     if model.task not in {"detect", "segment"}:
         raise ValueError("Counting requires detection or instance segmentation weights")
-    with path.open("rb") as stream:
-        model.count_checkpoint_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+    model.count_checkpoint_sha256 = digest.hexdigest()
     return model
 
 

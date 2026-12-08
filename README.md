@@ -9,12 +9,12 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 | Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |
 | Count individual objects | Use an Ultralytics detector or instance segmenter. Inspect counts by class, plane and image alongside each detection’s coordinates and confidence. |
 | Train with other hospitals | Invite sites to start from a shared checkpoint. Each can keep a private adaptation, or the sites can pass one model along in an agreed order. A separate Flower FedAvg workflow averages concurrent local updates. |
-| Choose a model | Search the timm and SMP catalogue with citations from arXiv and PubMed. Each link identifies its relationship to the architecture or weight variant. |
+| Choose a model | Search a PostgreSQL and Qdrant catalogue, follow OMOP/SNOMED CT evidence paths in Neo4j, and query arXiv and PubMed in parallel. Each link identifies its relationship to the architecture or weight variant. |
 | Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
 ## Run the workshop
 
-1. Install Docker with Compose. Copy `.env.example` to `.env` and set six independent secrets as described in the [installation guide](docs/exploitation.md#start-with-docker).
+1. Install Docker with Compose. Copy `.env.example` to `.env` and set the independent service credentials as described in the [installation guide](docs/exploitation.md#start-with-docker).
 2. Start the services and create the public administrator. The second command prompts for a password.
 
 ```sh
@@ -23,6 +23,8 @@ docker compose exec portal python manage.py initialize_workshop --email admin@ex
 ```
 
 3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost`, `beta.localhost` and `gamma.localhost`. Each institution can create teams with their own subdomains, members and jobs.
+
+The scientific catalogue accepts an authorized Athena vocabulary ZIP. [Scientific search and Athena import](docs/knowledge.md)
 
 ## Share a model between hospitals
 
@@ -42,6 +44,11 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |
+| [Practice workshop and model validation](docs/model-validation.md) | Try three synthetic exercises, interpret local explanations, trace quarantine decisions and inspect longitudinal results |
+| [Encrypted medical records](docs/medical-records.md) | Configure institutional keys, audit access, rotate keys and rehearse recovery |
+| [Orthanc connector](docs/orthanc.md) | Count instances in an authorized hospital DICOM series without moving the source images to the portal |
+| [Security review](docs/security-review.md) | Review findings, regression evidence and outstanding deployment checks |
+| [EU research governance](docs/governance.md) | Review FAIR evidence, Belgian health-data safeguards and the applicability of six EU instruments |
 | [Literature and experiment tracking](docs/observabilite.md) | Corpus provenance, LangChain, Langfuse and MLflow |
 | [Contributing](CONTRIBUTING.md) | PostgreSQL integration tests, coverage thresholds and local quality checks |
 | [Illustrated portal tour](https://smartappli.github.io/AIMER_2027/en/) | Membership and permissions with fictional organizations |
