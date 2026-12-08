@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from psycopg import sql
 
-from atelier_ml import catalog, terminology, vectors
+from atelier_ml import catalog, graph, terminology, vectors
 
 CASES = [
     {
@@ -115,4 +115,16 @@ def start():
 
 def synthetic():
     with tempfile.TemporaryDirectory() as tmp:
-        return terminology.import_athena(dump(Path(tmp), archive=True))
+        version = terminology.import_athena(dump(Path(tmp), archive=True))
+        edition = graph.synchronize()
+
+        def cleanup():
+            with graph.client(writer=True) as api:
+                graph.cypher(
+                    api,
+                    "MATCH (n) WHERE n.edition=$edition OR (n:AimerEdition AND n.key=$edition) DETACH DELETE n",
+                    edition=edition,
+                )
+
+        atexit.register(cleanup)
+        return version
