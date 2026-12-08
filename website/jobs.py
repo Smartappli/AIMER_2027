@@ -2,10 +2,10 @@ from datetime import timedelta
 from uuid import uuid4
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from .models import ImagingJob, ModelStudy, StudySite
+from .models import ImagingJob, StudySite
 from .storage import assignment, client, result_key, share_checkpoint, signed
 
 
@@ -18,11 +18,22 @@ def worker_scope(hospital):
     )
 
 
+def eligible_models():
+    pending = ImagingJob.objects.filter(
+        model_study_id=OuterRef("model_study_id"), iteration=OuterRef("iteration"), aggregate=False
+    ).exclude(state=ImagingJob.State.DONE)
+    return ImagingJob.objects.filter(
+        Q(parent_model__isnull=True) | Q(parent_model__state=ImagingJob.State.DONE)
+    ).filter(Q(aggregate=False) | ~Exists(pending))
+
+
 @transaction.atomic
 def claim(hospital):
     now = timezone.now()
-    candidates = ImagingJob.objects.select_for_update(skip_locked=True, of=("self",)).filter(
-        worker_scope(hospital)
+    candidates = (
+        eligible_models()
+        .select_for_update(skip_locked=True, of=("self",))
+        .filter(worker_scope(hospital))
     )
     job = (
         candidates.filter(
@@ -39,7 +50,7 @@ def claim(hospital):
     job.state = job.State.RUNNING
     job.expires = now + timedelta(minutes=5)
     job.save()
-    return assignment(job)
+    return assignment(job, actor=f"worker:{hospital.schema_name}")
 
 
 @transaction.atomic
@@ -48,19 +59,6 @@ def update(hospital, pk, data):
 
     now = timezone.now()
     action = data.get("action")
-    study = None
-    if action == "done":
-        study = (
-            ModelStudy.objects.select_for_update()
-            .filter(
-                pk__in=ImagingJob.objects.filter(
-                    worker_scope(hospital),
-                    pk=pk,
-                    state=ImagingJob.State.RUNNING,
-                ).values("model_study_id")
-            )
-            .first()
-        )
     job = (
         ImagingJob.objects.select_for_update(of=("self",))
         .filter(worker_scope(hospital), pk=pk, state=ImagingJob.State.RUNNING, expires__gt=now)
@@ -81,23 +79,25 @@ def update(hospital, pk, data):
             return 400, {}
         job.completed, job.total = done, total
     elif action == "output":
-        response["url"] = signed(client(), "put_object", result_key(job))
+        response["url"] = signed(
+            client(f"worker:{hospital.schema_name}"), "put_object", result_key(job)
+        )
     elif action == "done":
         if not job.total or job.completed != job.total:
             return 409, {}
         s3 = client()
         s3.head_object(Bucket=settings.OBJECT_BUCKET, Key=result_key(job))
-        if study and study.mode in (ModelStudy.Mode.SUCCESSIVE, ModelStudy.Mode.AVERAGE):
+        if job.task != ImagingJob.Task.COUNT:
             share_checkpoint(job, s3)
-        job.state = job.State.DONE
+            job.state = job.State.REVIEW
+        else:
+            job.state = job.State.DONE
     elif action == "failed":
         job.state = job.State.FAILED
     elif action != "heartbeat":
         return 400, {}
     job.expires = now + timedelta(minutes=5)
     job.save()
-    if action == "done" and study and study.mode == ModelStudy.Mode.AVERAGE:
-        advance_round(study, job)
     return 200, response
 
 
@@ -112,10 +112,13 @@ def advance_round(study, finished):
                     raise ValueError(
                         "A completed round requires a job for every participating site"
                     )
+                if previous.iteration > finished.iteration:
+                    continue
                 site.job = ImagingJob.objects.create(
                     model_study=study,
                     study=str(study.pk),
                     parent_model=finished,
+                    review_policy=finished.review_policy,
                     hospital_id=site.tenant_id,
                     task=previous.task,
                     dataset=previous.dataset,
@@ -126,16 +129,24 @@ def advance_round(study, finished):
                     state=ImagingJob.State.QUEUED,
                 )
                 site.save(update_fields=["job"])
-    elif all(site.job is not None and site.job.state == ImagingJob.State.DONE for site in sites):
-        ImagingJob.objects.create(
+    elif all(
+        site.job is not None
+        and site.job.iteration == finished.iteration
+        and site.job.state == ImagingJob.State.DONE
+        for site in sites
+    ):
+        ImagingJob.objects.get_or_create(
             model_study=study,
-            study=str(study.pk),
-            parent_model=finished.parent_model,
-            hospital_id=study.seed.hospital_id,
-            task=finished.task,
-            encoder=finished.encoder,
-            decoder=finished.decoder,
             iteration=finished.iteration,
             aggregate=True,
-            state=ImagingJob.State.QUEUED,
+            defaults={
+                "study": str(study.pk),
+                "parent_model": finished.parent_model,
+                "review_policy": finished.review_policy,
+                "hospital_id": study.seed.hospital_id,
+                "task": finished.task,
+                "encoder": finished.encoder,
+                "decoder": finished.decoder,
+                "state": ImagingJob.State.QUEUED,
+            },
         )

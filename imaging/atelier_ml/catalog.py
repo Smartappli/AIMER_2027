@@ -3,7 +3,6 @@
 import inspect
 import json
 import re
-import sqlite3
 from pathlib import Path
 
 import segmentation_models_pytorch as smp
@@ -126,110 +125,15 @@ def inventory():
     )
 
 
-def build(destination):
+def build():
+    from .retrieval import publish
+
     titles = json.loads((EVIDENCE / "papers.json").read_text(encoding="utf-8"))
     articles = json.loads((EVIDENCE / "articles.json").read_text(encoding="utf-8"))["articles"]
-    titles.update({pid: item["title"] for pid, item in articles.items()})
-    db = sqlite3.connect(destination)
-    with db:
-        db.execute("DROP TABLE IF EXISTS documents")
-        db.execute("DROP TABLE IF EXISTS articles")
-        db.execute("DROP TABLE IF EXISTS model_articles")
-        db.execute("CREATE VIRTUAL TABLE articles USING fts5(pid UNINDEXED, title, abstract)")
-        db.execute(
-            "CREATE TABLE model_articles (document_id INTEGER, pid TEXT, PRIMARY KEY (document_id,pid))"
-        )
-        db.execute("CREATE INDEX article_models ON model_articles(pid)")
-        db.executemany(
-            "INSERT INTO articles VALUES (?,?,?)",
-            ((pid, item["title"], item["abstract"]) for pid, item in articles.items()),
-        )
-        db.execute(
-            "CREATE VIRTUAL TABLE documents USING fts5(library,model,goal,titles,source UNINDEXED,refs UNINDEXED)"
-        )
-        for lib, model, goal, source, links in inventory():
-            references = []
-            for pid, (relation, provenance) in links.items():
-                if pid not in titles:
-                    continue
-                references.append(
-                    {
-                        "title": titles[pid],
-                        "id": pid,
-                        "url": publication_url(pid),
-                        "relation": relation,
-                        "source": provenance,
-                    }
-                )
-            row = db.execute(
-                "INSERT INTO documents VALUES(?,?,?,?,?,?)",
-                (
-                    lib,
-                    model,
-                    goal,
-                    " ".join(r["title"] for r in references),
-                    source,
-                    json.dumps(references),
-                ),
-            )
-            db.executemany(
-                "INSERT INTO model_articles VALUES (?,?)",
-                ((row.lastrowid, r["id"]) for r in references if r["id"] in articles),
-            )
-    db.close()
-
-
-def retrieve(db, goal, query="", limit=8):
-    terms = re.findall(r"[\w]+", query, flags=re.UNICODE)[:12]
-    if query and not terms:
-        return []
-    if terms:
-        search = " AND ".join('"' + term + '"*' for term in terms)
-        rows = list(
-            db.execute(
-                "SELECT library,model,source,refs FROM documents WHERE documents MATCH ? "
-                "AND (goal=? OR ?='all') ORDER BY (model=? COLLATE NOCASE) DESC,rank,model LIMIT ?",
-                (search, goal, goal, query, limit),
-            )
-        )
-        if len(rows) < limit:
-            papers = db.execute(
-                "SELECT d.library,d.model,d.source,d.refs FROM documents d JOIN "
-                "(SELECT m.document_id,MIN(a.rank) AS score FROM articles a "
-                "JOIN model_articles m ON m.pid=a.pid WHERE articles MATCH ? GROUP BY m.document_id) hits "
-                "ON hits.document_id=d.rowid WHERE (d.goal=? OR ?='all') ORDER BY hits.score,d.model LIMIT ?",
-                (search, goal, goal, limit * 2),
-            )
-            known = {(r[0], r[1]) for r in rows}
-            rows.extend(r for r in papers if (r[0], r[1]) not in known)
-            rows = rows[:limit]
-    else:
-        defaults = {
-            "segmentation": ("unet", "unetplusplus", "fpn"),
-            "classification": ("resnet18", "efficientnet_b0", "convnext_tiny"),
-            "count": ("YOLO", "", ""),
-        }
-        wanted = defaults.get(goal, ("", "", ""))
-        rows = db.execute(
-            "SELECT library,model,source,refs FROM documents WHERE goal=? "
-            "AND model IN (?,?,?) ORDER BY (model=?) DESC,model LIMIT ?",
-            (goal, *wanted, wanted[0], limit),
-        )
-    results = []
-    for lib, name, source, refs in rows:
-        references = json.loads(refs)
-        ids = [r["id"] for r in references]
-        abstracts = dict(
-            db.execute(
-                "SELECT pid,abstract FROM articles WHERE pid IN (SELECT value FROM json_each(?))",
-                (json.dumps(ids),),
-            )
-        )
-        for ref in references:
-            if ref["id"] in abstracts:
-                ref["abstract"] = abstracts[ref["id"]]
-        results.append({"library": lib, "model": name, "source": source, "references": references})
-    return results
+    papers = {pid: {"title": title, "url": publication_url(pid)} for pid, title in titles.items()}
+    for pid, record in articles.items():
+        papers[pid] = {**record, "url": publication_url(pid)}
+    return publish(papers, list(inventory()))
 
 
 def publication_url(pid):
@@ -239,6 +143,4 @@ def publication_url(pid):
 
 
 if __name__ == "__main__":
-    import sys
-
-    build(sys.argv[1] if len(sys.argv) > 1 else "catalog.sqlite3")
+    print(build())

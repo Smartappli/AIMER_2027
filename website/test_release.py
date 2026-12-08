@@ -1,0 +1,182 @@
+import copy
+from datetime import timedelta
+from typing import Any
+from unittest.mock import patch
+from uuid import uuid4
+
+from django.test import Client as Browser
+from django.test import override_settings
+from django.utils import timezone
+
+from . import reviews
+from .models import ImagingJob
+from .tests import HospitalFixtures
+
+SITES = ("alpha", "beta", "gamma")
+
+
+def approved(origin="alpha", baseline="hospital-reference", aggregate=False, count=False):
+    metrics = ("mae", "recall") if count else ("dice",)
+    sites: dict[str, dict[str, Any]] = {
+        site: {
+            "reasons": [],
+            "policy_digest": str(i + 1) * 64,
+            "samples": 1 if site == origin else 0,
+            "metrics": {
+                "relative_update": 0.02,
+                **{
+                    f"scanner.{metric}.{kind}": 0.9
+                    for metric in metrics
+                    for kind in ("reference", "candidate")
+                },
+            },
+        }
+        for i, site in enumerate(SITES)
+    }
+    sites[origin]["metrics"]["class_shift"] = 0.0
+    sites[origin]["data_version"] = "cohort-v1"
+    return {
+        "digest": "a" * 64,
+        "policy": "v1",
+        "baseline": baseline,
+        "sites": sites,
+        "samples": 3 if aggregate else 1,
+        "decision": "approved",
+    }
+
+
+@override_settings(WORKER_TOKENS={"alpha": "trainer"}, MODEL_REVIEW_TOKEN="release-fixture")
+class ReleaseTests(HospitalFixtures):
+    def setUp(self):
+        super().setUp()
+        self.owner = self.login(self.alice, "alpha.localhost")
+        self.base = "/api/v1/model-reviews/"
+        self.reviewer = Browser(HTTP_HOST="localhost", HTTP_AUTHORIZATION="Bearer release-fixture")
+        self.job = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        s3 = patch("website.storage.client").start()
+        self.addCleanup(patch.stopall)
+        s3.return_value.generate_presigned_url.return_value = "https://objects.invalid/frozen"
+
+    def test_release_api_lease_evidence_and_quarantine(self):
+        url = self.base + str(self.job.pk) + "/"
+        self.assertEqual(self.owner.get(f"/atelier/result/{self.job.pk}/").status_code, 404)
+        for token in ("trainer", "", "unknown"):
+            self.assertEqual(
+                self.reviewer.post(
+                    self.base + "claim/", HTTP_AUTHORIZATION="Bearer " + token
+                ).status_code,
+                403,
+            )
+        with override_settings(MODEL_REVIEW_TOKEN="trainer"):
+            self.assertEqual(
+                self.reviewer.post(
+                    self.base + "claim/", HTTP_AUTHORIZATION="Bearer trainer"
+                ).status_code,
+                403,
+            )
+        self.assertEqual(
+            self.reviewer.post(url, "[]", content_type="application/json").status_code, 400
+        )
+        job = self.reviewer.post(self.base + "claim/").json()["job"]
+        self.assertIsNone(self.reviewer.post(self.base + "claim/").json()["job"])
+        report = approved()
+
+        def decide(payload, lease=job["lease"]):
+            return self.reviewer.post(
+                url, {"lease": lease, "report": payload}, content_type="application/json"
+            ).status_code
+
+        self.assertEqual(decide(report, str(uuid4())), 409)
+        changes: tuple[dict[str, Any], ...] = (
+            {"sites": {}},
+            {"decision": "quarantine"},
+            {"digest": "invalid"},
+            {"policy": "v2"},
+            {"samples": 0},
+            {"baseline": "other"},
+        )
+        for change in changes:
+            self.assertEqual(decide({**report, **change}), 400)
+        broken = copy.deepcopy(report)
+        broken["sites"]["gamma"]["metrics"] = {}
+        self.assertEqual(decide(broken), 400)
+        blocked = copy.deepcopy(report)
+        blocked["sites"]["gamma"]["reasons"] = ["regression.scanner.dice"]
+        blocked["decision"] = "quarantine"
+        self.assertEqual(decide(blocked), 200)
+        self.assertEqual(decide(blocked), 200)
+        self.assertEqual(decide(report), 409)
+        self.assertEqual(self.owner.get(f"/atelier/result/{self.job.pk}/").status_code, 404)
+        self.assertNotContains(self.owner.get("/atelier/etudes/"), f'value="{self.job.pk}"')
+        self.assertContains(self.owner.get("/atelier/validation/"), "regression.scanner.dice")
+        self.assertEqual(
+            self.login(self.bob, "beta.localhost")
+            .get(f"/atelier/validation/{self.job.pk}/card/")
+            .status_code,
+            404,
+        )
+
+    def test_reclaimed_lease_card_and_comparable_trend(self):
+        job = reviews.claim()
+        ImagingJob.objects.filter(pk=self.job.pk).update(
+            review_expires=timezone.now() - timedelta(seconds=1)
+        )
+        self.assertEqual(reviews.decide(self.job.pk, job["lease"], approved()), 409)
+        new = reviews.claim()
+        self.assertNotEqual(job["lease"], new["lease"])
+        self.assertEqual(reviews.decide(self.job.pk, new["lease"], approved()), 200)
+        second = ImagingJob.objects.create(
+            hospital=self.alpha,
+            parent_model=self.job,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        lease = reviews.claim()["lease"]
+        report = approved(baseline="a" * 64)
+        self.assertEqual(reviews.decide(second.pk, lease, {**report, "baseline": "other"}), 400)
+        report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
+        self.assertEqual(reviews.decide(second.pk, lease, report), 200)
+        rows = self.owner.get("/atelier/validation/").context["rows"]
+        self.assertAlmostEqual(rows[0]["delta"], 0.05)
+        card = self.owner.get(f"/atelier/validation/{second.pk}/card/").json()
+        self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
+        self.assertNotIn("objects.invalid", str(card))
+
+    def test_four_languages_and_exercise_progress_is_separate_from_real_jobs(self):
+        self.alpha.add_user(self.member)
+        browser = self.login(self.member, "alpha.localhost")
+        path = "/atelier/demo/"
+        for lang, title in (
+            ("en", "Practice workshop"),
+            ("fr", "Atelier de démonstration"),
+            ("de", "Übungswerkstatt"),
+            ("nl", "Oefenatelier"),
+        ):
+            browser.post("/language/", {"language": lang})
+            self.assertContains(browser.get(path), title)
+        self.assertEqual(browser.get("/atelier/validation/").status_code, 403)
+        self.assertEqual(
+            browser.post(path, {"step": "release", "answer": "hold"}).context["stage"], 0
+        )
+        self.assertEqual(
+            browser.post(path, {"step": "count", "threshold": "60", "answer": "2"}).context[
+                "feedback"
+            ],
+            False,
+        )
+        self.assertEqual(browser.post(path, {"threshold": "35"}).context["detections"], 5)
+        for step, answer in (("count", "1"), ("release", "hold"), ("benchmark", "B")):
+            self.assertEqual(browser.post(path, {"step": step, "answer": answer}).status_code, 302)
+        self.assertEqual(browser.get(path).context["stage"], 3)
+        self.assertEqual(self.owner.get(path).context["stage"], 0)
+        browser.post(path, {"action": "reset"})
+        self.assertEqual(browser.get(path).context["stage"], 0)
+        self.assertEqual(ImagingJob.objects.count(), 1)

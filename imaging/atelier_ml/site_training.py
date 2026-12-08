@@ -12,6 +12,8 @@ from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 from torch.utils.data import DataLoader
 
+from . import quality_data
+
 
 def dataset_directory(name):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", name):
@@ -31,6 +33,18 @@ def restore(model, path, expected):
     model.load_state_dict(load_file(str(path)), strict=True)
 
 
+def detector_identity(yolo):
+    names = [yolo.names[i] for i in range(len(yolo.names))]
+    architecture = {k: v for k, v in yolo.model.yaml.items() if k != "yaml_file"}
+    return {
+        "task": f"ultralytics-{yolo.task}",
+        "classes": json.dumps(names, ensure_ascii=False),
+        "architecture": hashlib.sha256(
+            json.dumps(architecture, sort_keys=True).encode()
+        ).hexdigest(),
+    }
+
+
 def train_counter(directory, parent, destination, epochs, progress, tracking):
     from ultralytics.cfg import get_cfg
     from ultralytics.data.dataset import YOLODataset
@@ -42,14 +56,7 @@ def train_counter(directory, parent, destination, epochs, progress, tracking):
     config = get_cfg()
     model.args = config
     names = [yolo.names[i] for i in range(len(yolo.names))]
-    architecture = {k: v for k, v in model.yaml.items() if k != "yaml_file"}
-    metadata = {
-        "task": f"ultralytics-{yolo.task}",
-        "classes": json.dumps(names, ensure_ascii=False),
-        "architecture": hashlib.sha256(
-            json.dumps(architecture, sort_keys=True).encode()
-        ).hexdigest(),
-    }
+    metadata = detector_identity(yolo)
     if parent is not None:
         restore(model, parent, metadata)
     spec = yaml.safe_load((directory / "data.yaml").read_text(encoding="utf-8"))
@@ -97,5 +104,9 @@ def train_counter(directory, parent, destination, epochs, progress, tracking):
             for key, value in model.state_dict().items()
         },
         str(destination),
-        metadata={**metadata, "training_examples": str(len(data))},
+        metadata={
+            **metadata,
+            "training_examples": str(len(data)),
+            **quality_data.metadata(quality_data.detector_inventory(data, len(names))),
+        },
     )

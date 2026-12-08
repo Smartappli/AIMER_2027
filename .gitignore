@@ -11,3 +11,6 @@ __pycache__/
 /.coverage
 /.coverage.*
 /reports/coverage/
+/review/
+/key-registry/
+/athena/

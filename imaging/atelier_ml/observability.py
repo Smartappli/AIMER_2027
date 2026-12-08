@@ -58,7 +58,18 @@ class LiteratureTrace(BaseCallbackHandler):
                     if PUBLICATION_ID.fullmatch(ref.get("id", ""))
                 }
             )
-            span.update(metadata={"matches": len(rows), "publication_ids": ids[:40]})
+            sources = outputs.get("literature", []) if isinstance(outputs, dict) else []
+            discovery = {
+                s["source"]: {"status": s["status"], "count": len(s["publications"])}
+                for s in sources
+            }
+            span.update(
+                metadata={
+                    "matches": len(rows),
+                    "publication_ids": ids[:40],
+                    "literature_sources": discovery,
+                }
+            )
             span.end()
 
     def on_chain_error(self, error, *, run_id, **kwargs):

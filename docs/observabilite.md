@@ -2,7 +2,7 @@
 
 ## Corpus and retrieval
 
-The knowledge service builds a local SQLite FTS5 index from timm, SMP and the scientific abstracts stored in `imaging/evidence/`. The architecture and paper tables in the tagged timm documentation identify model families. Every reference records whether it describes an architecture, a family, a weight variant or an evaluation method. A family paper may cover several models. [timm documentation](https://huggingface.co/docs/timm/)
+The knowledge service indexes documents in PostgreSQL and vectors in Qdrant from timm, SMP and the scientific abstracts stored in `imaging/evidence/`. The architecture and paper tables in the tagged timm documentation identify model families. Every reference records whether it describes an architecture, a family, a weight variant or an evaluation method. A family paper may cover several models. [timm documentation](https://huggingface.co/docs/timm/)
 
 The LangChain arXiv connector retrieves records by identifier. The PubMed connector retrieves reviewed PMIDs through Entrez EFetch. The PubMed allowlist and reuse information are in `imaging/tools/refresh_literature.py`. The corpus includes *The Medical Segmentation Decathlon* by Michela Antonelli and colleagues as an evaluation reference for segmentation. Article attribution and license information are recorded in `articles.json`. arXiv distributes descriptive metadata under CC0. [Article and license](https://pmc.ncbi.nlm.nih.gov/articles/pmid/35840566/) · [arXiv API terms](https://info.arxiv.org/help/api/tou.html)
 
@@ -13,7 +13,7 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m atelier_ml.catalog
 ```
 
-Search then works offline. LangChain retrieves model candidates and abstracts matching the research task. With `OLLAMA_URL` and `OLLAMA_MODEL` configured, the private generator receives selected passages. The service checks returned citation IDs against the candidate’s retrieved papers. Clinical performance requires a separate evaluation on the intended population.
+Local retrieval works offline. Live arXiv and PubMed discovery runs concurrently when enabled. [Retrieval and OMOP vocabulary](knowledge.md) LangChain retrieves model candidates and abstracts matching the research task. With `OLLAMA_URL` and `OLLAMA_MODEL` configured, the private generator receives selected passages. The service checks returned citation IDs against the candidate’s retrieved papers. Clinical performance requires a separate evaluation on the intended population.
 
 ## Langfuse traces
 

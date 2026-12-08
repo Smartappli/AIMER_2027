@@ -3,17 +3,17 @@
 import asyncio
 import json
 import os
-import sqlite3
-from pathlib import Path
 
 import httpx
+import psycopg
 from langchain_core.runnables import RunnableLambda
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from .catalog import retrieve
+from . import literature, terminology
 from .observability import trace_config
+from .retrieval import CatalogUnavailable, retrieve
 
 TEXT = {
     "fr": {
@@ -55,21 +55,31 @@ TEXT = {
 }
 
 
-def lookup(goal, query):
-    path = Path(os.environ.get("CATALOG_DB", "catalog.sqlite3")).resolve()
-    db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
-    try:
-        return retrieve(db, goal, query)
-    finally:
-        db.close()
+def lookup(descriptors):
+    goal, query = descriptors["goal"], descriptors["query"]
+    with terminology.connect() as db:
+        db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        matches = retrieve(db, goal, query, model_only=descriptors.get("model_only", False))
+        if query and not matches and goal == "segmentation":
+            matches = retrieve(
+                db, "encoder", query, model_only=descriptors.get("model_only", False)
+            )
+        return matches
 
 
 async def retrieve_public(descriptors):
-    goal, query = descriptors["goal"], descriptors["query"]
-    matches = await asyncio.to_thread(lookup, goal, query)
-    if query and not matches and goal == "segmentation":
-        matches = await asyncio.to_thread(lookup, "encoder", query)
-    return {**descriptors, "matches": matches}
+    topic = literature.public_query(descriptors)
+    searches = [literature.search_source(source, topic) for source in ("arxiv", "pubmed") if topic]
+    local, *external = await asyncio.gather(
+        asyncio.to_thread(lookup, descriptors), *searches, return_exceptions=True
+    )
+    if isinstance(local, (psycopg.Error, httpx.HTTPError, CatalogUnavailable)):
+        local_status, local = "unavailable", []
+    elif isinstance(local, BaseException):
+        raise local
+    else:
+        local_status = "ok"
+    return {**descriptors, "matches": local, "catalog_status": local_status, "literature": external}
 
 
 async def local_generation(evidence):
@@ -170,11 +180,25 @@ async def synthesize(context):
                 matches = ranking + [m for m in matches if m not in ranking]
             except httpx.HTTPError, ValueError, TypeError, KeyError:
                 pass
-    return {"guidance": guidance, "matches": matches, "format": fmt, "goal": goal}
+    return {
+        "guidance": guidance,
+        "matches": matches,
+        "format": fmt,
+        "goal": goal,
+        "literature": context["literature"],
+        "catalog_status": context["catalog_status"],
+    }
 
 
 retriever = RunnableLambda(retrieve_public, name="literature-retrieval")
 pipeline = retriever | RunnableLambda(synthesize, name="literature-synthesis")
+
+
+def response(data):
+    unavailable = data["catalog_status"] == "unavailable" and not any(
+        s["status"] == "ok" for s in data["literature"]
+    )
+    return JSONResponse(data, status_code=503 if unavailable else 200)
 
 
 async def recommend(request):
@@ -186,19 +210,33 @@ async def recommend(request):
         or lang not in TEXT
     ):
         return JSONResponse({"error": "unsupported research descriptor"}, status_code=400)
+    public = p.get("public_query", "")[:160].strip()
+    model = p.get("model", "")[:80].strip()
     result = await pipeline.ainvoke(
-        {"goal": goal, "format": fmt, "lang": lang, "query": p.get("model", "")[:80].strip()},
+        {
+            "goal": goal,
+            "format": fmt,
+            "lang": lang,
+            "query": model or public,
+            "model_only": bool(model),
+            "public_query": public,
+        },
         config=trace_config("literature-rag"),
     )
-    return JSONResponse(result)
+    return response(result)
 
 
 async def search(request):
+    public = request.query_params.get("public_query", "")[:160].strip()
     result = await retriever.ainvoke(
-        {"goal": "all", "query": request.query_params.get("q", "")[:100]},
+        {
+            "goal": "all",
+            "query": public or request.query_params.get("q", "")[:160],
+            "public_query": public,
+        },
         config=trace_config("literature-retrieval"),
     )
-    return JSONResponse({"matches": result["matches"]})
+    return response({k: result[k] for k in ("matches", "catalog_status", "literature")})
 
 
 app = Starlette(routes=[Route("/recommend", recommend), Route("/retrieve", search)])

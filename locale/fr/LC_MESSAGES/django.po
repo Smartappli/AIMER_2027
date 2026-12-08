@@ -500,3 +500,177 @@ msgstr "Traitements en cours"
 
 msgid "Abonnement"
 msgstr "Abonnement"
+
+msgid "Practice workshop"
+msgstr "Atelier de démonstration"
+
+msgid "Synthetic research data. Your answers are saved in this session."
+msgstr "Données de recherche synthétiques. Vos réponses sont enregistrées dans cette session."
+
+msgid "Exercises completed"
+msgstr "Exercices terminés"
+
+msgid "Try again. Open the hint and compare the measurements."
+msgstr "Réessayez. Consultez l’indice et comparez les mesures."
+
+msgid "Inspect a synthetic count"
+msgstr "Examiner un comptage synthétique"
+
+msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
+msgstr "Chaque disque est un objet annoté. La croix représente le fond. Un cadre signale une détection au seuil de confiance choisi."
+
+msgid "Synthetic field and detection scores (%)"
+msgstr "Champ synthétique et scores de détection (%)"
+
+msgid "Confidence threshold (%)"
+msgstr "Seuil de confiance (%)"
+
+msgid "Update detections"
+msgstr "Actualiser les détections"
+
+msgid "Annotated objects"
+msgstr "Objets annotés"
+
+msgid "Detections"
+msgstr "Détections"
+
+msgid "False positives"
+msgstr "Faux positifs"
+
+msgid "How many annotated objects were missed?"
+msgstr "Combien d’objets annotés ont été manqués ?"
+
+msgid "Check answer"
+msgstr "Vérifier la réponse"
+
+msgid "Hint"
+msgstr "Indice"
+
+msgid "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis."
+msgstr "Comptez les disques sous le seuil. Le score exprime la confiance dans une détection."
+
+msgid "Review a three-hospital model"
+msgstr "Évaluer un modèle sur trois hôpitaux"
+
+msgid "Hold the model if Dice falls by more than five percentage points at any hospital."
+msgstr "Bloquez le modèle si le Dice baisse de plus de cinq points de pourcentage dans un hôpital."
+
+msgid "Hospital"
+msgstr "Hôpital"
+
+msgid "Reference"
+msgstr "Référence"
+
+msgid "Candidate"
+msgstr "Candidat"
+
+msgid "Release model"
+msgstr "Diffuser le modèle"
+
+msgid "Quarantine model"
+msgstr "Mettre le modèle en quarantaine"
+
+msgid "Review Gamma separately. A pooled average can hide a local regression."
+msgstr "Examinez Gamma séparément. Une moyenne globale peut masquer une régression locale."
+
+msgid "Compare benchmark runs"
+msgstr "Comparer les mesures dans le temps"
+
+msgid "Which run improves the mean absolute counting error compared with A using the same protocol?"
+msgstr "Quel essai réduit l’erreur absolue moyenne de comptage par rapport à A avec le même protocole ?"
+
+msgid "Run"
+msgstr "Essai"
+
+msgid "Protocol"
+msgstr "Protocole"
+
+msgid "Total absolute error"
+msgstr "Somme des erreurs absolues"
+
+msgid "Divide the total absolute error by the number of images. A change of protocol starts a new series."
+msgstr "Divisez la somme des erreurs absolues par le nombre d’images. Un changement de protocole ouvre une nouvelle série."
+
+msgid "You inspected a detection, reviewed a release decision and compared two benchmark runs."
+msgstr "Vous avez examiné une détection, évalué une décision de diffusion et comparé deux essais."
+
+msgid "Restart exercises"
+msgstr "Recommencer les exercices"
+
+msgid "Validation history"
+msgstr "Historique de validation"
+
+msgid "Reading the results"
+msgstr "Interpréter les résultats"
+
+msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgstr "Le Dice et le rappel s’améliorent en augmentant. L’erreur absolue moyenne (MAE) s’améliore en diminuant. Les écarts comparent le même profil, le même hôpital, le même appareil et la même politique de validation."
+
+msgid "Device"
+msgstr "Appareil"
+
+msgid "Metric"
+msgstr "Mesure"
+
+msgid "No comparable measurements yet."
+msgstr "Aucune mesure comparable pour le moment."
+
+msgid "Model cards"
+msgstr "Fiches modèles"
+
+msgid "Workshop help"
+msgstr "Aide de l’atelier"
+
+msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
+msgstr "Associez images et masques pour la segmentation. Pour entraîner le détecteur, choisissez un jeu local approuvé. Consultez ensuite l’historique de validation pour examiner la décision de diffusion."
+
+msgid "Catalogue help"
+msgstr "Aide du catalogue"
+
+msgid "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model."
+msgstr "Décrivez la tâche de recherche et le format des images. Lisez l’article cité et vérifiez la population et l’appareil avant de choisir un modèle."
+
+msgid "Study help"
+msgstr "Aide de l’étude"
+
+msgid "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history."
+msgstr "Chaque hôpital entraîne le modèle sur ses données approuvées. Une mise à jour en attente de validation bloque le tour suivant. Le propriétaire peut consulter l’historique de validation."
+
+msgid "Validation du modèle"
+msgstr "Validation du modèle"
+
+msgid "Modèle en quarantaine"
+msgstr "Modèle en quarantaine"
+
+msgid "Resource"
+msgstr "Ressource"
+
+msgid "DICOM instance"
+msgstr "Instance DICOM"
+
+msgid "DICOM series"
+msgstr "Série DICOM"
+
+msgid "Orthanc identifier"
+msgstr "Identifiant Orthanc"
+
+msgid "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker."
+msgstr "Pour le comptage, saisissez l’identifiant Orthanc local et laissez les champs de transfert vides. Les images restent sur le serveur de calcul de l’établissement."
+
+msgid "Choose a valid Orthanc instance or series for counting."
+msgstr "Choisissez une instance ou une série Orthanc valide pour le comptage."
+
+msgid "Public research keywords"
+msgstr "Mots-clés de recherche publics"
+
+msgid "These keywords are sent to arXiv and PubMed. Use public research terms only."
+msgstr "Ces mots-clés sont envoyés à arXiv et à PubMed. Utilisez uniquement des termes de recherche publics."
+
+msgid "The local catalogue is unavailable."
+msgstr "Le catalogue local est indisponible."
+
+msgid "No publications found."
+msgstr "Aucune publication trouvée."
+
+msgid "This literature source is temporarily unavailable."
+msgstr "Cette source bibliographique est temporairement indisponible."

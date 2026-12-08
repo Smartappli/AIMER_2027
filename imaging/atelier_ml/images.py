@@ -45,6 +45,18 @@ def open_image(path, mask=False):
         ds = pydicom.dcmread(path)
         if int(ds.get("NumberOfFrames", 1)) != 1:
             raise ValueError("Supply single-frame DICOM slices")
+        # Bound decoded pixel storage before invoking a transfer-syntax decoder.
+        height, width, samples, bits = (
+            int(ds.get(field, 0))
+            for field in ("Rows", "Columns", "SamplesPerPixel", "BitsAllocated")
+        )
+        if (
+            min(height, width) < 1
+            or samples not in (1, 3, 4)
+            or bits not in (1, 8, 16, 32, 64)
+            or height * width * samples * max(1, bits // 8) > 128 * 1024**2
+        ):
+            raise ValueError("Unsupported DICOM dimensions or pixel size")
         arr = ds.pixel_array
         if not mask and ds.PhotometricInterpretation in ("MONOCHROME1", "MONOCHROME2"):
             arr = apply_modality_lut(arr, ds)

@@ -1,6 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING, ClassVar
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
@@ -98,6 +99,19 @@ class MembershipInvitation(models.Model):
         ]
 
 
+def current_review_policy():
+    return settings.MODEL_REVIEW_POLICY
+
+
+class RecordAccess(models.Model):
+    created = models.DateTimeField(auto_now_add=True)
+    institution = models.CharField(max_length=32, db_index=True)
+    actor = models.CharField(max_length=128)
+    object_digest = models.CharField(max_length=64)
+    operation = models.CharField(max_length=12)
+    outcome = models.CharField(max_length=12)
+
+
 class ImagingJob(models.Model):
     class Task(models.TextChoices):
         SEGMENT = "segment", _("Entraînement de segmentation")
@@ -109,6 +123,8 @@ class ImagingJob(models.Model):
         UPLOAD = "upload", _("Transfert")
         QUEUED = "queued", _("En attente")
         RUNNING = "running", _("En cours")
+        REVIEW = "review", _("Validation du modèle")
+        QUARANTINE = "quarantine", _("Modèle en quarantaine")
         DONE = "done", _("Terminé")
         FAILED = "failed", _("Échec")
         CANCELLED = "cancelled", _("Annulé")
@@ -127,6 +143,10 @@ class ImagingJob(models.Model):
         "self", on_delete=models.PROTECT, null=True, blank=True, related_name="adaptations"
     )
     checkpoint_shared = models.BooleanField(default=False, editable=False)
+    review = models.JSONField(default=dict, editable=False)
+    review_policy = models.SlugField(default=current_review_policy, editable=False)
+    review_lease = models.UUIDField(null=True, editable=False)
+    review_expires = models.DateTimeField(null=True, editable=False)
     model_study = models.ForeignKey(
         "ModelStudy", on_delete=models.PROTECT, null=True, blank=True, related_name="training_jobs"
     )
