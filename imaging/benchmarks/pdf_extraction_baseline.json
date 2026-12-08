@@ -1,0 +1,110 @@
+{
+  "protocol": 1,
+  "environment": {
+    "os": "Linux x86_64 on WSL2",
+    "cpu": "Intel Core Ultra 7 255H",
+    "python": "3.15.2",
+    "torch": "2.15.0+cpu",
+    "ocr": "Tesseract 5.5.0 (eng)",
+    "layout": "Heron",
+    "table_structure": "TableFormer accurate",
+    "model_threads": 2,
+    "network": "offline"
+  },
+  "pages": 34,
+  "sha256": {
+    "msd": "5f7fb6ffc3ef1907f773635b5700baa5a6f0d57bb4b02fe6463a152f0e98c662",
+    "pranet": "9892ac94c5319bbf3606582124cedc6946cce9afd4624b3d36f433569982c743",
+    "unetplusplus": "fd3fdf5bf3841b1b4aa033c0b2ba222145f4c47b5f79a3f1cc5a977dea463fdb",
+    "native": "a4150876a891d123cfe5b04d915f6fb452dc96564226a6d21aa6f79e171f19d2",
+    "scan": "6d0dbb0490c6f1975182dfc3ff590b2b5614d6d7fc50941b861f5a8f24fd3e89"
+  },
+  "engines": {
+    "pdfium": {
+      "version": "5.15.2",
+      "wall_seconds": 1.143,
+      "peak_tree_rss_mib": 160.8,
+      "first_document_seconds": {
+        "msd": 0.509,
+        "pranet": 0.018,
+        "unetplusplus": 0.018,
+        "native": 0.002,
+        "scan": 0.003
+      },
+      "warm_document_seconds": {
+        "msd": 0.42,
+        "pranet": 0.022,
+        "unetplusplus": 0.025,
+        "native": 0.003,
+        "scan": 0.004
+      },
+      "automated_scores": {
+        "msd": {
+          "anchors_on_page": 2,
+          "of": 2
+        },
+        "pranet": {
+          "exact_values_on_page": 4,
+          "of": 4
+        },
+        "unetplusplus": {
+          "exact_values_on_page": 4,
+          "of": 4
+        },
+        "native": {
+          "exact_values_on_page": 4,
+          "of": 4,
+          "correct_column_order": false
+        },
+        "scan": {
+          "exact_values_on_page": 0,
+          "of": 4,
+          "correct_column_order": false
+        }
+      }
+    },
+    "docling": {
+      "version": "2.157.0",
+      "wall_seconds": 134.284,
+      "peak_tree_rss_mib": 3212.9,
+      "first_document_seconds": {
+        "msd": 29.828,
+        "pranet": 23.513,
+        "unetplusplus": 12.147,
+        "native": 1.921,
+        "scan": 2.614
+      },
+      "warm_document_seconds": {
+        "msd": 20.954,
+        "pranet": 22.672,
+        "unetplusplus": 12.035,
+        "native": 2.529,
+        "scan": 2.753
+      },
+      "automated_scores": {
+        "msd": {
+          "anchors_on_page": 2,
+          "of": 2
+        },
+        "pranet": {
+          "exact_values_on_page": 4,
+          "of": 4
+        },
+        "unetplusplus": {
+          "exact_values_on_page": 4,
+          "of": 4
+        },
+        "native": {
+          "exact_values_on_page": 4,
+          "of": 4,
+          "correct_column_order": false
+        },
+        "scan": {
+          "exact_values_on_page": 4,
+          "of": 4,
+          "correct_column_order": false
+        }
+      }
+    }
+  }
+}
