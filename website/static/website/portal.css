@@ -1,3 +1,9 @@
+.practice { max-width: 48rem; }
+.practice table, .phantom { border-collapse: collapse; margin-block: 1rem; }
+.practice th, .practice td { padding: .35rem .6rem; }
+.phantom td { border: 1px solid #c1ccce; min-width: 2rem; height: 2rem; text-align: center; }
+.phantom td.detected { outline: 3px double #195c59; outline-offset: -3px; }
+.practice form, details { margin-block: 1rem; }
 :root {
     font-family: Inter, "Segoe UI", sans-serif;
     color: #172f30;

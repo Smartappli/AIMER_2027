@@ -36,15 +36,13 @@ def docker_service(stack, image, port, flags, env):
     return cid, address.rsplit(":", 1)[1]
 
 
-def wait_http(url, host=None):
+def wait_http(url, host=None, expected=None):
     for _ in range(120):
         try:
-            if (
-                httpx.get(
-                    url, headers={"Host": host} if host else {}, timeout=1, trust_env=False
-                ).status_code
-                < 400
-            ):
+            status = httpx.get(
+                url, headers={"Host": host} if host else {}, timeout=1, trust_env=False
+            ).status_code
+            if status in ({expected} if expected is not None else range(200, 400)):
                 return
         except httpx.HTTPError:
             pass
@@ -69,6 +67,9 @@ def main():
         "RUSTFS_SECRET_KEY": secrets.token_hex(30),
         "AIMER_ADMIN_PASSWORD": password,
         "HOSPITAL_WORKER_TOKENS": json.dumps(tokens),
+        "MODEL_REVIEW_TOKEN": secrets.token_hex(24),
+        "ORTHANC_TENANTS": "alpha",
+        "MEDICAL_GATEWAY_SECRET": secrets.token_hex(32),
         "NO_ALBUMENTATIONS_UPDATE": "1",
         "YOLO_OFFLINE": "true",
         "OMP_NUM_THREADS": "1",
@@ -95,6 +96,35 @@ def main():
             AWS_ACCESS_KEY_ID=env["RUSTFS_ACCESS_KEY"],
             AWS_SECRET_ACCESS_KEY=env["RUSTFS_SECRET_KEY"],
         )
+        orthanc_secret = secrets.token_urlsafe(24)
+        secret_file = Path(tmp) / "orthanc-password"
+        secret_file.write_text(orthanc_secret)
+        env.update(
+            ORTHANC__REGISTERED_USERS=json.dumps({"research-test": orthanc_secret}),
+            ORTHANC__AUTHENTICATION_ENABLED="true",
+            ORTHANC__REMOTE_ACCESS_ALLOWED="true",
+        )
+        _, pacs_port = docker_service(
+            stack,
+            "orthancteam/orthanc:26.11.1@sha256:25738bcd515926ac8d33cacf09729a410a32c0a65d6cb8e61bd86fce81a4cd30",
+            8042,
+            [
+                "-e",
+                "ORTHANC__REGISTERED_USERS",
+                "-e",
+                "ORTHANC__AUTHENTICATION_ENABLED",
+                "-e",
+                "ORTHANC__REMOTE_ACCESS_ALLOWED",
+            ],
+            env,
+        )
+        env.update(
+            ORTHANC_URL=f"http://127.0.0.1:{pacs_port}",
+            ORTHANC_USER="research-test",
+            ORTHANC_PASSWORD_FILE=str(secret_file),
+            ORTHANC_TENANT="alpha",
+        )
+        wait_http(env["ORTHANC_URL"] + "/system", expected=401)
         wait_http(env["OBJECT_ENDPOINT"] + "/health")
         for _ in range(60):
             if not subprocess.run(
@@ -130,6 +160,15 @@ for name in json.loads(os.environ['HOSPITAL_WORKER_TOKENS']):
             sock.bind(("127.0.0.1", 0))
             webport = sock.getsockname()[1]
         url = f"http://127.0.0.1:{webport}"
+        from fixtures.medical_kms import provision
+
+        env["MEDICAL_KEYRING"] = str(provision(Path(tmp) / "synthetic-kms", range(1, 12)))
+        with socket.socket() as gateway_socket:
+            gateway_socket.bind(("127.0.0.1", 0))
+            gateway_port = gateway_socket.getsockname()[1]
+        env["MEDICAL_GATEWAY_URL"] = f"http://127.0.0.1:{gateway_port}"
+        env["MLFLOW_ALLOW_FILE_STORE"] = "true"
+        env["MLFLOW_TRACKING_URI"] = (Path(tmp) / "mlruns").as_uri()
         granian = Path(sys.executable).parent / ("granian.exe" if os.name == "nt" else "granian")
         app = subprocess.Popen(
             [
@@ -140,13 +179,13 @@ for name in json.loads(os.environ['HOSPITAL_WORKER_TOKENS']):
                 "127.0.0.1",
                 "--port",
                 str(webport),
-                "AIMER2027.asgi:application",
+                "tools.fixtures.smoke_asgi:application",
             ],
             env=env,
             cwd=ROOT,
         )
 
-        def stop():
+        def stop(app):
             if os.name == "nt" and app.poll() is None:
                 subprocess.run(
                     ["taskkill", "/PID", str(app.pid), "/T", "/F"],
@@ -157,7 +196,23 @@ for name in json.loads(os.environ['HOSPITAL_WORKER_TOKENS']):
                 app.terminate()
             app.wait(timeout=15)
 
-        stack.callback(stop)
+        stack.callback(stop, app)
+        gateway = subprocess.Popen(
+            [
+                str(granian),
+                "--interface",
+                "asgi",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(gateway_port),
+                "tools.fixtures.smoke_asgi:application",
+            ],
+            env={**env, "DJANGO_SETTINGS_MODULE": "AIMER2027.gateway_settings"},
+            cwd=ROOT,
+        )
+        stack.callback(stop, gateway)
+        wait_http(env["MEDICAL_GATEWAY_URL"] + "/api/v1/medical-objects/", expected=403)
         wait_http(url + "/connexion/", "alpha.localhost")
 
         def login(host, owner):
@@ -198,7 +253,7 @@ for name in json.loads(os.environ['HOSPITAL_WORKER_TOKENS']):
             assert response.status_code == 302, response.status_code
             host = f"{slug}.{hospital}.localhost"
             teams[host] = login(host, hospital)
-        mlpython = ML / ".venv" / BIN / PY
+        mlpython = Path(os.environ.get("IMAGING_PYTHON", ML / ".venv" / BIN / PY))
         env.update(
             PORTAL_URL=url,
             COUNT_WEIGHTS=str(Path(tmp) / "test.pt"),
@@ -213,6 +268,8 @@ model=YOLO(str(HERE/'tiny.yaml'))
 model.model.load_state_dict(load_file(str(HERE/'phantoms.safetensors')))
 model.model.names={0:'cell',1:'marker'}
 model.save(os.environ['COUNT_WEIGHTS'])
+from atelier_ml.quality_data import file_hash
+Path(os.environ['COUNT_WEIGHTS']+'.sha256').write_text(file_hash(os.environ['COUNT_WEIGHTS']))
 render(128,128,[[0,18,24,36,42],[1,84,48,100,64]],100001).save(os.environ['SMOKE_IMAGE'])
 for index, who in enumerate(json.loads(os.environ['HOSPITAL_WORKER_TOKENS'])):
     offset = 8 * index
@@ -226,11 +283,89 @@ for index, who in enumerate(json.loads(os.environ['HOSPITAL_WORKER_TOKENS'])):
         (ds / f'labels/train/{i}.txt').write_text(f'{i} {(x+8)/64} 0.375 0.25 0.25\\n')
 """
         run([str(mlpython), "-c", build], ML)
+        dicom = Path(tmp) / "synthetic.dcm"
+        env["SMOKE_DICOM"] = str(dicom)
+        run(
+            [
+                str(mlpython),
+                "-c",
+                """import os
+from pydicom.dataset import FileDataset,FileMetaDataset
+from pydicom.uid import generate_uid,ExplicitVRLittleEndian,SecondaryCaptureImageStorage
+m=FileMetaDataset()
+m.TransferSyntaxUID=ExplicitVRLittleEndian
+m.MediaStorageSOPClassUID=SecondaryCaptureImageStorage
+m.MediaStorageSOPInstanceUID=generate_uid()
+d=FileDataset(os.environ["SMOKE_DICOM"],{},file_meta=m,preamble=bytes(128))
+d.PatientID="SYNTHETIC"
+d.PatientName="Synthetic"
+d.StudyInstanceUID=generate_uid()
+d.SeriesInstanceUID=generate_uid()
+d.SOPClassUID=m.MediaStorageSOPClassUID
+d.SOPInstanceUID=m.MediaStorageSOPInstanceUID
+d.Rows=d.Columns=64
+d.SamplesPerPixel=1
+d.PhotometricInterpretation="MONOCHROME2"
+d.BitsStored=d.BitsAllocated=8
+d.HighBit=7
+d.PixelRepresentation=0
+d.PixelData=bytes(64*64)
+d.save_as(os.environ["SMOKE_DICOM"],enforce_file_format=True)
+""",
+            ],
+            ML,
+        )
+        ingested = httpx.post(
+            env["ORTHANC_URL"] + "/instances",
+            auth=("research-test", orthanc_secret),
+            content=dicom.read_bytes(),
+        )
+        ingested.raise_for_status()
+        series_id = ingested.json()["ParentSeries"]
+        env["QUALITY_AUDIT_DB"] = str(Path(tmp) / "quality.sqlite3")
+        prepare = "import sys; sys.path.insert(0,'tests'); from review_fixtures import counting_policies; from pathlib import Path; import os; counting_policies(Path(os.environ['SMOKE_IMAGE']).parent)"
+        run([str(mlpython), "-c", prepare], ML)
+        endpoints = {}
+        for name in hospitals:
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+            token = secrets.token_hex(24)
+            endpoint = f"http://127.0.0.1:{port}"
+            service = subprocess.Popen(
+                [
+                    str(mlpython.parent / granian.name),
+                    "--interface",
+                    "asgi",
+                    "--host",
+                    "127.0.0.1",
+                    "--port",
+                    str(port),
+                    "atelier_ml.quality_gate:app",
+                ],
+                cwd=ML,
+                env={
+                    **env,
+                    "REVIEW_SITE": name,
+                    "REVIEW_ACCESS_TOKEN": token,
+                    "REVIEW_ROOT": str(Path(tmp) / "review" / name),
+                },
+            )
+            stack.callback(stop, service)
+            wait_http(endpoint + "/health")
+            endpoints[name] = {"url": endpoint, "token": token}
+        env["REVIEW_ENDPOINTS"] = json.dumps(endpoints)
         jobrun = """import os, httpx
 from atelier_ml.worker import poll
 with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['HOSPITAL_HOST'],
         'Authorization':'Bearer '+os.environ['HOSPITAL_TOKEN']}) as portal, httpx.Client() as files:
     assert poll(portal,files) is True
+from atelier_ml.release import poll as review
+with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':'localhost',
+        'Authorization':'Bearer '+os.environ['MODEL_REVIEW_TOKEN']}) as portal, httpx.Client() as files:
+    review(portal,files)
+from atelier_ml.quality_audit import flush
+flush()
 """
 
         def post(browser, path, **values):
@@ -270,6 +405,13 @@ with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['
                     assert other.get(completed["download"]).status_code == 404
 
         first = browsers["alpha"]
+        request = {"task": "count", "orthanc_resource": "series", "orthanc_id": series_id}
+        assert post(browsers["beta"], "/atelier/", **request).status_code == 400
+        assert post(first, "/atelier/", **request).status_code == 302
+        run_site("alpha")
+        orthanc_job = first.get("/atelier/progress/").json()["jobs"][0]
+        assert orthanc_job["state"] == "done"
+        assert len(first.get(orthanc_job["download"]).json()["cases"]) == 1
         assert (
             post(first, "/atelier/", task="train_counter", dataset="fields", epochs=1).status_code
             == 302
@@ -315,9 +457,55 @@ with httpx.Client(base_url=os.environ['PORTAL_URL'],headers={'Host':os.environ['
                     shared = browsers[name].get(endpoint)
                     assert shared.is_success and shared.content == result.content
                 assert teams["radiologie.alpha.localhost"].get(endpoint).status_code == 404
+        gamma_policy = Path(tmp) / "review/gamma/v1/count/policy.json"
+        policy = json.loads(gamma_policy.read_text())
+        policy["holdout"][0]["patient"] = "training"
+        gamma_policy.write_text(json.dumps(policy))
+        assert (
+            post(first, "/atelier/", task="train_counter", dataset="fields", epochs=1).status_code
+            == 302
+        )
+        run_site("alpha")
+        held = first.get("/atelier/progress/").json()["jobs"][0]
+        assert held["state"] == "quarantine" and not held["download"]
+        assert first.get(f"/atelier/result/{held['id']}/").status_code == 404
+        env["HELD_ID"] = held["id"]
+        run(
+            [
+                str(mlpython),
+                "-c",
+                """import os
+from mlflow import MlflowClient
+c=MlflowClient(tracking_uri=os.environ["MLFLOW_TRACKING_URI"])
+exp=c.get_experiment_by_name("aimer/model-quality")
+runs=c.search_runs([exp.experiment_id])
+assert any(r.data.tags.get("aimer.job_id")==os.environ["HELD_ID"] and r.data.tags.get("site.gamma.reasons")=="patient_overlap" for r in runs)
+""",
+            ],
+            ML,
+        )
+        run(
+            [
+                sys.executable,
+                "manage.py",
+                "shell",
+                "-c",
+                """from website.storage import client
+from website.models import RecordAccess
+from django.conf import settings
+from website.envelope import MAGIC
+s3=client().raw
+objects=s3.list_objects_v2(Bucket=settings.OBJECT_BUCKET)["Contents"]
+for item in objects:
+    assert s3.get_object(Bucket=settings.OBJECT_BUCKET,Key=item["Key"],Range="bytes=0-8")["Body"].read()==MAGIC
+assert RecordAccess.objects.filter(operation="read",outcome="verified").exists()
+""",
+            ]
+        )
         print(
             "Three hospitals and four teams verified with Granian, PostgreSQL 19, RustFS and Ultralytics. "
-            "Counting, private adaptations, successive training and Flower averaging passed."
+            "The Orthanc series import, encrypted objects, quarantine and MLflow alert, "
+            "private adaptations, successive training and Flower averaging passed."
         )
 
 

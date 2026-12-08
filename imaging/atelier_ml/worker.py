@@ -1,5 +1,6 @@
 """One worker per hospital. Portal credentials never accompany a signed object URL."""
 
+import json
 import logging
 import os
 import threading
@@ -14,8 +15,14 @@ from .tracking import worker_experiment
 LOG = logging.getLogger(__name__)
 
 
+def object_request(url):
+    location, marker, capability = url.partition("#aimer=")
+    return location, ({"Authorization": "AIMER-Object " + capability} if marker else {})
+
+
 def download(files, url, target):
-    with files.stream("GET", url) as response:
+    location, headers = object_request(url)
+    with files.stream("GET", location, headers=headers) as response:
         response.raise_for_status()
         with target.open("wb") as stream:
             for part in response.iter_bytes(1024 * 1024):
@@ -98,7 +105,11 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
         train(model, data, job["epochs"], progress, tracking=tracking)
     else:
         raise ValueError("Unsupported task")
-    save_model(model, destination, encoder, decoder, len(data))
+    from .quality_data import metadata, segmentation_inventory
+
+    save_model(
+        model, destination, encoder, decoder, len(data), metadata(segmentation_inventory(data))
+    )
 
 
 def process(portal, files, job):
@@ -136,7 +147,16 @@ def process(portal, files, job):
 
         with worker_experiment(job) as tracking, TemporaryDirectory() as tmp:
             directory = Path(tmp)
-            cases = fetch_cases(files, job["inputs"], directory)
+            if job["task"] == "count" and job.get("dataset") == "orthanc":
+                from .orthanc import retrieve
+
+                descriptor = directory / "reference.json"
+                download(files, job["inputs"][0]["image"]["url"], descriptor)
+                cases = retrieve(
+                    job["tenant_schema"], json.loads(descriptor.read_bytes()), directory
+                )
+            else:
+                cases = fetch_cases(files, job["inputs"], directory)
             destination = directory / (
                 "counts.json" if job["task"] == "count" else "model.safetensors"
             )
@@ -150,22 +170,26 @@ def process(portal, files, job):
                 from .training import network
 
                 paths = []
-                for index, url in enumerate(job["contributions"]):
+                samples = []
+                for index, contribution in enumerate(job["contributions"]):
                     target = directory / f"contribution-{index}.safetensors"
-                    download(files, url, target)
+                    download(files, contribution["url"], target)
                     paths.append(target)
+                    samples.append(contribution["samples"])
                 model = (
                     counter(os.environ.get("COUNT_WEIGHTS")).model
                     if job["task"] == "train_counter"
                     else network(job["encoder"], job["decoder"])
                 )
-                average_checkpoints(model, parent, paths, destination, progress)
+                average_checkpoints(model, parent, paths, destination, progress, samples)
             else:
                 compute(job, cases, destination, progress, tracking=tracking, parent=parent)
-            url = update("output")["url"]
+            url, headers = object_request(update("output")["url"])
             with destination.open("rb") as stream:
                 response = files.put(
-                    url, content=stream, headers={"Content-Length": str(destination.stat().st_size)}
+                    url,
+                    content=stream,
+                    headers={**headers, "Content-Length": str(destination.stat().st_size)},
                 )
                 response.raise_for_status()
             update("done")

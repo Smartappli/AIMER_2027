@@ -500,3 +500,162 @@ msgstr "Running imaging jobs"
 
 msgid "Abonnement"
 msgstr "Subscription"
+
+msgid "Practice workshop"
+msgstr "Practice workshop"
+
+msgid "Synthetic research data. Your answers are saved in this session."
+msgstr "Synthetic research data. Your answers are saved in this session."
+
+msgid "Exercises completed"
+msgstr "Exercises completed"
+
+msgid "Try again. Open the hint and compare the measurements."
+msgstr "Try again. Open the hint and compare the measurements."
+
+msgid "Inspect a synthetic count"
+msgstr "Inspect a synthetic count"
+
+msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
+msgstr "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
+
+msgid "Synthetic field and detection scores (%)"
+msgstr "Synthetic field and detection scores (%)"
+
+msgid "Confidence threshold (%)"
+msgstr "Confidence threshold (%)"
+
+msgid "Update detections"
+msgstr "Update detections"
+
+msgid "Annotated objects"
+msgstr "Annotated objects"
+
+msgid "Detections"
+msgstr "Detections"
+
+msgid "False positives"
+msgstr "False positives"
+
+msgid "How many annotated objects were missed?"
+msgstr "How many annotated objects were missed?"
+
+msgid "Check answer"
+msgstr "Check answer"
+
+msgid "Hint"
+msgstr "Hint"
+
+msgid "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis."
+msgstr "Count the filled circles below the threshold. A confidence score describes a detection, not a diagnosis."
+
+msgid "Review a three-hospital model"
+msgstr "Review a three-hospital model"
+
+msgid "Hold the model if Dice falls by more than five percentage points at any hospital."
+msgstr "Hold the model if Dice falls by more than five percentage points at any hospital."
+
+msgid "Hospital"
+msgstr "Hospital"
+
+msgid "Reference"
+msgstr "Reference"
+
+msgid "Candidate"
+msgstr "Candidate"
+
+msgid "Release model"
+msgstr "Release model"
+
+msgid "Quarantine model"
+msgstr "Quarantine model"
+
+msgid "Review Gamma separately. A pooled average can hide a local regression."
+msgstr "Review Gamma separately. A pooled average can hide a local regression."
+
+msgid "Compare benchmark runs"
+msgstr "Compare benchmark runs"
+
+msgid "Which run improves the mean absolute counting error compared with A using the same protocol?"
+msgstr "Which run improves the mean absolute counting error compared with A using the same protocol?"
+
+msgid "Run"
+msgstr "Run"
+
+msgid "Protocol"
+msgstr "Protocol"
+
+msgid "Total absolute error"
+msgstr "Total absolute error"
+
+msgid "Divide the total absolute error by the number of images. A change of protocol starts a new series."
+msgstr "Divide the total absolute error by the number of images. A change of protocol starts a new series."
+
+msgid "You inspected a detection, reviewed a release decision and compared two benchmark runs."
+msgstr "You inspected a detection, reviewed a release decision and compared two benchmark runs."
+
+msgid "Restart exercises"
+msgstr "Restart exercises"
+
+msgid "Validation history"
+msgstr "Validation history"
+
+msgid "Reading the results"
+msgstr "Reading the results"
+
+msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgstr "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+
+msgid "Device"
+msgstr "Device"
+
+msgid "Metric"
+msgstr "Metric"
+
+msgid "No comparable measurements yet."
+msgstr "No comparable measurements yet."
+
+msgid "Model cards"
+msgstr "Model cards"
+
+msgid "Workshop help"
+msgstr "Workshop help"
+
+msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
+msgstr "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
+
+msgid "Catalogue help"
+msgstr "Catalogue help"
+
+msgid "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model."
+msgstr "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model."
+
+msgid "Study help"
+msgstr "Study help"
+
+msgid "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history."
+msgstr "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history."
+
+msgid "Validation du modèle"
+msgstr "Model validation"
+
+msgid "Modèle en quarantaine"
+msgstr "Quarantined model"
+
+msgid "Resource"
+msgstr "Resource"
+
+msgid "DICOM instance"
+msgstr "DICOM instance"
+
+msgid "DICOM series"
+msgstr "DICOM series"
+
+msgid "Orthanc identifier"
+msgstr "Orthanc identifier"
+
+msgid "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker."
+msgstr "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker."
+
+msgid "Choose a valid Orthanc instance or series for counting."
+msgstr "Choose a valid Orthanc instance or series for counting."

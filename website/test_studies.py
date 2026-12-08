@@ -6,9 +6,10 @@ from botocore.exceptions import ClientError
 from django.contrib import admin
 from django.test import override_settings
 
-from . import jobs, storage
+from . import jobs, reviews, storage
 from .admin import ModelStudyAdmin, StudySiteInline
 from .models import ImagingJob, ModelStudy
+from .test_release import approved
 from .tests import HospitalFixtures
 
 
@@ -23,6 +24,7 @@ class StudyTests(HospitalFixtures):
             hospital=self.alpha,
             task="segment",
             state="done",
+            review=approved(),
             lease=uuid4(),
             inputs=[{"image": {"key": "private-patient", "suffix": ".png"}}],
         )
@@ -66,6 +68,13 @@ class StudyTests(HospitalFixtures):
         self.assertEqual(
             jobs.update(tenant, job["id"], {"lease": job["lease"], "action": action})[0], 200
         )
+        if success:
+            assignment = reviews.claim()
+            self.assertEqual(assignment["id"], job["id"])
+            report = approved(
+                assignment["origin"], baseline="a" * 64, aggregate=assignment["aggregate"]
+            )
+            self.assertEqual(reviews.decide(job["id"], assignment["lease"], report), 200)
 
     def test_independent_models_authorization_retry_and_lineage(self):
         study, url = self.start("individual")

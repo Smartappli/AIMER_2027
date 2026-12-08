@@ -8,13 +8,21 @@ from flwr.server.strategy.aggregate import aggregate
 from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
+DATA_FIELDS = {"training_examples", "data_fingerprint", "class_counts"}
 
-def average_checkpoints(model, seed, contributions, destination, progress):
+
+def capped_weights(sizes):
+    """No hospital can supply more than half of the total effective weight."""
+    total = sum(sizes)
+    return [min(n, total - n) for n in sizes]
+
+
+def average_checkpoints(model, seed, contributions, destination, progress, approved_sizes):
     if len(contributions) < 2:
         raise ValueError("A federated average needs two or more sites")
     with safe_open(seed, framework="pt") as source:
         metadata = source.metadata() or {}
-    identity = {k: v for k, v in metadata.items() if k != "training_examples"}
+    identity = {k: v for k, v in metadata.items() if k not in DATA_FIELDS}
     state = load_file(str(seed))
     model.load_state_dict(state, strict=True)
     names = [
@@ -26,12 +34,19 @@ def average_checkpoints(model, seed, contributions, destination, progress):
     with ExitStack() as stack:
         inputs = [stack.enter_context(safe_open(path, framework="pt")) for path in contributions]
         sizes = []
-        for source in inputs:
+        for source, approved in zip(inputs, approved_sizes, strict=True):
             meta = source.metadata() or {}
-            samples = int(meta.pop("training_examples", "0"))
-            if samples < 1 or meta != identity or set(source.keys()) != set(state):
+            samples = int(meta.get("training_examples", "0"))
+            architecture = {k: v for k, v in meta.items() if k not in DATA_FIELDS}
+            if (
+                samples < 1
+                or samples != approved
+                or architecture != identity
+                or set(source.keys()) != set(state)
+            ):
                 raise ValueError("Incompatible checkpoint or missing training sample count")
             sizes.append(samples)
+        weights = capped_weights(sizes)
         for step, name in enumerate(names, start=1):
             values = [source.get_tensor(name) for source in inputs]
             base = state[name]
@@ -41,7 +56,7 @@ def average_checkpoints(model, seed, contributions, destination, progress):
             ):
                 raise ValueError("Invalid participant tensor")
             updates = [
-                ([value.double().numpy()], n) for value, n in zip(values, sizes, strict=True)
+                ([value.double().numpy()], n) for value, n in zip(values, weights, strict=True)
             ]
             result = aggregate(updates)[0]
             if not np.isfinite(result).all():

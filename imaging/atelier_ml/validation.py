@@ -1,0 +1,228 @@
+"""Evaluate a checkpoint with one hospital's independently administered reference data."""
+
+import collections
+import json
+import math
+import os
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import torch
+from safetensors import SafetensorError, safe_open
+from safetensors.torch import load_file
+
+from .quality_data import file_hash
+
+
+class ReviewFailure(ValueError):
+    """Fixed reason codes are safe to publish in the study audit."""
+
+
+def alias(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", value):
+        raise ReviewFailure("invalid_reference")
+    return value
+
+
+def reference_file(root, record, field):
+    path = (root / record[field]).resolve(strict=True)
+    if not path.is_relative_to(root) or file_hash(path) != record[field + "_sha256"]:
+        raise ReviewFailure("reference_integrity")
+    return path
+
+
+def finite_number(value):
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ReviewFailure("invalid_reference")
+    return value
+
+
+def check_inventory(meta, approved, threshold):
+    samples = int(meta.get("training_examples", 0))
+    counts = json.loads(meta.get("class_counts", "null"))
+    if (
+        samples < 1
+        or samples != approved["samples"]
+        or counts != approved["class_counts"]
+        or not re.fullmatch("[0-9a-f]{64}", meta.get("data_fingerprint", ""))
+        or meta["data_fingerprint"] != approved["fingerprint"]
+    ):
+        raise ReviewFailure("dataset_mismatch")
+    if (
+        len({alias(r) for r in approved["reviewers"]}) < 2
+        or not approved["version"]
+        or not approved["patients"]
+        or not approved["image_hashes"]
+        or not all(re.fullmatch("[0-9a-f]{64}", h) for h in approved["image_hashes"])
+    ):
+        raise ReviewFailure("annotation_review")
+    previous = approved["previous_class_counts"]
+    if (
+        not previous
+        or not counts
+        or len(counts) != len(previous)
+        or not all(type(n) is int and n >= 0 for n in counts + previous)
+        or not sum(counts)
+        or not sum(previous)
+    ):
+        raise ReviewFailure("invalid_inventory")
+    shift = max(
+        abs(a / sum(counts) - b / sum(previous)) for a, b in zip(counts, previous, strict=True)
+    )
+    if shift > threshold and approved.get("reviewed_drift") != approved["fingerprint"]:
+        raise ReviewFailure("class_drift")
+    return samples, shift
+
+
+def relative_update(candidate, baseline):
+    change = reference = 0.0
+    with safe_open(candidate, framework="pt") as new, safe_open(baseline, framework="pt") as old:
+        if set(new.keys()) != set(old.keys()):
+            raise ReviewFailure("incompatible_model")
+        for key in old.keys():
+            a, b = new.get_tensor(key), old.get_tensor(key)
+            if (
+                a.shape != b.shape
+                or a.dtype != b.dtype
+                or not torch.isfinite(a).all()
+                or not torch.isfinite(b).all()
+            ):
+                raise ReviewFailure("invalid_tensor")
+            if b.is_floating_point():
+                a, b = a.double(), b.double()
+                change += (a - b).square().sum().item()
+                reference += b.square().sum().item()
+    ratio = math.sqrt(change) / max(math.sqrt(reference), 1e-12)
+    if not math.isfinite(ratio):
+        raise ReviewFailure("invalid_tensor")
+    return ratio
+
+
+def segmentation_scores(model, cases):
+    from .training import Patches
+
+    intersection = predicted = truth = 0
+    with torch.inference_mode():
+        for image, mask in Patches(cases):
+            logits = model(image.unsqueeze(0))[0]
+            if not torch.isfinite(logits).all():
+                raise ReviewFailure("invalid_prediction")
+            positive = logits > 0
+            expected = mask.bool()
+            intersection += (positive & expected).sum().item()
+            predicted += positive.sum().item()
+            truth += expected.sum().item()
+    if not truth:
+        raise ReviewFailure("insufficient_reference")
+    return {"dice": 2 * intersection / (predicted + truth)}
+
+
+def measure(profile, checkpoint, groups, meta, config):
+    from .training import network
+
+    if profile == "count":
+        from .count_metrics import metrics
+        from .counting import count, counter
+
+        model = counter(os.environ["COUNT_WEIGHTS"])
+        labels = [model.names[i] for i in range(len(model.names))]
+        from .site_training import detector_identity
+
+        if any(meta.get(k) != v for k, v in detector_identity(model).items()):
+            raise ReviewFailure("incompatible_model")
+        model.model.load_state_dict(load_file(str(checkpoint)), strict=True)
+        measured = {}
+        with TemporaryDirectory() as tmp:
+            for device, cases in groups.items():
+                report = count(
+                    cases,
+                    model,
+                    Path(tmp) / "counts.json",
+                    lambda *_: None,
+                    **config.get("count_options", {}),
+                )
+                scores = metrics(report, [c["planes"] for c in cases], labels)
+                if scores["recall"] is None:
+                    raise ReviewFailure("insufficient_reference")
+                measured[device] = {"recall": scores["recall"], "mae": scores["mae"]}
+        return measured
+    decoder, encoder = profile.split("-", 1)
+    if meta["task"] != "binary-segmentation" or (meta["encoder"], meta["decoder"]) != (
+        encoder,
+        decoder,
+    ):
+        raise ReviewFailure("incompatible_model")
+    model = network(encoder, decoder)
+    model.load_state_dict(load_file(str(checkpoint)), strict=True)
+    model.eval()
+    return {device: segmentation_scores(model, cases) for device, cases in groups.items()}
+
+
+def evaluate(context, candidate, parent, site, root):
+    root = Path(root).resolve()
+    result = {"reasons": [], "metrics": {}, "samples": 0}
+    try:
+        profile = alias(context["profile"])
+        folder = (root / alias(context["policy"]) / profile).resolve(strict=True)
+        if not folder.is_relative_to(root):
+            raise ReviewFailure("invalid_reference")
+        policy = folder / "policy.json"
+        config = json.loads(policy.read_text(encoding="utf-8"))
+        result["policy_digest"] = file_hash(policy)
+        pinned = context.get("previous_policies", {}).get(site)
+        if pinned and pinned != result["policy_digest"]:
+            raise ReviewFailure("policy_changed")
+        limits = {k: finite_number(v) for k, v in config["limits"].items()}
+        with safe_open(candidate, framework="pt") as source:
+            meta = source.metadata() or {}
+        datasets = config["datasets"]
+        if context["origin"] == site and not context["aggregate"]:
+            approved = datasets.get(context["dataset"])
+            if not approved:
+                raise ReviewFailure("unreviewed_dataset")
+            result["samples"], shift = check_inventory(meta, approved, limits["class_shift"])
+            result["metrics"]["class_shift"] = shift
+            result["data_version"] = alias(approved["version"])
+        baseline = parent or reference_file(folder, config, "baseline")
+        update = relative_update(candidate, baseline)
+        result["metrics"]["relative_update"] = update
+        if update > limits["relative_update"]:
+            raise ReviewFailure("update_norm")
+        training_patients = {p for ds in datasets.values() for p in ds["patients"]}
+        training_images = {h for ds in datasets.values() for h in ds["image_hashes"]}
+        groups = collections.defaultdict(list)
+        for record in config["holdout"]:
+            if (
+                not record["patient"]
+                or record["patient"] in training_patients
+                or record["image_sha256"] in training_images
+            ):
+                raise ReviewFailure("patient_overlap")
+            case = {"image": reference_file(folder, record, "image")}
+            if profile == "count":
+                case["planes"] = record["planes"]
+            else:
+                case["mask"] = reference_file(folder, record, "mask")
+            device = alias(record["device"])
+            groups[device].append(case)
+        if not groups:
+            raise ReviewFailure("insufficient_reference")
+        with safe_open(baseline, framework="pt") as source:
+            base_meta = source.metadata() or {}
+        before = measure(profile, baseline, groups, base_meta, config)
+        after = measure(profile, candidate, groups, meta, config)
+        for device, scores in after.items():
+            for metric, value in scores.items():
+                ref = before[device][metric]
+                result["metrics"].update(
+                    {f"{device}.{metric}.reference": ref, f"{device}.{metric}.candidate": value}
+                )
+                loss = value - ref if metric == "mae" else ref - value
+                if loss > limits[metric]:
+                    result["reasons"].append(f"regression.{device}.{metric}")
+    except ReviewFailure as error:
+        result["reasons"].append(str(error))
+    except OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError, SafetensorError:
+        result["reasons"].append("unverifiable")
+    return result
