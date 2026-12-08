@@ -3,6 +3,8 @@
 import json
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from copy import deepcopy
 from unittest.mock import patch
 
@@ -18,7 +20,7 @@ from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
 from benchmarks.fixtures import HERE, render
-from workshop_ml import quality_gate, release, training, validation
+from workshop_ml import quality_audit, quality_gate, release, training, validation
 from workshop_ml.averaging import average_checkpoints
 from workshop_ml.federation import StudyAverage, dataset_at_site
 from workshop_ml.quality_data import file_hash, inventory, metadata, segmentation_inventory
@@ -208,6 +210,54 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 for site in SITES:
                     self.assertEqual(report["sites"][site]["reasons"], ["invalid_tensor"])
                 json.dumps(report, allow_nan=False)
+
+    def test_concurrent_alerts_and_tracking_recovery_preserve_each_review_once(self):
+        from mlflow.exceptions import MlflowException
+
+        self.ctx["dataset"] = "unenrolled"
+        report = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(report["decision"], "quarantine")
+        contexts = [self.ctx, {**self.ctx, "id": "second-job"}, self.ctx]
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            ids = list(pool.map(lambda context: quality_audit.record(context, report), contexts))
+        self.assertEqual(ids[0], ids[2])
+        self.assertNotEqual(ids[0], ids[1])
+        client = MlflowClient(tracking_uri=self.uri)
+        with (
+            patch("mlflow.MlflowClient", return_value=client),
+            patch.object(
+                client,
+                "create_experiment",
+                side_effect=MlflowException("Tracking temporarily unavailable"),
+            ),
+        ):
+            quality_audit.flush()
+        with closing(quality_audit.connect()) as db:
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM alerts WHERE delivered=0").fetchone()[0], 2
+            )
+
+        experiment_id = client.create_experiment("aimer/model-quality")
+        experiment = client.get_experiment(experiment_id)
+        # A second publisher creates the experiment between the lookup and creation.
+        with (
+            patch("mlflow.MlflowClient", return_value=client),
+            patch.object(client, "get_experiment_by_name", side_effect=[None, experiment]),
+        ):
+            quality_audit.flush()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(quality_audit.flush) for _ in range(2)]
+            for future in futures:
+                future.result()
+        runs = client.search_runs([experiment_id])
+        self.assertCountEqual([r.data.tags["aimer.alert_id"] for r in runs], ids[:2])
+        for run in runs:
+            self.assertEqual(run.data.tags["aimer.decision"], "quarantine")
+            self.assertIn("unreviewed_dataset", run.data.tags["site.alpha.reasons"])
+        with closing(quality_audit.connect()) as db:
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM alerts WHERE delivered=1").fetchone()[0], 2
+            )
 
     def test_only_the_trusted_flower_seed_can_be_reviewed_without_contributions(self):
         seed_context = {**self.ctx, "aggregate": True, "origin": "seed", "round": 0}
