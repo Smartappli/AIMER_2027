@@ -50,7 +50,7 @@ def connection(tenant):
     )
 
 
-def read_limited(client, path, accept, limit, target):
+def read_limited(client, path, accept, limit, target, on_receive=None):
     size = 0
     with client.stream("GET", path, headers={"Accept": accept}) as response:
         response.raise_for_status()
@@ -63,6 +63,8 @@ def read_limited(client, path, accept, limit, target):
             raise ValueError("Unexpected Orthanc content type")
         for chunk in response.iter_bytes(256 * 1024):
             size += len(chunk)
+            if on_receive:
+                on_receive(len(chunk))
             if size > limit:
                 raise ValueError("Orthanc transfer exceeds study limits")
             target.write(chunk)
@@ -71,7 +73,7 @@ def read_limited(client, path, accept, limit, target):
     return size
 
 
-def retrieve(tenant, descriptor, directory):
+def retrieve(tenant, descriptor, directory, *, on_receive=None):
     import io
 
     reference = descriptor["id"]
@@ -86,7 +88,9 @@ def retrieve(tenant, descriptor, directory):
         instances = [reference]
         if resource == "series":
             metadata = io.BytesIO()
-            read_limited(client, "series/" + reference, "application/json", 128 * 1024, metadata)
+            read_limited(
+                client, "series/" + reference, "application/json", 128 * 1024, metadata, on_receive
+            )
             series = json.loads(metadata.getvalue())
             if series.get("ID") != reference:
                 raise ValueError("Orthanc series mismatch")
@@ -109,6 +113,7 @@ def retrieve(tenant, descriptor, directory):
                     "application/dicom",
                     min(remaining, MAX_INSTANCE_BYTES),
                     target,
+                    on_receive,
                 )
             cases.append({"image": path})
         return cases

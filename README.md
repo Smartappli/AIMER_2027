@@ -42,6 +42,7 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | Guide | Contents |
 | --- | --- |
 | [Workshop architecture](docs/architecture.md) | Service and data-flow diagrams, tenant boundaries, model release and scientific search |
+| [Verification and deployment status](docs/verification.md) | Tested research workflows, catalogue coverage and evidence still needed at each institution |
 | [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
 | [Multi-agent scientific search](docs/knowledge.md) | Run a research query, inspect agent availability, trace citations, import Athena and evaluate recommendations across three hospitals |
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |

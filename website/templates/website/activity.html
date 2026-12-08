@@ -1,0 +1,24 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Workspace activity" %}{% endblock %}
+{% block content %}
+    <header class="page-heading">
+        <p class="overline">{{ request.tenant.name }}</p>
+        <h1>{% translate "Workspace activity" %}</h1>
+    </header>
+    <p>{% translate "Requests by workspace users, with their HTTP outcome and response time." %}</p>
+    <table>
+        <thead><tr><th>{% translate "Time" %}</th><th>{% translate "User ID" %}</th><th>{% translate "Action" %}</th><th>HTTP</th><th>ms</th></tr></thead>
+        <tbody>
+            {% for event in page %}
+                <tr><td>{{ event.created|date:"SHORT_DATETIME_FORMAT" }}</td><td>{{ event.user_id }}</td><td>{{ event.method }} {{ event.action }}</td><td>{{ event.status }}</td><td>{{ event.duration_ms }}</td></tr>
+            {% empty %}
+                <tr><td colspan="5">{% translate "No activity recorded yet." %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <nav>
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous page" %}</a>{% endif %}
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next page" %}</a>{% endif %}
+    </nav>
+{% endblock %}

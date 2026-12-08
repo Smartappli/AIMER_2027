@@ -1,6 +1,6 @@
 # Encrypted medical records
 
-The portal encrypts each uploaded image, mask, result JSON and model checkpoint before it enters RustFS. New passwords use Argon2id. Existing supported Django hashes upgrade on a successful password login. The practice workshop uses synthetic data. Provision institutional keys before ingesting research records.
+The portal encrypts each uploaded image, mask, result JSON and model checkpoint before it enters RustFS. New passwords use Argon2id. Existing supported Django hashes upgrade on a successful password login. The practice workshop uses synthetic data. Provision institutional keys before ingesting research records. [How medical records are encrypted and signed](architecture.md#how-medical-records-are-encrypted-and-signed)
 
 ## Trust and access
 

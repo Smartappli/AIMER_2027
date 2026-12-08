@@ -67,6 +67,12 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(worker.poll(self.portal, self.files))
         self.assertEqual(self.actions[-1]["action"], "done")
         self.assertEqual(json.loads(self.received)["cases"][0]["planes"][0]["count"], 0)
+        metrics = self.actions[-1]["resources"]
+        self.assertEqual(
+            metrics["network_received_bytes"], (self.root / "image.png").stat().st_size
+        )
+        self.assertEqual(metrics["network_sent_bytes"], len(self.received))
+        self.assertGreater(metrics["peak_rss_mib"], 0)
         self.assertTrue(all(b["lease"] == "unique" for b in self.actions))
         self.job = None
         self.assertIsNone(worker.poll(self.portal, self.files))
@@ -75,6 +81,7 @@ class WorkerTests(unittest.TestCase):
         self.job["inputs"][0]["image"]["suffix"] = "../../invalid"
         self.assertFalse(worker.process(self.portal, self.files, self.job))
         self.assertEqual(self.actions[-1]["action"], "failed")
+        self.assertEqual(self.actions[-1]["resources"]["network_sent_bytes"], 0)
 
     def test_segment_and_federated_execution(self):
         cases = [{"image": self.root / "image.png", "mask": self.root / "image.png"}]
@@ -147,8 +154,12 @@ class WorkerTests(unittest.TestCase):
                 return oldpost(path, **args)
 
             with (
-                patch.object(worker.threading, "Thread", ImmediateThread),
-                patch.object(worker.threading, "Event", side_effect=[stops, lost]),
+                patch.object(
+                    worker,
+                    "threading",
+                    Thread=ImmediateThread,
+                    Event=MagicMock(side_effect=[stops, lost]),
+                ),
                 patch.object(worker, "compute", side_effect=compute),
                 patch.object(self.portal, "post", side_effect=post),
             ):
