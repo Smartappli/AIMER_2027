@@ -10,15 +10,54 @@ from botocore.exceptions import ClientError
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.template.loader import render_to_string
 from django.test import Client as Browser
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 
 from . import jobs, storage
 from .models import ImagingJob
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
+
+
+class StudyCellRenderingTests(SimpleTestCase):
+    def test_metric_links_and_check_status_are_rendered_in_each_portal_language(self):
+        url = "https://arxiv.org/pdf/1807.10165v1#page=7"
+        cell = {
+            "name": "IoU (%)",
+            "value": "32.12",
+            "url": url,
+            "page": 7,
+            "table": 3,
+            "row": 6,
+            "column": 4,
+            "row_header": [1, "UNet++ w/ DS"],
+            "column_header": [2, "colon polyp"],
+            "extraction_status": "confirmed",
+        }
+        card = {
+            "reviewed": True,
+            "fields": {"metrics": {"status": "reported", "value": "IoU", "cells": [cell]}},
+        }
+        for language, location, status in (
+            ("en", "Page 7, table 3, row 6, column 4", "Cell confirmed by Docling"),
+            ("fr", "Page 7, tableau 3, ligne 6, colonne 4", "Cellule confirmée par Docling"),
+            ("nl", "Pagina 7, tabel 3, rij 6, kolom 4", "Cel bevestigd door Docling"),
+            ("de", "Seite 7, Tabelle 3, Zeile 6, Spalte 4", "Zelle durch Docling bestätigt"),
+        ):
+            with self.subTest(language=language), override(language):
+                html = render_to_string("website/study_evidence.html", {"card": card})
+                for phrase in (location, status, url, "32.12", "colon polyp"):
+                    self.assertIn(phrase, html)
+        cell["extraction_status"] = "needs_review"
+        with override("en"):
+            self.assertIn(
+                "Docling could not confirm this cell",
+                render_to_string("website/study_evidence.html", {"card": card}),
+            )
 
 
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
@@ -358,6 +397,7 @@ class WorkshopTests(HospitalFixtures):
             "pdf_url": "https://arxiv.org/pdf/1807.10165v1#page=2",
             "page": 2,
             "passage": "A cited passage.",
+            "extractor": "docling-ocr",
         }
         sent = []
 
@@ -381,7 +421,8 @@ class WorkshopTests(HospitalFixtures):
             )
             self.assertContains(result, "Width × height")
             self.assertContains(result, "Identify the labelled subset")
-            self.assertContains(result, path)
+            self.assertContains(result, path + "#page=2")
+            self.assertContains(result, "Text recovered by OCR")
             self.assertEqual(
                 sent,
                 [

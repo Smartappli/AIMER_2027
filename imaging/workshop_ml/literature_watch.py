@@ -8,7 +8,7 @@ import time
 
 import httpx
 
-from . import agents, article_sources, guardrails, literature, pdf_library, terminology
+from . import agents, article_sources, evidence, guardrails, literature, pdf_library, terminology
 
 LOG = logging.getLogger(__name__)
 
@@ -95,9 +95,13 @@ def retry(db, pid, error):
 
 
 def index_one(db):
-    row = db.execute("""SELECT w.pid,w.sha256,c.collection FROM kb.literature_watch w CROSS JOIN kb.catalog c
-             WHERE w.next_attempt<=now() AND (w.status='stored' OR (w.status='indexed' AND w.collection<>c.collection))
-             ORDER BY w.next_attempt,w.pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""").fetchone()
+    row = db.execute(
+        """SELECT w.pid,w.sha256,c.collection FROM kb.literature_watch w CROSS JOIN kb.catalog c
+             WHERE w.next_attempt<=now() AND (w.status='stored' OR (w.status IN ('indexed','no_text')
+             AND (w.collection IS DISTINCT FROM c.collection OR w.extraction_version<%s)))
+             ORDER BY w.next_attempt,w.pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""",
+        (pdf_library.EXTRACTION_VERSION,),
+    ).fetchone()
     if not row:
         return False
     try:
@@ -113,6 +117,17 @@ def cycle(topics, limit):
         return
     with terminology.connect() as db:
         terminology.begin_update(db)
+        with db.cursor() as cur:
+            cur.executemany(
+                """INSERT INTO kb.literature_watch(pid,revision,title) SELECT pid,%s,title FROM kb.paper WHERE pid=%s
+                ON CONFLICT(pid) DO NOTHING""",
+                sorted(
+                    {
+                        (card["version"], card["publication_id"])
+                        for card in evidence.approved_cards().values()
+                    }
+                ),
+            )
     discover(topics)
     with httpx.Client(
         timeout=httpx.Timeout(12, connect=5), trust_env=False, follow_redirects=False

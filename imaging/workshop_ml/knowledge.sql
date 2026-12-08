@@ -27,6 +27,25 @@ CREATE TABLE IF NOT EXISTS kb.pdf_passage (
     PRIMARY KEY(pid,page,chunk)
 );
 CREATE INDEX IF NOT EXISTS pdf_passage_words ON kb.pdf_passage USING gin(terms);
+ALTER TABLE kb.literature_watch ADD COLUMN IF NOT EXISTS extraction_version integer NOT NULL DEFAULT 0;
+ALTER TABLE kb.pdf_passage ADD COLUMN IF NOT EXISTS extractor text NOT NULL DEFAULT 'pdfium';
+CREATE TABLE IF NOT EXISTS kb.pdf_enrichment (
+    pid text REFERENCES kb.literature_watch ON DELETE CASCADE,
+    page integer NOT NULL CHECK(page > 0), sha256 text NOT NULL, plan jsonb NOT NULL,
+    completed boolean NOT NULL DEFAULT false, ocr_text text NOT NULL DEFAULT '',
+    next_attempt timestamptz NOT NULL DEFAULT now(), last_error text,
+    PRIMARY KEY (pid, page)
+);
+CREATE INDEX IF NOT EXISTS pdf_enrichment_due ON kb.pdf_enrichment(next_attempt) WHERE NOT completed;
+ALTER TABLE kb.pdf_enrichment ADD COLUMN IF NOT EXISTS extractor text;
+CREATE TABLE IF NOT EXISTS kb.metric_extraction (
+    sha256 text NOT NULL, page integer NOT NULL CHECK(page > 0),
+    table_number integer NOT NULL CHECK(table_number > 0), row_number integer NOT NULL CHECK(row_number > 0),
+    column_number integer NOT NULL CHECK(column_number > 0),
+    status text NOT NULL CHECK(status IN ('confirmed','needs_review')), definition jsonb NOT NULL, observed jsonb NOT NULL,
+    extractor text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (sha256,page,table_number,row_number,column_number)
+);
 CREATE TABLE IF NOT EXISTS kb.model (
     id integer PRIMARY KEY, library text NOT NULL, model text NOT NULL,
     goal text NOT NULL, source text NOT NULL, UNIQUE(library, model)

@@ -16,7 +16,7 @@ from starlette.routing import Route
 from . import adviser, agents, guardrails, literature, pdf_library, terminology
 from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
-from .evidence import bound_studies
+from .evidence import bound_studies, display_checks, metric_checks
 from .observability import trace_config
 from .retrieval import CatalogUnavailable, retrieve
 
@@ -83,6 +83,7 @@ def lookup(descriptors):
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         matches, diagnostics = candidates(db, descriptors)
         diagnostics["article_passages"] = pdf_library.search(db, descriptors["query"])
+        diagnostics["metric_checks"] = metric_checks(db, matches)
         return matches, diagnostics
 
 
@@ -249,19 +250,22 @@ async def synthesize(context):
                 generation_status = "applied" if ranking else "no_selection"
             except httpx.HTTPError, ValueError, TypeError, KeyError, RecursionError, TimeoutError:
                 generation_status = "unavailable"
-    return {
-        "guidance": guidance,
-        "advice": adviser.shortlist(context, matches),
-        "matches": matches,
-        "format": fmt,
-        "goal": goal,
-        "literature": context["literature"],
-        "article_passages": context.get("article_passages", []),
-        "catalog_status": context["catalog_status"],
-        "graph_status": context["graph_status"],
-        "vector_status": context["vector_status"],
-        "generation_status": generation_status,
-    }
+    return display_checks(
+        {
+            "guidance": guidance,
+            "advice": adviser.shortlist(context, matches),
+            "matches": matches,
+            "format": fmt,
+            "goal": goal,
+            "literature": context["literature"],
+            "article_passages": context.get("article_passages", []),
+            "catalog_status": context["catalog_status"],
+            "graph_status": context["graph_status"],
+            "vector_status": context["vector_status"],
+            "generation_status": generation_status,
+        },
+        context.get("metric_checks", {}),
+    )
 
 
 retriever = RunnableLambda(retrieve_public, name="literature-retrieval")
@@ -328,6 +332,7 @@ async def search(request):
         result = await guarded_retriever.ainvoke(
             descriptors, config=trace_config("literature-search")
         )
+    display_checks(result, result.get("metric_checks", {}))
     return response(
         {"article_passages": result.get("article_passages", [])}
         | {

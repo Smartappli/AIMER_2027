@@ -116,30 +116,14 @@ def read_native(path):
 
 
 def docling_reader():
-    from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
-    from docling.datamodel.base_models import ConversionStatus, InputFormat
-    from docling.datamodel.pipeline_options import (
-        PdfPipelineOptions,
-        TableFormerMode,
-        TableStructureOptions,
-        TesseractCliOcrOptions,
-    )
-    from docling.document_converter import DocumentConverter, PdfFormatOption
+    from docling.datamodel.base_models import ConversionStatus
 
-    options = PdfPipelineOptions(
-        accelerator_options=AcceleratorOptions(device=AcceleratorDevice.CPU, num_threads=2),
-        do_table_structure=True,
-        table_structure_options=TableStructureOptions(mode=TableFormerMode.ACCURATE),
-        do_ocr=True,
-        ocr_options=TesseractCliOcrOptions(lang=["eng"]),
-        enable_remote_services=False,
-    )
-    converter = DocumentConverter(
-        format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
-    )
+    from workshop_ml.docling_page import converter
+
+    engine = converter()
 
     def read(path):
-        result = converter.convert(path)
+        result = engine.convert(path)
         if result.status != ConversionStatus.SUCCESS:
             raise RuntimeError(f"Incomplete conversion of {path.name}: {result.status}")
         doc = result.document
