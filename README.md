@@ -9,7 +9,7 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 | Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |
 | Count individual objects | Use an Ultralytics detector or instance segmenter. Inspect counts by class, plane and image alongside each detection’s coordinates and confidence. |
 | Train with other hospitals | Invite sites to start from a shared checkpoint. Each can keep a private adaptation, or the sites can pass one model along in an agreed order. A separate Flower FedAvg workflow averages concurrent local updates. |
-| Choose a model | Search a PostgreSQL and Qdrant catalogue, follow OMOP/SNOMED CT links, and query arXiv and PubMed in parallel. Each link identifies its relationship to the architecture or weight variant. |
+| Choose a model | Search a PostgreSQL and Qdrant catalogue, follow OMOP/SNOMED CT evidence paths in Neo4j, and query arXiv and PubMed in parallel. Each link identifies its relationship to the architecture or weight variant. |
 | Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
 ## Run the workshop

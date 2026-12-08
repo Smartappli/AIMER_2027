@@ -145,48 +145,6 @@ def import_athena(path):
         return version[0]
 
 
-def paths(db, query):
-    rows = db.execute(
-        """
-        WITH seed AS (
-            SELECT c.concept_id,c.concept_code,t.term, c.vocabulary_id FROM kb.term t
-            JOIN omop.concept c USING(concept_id)
-            WHERE t.term=ANY(%s) AND c.invalid_reason IS NULL AND CURRENT_DATE BETWEEN c.valid_start_date AND c.valid_end_date
-            ORDER BY length(t.term) DESC,c.concept_id LIMIT 16
-        ), hops AS (
-            SELECT s.*,s.concept_id AS dest,'mention' AS edge,0 AS depth FROM seed s
-            UNION ALL
-            SELECT s.*,a.descendant_concept_id,'ancestor of',1 FROM seed s
-            JOIN omop.concept_ancestor a ON s.concept_id=a.ancestor_concept_id AND a.min_levels_of_separation=1
-            WHERE s.vocabulary_id='SNOMED'
-            UNION ALL
-            SELECT s.*,r.concept_id_2,'Maps to',1 FROM seed s
-            JOIN omop.concept_relationship r ON r.concept_id_1=s.concept_id AND r.relationship_id='Maps to'
-            WHERE r.invalid_reason IS NULL AND CURRENT_DATE BETWEEN r.valid_start_date AND r.valid_end_date
-        )
-        SELECT DISTINCT ON (m.pid) m.pid,h.concept_code,h.vocabulary_id,h.edge,d.concept_code,d.concept_name,v.version,h.depth,length(h.term)
-        FROM hops h JOIN kb.mention m ON m.concept_id=h.dest JOIN omop.concept d ON d.concept_id=h.dest
-        CROSS JOIN kb.vocabulary_release v
-        WHERE d.vocabulary_id='SNOMED' AND d.invalid_reason IS NULL AND CURRENT_DATE BETWEEN d.valid_start_date AND d.valid_end_date
-        ORDER BY m.pid,length(h.term) DESC,h.depth,h.concept_code,d.concept_code
-    """,
-        (sorted(phrases(query)),),
-    ).fetchall()
-    rows.sort(key=lambda r: (-r[8], r[7], r[0]))
-    return {
-        pid: {
-            "source_code": src,
-            "source_vocabulary": vocab,
-            "relation": edge,
-            "snomed_code": dest,
-            "concept": name,
-            "version": version,
-            "publication": pid,
-        }
-        for pid, src, vocab, edge, dest, name, version, _, _ in rows[:32]
-    }
-
-
 def wait_for_zip(folder, interval=15):
     previous = None
     print(f"Waiting for one complete Athena ZIP in {folder}", flush=True)

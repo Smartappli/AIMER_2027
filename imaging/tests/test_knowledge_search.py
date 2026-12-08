@@ -13,7 +13,7 @@ from kb_fixtures import CASES, dump, start, synthetic
 from langchain_core.documents import Document
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, knowledge, literature, retrieval, terminology, vectors
+from atelier_ml import catalog, graph, knowledge, literature, retrieval, terminology, vectors
 from benchmarks import retrieval as benchmark
 
 
@@ -34,7 +34,7 @@ class KnowledgeTests(unittest.TestCase):
                 self.assertEqual(ref["id"], "1505.04597")
                 self.assertEqual(ref["concept_path"]["relation"], relation)
                 self.assertEqual(ref["concept_path"]["snomed_code"], "DEMO-B")
-            self.assertFalse(terminology.paths(db, "ancien terme inactif"))
+            self.assertFalse(graph.paths(db, "ancien terme inactif")[0])
             self.assertFalse(retrieval.retrieve(db, "count", CASES[0]["query"]))
         modes = report["modes"]
         self.assertGreater(modes["graph"]["recall_at_k"], modes["hybrid"]["recall_at_k"])
@@ -48,6 +48,52 @@ class KnowledgeTests(unittest.TestCase):
             ],
         )
         benchmark.save(report, Path("reports/retrieval/run.json"))
+
+    def test_neo4j_publication_and_degraded_search(self):
+        edition = graph.synchronize()
+        self.assertTrue(edition)
+        with graph.client() as api:
+            manifest = graph.cypher(
+                api,
+                "MATCH (v:AimerEdition {key:$id}) RETURN v.CITES,v.MENTIONS,v.HAS_CHILD,v.MAPS_TO",
+                id=edition,
+            )
+            self.assertTrue(all(n > 0 for n in manifest[0]))
+        query = CASES[1]["query"]
+        with terminology.connect() as db:
+            with patch.object(graph, "cypher", return_value=[]):
+                self.assertEqual(graph.paths(db, query), ({}, "pending"))
+            db.execute("UPDATE kb.graph_release SET format=0")
+            self.assertEqual(graph.paths(db, query), ({}, "pending"))
+            db.execute("DELETE FROM kb.vocabulary_release")
+            self.assertEqual(graph.paths(db, query), ({}, "no_vocabulary"))
+            db.rollback()
+        with (
+            patch.object(graph, "cypher", side_effect=graph.GraphError("test outage")),
+            TestClient(knowledge.app) as api,
+        ):
+            data = api.get("/retrieve", params={"q": "neuronal structures"}).json()
+            self.assertEqual(data["graph_status"], "unavailable")
+            self.assertTrue(data["matches"])
+        with (
+            patch.object(graph, "current", return_value=False),
+            patch.object(graph, "copy_edges", side_effect=graph.GraphError("interrupted")),
+            self.assertRaises(graph.GraphError),
+        ):
+            graph.synchronize()
+        self.assertEqual(graph.synchronize(), edition)
+
+    def test_graph_error_responses_and_watcher_retry(self):
+        fake = MagicMock()
+        fake.post.return_value.json.return_value = {"errors": [{"code": "Neo.ClientError.Test"}]}
+        with self.assertRaisesRegex(graph.GraphError, "Neo.ClientError.Test"):
+            graph.cypher(fake, "RETURN 1")
+        with (
+            patch.object(graph, "synchronize", side_effect=httpx.ConnectError("unavailable")),
+            patch.object(graph.time, "sleep", side_effect=InterruptedError),
+            self.assertRaises(InterruptedError),
+        ):
+            graph.watch()
 
     def test_import_rollback_and_repeatable_catalogue(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,7 +110,7 @@ class KnowledgeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SNOMED"):
                 terminology.import_athena(directory)
         with terminology.connect() as db:
-            self.assertIn("1505.04597", terminology.paths(db, CASES[1]["query"]))
+            self.assertIn("1505.04597", graph.paths(db, CASES[1]["query"])[0])
         self.assertEqual(catalog.build(), self.collection)
         with (
             patch.object(vectors, "index", side_effect=httpx.ConnectError("unavailable")),

@@ -13,6 +13,13 @@ jobs:
         env: {POSTGRES_PASSWORD: integration, POSTGRES_DB: aimer_knowledge}
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+      neo4j:
+        image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+        ports: ["7474:7474"]
+        env:
+          NEO4J_AUTH: neo4j/graph-integration
+          NEO4J_server_memory_heap_max__size: 512m
+          NEO4J_server_memory_pagecache_size: 128m
       qdrant:
         image: qdrant/qdrant:v1.20.3@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649
         env: {QDRANT__SERVICE__API_KEY: knowledge-integration}
@@ -30,6 +37,8 @@ jobs:
       PGPASSWORD: integration
       QDRANT_URL: http://127.0.0.1:6333
       QDRANT_API_KEY: knowledge-integration
+      NEO4J_URL: http://127.0.0.1:7474
+      NEO4J_PASSWORD: graph-integration
       LITERATURE_LIVE: "0"
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
