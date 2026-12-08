@@ -40,7 +40,7 @@ def mixed_pdf(folder):
     return buf.getvalue()
 
 
-def test_cell(page=1):
+def synthetic_cell(page=1):
     return {
         "name": "Dice",
         "value": "0.72",
@@ -188,7 +188,7 @@ class TableEvidenceTests(unittest.TestCase):
         data = SimpleNamespace(grid=grid, num_rows=3, num_cols=3)
         table = SimpleNamespace(data=data, caption_text=lambda doc: "Table 1. Dice by cohort")
         doc = SimpleNamespace(tables=[table])
-        target = test_cell() | {
+        target = synthetic_cell() | {
             "row": 3,
             "row_header": [2, "Aspen"],
             "column_header": [1, "Dice"],
@@ -416,8 +416,8 @@ class EnrichmentIntegrationTests(unittest.TestCase):
                 db.execute("DELETE FROM kb.metric_extraction WHERE sha256=%s", (digest,))
 
         self.addCleanup(cleanup)
-        scanned = test_cell(page=2)
-        plans = {1: [test_cell()], 2: [scanned]}
+        scanned = synthetic_cell(page=2)
+        plans = {1: [synthetic_cell()], 2: [scanned]}
         self.enterContext(patch.object(evidence, "table_pages", return_value=plans))
 
         def extract(article, num, plan):
@@ -503,7 +503,7 @@ class OfflineDoclingTests(unittest.TestCase):
     def test_real_worker_reads_only_the_requested_sheet_and_rejects_a_swapped_label(self):
         with tempfile.TemporaryDirectory() as temp:
             raw = mixed_pdf(Path(temp))
-        expected = test_cell(page=2)
+        expected = synthetic_cell(page=2)
         wrong = expected | {"row_header": [1, "Model Aspen"]}
         result = image_extract(raw, 2, {"ocr": True, "cells": [expected, wrong]})
         self.assertIn("0.72", result["text"])
