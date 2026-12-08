@@ -13,7 +13,8 @@ from workshop_ml import federation
 class FederationTests(unittest.TestCase):
     def test_grpc_tls_and_incomplete_studies(self):
         site = MagicMock()
-        with patch.dict(os.environ, {}, clear=True):
+        flower_home = self.enterContext(tempfile.TemporaryDirectory())
+        with patch.dict(os.environ, {"FLWR_HOME": flower_home}, clear=True):
             with self.assertRaises(ValueError):
                 federation.launch_site(site)
             with (
