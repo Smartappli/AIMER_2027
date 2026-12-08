@@ -1,6 +1,6 @@
 # Extracting evidence from research PDFs
 
-The workshop uses PDFium to produce page-cited passages for its article library. The evaluation below tests whether Docling can recover evidence that the current reader misses and whether the cost fits the indexing worker. Docling ran only in the evaluation environment. [Article indexing](knowledge.md#watch-retrieve-and-index-research-pdfs)
+The workshop uses PDFium for native passages and a separate Docling worker for scanned pages and reviewed evidence tables. The paired evaluation below informed this routing decision. [Article indexing](knowledge.md#watch-retrieve-and-index-research-pdfs)
 
 ## What was measured
 
@@ -41,9 +41,9 @@ The sample contains three English-language articles and one clean synthetic scan
 
 ## Indexing decision
 
-Retain PDFium for ordinary native text. A separate Docling worker is worth piloting for pages with no usable native text and for tables selected to support a study evidence card. Route at page level so a scanned supplement inside a native PDF can be recovered. Keep the original in RustFS. Record its digest, physical page, extractor version, table caption, row and column alongside the derived passage. Verify ambiguous model names and merged cells against the original before publishing a metric.
+PDFium publishes native text first. The indexing agent queues individual scanned pages and the precise pages referenced by reviewed metric cells. The Docling worker retrieves the archived bytes by SHA-256, isolates one physical page and runs Tesseract, Heron and TableFormer locally. PostgreSQL records the physical page, printed table number, one-based row and column including headers, reviewed labels, observed caption and verification status. A merged model label or a mismatch leaves the cell flagged for review.
 
-The current worker allows 40 seconds per document and sets a 768 MiB address-space limit on Linux. A Docling worker needs its own resource allocation. A decision to enable it can use a larger held-out set of articles from the three hospitals, with separate measures for correct model–cohort attribution, citation accuracy, retrieval ranking and cost. Docling Graph concerns the subsequent extraction of entities and relationships. This comparison evaluated PDF conversion. [Worker limits](../imaging/workshop_ml/pdf_text.py) · [Docling conversion options](https://docling-project.github.io/docling/usage/advanced_options/) · [Docling Graph](https://docling-project.github.io/docling-graph/)
+The native reader allows 40 seconds per document and sets a 768 MiB address-space limit on Linux. The Docling container receives two CPUs and 5 GiB, with a 180-second subprocess deadline per page. Its pinned model weights ship in the image. Docling Graph concerns the subsequent extraction of entities and relationships. [Worker limits](../imaging/workshop_ml/pdf_text.py) · [Docling conversion options](https://docling-project.github.io/docling/usage/advanced_options/) · [Docling Graph](https://docling-project.github.io/docling-graph/)
 
 The standard Docling 2.157.0 distribution also declares `pypdfium2` as a dependency. Switching the application's parser to that distribution would still install PDFium bindings. [Pinned package metadata](https://github.com/docling-project/docling/blob/v2.157.0/pyproject.toml)
 

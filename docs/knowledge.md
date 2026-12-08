@@ -30,13 +30,13 @@ The site profiler measures image counts, format, ranges of width, height and sli
 
 ## Watch, retrieve and index research PDFs
 
-The indexing worker uses PDFium. A paired benchmark compares its page citations, model–cohort attribution, scan handling and resource usage with Docling. [PDF extraction evaluation](pdf-extraction.md)
+PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)
 
 The optional `literature-watch` service maintains a shared library of reusable scientific PDFs. It runs once at startup and then daily by default. Configure `LITERATURE_OBJECT_ACCESS_KEY` and `LITERATURE_OBJECT_SECRET_KEY` for the dedicated RustFS service. Set `UNPAYWALL_EMAIL` to an institutional contact to enable DOI fallback. The portal uses its own membership check to serve archived PDFs.
 
 ```sh
-docker compose --profile literature-watch up -d --build knowledge knowledge-rustfs literature-watch
-docker compose logs literature-watch
+docker compose --profile literature-watch up -d --build knowledge knowledge-rustfs literature-watch document-indexer
+docker compose logs literature-watch document-indexer
 ```
 
 | Agent | Input and handoff |
@@ -44,6 +44,18 @@ docker compose logs literature-watch
 | Literature watch | Searches recent arXiv and PubMed results for the configured public topics. Up to four results per provider and topic enter a PostgreSQL queue keyed by publication ID. The default topics cover segmentation, classification and counting. |
 | Article retrieval | Checks versioned arXiv license metadata or resolves a PMID to the official PMC Open Data dataset. A DOI can locate additional open copies through Unpaywall. The agent fetches PDF bytes over HTTPS, stores them under their SHA-256 digest in RustFS, and records the source URL and license evidence. |
 | Article indexing | Reads the stored bytes, verifies the digest and extracts text in a bounded subprocess. PostgreSQL stores passages with page numbers. Qdrant indexes passage vectors under the active catalogue projection. Catalogue rebuilds make previously indexed documents eligible for reindexing. |
+| Docling page processing | Chooses only queued pages from the native index. Tesseract recovers text on raster pages. The table reader checks the printed table number, metric value, model row, column heading and any cohort label against the reviewed edition. A failed page can retry independently. |
+
+Open **Study evidence → Reported metrics** to inspect the physical page, printed table number, row and column for each metric. Coordinates start at one and include header rows. The cell links to the original page. A Docling confirmation requires an exact match to the reviewed edition's SHA-256 and table coordinates. Ambiguous cells retain their reviewed citation and receive a review flag. Ordinary OCR passages are marked in the research PDF results.
+
+The watch also queues the reviewed publication IDs for licensed acquisition. For an authorized local copy of a reviewed edition, the following command checks its tables and saves only the metric observations in PostgreSQL. The local PDF stays outside the shared full-text archive.
+
+```sh
+docker compose --profile literature-watch run --rm -v "/site/papers:/papers:ro" document-indexer \
+  python -m workshop_ml.pdf_enrichment --evidence-pdf /papers/article.pdf
+```
+
+The worker image includes English, French, Dutch and German OCR data. Set `DOCLING_OCR_LANGUAGES` to a comma-separated subset of `eng,fra,nld,deu`. Existing native and textless records are revisited on the next indexing cycle. `kb.pdf_enrichment` tracks each pending page and its most recent error. `kb.metric_extraction` records each cell check by document digest and coordinates. [Reviewed metric definitions](../imaging/evidence/study-cards.json)
 
 Set `LITERATURE_WATCH_TOPICS` to comma-separated public keywords and `LITERATURE_WATCH_INTERVAL` to seconds. Search is bounded recent-result monitoring. Run a single cycle with `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --topic "polyp segmentation" --limit 4`. `LITERATURE_LIVE=0` pauses acquisition. Already indexed passages remain searchable locally.
 

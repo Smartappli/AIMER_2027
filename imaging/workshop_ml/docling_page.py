@@ -82,12 +82,51 @@ def check_cell(grid, cell):
     return ("confirmed" if matches else "needs_review"), observed
 
 
+TABLE_NUMBER = re.compile(r"^(?:table|tableau|tabel|tabelle)\s+(\d+)\b", re.I)
+
+
+def adjacent_captions(doc):
+    """Resolve detached, explicitly numbered captions on the isolated physical page."""
+    captions = [t.caption_text(doc).strip() for t in doc.tables]
+    if all(TABLE_NUMBER.match(text) for text in captions):
+        return captions
+    height = doc.pages[1].size.height
+    boxes = [t.prov[0].bbox.to_top_left_origin(height) if t.prov else None for t in doc.tables]
+    candidates = [[] for _ in boxes]
+    for item in doc.texts:
+        title = item.text.strip()
+        match = TABLE_NUMBER.match(title)
+        if not item.prov or not match or title[match.end() :].lstrip()[:1] not in (".", ":"):
+            continue
+        anchor = item.prov[0].bbox.to_top_left_origin(height)
+        nearby = []
+        for i, box in enumerate(boxes):
+            if box is None:
+                continue
+            width = min(anchor.r, box.r) - max(anchor.l, box.l)
+            gap = max(box.t - anchor.b, anchor.t - box.b)
+            if (
+                width > 0
+                and width >= 0.6 * min(anchor.r - anchor.l, box.r - box.l)
+                and -2 <= gap <= 60
+            ):
+                nearby.append((max(0, gap), i))
+        nearby.sort()
+        if nearby and (len(nearby) == 1 or nearby[1][0] - nearby[0][0] > 4):
+            candidates[nearby[0][1]].append(title)
+    return [
+        text if text or len(choices) != 1 else choices[0]
+        for text, choices in zip(captions, candidates, strict=True)
+    ]
+
+
 def inspect_tables(doc, cells):
+    if not cells:
+        return []
     grids = {}
     targets = {cell["table"] for cell in cells}
-    for table in doc.tables:
-        caption = table.caption_text(doc).strip()
-        match = re.match(r"^(?:table|tableau|tabel|tabelle)\s+(\d+)\b", caption, re.I)
+    for table, caption in zip(doc.tables, adjacent_captions(doc), strict=True):
+        match = TABLE_NUMBER.match(caption)
         if not match or (number := int(match[1])) not in targets:
             continue
         data = table.data
@@ -141,6 +180,8 @@ def convert_page(raw, page, plan):
         )
         if len(text) > 50_000:
             raise ValueError("OCR page text exceeds the extraction budget")
+        if not any(char.isalnum() for char in text):
+            text = ""
     return {
         "text": text,
         "metrics": inspect_tables(result.document, plan["cells"]),
