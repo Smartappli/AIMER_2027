@@ -1,0 +1,205 @@
+"""Tenant-authenticated management and retrieval of private research references."""
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from . import workspace_search as search
+from .models import KnowledgeBase, KnowledgeDocument
+
+
+class BaseForm(forms.Form):
+    name = forms.CharField(max_length=100, label=gettext_lazy("Knowledge base name"))
+    scope = forms.ChoiceField(choices=KnowledgeBase.Scope.choices, label=gettext_lazy("Visibility"))
+
+    def __init__(self, request, *args, base=None):
+        super().__init__(*args)
+        if base:
+            self.initial.update(name=base.name, scope=base.scope)
+            self.fields["scope"].disabled = True
+        elif request.user.pk != request.tenant.owner_id:
+            self.fields["scope"] = forms.ChoiceField(
+                choices=[("personal", KnowledgeBase.Scope.PERSONAL.label)], label=_("Visibility")
+            )
+        if (base is None and request.user.pk == request.tenant.owner_id) or (
+            base is not None and base.scope == "group"
+        ):
+            self.fields["members"] = forms.ModelMultipleChoiceField(
+                queryset=request.tenant.user_set.filter(is_active=True)
+                .exclude(pk=request.user.pk)
+                .order_by("email"),
+                required=False,
+                label=_("Group readers"),
+            )
+            if base:
+                self.initial["members"] = base.members.values_list("pk", flat=True)
+
+    def clean(self):
+        data = super().clean() or {}
+        if data.get("scope") != "group" and data.get("members"):
+            self.add_error("members", _("Select readers only for a group knowledge base."))
+        return data
+
+
+class DocumentForm(forms.Form):
+    title = forms.CharField(max_length=160, label=gettext_lazy("Source title"))
+    body = forms.CharField(
+        max_length=16000, widget=forms.Textarea, label=gettext_lazy("Research text")
+    )
+
+    def clean_body(self):
+        value = self.cleaned_data["body"].replace("\r\n", "\n").replace("\r", "\n")
+        if "\x00" in value or sum(1 for _ in search.paragraphs(value)) > 64:
+            raise forms.ValidationError(_("Use up to 64 passages per source."))
+        return value
+
+
+class QueryForm(forms.Form):
+    query = forms.CharField(max_length=160, label=gettext_lazy("Private research question"))
+
+
+def unavailable(request):
+    return render(request, "website/library_unavailable.html", status=503)
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+def index(request):
+    form = BaseForm(request, request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            data = form.cleaned_data
+            base = KnowledgeBase.objects.create(
+                tenant=request.tenant, owner=request.user, name=data["name"], scope=data["scope"]
+            )
+            if base.scope == "group":
+                base.members.set(data["members"])
+        return redirect("website:library", pk=base.pk)
+    return render(
+        request,
+        "website/libraries.html",
+        {"bases": search.visible_bases(request.tenant, request.user), "form": form},
+        status=400 if form.is_bound else 200,
+    )
+
+
+@login_required
+@never_cache
+@require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("query", "body")
+def detail(request, pk):
+    base = get_object_or_404(search.visible_bases(request.tenant, request.user), pk=pk)
+    manager = search.can_manage(base, request.user, request.tenant)
+    edit = BaseForm(request, base=base) if manager else None
+    source = DocumentForm()
+    query = QueryForm()
+    answer = None
+    status = 200
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "search":
+            query = QueryForm(request.POST)
+            if query.is_valid():
+                try:
+                    answer = search.retrieve(
+                        request.tenant, request.user, pk, query.cleaned_data["query"]
+                    )
+                except search.SourceUnavailable:
+                    return unavailable(request)
+            else:
+                status = 400
+        elif not manager:
+            raise PermissionDenied
+        elif action == "settings":
+            edit = BaseForm(request, request.POST, base=base)
+            if edit.is_valid():
+                with transaction.atomic():
+                    base.name = edit.cleaned_data["name"]
+                    base.save(update_fields=["name"])
+                    if base.scope == "group":
+                        base.members.set(edit.cleaned_data["members"])
+                return redirect("website:library", pk=pk)
+            status = 400
+        elif action == "add":
+            source = DocumentForm(request.POST)
+            if source.is_valid():
+                try:
+                    doc = search.store_document(base, **source.cleaned_data)
+                    search.sync_document(
+                        doc.pk, new_parts=list(search.paragraphs(source.cleaned_data["body"]))
+                    )
+                except search.SourceUnavailable:
+                    return unavailable(request)
+                return redirect("website:library", pk=pk)
+            status = 400
+        elif action == "delete-base":
+            with transaction.atomic():
+                locked = KnowledgeBase.objects.select_for_update().get(pk=pk)
+                if locked.documents.exists():
+                    messages.error(
+                        request,
+                        _(
+                            "Withdraw the sources and finish index cleanup before deleting this base."
+                        ),
+                    )
+                    status = 409
+                else:
+                    locked.delete()
+                    return redirect("website:libraries")
+        else:
+            return HttpResponseBadRequest()
+    return render(
+        request,
+        "website/library.html",
+        {
+            "base": base,
+            "manager": manager,
+            "edit": edit,
+            "source": source,
+            "query": query,
+            "answer": answer,
+            "documents": base.documents.filter(withdrawn=False).order_by("title", "id"),
+        },
+        status=status,
+    )
+
+
+@login_required
+@never_cache
+@require_GET
+def document(request, pk, doc_id):
+    doc = get_object_or_404(
+        KnowledgeDocument.objects.select_related("base"),
+        pk=doc_id,
+        base_id=pk,
+        base__in=search.visible_bases(request.tenant, request.user),
+        withdrawn=False,
+    )
+    try:
+        parts = search.read_document(doc)
+    except search.SourceUnavailable:
+        return unavailable(request)
+    return render(request, "website/library_document.html", {"doc": doc, "parts": parts})
+
+
+@login_required
+@never_cache
+@require_POST
+def remove(request, pk, doc_id):
+    base = get_object_or_404(search.visible_bases(request.tenant, request.user), pk=pk)
+    if not search.can_manage(base, request.user, request.tenant):
+        raise PermissionDenied
+    doc = get_object_or_404(KnowledgeDocument, base=base, pk=doc_id, withdrawn=False)
+    search.withdraw(doc)
+    search.sync_document(doc.pk)
+    return redirect("website:library", pk=pk)

@@ -911,3 +911,100 @@ msgstr "I/O gelezen %(read)s / geschreven %(written)s MiB"
 #, python-format
 msgid "Network received %(rx)s / sent %(tx)s bytes"
 msgstr "Netwerk ontvangen %(rx)s / verzonden %(tx)s bytes"
+
+msgid "Workspace knowledge bases"
+msgstr "Kennisbanken van de werkruimte"
+
+msgid "Personal"
+msgstr "Persoonlijk"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "Entire workspace"
+msgstr "Hele werkruimte"
+
+msgid "Knowledge base name"
+msgstr "Naam van de kennisbank"
+
+msgid "Visibility"
+msgstr "Zichtbaarheid"
+
+msgid "Group readers"
+msgstr "Lezers van de groep"
+
+msgid "Select readers only for a group knowledge base."
+msgstr "Selecteer alleen lezers voor een groepskennisbank."
+
+msgid "Source title"
+msgstr "Titel van de bron"
+
+msgid "Research text"
+msgstr "Onderzoekstekst"
+
+msgid "Use up to 64 passages per source."
+msgstr "Gebruik maximaal 64 passages per bron."
+
+msgid "Private research question"
+msgstr "Privéonderzoeksvraag"
+
+msgid "Withdraw the sources and finish index cleanup before deleting this base."
+msgstr "Trek de bronnen in en rond het opruimen van de index af voordat u deze kennisbank verwijdert."
+
+msgid "The institutional source could not be verified."
+msgstr "De institutionele bron kon niet worden geverifieerd."
+
+msgid "Knowledge base"
+msgstr "Kennisbank"
+
+msgid "Public catalogue only"
+msgstr "Alleen de openbare catalogus"
+
+msgid "With a private base selected, only the task, image format and language go to the public catalogue."
+msgstr "Bij een privékennisbank gaan alleen de taak, het beeldformaat en de taal naar de openbare catalogus."
+
+msgid "No accessible knowledge bases yet."
+msgstr "Er zijn nog geen toegankelijke kennisbanken."
+
+msgid "Create knowledge base"
+msgstr "Kennisbank aanmaken"
+
+msgid "Search this knowledge base"
+msgstr "Deze kennisbank doorzoeken"
+
+msgid "Research sources"
+msgstr "Onderzoeksbronnen"
+
+msgid "Withdraw source"
+msgstr "Bron intrekken"
+
+msgid "No sources yet."
+msgstr "Nog geen bronnen."
+
+msgid "Use research text you may share with these readers. Exclude patient identifiers."
+msgstr "Gebruik onderzoeksteksten die u met deze lezers mag delen. Laat patiëntidentificatoren weg."
+
+msgid "Add research source"
+msgstr "Onderzoeksbron toevoegen"
+
+msgid "Knowledge base settings"
+msgstr "Instellingen van de kennisbank"
+
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+msgid "Delete empty knowledge base"
+msgstr "Lege kennisbank verwijderen"
+
+#, python-format
+msgid "Answer from %(name)s"
+msgstr "Antwoord uit %(name)s"
+
+msgid "Private search is using the word index."
+msgstr "De privézoekopdracht gebruikt de woordindex."
+
+msgid "No matching passage in this knowledge base."
+msgstr "Geen overeenkomende passage in deze kennisbank."
+
+msgid "Read the matching passages"
+msgstr "Overeenkomende passages lezen"

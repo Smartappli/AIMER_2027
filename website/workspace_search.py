@@ -1,0 +1,305 @@
+"""Local, cited retrieval for a single authorized workspace knowledge base."""
+
+import hashlib
+import io
+import math
+import re
+import unicodedata
+from collections import Counter
+from uuid import UUID
+
+import httpx
+from botocore.exceptions import BotoCoreError, ClientError
+from cryptography.exceptions import InvalidTag
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.db import models, transaction
+from django.db.models import Q
+from django.db.models.expressions import RawSQL
+from django.shortcuts import get_object_or_404
+
+from . import envelope
+from .models import KnowledgeBase, KnowledgeDocument, KnowledgePassage
+
+KEY_ERRORS = (
+    KeyError,
+    ValueError,
+    InvalidTag,
+    OSError,
+    BotoCoreError,
+    ClientError,
+    ImproperlyConfigured,
+)
+
+
+class SourceUnavailable(Exception):
+    """Institutional key or sealed research text could not be verified."""
+
+
+def visible_bases(tenant, user):
+    return (
+        KnowledgeBase.objects.filter(tenant=tenant, tenant__user_set=user)
+        .filter(Q(scope="tenant") | Q(owner=user) | Q(scope="group", members=user))
+        .distinct()
+        .order_by("name", "id")
+    )
+
+
+def can_manage(base, user, tenant):
+    return user.pk == (tenant.owner_id if base.scope == "tenant" else base.owner_id)
+
+
+def paragraphs(text):
+    """Keep verbatim spans with stable ordinal citations and bounded lengths."""
+    for paragraph in re.split(r"\n\s*\n", text.strip()):
+        remaining = paragraph.strip()
+        while remaining:
+            end = min(len(remaining), 850)
+            if end < len(remaining):
+                boundary = remaining.rfind(" ", 0, end + 1)
+                if boundary > 0:
+                    end = boundary
+            yield remaining[:end]
+            remaining = remaining[end:].lstrip()
+
+
+def features(text, key):
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
+    term_ids = set()
+    grams: Counter[int] = Counter()
+    for word in set(words):
+        term_ids.add(
+            hashlib.blake2b(
+                word.encode(), key=key, person=b"aimer-word", digest_size=16
+            ).hexdigest()
+        )
+        padded = "^" + word + "$"
+        for i in range(len(padded) - 2):
+            token = padded[i : i + 3].encode()
+            gram = hashlib.blake2b(token, key=key, person=b"aimer-trigram", digest_size=4).digest()
+            grams[int.from_bytes(gram)] += 1
+    indices = sorted(grams)
+    length = math.sqrt(sum(n * n for n in grams.values()))
+    return sorted(term_ids), {"indices": indices, "values": [grams[i] / length for i in indices]}
+
+
+def object_key(doc):
+    return f"hospitals/{doc.base.tenant_id}/{doc.pk}/knowledge-{doc.base_id.hex}.txt"
+
+
+def read_document(doc):
+    plain = io.BytesIO()
+    try:
+        envelope.unseal(object_key(doc), io.BytesIO(bytes(doc.sealed)), plain)
+    except KEY_ERRORS as exc:
+        raise SourceUnavailable from exc
+    return list(paragraphs(plain.getvalue().decode("utf-8")))
+
+
+@transaction.atomic
+def store_document(base, title, body):
+    base = get_object_or_404(KnowledgeBase.objects.select_for_update(), pk=base.pk)
+    doc = KnowledgeDocument(base=base, title=title)
+    target = io.BytesIO()
+    try:
+        envelope.seal(object_key(doc), io.BytesIO(body.encode("utf-8")), target)
+    except KEY_ERRORS as exc:
+        raise SourceUnavailable from exc
+    doc.sealed = target.getvalue()
+    doc.save()
+    KnowledgePassage.objects.bulk_create(
+        [
+            KnowledgePassage(
+                document=doc,
+                ordinal=i,
+                terms=features(title + " " + part, bytes(base.search_key))[0],
+            )
+            for i, part in enumerate(paragraphs(body), 1)
+        ]
+    )
+    return doc
+
+
+def vector_client():
+    return httpx.Client(
+        base_url=settings.WORKSPACE_QDRANT_URL,
+        headers={"api-key": settings.WORKSPACE_QDRANT_KEY},
+        timeout=5,
+        trust_env=False,
+    )
+
+
+def point_filter(base, document=None):
+    fields = {"tenant": str(base.tenant_id), "base": str(base.pk)}
+    if document:
+        fields["document"] = str(document)
+    return {"must": [{"key": k, "match": {"value": v}} for k, v in fields.items()]}
+
+
+@transaction.atomic
+def sync_document(pk, *, new_parts=None):
+    """Serialize index and withdrawal for one immutable source. Safe to retry."""
+    doc = (
+        KnowledgeDocument.objects.select_for_update(of=("self",))
+        .select_related("base")
+        .filter(pk=pk)
+        .first()
+    )
+    if doc is None or doc.indexed and not doc.withdrawn:
+        return True
+    if not settings.WORKSPACE_QDRANT_URL:
+        return False
+    path = "/collections/" + settings.WORKSPACE_VECTOR_COLLECTION
+    try:
+        with vector_client() as api:
+            if doc.withdrawn:
+                reply = api.post(
+                    path + "/points/delete",
+                    params={"wait": "true"},
+                    json={"filter": point_filter(doc.base, doc.pk)},
+                )
+                if reply.status_code != 404:
+                    reply.raise_for_status()
+                doc.delete()
+                return True
+            parts = read_document(doc) if new_parts is None else new_parts
+            points = []
+            for passage in doc.passages.all():
+                vector = features(
+                    doc.title + " " + parts[passage.ordinal - 1], bytes(doc.base.search_key)
+                )[1]
+                if vector["indices"]:
+                    points.append(
+                        {
+                            "id": str(passage.pk),
+                            "vector": {"subwords": vector},
+                            "payload": {
+                                "tenant": str(doc.base.tenant_id),
+                                "base": str(doc.base_id),
+                                "document": str(doc.pk),
+                            },
+                        }
+                    )
+            if points:
+                reply = api.get(path)
+                if reply.status_code == 404:
+                    reply = api.put(path, json={"vectors": {}, "sparse_vectors": {"subwords": {}}})
+                    if reply.status_code != 409:
+                        reply.raise_for_status()
+                else:
+                    reply.raise_for_status()
+                api.put(
+                    path + "/points", params={"wait": "true"}, json={"points": points}
+                ).raise_for_status()
+            doc.indexed = True
+            doc.save(update_fields=["indexed"])
+            return True
+    except httpx.HTTPError:
+        return False
+
+
+@transaction.atomic
+def withdraw(doc):
+    locked = KnowledgeDocument.objects.select_for_update().get(pk=doc.pk)
+    locked.withdrawn = True
+    locked.indexed = False
+    locked.title = ""
+    locked.sealed = b""
+    locked.save()
+    locked.passages.all().delete()
+
+
+def nearest(base, vector):
+    if not settings.WORKSPACE_QDRANT_URL or not vector["indices"]:
+        return [], False
+    try:
+        with vector_client() as api:
+            reply = api.post(
+                "/collections/" + settings.WORKSPACE_VECTOR_COLLECTION + "/points/query",
+                json={
+                    "query": vector,
+                    "using": "subwords",
+                    "filter": point_filter(base),
+                    "limit": 24,
+                    "score_threshold": 0.18,
+                    "with_payload": False,
+                },
+            )
+            if reply.status_code == 404:
+                return [], False
+            reply.raise_for_status()
+            return [UUID(str(p["id"])) for p in reply.json()["result"]["points"]], True
+    except httpx.HTTPError, KeyError, ValueError, TypeError:
+        return [], False
+
+
+def extract_answer(citations, query):
+    """Choose exact sentences from the authorized passages, with a source for each."""
+    words = set(re.findall(r"[^\W_]+", query.casefold()))
+    statements = []
+    seen = set()
+    for citation in citations:
+        sentences = re.split(r"(?<=[.!?])\s+|\n+", citation["text"])
+        scored = [
+            (len(words.intersection(re.findall(r"[^\W_]+", sentence.casefold()))), sentence)
+            for sentence in sentences
+            if sentence.strip()
+        ]
+        if scored:
+            overlap, sentence = max(scored, key=lambda pair: pair[0])
+            if sentence not in seen:
+                statements.append((overlap, {**citation, "text": sentence}))
+                seen.add(sentence)
+    statements.sort(key=lambda item: -item[0])
+    return [result for _, result in statements[:3]]
+
+
+def retrieve(tenant, user, base_id, query):
+    allowed = visible_bases(tenant, user).filter(pk=base_id)
+    base = get_object_or_404(allowed)
+    terms, vector = features(query, bytes(base.search_key))
+    passages = KnowledgePassage.objects.filter(
+        document__base__in=allowed, document__withdrawn=False
+    )
+    lexical = (
+        passages.filter(terms__overlap=terms)
+        .annotate(
+            overlap=RawSQL(
+                "(SELECT count(*) FROM unnest(terms) AS t WHERE t = ANY(%s::varchar[]))",
+                [terms],
+                output_field=models.IntegerField(),
+            )
+        )
+        .order_by("-overlap", "id")
+        .values_list("pk", flat=True)[:24]
+    )
+    vectors, ready = nearest(base, vector)
+    scores: dict[UUID, float] = {}
+    for ranking in (list(lexical), vectors):
+        for rank, point in enumerate(ranking, 1):
+            scores[point] = scores.get(point, 0.0) + 1 / (60 + rank)
+    rows = passages.filter(pk__in=scores).select_related("document__base").in_bulk()
+    documents, citations = {}, []
+    for point in sorted(scores, key=scores.__getitem__, reverse=True):
+        if point not in rows:
+            continue
+        passage = rows[point]
+        doc = passage.document
+        if doc.pk not in documents:
+            documents[doc.pk] = read_document(doc)
+        citations.append(
+            {
+                "document": doc.pk,
+                "title": doc.title,
+                "ordinal": passage.ordinal,
+                "text": documents[doc.pk][passage.ordinal - 1],
+            }
+        )
+        if len(citations) == 5:
+            break
+    return {
+        "base": base,
+        "statements": extract_answer(citations, query),
+        "citations": citations,
+        "vectors_ready": ready,
+    }

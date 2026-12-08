@@ -911,3 +911,100 @@ msgstr "E/S lues %(read)s / écrites %(written)s Mio"
 #, python-format
 msgid "Network received %(rx)s / sent %(tx)s bytes"
 msgstr "Réseau reçu %(rx)s / envoyé %(tx)s octets"
+
+msgid "Workspace knowledge bases"
+msgstr "Bases de connaissances de l’espace"
+
+msgid "Personal"
+msgstr "Personnelle"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Entire workspace"
+msgstr "Tout l’espace"
+
+msgid "Knowledge base name"
+msgstr "Nom de la base de connaissances"
+
+msgid "Visibility"
+msgstr "Visibilité"
+
+msgid "Group readers"
+msgstr "Lecteurs du groupe"
+
+msgid "Select readers only for a group knowledge base."
+msgstr "Sélectionnez des lecteurs uniquement pour une base de groupe."
+
+msgid "Source title"
+msgstr "Titre de la source"
+
+msgid "Research text"
+msgstr "Texte de recherche"
+
+msgid "Use up to 64 passages per source."
+msgstr "Utilisez au maximum 64 passages par source."
+
+msgid "Private research question"
+msgstr "Question de recherche privée"
+
+msgid "Withdraw the sources and finish index cleanup before deleting this base."
+msgstr "Retirez les sources et terminez le nettoyage de l’index avant de supprimer cette base."
+
+msgid "The institutional source could not be verified."
+msgstr "La source institutionnelle n’a pas pu être vérifiée."
+
+msgid "Knowledge base"
+msgstr "Base de connaissances"
+
+msgid "Public catalogue only"
+msgstr "Catalogue public uniquement"
+
+msgid "With a private base selected, only the task, image format and language go to the public catalogue."
+msgstr "Lorsqu’une base privée est sélectionnée, seuls la tâche, le format d’image et la langue sont transmis au catalogue public."
+
+msgid "No accessible knowledge bases yet."
+msgstr "Aucune base de connaissances accessible pour le moment."
+
+msgid "Create knowledge base"
+msgstr "Créer une base de connaissances"
+
+msgid "Search this knowledge base"
+msgstr "Interroger cette base de connaissances"
+
+msgid "Research sources"
+msgstr "Sources de recherche"
+
+msgid "Withdraw source"
+msgstr "Retirer la source"
+
+msgid "No sources yet."
+msgstr "Aucune source pour le moment."
+
+msgid "Use research text you may share with these readers. Exclude patient identifiers."
+msgstr "Utilisez des textes que vous pouvez partager avec ces lecteurs. Excluez les identifiants de patients."
+
+msgid "Add research source"
+msgstr "Ajouter une source de recherche"
+
+msgid "Knowledge base settings"
+msgstr "Paramètres de la base de connaissances"
+
+msgid "Save settings"
+msgstr "Enregistrer les paramètres"
+
+msgid "Delete empty knowledge base"
+msgstr "Supprimer la base de connaissances vide"
+
+#, python-format
+msgid "Answer from %(name)s"
+msgstr "Réponse de %(name)s"
+
+msgid "Private search is using the word index."
+msgstr "La recherche privée utilise l’index de mots."
+
+msgid "No matching passage in this knowledge base."
+msgstr "Aucun passage correspondant dans cette base."
+
+msgid "Read the matching passages"
+msgstr "Lire les passages correspondants"

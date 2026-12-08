@@ -1,7 +1,10 @@
+import secrets
 import uuid
 from typing import TYPE_CHECKING, ClassVar
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
@@ -123,6 +126,52 @@ class TenantActivity(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["tenant", "-id"], name="tenant_activity_recent")]
+
+
+def new_search_key():
+    return secrets.token_bytes(32)
+
+
+class KnowledgeBase(models.Model):
+    class Scope(models.TextChoices):
+        PERSONAL = "personal", _("Personal")
+        GROUP = "group", _("Group")
+        TENANT = "tenant", _("Entire workspace")
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    name = models.CharField(max_length=100)
+    scope = models.CharField(max_length=8, choices=Scope.choices)
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="shared_knowledge_bases"
+    )
+    search_key = models.BinaryField(default=new_search_key, editable=False)
+
+
+class KnowledgeDocument(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    base = models.ForeignKey(KnowledgeBase, on_delete=models.CASCADE, related_name="documents")
+    title = models.CharField(max_length=160)
+    sealed = models.BinaryField()
+    created = models.DateTimeField(auto_now_add=True)
+    indexed = models.BooleanField(default=False)
+    withdrawn = models.BooleanField(default=False)
+
+
+class KnowledgePassage(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    document = models.ForeignKey(
+        KnowledgeDocument, on_delete=models.CASCADE, related_name="passages"
+    )
+    ordinal = models.PositiveSmallIntegerField()
+    terms = ArrayField(models.CharField(max_length=32))
+
+    class Meta:
+        indexes = [GinIndex(fields=["terms"], name="workspace_passage_terms")]
+        constraints = [
+            models.UniqueConstraint(fields=["document", "ordinal"], name="unique_workspace_passage")
+        ]
 
 
 class ImagingJob(models.Model):
