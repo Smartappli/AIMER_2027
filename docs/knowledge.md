@@ -30,6 +30,8 @@ The site profiler measures image counts, format, ranges of width, height and sli
 
 ## Watch, retrieve and index research PDFs
 
+The indexing worker uses PDFium. A paired benchmark compares its page citations, model–cohort attribution, scan handling and resource usage with Docling. [PDF extraction evaluation](pdf-extraction.md)
+
 The optional `literature-watch` service maintains a shared library of reusable scientific PDFs. It runs once at startup and then daily by default. Configure `LITERATURE_OBJECT_ACCESS_KEY` and `LITERATURE_OBJECT_SECRET_KEY` for the dedicated RustFS service. Set `UNPAYWALL_EMAIL` to an institutional contact to enable DOI fallback. The portal uses its own membership check to serve archived PDFs.
 
 ```sh
