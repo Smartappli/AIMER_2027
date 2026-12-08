@@ -36,9 +36,20 @@ class OrthancTests(unittest.TestCase):
         self.addCleanup(self.client.close)
 
     def test_scoped_series_import_and_limits(self):
+        sizes = []
         with patch.object(orthanc, "connection", return_value=self.client):
-            cases = orthanc.retrieve("alpha", {"resource": "series", "id": self.uid}, self.root)
+            cases = orthanc.retrieve(
+                "alpha", {"resource": "series", "id": self.uid}, self.root, on_receive=sizes.append
+            )
         self.assertEqual(len(cases), 2)
+        self.assertEqual(
+            sizes,
+            [
+                len(httpx.Response(200, json=self.series).content),
+                len(self.content),
+                len(self.content),
+            ],
+        )
         self.assertEqual(cases[1]["image"].read_bytes(), self.content)
         self.assertEqual(
             self.requests,

@@ -1,3 +1,4 @@
+import sys
 from datetime import timedelta
 from uuid import uuid4
 
@@ -47,6 +48,7 @@ def claim(hospital):
     job.lease = uuid4()
     job.attempt += 1
     job.completed = job.total = 0
+    job.resources = {}
     job.state = job.State.RUNNING
     job.expires = now + timedelta(minutes=5)
     job.save()
@@ -66,6 +68,51 @@ def update(hospital, pk, data):
     )
     if not job or str(job.lease) != data.get("lease"):
         return 409, {}
+    if "resources" in data:
+        sample = data["resources"]
+        keys = {
+            "cpu_percent",
+            "wall_seconds",
+            "cpu_seconds",
+            "rss_mib",
+            "peak_rss_mib",
+            "disk_total_gib",
+            "disk_used_gib",
+            "disk_free_gib",
+            "io_read_mib",
+            "io_write_mib",
+            "network_received_bytes",
+            "network_sent_bytes",
+        }
+        if (
+            not isinstance(sample, dict)
+            or not {"wall_seconds", "cpu_seconds", "cpu_percent"} <= sample.keys() <= keys
+            or any(
+                type(v) not in (int, float) or not 0 <= v <= sys.float_info.max
+                for v in sample.values()
+            )
+            or sample.get("peak_rss_mib", 0) < sample.get("rss_mib", 0)
+            or any(
+                type(sample[key]) is not int
+                for key in ("network_received_bytes", "network_sent_bytes")
+                if key in sample
+            )
+        ):
+            return 400, {}
+        if sample["wall_seconds"] >= job.resources.get("wall_seconds", 0):
+            merged = {**job.resources, **sample}
+            # A heartbeat and a progress update can arrive with the same rounded time.
+            for key in (
+                "peak_rss_mib",
+                "cpu_seconds",
+                "io_read_mib",
+                "io_write_mib",
+                "network_received_bytes",
+                "network_sent_bytes",
+            ):
+                if key in sample and key in job.resources:
+                    merged[key] = max(sample[key], job.resources[key])
+            job.resources = merged
     response = {}
     if action == "progress":
         done, total = data.get("completed"), data.get("total")

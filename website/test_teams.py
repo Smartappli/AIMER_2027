@@ -1,4 +1,5 @@
 from unittest.mock import patch
+from uuid import uuid4
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client as Browser
@@ -10,7 +11,7 @@ from tenant_users.permissions.models import UserTenantPermissions
 from accounts.models import User
 
 from . import jobs, storage
-from .models import Client, Domain, ImagingJob
+from .models import Client, Domain, ImagingJob, TenantActivity
 from .tests import TEST_PASSWORD, HospitalFixtures
 
 
@@ -145,6 +146,47 @@ class HospitalTeamTests(HospitalFixtures):
         self.assertNotContains(page, "Créer une équipe")
         self.assertContains(admin.get("/equipes/ajouter/"), "Choisissez un membre actif")
         self.assertContains(admin.get(f"/equipes/{self.radio.pk}/"), self.radio.schema_name)
+
+    def test_activity_journal_attributes_actions_and_separates_hospitals_and_teams(self):
+        owner = self.login(self.alice, "alpha.localhost")
+        member = self.login(self.member, "alpha.localhost")
+        team = self.login(self.member, "radiologie.alpha.localhost")
+        other = self.login(self.carol, "gamma.localhost")
+        marker = "sensitive-search-marker"
+        team.get(f"/?q={marker}")
+        rejected = owner.post(f"/workshop/etudes/{uuid4()}/action/", {"action": marker})
+        self.assertEqual(rejected.status_code, 404)
+        self.assertEqual(owner.generic("NONSTANDARD", "/").status_code, 405)
+        owner.get("/workshop/progress/")
+        other.get("/")
+        self.assertEqual(member.get("/activity/").status_code, 403)
+        self.assertEqual(member.post("/deconnexion/").status_code, 302)
+        journal = TenantActivity.objects.filter(tenant=self.alpha)
+        self.assertTrue(
+            journal.filter(
+                action="activity", user_id=self.member.pk, status=403, method="GET"
+            ).exists()
+        )
+        self.assertTrue(
+            journal.filter(action="login", user_id=self.member.pk, method="POST").exists()
+        )
+        self.assertTrue(
+            journal.filter(action="logout", user_id=self.member.pk, method="POST").exists()
+        )
+        self.assertFalse(journal.filter(action="progress").exists())
+        self.assertTrue(journal.filter(method="OTHER", status=405).exists())
+        self.assertTrue(journal.filter(action="study-action", status=404).exists())
+        all_events = list(TenantActivity.objects.all().values())
+        self.assertNotIn(marker, str(all_events))
+        self.assertNotIn(self.member.email, str(all_events))
+        for browser, tenant in ((other, self.gamma), (team, self.radio), (owner, self.alpha)):
+            response = browser.get("/activity/")
+            self.assertEqual(response.status_code, 200)
+            rows = list(response.context["page"])
+            self.assertTrue(rows)
+            self.assertTrue(
+                all(row.tenant_id == tenant.pk and row.duration_ms >= 0 for row in rows)
+            )
 
     def test_parent_permissions_validation_and_transfer(self):
         admin = self.login(self.alice, "alpha.localhost")

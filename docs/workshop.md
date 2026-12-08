@@ -41,6 +41,8 @@ For inference, choose **Instance counting** and upload images. The worker tiles 
 
 The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.
 
+The progress display includes elapsed time, CPU, peak RAM, scratch storage and measured network transfers when the worker reports them. Open **Workspace activity** on the dashboard for the paginated, owner-only history of user actions in this workspace. It includes successful sign-ins, sign-outs and permission denials for identified users. [Measurement definitions and journal scope](observabilite.md#worker-resources-and-network-traffic)
+
 ## Search the scientific catalogue
 
 Select the task, image format and optional architecture. A hybrid PostgreSQL and Qdrant catalogue connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)

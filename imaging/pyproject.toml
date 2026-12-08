@@ -14,6 +14,7 @@ dependencies = [
     "openslide-bin==4.0.1.2",
     "openslide-python==1.4.7",
     "pillow>=11",
+    "psutil>=7.2.2,<8",
     "pydicom==3.0.2",
     "pyyaml>=6,<7",
     "safetensors>=0.5",

@@ -179,6 +179,7 @@ def accept_invitation(request, token):
         if not tenant.user_set.filter(pk=member.pk).exists():
             tenant.add_user(member)
         invitation.delete()
+        request.accepted_user_id = member.pk
         messages.success(
             request, tr("Invitation acceptée. Vous pouvez vous connecter à cet espace.")
         )

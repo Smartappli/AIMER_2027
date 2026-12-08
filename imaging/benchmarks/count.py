@@ -19,6 +19,7 @@ from ultralytics import YOLO
 
 from workshop_ml.count_metrics import metrics
 from workshop_ml.counting import count, counter
+from workshop_ml.resources import ProcessResources
 from workshop_ml.tracking import experiment
 
 from .fixtures import HERE, public_cases
@@ -184,7 +185,12 @@ def main():
         parser.error(
             "Use positive repeats/threads and provide hospital weights with a private manifest"
         )
-    record = evaluate(args)
+    with ProcessResources() as usage:
+        record = evaluate(args)
+        record["resources"] = usage.snapshot()
+    record["timing_ms"]["fields_per_second"] = (
+        1000 * record["quality"]["fields"] / record["timing_ms"]["median"]
+    )
     history = read(args.history) if args.history else []
     matching = previous(history, record)
     anchor = read(args.baseline) if args.baseline else None
@@ -213,6 +219,8 @@ def main():
     ]
     if "latency_change_percent" in diff:
         lines.append(f"| Change in median duration | {diff['latency_change_percent']:+.1f}% |")
+    lines.append(f"| Fields per second | {record['timing_ms']['fields_per_second']:.2f} |")
+    lines.extend(f"| {key} | {value} |" for key, value in record["resources"].items())
     failures = sorted(set(diff["regressions"] + golden["regressions"]))
     scope = (
         os.getenv("MLFLOW_BENCHMARK_EXPERIMENT") if args.manifest else "aimer/benchmark/comptage"
@@ -234,6 +242,9 @@ def main():
                     run.metric(key, q[key])
             run.metric("median_ms", record["timing_ms"]["median"])
             run.metric("p95_ms", record["timing_ms"]["p95"])
+            run.metric("fields_per_second", record["timing_ms"]["fields_per_second"])
+            for key, value in record["resources"].items():
+                run.metric(key, value)
             run.metric("regressions", len(failures))
     lines += [
         "",
