@@ -7,7 +7,7 @@
         {% if domain %}<p class="host">{{ domain.domain }}</p>{% endif %}
     </header>
     <nav class="workshop-nav" aria-label="{% translate 'Outils de recherche' %}">
-        {% if is_owner %}<a href="{% url 'website:workshop' %}">{% translate "Atelier d’imagerie" %}</a>{% endif %}
+        {% if is_owner %}<a href="{% url 'website:workshop' %}">{% translate "Imaging workshop" %}</a>{% endif %}
         <a href="{% url 'website:evidence' %}">{% translate "Catalogue scientifique" %}</a>
         {% if is_owner %}<a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>{% endif %}
     </nav>

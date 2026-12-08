@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def run_site(role, directory):
     import torch
 
-    from atelier_ml import federation
+    from workshop_ml import federation
 
     def model(*_):
         torch.manual_seed(42)
@@ -29,7 +29,7 @@ def run_site(role, directory):
     if role == "coordinator":
         from review_fixtures import SITES, segmentation_policies
 
-        from atelier_ml import quality_gate, training, validation
+        from workshop_ml import quality_gate, training, validation
 
         federation.network = model
         training.network = model

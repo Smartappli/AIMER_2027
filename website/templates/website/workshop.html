@@ -1,10 +1,10 @@
 {% extends "website/base.html" %}
 {% load i18n static %}
-{% block title %}{% translate "Atelier d’imagerie" %}{% endblock %}
+{% block title %}{% translate "Imaging workshop" %}{% endblock %}
 {% block content %}
     <header class="page-heading">
         <p class="overline">{{ request.tenant.name }}</p>
-        <h1>{% translate "Atelier d’imagerie" %}</h1>
+        <h1>{% translate "Imaging workshop" %}</h1>
         <a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>
     </header>
     <p><a href="{% url 'website:history' %}">{% translate "Validation history" %}</a></p>

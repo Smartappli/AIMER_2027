@@ -54,7 +54,7 @@ x-worker-env: &worker-env
 
 x-review-site: &review-site
   build: ./imaging
-  command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8020", "atelier_ml.quality_gate:app"]
+  command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8020", "workshop_ml.quality_gate:app"]
   restart: on-failure
 
 x-review-local: &review-local
@@ -137,7 +137,7 @@ services:
     volumes: ["${GAMMA_REVIEW_DATA:-./review/gamma}:/review:ro"]
   model-release:
     <<: *worker
-    command: ["python", "-m", "atelier_ml.release"]
+    command: ["python", "-m", "workshop_ml.release"]
     environment:
       <<: *review-central
       PORTAL_URL: ${INTERNAL_PORTAL_URL:-http://portal:8000}
@@ -177,7 +177,7 @@ services:
   flower:
     build: ./imaging
     profiles: [federation]
-    command: ["python", "-m", "atelier_ml.federation"]
+    command: ["python", "-m", "workshop_ml.federation"]
     environment:
       <<: *review-central
       FLOWER_SITE_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}'

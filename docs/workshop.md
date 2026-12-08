@@ -52,5 +52,5 @@ Refresh the public references from `imaging/`.
 ```sh
 uv run --locked python tools/refresh_cards.py
 uv run --locked --extra rag python tools/refresh_literature.py
-uv run --locked --extra rag python -m atelier_ml.catalog
+uv run --locked --extra rag python -m workshop_ml.catalog
 ```

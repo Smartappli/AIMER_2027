@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import grpc
 import torch
 
-from atelier_ml import federation
+from workshop_ml import federation
 
 
 class FederationTests(unittest.TestCase):
