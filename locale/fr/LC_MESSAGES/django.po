@@ -675,8 +675,18 @@ msgstr "Aucune publication trouvée."
 msgid "This literature source is temporarily unavailable."
 msgstr "Cette source bibliographique est temporairement indisponible."
 
-msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
-msgstr "Les relations de l’ontologie sont temporairement indisponibles. Les résultats lexicaux et vectoriels sont affichés."
+msgid "Ontology paths are temporarily unavailable."
+msgstr "Les parcours dans l’ontologie sont temporairement indisponibles."
+
+msgid "Vector search is unavailable. Results use the remaining catalogue sources."
+msgstr "La recherche vectorielle est indisponible. Les résultats proviennent des autres sources du catalogue."
+
+msgid "The private generator is unavailable. Catalogue rankings are shown."
+msgstr "Le générateur privé est indisponible. Le classement du catalogue est affiché."
+
+#, python-format
+msgid "Also found by %(provider)s in this search."
+msgstr "Également trouvé par %(provider)s lors de cette recherche."
 
 msgid "Research keywords"
 msgstr "Mots-clés de recherche"

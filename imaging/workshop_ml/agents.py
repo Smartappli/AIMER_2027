@@ -63,8 +63,19 @@ def review_candidates(db, descriptors, candidates):
 
 def audit(context):
     matches = [guardrails.output_candidate(candidate) for candidate in context["matches"]]
+    live_papers = {}
+    for result in context["literature"]:
+        if result["status"] == "ok":
+            for paper in result["publications"]:
+                pid = paper["id"]
+                provider = "pubmed" if pid.startswith("pmid:") else "arxiv"
+                if provider == result["source"]:
+                    live_papers[pid] = "PubMed" if provider == "pubmed" else "arXiv"
     for candidate in matches:
         candidate["reviewed_studies"] = len(evidence.verified_cards(candidate))
+        for reference in candidate["references"]:
+            if provider := live_papers.get(reference["id"]):
+                reference["also_found_by"] = provider
     return {**context, "matches": matches}
 
 

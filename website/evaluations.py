@@ -62,6 +62,7 @@ class PanelForm(forms.ModelForm):
                 f"{settings.KNOWLEDGE_URL}/review-packet",
                 json={"q": self.cleaned_data["question"], "goal": self.cleaned_data["goal"]},
                 timeout=30,
+                trust_env=False,
             )
             response.raise_for_status()
             packet = response.json()
