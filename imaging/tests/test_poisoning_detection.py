@@ -325,6 +325,16 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 if name == "unverified weight":
                     self.assertCountEqual(report["diagnostics_unavailable"], ["alpha", "beta"])
                     self.assertEqual(set(report["leave_one_out"]), {"gamma"})
+        for invalid in (None, True, 0, -1, 1.5, "1"):
+            with self.subTest(unverified_weight=invalid):
+                contributions = [{**parts[0], "samples": invalid}, *parts[1:]]
+                report = quality_gate.assess(context, aggregated, self.seed, contributions)
+                self.assertEqual(report["decision"], "quarantine")
+                self.assertEqual(report["samples"], 0)
+                self.assertIn(
+                    "unverified_samples",
+                    [r for s in report["sites"].values() for r in s["reasons"]],
+                )
 
     def test_one_hospital_veto_preserves_last_flower_broadcast_and_records_an_alert(self):
         gamma_policy = self.policy("gamma")

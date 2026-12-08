@@ -159,8 +159,12 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
         origin = context["origin"]
         first = next(iter(reports.values()))
         if context["aggregate"]:
-            samples = sum(c["samples"] for c in contributions)
-            if contributions and parent is None:
+            sizes = [c.get("samples") for c in contributions]
+            verified_sizes = all(type(n) is int and n > 0 for n in sizes)
+            samples = sum(sizes) if verified_sizes else 0
+            if not verified_sizes:
+                first["reasons"].append("unverified_samples")
+            elif contributions and parent is None:
                 first["reasons"].append("missing_baseline")
             elif contributions:
                 if len({c["site"] for c in contributions}) != len(contributions) or any(
