@@ -118,7 +118,8 @@ flowchart TB
     watch["Literature watch"]
     fetch["PDF retrieval by publication ID or DOI"]
     archive[("RustFS · research PDFs")]
-    index["PDF passage indexer"]
+    index["PDFium native passage indexer"]
+    docling["Docling page worker · OCR and evidence tables"]
     answer["Candidates, citations and source status"]
     pg --> cat
     qd --> cat
@@ -127,6 +128,10 @@ flowchart TB
     words --> watch --> fetch --> archive --> index
     index --> pg
     index --> qd
+    index -->|selected pages in PostgreSQL| docling
+    archive -->|original PDF checked by digest| docling
+    docling -->|page, table, row, column and check result| pg
+    docling -->|OCR passage vectors| qd
     cat --> ev
     words -.-> ax
     words -.-> pm

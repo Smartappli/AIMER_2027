@@ -32,6 +32,7 @@ def metric_cells(study, passages, digest):
             or not all(isinstance(s, str) and s.strip() for s in labels)
             or not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", cell["value"])
             or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", source["quote"])
+            or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", claim[0])
         ):
             raise ValueError("Invalid reviewed metric cell")
         key = (source["page"], cell["table"], cell["row"], cell["column"])
