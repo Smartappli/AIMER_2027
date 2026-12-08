@@ -309,7 +309,7 @@ class EnrichmentIntegrationTests(unittest.TestCase):
 
         self.addCleanup(cleanup)
         with TestClient(knowledge.app) as api:
-            data = api.post(
+            recommendation = api.post(
                 "/recommend",
                 json={
                     "q": "Compare polyp segmentation in colonoscopy",
@@ -317,14 +317,18 @@ class EnrichmentIntegrationTests(unittest.TestCase):
                     "annotations": "masks",
                     "audience": "analyst",
                 },
-            ).json()
-            targets = {item["model"]: item for item in data["advice"]["candidates"]}
+            )
+            self.assertEqual(recommendation.status_code, 200, recommendation.text)
+            targets = {
+                item["model"]: item for item in recommendation.json()["advice"]["candidates"]
+            }
             self.assertEqual(targets["unet"]["focus"]["cells"][0]["extraction_status"], "confirmed")
             self.assertNotIn("extraction_status", targets["unetplusplus"]["focus"]["cells"][0])
-            search = api.get("/search", params={"model": "unet"}).json()
+            search = api.get("/retrieve", params={"q": "unet"})
+            self.assertEqual(search.status_code, 200, search.text)
             returned = [
                 s
-                for model in search["matches"]
+                for model in search.json()["matches"]
                 for ref in model["references"]
                 for s in ref["studies"]
                 if s["publication_id"] == "2006.11392" and s["model"] == "unet"
