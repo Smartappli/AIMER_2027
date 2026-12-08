@@ -97,7 +97,7 @@ class CatalogueTests(unittest.TestCase):
             result = self.api.get("/recommend?goal=segmentation").json()
             self.assertNotEqual(result["matches"][0]["model"], "unet")
             self.assertEqual(
-                result["matches"][0]["rationale"], "Comparez les niveaux de résolution."
+                result["matches"][0]["rationale"], knowledge.TEXT["fr"]["segmentation"]
             )
             self.assertEqual(len(result["matches"][0]["citations"]), 1)
             self.assertNotIn("rationale", result["matches"][1])
