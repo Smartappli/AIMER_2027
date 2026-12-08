@@ -1,7 +1,6 @@
 """Only the independent release worker can promote a frozen model."""
 
 import json
-import math
 import re
 import secrets
 from datetime import timedelta
@@ -18,44 +17,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from imaging.workshop_ml.review_evidence import valid_site
+
 from . import storage
 from .jobs import advance_round, eligible_models
 from .models import ImagingJob, ModelStudy
-
-
-def valid_site(entry, metrics):
-    if not isinstance(entry, dict) or not isinstance(entry.get("reasons"), list):
-        return False
-    measures = entry.get("metrics")
-    if not isinstance(measures, dict) or any(
-        not isinstance(k, str)
-        or not re.fullmatch(
-            r"(?:relative_update|class_shift|[A-Za-z0-9_-]{1,80}\.(?:dice|mae|recall)\.(?:reference|candidate))",
-            k,
-        )
-        or type(v) not in (int, float)
-        or not math.isfinite(v)
-        or v < 0
-        for k, v in measures.items()
-    ):
-        return False
-    if entry["reasons"]:
-        return all(
-            isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", s)
-            for s in entry["reasons"]
-        )
-    if (
-        not re.fullmatch("[0-9a-f]{64}", str(entry.get("policy_digest", "")))
-        or "relative_update" not in measures
-    ):
-        return False
-    devices = {k.split(".")[0] for k in measures if k.endswith(".candidate")}
-    return bool(devices) and all(
-        f"{dev}.{metric}.{kind}" in measures
-        for dev in devices
-        for metric in metrics
-        for kind in ("reference", "candidate")
-    )
 
 
 @transaction.atomic

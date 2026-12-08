@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from .quality_data import file_hash
+from .review_evidence import valid_site
 from .validation import alias, evaluate, relative_update
 
 
@@ -88,6 +89,7 @@ def endpoints():
 
 def collect(context, candidate, parent, sites, folder):
     reports = {}
+    required_metrics = ("recall", "mae") if context["profile"] == "count" else ("dice",)
     for site, endpoint in sites.items():
         local = {**context, "dataset": context["dataset"] if context["origin"] == site else ""}
         bundle = folder / "request.zip"
@@ -107,8 +109,17 @@ def collect(context, candidate, parent, sites, folder):
             )
         response.raise_for_status()
         report = response.json()
-        if not isinstance(report["reasons"], list) or not isinstance(report["metrics"], dict):
+        if not valid_site(report, required_metrics):
             raise ValueError("Incomplete site review")
+        if (
+            not report["reasons"]
+            and context["previous_policies"].get(site, report["policy_digest"])
+            != report["policy_digest"]
+        ):
+            raise ValueError("Site review uses a different policy")
+        if site == context["origin"] and not context["aggregate"] and not report["reasons"]:
+            if not report.get("data_version") or "class_shift" not in report["metrics"]:
+                raise ValueError("Missing site provenance")
         reports[alias(site)] = report
     return reports
 
@@ -145,7 +156,9 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
         first = next(iter(reports.values()))
         if context["aggregate"]:
             samples = sum(c["samples"] for c in contributions)
-            if contributions:
+            if contributions and parent is None:
+                first["reasons"].append("missing_baseline")
+            elif contributions:
                 if len({c["site"] for c in contributions}) != len(contributions) or any(
                     c["site"] not in sites for c in contributions
                 ):
@@ -195,10 +208,13 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
                             httpx.HTTPError,
                         ):
                             result.setdefault("diagnostics_unavailable", []).append(item["site"])
+            elif origin != "seed" or context["round"] != 0 or parent is not None:
+                first["reasons"].append("missing_contributions")
         elif origin in reports:
-            samples = reports[origin]["samples"]
-            if not isinstance(samples, int) or samples < 1:
+            samples = reports[origin].get("samples")
+            if type(samples) is not int or samples < 1:
                 reports[origin]["reasons"].append("unverified_samples")
+                samples = 0
         else:
             samples = 0
             first["reasons"].append("unknown_origin")
