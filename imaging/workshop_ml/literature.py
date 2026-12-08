@@ -1,6 +1,7 @@
 """Concurrent discovery of public citations with the LangChain integrations."""
 
 import asyncio
+import json
 import os
 import re
 import threading
@@ -13,7 +14,7 @@ from langchain_community.retrievers import ArxivRetriever, PubMedRetriever
 from requests.adapters import HTTPAdapter
 
 from .catalog import publication_url
-from .guardrails import safe_title
+from .guardrails import append_bounded, safe_title
 
 TOPICS = {
     "count": "object detection counting in medical images",
@@ -22,12 +23,23 @@ TOPICS = {
 }
 LOCKS = {source: threading.Lock() for source in ("arxiv", "pubmed")}
 MAX_RESULTS = 4
+MAX_FEED_BYTES = 2 * 1024 * 1024
+
+
+def bounded_body(chunks, limit):
+    body = bytearray()
+    for chunk in chunks:
+        append_bounded(body, chunk, limit)
+    return bytes(body)
 
 
 class TimedAdapter(HTTPAdapter):
     def send(self, request, **kwargs):
         kwargs["timeout"] = (3, 8)
-        return super().send(request, **kwargs)
+        with super().send(request, **kwargs) as response:
+            # arxiv.py consumes Response.content after the transport returns.
+            response._content = bounded_body(response.iter_content(64 * 1024), MAX_FEED_BYTES)
+        return response
 
 
 @lru_cache(maxsize=1)
@@ -47,7 +59,8 @@ class PublicPubMed(PubMedRetriever):
     def lazy_load(self, query):
         # Bound both HTTP calls, batch EFetch and let LangChain parse each record.
         with httpx.Client(timeout=5) as api:
-            response = api.get(
+            with api.stream(
+                "GET",
                 self.base_url_esearch,
                 params={
                     "db": "pubmed",
@@ -55,22 +68,24 @@ class PublicPubMed(PubMedRetriever):
                     "retmode": "json",
                     "retmax": self.top_k_results,
                 },
-            )
-            response.raise_for_status()
+            ) as response:
+                response.raise_for_status()
+                search = json.loads(bounded_body(response.iter_bytes(), 64 * 1024))
             ids = [
                 uid
-                for uid in response.json()["esearchresult"]["idlist"]
-                if re.fullmatch(r"[0-9]{1,9}", uid)
-            ]
+                for uid in search["esearchresult"]["idlist"]
+                if isinstance(uid, str) and re.fullmatch(r"[0-9]{1,9}", uid)
+            ][: self.top_k_results]
             if not ids:
                 return
-            response = api.get(
-                self.base_url_efetch, params={"db": "pubmed", "retmode": "xml", "id": ",".join(ids)}
-            )
-            response.raise_for_status()
-            articles = (self.parse(response.text).get("PubmedArticleSet") or {}).get(
-                "PubmedArticle", []
-            )
+            with api.stream(
+                "GET",
+                self.base_url_efetch,
+                params={"db": "pubmed", "retmode": "xml", "id": ",".join(ids)},
+            ) as response:
+                response.raise_for_status()
+                xml = bounded_body(response.iter_bytes(), MAX_FEED_BYTES)
+            articles = (self.parse(xml).get("PubmedArticleSet") or {}).get("PubmedArticle", [])
             for article in articles if isinstance(articles, list) else [articles]:
                 pmid = article["MedlineCitation"]["PMID"]
                 uid = pmid["#text"] if isinstance(pmid, dict) else pmid

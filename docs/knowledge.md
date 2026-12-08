@@ -9,6 +9,33 @@ The workshop answers a model-selection question by finding public papers and fol
 3. Reciprocal rank fusion combines lexical, vector and graph results. The graph provides a local, inspectable path for entity-centred questions. Global community summaries would address a different question, such as themes across all papers. The current benchmark evaluates retrieval for individual research questions. [Microsoft GraphRAG query modes](https://microsoft.github.io/graphrag/query/overview/) · [Qdrant hybrid search](https://qdrant.tech/documentation/search/hybrid-queries/)
 4. The catalogue agent runs alongside separate LangChain retrieval agents for arXiv and PubMed. Each public agent can broaden an empty successful result once, using arXiv abstract syntax or PubMed Title/Abstract syntax. Each has a 16-second total deadline. The evidence agent checks study findings against the versioned source file. If a topical search lacks reviewed findings, the catalogue searches curated studies and prioritizes verified cards. Public discoveries appear under their provider with canonical links.
 
+The evidence agent marks a catalogue citation when the live search returns the same arXiv ID or PMID from its provider. This shows how the publication was found. Validation evidence comes from the population and results documented in the study card. A newly discovered paper requires a curated model link before it can support a recommendation.
+
+## Verify a running search
+
+Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segmentation** and enter `polyp segmentation` in **Public research keywords**. To inspect the same response, open a Python shell in the running service with `docker compose exec knowledge python` and enter this example.
+
+```python
+import httpx
+
+query = {"goal": "segmentation", "format": "2d", "lang": "en", "public_query": "polyp segmentation"}
+response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=45)
+response.raise_for_status()
+answer = response.json()
+print({key: answer[key] for key in ("catalog_status", "vector_status", "graph_status", "generation_status")})
+print([(source["source"], source["status"], len(source["publications"])) for source in answer["literature"]])
+```
+
+| Response field | Interpretation |
+| --- | --- |
+| `catalog_status` | `ok` means PostgreSQL answered. The result can contain zero matching models. |
+| `vector_status` | `ready` means the dense branch completed. `not_requested` is normal for direct model lookups. When Qdrant is unavailable, the service keeps PostgreSQL results and available ontology paths. |
+| `graph_status` | `ready` indicates a published ontology traversal. `no_match` means the vocabulary contained no matching active term. `pending`, `no_vocabulary` and `unavailable` identify separate operational conditions. |
+| `literature` | Each live provider reports `ok`, `busy`, `unavailable` or `local_only`. An empty list is expected when live search is disabled or no public topic was requested. |
+| `generation_status` | `applied` means Ollama returned at least one valid model and citation selection. `disabled`, `no_selection` and `unavailable` retain the catalogue ranking. `not_requested` means there was no supported candidate to rank. |
+
+Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.

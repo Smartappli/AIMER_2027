@@ -10,6 +10,7 @@ from langfuse import Langfuse
 
 STAGES = {
     "literature-rag": "chain",
+    "literature-search": "chain",
     "literature-retrieval": "retriever",
     "literature-synthesis": "chain",
     "local-generation": "generation",
@@ -80,6 +81,23 @@ class LiteratureTrace(BaseCallbackHandler):
                     "matches": len(rows),
                     "publication_ids": ids[:40],
                     "literature_sources": discovery,
+                    **{
+                        key: output[key]
+                        for key, allowed in (
+                            ("vector_status", {"ready", "not_requested", "unavailable"}),
+                            (
+                                "generation_status",
+                                {
+                                    "applied",
+                                    "disabled",
+                                    "not_requested",
+                                    "no_selection",
+                                    "unavailable",
+                                },
+                            ),
+                        )
+                        if output.get(key) in allowed
+                    },
                 }
             )
             span.end()

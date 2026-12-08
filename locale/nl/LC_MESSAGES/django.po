@@ -675,8 +675,18 @@ msgstr "Geen publicaties gevonden."
 msgid "This literature source is temporarily unavailable."
 msgstr "Deze literatuurbron is tijdelijk niet beschikbaar."
 
-msgid "Ontology paths are temporarily unavailable. Lexical and vector results are shown."
-msgstr "De ontologierelaties zijn tijdelijk niet beschikbaar. De lexicale en vectoriële zoekresultaten worden getoond."
+msgid "Ontology paths are temporarily unavailable."
+msgstr "Ontologiepaden zijn tijdelijk niet beschikbaar."
+
+msgid "Vector search is unavailable. Results use the remaining catalogue sources."
+msgstr "Vectorzoeken is niet beschikbaar. De resultaten komen uit de overige catalogusbronnen."
+
+msgid "The private generator is unavailable. Catalogue rankings are shown."
+msgstr "De privégenerator is niet beschikbaar. De rangschikking van de catalogus wordt weergegeven."
+
+#, python-format
+msgid "Also found by %(provider)s in this search."
+msgstr "Bij deze zoekopdracht ook gevonden door %(provider)s."
 
 msgid "Research keywords"
 msgstr "Onderzoekstrefwoorden"

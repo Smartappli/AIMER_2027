@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
+import requests
 from kb_fixtures import CASES, start, synthetic
 from starlette.testclient import TestClient
 
@@ -90,7 +91,14 @@ class ResearchGuardTests(unittest.TestCase):
                 )
         self.assertFalse(guardrails.public_topic("polyp " * 17))
         with (
-            patch.object(knowledge, "lookup", return_value=([], "not_requested")),
+            patch.object(
+                knowledge,
+                "lookup",
+                return_value=(
+                    [],
+                    {"graph_status": "not_requested", "vector_status": "not_requested"},
+                ),
+            ),
             patch.dict(os.environ, {"LITERATURE_LIVE": "1"}),
             patch.object(literature, "search_source", new_callable=AsyncMock) as fetch,
         ):
@@ -98,6 +106,34 @@ class ResearchGuardTests(unittest.TestCase):
             self.assertTrue(all(s["status"] == "local_only" for s in data["literature"]))
             self.assertNotIn("private-cohort-alias", str(data))
             fetch.assert_not_awaited()
+
+    def test_public_transports_bound_the_feed_before_parsing(self):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"public feed"
+        response._content_consumed = True
+        with patch.object(literature.HTTPAdapter, "send", return_value=response):
+            adapter = literature.TimedAdapter()
+            self.assertEqual(adapter.send(None).content, b"public feed")
+            with patch.object(literature, "MAX_FEED_BYTES", 4), self.assertRaises(ValueError):
+                adapter.send(None)
+        document = b"<PubmedArticleSet/>"
+
+        def send(request):
+            if "esearch" in request.url.path:
+                return httpx.Response(200, json={"esearchresult": {"idlist": ["123"]}})
+            return httpx.Response(200, content=document)
+
+        with (
+            patch.object(literature, "MAX_FEED_BYTES", len(document) - 1),
+            patch.object(
+                literature.httpx,
+                "Client",
+                return_value=httpx.Client(transport=httpx.MockTransport(send)),
+            ),
+            self.assertRaises(ValueError),
+        ):
+            list(literature.PublicPubMed().lazy_load("microscopy"))
 
     def test_output_is_bound_to_the_exact_model_study_and_versioned_passages(self):
         key = ("smp", "unet", "2006.11392", "colondb")
@@ -121,6 +157,18 @@ class ResearchGuardTests(unittest.TestCase):
         self.assertNotIn("invalid.example", str(result))
         self.assertFalse(result["abstract"])
         self.assertTrue(result["studies"][0]["reviewed"])
+        discovery = {
+            "source": "arxiv",
+            "status": "ok",
+            "publications": [{"id": key[2]}, {"id": "1505.04597"}],
+        }
+        audited = agents.audit({"matches": [base], "literature": [discovery]})["matches"][0]
+        self.assertEqual([r["id"] for r in audited["references"]], [key[2]])
+        self.assertEqual(audited["references"][0]["also_found_by"], "arXiv")
+        self.assertEqual(audited["reviewed_studies"], 1)
+        discovery["source"] = "pubmed"
+        audited = agents.audit({"matches": [base], "literature": [discovery]})["matches"][0]
+        self.assertNotIn("also_found_by", audited["references"][0])
         for change in (
             {"version": "v99"},
             {"model": "unetplusplus"},

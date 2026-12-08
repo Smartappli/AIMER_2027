@@ -13,18 +13,18 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
-Local retrieval works offline. Live arXiv and PubMed discovery runs concurrently when enabled. [Retrieval and OMOP vocabulary](knowledge.md) LangChain retrieves model candidates and abstracts matching the research task. With `OLLAMA_URL` and `OLLAMA_MODEL` configured, the private generator receives selected passages. The service checks returned citation IDs against the candidate’s retrieved papers. Clinical performance requires a separate evaluation on the intended population.
+Local retrieval works offline. The catalogue, arXiv and PubMed agents run concurrently when live discovery is enabled. The evidence agent checks study findings and matches live publication IDs to catalogue citations. When both `OLLAMA_URL` and `OLLAMA_MODEL` are configured, the private generator can rank candidates from the retrieved evidence. The response reports whether it applied a validated selection. Clinical performance requires a separate evaluation on the intended population. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
 
 ## Langfuse traces
 
-Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the knowledge service. Restart it and search the **Scientific catalogue**. In Langfuse, open a `literature-rag` trace to see retrieval, synthesis, duration and the optional `local-generation` call. The callback exports stage names, match counts and public citation IDs. Free text, prompts, responses and image content stay outside the traces. [Langfuse observations](https://langfuse.com/docs/observability/overview)
+Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the knowledge service. Recreate that service and search the **Scientific catalogue**. In Langfuse, open a `literature-rag` trace for a recommendation or `literature-search` for a retrieval-only request. The spans report stage durations, source availability, match counts and public citation IDs. A recommendation also exposes whether private generation contributed. The callback omits query text, prompts, generated text and images. [Langfuse observations](https://langfuse.com/docs/observability/overview)
 
 ## MLflow experiments
 
 Set `MLFLOW_TRACKING_URI=http://mlflow:5000` in `.env` and start the tracking profile.
 
 ```sh
-docker compose --profile tracking up -d --build mlflow portal alpha-worker beta-worker
+docker compose --profile tracking up -d --build mlflow portal alpha-worker beta-worker gamma-worker
 ```
 
 Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experiment groups that tenant’s attempts. The worker receives the job’s tenant ID even when a hospital processes its team’s upload. Each attempt records task, PyTorch version, duration and final status. Segmentation records encoder, decoder, epochs and training loss. Flower records local evaluation loss by round. Counting records image and plane totals.

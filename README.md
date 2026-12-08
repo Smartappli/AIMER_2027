@@ -1,6 +1,7 @@
 # AIMER 2027 · Medical imaging research workshop
 
 [![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
+[![Retrieval benchmark — Recall@5 and MRR@5](https://img.shields.io/badge/retrieval_benchmark-Recall%405_%C2%B7_MRR%405-285866)](docs/knowledge.md#compare-retrieval-over-time) [![Daily Dependabot updates](https://img.shields.io/badge/Dependabot-daily-0755AD)](.github/dependabot.yml) [![Portal languages — EN, FR, NL and DE](https://img.shields.io/badge/portal_languages-EN_%C2%B7_FR_%C2%B7_NL_%C2%B7_DE-326555)](https://smartappli.github.io/AIMER_2027/en/)
 
 AIMER2027 gives physicians and researchers at hospitals, research centers and universities a private medical imaging workspace. Clinical departments, laboratories and faculties can run their own teams. Train a segmentation model on paired images and masks, count objects in tissue images, or find the paper behind a model. The interface supports English, French, Dutch and German. [Explore the three workspaces](https://smartappli.github.io/AIMER_2027/en/)
 
@@ -24,7 +25,7 @@ docker compose exec portal python manage.py initialize_workshop --email admin@ex
 
 3. Open the [central administration](http://localhost:8000/admin/). Create an active owner account, open **Website → Institutions → Add** and choose **Hospital**, **Research center** or **University**. The example workers serve `alpha.localhost`, `beta.localhost` and `gamma.localhost`. Each institution can create teams with their own subdomains, members and jobs.
 
-The scientific catalogue accepts an authorized Athena vocabulary ZIP. [Scientific search and Athena import](docs/knowledge.md)
+To try the multi-agent literature search, open **Scientific catalogue** on an institution’s dashboard. Choose **Segmentation**, enter `polyp segmentation` in **Public research keywords**, then expand a paper’s **Study evidence**. The portal shows the model, population, annotations, metrics and any documented external validation. Local retrieval works with the bundled corpus. Live arXiv and PubMed discovery, the Athena vocabulary, a private Ollama generator and Langfuse tracing each have their own configuration. [Check the running search service](docs/knowledge.md#verify-a-running-search)
 
 ## Share a model between hospitals
 
@@ -41,6 +42,7 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | Guide | Contents |
 | --- | --- |
 | [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
+| [Multi-agent scientific search](docs/knowledge.md) | Run a research query, inspect agent availability, trace citations, import Athena and evaluate recommendations across three hospitals |
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Counting benchmark](docs/benchmark.md) | Reproduce the synthetic baseline, interpret errors and evaluate private annotations |
