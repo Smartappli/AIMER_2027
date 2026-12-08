@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from imaging.workshop_ml.review_evidence import has_provenance, valid_site
+from imaging.workshop_ml.review_evidence import has_provenance, release_decision, valid_site
 
 from . import storage
 from .jobs import advance_round, eligible_models
@@ -101,9 +101,10 @@ def decide(pk, lease, report):
         valid_site(s, metrics) for s in sites.values()
     ):
         return 400
-    blocked = any(s["reasons"] for s in sites.values())
-    if report.get("decision") != ("quarantine" if blocked else "approved"):
+    decision = release_decision(sites)
+    if report.get("decision") != decision:
         return 400
+    blocked = decision == "quarantine"
     if not blocked:
         samples = report.get("samples")
         if type(samples) is not int or samples < 1:
