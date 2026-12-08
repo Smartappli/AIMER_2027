@@ -55,7 +55,7 @@ class StudyTests(HospitalFixtures):
     def join(self, browser, url, data="private-cases"):
         return browser.post(url, {"dataset": data, "epochs": 1})
 
-    def finish(self, tenant, job, success=True):
+    def finish(self, tenant, job, success=True, *, veto=None):
         self.assertEqual(
             jobs.update(
                 tenant,
@@ -74,6 +74,10 @@ class StudyTests(HospitalFixtures):
             report = approved(
                 assignment["origin"], baseline="a" * 64, aggregate=assignment["aggregate"]
             )
+            if veto:
+                site, reason = veto
+                report["sites"][site]["reasons"] = [reason]
+                report["decision"] = "quarantine"
             self.assertEqual(reviews.decide(job["id"], assignment["lease"], report), 200)
 
     def test_independent_models_authorization_retry_and_lineage(self):
@@ -159,6 +163,80 @@ class StudyTests(HospitalFixtures):
         for browser in (self.a, self.b, self.c):
             self.assertEqual(browser.get(url + "result/").status_code, 200)
         self.assertIsNone(jobs.claim(self.alpha))
+
+    def test_quarantined_aggregate_blocks_download_reuse_and_next_round_at_all_three_hospitals(
+        self,
+    ):
+        study, url = self.start(
+            "average", rounds="2", participants="alpha.localhost,beta.localhost,gamma.localhost"
+        )
+        participants = ((self.a, self.alpha), (self.b, self.beta), (self.c, self.gamma))
+        for browser, _ in participants:
+            self.assertEqual(self.join(browser, url).status_code, 302)
+        for _, hospital in participants:
+            self.finish(hospital, jobs.claim(hospital))
+
+        aggregate = jobs.claim(self.alpha)
+        self.assertEqual(len(aggregate["contributions"]), 3)
+        pk = aggregate["id"]
+        self.finish(self.alpha, aggregate, veto=("beta", "aggregation_mismatch"))
+        reviewed = study.training_jobs.get(pk=pk)
+        clean = approved(baseline=self.seed.review["digest"], aggregate=True)
+        self.assertEqual(reviews.decide(pk, str(reviewed.review_lease), clean), 409)
+        self.assertEqual(reviewed.state, ImagingJob.State.QUARANTINE)
+        self.assertFalse(study.training_jobs.filter(iteration=2).exists())
+        self.s3.reset_mock()
+        for browser, hospital in participants:
+            with self.subTest(hospital=hospital.schema_name):
+                self.assertIsNone(jobs.claim(hospital))
+                self.assertEqual(browser.get(url + "result/").status_code, 404)
+                self.assertEqual(browser.get(f"/workshop/result/{pk}/").status_code, 404)
+        self.assertEqual(self.a.post(self.base, {**self.form, "seed": pk}).status_code, 400)
+        self.s3.generate_presigned_url.assert_not_called()
+        self.s3.get_object.assert_not_called()
+
+    def test_quarantined_local_version_is_isolated_in_an_individual_study(self):
+        study, url = self.start(
+            "individual", participants="alpha.localhost,beta.localhost,gamma.localhost"
+        )
+        for browser in (self.a, self.b, self.c):
+            self.assertEqual(self.join(browser, url).status_code, 302)
+        for hospital in (self.alpha, self.beta, self.gamma):
+            assignment = jobs.claim(hospital)
+            self.finish(
+                hospital,
+                assignment,
+                veto=("alpha", "class_drift") if hospital == self.beta else None,
+            )
+        refused = study.training_jobs.get(hospital=self.beta)
+        self.assertEqual(refused.state, ImagingJob.State.QUARANTINE)
+        self.assertEqual(study.training_jobs.filter(state=ImagingJob.State.DONE).count(), 2)
+        for browser in (self.a, self.b, self.c):
+            self.assertEqual(browser.get(f"/workshop/result/{refused.pk}/").status_code, 404)
+        self.assertEqual(
+            self.b.post(self.base, {**self.form, "seed": str(refused.pk)}).status_code, 400
+        )
+        for browser, hospital in ((self.a, self.alpha), (self.c, self.gamma)):
+            self.assertEqual(
+                browser.get(
+                    f"/workshop/result/{study.training_jobs.get(hospital=hospital).pk}/"
+                ).status_code,
+                200,
+            )
+
+    def test_quarantined_predecessor_halts_a_successive_study(self):
+        study, url = self.start(
+            "successive", participants="alpha.localhost,beta.localhost,gamma.localhost"
+        )
+        self.assertEqual(self.join(self.a, url).status_code, 302)
+        self.finish(self.alpha, jobs.claim(self.alpha))
+        self.assertEqual(self.join(self.b, url).status_code, 302)
+        self.finish(self.beta, jobs.claim(self.beta), veto=("gamma", "regression.scanner.dice"))
+        self.assertEqual(self.join(self.c, url).status_code, 400)
+        self.assertFalse(study.training_jobs.filter(hospital=self.gamma).exists())
+        self.assertIsNone(jobs.claim(self.gamma))
+        for browser in (self.a, self.b, self.c):
+            self.assertEqual(browser.get(url + "result/").status_code, 404)
 
     def test_study_management_and_local_detector(self):
         self.assertContains(self.a.get(self.base), "Partager un modèle")
