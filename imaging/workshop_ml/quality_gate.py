@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from .quality_data import file_hash
-from .review_evidence import valid_site
+from .review_evidence import has_provenance, valid_site
 from .validation import alias, evaluate, relative_update
 
 
@@ -117,9 +117,13 @@ def collect(context, candidate, parent, sites, folder):
             != report["policy_digest"]
         ):
             raise ValueError("Site review uses a different policy")
-        if site == context["origin"] and not context["aggregate"] and not report["reasons"]:
-            if not report.get("data_version") or "class_shift" not in report["metrics"]:
-                raise ValueError("Missing site provenance")
+        if (
+            site == context["origin"]
+            and not context["aggregate"]
+            and not report["reasons"]
+            and not has_provenance(report)
+        ):
+            raise ValueError("Missing site provenance")
         reports[alias(site)] = report
     return reports
 
