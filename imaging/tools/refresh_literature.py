@@ -16,7 +16,7 @@ from langchain_community.retrievers import ArxivRetriever
 from langchain_community.utilities.pubmed import PubMedAPIWrapper
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from workshop_ml.catalog import ARXIV, EVIDENCE
+from workshop_ml.catalog import ARXIV, EVIDENCE, VERIFIED_DOIS
 
 # This publication is openly licensed. Include attribution alongside its abstract.
 PUBMED = {
@@ -48,9 +48,12 @@ def documentation():
             if section:
                 names = re.findall(r"^\|\s*`([^\x60]+)`\s*\|", section[1], re.M)
                 if names:
+                    paper_section = papers[1] if papers else ""
+                    refs = set(ARXIV.findall(paper_section))
+                    refs.update(doi for doi in VERIFIED_DOIS if f"({doi})" in paper_section)
                     families[Path(path).stem] = {
                         "models": sorted(set(names)),
-                        "papers": sorted(set(ARXIV.findall(papers[1]))) if papers else [],
+                        "papers": sorted(refs),
                     }
     if not families:
         raise ValueError("No architecture table found in the tagged timm documentation")
@@ -117,15 +120,53 @@ def write_json(path, data):
     temporary.replace(path)
 
 
+def update_catalog(output, docs):
+    """Keep the previous corpus and resolve newly documented identifiers before publishing the version."""
+    titles = json.loads((output / "papers.json").read_text(encoding="utf-8"))
+    corpus = json.loads((output / "articles.json").read_text(encoding="utf-8"))
+    references = {pid for family in docs["families"].values() for pid in family["papers"]}
+    new = {
+        pid
+        for pid in references - titles.keys() - corpus["articles"].keys()
+        if re.fullmatch(r"\d{4}\.\d{4,5}", pid)
+    }
+    incoming = arxiv_records(sorted(new)) if new else {}
+    if incoming.keys() != new:
+        raise RuntimeError(
+            "New timm references could not all be resolved. Previous catalogue retained."
+        )
+    titles.update({pid: record["title"] for pid, record in incoming.items()})
+    titles.update({doi: title for doi, title in VERIFIED_DOIS.items() if doi in references})
+    corpus["articles"].update(incoming)
+    corpus["unresolved"] = sorted(set(corpus["unresolved"]) - incoming.keys())
+    write_json(output / "papers.json", titles)
+    write_json(output / "articles.json", corpus)
+    write_json(output / "timm-docs.json", docs)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=EVIDENCE)
+    parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Refresh timm families and newly documented publications in the existing corpus",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     titles = json.loads((EVIDENCE / "papers.json").read_text(encoding="utf-8"))
     docs = documentation()
+    if args.catalog_only:
+        update_catalog(args.output, docs)
+        print(f"Refreshed timm {docs['version']} and {len(docs['families'])} documented families")
+        return
     ids = {pid for pid in titles if re.fullmatch(r"\d{4}\.\d{4,5}", pid)}
-    ids.update(pid for f in docs["families"].values() for pid in f["papers"])
+    ids.update(
+        pid
+        for f in docs["families"].values()
+        for pid in f["papers"]
+        if re.fullmatch(r"\d{4}\.\d{4,5}", pid)
+    )
     records = arxiv_records(sorted(ids))
     records.update(pubmed_records())
     missing = sorted(ids - records.keys())
