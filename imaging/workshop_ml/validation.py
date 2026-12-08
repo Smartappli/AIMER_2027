@@ -57,7 +57,16 @@ def check_inventory(meta, approved, threshold):
         or not all(re.fullmatch("[0-9a-f]{64}", h) for h in approved["image_hashes"])
     ):
         raise ReviewFailure("annotation_review")
-    previous = approved["previous_class_counts"]
+    shift = check_class_shift(
+        counts,
+        approved["previous_class_counts"],
+        threshold,
+        reviewed=approved.get("reviewed_drift") == approved["fingerprint"],
+    )
+    return samples, shift
+
+
+def check_class_shift(counts, previous, threshold, *, reviewed=False):
     if (
         not previous
         or not counts
@@ -70,9 +79,9 @@ def check_inventory(meta, approved, threshold):
     shift = max(
         abs(a / sum(counts) - b / sum(previous)) for a, b in zip(counts, previous, strict=True)
     )
-    if shift > threshold and approved.get("reviewed_drift") != approved["fingerprint"]:
+    if shift > threshold and not reviewed:
         raise ReviewFailure("class_drift")
-    return samples, shift
+    return shift
 
 
 def relative_update(candidate, baseline):
@@ -113,9 +122,31 @@ def segmentation_scores(model, cases):
             intersection += (positive & expected).sum().item()
             predicted += positive.sum().item()
             truth += expected.sum().item()
+    return {"dice": dice_from_counts(intersection, predicted, truth)}
+
+
+def dice_from_counts(intersection, predicted, truth):
     if not truth:
         raise ReviewFailure("insufficient_reference")
-    return {"dice": 2 * intersection / (predicted + truth)}
+    return 2 * intersection / (predicted + truth)
+
+
+def check_update(result, change, limit):
+    result["metrics"]["relative_update"] = change
+    if change > limit:
+        raise ReviewFailure("update_norm")
+
+
+def compare_holdout(result, before, after, limits):
+    for device, scores in after.items():
+        for metric, value in scores.items():
+            ref = before[device][metric]
+            result["metrics"].update(
+                {f"{device}.{metric}.reference": ref, f"{device}.{metric}.candidate": value}
+            )
+            loss = value - ref if metric == "mae" else ref - value
+            if loss > limits[metric]:
+                result["reasons"].append(f"regression.{device}.{metric}")
 
 
 def measure(profile, checkpoint, groups, meta, config):
@@ -185,10 +216,7 @@ def evaluate(context, candidate, parent, site, root):
             result["metrics"]["class_shift"] = shift
             result["data_version"] = alias(approved["version"])
         baseline = parent or reference_file(folder, config, "baseline")
-        update = relative_update(candidate, baseline)
-        result["metrics"]["relative_update"] = update
-        if update > limits["relative_update"]:
-            raise ReviewFailure("update_norm")
+        check_update(result, relative_update(candidate, baseline), limits["relative_update"])
         training_patients = {p for ds in datasets.values() for p in ds["patients"]}
         training_images = {h for ds in datasets.values() for h in ds["image_hashes"]}
         groups = collections.defaultdict(list)
@@ -212,15 +240,7 @@ def evaluate(context, candidate, parent, site, root):
             base_meta = source.metadata() or {}
         before = measure(profile, baseline, groups, base_meta, config)
         after = measure(profile, candidate, groups, meta, config)
-        for device, scores in after.items():
-            for metric, value in scores.items():
-                ref = before[device][metric]
-                result["metrics"].update(
-                    {f"{device}.{metric}.reference": ref, f"{device}.{metric}.candidate": value}
-                )
-                loss = value - ref if metric == "mae" else ref - value
-                if loss > limits[metric]:
-                    result["reasons"].append(f"regression.{device}.{metric}")
+        compare_holdout(result, before, after, limits)
     except ReviewFailure as error:
         result["reasons"].append(str(error))
     except OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError, SafetensorError:

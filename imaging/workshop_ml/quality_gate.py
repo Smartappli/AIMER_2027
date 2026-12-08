@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from .quality_data import file_hash
-from .review_evidence import has_provenance, valid_site
+from .review_evidence import has_provenance, release_decision, valid_site
 from .validation import alias, evaluate, relative_update
 
 
@@ -227,7 +227,5 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
             samples = 0
             first["reasons"].append("unknown_origin")
         result["samples"] = samples
-        result["decision"] = (
-            "quarantine" if any(r["reasons"] for r in reports.values()) else "approved"
-        )
+        result["decision"] = release_decision(reports)
         return result

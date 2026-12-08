@@ -1,0 +1,8 @@
+{
+  "revision": "three-hospital-segmentation-v1",
+  "sites": {
+    "alpha": {"previous_class_counts": [7600, 2400], "limits": {"class_shift": 0.09, "relative_update": 0.20, "dice": 0.055}},
+    "beta": {"previous_class_counts": [7000, 3000], "limits": {"class_shift": 0.10, "relative_update": 0.23, "dice": 0.065}},
+    "gamma": {"previous_class_counts": [8100, 1900], "limits": {"class_shift": 0.08, "relative_update": 0.22, "dice": 0.060}}
+  }
+}
