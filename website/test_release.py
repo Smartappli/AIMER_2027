@@ -65,7 +65,7 @@ class ReleaseTests(HospitalFixtures):
 
     def test_release_api_lease_evidence_and_quarantine(self):
         url = self.base + str(self.job.pk) + "/"
-        self.assertEqual(self.owner.get(f"/atelier/result/{self.job.pk}/").status_code, 404)
+        self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
         for token in ("trainer", "", "unknown"):
             self.assertEqual(
                 self.reviewer.post(
@@ -112,12 +112,12 @@ class ReleaseTests(HospitalFixtures):
         self.assertEqual(decide(blocked), 200)
         self.assertEqual(decide(blocked), 200)
         self.assertEqual(decide(report), 409)
-        self.assertEqual(self.owner.get(f"/atelier/result/{self.job.pk}/").status_code, 404)
-        self.assertNotContains(self.owner.get("/atelier/etudes/"), f'value="{self.job.pk}"')
-        self.assertContains(self.owner.get("/atelier/validation/"), "regression.scanner.dice")
+        self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+        self.assertNotContains(self.owner.get("/workshop/etudes/"), f'value="{self.job.pk}"')
+        self.assertContains(self.owner.get("/workshop/validation/"), "regression.scanner.dice")
         self.assertEqual(
             self.login(self.bob, "beta.localhost")
-            .get(f"/atelier/validation/{self.job.pk}/card/")
+            .get(f"/workshop/validation/{self.job.pk}/card/")
             .status_code,
             404,
         )
@@ -144,25 +144,25 @@ class ReleaseTests(HospitalFixtures):
         self.assertEqual(reviews.decide(second.pk, lease, {**report, "baseline": "other"}), 400)
         report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
         self.assertEqual(reviews.decide(second.pk, lease, report), 200)
-        rows = self.owner.get("/atelier/validation/").context["rows"]
+        rows = self.owner.get("/workshop/validation/").context["rows"]
         self.assertAlmostEqual(rows[0]["delta"], 0.05)
-        card = self.owner.get(f"/atelier/validation/{second.pk}/card/").json()
+        card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
 
     def test_four_languages_and_exercise_progress_is_separate_from_real_jobs(self):
         self.alpha.add_user(self.member)
         browser = self.login(self.member, "alpha.localhost")
-        path = "/atelier/demo/"
+        path = "/workshop/demo/"
         for lang, title in (
             ("en", "Practice workshop"),
-            ("fr", "Atelier de démonstration"),
-            ("de", "Übungswerkstatt"),
-            ("nl", "Oefenatelier"),
+            ("fr", "Workshop de démonstration"),
+            ("de", "Übungsworkshop"),
+            ("nl", "Oefenworkshop"),
         ):
             browser.post("/language/", {"language": lang})
             self.assertContains(browser.get(path), title)
-        self.assertEqual(browser.get("/atelier/validation/").status_code, 403)
+        self.assertEqual(browser.get("/workshop/validation/").status_code, 403)
         self.assertEqual(
             browser.post(path, {"step": "release", "answer": "hold"}).context["stage"], 0
         )

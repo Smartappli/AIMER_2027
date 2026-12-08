@@ -1,24 +1,41 @@
 from django.contrib.auth.views import LoginView, LogoutView
-from django.urls import path, reverse_lazy
+from django.urls import include, path, reverse_lazy
+from django.views.generic import RedirectView
 from django.views.i18n import set_language
 
 from . import evaluations, imaging_views, learning, studies, teams, views
 from .forms import TenantAuthenticationForm
 
 app_name = "website"
+workshop_urls = [
+    path("", imaging_views.workshop, name="workshop"),
+    path("demo/", learning.demo, name="demo"),
+    path("validation/", learning.history, name="history"),
+    path("validation/<uuid:pk>/card/", learning.card, name="card"),
+    path("etudes/", studies.index, name="studies"),
+    path("etudes/<uuid:pk>/", studies.detail, name="study"),
+    path("etudes/<uuid:pk>/edit/", studies.index, name="study-edit"),
+    path("etudes/<uuid:pk>/action/", studies.action, name="study-action"),
+    path("etudes/<uuid:pk>/result/", studies.result, name="study-result"),
+    path("progress/", imaging_views.progress, name="progress"),
+    path("result/<uuid:pk>/", imaging_views.result, name="result"),
+]
+legacy_workshop_urls = [
+    path(
+        str(route.pattern),
+        RedirectView.as_view(
+            pattern_name=f"website:{route.name}",
+            permanent=True,
+            preserve_request=True,
+            query_string=True,
+        ),
+    )
+    for route in workshop_urls
+]
 urlpatterns = [
     path("language/", set_language, name="set_language"),
-    path("atelier/", imaging_views.workshop, name="workshop"),
-    path("atelier/demo/", learning.demo, name="demo"),
-    path("atelier/validation/", learning.history, name="history"),
-    path("atelier/validation/<uuid:pk>/card/", learning.card, name="card"),
-    path("atelier/etudes/", studies.index, name="studies"),
-    path("atelier/etudes/<uuid:pk>/", studies.detail, name="study"),
-    path("atelier/etudes/<uuid:pk>/edit/", studies.index, name="study-edit"),
-    path("atelier/etudes/<uuid:pk>/action/", studies.action, name="study-action"),
-    path("atelier/etudes/<uuid:pk>/result/", studies.result, name="study-result"),
-    path("atelier/progress/", imaging_views.progress, name="progress"),
-    path("atelier/result/<uuid:pk>/", imaging_views.result, name="result"),
+    path("workshop/", include(workshop_urls)),
+    path("atelier/", include(legacy_workshop_urls)),
     path("modeles/evaluations/", evaluations.index, name="evaluations"),
     path("modeles/evaluations/<uuid:pk>/", evaluations.ballot, name="ballot"),
     path("modeles/", imaging_views.evidence, name="evidence"),

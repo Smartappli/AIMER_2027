@@ -7,8 +7,8 @@ import httpx
 from kb_fixtures import start
 from starlette.testclient import TestClient
 
-from atelier_ml import catalog, knowledge, terminology
-from atelier_ml.retrieval import retrieve
+from workshop_ml import catalog, knowledge, terminology
+from workshop_ml.retrieval import retrieve
 
 
 class CatalogueTests(unittest.TestCase):
@@ -74,7 +74,7 @@ class CatalogueTests(unittest.TestCase):
                 os.environ,
                 {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"},
             ),
-            patch("atelier_ml.knowledge.httpx.AsyncClient") as http,
+            patch("workshop_ml.knowledge.httpx.AsyncClient") as http,
         ):
             response = MagicMock()
             response.json.return_value = {

@@ -129,8 +129,8 @@ msgstr "Aanmelden"
 msgid "Outils de recherche"
 msgstr "Onderzoekstools"
 
-msgid "Atelier d’imagerie"
-msgstr "Beeldvormingsatelier"
+msgid "Imaging workshop"
+msgstr "Workshop beeldvorming"
 
 msgid "Catalogue scientifique"
 msgstr "Wetenschappelijke catalogus"
@@ -502,7 +502,7 @@ msgid "Abonnement"
 msgstr "Abonnement"
 
 msgid "Practice workshop"
-msgstr "Oefenatelier"
+msgstr "Oefenworkshop"
 
 msgid "Synthetic research data. Your answers are saved in this session."
 msgstr "Synthetische onderzoeksgegevens. Uw antwoorden worden in deze sessie opgeslagen."
@@ -619,7 +619,7 @@ msgid "Model cards"
 msgstr "Modelkaarten"
 
 msgid "Workshop help"
-msgstr "Hulp bij het atelier"
+msgstr "Hulp bij de workshop"
 
 msgid "Use paired images and masks for segmentation. For local detector training, choose an enrolled dataset. After training, open Validation history to inspect release evidence."
 msgstr "Koppel beelden en maskers voor segmentatie. Kies een goedgekeurde lokale dataset voor detectortraining. Bekijk na de training de vrijgave in de validatiegeschiedenis."

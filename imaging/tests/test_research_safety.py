@@ -11,7 +11,7 @@ import httpx
 from kb_fixtures import CASES, start, synthetic
 from starlette.testclient import TestClient
 
-from atelier_ml import agents, evidence, graph, guardrails, knowledge, literature, terminology
+from workshop_ml import agents, evidence, graph, guardrails, knowledge, literature, terminology
 
 
 class ResearchGuardTests(unittest.TestCase):

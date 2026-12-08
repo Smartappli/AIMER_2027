@@ -7,8 +7,8 @@ import statistics
 import time
 from pathlib import Path
 
-from atelier_ml.retrieval import ranked_papers
-from atelier_ml.terminology import connect
+from workshop_ml.retrieval import ranked_papers
+from workshop_ml.terminology import connect
 
 REFERENCE = Path(__file__).with_name("retrieval_reference.json")
 

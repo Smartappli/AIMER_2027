@@ -11,9 +11,9 @@ from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 from ultralytics import YOLO
 
-from atelier_ml import site_training, worker
-from atelier_ml.averaging import average_checkpoints
-from atelier_ml.training import network, save_model
+from workshop_ml import site_training, worker
+from workshop_ml.averaging import average_checkpoints
+from workshop_ml.training import network, save_model
 
 
 class SiteTrainingTests(unittest.TestCase):

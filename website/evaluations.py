@@ -16,7 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 from django_tenants.utils import get_public_schema_name
 
-from imaging.atelier_ml.descriptors import descriptors
+from imaging.workshop_ml.descriptors import descriptors
 
 from .models import Client, HospitalBallot, RecommendationPanel
 

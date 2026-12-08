@@ -18,7 +18,7 @@ RUN set -eu; set --; \
 
 FROM base
 COPY --from=dependencies /app/.venv /app/.venv
-COPY atelier_ml atelier_ml
+COPY workshop_ml workshop_ml
 COPY evidence evidence
 COPY tools/refresh_literature.py tools/refresh_literature.py
-CMD ["python","-m","atelier_ml.worker"]
+CMD ["python","-m","workshop_ml.worker"]

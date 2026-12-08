@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from psycopg import sql
 
-from atelier_ml import catalog, graph, terminology, vectors
+from workshop_ml import catalog, graph, terminology, vectors
 
 CASES = [
     {
