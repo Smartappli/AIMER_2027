@@ -96,7 +96,14 @@ def prepare(folder):
     writer.write(native)
     with closing(pypdfium2.PdfDocument(native)) as doc, closing(doc[0]) as pdf_page:
         with closing(pdf_page.render(scale=3)) as bitmap, bitmap.to_pil() as image:
-            image.convert("RGB").save(folder / "scan.pdf", format="PDF", resolution=216)
+            with image.convert("RGB") as rgb:
+                rgb.save(
+                    folder / "scan.pdf",
+                    format="PDF",
+                    resolution=216,
+                    creationDate=None,
+                    modDate=None,
+                )
 
 
 def read_native(path):
@@ -262,8 +269,16 @@ def main():
     if args.action == "prepare":
         prepare(folder)
     else:
-        for engine in [args.engine] if args.engine else ["pdfium", "docling"]:
+        hashes = {
+            name: hashlib.sha256((folder / f"{name}.pdf").read_bytes()).hexdigest()
+            for name in PAGES
+        }
+        engines = [args.engine] if args.engine else ["pdfium", "docling"]
+        for engine in engines:
             measure(engine, folder, args.repeats)
+            (folder / engine / "inputs.json").write_text(
+                json.dumps(hashes, indent=2), encoding="utf-8"
+            )
 
 
 if __name__ == "__main__":
