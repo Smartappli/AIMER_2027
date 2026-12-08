@@ -1,6 +1,7 @@
 """Release decisions on synthetic three-hospital data and frozen model checkpoints."""
 
 import json
+import math
 import os
 from unittest.mock import patch
 
@@ -101,7 +102,7 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 self.assertIn(reason, report["sites"]["alpha"]["reasons"])
 
     def test_incomplete_or_unavailable_evaluator_leaves_release_pending_until_retry(self):
-        healthy = quality_gate.assess(self.ctx, self.candidate)["sites"]["beta"]
+        healthy = quality_gate.assess(self.ctx, self.candidate)["sites"]["alpha"]
         metrics = healthy["metrics"]
         responses = {
             "unavailable": httpx.ReadTimeout("test evaluator offline"),
@@ -125,6 +126,14 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 "metrics": {**metrics, "instrument.dice.candidate": 1.1},
             },
             "missing policy digest": {**healthy, "policy_digest": ""},
+            "different pinned policy": {**healthy, "policy_digest": "0" * 64},
+            "missing data version": {**healthy, "data_version": ""},
+            "missing provenance metric": {
+                **healthy,
+                "metrics": {k: v for k, v in metrics.items() if k != "class_shift"},
+            },
+            "unbounded number": {**healthy, "metrics": {**metrics, "relative_update": 10**400}},
+            "wrong profile": {**healthy, "metrics": {**metrics, "instrument.mae.candidate": 2}},
         }
         job = {
             **self.ctx,
@@ -132,6 +141,7 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
             "contributions": [],
             "parent_model": None,
             "lease": "pending",
+            "previous_policies": {"alpha": healthy["policy_digest"]},
         }
         decisions = []
 
@@ -155,7 +165,7 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 with self.subTest(name=name):
 
                     def unavailable_site(url, **kwargs):
-                        if httpx.URL(url).host != "beta":
+                        if httpx.URL(url).host != "alpha":
                             return self.route(url, **kwargs)
                         if isinstance(response, httpx.HTTPError):
                             raise response
@@ -191,6 +201,105 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                     "missing_contributions",
                     [r for s in report["sites"].values() for r in s["reasons"]],
                 )
+
+    def test_segmentation_performance_and_update_norm_at_and_beyond_the_enrolled_limits(self):
+        model = self.network()
+        with torch.no_grad():
+            model.bias.fill_(-5)
+        training.save_model(model, self.candidate, "resnet18", "unet", 1, metadata(self.snapshot))
+        for site in SITES:
+            path = self.policy(site)
+            config = json.loads(path.read_text())
+            config["limits"]["relative_update"] = 10
+            path.write_text(json.dumps(config))
+        report = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(report["decision"], "approved")
+        metrics = report["sites"]["gamma"]["metrics"]
+        dice_loss = metrics["instrument.dice.reference"] - metrics["instrument.dice.candidate"]
+        path = self.policy("gamma")
+        original = path.read_text()
+        for metric, value, reason in (
+            ("dice", dice_loss, "regression.instrument.dice"),
+            ("relative_update", metrics["relative_update"], "update_norm"),
+        ):
+            with self.subTest(metric=metric):
+                self.assertGreater(value, 0)
+                config = json.loads(original)
+                config["limits"][metric] = value
+                path.write_text(json.dumps(config))
+                self.assertEqual(
+                    quality_gate.assess(self.ctx, self.candidate)["decision"], "approved"
+                )
+                config["limits"][metric] = math.nextafter(value, 0)
+                path.write_text(json.dumps(config))
+                report = quality_gate.assess(self.ctx, self.candidate)
+                self.assertEqual(report["decision"], "quarantine")
+                self.assertEqual(report["sites"]["gamma"]["reasons"], [reason])
+                self.assertTrue(all(not report["sites"][s]["reasons"] for s in ("alpha", "beta")))
+
+    def test_federated_weights_are_capped_and_contributor_evidence_must_match(self):
+        context = {**self.ctx, "aggregate": True, "origin": "round"}
+        aggregated = self.root / "aggregate.safetensors"
+        for sites, sizes, weights in (
+            (SITES[:2], [1, 100], [1, 1]),
+            (SITES, [100, 1, 1], [2, 1, 1]),
+            (SITES, [1, 100, 1], [1, 2, 1]),
+            (SITES, [1, 1, 100], [1, 1, 2]),
+        ):
+            with self.subTest(sizes=sizes):
+                parts = []
+                values = [0.125, 0.25, 0.375][: len(sites)]
+                for site, samples, value in zip(sites, sizes, values, strict=True):
+                    model = self.network()
+                    with torch.no_grad():
+                        model.bias.fill_(value)
+                    path = self.root / f"{site}.safetensors"
+                    training.save_model(model, path, "resnet18", "unet", samples)
+                    parts.append({"site": site, "samples": samples, "path": path})
+                average_checkpoints(
+                    self.network(),
+                    self.seed,
+                    [p["path"] for p in parts],
+                    aggregated,
+                    lambda *_: None,
+                    sizes,
+                )
+                expected = sum(v * w for v, w in zip(values, weights, strict=True)) / sum(weights)
+                self.assertEqual(load_file(str(aggregated))["bias"].item(), expected)
+                self.assertEqual(
+                    quality_gate.assess(context, aggregated, self.seed, parts)["decision"],
+                    "approved",
+                )
+
+        for name, parent, contributions, reason in (
+            ("missing parent", None, parts, "missing_baseline"),
+            ("one contributor", self.seed, parts[:1], "aggregation_mismatch"),
+            (
+                "repeated hospital",
+                self.seed,
+                [parts[0], {**parts[1], "site": "alpha"}, parts[2]],
+                "duplicate_or_unknown_hospital",
+            ),
+            (
+                "unenrolled hospital",
+                self.seed,
+                [*parts[:2], {**parts[2], "site": "unknown"}],
+                "duplicate_or_unknown_hospital",
+            ),
+            (
+                "unverified weight",
+                self.seed,
+                [*parts[:2], {**parts[2], "samples": 1}],
+                "aggregation_mismatch",
+            ),
+        ):
+            with self.subTest(issue=name):
+                report = quality_gate.assess(context, aggregated, parent, contributions)
+                self.assertEqual(report["decision"], "quarantine")
+                self.assertIn(reason, [r for s in report["sites"].values() for r in s["reasons"]])
+                if name == "unverified weight":
+                    self.assertCountEqual(report["diagnostics_unavailable"], ["alpha", "beta"])
+                    self.assertEqual(set(report["leave_one_out"]), {"gamma"})
 
     def test_one_hospital_veto_preserves_last_flower_broadcast_and_records_an_alert(self):
         gamma_policy = self.policy("gamma")
