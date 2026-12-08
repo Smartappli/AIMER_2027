@@ -115,7 +115,7 @@ def adjacent_captions(doc):
         if nearby and (len(nearby) == 1 or nearby[1][0] - nearby[0][0] > 4):
             candidates[nearby[0][1]].append(title)
     return [
-        text if text or len(choices) != 1 else choices[0]
+        text if TABLE_NUMBER.match(text) or len(choices) != 1 else choices[0]
         for text, choices in zip(captions, candidates, strict=True)
     ]
 
@@ -151,9 +151,17 @@ def inspect_tables(doc, cells):
     return receipts
 
 
-def convert_page(raw, page, plan):
+def read_document(stream, full_page, languages):
     from docling.datamodel.base_models import ConversionStatus, DocumentStream
 
+    engine = converter(full_page=full_page, languages=languages)
+    result = engine.convert(DocumentStream(name="page.pdf", stream=stream))
+    if result.status != ConversionStatus.SUCCESS:
+        raise ValueError("Incomplete Docling page")
+    return result.document, "docling-" + version("docling")
+
+
+def convert_page(raw, page, plan):
     if len(raw) > MAX_PDF:
         raise ValueError("PDF exceeds the extraction budget")
     stream = io.BytesIO()
@@ -166,17 +174,13 @@ def convert_page(raw, page, plan):
     languages = os.getenv("DOCLING_OCR_LANGUAGES", "eng,fra,nld,deu").split(",")
     if not languages or set(languages) - {"eng", "fra", "nld", "deu"}:
         raise ValueError("Unsupported OCR languages")
-    engine = converter(full_page=plan["ocr"], languages=languages)
-    result = engine.convert(DocumentStream(name="page.pdf", stream=stream))
-    if result.status != ConversionStatus.SUCCESS or set(result.document.pages) != {1}:
+    document, release = read_document(stream, plan["ocr"], languages)
+    if set(document.pages) != {1}:
         raise ValueError("Incomplete Docling page")
     text = ""
     if plan["ocr"]:
         text = " ".join(
-            result.document.export_to_markdown()
-            .replace("<!-- image -->", "")
-            .replace("\x00", "")
-            .split()
+            document.export_to_markdown().replace("<!-- image -->", "").replace("\x00", "").split()
         )
         if len(text) > 50_000:
             raise ValueError("OCR page text exceeds the extraction budget")
@@ -184,8 +188,8 @@ def convert_page(raw, page, plan):
             text = ""
     return {
         "text": text,
-        "metrics": inspect_tables(result.document, plan["cells"]),
-        "extractor": "docling-" + version("docling"),
+        "metrics": inspect_tables(document, plan["cells"]),
+        "extractor": release,
     }
 
 

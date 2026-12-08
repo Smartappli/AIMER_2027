@@ -74,8 +74,8 @@ def process_one(db):
                 )
                 db.execute("UPDATE kb.literature_watch SET status='indexed' WHERE pid=%s", (pid,))
             db.execute(
-                "UPDATE kb.pdf_enrichment SET completed=true,ocr_text=%s,last_error=NULL WHERE pid=%s AND page=%s",
-                (text, pid, page),
+                "UPDATE kb.pdf_enrichment SET completed=true,ocr_text=%s,extractor=%s,last_error=NULL WHERE pid=%s AND page=%s",
+                (text, result["extractor"], pid, page),
             )
     except Exception as error:
         LOG.warning("PDF enrichment retry for %s page %s (%s)", pid, page, type(error).__name__)

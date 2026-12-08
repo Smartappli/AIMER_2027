@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS kb.pdf_enrichment (
     PRIMARY KEY (pid, page)
 );
 CREATE INDEX IF NOT EXISTS pdf_enrichment_due ON kb.pdf_enrichment(next_attempt) WHERE NOT completed;
+ALTER TABLE kb.pdf_enrichment ADD COLUMN IF NOT EXISTS extractor text;
 CREATE TABLE IF NOT EXISTS kb.metric_extraction (
     sha256 text NOT NULL, page integer NOT NULL CHECK(page > 0),
     table_number integer NOT NULL CHECK(table_number > 0), row_number integer NOT NULL CHECK(row_number > 0),
