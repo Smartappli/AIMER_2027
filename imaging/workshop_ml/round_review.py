@@ -16,7 +16,7 @@ from .averaging import average_checkpoints
 from .quality_audit import flush, record
 from .quality_data import file_hash, metadata
 from .quality_gate import assess, endpoints
-from .training import save_model
+from .training import save_model_state
 
 
 def signature(key, challenge, site, inventory, arrays):
@@ -88,15 +88,14 @@ class RoundReview:
             )
         ):
             raise ValueError("Unverified hospital update")
-        self.model.load_state_dict(load_file(str(self.parent)))
-        with torch.no_grad():
-            for param, update in zip(self.model.parameters(), arrays, strict=True):
-                value = torch.from_numpy(update)
-                if value.shape != param.shape or value.dtype != param.dtype:
-                    raise ValueError("Incompatible hospital update")
-                param.copy_(value)
+        state = load_file(str(self.parent))
+        for (name, param), update in zip(self.model.named_parameters(), arrays, strict=True):
+            value = torch.from_numpy(update)
+            if value.shape != param.shape or value.dtype != param.dtype:
+                raise ValueError("Incompatible hospital update")
+            state[name] = value
         path = self.folder / (site + ".safetensors")
-        save_model(self.model, path, "resnet18", "unet", result.num_examples, metadata(inventory))
+        save_model_state(state, path, "resnet18", "unet", result.num_examples, metadata(inventory))
         return site, path
 
     def combine(self, number, results):

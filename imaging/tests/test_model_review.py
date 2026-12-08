@@ -1,106 +1,22 @@
-import io
 import json
 import os
-import tempfile
-import unittest
 import zipfile
 from contextlib import closing
-from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 import torch
 from mlflow import MlflowClient
 from PIL import Image
-from review_fixtures import SITES, segmentation_policies
-from starlette.testclient import TestClient
+from review_case import ThreeHospitalReviewCase
+from review_fixtures import SITES
 
 from workshop_ml import explain, quality_audit, quality_gate, release, training, validation
 from workshop_ml.federation import dataset_at_site
 from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
 
-class ReviewIntegrationTests(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
-        self.endpoints = {s: {"url": "http://" + s, "token": "fixture-" + s} for s in SITES}
-        self.uri = (self.root / "mlruns").as_uri()
-        self.enterContext(
-            patch.dict(
-                os.environ,
-                {
-                    "REVIEW_ENDPOINTS": json.dumps(self.endpoints),
-                    "QUALITY_AUDIT_DB": str(self.root / "audit.sqlite3"),
-                    "MLFLOW_TRACKING_URI": self.uri,
-                    "MLFLOW_ALLOW_FILE_STORE": "true",
-                },
-            )
-        )
-        for i, s in enumerate(SITES, 1):
-            folder = self.root / s
-            folder.mkdir()
-            image = Image.new("RGB", (32, 32), (i * 25, 32, 8))
-            image.save(folder / "image.png")
-            mask = Image.new("L", (32, 32))
-            mask.paste(255, (0, 0, i * 6, 32))
-            mask.save(folder / "mask.png")
-            (folder / "manifest.json").write_text(
-                json.dumps({"cases": [{"image": "image.png", "mask": "mask.png"}]})
-            )
-
-        def network(*_):
-            model = torch.nn.Conv2d(3, 1, 1)
-            with torch.no_grad():
-                model.weight.fill_(1)
-                model.bias.fill_(0.1)
-            return model
-
-        self.network = network
-        self.enterContext(patch.object(training, "network", network))
-        self.seed = segmentation_policies(self.root, network())
-        self.snapshot = segmentation_inventory(dataset_at_site(self.root / "alpha"))
-        self.candidate = self.root / "candidate"
-        training.save_model(
-            network(), self.candidate, "resnet18", "unet", 1, metadata(self.snapshot)
-        )
-        self.ctx = {
-            "id": "job",
-            "attempt": 1,
-            "round": 1,
-            "study": "synthetic-research",
-            "origin": "alpha",
-            "dataset": "federation",
-            "policy": "v1",
-            "profile": "unet-resnet18",
-            "aggregate": False,
-            "previous_policies": {},
-        }
-        self.client = self.enterContext(TestClient(quality_gate.app))
-        self.enterContext(patch.object(quality_gate.httpx, "post", side_effect=self.route))
-
-    def route(self, url, *, content, headers, **kwargs):
-        site = httpx.URL(url).host
-        body = content.read()
-        with zipfile.ZipFile(io.BytesIO(body)) as archive:
-            context = json.loads(archive.read("context"))
-            self.assertEqual(
-                context["dataset"], self.ctx["dataset"] if context["origin"] == site else ""
-            )
-        with patch.dict(
-            os.environ,
-            {
-                "REVIEW_SITE": site,
-                "REVIEW_ACCESS_TOKEN": self.endpoints[site]["token"],
-                "REVIEW_ROOT": str(self.root / "review" / site),
-            },
-        ):
-            return self.client.post("/evaluate", content=body, headers=headers)
-
-    def policy(self, site):
-        return self.root / "review" / site / "v1" / "unet-resnet18" / "policy.json"
-
+class ReviewIntegrationTests(ThreeHospitalReviewCase):
     def test_release_review_and_real_mlflow_quarantine_with_retry(self):
         decision = quality_gate.assess(self.ctx, self.candidate)
         self.assertEqual(decision["decision"], "approved")
@@ -310,24 +226,36 @@ class ReviewIntegrationTests(unittest.TestCase):
             review = RoundReview(self.network(), "study", self.root)
         arrays = [p.detach().numpy() for p in self.network().parameters()]
 
-        def result(arr):
+        def result(arr, number=1, examples=1):
             return SimpleNamespace(
                 parameters=ndarrays_to_parameters(arr),
-                num_examples=1,
+                num_examples=examples,
                 metrics={
                     "inventory": json.dumps(self.snapshot),
                     "site": "alpha",
                     "signature": signature(
-                        tokens["alpha"], review.run + ".1", "alpha", self.snapshot, arr
+                        tokens["alpha"], f"{review.run}.{number}", "alpha", self.snapshot, arr
                     ),
                 },
             )
 
-        for item in (result([arrays[0]]), result([arrays[1], arrays[0]]), result(arrays)):
-            if item.parameters.tensors == result(arrays).parameters.tensors:
-                item.metrics["signature"] = "mismatch"
-            with self.assertRaisesRegex(ValueError, "contribution"):
+        bad_signature = result(arrays)
+        bad_signature.metrics["signature"] = "mismatch"
+        unknown = result(arrays)
+        unknown.metrics["site"] = "unenrolled"
+        for reason, item in (
+            ("missing tensor", result(arrays[:-1])),
+            ("wrong shape", result(arrays[::-1])),
+            ("wrong dtype", result([a.astype("float64") for a in arrays])),
+            ("missing signature", bad_signature),
+            ("different round", result(arrays, number=2)),
+            ("sample count mismatch", result(arrays, examples=99)),
+            ("unenrolled site", unknown),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "contribution"):
                 review.combine(1, [(None, item)])
+        with self.assertRaisesRegex(ValueError, "contribution"):
+            review.combine(1, [(None, result(arrays)), (None, result(arrays))])
         with self.assertRaisesRegex(ValueError, "Missing hospital"):
             review.combine(1, [])
         gamma = self.policy("gamma")

@@ -15,6 +15,21 @@ Open **Practice workshop** from the authenticated institution header. Any instit
 
 Each evaluator accepts review requests using its own credential. Training workers cannot promote their own uploads. The release service freezes the attempt, gathers all three reports and reports the decision to the portal. A pending or quarantined model cannot advance a study or be downloaded as a released artifact. Each quarantine is persisted in the local SQLite journal before publication and replayed to the MLflow experiment `aimer/model-quality`. Run the Compose tracking profile or set MLFLOW_TRACKING_URI to an authorized server. Keep the quality-audit volume and monitor the pending queue. A service outage leaves the release pending until the lease can be claimed again.
 
+## Poisoning detection tests
+
+Alpha, Beta and Gamma each return a pass, a veto, or no report. The portal integration test submits all 27 combinations through the release API. One combination releases the checkpoint. Seven complete combinations place it in quarantine. The 19 combinations with a missing report leave the release pending. A decision labelled approved must agree with the site reports. [Release API tests](../website/test_release.py)
+
+| What the tests vary | What they verify |
+| --- | --- |
+| Training annotations and provenance | A revised mask with identical class counts requires a new review at each hospital. The tests exercise repeated reviewers, the class-drift threshold and a waiver bound to a particular inventory. |
+| Submitted tensors and contribution weights | Invalid tensors, sample counts, site identities and round signatures block promotion. Two-site and three-site examples verify the effective cap on a hospital's weight against the actual averaged tensor. |
+| Independent holdouts | A shared image or patient, a changed reference mask and an empty holdout raise distinct review failures. Segmentation runs exercise the exact Dice and update thresholds. A real Ultralytics detector and an untrained control exercise recall and count MAE on synthetic fields. |
+| Aggregate reconstruction | A changed frozen integer buffer is detected even with identical trainable weights. Duplicate or missing contributors and unverified counts are covered. When a leave-one-hospital-out diagnostic fails, the original quarantine still applies. |
+| Failures and recovery | An unavailable evaluator, incomplete device scores, a changed policy or unusable numeric evidence leave delivery pending. Flower preserves the last approved in-memory and on-disk model. The alert journal tests cover MLflow outages, retry and deduplication. |
+| Distribution in each study mode | Individual training isolates the refused version, successive training stops at the refused predecessor, and federated averaging blocks download and the next round at all three hospitals. |
+
+Run the imaging scenarios from `imaging/` with `uv run --locked python -m unittest discover -s tests -p test_poisoning_detection.py`. From the repository root, `uv run --locked python manage.py test website.test_release website.test_studies` runs the portal cases against PostgreSQL. The fixtures use synthetic images and enrolled research thresholds. A site-specific validation study is needed to estimate sensitivity and false-positive rates on hospital data. [Imaging scenarios](../imaging/tests/test_poisoning_detection.py) · [Native round and MLflow tests](../imaging/tests/test_model_review.py) · [Study-mode tests](../website/test_studies.py)
+
 ## Enroll a policy
 
 Mount each site's private review directory separately from training data. For example, a counter study uses `review/alpha/v1/count/policy.json`, with corresponding folders for Beta and Gamma. Segmentation profiles use `<decoder>-<encoder>`. Include a read-only local trusted detector template as `count.pt` at each review mount and on the central reference mount for counter aggregation. For native Flower, enroll `review/reference/segmentation.safetensors` as the trusted initial model. Provision unique tokens from the environment example. Use TLS and distinct operator identities for separate institutions.
