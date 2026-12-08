@@ -7,6 +7,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from psycopg.types.json import Jsonb
 
+from . import graph as knowledge_graph
 from . import terminology, vectors
 
 DEFAULTS = {
@@ -87,7 +88,7 @@ def projection(db, collection):
     return loaded
 
 
-def ranked_papers(db, query, mode="graph", limit=24):
+def ranked_papers(db, query, mode="graph", limit=24, diagnostics=None):
     lexical = [
         r[0]
         for r in db.execute(
@@ -110,7 +111,9 @@ def ranked_papers(db, query, mode="graph", limit=24):
         db.execute("SELECT point::text,pid FROM kb.paper WHERE point=ANY(%s::uuid[])", (ids,))
     )
     dense = [mapped[uid] for uid in ids if uid in mapped]
-    graph = terminology.paths(db, query) if mode == "graph" else {}
+    graph, status = knowledge_graph.paths(db, query) if mode == "graph" else ({}, "disabled")
+    if diagnostics is not None:
+        diagnostics["graph_status"] = status
     ranks = Counter()
     for results in (lexical, dense, graph):
         for i, pid in enumerate(results):
@@ -144,7 +147,7 @@ def hydrate(db, ids, graph, ranked):
     return [found[i] for i in ids]
 
 
-def retrieve(db, goal, query="", limit=8, *, mode="graph", model_only=False):
+def retrieve(db, goal, query="", limit=8, *, mode="graph", model_only=False, diagnostics=None):
     query = query.strip()[:160]
     if not query:
         wanted = DEFAULTS.get(goal, [])
@@ -169,7 +172,7 @@ def retrieve(db, goal, query="", limit=8, *, mode="graph", model_only=False):
         return hydrate(db, [i for i, g in exact if goal == "all" or g == goal][:limit], {}, [])
     if not vectors.tokens(query):
         return []
-    ranked, graph = ranked_papers(db, query, mode)
+    ranked, graph = ranked_papers(db, query, mode, diagnostics=diagnostics)
     ids = [
         r[0]
         for r in db.execute(

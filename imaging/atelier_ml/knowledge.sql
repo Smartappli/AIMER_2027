@@ -58,3 +58,7 @@ CREATE TABLE IF NOT EXISTS kb.mention (
     concept_id integer NOT NULL, pid text REFERENCES kb.paper ON DELETE CASCADE,
     PRIMARY KEY(concept_id,pid)
 );
+CREATE TABLE IF NOT EXISTS kb.graph_release (
+    singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+    edition text NOT NULL, corpus text NOT NULL, vocabulary text NOT NULL, format integer NOT NULL
+);
