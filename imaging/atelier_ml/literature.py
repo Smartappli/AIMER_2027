@@ -13,6 +13,7 @@ from langchain_community.retrievers import ArxivRetriever, PubMedRetriever
 from requests.adapters import HTTPAdapter
 
 from .catalog import publication_url
+from .guardrails import safe_title
 
 TOPICS = {
     "count": "object detection counting in medical images",
@@ -59,7 +60,7 @@ class PublicPubMed(PubMedRetriever):
             ids = [
                 uid
                 for uid in response.json()["esearchresult"]["idlist"]
-                if re.fullmatch(r"[0-9]+", uid)
+                if re.fullmatch(r"[0-9]{1,9}", uid)
             ]
             if not ids:
                 return
@@ -77,6 +78,11 @@ class PublicPubMed(PubMedRetriever):
                     yield self._parse_article(uid, {"PubmedArticleSet": {"PubmedArticle": article}})
 
 
+def published_date(value):
+    value = str(value)
+    return value if re.fullmatch(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?", value) else ""
+
+
 @lru_cache(maxsize=128)
 def citations(source, query, hour):
     retriever = (
@@ -89,7 +95,7 @@ def citations(source, query, hour):
         meta = doc.metadata
         if source == "arxiv":
             match = re.fullmatch(
-                r"https?://arxiv\.org/abs/([a-z.-]+/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?",
+                r"https?://arxiv\.org/abs/([a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?",
                 meta.get("Entry ID", ""),
             )
             if not match:
@@ -99,17 +105,17 @@ def citations(source, query, hour):
             pid = match[1]
         else:
             uid = str(meta.get("uid", ""))
-            if not uid.isascii() or not uid.isdigit():
+            if not re.fullmatch(r"[0-9]{1,9}", uid):
                 continue
             pid = "pmid:" + uid
         title = meta.get("Title")
-        if isinstance(title, str) and title.strip():
+        if safe_title(title):
             found[pid] = {
                 "id": pid,
                 "title": " ".join(title.split())[:600],
                 "url": publication_url(pid),
                 "source": source,
-                "published": str(meta.get("Published", "")),
+                "published": published_date(meta.get("Published", "")),
             }
     return list(found.values())
 
