@@ -6,6 +6,10 @@ import sys
 DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference|candidate)")
 
 
+def release_decision(sites):
+    return "quarantine" if any(site["reasons"] for site in sites.values()) else "approved"
+
+
 def valid_site(entry, required_metrics):
     if not isinstance(entry, dict) or not isinstance(entry.get("reasons"), list):
         return False

@@ -5,7 +5,28 @@ import unicodedata
 
 GOALS = {"segmentation", "classification", "count"}
 FORMATS = {"2d", "slide", "volume"}
+EXPECTED_ANNOTATIONS = {
+    "segmentation": "masks",
+    "classification": "image_labels",
+    "count": "instances",
+}
+PROFILE_STATES = {"unprofiled", "ready", "partial", "missing", "mask_grid", "mixed_format"}
 LANGUAGES = {"en", "fr", "nl", "de"}
+AUDIENCES = {
+    "general": "Study team",
+    "clinician": "Physician",
+    "researcher": "Researcher",
+    "analyst": "Data analyst",
+}
+ANNOTATIONS = {
+    "unknown": "To be specified",
+    "masks": "Pixel masks",
+    "image_labels": "One label per image",
+    "instances": "Boxes or polygons per object",
+    "points": "One point per object",
+    "counts": "Total count per image",
+    "none": "Unlabelled images",
+}
 SENSITIVE = re.compile(
     r"@|://|www\.|[<>\\{}]|\b(?:mrn|niss|insz|iban|dob|patient\s*(?:id|number|name)|"
     r"numéro national|date de naissance|rijksregisternummer|geboortedatum|geburtsdatum|"
@@ -32,7 +53,17 @@ def descriptors(params, *, search=False):
     keys = (
         {"q", "public_query"}
         if search
-        else {"goal", "format", "lang", "model", "public_query", "q"}
+        else {
+            "goal",
+            "format",
+            "lang",
+            "model",
+            "public_query",
+            "q",
+            "audience",
+            "annotations",
+            "data_status",
+        }
     )
     if not isinstance(params, dict) or set(params) - keys:
         raise ValueError("Invalid research descriptor")
@@ -44,13 +75,23 @@ def descriptors(params, *, search=False):
     topic = data.get("public_query", "")
     goal = "all" if search else data.get("goal", "segmentation")
     fmt, lang = data.get("format", "2d"), data.get("lang", "fr")
-    if (not search and goal not in GOALS) or fmt not in FORMATS or lang not in LANGUAGES:
+    audience, annotations = data.get("audience", "general"), data.get("annotations", "unknown")
+    data_status = data.get("data_status", "unprofiled")
+    if (
+        (not search and goal not in GOALS)
+        or fmt not in FORMATS
+        or lang not in LANGUAGES
+        or audience not in AUDIENCES
+        or annotations not in ANNOTATIONS
+        or data_status not in PROFILE_STATES
+    ):
         raise ValueError("Invalid research descriptor")
     if data.get("model") and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._+\-]*", data["model"]):
         raise ValueError("Invalid model identifier")
     if topic and re.search(r"(?<!\d)\d{7,}(?!\d)", topic):
         raise ValueError("Use public keywords")
-    query = data.get("model") or topic or data.get("q", "")
+    question = data.get("q", "")
+    query = data.get("model") or question or topic
     return {
         "goal": goal,
         "format": fmt,
@@ -58,4 +99,8 @@ def descriptors(params, *, search=False):
         "query": query,
         "model_only": bool(data.get("model")),
         "public_query": topic,
+        "question": question,
+        "audience": audience,
+        "annotations": annotations,
+        "data_status": data_status,
     }

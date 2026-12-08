@@ -52,6 +52,7 @@ urlpatterns = [
     path("modeles/evaluations/", evaluations.index, name="evaluations"),
     path("modeles/evaluations/<uuid:pk>/", evaluations.ballot, name="ballot"),
     path("modeles/", imaging_views.evidence, name="evidence"),
+    path("modeles/articles/<str:digest>.pdf", imaging_views.literature_pdf, name="literature-pdf"),
     path("api/v1/jobs/claim/", imaging_views.worker, name="claim"),
     path("api/v1/jobs/<uuid:pk>/", imaging_views.worker, name="update-job"),
     path("", views.dashboard, name="dashboard"),

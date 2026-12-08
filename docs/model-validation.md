@@ -48,6 +48,10 @@ Use the same canonical training inventory implementation as the trainer in `work
 
 Approve the SHA-256 of every trusted Ultralytics template before loading it. Supply the verified digest in COUNT_WEIGHTS_SHA256 or a read-only file named `count.pt.sha256` next to `count.pt`. The loader checks a private copy before passing it to Ultralytics. Only the institution's model custodian may change the approved digest. Federated participants exchange safetensors.
 
+## Investigate a change in category labels
+
+The three-hospital benchmark reports false positives on benign case-mix changes and sensitivity to category frequency and coding incidents. A prevalence change can be genuine. If reviewers confirm a coding error against an independently approved label mapping, correct the source in a new dataset version, retrain from the last approved checkpoint and repeat the three-site review. Unresolved label ambiguity stays in quarantine. [Measurement protocol and baseline](benchmark.md#three-hospital-poisoning-detection)
+
 ## Explain a case locally
 
 In the imaging environment, run `python -m workshop_ml.explain reviewed.safetensors image.png annotation.png private-output --patch 0`. Use a reviewed binary segmentation model and aligned image and mask. The command writes a foreground probability map, a signed occlusion-sensitivity map and JSON with input-window coordinates, checkpoint digest and measured values. It measures the change in mean foreground probability inside the annotated region when each grid cell is replaced by the per-channel mean. Red denotes a probability decrease and blue an increase. Values depend on the ROI, perturbation and preprocessing. Investigate acquisition artifacts and validate with domain experts. A heatmap does not establish a causal or diagnostic relationship.

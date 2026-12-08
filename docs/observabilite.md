@@ -33,6 +33,8 @@ The local MLflow UI is for operators. Configure MLflow authentication and author
 
 Set `MLFLOW_TRACKING_URI` in the benchmark process to log the public synthetic protocol in `aimer/benchmark/comptage`. It records the commit, protocol hashes, precision, recall, mean absolute error and latency. For a private manifest, set `MLFLOW_BENCHMARK_EXPERIMENT` to select the destination explicitly.
 
+The three-hospital replay logs each successful execution to `aimer/benchmark/poisoning`. Compare `subtle.detection.rate`, `coordinated.detection.rate` and `rounds.false_positive.rate` together with their `.total`, `.low95` and `.high95` siblings. The `series` parameter identifies the cohort and policy, and `step_N_commit` identifies each historical point. A tracking write failure fails the benchmark. [Reproduce the cohort and open the tracking UI](benchmark.md#three-hospital-poisoning-detection)
+
 ## Worker resources and network traffic
 
 Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. MLflow records a final snapshot on successful and failed attempts when tracking is configured. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)

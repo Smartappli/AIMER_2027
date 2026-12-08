@@ -19,6 +19,14 @@ class Source:
     planes: int
     region: object
     affine: object = None
+    format: str = "2d"
+
+    def same_grid(self, other):
+        return (
+            (self.width, self.height, self.planes) == (other.width, other.height, other.planes)
+            and (self.affine is None) == (other.affine is None)
+            and (self.affine is None or np.allclose(self.affine, other.affine))
+        )
 
 
 @contextmanager
@@ -33,14 +41,14 @@ def open_image(path, mask=False):
         def read(z, x, y, w, h):
             return np.asarray(img.dataobj[x : x + w, y : y + h, z]).T
 
-        yield Source(*img.shape, read, img.affine)
+        yield Source(*img.shape, read, img.affine, "volume")
     elif name.endswith((".svs", ".tif", ".tiff")) and openslide.OpenSlide.detect_format(path):
         with openslide.OpenSlide(path) as slide:
 
             def tile(z, x, y, w, h):
                 return np.asarray(slide.read_region((x, y), 0, (w, h)).convert("RGB"))
 
-            yield Source(*slide.dimensions, 1, tile)
+            yield Source(*slide.dimensions, 1, tile, format="slide")
     elif name.endswith(".dcm"):
         ds = pydicom.dcmread(path)
         if int(ds.get("NumberOfFrames", 1)) != 1:

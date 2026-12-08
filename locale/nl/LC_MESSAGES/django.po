@@ -1008,3 +1008,93 @@ msgstr "Geen overeenkomende passage in deze kennisbank."
 
 msgid "Read the matching passages"
 msgstr "Overeenkomende passages lezen"
+
+msgid "Study team"
+msgstr "Onderzoeksteam"
+
+msgid "Physician"
+msgstr "Arts"
+
+msgid "Researcher"
+msgstr "Onderzoeker"
+
+msgid "Data analyst"
+msgstr "Data-analist"
+
+msgid "To be specified"
+msgstr "Nog te bepalen"
+
+msgid "Pixel masks"
+msgstr "Pixelmaskers"
+
+msgid "One label per image"
+msgstr "Eén label per beeld"
+
+msgid "Boxes or polygons per object"
+msgstr "Kaders of polygonen per object"
+
+msgid "One point per object"
+msgstr "Eén punt per object"
+
+msgid "Total count per image"
+msgstr "Totaal aantal per beeld"
+
+msgid "Unlabelled images"
+msgstr "Beelden zonder annotaties"
+
+msgid "Available annotations"
+msgstr "Beschikbare annotaties"
+
+msgid "Reading perspective"
+msgstr "Perspectief"
+
+msgid "What do you want to measure or predict?"
+msgstr "Wat wilt u meten of voorspellen?"
+
+msgid "Describe the research objective without patient identifiers. Your question stays in the local search."
+msgstr "Beschrijf het onderzoeksdoel zonder patiëntidentificatie. Uw vraag blijft binnen de lokale zoekfunctie."
+
+msgid "With a private base selected, only the structured choices go to the public catalogue."
+msgstr "Bij een privékennisbank worden alleen de gestructureerde keuzes naar de openbare catalogus gestuurd."
+
+msgid "Models to compare"
+msgstr "Te vergelijken modellen"
+
+msgid "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate."
+msgstr "De beoordeelde studies in de catalogus leveren onvoldoende bewijs voor deze vraag. De literatuurlijst hieronder helpt u verder te zoeken."
+
+msgid "The selected annotations do not directly support training for this task in the workshop."
+msgstr "Voor training op deze taak in de workshop moeten de gekozen annotaties worden verduidelijkt of aangevuld."
+
+msgid "Confirm the available annotations before training these candidates."
+msgstr "Controleer de beschikbare annotaties voordat u deze modellen traint."
+
+msgid "Local input profile (optional JSON)"
+msgstr "Lokaal gegevensprofiel (optioneel JSON-bestand)"
+
+msgid "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search."
+msgstr "Maak het profiel lokaal op basis van uw beelden. Voeg het geaggregeerde rapport toe om voor deze zoekopdracht het formaat, de afmetingen en de annotaties te controleren."
+
+msgid "Input data profile"
+msgstr "Profiel van de invoergegevens"
+
+msgid "Width × height in pixels"
+msgstr "Breedte × hoogte in pixels"
+
+msgid "Planes per image"
+msgstr "Vlakken per beeld"
+
+msgid "Check image and mask alignment before comparing segmentation models."
+msgstr "Controleer of beelden en maskers zijn uitgelijnd voordat u segmentatiemodellen vergelijkt."
+
+msgid "Split the dataset by image format before choosing a pipeline."
+msgstr "Splits de gegevens op beeldformaat voordat u een verwerkingsmethode kiest."
+
+msgid "Identify the labelled subset or complete the annotations for the selected task."
+msgstr "Selecteer de geannoteerde subset of vul de annotaties voor de gekozen taak aan."
+
+msgid "Passages from the research PDF library"
+msgstr "Passages uit de wetenschappelijke PDF-bibliotheek"
+
+msgid "Download the archived PDF"
+msgstr "Gearchiveerde PDF downloaden"
