@@ -31,6 +31,17 @@ class CatalogueTests(unittest.TestCase):
                 0,
             )
             self.assertIn("ResNet", str(retrieve(db, "classification", "resnet18")))
+            for name, reference in (
+                ("emo_1m", "2301.01146"),
+                ("emo2_1m", "2412.06674"),
+                ("tinynext_t", "https://doi.org/10.1109/ICCV51701.2025.01852"),
+            ):
+                with self.subTest(model=name):
+                    response = self.api.get(
+                        "/recommend", params={"model": name, "goal": "classification"}
+                    ).json()
+                    result = next(row for row in response["matches"] if row["model"] == name)
+                    self.assertIn(reference, [item["id"] for item in result["references"]])
             self.assertEqual(retrieve(db, "all", "?"), [])
             self.assertIn("ieeexplore", str(retrieve(db, "segmentation", "manet")))
             refs = retrieve(db, "classification", "csatv2")[0]["references"]

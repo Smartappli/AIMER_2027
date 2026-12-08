@@ -593,6 +593,23 @@
         "2305.07027"
       ]
     },
+    "emo": {
+      "models": [
+        "emo2_1m",
+        "emo2_20m",
+        "emo2_2m",
+        "emo2_5m",
+        "emo2_5m_512",
+        "emo_1m",
+        "emo_2m",
+        "emo_5m",
+        "emo_6m"
+      ],
+      "papers": [
+        "2301.01146",
+        "2412.06674"
+      ]
+    },
     "eva": {
       "models": [
         "eva02_base_patch14_224",
@@ -1752,6 +1769,16 @@
         "2207.10666"
       ]
     },
+    "tinynext": {
+      "models": [
+        "tinynext_m",
+        "tinynext_s",
+        "tinynext_t"
+      ],
+      "papers": [
+        "https://doi.org/10.1109/ICCV51701.2025.01852"
+      ]
+    },
     "tnt": {
       "models": [
         "tnt_b_patch16_224",
@@ -2189,5 +2216,5 @@
       ]
     }
   },
-  "version": "1.0.31"
+  "version": "1.0.32"
 }
