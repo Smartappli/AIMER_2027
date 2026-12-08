@@ -1,0 +1,7 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Research sources" %}{% endblock %}
+{% block content %}
+    <p role="alert">{% translate "The institutional source could not be verified." %}</p>
+    <a href="{% url 'website:libraries' %}">{% translate "Workspace knowledge bases" %}</a>
+{% endblock %}

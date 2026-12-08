@@ -52,6 +52,9 @@ MODEL_REVIEW_TOKEN = os.environ.get("MODEL_REVIEW_TOKEN", "")
 MODEL_REVIEW_POLICY = os.environ.get("MODEL_REVIEW_POLICY", "v1")
 MODEL_REVIEW_SITES = tuple(os.environ.get("MODEL_REVIEW_SITES", "alpha,beta,gamma").split(","))
 KNOWLEDGE_URL = os.environ.get("KNOWLEDGE_URL", "http://127.0.0.1:8010")
+WORKSPACE_QDRANT_URL = os.environ.get("QDRANT_URL", "")
+WORKSPACE_QDRANT_KEY = os.environ.get("QDRANT_API_KEY", "")
+WORKSPACE_VECTOR_COLLECTION = "aimer_workspace_passages_v1"
 ORTHANC_TENANTS = set(filter(None, os.environ.get("ORTHANC_TENANTS", "").split(",")))
 FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
 
@@ -60,6 +63,7 @@ FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
 
 SHARED_APPS = [
     'django_tenants',
+    'django.contrib.postgres',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

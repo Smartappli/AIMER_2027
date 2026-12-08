@@ -1,5 +1,7 @@
 # AIMER 2027 · Medical imaging research workshop
 
+[![Qdrant 1.20.3](https://img.shields.io/badge/Qdrant-1.20.3-DC244C)](compose.knowledge.yaml) [![Neo4j Community 5.26.34](https://img.shields.io/badge/Neo4j%20Community-5.26.34-1674A5)](compose.knowledge.yaml)
+
 [![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
 [![Retrieval benchmark — Recall@5 and MRR@5](https://img.shields.io/badge/retrieval_benchmark-Recall%405_%C2%B7_MRR%405-285866)](docs/knowledge.md#compare-retrieval-over-time) [![Daily Dependabot updates](https://img.shields.io/badge/Dependabot-daily-0755AD)](.github/dependabot.yml) [![Portal languages — EN, FR, NL and DE](https://img.shields.io/badge/portal_languages-EN_%C2%B7_FR_%C2%B7_NL_%C2%B7_DE-326555)](https://smartappli.github.io/AIMER_2027/en/)
 
@@ -45,6 +47,7 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 | [Verification and deployment status](docs/verification.md) | Tested research workflows, catalogue coverage and evidence still needed at each institution |
 | [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
 | [Multi-agent scientific search](docs/knowledge.md) | Run a research query, inspect agent availability, trace citations, import Athena and evaluate recommendations across three hospitals |
+| [Workspace knowledge bases](docs/knowledge.md#workspace-knowledge-bases) | Curate personal, group or institution-wide research sources and get private answers with passage citations |
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Imaging benchmarks](docs/benchmark.md) | Reproduce the segmentation, classification and counting baselines, inspect quality over time and evaluate private count annotations |
