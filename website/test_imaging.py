@@ -198,12 +198,32 @@ class WorkshopTests(HospitalFixtures):
         self.assertContains(member.get("/modeles/"), "Catalogue")
         with patch("website.imaging_views.httpx.AsyncClient") as client:
             response = MagicMock()
-            response.json.return_value = {"guidance": "Test evidence", "matches": []}
+            response.json.return_value = {
+                "guidance": "Test evidence",
+                "catalog_status": "ok",
+                "vector_status": "unavailable",
+                "generation_status": "unavailable",
+                "matches": [
+                    {
+                        "model": "unet",
+                        "references": [
+                            {
+                                "title": "Public study",
+                                "url": "https://arxiv.org/abs/1505.04597",
+                                "also_found_by": "arXiv",
+                            }
+                        ],
+                    }
+                ],
+            }
             get = AsyncMock(return_value=response)
             client.return_value.__aenter__.return_value.post = get
-            self.assertContains(
-                member.get("/modeles/?goal=count&public_query=microscopy"), "Test evidence"
-            )
+            page = member.get("/modeles/?goal=count&public_query=microscopy")
+            self.assertContains(page, "Test evidence")
+            self.assertContains(page, "recherche vectorielle est indisponible")
+            self.assertContains(page, "générateur privé est indisponible")
+            self.assertContains(page, "Également trouvé par arXiv")
+            self.assertFalse(client.call_args.kwargs["trust_env"])
             call = get.await_args
             assert call is not None
             self.assertEqual(call.kwargs["json"]["public_query"], "microscopy")

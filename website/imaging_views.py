@@ -244,7 +244,7 @@ async def evidence(request):
             error, status = _("Use research descriptors without personal identifiers."), 400
         else:
             try:
-                async with httpx.AsyncClient(timeout=30) as session:
+                async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
                         f"{settings.KNOWLEDGE_URL}/recommend", json=params
                     )
