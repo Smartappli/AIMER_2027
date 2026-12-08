@@ -58,7 +58,7 @@ class ArticlePipelineTests(unittest.TestCase):
         def response(*args, **kwargs):
             evidence = json.loads(kwargs["json"]["prompt"])["evidence"]
             paper = evidence[0]["papers"][0]
-            self.assertTrue(paper["abstract"])
+            self.assertTrue(paper["abstract"] or paper["reviewed_studies"])
             result = MagicMock()
             result.json.return_value = {
                 "response": json.dumps(

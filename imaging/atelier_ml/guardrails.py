@@ -30,7 +30,7 @@ def public_topic(topic):
 
 
 def safe_title(title):
-    return isinstance(title, str) and bool(title.strip()) and safe_text(title, 600)
+    return safe_text(title, 600) and bool(title.strip())
 
 
 def public_reference(pid):
