@@ -1,11 +1,13 @@
 # AIMER 2027 · Medical imaging research workshop
 
-[![Qdrant 1.20.3](https://img.shields.io/badge/Qdrant-1.20.3-DC244C)](compose.knowledge.yaml) [![Neo4j Community 5.26.34](https://img.shields.io/badge/Neo4j%20Community-5.26.34-1674A5)](compose.knowledge.yaml)
+[![Qdrant 1.20.3](https://img.shields.io/badge/Qdrant-1.20.3-DC244C)](compose.knowledge.yaml) [![Neo4j Community 5.26.35](https://img.shields.io/badge/Neo4j%20Community-5.26.35-1674A5)](compose.knowledge.yaml)
 
 [![Django checks](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/ci.yml) [![Imaging tests and counting benchmark](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml/badge.svg?branch=main)](https://github.com/Smartappli/AIMER_2027/actions/workflows/imaging.yml) [![Coverage gate — 90% of lines and branches](https://img.shields.io/badge/coverage%20gate-%E2%89%A590%25-276749)](CONTRIBUTING.md#coverage) [![Imaging Python 3.15.2](https://img.shields.io/badge/imaging%20Python-3.15.2-3776AB)](imaging/pyproject.toml) [![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1)](compose.yaml) [![License — AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-62397E)](LICENSE)
 [![Retrieval benchmark — Recall@5 and MRR@5](https://img.shields.io/badge/retrieval_benchmark-Recall%405_%C2%B7_MRR%405-285866)](docs/knowledge.md#compare-retrieval-over-time) [![Daily Dependabot updates](https://img.shields.io/badge/Dependabot-daily-0755AD)](.github/dependabot.yml) [![Portal languages — EN, FR, NL and DE](https://img.shields.io/badge/portal_languages-EN_%C2%B7_FR_%C2%B7_NL_%C2%B7_DE-326555)](https://smartappli.github.io/AIMER_2027/en/)
 
 AIMER2027 gives physicians and researchers at hospitals, research centers and universities a private medical imaging workspace. Clinical departments, laboratories and faculties can run their own teams. Train a segmentation model on paired images and masks, count objects in tissue images, or find the paper behind a model. The interface supports English, French, Dutch and German. [Explore the three workspaces](https://smartappli.github.io/AIMER_2027/en/)
+
+New to imaging research? [Try a worked example](docs/first-visit.md) or [paint a mask, select a region and count objects](docs/image-annotation.md) with the built-in synthetic image. Hospital operators can [compare installation modes](docs/hospital-installation.md) and [configure encrypted three-site averaging](docs/secure-aggregation.md).
 
 | Research task | What you can do |
 | --- | --- |
@@ -16,6 +18,10 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 | Follow an experiment | Owners see progress and download completed results on their own subdomain. Operators can use MLflow for experiments and Langfuse for the literature search. |
 
 ## Run the workshop
+
+For an institution, open `install-hospital.cmd` on Windows or `install-hospital.command` on macOS and Linux. The graphical assistant can deploy an independent portal or connect a compute node to an existing hospital. [Hospital installation guide](docs/hospital-installation.md)
+
+The following steps launch the three-institution demonstration.
 
 1. Install Docker with Compose. Copy `.env.example` to `.env` and set the independent service credentials as described in the [installation guide](docs/exploitation.md#start-with-docker).
 2. Start the services and create the public administrator. The second command prompts for a password.
@@ -41,9 +47,13 @@ The portal exchanges model tensors. Study images, masks and detection labels sta
 
 ## Documentation
 
+Read the workshop guides in [English](docs/README.md), [français](docs/fr/README.md), [Nederlands](docs/nl/README.md) or [Deutsch](docs/de/README.md). Each guide links to the same topic in the other languages.
+
 | Guide | Contents |
 | --- | --- |
 | [Workshop architecture](docs/architecture.md) | Service and data-flow diagrams, tenant boundaries, model release and scientific search |
+| [Hospital installation assistant](docs/hospital-installation.md) | Deploy an independent portal or connect a compute node to an existing hospital |
+| [Virtual presenters](docs/scientific-avatars.md) | Choose a medical presenter and listen to scientific results using a local voice |
 | [Verification and deployment status](docs/verification.md) | Tested research workflows, catalogue coverage and evidence still needed at each institution |
 | [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
 | [Multi-agent scientific search](docs/knowledge.md) | Run a research query, inspect agent availability, trace citations, import Athena and evaluate recommendations across three hospitals |

@@ -53,8 +53,21 @@ python -m workshop_ml.secure_round enroll /trusted/roster.json --study segmentat
 
 3. Isoleer de mappen met afzonderlijke volumes, toegangsidentiteiten, versleutelde opslag en geauthenticeerd transport. Het doelbestandssysteem moet atomaire publicatie via harde koppelingen ondersteunen. De coördinator mag de beoordelaarsruimte, lokale inboxen en sleutelmappen niet kunnen lezen. Configureer `FLOWER_STUDY`, `FLOWER_ROUNDS`, `HOSPITAL_HOST` van de worker, TLS en de eigen dataset volgens de federatiegids. Start één beoordelaar per locatie en de coördinator. Elke eigenaar start dezelfde studie.
 
+Geef elke uitwisselingsmap onder Linux een eigen bevoegde groep. Stel de setgid-bit in en gebruik een overerfbare ACL die de groep toegang geeft tot nieuwe mappen. De groep kan de gepubliceerde bestanden lezen. Alleen de betreffende beoordelaar heeft toegang tot de ondertekeningsmap. Gebruik onder Windows overerfbare rechten voor de juiste serviceaccounts op elke gedeelde map.
+
 ```sh
 python -m workshop_ml.secure_round peer
+```
+
+## Elke rol op een eigen host installeren
+
+Kopieer de [configuratie van de rekennode](../../deploy/hospital/secure-worker.yaml) naar het privébestand `compose.local.yaml` van de geïnstalleerde node. Vul in `settings.env` de TLS-hostnaam en poort van de coördinator in bij `FLOWER_ADDRESS` en hervat de installatie. Gebruik op de afzonderlijke beoordelingshost de [configuratie voor de beoordelaar](../../deploy/hospital/secure-evaluator.yaml). Combineer op het centrale portaal de [coördinatorconfiguratie](../../deploy/hospital/secure-coordinator.yaml) met het Compose-bestand van de repository. Voer de opdrachten uit vanaf de hoofdmap van de repository op de betreffende host.
+
+Vul per rol de absolute paden in een privé-omgevingsbestand in. `FHE_ENROLLMENT_DIR` bevat alleen het goedgekeurde register `roster.json`, het beginmodel `seed.safetensors` en `flower-ca.pem`. Alle deelnemers gebruiken `FHE_PUBLIC_DIR`. Een ziekenhuis deelt `FHE_INBOX_DIR` met zijn eigen beoordelaar. Alleen de drie beoordelaars delen `FHE_REVIEW_DIR`. Elke beoordelaar vult ook de eigen `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, geregistreerde `REVIEW_SITE` en toegestane `MLFLOW_TRACKING_URI` in. De coördinator heeft het IP-adres van het studienetwerk als `FHE_BIND_ADDRESS` nodig en een eigen `FHE_TLS_DIR` met `server.pem` en `server.key`. Stel `FLOWER_STUDY` en `FLOWER_ROUNDS` in volgens het register. Koppel de gedeelde mappen vooraf via versleutelde, geauthenticeerde opslag.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
+docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
 ```
 
 ## Storing, herstel en beveiligingsgrenzen

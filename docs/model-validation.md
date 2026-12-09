@@ -1,5 +1,7 @@
 # Research model release and practical exercises
 
+**English** · [Français](fr/model-validation.md) · [Nederlands](nl/model-validation.md) · [Deutsch](de/model-validation.md)
+
 Open **Practice workshop** from the authenticated institution header. Any institution member can change a synthetic detector threshold, count missed objects, judge a model on Alpha, Beta and Gamma, and compare longitudinal counting error. The exercises use session progress and create no training jobs. The language selector covers English, French, Dutch and German.
 
 **Validation history** in the imaging workshop shows a model owner's reviews, quarantine reasons and JSON-LD cards. A change in model profile, hospital, device or policy digest starts a different comparison series. The counting benchmark separately measures a pinned synthetic dataset, checkpoint and protocol in CI, with stored historical metrics and execution times. [Counting benchmark](benchmark.md)
@@ -59,3 +61,5 @@ In the imaging environment, run `python -m workshop_ml.explain reviewed.safetens
 For detection, the private counting JSON records each instance's class, confidence and bounding box in source-plane pixels. Inspect the annotated field alongside the proposed detections and review false positive and missed objects. Keep case-level images, maps and exported reports inside the institution's approved environment.
 
 For whole-image classification, the synthetic timm benchmark accepts `--explain-case N` for a held-out field numbered 0–17. It records the original predicted class, probability, reference class and evaluation fingerprint. Each occlusion cell measures the change in probability for that same original class, even if a different class becomes the new prediction. Read the signed map together with the original field and numeric values. This explanation currently applies to the benchmark classifier. [Reproduce the two runs](benchmark.md#compare-training-augmentation-and-explain-a-prediction)
+
+[Three-hospital encrypted aggregation and key custody](secure-aggregation.md).

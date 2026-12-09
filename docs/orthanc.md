@@ -1,5 +1,7 @@
 # Orthanc research connector
 
+**English** · [Français](fr/orthanc.md) · [Nederlands](nl/orthanc.md) · [Deutsch](de/orthanc.md)
+
 An institution owner can request an instance count from one DICOM instance or series in the hospital's Orthanc. Enable its exact tenant schema in ORTHANC_TENANTS (a comma-separated list). Set the corresponding worker's ORTHANC_TENANT, ORTHANC_URL, ORTHANC_USER and ORTHANC_PASSWORD_FILE. The Compose variables use prefixes such as ALPHA_ORTHANC_URL and ALPHA_ORTHANC_USER. Mount the service password read-only at /site/orthanc-password. Provide a trusted private CA with ORTHANC_CA_FILE where needed. Use a separate service identity and authorization boundary for each participating hospital or team.
 
 1. In the authenticated imaging workshop, select instance counting. Choose **DICOM instance** or **DICOM series** under **Orthanc**, then paste its 44-character Orthanc ID. Leave the file inputs empty.

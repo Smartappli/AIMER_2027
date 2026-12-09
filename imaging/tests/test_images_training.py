@@ -89,6 +89,22 @@ class TrainingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rgb(np.full((4, 4), float("nan")))
 
+    def test_annotation_preview_preserves_the_slice_grid_and_existing_files(self):
+        from workshop_ml.annotation_image import export
+
+        source = self.dicom()
+        destination = self.root / "preview.png"
+        export(source, destination)
+        with Image.open(destination) as image:
+            self.assertEqual(image.size, (2, 2))
+            self.assertEqual(image.getpixel((0, 0)), (255, 255, 255))
+            self.assertEqual(image.getpixel((1, 1)), (0, 0, 0))
+        with self.assertRaises(FileExistsError):
+            export(source, destination)
+        with self.assertRaisesRegex(ValueError, "plane"):
+            export(source, self.root / "invalid.png", 1)
+        self.assertFalse((self.root / "invalid.png").exists())
+
     def test_dicom_slice_and_equivalent_png_give_the_same_segmentation_logits(self):
         slice_path = self.dicom()
         png = self.root / "display.png"

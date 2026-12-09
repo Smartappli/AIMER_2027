@@ -2,6 +2,7 @@ import asyncio
 import json
 import re
 import secrets
+from datetime import timedelta
 from uuid import UUID
 
 import httpx
@@ -14,6 +15,7 @@ from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -26,7 +28,7 @@ from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
 from . import compute, jobs, storage, workspace_search
 from .forms import LocalTrainingForm
-from .models import ImagingJob
+from .models import ComputeNode, ImagingJob, PresenterPreference
 
 MAX_ARTICLE_BYTES = 24 * 1024**2
 
@@ -270,15 +272,32 @@ async def stream_result(key, job_id, actor):
     return response
 
 
-@csrf_exempt
-@never_cache
-@require_POST
-async def worker(request, pk=None):
+def require_worker(request):
     token = settings.WORKER_TOKENS.get(request.tenant.schema_name)
     if not token or not secrets.compare_digest(
         request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
     ):
         raise PermissionDenied
+
+
+@never_cache
+@require_GET
+async def worker_status(request):
+    require_worker(request)
+    node = request.GET.get("node", "")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", node):
+        return JsonResponse({}, status=400)
+    online = await ComputeNode.objects.filter(
+        tenant=request.tenant, name=node, last_seen__gte=timezone.now() - timedelta(minutes=2)
+    ).aexists()
+    return JsonResponse({"schema": request.tenant.schema_name, "node": node, "online": online})
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+async def worker(request, pk=None):
+    require_worker(request)
     try:
         if len(request.body) > 32768:
             raise ValueError
@@ -326,6 +345,20 @@ async def literature_pdf(request, digest):
     response["Content-Disposition"] = f'attachment; filename="{digest}.pdf"'
     response["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+@login_required
+@require_POST
+async def presenter_preference(request):
+    avatar = request.POST.get("avatar")
+    if avatar not in PresenterPreference.Avatar.values:
+        return HttpResponse(status=400)
+    await PresenterPreference.objects.aupdate_or_create(
+        tenant=request.tenant, user=await request.auser(), defaults={"avatar": avatar}
+    )
+    if request.headers.get("Accept") == "application/json":
+        return JsonResponse({"avatar": avatar})
+    return redirect("website:evidence")
 
 
 @login_required
@@ -409,6 +442,11 @@ async def evidence(request):
             "bases": bases,
             "workspace_answer": workspace_answer,
             "annotation_choices": ANNOTATIONS.items(),
+            "avatars": PresenterPreference.Avatar.choices,
+            "avatar": await PresenterPreference.objects.filter(tenant=request.tenant, user=user)
+            .values_list("avatar", flat=True)
+            .afirst()
+            or PresenterPreference.Avatar.NORA,
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,

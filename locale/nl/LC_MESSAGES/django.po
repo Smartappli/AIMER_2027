@@ -1170,3 +1170,138 @@ msgstr "Trainingsapparaat"
 
 msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
 msgstr "Automatisch geeft voorrang aan een accelerator. Een GPU- of NPU-aanvraag wacht op een geschikt trainingsapparaat. Telrapporten en aggregatie gebruiken de CPU."
+
+msgid "Nora · Nurse"
+msgstr "Nora · Verpleegkundige"
+
+msgid "Malik · Radiologist"
+msgstr "Malik · Radioloog"
+
+msgid "Lin · Imaging researcher"
+msgstr "Lin · Beeldvormingsonderzoeker"
+
+msgid "Text only"
+msgstr "Alleen tekst"
+
+msgid "Virtual presenter"
+msgstr "Virtuele presentator"
+
+msgid "Save choice"
+msgstr "Keuze opslaan"
+
+msgid "Read aloud"
+msgstr "Voorlezen"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Describe your images, annotations and research objective to compare candidate models."
+msgstr "Beschrijf uw beelden, annotaties en onderzoeksdoel om geschikte modellen te vergelijken."
+
+msgid "A local voice for this language is unavailable. You can read the answer below."
+msgstr "Er is geen lokale stem beschikbaar voor deze taal. U kunt het antwoord hieronder lezen."
+
+msgid "Your preference could not be saved. Please try again."
+msgstr "Uw keuze is niet opgeslagen. Probeer het opnieuw."
+
+msgid "Asha · Physician-scientist"
+msgstr "Asha · Arts-onderzoeker"
+
+msgid "Amara · Biomedical engineer"
+msgstr "Amara · Biomedisch ingenieur"
+
+msgid "Youssef · Nurse"
+msgstr "Youssef · Verpleegkundige"
+
+msgid "Salma · Hospital pharmacist"
+msgstr "Salma · Ziekenhuisapotheker"
+
+msgid "Rotate avatar"
+msgstr "Avatar draaien"
+
+msgid "Annotate an image"
+msgstr "Een beeld annoteren"
+
+msgid "Open an image from this device or try the sample. Edits stay in this tab until you export them."
+msgstr "Open een beeld op dit apparaat of probeer het voorbeeld. Bewerkingen blijven in dit tabblad tot u ze exporteert."
+
+msgid "Open PNG image"
+msgstr "PNG-beeld openen"
+
+msgid "Try a sample"
+msgstr "Voorbeeld proberen"
+
+msgid "Annotation tools"
+msgstr "Annotatiegereedschap"
+
+msgid "What do you want to mark?"
+msgstr "Wat wilt u markeren?"
+
+msgid "Paint a region for segmentation"
+msgstr "Een gebied voor segmentatie schilderen"
+
+msgid "Select a connected region"
+msgstr "Een samenhangend gebied selecteren"
+
+msgid "Erase part of the mask"
+msgstr "Een deel van het masker wissen"
+
+msgid "Box one object for counting"
+msgstr "Eén te tellen object omkaderen"
+
+msgid "Brush diameter in image pixels"
+msgstr "Penseeldiameter in beeldpixels"
+
+msgid "Open an existing binary PNG mask"
+msgstr "Een bestaand binair PNG-masker openen"
+
+msgid "Undo last edit"
+msgstr "Laatste bewerking ongedaan maken"
+
+msgid "Brightness tolerance (0–255)"
+msgstr "Helderheidstolerantie (0–255)"
+
+msgid "Add proposed region to mask"
+msgstr "Voorgesteld gebied aan masker toevoegen"
+
+msgid "Discard proposal"
+msgstr "Voorstel verwerpen"
+
+msgid "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it."
+msgstr "Klik binnen het gebied. Een hogere tolerantie kan aangrenzend weefsel meenemen. Bekijk het gele voorstel voordat u het toevoegt."
+
+msgid "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box."
+msgstr "Sleep om te schilderen of een kader te tekenen. Geef het beeld de toetsenbordfocus, beweeg met de pijltjes en markeer met de spatiebalk. Druk bij beide tegenoverliggende hoeken van een kader op de spatiebalk."
+
+msgid "Image annotation canvas"
+msgstr "Te annoteren beeld"
+
+msgid "Objects marked"
+msgstr "Omkaderde objecten"
+
+msgid "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image."
+msgstr "Exporteer een binair masker voor segmentatie of een YOLO-tekstbestand met kaders voor telling. Kaders hebben klasse 0. Bewaar exports in een aparte map met dezelfde bestandsstam als het beeld."
+
+msgid "Export PNG mask"
+msgstr "PNG-masker exporteren"
+
+msgid "Export counting boxes"
+msgstr "Telkaders exporteren"
+
+msgid "Download sample image"
+msgstr "Voorbeeldbeeld downloaden"
+
+msgid "Choose a single PNG image up to 4096 × 4096 pixels."
+msgstr "Kies één stilstaand PNG-beeld van maximaal 4096 × 4096 pixels."
+
+msgid "The mask must match the image dimensions."
+msgstr "Het masker moet ondoorzichtig zijn, grijswaarden bevatten en dezelfde afmetingen hebben als het beeld."
+
+msgid "Replace this image and discard unexported edits?"
+msgstr "Inhoud vervangen en niet-geëxporteerde wijzigingen verwijderen?"
+
+msgid "Use Federated training for encrypted aggregation."
+msgstr "Kies federatieve training voor versleutelde aggregatie."
+
+msgid "Region selection failed. Try a smaller image or use the brush."
+msgstr "De regio kon niet worden geselecteerd. Probeer een kleinere afbeelding of gebruik het penseel."

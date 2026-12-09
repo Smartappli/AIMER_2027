@@ -56,6 +56,7 @@ def claim():
         if job.task == job.Task.TRAIN_COUNTER
         else f"{job.decoder}-{job.encoder}",
         "aggregate": job.aggregate,
+        "task": job.task,
         "policy": job.review_policy,
         "previous_policies": {
             site: record.get("policy_digest")
@@ -105,6 +106,13 @@ def decide(pk, lease, report):
     if report.get("decision") != decision:
         return 400
     blocked = decision == "quarantine"
+    if (
+        settings.FEDERATION_REQUIRE_FHE
+        and job.task == job.Task.FEDERATED
+        and not blocked
+        and "secure_round" not in report
+    ):
+        return 400
     if not blocked:
         samples = report.get("samples")
         if type(samples) is not int or samples < 1:
@@ -118,9 +126,17 @@ def decide(pk, lease, report):
                 for k, s in sites.items()
             ):
                 return 400
+        elif job.task == job.Task.FEDERATED and "secure_round" in report:
+            if not re.fullmatch("[0-9a-f]{64}", str(report["secure_round"])) or not re.fullmatch(
+                "[0-9a-f]{64}", str(report.get("baseline", ""))
+            ):
+                return 400
         elif report.get("baseline") != "hospital-reference":
             return 400
-        if not job.aggregate:
+        if job.task == job.Task.FEDERATED and "secure_round" in report:
+            if study or job.aggregate or parent:
+                return 400
+        elif not job.aggregate:
             origin = (job.hospital.parent_hospital or job.hospital).schema_name
             evidence = sites.get(origin, {})
             if (

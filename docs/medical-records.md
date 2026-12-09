@@ -1,5 +1,7 @@
 # Encrypted medical records
 
+**English** · [Français](fr/medical-records.md) · [Nederlands](nl/medical-records.md) · [Deutsch](de/medical-records.md)
+
 The portal encrypts each uploaded image, mask, result JSON and model checkpoint before it enters RustFS. New passwords use Argon2id. Existing supported Django hashes upgrade on a successful password login. The practice workshop uses synthetic data. Provision institutional keys before ingesting research records. [How medical records are encrypted and signed](architecture.md#how-medical-records-are-encrypted-and-signed)
 
 ## Trust and access
@@ -44,3 +46,5 @@ The portal and its internal ASGI object gateway use non-exportable AWS KMS keys 
 Use the same envelope locally for a directory of DICOM slices, image/mask pairs or detection labels. Assign a stable asset UUID in the institution’s inventory. Run `python manage.py site_dataset seal TENANT_ID ASSET_UUID /private/dataset /archive/study.aimer` on the hospital’s own host. To train or validate, use `python manage.py site_dataset open TENANT_ID ASSET_UUID /archive/study.aimer /private-memory/study`. The output directory must be new. Set TMPDIR to a private memory-backed or encrypted volume before running either command. Mount the restored data read-only at the existing site worker or evaluator path for the study, then unmount the processing volume under the local retention policy. Exercise recovery under that institution’s KMS role before removing source data.
 
 The PostgreSQL account and control database, host filesystems, backups, logs, network transport and files exported by researchers require deployment-specific protection. Application encryption covers RustFS research records and datasets sealed with the local archive command. Configure volume, backup and transport protection at each installation. [Governance register](governance.md)
+
+[Three-hospital encrypted aggregation and key custody](secure-aggregation.md).

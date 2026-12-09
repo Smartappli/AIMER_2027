@@ -53,8 +53,21 @@ python -m workshop_ml.secure_round enroll /trusted/roster.json --study segmentat
 
 3. Isolate these directories using separate mounts, access identities, encrypted storage and authenticated transport. All writers need atomic hard-link publication within their destination filesystem. A coordinator must have no access to the reviewer exchange, hospital inboxes or signing directories. Configure `FLOWER_STUDY`, `FLOWER_ROUNDS`, worker `HOSPITAL_HOST`, TLS and the dataset as described in the federation guide. Start one reviewer at each hospital, start the coordinator and have each owner submit the same study.
 
+On Linux, give each exchange its own authorized group. Set the setgid bit and an inheritable ACL granting group access to new directories. Published records are group-readable there. Keep each signing directory private to its reviewer. On Windows, grant the corresponding service accounts inherited access on each shared directory.
+
 ```sh
 python -m workshop_ml.secure_round peer
+```
+
+## Deploy each role on its own host
+
+Use the [worker overlay](../deploy/hospital/secure-worker.yaml) as the installed node’s private `compose.local.yaml`. Add the coordinator’s TLS host and port as `FLOWER_ADDRESS` in the node’s `settings.env` and resume the installer. On the separate evaluator host use the [evaluator definition](../deploy/hospital/secure-evaluator.yaml). Use the [coordinator overlay](../deploy/hospital/secure-coordinator.yaml) with the repository’s central Compose file. The examples below run from the repository root on the corresponding host.
+
+Set absolute host paths for each role in a private environment file. `FHE_ENROLLMENT_DIR` contains only the approved `roster.json`, `seed.safetensors` and `flower-ca.pem`. `FHE_PUBLIC_DIR` is shared by the study. `FHE_INBOX_DIR` connects one trainer and its evaluator. Only the three evaluators share `FHE_REVIEW_DIR`. Each evaluator also needs its own `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, enrolled `REVIEW_SITE` and authorized `MLFLOW_TRACKING_URI`. The coordinator needs its study-network IP as `FHE_BIND_ADDRESS` and its own `FHE_TLS_DIR` containing `server.pem` and `server.key`. Set `FLOWER_STUDY` and `FLOWER_ROUNDS` to match the roster. Provision the shared mounts over authenticated, encrypted storage before starting.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
+docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
 ```
 
 ## Failure, recovery and security limits

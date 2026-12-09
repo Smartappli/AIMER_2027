@@ -53,8 +53,21 @@ python -m workshop_ml.secure_round enroll /trusted/roster.json --study segmentat
 
 3. Trennen Sie diese Ordner durch eigene Mounts, Zugriffsidentitäten, verschlüsselte Speicherung und authentifizierten Transport. Das Zieldateisystem muss atomare Veröffentlichung über Hardlinks unterstützen. Die Koordination darf weder auf den Prüferaustausch noch auf lokale Postfächer oder Schlüsselordner zugreifen. Konfigurieren Sie `FLOWER_STUDY`, `FLOWER_ROUNDS`, `HOSPITAL_HOST` der Worker, TLS und Datensatz laut Föderationsleitfaden. Starten Sie je Klinik einen Prüfer und die Koordination. Alle Eigentümer starten dieselbe Studie.
 
+Weisen Sie jedem Austauschverzeichnis unter Linux eine eigene befugte Gruppe zu. Setzen Sie das Setgid-Bit und eine vererbbare ACL mit Gruppenzugriff für neue Verzeichnisse. Die Gruppe kann dort veröffentlichte Dateien lesen. Auf das Signaturverzeichnis darf nur die jeweilige Prüfstelle zugreifen. Erteilen Sie unter Windows den zuständigen Dienstkonten vererbbare Rechte auf die jeweilige Freigabe.
+
 ```sh
 python -m workshop_ml.secure_round peer
+```
+
+## Jede Rolle auf einem eigenen Rechner bereitstellen
+
+Kopieren Sie die [Konfiguration des Rechenknotens](../../deploy/hospital/secure-worker.yaml) als private `compose.local.yaml` auf den installierten Knoten. Tragen Sie in dessen `settings.env` den TLS-Hostnamen und Port der Koordination als `FLOWER_ADDRESS` ein und setzen Sie die Installation fort. Verwenden Sie auf dem unabhängigen Prüfstellenrechner die [Konfiguration der Prüfstelle](../../deploy/hospital/secure-evaluator.yaml). Kombinieren Sie auf dem zentralen Portal die [Koordinatorkonfiguration](../../deploy/hospital/secure-coordinator.yaml) mit der Compose-Datei des Repositorys. Führen Sie die Beispiele im Stammverzeichnis des Repositorys auf dem jeweiligen Rechner aus.
+
+Tragen Sie die absoluten Pfade je Rolle in eine private Umgebungsdatei ein. `FHE_ENROLLMENT_DIR` enthält nur das freigegebene `roster.json`, das Ausgangsmodell `seed.safetensors` und `flower-ca.pem`. Alle Beteiligten verwenden `FHE_PUBLIC_DIR`. Eine Klinik teilt `FHE_INBOX_DIR` mit ihrer Prüfstelle. Nur die drei Prüfstellen teilen `FHE_REVIEW_DIR`. Jede Prüfstelle benötigt außerdem ihr eigenes `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, die eingetragene `REVIEW_SITE` und den zugelassenen Dienst `MLFLOW_TRACKING_URI`. Die Koordination benötigt die Studiennetz-IP als `FHE_BIND_ADDRESS` sowie ein eigenes `FHE_TLS_DIR` mit `server.pem` und `server.key`. Setzen Sie `FLOWER_STUDY` und `FLOWER_ROUNDS` entsprechend dem Register. Binden Sie die gemeinsamen Verzeichnisse vor dem Start über verschlüsselten und authentifizierten Speicher ein.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
+docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
 ```
 
 ## Fehler, Wiederanlauf und Sicherheitsgrenzen

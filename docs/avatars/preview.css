@@ -1,0 +1,26 @@
+main {
+  max-width: 46rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+}
+.portrait {
+  aspect-ratio: 1;
+  width: min(100%, 380px);
+  background: #d7e3dc url("assets/nora.webp") left top / 200% 200% no-repeat;
+  margin: 1.2rem 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  background-color: #d7e3dc;
+  display: block;
+}
+label {
+  display: block;
+  margin: 0.9rem 0;
+}
+[hidden] {
+  display: none;
+}

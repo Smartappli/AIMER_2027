@@ -1,86 +1,87 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AIMER2027 · Workshop de recherche en imagerie médicale</title>
-    <meta name="description" content="Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.">
+    <title>AIMER2027 · Medical imaging research workshop</title>
+    <meta name="description" content="One account can take part in work at a hospital, a research center and a university. Explore Camille’s three demonstration workspaces.">
     <link rel="canonical" href="https://smartappli.github.io/AIMER_2027/">
-    <link rel="alternate" hreflang="fr" href="https://smartappli.github.io/AIMER_2027/">
-    <link rel="alternate" hreflang="en" href="https://smartappli.github.io/AIMER_2027/en/">
+    <link rel="alternate" hreflang="fr" href="https://smartappli.github.io/AIMER_2027/fr/">
+    <link rel="alternate" hreflang="en" href="https://smartappli.github.io/AIMER_2027/">
     <link rel="alternate" hreflang="nl" href="https://smartappli.github.io/AIMER_2027/nl/">
     <link rel="alternate" hreflang="de" href="https://smartappli.github.io/AIMER_2027/de/">
+    <link rel="alternate" hreflang="x-default" href="https://smartappli.github.io/AIMER_2027/">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="AIMER2027 · Workshop de recherche en imagerie médicale">
-    <meta property="og:description" content="Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.">
+    <meta property="og:title" content="AIMER2027 · Medical imaging research workshop">
+    <meta property="og:description" content="One account can take part in work at a hospital, a research center and a university. Explore Camille’s three demonstration workspaces.">
     <meta property="og:url" content="https://smartappli.github.io/AIMER_2027/">
-    <meta property="og:image" content="https://smartappli.github.io/AIMER_2027/images/hopital-fr.png">
-    <meta property="og:image:alt" content="Hôpital Horizon · Propriétaire">
+    <meta property="og:image" content="https://smartappli.github.io/AIMER_2027/images/hopital-en.png">
+    <meta property="og:image:alt" content="Hospital Horizon · Owner">
     <meta property="og:image:width" content="1180">
     <meta property="og:image:height" content="800">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="visite.css">
 </head>
 <body>
-    <a class="skip" href="#tour">Aller à la visite</a>
+    <a class="skip" href="#tour">Skip to the tour</a>
     <header class="masthead">
         <a class="brand" href="https://github.com/Smartappli/AIMER_2027">AIMER<span>2027</span></a>
-        <nav aria-label="Langue">
-            <a href="index.html" hreflang="fr" lang="fr" aria-current="page">Français</a>
-            <a href="en/index.html" hreflang="en" lang="en">English</a>
+        <nav aria-label="Language">
+            <a href="fr/index.html" hreflang="fr" lang="fr">Français</a>
+            <a href="index.html" hreflang="en" lang="en" aria-current="page">English</a>
             <a href="nl/index.html" hreflang="nl" lang="nl">Nederlands</a>
             <a href="de/index.html" hreflang="de" lang="de">Deutsch</a>
         </nav>
     </header>
     <main id="tour">
         <section class="intro" aria-labelledby="heading">
-            <h1 id="heading">Workshop de recherche en imagerie médicale</h1>
-            <p class="lead">Un même compte peut participer aux travaux d’un hôpital, d’un centre de recherche et d’une université. Explorez les espaces de démonstration de Camille.</p>
+            <h1 id="heading">Medical imaging research workshop</h1>
+            <p class="lead">One account can take part in work at a hospital, a research center and a university. Explore Camille’s three demonstration workspaces.</p>
             <div class="actions">
-                <a class="button" href="https://github.com/Smartappli/AIMER_2027/blob/main/README.md#run-the-workshop">Installer en local</a>
-                <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/workshop.md">Guide du workshop</a>
+                <a class="button" href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/hospital-installation.md">Run locally</a>
+                <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/workshop.md">Workshop guide</a>
             </div>
             <details>
-                <summary>Comment sont attribués les accès ?</summary>
-                <p>Chaque établissement dispose de son sous-domaine. Le propriétaire gère les équipes et leurs membres. Les études partagées nécessitent une invitation.</p>
+                <summary>How is access granted?</summary>
+                <p>Each institution has its own subdomain. Its owner manages teams and members. Shared studies require an invitation.</p>
             </details>
         </section>
         <fieldset class="switcher">
-            <legend>Choisir un établissement</legend>
+            <legend>Choose an institution</legend>
             <input id="hopital" name="institution" type="radio" aria-controls="hopital-view" checked>
-            <label for="hopital">Hôpital</label>
+            <label for="hopital">Hospital</label>
             <input id="centre" name="institution" type="radio" aria-controls="centre-view">
-            <label for="centre">Centre de recherche</label>
+            <label for="centre">Research center</label>
             <input id="universite" name="institution" type="radio" aria-controls="universite-view">
-            <label for="universite">Université</label>
+            <label for="universite">University</label>
             <div class="views">
                 <figure id="hopital-view">
-                    <img src="images/hopital-fr.png" alt="Hôpital Horizon · Propriétaire" width="1180" height="800">
+                    <img src="images/hopital-en.png" alt="Hospital Horizon · Owner" width="1180" height="800">
                     <figcaption>
-                        <p>À l’hôpital Horizon, Camille gère le service de radiologie et les invitations de son établissement.</p>
-                        <a href="images/hopital-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                        <p>At Horizon Hospital, Camille manages the radiology department and invites members to the institution.</p>
+                        <a href="images/hopital-en.png">View full-size image <span aria-hidden="true">↗</span></a>
                     </figcaption>
                 </figure>
                 <figure id="centre-view">
-                    <img src="images/centre-fr.png" alt="Centre de recherche Rivage · Propriétaire" width="1180" height="800">
+                    <img src="images/centre-en.png" alt="Research center Rivage · Owner" width="1180" height="800">
                     <figcaption>
-                        <p>Au centre Rivage, Camille ouvre le laboratoire Iris pour y gérer ses membres et ses traitements d’imagerie.</p>
-                        <a href="images/centre-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                        <p>At Rivage Research Center, Camille opens the Iris laboratory to manage its members and imaging jobs.</p>
+                        <a href="images/centre-en.png">View full-size image <span aria-hidden="true">↗</span></a>
                     </figcaption>
                 </figure>
                 <figure id="universite-view">
-                    <img src="images/universite-fr.png" alt="Université Valmont · Membre" width="1180" height="800">
+                    <img src="images/universite-en.png" alt="University Valmont · Member" width="1180" height="800">
                     <figcaption>
-                        <p>À l’université Valmont, Camille retrouve sa faculté de médecine et consulte le catalogue scientifique.</p>
-                        <a href="images/universite-fr.png">Agrandir la capture <span aria-hidden="true">↗</span></a>
+                        <p>At Valmont University, Camille can find the faculty of medicine and browse the scientific catalogue.</p>
+                        <a href="images/universite-en.png">View full-size image <span aria-hidden="true">↗</span></a>
                     </figcaption>
                 </figure>
             </div>
         </fieldset>
     </main>
     <footer>
-        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md">Contribuer</a>
-        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/LICENSE">Licence AGPLv3</a>
+        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/Smartappli/AIMER_2027/blob/main/LICENSE">AGPLv3 license</a>
     </footer>
 </body>
 </html>

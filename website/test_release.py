@@ -48,6 +48,16 @@ def approved(origin="alpha", baseline="hospital-reference", aggregate=False, cou
 
 @override_settings(WORKER_TOKENS={"alpha": "trainer"}, MODEL_REVIEW_TOKEN="release-fixture")
 class ReleaseTests(HospitalFixtures):
+    @override_settings(FEDERATION_REQUIRE_FHE=True)
+    def test_secure_federation_cannot_release_an_unattested_checkpoint(self):
+        self.job.task = ImagingJob.Task.FEDERATED
+        self.job.save(update_fields=["task"])
+        job = self.reviewer.post(self.base + "claim/").json()["job"]
+        report = approved()
+        self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 400)
+        report.update(secure_round="4" * 64, baseline="5" * 64)
+        self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 200)
+
     def setUp(self):
         super().setUp()
         self.owner = self.login(self.alice, "alpha.localhost")

@@ -41,8 +41,8 @@ jobs:
           echo "OQS_INSTALL_PATH=$RUNNER_TEMP/oqs" >> "$GITHUB_ENV"
       - name: Test the Django portal
         run: uv run --locked python manage.py test --noinput
-      - name: Test three hospital queues in Chrome
-        run: uv run --locked --group browser python manage.py test tools.browser_queue --noinput
+      - name: Test three hospital queues and the graphical installer in Chrome
+        run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
       - name: Set up the Windows C++ toolchain for the imaging dependencies
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
@@ -53,3 +53,7 @@ jobs:
           uv run --locked python -m unittest
           test_images_training test_counting test_vision_benchmark test_site_training
           test_hardware test_worker test_resources
+      - name: Verify the native three-hospital cryptographic protocol
+        working-directory: imaging/secureagg
+        env: {GOTOOLCHAIN: go1.27.5}
+        run: go test -mod=readonly ./...

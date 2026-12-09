@@ -4,6 +4,7 @@
 {% block content %}
     <details><summary>{% translate "Catalogue help" %}</summary><p>{% translate "Describe the research task and image format. Read the cited paper and check the population and device before selecting a model." %}</p></details>
     <h1>{% translate "Catalogue scientifique" %}</h1>
+    {% include "website/presenter.html" %}
     <p><a href="{% url 'website:libraries' %}">{% translate "Workspace knowledge bases" %}</a></p>
     {% if request.tenant.institution_type == "hospital" %}<p><a href="{% url 'website:evaluations' %}">{% translate "Blinded recommendation evaluations" %}</a></p>{% endif %}
     <div class="members-layout work-area">
@@ -44,21 +45,21 @@
             {% if error %}<p role="alert">{{ error }}</p>{% endif %}
             {% if answer %}
                 <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
-                {% if answer.catalog_status == "unavailable" %}<p role="status">{% translate "The local catalogue is unavailable." %}</p>{% else %}<p>{{ answer.guidance }}</p>{% endif %}
+                {% if answer.catalog_status == "unavailable" %}<p role="status" data-presenter-speech>{% translate "The local catalogue is unavailable." %}</p>{% else %}<p data-presenter-speech>{{ answer.guidance }}</p>{% endif %}
                 {% if answer.catalog_status == "ok" %}
                     {% if answer.advice %}
                         <h3>{% translate "Models to compare" %}</h3>
-                        {% if answer.advice.status == "insufficient_evidence" %}<p>{% translate "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate." %}</p>
-                        {% elif answer.advice.status == "needs_annotations" %}<p>{% translate "The selected annotations do not directly support training for this task in the workshop." %}</p>
-                        {% elif answer.advice.status == "provisional" %}<p>{% translate "Confirm the available annotations before training these candidates." %}</p>{% endif %}
+                        {% if answer.advice.status == "insufficient_evidence" %}<p data-presenter-speech>{% translate "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate." %}</p>
+                        {% elif answer.advice.status == "needs_annotations" %}<p data-presenter-speech>{% translate "The selected annotations do not directly support training for this task in the workshop." %}</p>
+                        {% elif answer.advice.status == "provisional" %}<p data-presenter-speech>{% translate "Confirm the available annotations before training these candidates." %}</p>{% endif %}
                         {% if answer.advice.candidates %}<ol>{% for item in answer.advice.candidates %}
-                            <li><strong>{{ item.model }}</strong> · {{ item.library }} · {% translate item.study.title %}
+                            <li><span data-presenter-speech><strong>{{ item.model }}</strong> · {{ item.library }} · {% translate item.study.title %}</span>
                                 {% if item.study.fields.population.status == "reported" %}<p>{% translate item.study.fields.population.value %}</p>{% endif %}
                                 {% if item.focus.status == "reported" %}
                                     {% if answer.advice.focus_field != "population" %}<p>{% translate item.focus.value %}</p>{% endif %}
                                     {% with passage=item.focus.passages.0 %}<a href="{{ passage.url }}">{{ item.study.publication_id }}{{ item.study.version }} · p. {{ passage.page }}</a>{% endwith %}
                                 {% endif %}
-                                {% if item.study.fields.external_validation.status != "reported" %}<small>{% translate "External validation" %} · {% translate "Not documented in the reviewed passages." %}</small>{% endif %}
+                                {% if item.study.fields.external_validation.status != "reported" %}<small data-presenter-speech>{% translate "External validation" %} · {% translate "Not documented in the reviewed passages." %}</small>{% endif %}
                                 {% include "website/study_evidence.html" with card=item.study only %}
                             </li>
                         {% endfor %}</ol>{% endif %}

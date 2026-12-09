@@ -40,8 +40,19 @@ class Site(fl.client.NumPyClient):
         self.tracking = tracking
         self.device = device
         self.finished = False
+        self.secure = None
+        if os.environ.get("FHE_ROSTER"):
+            from .secure_round import SecureClient
+
+            self.secure = SecureClient(study)
 
     def get_parameters(self, config):
+        if self.secure:
+            # A Flower GetParameters RPC must never disclose in-progress local training.
+            from safetensors.torch import load_file
+
+            approved = load_file(str(self.secure.parent))
+            return [approved[name].numpy().copy() for name, _ in self.model.named_parameters()]
         return [v.detach().cpu().numpy().copy() for v in self.model.parameters()]
 
     def receive(self, parameters, config):
@@ -54,7 +65,10 @@ class Site(fl.client.NumPyClient):
                 value.copy_(torch.from_numpy(incoming))
 
     def fit(self, parameters, config):
-        self.receive(parameters, config)
+        if self.secure:
+            self.secure.receive(self.model, parameters, config)
+        else:
+            self.receive(parameters, config)
         round_id, rounds = config["round"], config["rounds"]
 
         def progress(done, total):
@@ -69,8 +83,10 @@ class Site(fl.client.NumPyClient):
             tracking=self.tracking,
             first_epoch=(round_id - 1) * self.epochs,
         )
-        arrays = self.get_parameters({})
         inventory = segmentation_inventory(self.data)
+        if self.secure:
+            return self.secure.submit(self.model, inventory, round_id)
+        arrays = self.get_parameters({})
         site = os.environ["HOSPITAL_HOST"].split(".")[0]
         signed = signature(
             os.environ["HOSPITAL_TOKEN"], config["challenge"], site, inventory, arrays
@@ -82,7 +98,10 @@ class Site(fl.client.NumPyClient):
         )
 
     def evaluate(self, parameters, config):
-        self.receive(parameters, config)
+        if self.secure:
+            self.secure.receive(self.model, parameters, config, evaluate_result=True)
+        else:
+            self.receive(parameters, config)
         self.model.to(self.device).eval()
         loss = 0.0
         with torch.no_grad():
@@ -96,14 +115,23 @@ class Site(fl.client.NumPyClient):
         self.finished = config["round"] == config["rounds"]
         if self.tracking:
             self.tracking.metric("federated_local_bce", loss / len(self.data), config["round"])
+        if self.secure:
+            # Flower requires a numeric loss. No site-level loss leaves this client.
+            return 0.0, 0, {}
         return loss / len(self.data), len(self.data), {}
+
+
+def demo_enabled():
+    return os.environ.get("FLOWER_DEMO_INSECURE") == "1" and not os.environ.get("FHE_ROSTER")
 
 
 def launch_site(site):
     ca = os.environ.get("FLOWER_CA")
-    insecure = os.environ.get("FLOWER_DEMO_INSECURE") == "1"
+    insecure = demo_enabled()
     if not ca and not insecure:
         raise ValueError("Configure FLOWER_CA for the federation")
+    if not insecure and not os.environ.get("FHE_ROSTER"):
+        raise ValueError("Authenticated hospital federation requires FHE_ROSTER")
     address = os.environ["FLOWER_ADDRESS"]
     roots = Path(ca).read_bytes() if ca else None
     channel = (
@@ -128,14 +156,20 @@ def launch_site(site):
 
 
 class StudyAverage(fl.server.strategy.FedAvg):
-    def __init__(self, review, **kwargs):
+    def __init__(self, review, *, encrypted=False, **kwargs):
         super().__init__(**kwargs)
         self.review = review
+        self.encrypted = encrypted
 
     def aggregate_fit(self, server_round, results, failures):
         if failures or len(results) < self.min_fit_clients:
             raise RuntimeError("The study requires updates from every participating hospital")
         return self.review.combine(server_round, results)
+
+    def aggregate_evaluate(self, server_round, results, failures):
+        if self.encrypted:
+            return None, {}
+        return super().aggregate_evaluate(server_round, results, failures)
 
 
 def coordinate():
@@ -150,7 +184,14 @@ def coordinate():
 
 def serve(study, sites, rounds, folder):
     model = network()
-    release = RoundReview(model, study, folder)
+    if os.environ.get("FHE_ROSTER"):
+        from .secure_round import SecureCoordinator
+
+        release = SecureCoordinator(model, study, folder)
+    elif demo_enabled():
+        release = RoundReview(model, study, folder)
+    else:
+        raise ValueError("Authenticated hospital federation requires FHE_ROSTER")
     weights = fl.common.ndarrays_to_parameters([v.detach().numpy() for v in model.parameters()])
 
     def config(number):
@@ -163,6 +204,7 @@ def serve(study, sites, rounds, folder):
 
     avg = StudyAverage(
         release,
+        encrypted=bool(os.environ.get("FHE_ROSTER")),
         fraction_fit=1.0,
         fraction_evaluate=1.0,
         min_fit_clients=sites,
@@ -174,13 +216,18 @@ def serve(study, sites, rounds, folder):
         on_evaluate_config_fn=config,
     )
     tls = None
-    if os.environ.get("FLOWER_DEMO_INSECURE") != "1":
+    if not demo_enabled():
         tls = tuple(
             Path(os.environ[k]).read_bytes() for k in ("FLOWER_CA", "FLOWER_CERT", "FLOWER_KEY")
         )
     fl.server.start_server(
         server_address=os.environ.get("FLOWER_LISTEN", "0.0.0.0:8080"),
-        config=fl.server.ServerConfig(num_rounds=rounds, round_timeout=600),
+        config=fl.server.ServerConfig(
+            num_rounds=rounds,
+            round_timeout=int(os.getenv("FHE_TIMEOUT_SECONDS", "3600"))
+            if os.environ.get("FHE_ROSTER")
+            else 600,
+        ),
         strategy=avg,
         certificates=tls,
     )

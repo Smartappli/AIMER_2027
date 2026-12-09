@@ -1,5 +1,7 @@
 # Imaging workshop guide
 
+**English** · [Français](fr/workshop.md) · [Nederlands](nl/workshop.md) · [Deutsch](de/workshop.md)
+
 ## Institutions, departments and teams
 
 On the public domain, create an active account in **Accounts**, then open **Website → Institutions → Add**. Choose **Hospital**, **Research center** or **University** and enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The central administrator can change the institution type later. Its teams inherit that change and keep their domains, members and studies. Existing institutions start as hospitals.
@@ -45,6 +47,8 @@ The progress display includes elapsed time, CPU, peak RAM, scratch storage and m
 
 ## Search the scientific catalogue
 
+In the scientific adviser, each member can choose a medical avatar for their own workspace, listen to the answer or continue in text. [Choose a guide and use voice playback](scientific-avatars.md)
+
 Select the task, image format and optional architecture. A hybrid PostgreSQL and Qdrant catalogue connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
 
 For a first search, choose **Segmentation**, leave the architecture empty and enter `polyp segmentation` in **Public research keywords**. Open a study card and follow a passage to its cited PDF page. The arXiv and PubMed sections show current discoveries. A matching catalogue citation names the provider that also found it. When configured, a private Ollama server can rank candidates using citation IDs verified by the service. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Search status and Athena import](knowledge.md#verify-a-running-search) · [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
@@ -56,3 +60,5 @@ uv run --locked python tools/refresh_cards.py
 uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
+
+[Annotate a sample and segment a region](image-annotation.md).

@@ -1,5 +1,7 @@
 # Literature search and experiment tracking
 
+**English** · [Français](fr/observabilite.md) · [Nederlands](nl/observabilite.md) · [Deutsch](de/observabilite.md)
+
 ## Corpus and retrieval
 
 The knowledge service indexes documents in PostgreSQL and vectors in Qdrant from timm, SMP and the scientific abstracts stored in `imaging/evidence/`. The architecture and paper tables in the tagged timm documentation identify model families. Every reference records whether it describes an architecture, a family, a weight variant or an evaluation method. A family paper may cover several models. [timm documentation](https://huggingface.co/docs/timm/)

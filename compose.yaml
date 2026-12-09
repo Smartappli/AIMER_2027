@@ -1,5 +1,6 @@
 include:
   - compose.knowledge.yaml
+  - compose.storage.yaml
 
 name: aimer
 x-portal: &portal
@@ -75,22 +76,6 @@ x-review-central: &review-central
   COUNT_WEIGHTS: /reference/count.pt
 
 services:
-  postgres:
-    image: postgres:19
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
-    volumes: [postgres-data:/var/lib/postgresql]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-  rustfs:
-    image: rustfs/rustfs:1.0.7
-    environment:
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}
-    volumes: [rustfs-data:/data]
   migrate:
     <<: *portal
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
@@ -201,7 +186,5 @@ services:
       FLOWER_ROUNDS: ${FLOWER_ROUNDS:-1}
     volumes: ["quality-audit:/audit", "${MODEL_REFERENCES:-./review/reference}:/reference:ro"]
 volumes:
-  postgres-data:
-  rustfs-data:
   mlflow-data:
   quality-audit:

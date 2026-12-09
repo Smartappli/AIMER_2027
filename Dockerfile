@@ -15,6 +15,7 @@ COPY manage.py ./
 COPY AIMER2027 AIMER2027
 COPY accounts accounts
 COPY website website
+COPY docs/avatars/assets docs/avatars/assets
 COPY imaging/workshop_ml/descriptors.py imaging/workshop_ml/review_evidence.py imaging/workshop_ml/profile_summary.py imaging/workshop_ml/
 COPY locale locale
 RUN python manage.py collectstatic --noinput

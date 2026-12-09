@@ -1,0 +1,425 @@
+"use strict";
+{
+  const root = document.querySelector("#annotation");
+  const element = (id) => document.getElementById("annotation-" + id);
+  const region = (id) => document.getElementById("region-" + id);
+  const frame = root.querySelector("canvas");
+  const overlay = document.createElement("canvas");
+  const original = document.createElement("canvas");
+  const layer = overlay.getContext("2d", { willReadFrequently: true });
+  const display = frame.getContext("2d");
+  const error = root.querySelector("[role=alert]");
+  const undo = element("undo"),
+    tool = element("tool");
+  const workerUrl = new URL("connected-region.js", document.currentScript.src);
+  let filename = "",
+    marks = [],
+    boxes = [],
+    initialMask,
+    stroke,
+    pen,
+    cursor;
+  let pending,
+    regionImage,
+    seed,
+    segmenter,
+    brightness,
+    unsavedMask = false,
+    unsavedBoxes = false;
+  let generation = 0;
+  const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function drawStroke(entry) {
+    layer.save();
+    layer.globalCompositeOperation = entry.kind === "erase" ? "destination-out" : "source-over";
+    layer.fillStyle = layer.strokeStyle = "#00a69c";
+    layer.lineWidth = entry.diameter;
+    layer.lineJoin = layer.lineCap = "round";
+    layer.beginPath();
+    const [p, ...rest] = entry.points;
+    if (!rest.length) {
+      layer.arc(p.x + 0.5, p.y + 0.5, entry.diameter / 2, 0, 2 * Math.PI);
+      layer.fill();
+    } else {
+      layer.moveTo(p.x + 0.5, p.y + 0.5);
+      for (const q of rest) layer.lineTo(q.x + 0.5, q.y + 0.5);
+      layer.stroke();
+    }
+    layer.restore();
+  }
+  function rectangle(box) {
+    const { a, b } = box;
+    display.strokeStyle = "#ffca2c";
+    display.lineWidth = Math.max(1, frame.width / 550);
+    display.strokeRect(
+      Math.min(a.x, b.x),
+      Math.min(a.y, b.y),
+      Math.abs(b.x - a.x) + 1,
+      Math.abs(b.y - a.y) + 1,
+    );
+  }
+  function redraw() {
+    display.drawImage(original, 0, 0);
+    display.globalAlpha = 0.52;
+    display.drawImage(overlay, 0, 0);
+    if (regionImage) display.drawImage(regionImage, 0, 0);
+    display.globalAlpha = 1;
+    boxes.forEach(rectangle);
+    if (stroke?.kind === "box") rectangle(stroke);
+    if (cursor && document.activeElement === frame) {
+      display.strokeStyle = "#fff";
+      display.lineWidth = 1;
+      display.strokeRect(cursor.x - 3, cursor.y - 3, 7, 7);
+    }
+    element("count").value = String(boxes.length);
+    undo.disabled = !marks.length;
+  }
+  function rebuild() {
+    layer.clearRect(0, 0, frame.width, frame.height);
+    if (initialMask) layer.drawImage(initialMask, 0, 0);
+    boxes = [];
+    for (const mark of marks) {
+      if (mark.kind === "box") boxes.push(mark);
+      else if (mark.kind === "region")
+        layer.drawImage(coloredMask(mark.bits, [0, 166, 156, 255], true), 0, 0);
+      else drawStroke(mark);
+    }
+    redraw();
+  }
+  function clearProposal() {
+    segmenter?.terminate();
+    segmenter = null;
+    seed = regionImage = pending = null;
+    element("export").disabled = false;
+    region("accept").disabled = region("cancel").disabled = true;
+    region("area").value = "";
+  }
+  function coloredMask(bits, color, packed = false) {
+    const canvas = document.createElement("canvas");
+    canvas.width = frame.width;
+    canvas.height = frame.height;
+    const context = canvas.getContext("2d"),
+      image = context.createImageData(canvas.width, canvas.height);
+    for (let i = 0; i < canvas.width * canvas.height; i++) {
+      if (packed ? bits[i >> 3] & (1 << (i & 7)) : bits[i]) image.data.set(color, 4 * i);
+    }
+    context.putImageData(image, 0, 0);
+    return canvas;
+  }
+  function propose(point) {
+    clearProposal();
+    seed = point;
+    element("export").disabled = true;
+    const worker = (segmenter = new Worker(workerUrl));
+    worker.onmessage = ({ data }) => {
+      if (worker !== segmenter) return;
+      pending = data.selection;
+      regionImage = coloredMask(pending, [255, 210, 0, 255]);
+      region("area").value = data.count.toLocaleString(document.documentElement.lang) + " px";
+      region("accept").disabled = false;
+      worker.terminate();
+      segmenter = null;
+      redraw();
+    };
+    worker.onerror = () => {
+      if (worker === segmenter) {
+        clearProposal();
+        redraw();
+        error.textContent = root.dataset.regionError;
+      }
+    };
+    region("cancel").disabled = false;
+    worker.postMessage({
+      pixels: brightness,
+      width: frame.width,
+      ...point,
+      tolerance: bounded(Number(region("tolerance").value), 0, 255),
+    });
+    redraw();
+  }
+  function reset(source, name, demo) {
+    generation++;
+    if (pen !== undefined && frame.hasPointerCapture(pen)) frame.releasePointerCapture(pen);
+    pen = undefined;
+    stroke = null;
+    clearProposal();
+    for (const canvas of [frame, original, overlay]) {
+      canvas.width = source.width;
+      canvas.height = source.height;
+    }
+    const ctx = original.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(source, 0, 0);
+    const rgba = ctx.getImageData(0, 0, frame.width, frame.height).data;
+    brightness = new Uint8Array(frame.width * frame.height);
+    for (let i = 0; i < brightness.length; i++)
+      brightness[i] = Math.round(
+        0.2126 * rgba[4 * i] + 0.7152 * rgba[4 * i + 1] + 0.0722 * rgba[4 * i + 2],
+      );
+    filename = name;
+    initialMask = null;
+    marks = [];
+    unsavedMask = unsavedBoxes = false;
+    cursor = { x: Math.floor(frame.width / 2), y: Math.floor(frame.height / 2) };
+    element("editor").disabled = false;
+    frame.hidden = false;
+    element("image").hidden = !demo;
+    element("size").textContent = frame.width + " × " + frame.height + " px";
+    error.textContent = "";
+    rebuild();
+  }
+  function replaceable() {
+    return !(unsavedMask || unsavedBoxes || pending) || window.confirm(root.dataset.discard);
+  }
+  async function readPNG(file) {
+    if (file.size < 33 || file.size > 80 * 1024 * 1024) throw Error(root.dataset.bad);
+    const view = new DataView(await file.arrayBuffer());
+    if (
+      view.getUint32(0) !== 0x89504e47 ||
+      view.getUint32(4) !== 0x0d0a1a0a ||
+      view.getUint32(12) !== 0x49484452
+    )
+      throw Error(root.dataset.bad);
+    const w = view.getUint32(16),
+      h = view.getUint32(20);
+    if (!w || !h || w > 4096 || h > 4096) throw Error(root.dataset.bad);
+    for (let i = 8; i + 12 <= view.byteLength; ) {
+      const length = view.getUint32(i);
+      if (i + 12 + length > view.byteLength || view.getUint32(i + 4) === 0x6163544c)
+        throw Error(root.dataset.bad);
+      i += 12 + length;
+    }
+    return createImageBitmap(file, { imageOrientation: "none" });
+  }
+  async function openFile(input, mask) {
+    const file = input.files[0];
+    input.value = "";
+    if (!file || (!mask && !replaceable())) return;
+    const ticket = ++generation;
+    let bmp;
+    try {
+      bmp = await readPNG(file);
+      if (ticket !== generation) return;
+      if (!mask) {
+        reset(bmp, file.name.replace(/\.png$/i, ""), false);
+        return;
+      }
+      if (bmp.width !== frame.width || bmp.height !== frame.height) throw Error(root.dataset.grid);
+      const canvas = document.createElement("canvas");
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bmp, 0, 0);
+      const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const bits = new Uint8Array(canvas.width * canvas.height);
+      for (let i = 0; i < bits.length; i++) {
+        const j = 4 * i;
+        if (rgba[j] !== rgba[j + 1] || rgba[j] !== rgba[j + 2] || rgba[j + 3] !== 255)
+          throw Error(root.dataset.grid);
+        bits[i] = Number(rgba[j] > 0);
+      }
+      if (unsavedMask && !window.confirm(root.dataset.discard)) return;
+      clearProposal();
+      initialMask = coloredMask(bits, [0, 166, 156, 255]);
+      marks = marks.filter((m) => m.kind === "box");
+      unsavedMask = false;
+      error.textContent = "";
+      rebuild();
+    } catch (e) {
+      error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
+    } finally {
+      bmp?.close();
+    }
+  }
+  element("source").onchange = (e) => openFile(e.target, false);
+  element("mask").onchange = (e) => openFile(e.target, true);
+  element("sample").onclick = () => {
+    if (!replaceable()) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 192;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#32383c";
+    ctx.fillRect(0, 0, 192, 128);
+    for (const [x, y, r] of [
+      [48, 42, 18],
+      [119, 46, 22],
+      [85, 89, 16],
+    ]) {
+      ctx.fillStyle = "#b6a7ce";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = "#70667f";
+      ctx.beginPath();
+      ctx.arc(x, y, r / 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    reset(canvas, "sample", true);
+  };
+  function point(e) {
+    const b = frame.getBoundingClientRect();
+    return {
+      x: bounded(Math.floor(((e.clientX - b.left) * frame.width) / b.width), 0, frame.width - 1),
+      y: bounded(Math.floor(((e.clientY - b.top) * frame.height) / b.height), 0, frame.height - 1),
+    };
+  }
+  function begin(p) {
+    cursor = p;
+    if (tool.value === "region") {
+      propose(p);
+      return;
+    }
+    stroke =
+      tool.value === "box"
+        ? { kind: "box", a: p, b: p }
+        : {
+            kind: tool.value,
+            diameter: bounded(Number(element("width").value) || 1, 1, 200),
+            points: [p],
+          };
+    if (stroke.kind !== "box") drawStroke(stroke);
+    redraw();
+  }
+  function extend(p) {
+    if (!stroke) return;
+    cursor = p;
+    if (stroke.kind === "box") stroke.b = p;
+    else {
+      const last = stroke.points.at(-1);
+      stroke.points.push(p);
+      drawStroke({ ...stroke, points: [last, p] });
+    }
+    redraw();
+  }
+  function finish() {
+    if (!stroke) return;
+    marks.push(stroke);
+    if (stroke.kind === "box") {
+      boxes.push(stroke);
+      unsavedBoxes = true;
+    } else unsavedMask = true;
+    stroke = null;
+    redraw();
+  }
+  frame.onpointerdown = (e) => {
+    if (pen !== undefined || e.button !== 0) return;
+    frame.focus();
+    pen = e.pointerId;
+    frame.setPointerCapture(pen);
+    begin(point(e));
+  };
+  frame.onpointermove = (e) => {
+    if (e.pointerId === pen) extend(point(e));
+  };
+  frame.onpointerup = (e) => {
+    if (e.pointerId === pen) {
+      extend(point(e));
+      finish();
+      pen = undefined;
+    }
+  };
+  frame.onpointercancel = () => {
+    stroke = null;
+    pen = undefined;
+    rebuild();
+  };
+  frame.onkeydown = (e) => {
+    if (e.key === " ") {
+      e.preventDefault();
+      if (stroke) {
+        finish();
+        return;
+      }
+      begin(cursor);
+      if (tool.value !== "box") finish();
+    }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+      e.key
+    ];
+    if (d) {
+      e.preventDefault();
+      cursor = {
+        x: bounded(cursor.x + d[0], 0, frame.width - 1),
+        y: bounded(cursor.y + d[1], 0, frame.height - 1),
+      };
+      extend(cursor);
+      redraw();
+    }
+  };
+  tool.onchange = () => {
+    clearProposal();
+    stroke = null;
+    region("tools").hidden = tool.value !== "region";
+    element("width").disabled = !["brush", "erase"].includes(tool.value);
+    rebuild();
+  };
+  undo.onclick = () => {
+    const last = marks.pop();
+    if (last?.kind === "box") unsavedBoxes = true;
+    else unsavedMask = true;
+    rebuild();
+  };
+  region("cancel").onclick = () => {
+    clearProposal();
+    redraw();
+  };
+  region("tolerance").oninput = () => {
+    if (seed) propose(seed);
+  };
+  region("accept").onclick = () => {
+    if (!pending) return;
+    const bits = new Uint8Array(Math.ceil(pending.length / 8));
+    for (let i = 0; i < pending.length; i++) if (pending[i]) bits[i >> 3] |= 1 << (i & 7);
+    marks.push({ kind: "region", bits });
+    layer.drawImage(coloredMask(pending, [0, 166, 156, 255]), 0, 0);
+    unsavedMask = true;
+    clearProposal();
+    redraw();
+  };
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+  element("export").onclick = () => {
+    const mask = document.createElement("canvas");
+    mask.width = frame.width;
+    mask.height = frame.height;
+    const data = layer.getImageData(0, 0, frame.width, frame.height);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = data.data[i + 3] >= 128 ? 255 : 0;
+      data.data.set([v, v, v, 255], i);
+    }
+    mask.getContext("2d").putImageData(data, 0, 0);
+    const name = filename + ".png";
+    mask.toBlob((b) => {
+      if (b) download(b, name);
+    });
+    unsavedMask = false;
+  };
+  element("image").onclick = () =>
+    original.toBlob((b) => {
+      if (b) download(b, "sample.png");
+    });
+  element("boxes").onclick = () => {
+    const rows = boxes.map(({ a, b }) => {
+      const coords = [
+        (a.x + b.x + 1) / (2 * frame.width),
+        (a.y + b.y + 1) / (2 * frame.height),
+        (Math.abs(b.x - a.x) + 1) / frame.width,
+        (Math.abs(b.y - a.y) + 1) / frame.height,
+      ];
+      return "0 " + coords.map((v) => v.toFixed(8)).join(" ") + "\n";
+    });
+    download(new Blob(rows, { type: "text/plain" }), filename + ".txt");
+    unsavedBoxes = false;
+  };
+  window.addEventListener("beforeunload", (e) => {
+    if (unsavedMask || unsavedBoxes || seed) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+}

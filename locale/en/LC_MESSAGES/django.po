@@ -1170,3 +1170,138 @@ msgstr "Training device"
 
 msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
 msgstr "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
+
+msgid "Nora · Nurse"
+msgstr "Nora · Nurse"
+
+msgid "Malik · Radiologist"
+msgstr "Malik · Radiologist"
+
+msgid "Lin · Imaging researcher"
+msgstr "Lin · Imaging researcher"
+
+msgid "Text only"
+msgstr "Text only"
+
+msgid "Virtual presenter"
+msgstr "Virtual presenter"
+
+msgid "Save choice"
+msgstr "Save choice"
+
+msgid "Read aloud"
+msgstr "Read aloud"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Describe your images, annotations and research objective to compare candidate models."
+msgstr "Describe your images, annotations and research objective to compare candidate models."
+
+msgid "A local voice for this language is unavailable. You can read the answer below."
+msgstr "A local voice for this language is unavailable. You can read the answer below."
+
+msgid "Your preference could not be saved. Please try again."
+msgstr "Your preference could not be saved. Please try again."
+
+msgid "Asha · Physician-scientist"
+msgstr "Asha · Physician-scientist"
+
+msgid "Amara · Biomedical engineer"
+msgstr "Amara · Biomedical engineer"
+
+msgid "Youssef · Nurse"
+msgstr "Youssef · Nurse"
+
+msgid "Salma · Hospital pharmacist"
+msgstr "Salma · Hospital pharmacist"
+
+msgid "Rotate avatar"
+msgstr "Rotate avatar"
+
+msgid "Annotate an image"
+msgstr "Annotate an image"
+
+msgid "Open an image from this device or try the sample. Edits stay in this tab until you export them."
+msgstr "Open an image from this device or try the sample. Edits stay in this tab until you export them."
+
+msgid "Open PNG image"
+msgstr "Open PNG image"
+
+msgid "Try a sample"
+msgstr "Try a sample"
+
+msgid "Annotation tools"
+msgstr "Annotation tools"
+
+msgid "What do you want to mark?"
+msgstr "What do you want to mark?"
+
+msgid "Paint a region for segmentation"
+msgstr "Paint a region for segmentation"
+
+msgid "Select a connected region"
+msgstr "Select a connected region"
+
+msgid "Erase part of the mask"
+msgstr "Erase part of the mask"
+
+msgid "Box one object for counting"
+msgstr "Box one object for counting"
+
+msgid "Brush diameter in image pixels"
+msgstr "Brush diameter in image pixels"
+
+msgid "Open an existing binary PNG mask"
+msgstr "Open an existing binary PNG mask"
+
+msgid "Undo last edit"
+msgstr "Undo last edit"
+
+msgid "Brightness tolerance (0–255)"
+msgstr "Brightness tolerance (0–255)"
+
+msgid "Add proposed region to mask"
+msgstr "Add proposed region to mask"
+
+msgid "Discard proposal"
+msgstr "Discard proposal"
+
+msgid "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it."
+msgstr "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it."
+
+msgid "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box."
+msgstr "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box."
+
+msgid "Image annotation canvas"
+msgstr "Image annotation canvas"
+
+msgid "Objects marked"
+msgstr "Objects marked"
+
+msgid "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image."
+msgstr "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image."
+
+msgid "Export PNG mask"
+msgstr "Export PNG mask"
+
+msgid "Export counting boxes"
+msgstr "Export counting boxes"
+
+msgid "Download sample image"
+msgstr "Download sample image"
+
+msgid "Choose a single PNG image up to 4096 × 4096 pixels."
+msgstr "Choose a single PNG image up to 4096 × 4096 pixels."
+
+msgid "The mask must match the image dimensions."
+msgstr "The mask must match the image dimensions."
+
+msgid "Replace this image and discard unexported edits?"
+msgstr "Replace this image and discard unexported edits?"
+
+msgid "Use Federated training for encrypted aggregation."
+msgstr "Use Federated training for encrypted aggregation."
+
+msgid "Region selection failed. Try a smaller image or use the brush."
+msgstr "Region selection failed. Try a smaller image or use the brush."

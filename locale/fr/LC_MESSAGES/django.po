@@ -1170,3 +1170,138 @@ msgstr "Périphérique d’entraînement"
 
 msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
 msgstr "Le mode automatique privilégie un accélérateur. Une demande GPU ou NPU attend un périphérique compatible. Les rapports de comptage et l’agrégation utilisent le CPU."
+
+msgid "Nora · Nurse"
+msgstr "Nora · Infirmière"
+
+msgid "Malik · Radiologist"
+msgstr "Malik · Radiologue"
+
+msgid "Lin · Imaging researcher"
+msgstr "Lin · Chercheuse en imagerie"
+
+msgid "Text only"
+msgstr "Texte seul"
+
+msgid "Virtual presenter"
+msgstr "Présentation virtuelle"
+
+msgid "Save choice"
+msgstr "Enregistrer mon choix"
+
+msgid "Read aloud"
+msgstr "Lire à voix haute"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Describe your images, annotations and research objective to compare candidate models."
+msgstr "Décrivez vos images, vos annotations et votre objectif de recherche pour comparer les modèles candidats."
+
+msgid "A local voice for this language is unavailable. You can read the answer below."
+msgstr "Aucune voix locale n’est disponible pour cette langue. Vous pouvez lire la réponse ci-dessous."
+
+msgid "Your preference could not be saved. Please try again."
+msgstr "Votre choix n’a pas pu être enregistré. Réessayez."
+
+msgid "Asha · Physician-scientist"
+msgstr "Asha · Médecin-chercheuse"
+
+msgid "Amara · Biomedical engineer"
+msgstr "Amara · Ingénieure biomédicale"
+
+msgid "Youssef · Nurse"
+msgstr "Youssef · Infirmier"
+
+msgid "Salma · Hospital pharmacist"
+msgstr "Salma · Pharmacienne hospitalière"
+
+msgid "Rotate avatar"
+msgstr "Faire pivoter l’avatar"
+
+msgid "Annotate an image"
+msgstr "Annoter une image"
+
+msgid "Open an image from this device or try the sample. Edits stay in this tab until you export them."
+msgstr "Ouvrez une image de cet appareil ou essayez l’exemple. Les modifications restent dans cet onglet jusqu’à leur exportation."
+
+msgid "Open PNG image"
+msgstr "Ouvrir une image PNG"
+
+msgid "Try a sample"
+msgstr "Essayer un exemple"
+
+msgid "Annotation tools"
+msgstr "Outils d’annotation"
+
+msgid "What do you want to mark?"
+msgstr "Que voulez-vous marquer ?"
+
+msgid "Paint a region for segmentation"
+msgstr "Peindre une zone à segmenter"
+
+msgid "Select a connected region"
+msgstr "Sélectionner une zone continue"
+
+msgid "Erase part of the mask"
+msgstr "Effacer une partie du masque"
+
+msgid "Box one object for counting"
+msgstr "Encadrer un objet à compter"
+
+msgid "Brush diameter in image pixels"
+msgstr "Diamètre du pinceau en pixels de l’image"
+
+msgid "Open an existing binary PNG mask"
+msgstr "Ouvrir un masque binaire PNG existant"
+
+msgid "Undo last edit"
+msgstr "Annuler la dernière modification"
+
+msgid "Brightness tolerance (0–255)"
+msgstr "Tolérance de luminosité (0–255)"
+
+msgid "Add proposed region to mask"
+msgstr "Ajouter la zone proposée au masque"
+
+msgid "Discard proposal"
+msgstr "Abandonner la proposition"
+
+msgid "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it."
+msgstr "Cliquez dans la zone. Une tolérance élevée peut inclure le tissu voisin. Examinez la proposition jaune avant de l’ajouter."
+
+msgid "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box."
+msgstr "Faites glisser le pointeur pour peindre ou tracer un cadre. Au clavier, placez le focus sur l’image, déplacez-vous avec les flèches et marquez avec Espace. Appuyez sur Espace à chacun des deux coins opposés d’un cadre."
+
+msgid "Image annotation canvas"
+msgstr "Image à annoter"
+
+msgid "Objects marked"
+msgstr "Objets encadrés"
+
+msgid "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image."
+msgstr "Exportez un masque binaire pour la segmentation ou un fichier texte YOLO de cadres pour le comptage. Les cadres portent la classe 0. Gardez le même nom de base que l’image et enregistrez les exports dans un dossier distinct."
+
+msgid "Export PNG mask"
+msgstr "Exporter le masque PNG"
+
+msgid "Export counting boxes"
+msgstr "Exporter les cadres de comptage"
+
+msgid "Download sample image"
+msgstr "Télécharger l’image d’exemple"
+
+msgid "Choose a single PNG image up to 4096 × 4096 pixels."
+msgstr "Choisissez une image PNG fixe de 4096 × 4096 pixels maximum."
+
+msgid "The mask must match the image dimensions."
+msgstr "Le masque doit être opaque, en niveaux de gris et aux dimensions de l’image."
+
+msgid "Replace this image and discard unexported edits?"
+msgstr "Remplacer le contenu et perdre les modifications non exportées ?"
+
+msgid "Use Federated training for encrypted aggregation."
+msgstr "Pour une agrégation chiffrée, choisissez l’entraînement fédéré."
+
+msgid "Region selection failed. Try a smaller image or use the brush."
+msgstr "La sélection de la zone a échoué. Essayez une image plus petite ou utilisez le pinceau."

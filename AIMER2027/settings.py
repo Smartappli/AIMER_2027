@@ -45,7 +45,10 @@ ALLOWED_HOSTS = ["127.0.0.1", f".{TENANT_USERS_DOMAIN}"]
 OBJECT_ENDPOINT = os.environ.get("OBJECT_ENDPOINT", "http://127.0.0.1:9000")
 OBJECT_BUCKET = os.environ.get("OBJECT_BUCKET", "aimer-imaging")
 OBJECT_REGION = os.environ.get("OBJECT_REGION", "us-east-1")
-WORKER_TOKENS = json.loads(os.environ.get("HOSPITAL_WORKER_TOKENS", "{}"))
+if worker_tokens_file := os.environ.get("HOSPITAL_WORKER_TOKENS_FILE"):
+    WORKER_TOKENS = json.loads(Path(worker_tokens_file).read_text(encoding="utf-8"))
+else:
+    WORKER_TOKENS = json.loads(os.environ.get("HOSPITAL_WORKER_TOKENS", "{}"))
 if len(set(WORKER_TOKENS.values())) != len(WORKER_TOKENS):
     raise RuntimeError("Hospital worker credentials must be distinct")
 MODEL_REVIEW_TOKEN = os.environ.get("MODEL_REVIEW_TOKEN", "")
@@ -57,6 +60,9 @@ WORKSPACE_QDRANT_KEY = os.environ.get("QDRANT_API_KEY", "")
 WORKSPACE_VECTOR_COLLECTION = "aimer_workspace_passages_v1"
 ORTHANC_TENANTS = set(filter(None, os.environ.get("ORTHANC_TENANTS", "").split(",")))
 FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
+FEDERATION_REQUIRE_FHE = (
+    os.environ.get("FEDERATION_REQUIRE_FHE", "0" if LOCAL_DOMAIN else "1") == "1"
+)
 
 
 # Application definition
@@ -200,6 +206,7 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [("website/avatars", BASE_DIR / "docs" / "avatars" / "assets")]
 
 
 # Email

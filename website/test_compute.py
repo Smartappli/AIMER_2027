@@ -68,6 +68,28 @@ class InventoryTests(SimpleTestCase):
 
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class TenantComputeTests(HospitalFixtures):
+    def test_status_checks_the_authenticated_site_without_claiming_work(self):
+        api = "/api/v1/worker/status/?node=radiology"
+        queued = ImagingJob.objects.create(hospital=self.alpha, task="segment", state="queued")
+        beta = Browser(HTTP_HOST="beta.localhost")
+        self.assertEqual(beta.get(api, HTTP_AUTHORIZATION="Bearer first").status_code, 403)
+        self.assertIsNone(self.claim("beta", "second", report(GPU)).json()["job"])
+        alpha = Browser(HTTP_HOST="alpha.localhost")
+        self.assertEqual(
+            alpha.get(api, HTTP_AUTHORIZATION="Bearer first").json(),
+            {"node": "radiology", "schema": "alpha", "online": False},
+        )
+        self.assertTrue(beta.get(api, HTTP_AUTHORIZATION="Bearer second").json()["online"])
+        self.assertEqual(
+            alpha.get("/api/v1/worker/status/", HTTP_AUTHORIZATION="Bearer first").status_code, 400
+        )
+        ComputeNode.objects.filter(tenant=self.beta).update(
+            last_seen=timezone.now() - timedelta(minutes=3)
+        )
+        self.assertFalse(beta.get(api, HTTP_AUTHORIZATION="Bearer second").json()["online"])
+        queued.refresh_from_db()
+        self.assertEqual(queued.state, "queued")
+
     def claim(self, host, token, body):
         return Browser(HTTP_HOST=f"{host}.localhost").post(
             "/api/v1/jobs/claim/",

@@ -1,0 +1,50 @@
+# Die Werkstatt in einer Klinik installieren
+
+[English](../hospital-installation.md) · [Français](../fr/hospital-installation.md) · [Nederlands](../nl/hospital-installation.md) · **Deutsch**
+
+Die Krankenhaus-IT führt die Installation durch. Wenn Sie eine Einladung für ein bestehendes Portal haben, öffnen Sie die dort angegebene Adresse. Öffnen Sie unter Windows `install-hospital.cmd`. Starten Sie unter macOS oder Linux `./install-hospital.command` im Projektordner. Der Assistent öffnet sich im lokalen Browser. Lassen Sie das Terminal offen und wählen Sie Ihre Sprache.
+
+```mermaid
+flowchart TD
+    Q{"Hat diese Klinik bereits ein AIMER-Portal?"}
+    Q -->|Nein| P["Eigenständiges Portal: Konten, Speicher und Berechnung"]
+    Q -->|Ja| N["Rechenknoten: bestehendem Portal beitreten"]
+    P --> R["Ziel und Zugriff prüfen"]
+    N --> R
+    R --> F["Nur vorbereiten: private Konfiguration schreiben"]
+    R --> D["Installieren: Dienste bauen und starten"]
+```
+
+## Was die Auswahl bewirkt
+
+| Auswahl | Wann geeignet | Auswirkung auf diesem Rechner |
+| --- | --- | --- |
+| Eigenständiges Portal | Die Einrichtung benötigt ein eigenes Portal. | Betreibt Konten, Datenbank, Katalog, Speicher und Worker. Die Einrichtung verwaltet Sicherungen, Zugriffe, TLS und Schlüssel. |
+| Rechenknoten | Ein vorhandenes Portal benötigt einen weiteren Rechner für Aufträge. | Liest den gewählten lokalen Datenordner, verbindet sich ausgehend per HTTPS und sendet Ergebnisse zurück. Ein Token der Klinik ist erforderlich. |
+| Nur vorbereiten | DNS, Zertifikate oder Docker sind noch in Arbeit. | Schreibt Konfiguration und Zugangsdaten außerhalb des Projektordners. Sie können diese prüfen und später starten. |
+| Installieren | Docker Compose und eine Linux-Containerlaufzeit stehen bereit. | Lädt oder baut zusätzlich Images und startet Dienste. Der erste Build benötigt Speicherplatz und Netzwerkzugriff. |
+
+## Eigenständiges Portal Schritt für Schritt
+
+1. Tragen Sie den Namen der Einrichtung, eine kurze Subdomain wie `north-hospital`, die Verwaltungsdomain und zwei verschiedene E-Mail-Adressen ein. Die Administration verwaltet Einrichtungen. Der Eigentümer verwaltet Team, Studien und Aufträge dieses Arbeitsbereichs.
+2. Wählen Sie einen neuen privaten Installationsordner außerhalb von Projekt und bestehenden Dateneinbindungen. Beschränken Sie die Rechte auf das Betriebsteam, einschließlich der Windows-Zugriffslisten. Im Ordner liegen unter anderem `admin.password` und `owner.password`. Sichern Sie ihn geschützt. Der Worker bindet seinen Datenordner schreibgeschützt ein.
+3. Verwenden Sie für einen Probelauf `localhost` und zwei verschiedene freie Ports. Im Kliniknetz richten Sie die DNS-Namen von Verwaltung und Klinik auf den Proxy und passen `ingress.nginx.conf.example` an das TLS-Zertifikat an. Portal und Gateway lauschen auf Loopback. Wählen Sie gegebenenfalls das private CA-Bündel für den Worker.
+4. Lesen Sie die Übersicht und wählen Sie die Aktion. Die Installation migriert PostgreSQL 19, legt die Einrichtung an, aktiviert RustFS-Versionierung, startet den Katalog und prüft den Worker. Im Probelauf mit Port 8000 öffnet der Eigentümer `http://north-hospital.localhost:8000/workshop/` und die Administration `http://localhost:8000/admin/`. Registrieren Sie vor dem Speichern medizinischer Daten die Klinikschlüssel unter der numerischen Mandanten-ID in `keys/registry.json`, richten Sie die KMS-Dienstidentität ein und wählen Sie **Medizinischen Speicher prüfen** für einen synthetischen Test.
+
+## Einen Rechenknoten anschließen
+
+Geben Sie die genaue HTTPS-Adresse des Klinikportals an. Bestätigen Sie den Hostnamen mit der Administration, bevor Sie das Token eingeben. Wählen Sie eine eindeutige Knoten-ID und einen lokalen Datenordner für genehmigte Studien. Er erscheint im Worker unter `/site`. Trainingsdaten gehören in `datasets/`, föderierte Manifeste in `federation/`. Starten Sie den Knoten und prüfen Sie Verbindung, Geräte und Warteschlange auf dem Dashboard. Standardmäßig nutzt der Worker die CPU. Für GPU oder NPU sind passende Treiber, Laufzeit, Gerätefreigabe und Trainingsunterstützung nötig.
+
+## Fortsetzen, prüfen, stoppen und sichern
+
+Wählen Sie nach einem Neustart oder Fehler **Installation fortsetzen** und den Ordner mit `hospital.json`. Lesen Sie den fehlerhaften Schritt im Startfenster, beheben Sie die Ursache und setzen Sie im selben Ordner fort. Zugangsdaten und Volumes werden weiterverwendet. Es folgen Unix-Beispiele. Die Oberfläche lässt sich auch mit `uv run --locked python -m tools.install_hospital gui` öffnen.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north status
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north check
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north check --medical
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+```
+
+Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, private Konfiguration und Schlüsselregister. Üben Sie die Wiederherstellung mit den Schlüsselverantwortlichen der Klinik. Zusätzliche Compose-Einstellungen gehören in die private Datei `compose.local.yaml`. Der Assistent installiert Portal oder Knoten. Verschlüsselte klinikübergreifende Studien benötigen eine getrennte Registrierung und Prüfer. [Schlüsselverwaltung](medical-records.md) · [Föderation einrichten](secure-aggregation.md) · [Betrieb](exploitation.md)

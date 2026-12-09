@@ -53,8 +53,21 @@ python -m workshop_ml.secure_round enroll /trusted/roster.json --study segmentat
 
 3. Isolez ces dossiers par montages, identités d’accès, stockage chiffré et transport authentifié. Le système de fichiers de destination doit permettre la publication atomique par lien physique. Le coordinateur ne doit avoir accès ni à l’échange des évaluateurs, ni aux boîtes locales, ni aux dossiers de clés. Réglez `FLOWER_STUDY`, `FLOWER_ROUNDS`, le `HOSPITAL_HOST` des workers, TLS et le jeu local selon le guide de fédération. Démarrez un évaluateur par site, puis le coordinateur. Chaque propriétaire lance la même étude.
 
+Sous Linux, affectez un groupe autorisé distinct à chaque échange. Activez le bit setgid et une ACL par défaut qui autorise ce groupe à accéder aux nouveaux dossiers. Ce groupe pourra lire les fichiers publiés. Réservez chaque dossier de signature à son évaluateur. Sous Windows, accordez les droits hérités aux comptes de service concernés sur chaque dossier partagé.
+
 ```sh
 python -m workshop_ml.secure_round peer
+```
+
+## Déployer chaque rôle sur son propre hôte
+
+Copiez la [configuration du nœud de calcul](../../deploy/hospital/secure-worker.yaml) dans le fichier privé `compose.local.yaml` du nœud installé. Indiquez le nom TLS et le port du coordinateur dans `FLOWER_ADDRESS`, dans le fichier `settings.env` du nœud, puis reprenez l’installation. Sur la machine indépendante de l’évaluateur, utilisez la [configuration de l’évaluateur](../../deploy/hospital/secure-evaluator.yaml). Sur le portail central, associez la [configuration du coordinateur](../../deploy/hospital/secure-coordinator.yaml) au fichier Compose du dépôt. Exécutez chaque commande depuis la racine du dépôt sur l’hôte concerné.
+
+Indiquez les chemins absolus dans un fichier d’environnement privé pour chaque rôle. `FHE_ENROLLMENT_DIR` contient uniquement le registre approuvé `roster.json`, le modèle initial `seed.safetensors` et le certificat `flower-ca.pem`. Tous les participants accèdent à `FHE_PUBLIC_DIR`. Un hôpital et son évaluateur partagent `FHE_INBOX_DIR`. Seuls les trois évaluateurs partagent `FHE_REVIEW_DIR`. Chaque évaluateur renseigne aussi son dossier de clés `FHE_AUTHORITY_DIR`, ses cas de validation `FHE_VALIDATION_DIR`, son identifiant `REVIEW_SITE` et son service `MLFLOW_TRACKING_URI`. Le coordinateur renseigne l’adresse IP réservée à l’étude dans `FHE_BIND_ADDRESS` et son dossier privé `FHE_TLS_DIR` contenant `server.pem` et `server.key`. Réglez `FLOWER_STUDY` et `FLOWER_ROUNDS` conformément au registre. Préparez les montages partagés sur un stockage chiffré et authentifié avant le démarrage.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
+docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
 ```
 
 ## Échec, reprise et limites de sécurité

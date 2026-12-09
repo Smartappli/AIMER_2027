@@ -1,4 +1,10 @@
 FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM golang:1.27.5-trixie AS secure-aggregation
+WORKDIR /src
+COPY secureagg/go.mod secureagg/go.sum ./
+RUN go mod download
+COPY secureagg/*.go ./
+RUN go test -mod=readonly ./... && CGO_ENABLED=0 go build -mod=readonly -trimpath -o /aimer-fhe .
 FROM python:3.15.2-slim-trixie AS base
 COPY --from=uv /uv /usr/local/bin/uv
 ENV PATH="/app/.venv/bin:$PATH" NO_ALBUMENTATIONS_UPDATE=1 YOLO_OFFLINE=true YOLO_CONFIG_DIR=/tmp/ultralytics OMP_NUM_THREADS=2
@@ -48,5 +54,6 @@ USER 65532:65532
 CMD ["python","-m","workshop_ml.pdf_enrichment","--watch"]
 
 FROM code AS workshop
+COPY --from=secure-aggregation /aimer-fhe /usr/local/bin/aimer-fhe
 COPY --from=dependencies /app/.venv /app/.venv
 CMD ["python","-m","workshop_ml.worker"]
