@@ -8,9 +8,10 @@ DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference
 
 
 def valid_warnings(warnings, required_metrics):
+    allowed = {*required_metrics, *(f"three_sites.{metric}" for metric in required_metrics)}
     return (
         isinstance(warnings, list)
-        and all(isinstance(metric, str) and metric in required_metrics for metric in warnings)
+        and all(isinstance(vote, str) and vote in allowed for vote in warnings)
         and warnings == sorted(set(warnings))
     )
 
@@ -20,7 +21,11 @@ def corroborated_metrics(sites):
     votes = Counter(
         metric for entry in sites.values() for metric in set(entry.get("holdout_warnings", ()))
     )
-    return {metric for metric, hospitals in votes.items() if hospitals >= 2}
+    return {
+        vote
+        for vote, hospitals in votes.items()
+        if hospitals >= (3 if vote.startswith("three_sites.") else 2)
+    }
 
 
 def record_corroboration(sites):

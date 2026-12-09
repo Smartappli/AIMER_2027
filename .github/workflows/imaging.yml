@@ -134,6 +134,8 @@ jobs:
           benchmark=(uv run --locked --extra rag python -m benchmarks.poisoning)
           "${benchmark[@]}" --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/baseline
           "${benchmark[@]}" --compare-baseline reports/poisoning/baseline/run.json "${args[@]}"
+          uv run --locked --extra rag python -m benchmarks.poisoning_replications \
+            --first-seed 937100 --replications 20 --output reports/poisoning/replications
       - name: Conserver le suivi anti-empoisonnement et les mesures MLflow
         if: ${{ !cancelled() && hashFiles('imaging/reports/poisoning/run.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

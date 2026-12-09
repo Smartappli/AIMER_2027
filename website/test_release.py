@@ -48,6 +48,28 @@ def approved(origin="alpha", baseline="hospital-reference", aggregate=False, cou
 
 @override_settings(WORKER_TOKENS={"alpha": "trainer"}, MODEL_REVIEW_TOKEN="release-fixture")
 class ReleaseTests(HospitalFixtures):
+    def test_three_small_holdout_warnings_block_download_at_the_portal(self):
+        lease = self.reviewer.post(self.base + "claim/").json()["job"]["lease"]
+        report = approved()
+        for site in SITES[:2]:
+            report["sites"][site]["metrics"]["scanner.dice.candidate"] = 0.878
+            report["sites"][site]["holdout_warnings"] = ["three_sites.dice"]
+        # Two weak warnings alone cannot justify a quarantine.
+        self.assertEqual(
+            reviews.decide(self.job.pk, lease, {**report, "decision": "quarantine"}), 400
+        )
+        third = report["sites"]["gamma"]
+        third["metrics"]["scanner.dice.candidate"] = 0.878
+        third["holdout_warnings"] = ["three_sites.dice", "three_sites.dice"]
+        self.assertEqual(reviews.decide(self.job.pk, lease, report), 400)
+        third["holdout_warnings"] = ["three_sites.dice"]
+        self.assertEqual(reviews.decide(self.job.pk, lease, report), 400)
+        report["decision"] = "quarantine"
+        self.assertEqual(reviews.decide(self.job.pk, lease, report), 200)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.state, ImagingJob.State.QUARANTINE)
+        self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+
     @override_settings(MODEL_REVIEW_SITES=("north-hospital", "coastal", "university"))
     def test_release_uses_enrolled_hospital_slug_for_provenance(self):
         self.alpha.slug = "north-hospital"

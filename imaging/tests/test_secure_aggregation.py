@@ -438,6 +438,32 @@ class SecureAggregationTests(unittest.TestCase):
         self.assertFalse(any(first.x.public.glob("*.review.json")))
         self.assertFalse(any(first.x.public.glob("*.quarantine.json")))
 
+    def test_unanimous_moderate_regression_vetoes_before_decryption(self):
+        peers = self.prepare_hospital_peers()
+        independent_evaluation = rounds.evaluate
+
+        def heldout_scores(context, candidate, parent, site, root):
+            report = independent_evaluation(context, candidate, parent, site, root)
+            if context["origin"] == "beta":
+                report["holdout_warnings"] = ["three_sites.dice"]
+            return report
+
+        with patch.object(rounds, "evaluate", side_effect=heldout_scores):
+            self.assert_peer_veto(peers)
+        from workshop_ml.quality_audit import connect
+
+        with closing(connect()) as db:
+            reports = (
+                json.loads(row[0])["report"] for row in db.execute("SELECT payload FROM alerts")
+            )
+            self.assertTrue(
+                any(
+                    "corroborated.three_sites.dice" in site["reasons"]
+                    for report in reports
+                    for site in report["sites"].values()
+                )
+            )
+
     def test_one_poisoned_hospital_stops_all_three_before_opening_and_journals_alert(self):
         peers = self.prepare_hospital_peers(mismatch="beta")
         self.assert_peer_veto(peers)

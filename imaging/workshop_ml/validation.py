@@ -137,16 +137,31 @@ def check_update(result, change, limit):
         raise ReviewFailure("update_norm")
 
 
-def compare_holdout(result, before, after, limits, corroboration=None):
-    if corroboration is None:
-        corroboration = {}
-    if not isinstance(corroboration, dict) or any(
-        metric not in {"dice", "recall", "mae"}
-        or metric not in limits
-        or not 0 < finite_number(threshold) < limits[metric]
-        for metric, threshold in corroboration.items()
-    ):
+def warning_thresholds(corroboration, limits):
+    if not isinstance(corroboration, dict):
         raise ReviewFailure("invalid_reference")
+    thresholds = {}
+    for metric, rule in corroboration.items():
+        if metric not in {"dice", "recall", "mae"} or metric not in limits:
+            raise ReviewFailure("invalid_reference")
+        if isinstance(rule, dict):
+            if rule.keys() != {"two_sites", "three_sites"}:
+                raise ReviewFailure("invalid_reference")
+            strong = finite_number(rule["two_sites"])
+            weak = finite_number(rule["three_sites"])
+            if not 0 < weak < strong < limits[metric]:
+                raise ReviewFailure("invalid_reference")
+            thresholds[metric] = ((metric, strong), (f"three_sites.{metric}", weak))
+        else:
+            threshold = finite_number(rule)
+            if not 0 < threshold < limits[metric]:
+                raise ReviewFailure("invalid_reference")
+            thresholds[metric] = ((metric, threshold),)
+    return thresholds
+
+
+def compare_holdout(result, before, after, limits, corroboration=None):
+    thresholds = warning_thresholds({} if corroboration is None else corroboration, limits)
     warnings = set()
     for device, scores in after.items():
         for metric, value in scores.items():
@@ -157,10 +172,11 @@ def compare_holdout(result, before, after, limits, corroboration=None):
             loss = value - ref if metric == "mae" else ref - value
             if loss > limits[metric]:
                 result["reasons"].append(f"regression.{device}.{metric}")
-            if metric in corroboration and loss > corroboration[metric]:
-                warnings.add(metric)
-    if corroboration:
-        if not all(metric in scores for metric in corroboration for scores in after.values()):
+            warnings.update(
+                vote for vote, threshold in thresholds.get(metric, ()) if loss > threshold
+            )
+    if thresholds:
+        if not all(metric in scores for metric in thresholds for scores in after.values()):
             raise ReviewFailure("invalid_reference")
         result["holdout_warnings"] = sorted(warnings)
 
