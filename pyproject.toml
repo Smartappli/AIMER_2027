@@ -25,7 +25,7 @@ dependencies = [
     "psycopg[binary,pool]==3.3.10",
     "tenant-schemas-celery==5.0.0",
     "granian==2.8.10",
-    "boto3==1.44.21",
+    "boto3==1.44.22",
     "httpx==0.29.0",
     "cryptography>=51.0.1,<52",
     "liboqs-python==0.16.0.2",
