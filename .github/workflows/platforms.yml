@@ -1,0 +1,55 @@
+name: Native platforms
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    name: Workshop on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      NO_ALBUMENTATIONS_UPDATE: "1"
+      YOLO_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.13", python-version: "3.15.2"}
+      - name: Start PostgreSQL 19 on Linux or macOS
+        if: runner.os != 'Windows'
+        uses: ankane/setup-postgres@9a532808f26bd7aeb121293d7d2a06e3658237e3 # v1
+        with: {postgres-version: "19", user: postgres}
+      - name: Start PostgreSQL 19 on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./.github/scripts/start-postgres-windows.ps1
+      - name: Build the native cryptography backend
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
+          echo "OQS_INSTALL_PATH=$RUNNER_TEMP/oqs" >> "$GITHUB_ENV"
+      - name: Test the Django portal
+        run: uv run --locked python manage.py test --noinput
+      - name: Test three hospital queues in Chrome
+        run: uv run --locked --group browser python manage.py test tools.browser_queue --noinput
+      - name: Set up the Windows C++ toolchain for the imaging dependencies
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@a102174a2b586eec2ea151a69e6fd14404a8ce7c # v1.13.0
+      - name: Test native CPU imaging and worker scheduling
+        working-directory: imaging
+        env: {PYTHONPATH: tests}
+        run: >-
+          uv run --locked python -m unittest
+          test_images_training test_counting test_vision_benchmark test_site_training
+          test_hardware test_worker test_resources
