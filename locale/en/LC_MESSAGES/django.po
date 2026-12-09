@@ -1111,3 +1111,62 @@ msgstr "Docling could not confirm this cell"
 
 msgid "Text recovered by OCR"
 msgstr "Text recovered by OCR"
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Inference only"
+msgstr "Inference only"
+
+msgid "Driver detected, training runtime unavailable"
+msgstr "Driver detected, training runtime unavailable"
+
+msgid "Busy"
+msgstr "Busy"
+
+msgid "Insufficient free memory"
+msgstr "Insufficient free memory"
+
+msgid "Available"
+msgstr "Available"
+
+msgid "Shared institution worker"
+msgstr "Shared institution worker"
+
+#, python-format
+msgid "%(free)s / %(total)s MiB free at last report"
+msgstr "%(free)s / %(total)s MiB free at last report"
+
+#, python-format
+msgid "%(queued)s queued · %(running)s running"
+msgstr "%(queued)s queued · %(running)s running"
+
+#, python-format
+msgid "Device %(device)s"
+msgstr "Device %(device)s"
+
+#, python-format
+msgid "Peak accelerator memory %(peak)s MiB"
+msgstr "Peak accelerator memory %(peak)s MiB"
+
+#, python-format
+msgid "Device utilization %(value)s%%"
+msgstr "Device utilization %(value)s%%"
+
+msgid "Choose a supported training device."
+msgstr "Choose a supported training device."
+
+msgid "Compute capacity"
+msgstr "Compute capacity"
+
+msgid "Waiting for a worker report."
+msgstr "Waiting for a worker report."
+
+msgid "Training device"
+msgstr "Training device"
+
+msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
+msgstr "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."

@@ -44,6 +44,8 @@ x-worker: &worker
 
 x-worker-env: &worker-env
   PORTAL_URL: ${INTERNAL_PORTAL_URL:-http://portal:8000}
+  WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-8}
+  WORKER_MIN_FREE_MIB: ${WORKER_MIN_FREE_MIB:-512}
   COUNT_WEIGHTS: /site/count.pt
   FEDERATION_DATA_DIR: /site/federation
   SITE_DATASETS_DIR: /site/datasets
@@ -107,9 +109,11 @@ services:
       migrate: {condition: service_completed_successfully}
   alpha-worker:
     <<: *worker
+    build: {context: ./imaging, args: {TORCH_ACCELERATOR: "${ALPHA_TORCH_ACCELERATOR:-cpu}"}}
     environment:
       <<: *worker-env
       HOSPITAL_HOST: alpha.${TENANT_USERS_DOMAIN:-localhost}
+      WORKER_NODE_ID: ${ALPHA_COMPUTE_NODE:-local}
       ORTHANC_TENANT: alpha
       ORTHANC_URL: ${ALPHA_ORTHANC_URL:-}
       ORTHANC_USER: ${ALPHA_ORTHANC_USER:-}
@@ -148,9 +152,11 @@ services:
     volumes: ["quality-audit:/audit", "${MODEL_REFERENCES:-./review/reference}:/reference:ro"]
   beta-worker:
     <<: *worker
+    build: {context: ./imaging, args: {TORCH_ACCELERATOR: "${BETA_TORCH_ACCELERATOR:-cpu}"}}
     environment:
       <<: *worker-env
       HOSPITAL_HOST: beta.${TENANT_USERS_DOMAIN:-localhost}
+      WORKER_NODE_ID: ${BETA_COMPUTE_NODE:-local}
       ORTHANC_TENANT: beta
       ORTHANC_URL: ${BETA_ORTHANC_URL:-}
       ORTHANC_USER: ${BETA_ORTHANC_USER:-}
@@ -159,9 +165,11 @@ services:
     volumes: ["${BETA_SITE_DATA:-./sites/beta}:/site:ro"]
   gamma-worker:
     <<: *worker
+    build: {context: ./imaging, args: {TORCH_ACCELERATOR: "${GAMMA_TORCH_ACCELERATOR:-cpu}"}}
     environment:
       <<: *worker-env
       HOSPITAL_HOST: gamma.${TENANT_USERS_DOMAIN:-localhost}
+      WORKER_NODE_ID: ${GAMMA_COMPUTE_NODE:-local}
       ORTHANC_TENANT: gamma
       ORTHANC_URL: ${GAMMA_ORTHANC_URL:-}
       ORTHANC_USER: ${GAMMA_ORTHANC_USER:-}

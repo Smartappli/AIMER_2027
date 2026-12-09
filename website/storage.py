@@ -122,6 +122,7 @@ def assignment(job, actor=None):
         "tenant_id": job.hospital_id,
         "tenant_schema": job.hospital.schema_name,
         "attempt": job.attempt,
+        "device": job.device or "cpu",
         "lease": str(job.lease),
         "task": job.task,
         "epochs": job.epochs,

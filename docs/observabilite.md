@@ -37,12 +37,13 @@ The three-hospital replay logs each successful execution to `aimer/benchmark/poi
 
 ## Worker resources and network traffic
 
-Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. MLflow records a final snapshot on successful and failed attempts when tracking is configured. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)
+Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. When tracking is configured, MLflow records a batch of resource measurements on each 30-second heartbeat and a final snapshot for successful and failed attempts. The step is elapsed seconds in that attempt. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)
 
 | Measurement | Scope and interpretation |
 | --- | --- |
 | Elapsed time and CPU | Wall seconds, process CPU seconds and average CPU use since the attempt began. Multiple active CPU cores can give a value over 100%. |
 | RAM | Current resident set and highest sampled resident set in MiB. The process is sampled every second and when a report is sent. Very short spikes can occur between samples. |
+| GPU and NPU | The job records the assigned device, memory allocated by its PyTorch process and the attempt's peak in MiB when the runtime exposes them. Hardware utilization is a device-wide percentage and may include other applications. Unsupported counters are omitted. MLflow records the device as a run parameter and numeric counters with the final snapshot. |
 | Storage | Total, used and free GiB on the filesystem containing the worker’s temporary directory. Where the operating system exposes them, process read and write counters give transferred MiB over the attempt. Capacity is shared with other users of that filesystem. |
 | Network | Application bytes received for job inputs, checkpoints, contributions and Orthanc responses, plus result bytes handed to the HTTP transport. Totals exclude transport overhead, portal control requests and Flower’s native gRPC traffic. An interrupted upload can include bytes the server never acknowledged. |
 

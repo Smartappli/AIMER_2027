@@ -1111,3 +1111,62 @@ msgstr "Diese Zelle im PDF prüfen"
 
 msgid "Text recovered by OCR"
 msgstr "Text durch OCR erkannt"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Inference only"
+msgstr "Nur Inferenz"
+
+msgid "Driver detected, training runtime unavailable"
+msgstr "Treiber erkannt, Trainingsumgebung nicht verfügbar"
+
+msgid "Busy"
+msgstr "Belegt"
+
+msgid "Insufficient free memory"
+msgstr "Zu wenig freier Speicher"
+
+msgid "Available"
+msgstr "Verfügbar"
+
+msgid "Shared institution worker"
+msgstr "Gemeinsamer Server der Einrichtung"
+
+#, python-format
+msgid "%(free)s / %(total)s MiB free at last report"
+msgstr "%(free)s / %(total)s MiB frei bei der letzten Meldung"
+
+#, python-format
+msgid "%(queued)s queued · %(running)s running"
+msgstr "%(queued)s in der Warteschlange · %(running)s in Ausführung"
+
+#, python-format
+msgid "Device %(device)s"
+msgstr "Gerät %(device)s"
+
+#, python-format
+msgid "Peak accelerator memory %(peak)s MiB"
+msgstr "Spitzenspeicher des Beschleunigers %(peak)s MiB"
+
+#, python-format
+msgid "Device utilization %(value)s%%"
+msgstr "Geräteauslastung %(value)s%%"
+
+msgid "Choose a supported training device."
+msgstr "Wählen Sie ein unterstütztes Trainingsgerät."
+
+msgid "Compute capacity"
+msgstr "Rechenkapazität"
+
+msgid "Waiting for a worker report."
+msgstr "Die erste Meldung des Rechenservers steht aus."
+
+msgid "Training device"
+msgstr "Trainingsgerät"
+
+msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
+msgstr "Die Automatik bevorzugt einen Beschleuniger. Eine GPU- oder NPU-Anfrage wartet auf ein geeignetes Trainingsgerät. Zählberichte und Aggregation nutzen die CPU."

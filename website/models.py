@@ -174,7 +174,25 @@ class KnowledgePassage(models.Model):
         ]
 
 
+class ComputeNode(models.Model):
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE)
+    name = models.SlugField(max_length=48)
+    devices = models.JSONField(default=list)
+    last_seen = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("tenant", "name"), name="unique_tenant_compute_node")
+        ]
+
+
 class ImagingJob(models.Model):
+    class Compute(models.TextChoices):
+        AUTO = "auto", _("Automatic")
+        CPU = "cpu", "CPU"
+        GPU = "gpu", "GPU"
+        NPU = "npu", "NPU"
+
     class Task(models.TextChoices):
         SEGMENT = "segment", _("Entraînement de segmentation")
         COUNT = "count", _("Comptage d’instances")
@@ -197,6 +215,11 @@ class ImagingJob(models.Model):
     state = models.CharField(max_length=10, choices=State, default=State.UPLOAD)
     inputs = models.JSONField(default=list)
     resources = models.JSONField(default=dict, blank=True)
+    compute_preference = models.CharField(max_length=4, choices=Compute, default=Compute.AUTO)
+    worker_node = models.ForeignKey(
+        ComputeNode, on_delete=models.SET_NULL, null=True, editable=False
+    )
+    device = models.CharField(max_length=24, blank=True, editable=False)
     epochs = models.PositiveSmallIntegerField(default=1)
     encoder = models.CharField(max_length=40, default="resnet18")
     decoder = models.CharField(max_length=40, default="unet")

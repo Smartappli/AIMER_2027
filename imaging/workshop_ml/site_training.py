@@ -45,14 +45,14 @@ def detector_identity(yolo):
     }
 
 
-def train_counter(directory, parent, destination, epochs, progress, tracking):
+def train_counter(directory, parent, destination, epochs, progress, tracking, *, device="cpu"):
     from ultralytics.cfg import get_cfg
     from ultralytics.data.dataset import YOLODataset
 
     from .counting import counter
 
     yolo = counter(os.environ.get("COUNT_WEIGHTS"))
-    model = yolo.model.float().train()
+    model = yolo.model.to(device).float().train()
     config = get_cfg()
     model.args = config
     names = [yolo.names[i] for i in range(len(yolo.names))]
@@ -87,6 +87,10 @@ def train_counter(directory, parent, destination, epochs, progress, tracking):
     for epoch in range(epochs):
         loss_sum = 0.0
         for step, batch in enumerate(loader, start=1):
+            batch = {
+                key: value.to(device) if isinstance(value, torch.Tensor) else value
+                for key, value in batch.items()
+            }
             batch["img"] = batch["img"].float().div_(255)
             optimizer.zero_grad(set_to_none=True)
             loss = model.loss(batch)[0].sum()
