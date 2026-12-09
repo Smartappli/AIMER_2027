@@ -4,6 +4,7 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 import threading
 import webbrowser
 from argparse import Namespace
@@ -39,10 +40,14 @@ def browse(value, certificates):
             entries.append({"name": path.name, "path": str(path), "dir": True})
         elif certificates and path.suffix.lower() in {".pem", ".crt", ".cer"} and path.is_file():
             entries.append({"name": path.name, "path": str(path), "dir": False})
+    if sys.platform == "win32":
+        roots = os.listdrives()
+    else:
+        roots = ["/"]
     return {
         "path": str(here),
         "parent": str(here.parent),
-        "roots": os.listdrives() if os.name == "nt" else ["/"],
+        "roots": roots,
         "entries": sorted(entries, key=lambda x: (not x["dir"], x["name"].casefold())),
     }
 

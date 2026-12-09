@@ -27,6 +27,8 @@ Privé-kennis-base integratietests oefenen drie ziekenhuizen uit, persoonlijke e
 
 Prek controleert beide lockbestanden, zoekt naar privésleutels en voert `uv audit --locked` uit voor het portaal of de beeldvorming zodra het bijbehorende manifest of lockbestand wijzigt. Met `prek run --all-files` worden beide controles uitgevoerd. Op 9 december 2026 waren er geen bekende kwetsbaarheden gemeld voor de 65 portaalpakketten en 243 beeldvormingspakketten. De audit meldt wel dat LangChain Community, met de arXiv- en PubMed-connectoren, gearchiveerd is.
 
+Bij de controle van 47 directe afhankelijkheden op 9 december zijn Ultralytics en xmltodict bijgewerkt naar respectievelijk 8.4.231 en 1.1.1. Flower 1.45.0 vereist Starlette lager dan 1.4. Daarom bevat het lockbestand voor beeldvorming versie 1.3.1. De Linux-CI controleert het aggregatieprogramma ook met govulncheck.
+
 De beeldvormingsdienst gebruikt Python 3.15.2. De Compose-configuratie legt PostgreSQL 19, Qdrant 1.20.3 en Neo4j Community 5.26.35 vast. [Compose](../../compose.knowledge.yaml) · [uv.lock](../../imaging/uv.lock)
 
 <a id="what-remains-the-institutions-responsibility"></a>

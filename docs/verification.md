@@ -23,6 +23,8 @@ Private knowledge-base integration tests exercise three hospitals, personal and 
 
 Prek checks both lockfiles, detects private keys and runs `uv audit --locked` for the portal and imaging whenever the corresponding manifest or lockfile changes. `prek run --all-files` runs both advisory checks. On 9 December 2026 they found no known vulnerability in 65 portal packages and 243 imaging packages. The imaging audit also flagged the archived LangChain Community package used for the arXiv and PubMed connectors.
 
+The 9 December check of 47 direct dependencies updated Ultralytics to 8.4.231 and xmltodict to 1.1.1. Flower 1.45.0 requires Starlette below 1.4, so the imaging lock uses 1.3.1. The Linux imaging job also checks the native aggregation helper with Go’s govulncheck.
+
 The imaging environment uses Python 3.15.2. The Compose deployment pins PostgreSQL 19, Qdrant 1.20.3 and Neo4j Community 5.26.35. [Compose](../compose.knowledge.yaml) · [uv.lock](../imaging/uv.lock)
 
 ## What remains the institution’s responsibility

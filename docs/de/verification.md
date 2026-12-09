@@ -27,6 +27,8 @@ Private Wissensdatenbank-Integrationstests üben drei Krankenhäuser aus, persö
 
 Prek prüft beide Lockdateien, sucht nach privaten Schlüsseln und führt `uv audit --locked` für das Portal oder die Bildverarbeitung aus, wenn sich das jeweilige Manifest oder die Lockdatei ändert. Mit `prek run --all-files` laufen beide Prüfungen. Am 9. Dezember 2026 wurden für 65 Portalpakete und 243 Bildgebungspakete keine bekannten Schwachstellen gemeldet. Die Prüfung meldet auch die Archivierung von LangChain Community, das die arXiv- und PubMed-Konnektoren liefert.
 
+Bei der Prüfung von 47 direkten Abhängigkeiten am 9. Dezember wurden Ultralytics auf 8.4.231 und xmltodict auf 1.1.1 aktualisiert. Flower 1.45.0 setzt eine Starlette-Version unter 1.4 voraus. Deshalb verwendet die Bildverarbeitung die gesperrte Version 1.3.1. Die Linux-CI prüft das Aggregationsprogramm zusätzlich mit govulncheck.
+
 Der Bildgebungsdienst verwendet Python 3.15.2. Compose legt PostgreSQL 19, Qdrant 1.20.3 und Neo4j Community 5.26.35 fest. [Compose](../../compose.knowledge.yaml) · [uv.lock](../../imaging/uv.lock)
 
 <a id="what-remains-the-institutions-responsibility"></a>

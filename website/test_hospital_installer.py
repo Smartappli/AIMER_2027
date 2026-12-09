@@ -72,9 +72,14 @@ class InstallerTests(SimpleTestCase):
                     Namespace(**(defaults | {"command": "node", "portal": origin}))
                 )
         args = Namespace(**defaults)
+        dataset = self.root / "images"
+        dataset.mkdir()
+        detour = self.root / "entry"
+        detour.mkdir()
         for path, fields in (
             (install_hospital.ROOT / "private", {}),
             (self.state, {"data_dir": self.root}),
+            (detour / ".." / "images" / "installation", {"data_dir": dataset}),
             (self.state, {"ca_file": self.root / "missing.pem"}),
         ):
             with self.subTest(path, fields=fields), self.assertRaises(install_hospital.InputError):
@@ -253,7 +258,7 @@ class InstallerTests(SimpleTestCase):
         finish = threading.Event()
 
         def operate(state, action, medical, progress):
-            self.assertEqual(state, self.state)
+            self.assertEqual(state, self.state.resolve())
             progress("verify")
             started.set()
             finish.wait(5)

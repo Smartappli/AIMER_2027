@@ -27,6 +27,8 @@ Les tests privés d'intégration de la base de connaissances exercent trois hôp
 
 Prek vérifie les deux fichiers de verrouillage, recherche les clés privées et exécute `uv audit --locked` pour le portail ou l’imagerie lorsque le manifeste ou le verrou correspondant change. La commande `prek run --all-files` lance les deux audits. Le 9 décembre 2026, aucune vulnérabilité connue n’a été signalée parmi les 65 paquets du portail et les 243 de l’imagerie. L’audit signale aussi l’archivage de LangChain Community, qui fournit les connecteurs arXiv et PubMed.
 
+La vérification du 9 décembre a porté sur 47 dépendances directes. Ultralytics passe à la version 8.4.231 et xmltodict à la version 1.1.1. Flower 1.45.0 exige une version de Starlette inférieure à 1.4, d’où la version 1.3.1 dans le verrou d’imagerie. La CI Linux vérifie aussi le programme d’agrégation avec govulncheck.
+
 Le service d’imagerie utilise Python 3.15.2. Le déploiement Compose fixe PostgreSQL 19, Qdrant 1.20.3 et Neo4j Community 5.26.35. [Compose](../../compose.knowledge.yaml) · [uv.lock](../../imaging/uv.lock)
 
 <a id="what-remains-the-institutions-responsibility"></a>

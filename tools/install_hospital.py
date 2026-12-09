@@ -149,6 +149,7 @@ def private_opener(path, flags):
 
 
 def configure(state, args, *, supplied_token=None):
+    state = state.expanduser().resolve()
     if state.is_relative_to(ROOT):
         raise InputError(
             "directory",
