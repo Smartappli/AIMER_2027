@@ -24,22 +24,34 @@ FILES = {
 }
 
 
+def root_aliases(paths):
+    aliases = {}
+    for path in paths:
+        if not path.is_absolute() or not path.is_dir():
+            raise ValueError("AIMER_INSTALLER_ROOTS must list existing absolute directories")
+        root = path.resolve(strict=True)
+        aliases[path] = aliases[root] = root
+    if not aliases:
+        raise ValueError("AIMER_INSTALLER_ROOTS must list existing absolute directories")
+    return aliases
+
+
 def allowed_roots():
     configured = os.environ.get("AIMER_INSTALLER_ROOTS")
-    if configured is None:
-        return (Path.home().resolve(),)
-    paths = tuple(Path(part) for part in configured.split(os.pathsep) if part)
-    if not paths or any(not p.is_absolute() or not p.is_dir() for p in paths):
-        raise ValueError("AIMER_INSTALLER_ROOTS must list existing absolute directories")
-    return tuple(p.resolve() for p in paths)
+    paths = (
+        (Path.home(),)
+        if configured is None
+        else (Path(part) for part in configured.split(os.pathsep) if part)
+    )
+    return root_aliases(paths)
 
 
 def directory(value, roots):
     path = Path(value)
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("Choose an absolute path inside an approved installation directory")
-    for root in roots:
-        if not path.is_relative_to(root):
+    for alias, root in roots.items():
+        if not path.is_relative_to(alias):
             continue
         # Follow links in existing parents even for an installation that has yet to be created.
         resolved = os.path.realpath(path, strict=os.path.ALLOW_MISSING)
@@ -53,8 +65,9 @@ def directory(value, roots):
 
 
 def browse(value, certificates, roots):
-    here = directory(value, roots) if value else roots[0]
-    root = next(r for r in roots if here.is_relative_to(r))
+    approved = tuple(dict.fromkeys(roots.values()))
+    here = directory(value, roots) if value else approved[0]
+    root = next(r for r in approved if here.is_relative_to(r))
     while not here.is_dir() and here != root:
         here = here.parent
     entries = []
@@ -74,7 +87,7 @@ def browse(value, certificates, roots):
     return {
         "path": str(here),
         "parent": str(here if here == root else here.parent),
-        "roots": [str(r) for r in roots],
+        "roots": [str(r) for r in approved],
         "entries": sorted(entries, key=lambda x: (not x["dir"], x["name"].casefold())),
     }
 
@@ -178,7 +191,7 @@ class Installation:
 
 
 def make_server(configure, operate, workshop_url, *, roots=None):
-    roots = allowed_roots() if roots is None else roots
+    roots = allowed_roots() if roots is None else root_aliases(roots)
     session = secrets.token_urlsafe(32)
     installation = Installation(configure, operate, workshop_url, roots)
 
@@ -228,7 +241,9 @@ def make_server(configure, operate, workshop_url, *, roots=None):
             elif self.path == "/api/status":
                 self.send(200, installation.snapshot())
             elif self.path == "/api/defaults":
-                self.send(200, {"directory": str(roots[0] / "AIMER" / "hospital")})
+                self.send(
+                    200, {"directory": str(next(iter(roots.values())) / "AIMER" / "hospital")}
+                )
             else:
                 self.send(404, {})
 
