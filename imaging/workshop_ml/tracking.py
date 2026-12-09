@@ -20,6 +20,21 @@ class TrackingRun:
         except Exception as exc:
             LOG.warning("MLflow metric unavailable (%s)", type(exc).__name__)
 
+    def resource_sample(self, values):
+        from mlflow.entities import Metric
+
+        timestamp = time.time_ns() // 1_000_000
+        step = int(values.get("wall_seconds", 0))
+        try:
+            self.client.log_batch(
+                self.id,
+                metrics=[
+                    Metric(key, float(value), timestamp, step) for key, value in values.items()
+                ],
+            )
+        except Exception as exc:
+            LOG.warning("MLflow resource sample unavailable (%s)", type(exc).__name__)
+
     def finish(self, status):
         try:
             self.client.set_terminated(self.id, status)
@@ -73,15 +88,14 @@ def experiment(name, params, tags, resources=None):
         if run is not None:
             run.metric("duration_seconds", time.monotonic() - started)
             if resources is not None:
-                for key, value in resources.snapshot().items():
-                    run.metric(key, value)
+                run.resource_sample(resources.snapshot())
             run.finish(status)
 
 
 def worker_experiment(job, resources=None):
     tenant = job.get("tenant_id")
     name = f"aimer/tenant-{tenant}" if type(tenant) is int and tenant > 0 else None
-    params = {"task": job["task"]}
+    params = {"task": job["task"], "device": job.get("device", "cpu")}
     if job["task"] in {"segment", "federated"}:
         params.update({k: job[k] for k in ("encoder", "decoder", "epochs")})
     return experiment(

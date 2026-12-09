@@ -87,6 +87,7 @@ class WorkerTests(unittest.TestCase):
         cases = [{"image": self.root / "image.png", "mask": self.root / "image.png"}]
         path = self.root / "weights.safetensors"
         self.job["task"] = "segment"
+        self.job["device"] = os.environ.get("AIMER_TEST_TRAIN_DEVICE", "cpu")
         worker.compute(self.job, cases, path, lambda *_: None)
         with safe_open(path, framework="pt") as data:
             self.assertEqual(data.metadata()["decoder"], "unet")
@@ -100,6 +101,7 @@ class WorkerTests(unittest.TestCase):
         ):
             worker.compute(self.job, [], path, lambda *_: None)
             self.assertEqual(launch.call_args.args[0].study, "study")
+            self.assertEqual(launch.call_args.args[0].device, self.job["device"])
         with self.assertRaises(ValueError):
             worker.compute({**self.job, "task": "unknown"}, cases, path, lambda *_: None)
 
@@ -109,6 +111,7 @@ class WorkerTests(unittest.TestCase):
                 os.environ,
                 {
                     "HOSPITAL_HOST": "alpha.localhost",
+                    "WORKER_MAX_JOBS": "1",
                     "PORTAL_URL": "http://portal",
                     "HOSPITAL_TOKEN": "s",
                 },

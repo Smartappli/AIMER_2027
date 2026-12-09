@@ -54,7 +54,7 @@ class Instance:
     mask: np.ndarray | None
 
 
-def predictions(model, src, window, size, confidence, iou):
+def predictions(model, src, window, size, confidence, iou, device=None):
     _, x, y, width, height = window
     bgr = np.ascontiguousarray(rgb(src.region(*window))[:, :, ::-1])
     output = model.predict(
@@ -65,6 +65,7 @@ def predictions(model, src, window, size, confidence, iou):
         retina_masks=True,
         max_det=MAX_DETECTIONS,
         verbose=False,
+        **({"device": device} if device is not None else {}),
     )[0]
     if output.boxes is None or not len(output.boxes):
         return
@@ -137,7 +138,18 @@ def deduplicate(instances, threshold, tile_size):
     return accepted
 
 
-def count(cases, model, output, progress, tile=640, overlap_px=128, confidence=0.25, iou=0.5):
+def count(
+    cases,
+    model,
+    output,
+    progress,
+    tile=640,
+    overlap_px=128,
+    confidence=0.25,
+    iou=0.5,
+    *,
+    device=None,
+):
     if not cases or not 0 < confidence <= 1 or not 0 < iou <= 1 or not 0 <= overlap_px < tile:
         raise ValueError("Invalid counting parameters")
     total = 0
@@ -159,7 +171,7 @@ def count(cases, model, output, progress, tile=640, overlap_px=128, confidence=0
             for z, fields in groupby(windows(src, tile, overlap_px), key=lambda field: field[0]):
                 objects = []
                 for field in fields:
-                    objects.extend(predictions(model, src, field, tile, confidence, iou))
+                    objects.extend(predictions(model, src, field, tile, confidence, iou, device))
                     done += 1
                     progress(done, total)
                 retained = deduplicate(objects, iou, tile)

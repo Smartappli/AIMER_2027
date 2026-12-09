@@ -13,7 +13,12 @@
         <section>
             <h2>{% if request.tenant.parent_hospital_id %}{% translate "Traitements de l’équipe" %}{% else %}{% translate "Traitements de l’établissement" %}{% endif %}</h2>
             <p id="jobs-error" role="status" hidden>{% translate "Actualisation interrompue. Nouvelle tentative en cours." %}</p>
-            <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}" data-result="{% translate 'Télécharger le résultat' %}">
+            <h3>{% translate "Compute capacity" %}</h3>
+            <p id="compute-summary">{{ capacity.summary }}</p>
+            <ul id="compute-devices" data-empty="{% translate 'Waiting for a worker report.' %}">
+                {% for device in capacity.devices %}<li>{{ device }}</li>{% empty %}<li>{% translate "Waiting for a worker report." %}</li>{% endfor %}
+            </ul>
+            <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}?capacity=1" data-result="{% translate 'Télécharger le résultat' %}">
                 {% for job in jobs %}
                     <li><div><strong>{{ job.task }}</strong><small>{{ job.label }} · {{ job.completed }}/{{ job.total }}</small>
                         {% if job.resource_label %}<small>{{ job.resource_label }}</small>{% endif %}
@@ -28,6 +33,8 @@
                 {% csrf_token %}
                 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
                 <label>{% translate "Traitement" %}<select name="task">{% for value, label in tasks %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+                <label>{% translate "Training device" %}<select name="compute_preference">{% for value, label in compute_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
+                <small>{% translate "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU." %}</small>
                 <label>{% translate "Images" %}<input type="file" name="images" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs"></label>
                 {% if orthanc %}
                     <fieldset><legend>Orthanc</legend>

@@ -159,8 +159,11 @@ def enroll(pk, tenant, values):
             return
         job.state = ImagingJob.State.QUEUED
         job.dataset, job.epochs = values["dataset"], values["epochs"]
+        job.compute_preference = values.get("compute_preference") or ImagingJob.Compute.AUTO
         job.completed = job.total = 0
-        job.save(update_fields=["state", "dataset", "epochs", "completed", "total"])
+        job.save(
+            update_fields=["state", "dataset", "epochs", "compute_preference", "completed", "total"]
+        )
         return
     task = (
         ImagingJob.Task.TRAIN_COUNTER
@@ -174,6 +177,7 @@ def enroll(pk, tenant, values):
         review_policy=parent.review_policy,
         dataset=values["dataset"],
         epochs=values["epochs"],
+        compute_preference=values.get("compute_preference") or ImagingJob.Compute.AUTO,
         encoder=parent.encoder,
         decoder=parent.decoder,
         study=str(study.pk),
