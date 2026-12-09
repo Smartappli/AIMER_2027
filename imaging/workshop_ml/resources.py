@@ -9,12 +9,14 @@ import psutil
 
 
 class ProcessResources:
-    def __init__(self, directory=None, *, track_transfers=False):
+    def __init__(self, directory=None, *, track_transfers=False, device="cpu"):
         self.process = psutil.Process()
         self.directory = directory if directory is not None else tempfile.gettempdir()
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self.peak = 0
+        self.device = device
+        self.accelerator_peak = 0.0
         self.track_transfers = track_transfers
         self.received = self.sent = 0
 
@@ -22,6 +24,10 @@ class ProcessResources:
         self.started = time.monotonic()
         self.initial_cpu = time.process_time()
         self.initial_io = self.io_counts()
+        if self.device != "cpu":
+            from .hardware import reset_peak
+
+            reset_peak(self.device)
         self.snapshot()
         self.thread = threading.Thread(target=self.sample, daemon=True)
         self.thread.start()
@@ -58,6 +64,18 @@ class ProcessResources:
             }
             if self.track_transfers:
                 values.update(network_received_bytes=self.received, network_sent_bytes=self.sent)
+            if self.device != "cpu":
+                from .hardware import accelerator_sample
+
+                sample = accelerator_sample(self.device)
+                if "accelerator_allocated_mib" in sample:
+                    self.accelerator_peak = max(
+                        self.accelerator_peak,
+                        sample["accelerator_allocated_mib"],
+                        sample.get("accelerator_peak_mib", 0),
+                    )
+                    sample["accelerator_peak_mib"] = self.accelerator_peak
+                values.update(sample)
             try:
                 disk = shutil.disk_usage(self.directory)
                 values.update(

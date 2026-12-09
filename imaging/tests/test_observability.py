@@ -131,6 +131,7 @@ class ExperimentTests(unittest.TestCase):
                     "attempt": 1,
                     "task": "segment",
                     "encoder": "resnet18",
+                    "device": "xpu:0",
                     "decoder": "unet",
                     "epochs": 2,
                     "lease": "private-lease",
@@ -144,6 +145,10 @@ class ExperimentTests(unittest.TestCase):
                 ):
                     self.assertIsNotNone(first)
                     first.metric("train_bce", 0.5, 1)
+                    for step, value in ((30, 70), (60, 85)):
+                        first.resource_sample(
+                            {"wall_seconds": step, "accelerator_device_percent": value}
+                        )
                     usage.receive(17)
                 with (
                     self.assertRaises(ValueError),
@@ -152,7 +157,7 @@ class ExperimentTests(unittest.TestCase):
                 ):
                     raise ValueError("private-example")
                 with tracking.worker_experiment(
-                    {**job, "id": str(uuid4()), "tenant_id": 22, "task": "count"}
+                    {**job, "id": str(uuid4()), "tenant_id": 22, "task": "count", "device": "cpu"}
                 ) as second:
                     second.metric("images_processed", 2)
                 client = MlflowClient(tracking_uri=uri)
@@ -163,6 +168,14 @@ class ExperimentTests(unittest.TestCase):
                 self.assertGreater(stored.data.metrics["peak_rss_mib"], 0)
                 self.assertEqual(client.get_run(retry.id).data.metrics["network_received_bytes"], 0)
                 self.assertEqual(stored.data.params["encoder"], "resnet18")
+                self.assertEqual(stored.data.params["device"], "xpu:0")
+                self.assertEqual(
+                    sorted(
+                        (m.step, m.value)
+                        for m in client.get_metric_history(first.id, "accelerator_device_percent")
+                    ),
+                    [(30, 70), (60, 85)],
+                )
                 self.assertNotIn("private-", str(stored.data))
                 self.assertEqual(client.get_run(retry.id).info.status, "FAILED")
                 self.assertEqual(client.get_run(retry.id).data.tags["aimer.attempt"], "2")
@@ -181,7 +194,9 @@ class ExperimentTests(unittest.TestCase):
                 self.assertIsNone(run)
         client = MagicMock()
         client.log_metric.side_effect = OSError
+        client.log_batch.side_effect = OSError
         client.set_terminated.side_effect = OSError
         run = tracking.TrackingRun(client, "test")
         run.metric("completed", 1)
+        run.resource_sample({"wall_seconds": 1})
         run.finish("FINISHED")

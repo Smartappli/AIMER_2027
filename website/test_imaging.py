@@ -269,6 +269,8 @@ class WorkshopTests(HospitalFixtures):
             ).status_code,
             302,
         )
+        self.assertIsNone(self.call().json()["job"])
+        self.assertEqual(self.call("failed", job).status_code, 200)
         self.assertEqual(set(self.call().json()["job"]["inputs"][0]), {"image", "mask"})
         self.store.upload_fileobj.side_effect = ClientError(
             {"Error": {"Code": "503", "Message": "offline"}}, "PutObject"

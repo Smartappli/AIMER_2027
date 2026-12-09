@@ -11,10 +11,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY pyproject.toml uv.lock ./
 ARG WITH_RAG=0
 ARG WITH_MLFLOW=0
+ARG TORCH_ACCELERATOR=cpu
 RUN set -eu; set --; \
     if [ "$WITH_RAG" = 1 ]; then set -- "$@" --extra rag; fi; \
     if [ "$WITH_MLFLOW" = 1 ]; then set -- "$@" --extra tracking-server; fi; \
-    uv sync --locked --no-dev --no-install-project "$@"
+    uv sync --locked --no-dev --no-install-project "$@"; \
+    if [ "$TORCH_ACCELERATOR" != cpu ]; then \
+        case "$TORCH_ACCELERATOR" in xpu|cu[0-9][0-9][0-9]|rocm[0-9].[0-9]*) ;; *) exit 2 ;; esac; \
+        torch_version=$(.venv/bin/python -c 'from importlib.metadata import version; print(version("torch").split("+")[0])'); \
+        vision_version=$(.venv/bin/python -c 'from importlib.metadata import version; print(version("torchvision").split("+")[0])'); \
+        uv pip install --python .venv/bin/python --index "https://download.pytorch.org/whl/$TORCH_ACCELERATOR" \
+            --default-index https://pypi.org/simple "torch==$torch_version+$TORCH_ACCELERATOR" "torchvision==$vision_version+$TORCH_ACCELERATOR"; \
+    fi
 
 FROM dependencies AS document-dependencies
 RUN uv sync --locked --no-dev --no-install-project --extra rag --extra document-indexing
