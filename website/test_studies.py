@@ -32,6 +32,7 @@ class StudyTests(HospitalFixtures):
         self.form = {
             "seed": str(self.seed.pk),
             "mode": "individual",
+            "poisoning_profile": "v2",
             "title": "Histology study",
             "participants": "alpha.localhost, beta.localhost",
             "rounds": "1",
@@ -74,11 +75,82 @@ class StudyTests(HospitalFixtures):
             report = approved(
                 assignment["origin"], baseline="a" * 64, aggregate=assignment["aggregate"]
             )
+            chosen = ModelStudy.objects.get(training_jobs__pk=job["id"]).poisoning_profile
+            if chosen:
+                self.assertEqual(assignment["poisoning_profile"], chosen)
+                report["poisoning_profile"] = chosen
+                for entry in report["sites"].values():
+                    entry["poisoning_profile"] = chosen
+            else:
+                self.assertNotIn("poisoning_profile", assignment)
             if veto:
                 site, reason = veto
                 report["sites"][site]["reasons"] = [reason]
                 report["decision"] = "quarantine"
             self.assertEqual(reviews.decide(job["id"], assignment["lease"], report), 200)
+
+    def test_profile_selection_benchmark_and_edit_before_enrolment(self):
+        create = self.a.get(self.base)
+        self.assertEqual(create.context["form"]["poisoning_profile"].value(), "v2")
+        for value in ("719", "700", "118", "84"):
+            self.assertContains(create, value)
+        for invalid in ("", "v1", "unknown"):
+            response = self.a.post(self.base, {**self.form, "poisoning_profile": invalid})
+            self.assertEqual(response.status_code, 400)
+            self.assertIn("poisoning_profile", response.context["form"].errors)
+        self.assertFalse(ModelStudy.objects.exists())
+
+        study, url = self.start("successive", poisoning_profile="v3")
+        edit = url + "edit/"
+        self.assertEqual(self.a.get(edit).context["form"]["poisoning_profile"].value(), "v3")
+        self.assertEqual(self.b.post(edit, self.form).status_code, 404)
+        self.assertEqual(self.a.post(edit, self.form).status_code, 302)
+        study.refresh_from_db()
+        self.assertEqual(study.poisoning_profile, "v2")
+        self.assertEqual(self.join(self.a, url).status_code, 302)
+        self.assertEqual(
+            self.a.post(edit, {**self.form, "poisoning_profile": "v3"}).status_code, 400
+        )
+        study.refresh_from_db()
+        self.assertEqual(study.poisoning_profile, "v2")
+        self.assertEqual(self.b.get(url).context["study"].poisoning_profile, "v2")
+
+    def test_v3_review_requires_evidence_from_every_hospital_before_release(self):
+        study, url = self.start("individual", poisoning_profile="v3")
+        self.join(self.b, url)
+        work = jobs.claim(self.beta)
+        jobs.update(
+            self.beta,
+            work["id"],
+            {"lease": work["lease"], "action": "progress", "completed": 1, "total": 1},
+        )
+        self.assertEqual(
+            jobs.update(self.beta, work["id"], {"lease": work["lease"], "action": "done"})[0], 200
+        )
+        assignment = reviews.claim()
+        self.assertEqual(assignment["poisoning_profile"], "v3")
+        report = approved("beta", baseline="a" * 64)
+        lease = assignment["lease"]
+        self.assertEqual(reviews.decide(work["id"], lease, report), 400)
+        report["poisoning_profile"] = "v3"
+        for entry in report["sites"].values():
+            entry["poisoning_profile"] = "v3"
+        report["sites"]["gamma"]["poisoning_profile"] = "v2"
+        self.assertEqual(reviews.decide(work["id"], lease, report), 400)
+        self.assertEqual(study.training_jobs.get().state, ImagingJob.State.REVIEW)
+        report["sites"]["gamma"]["poisoning_profile"] = "v3"
+        self.assertEqual(reviews.decide(work["id"], lease, report), 200)
+        self.assertEqual(study.training_jobs.get().state, ImagingJob.State.DONE)
+
+    def test_existing_study_can_continue_under_its_enrolled_policy(self):
+        study = ModelStudy.objects.create(title="Existing study", seed=self.seed, mode="individual")
+        url = f"{self.base}{study.pk}/"
+        edit = url + "edit/"
+        self.assertEqual(self.a.get(edit).context["form"]["poisoning_profile"].value(), "")
+        self.assertEqual(self.a.post(edit, {**self.form, "poisoning_profile": ""}).status_code, 302)
+        self.assertEqual(self.join(self.b, url).status_code, 302)
+        self.finish(self.beta, jobs.claim(self.beta))
+        self.assertEqual(study.training_jobs.get().state, ImagingJob.State.DONE)
 
     def test_independent_models_authorization_retry_and_lineage(self):
         study, url = self.start("individual")

@@ -1305,3 +1305,51 @@ msgstr "Kies federatieve training voor versleutelde aggregatie."
 
 msgid "Region selection failed. Try a smaller image or use the brush."
 msgstr "De regio kon niet worden geselecteerd. Probeer een kleinere afbeelding of gebruik het penseel."
+
+msgid "Profil anti-empoisonnement"
+msgstr "Profiel voor detectie van modelvergiftiging"
+
+msgid "Conserver la politique existante"
+msgstr "Bestaand beleid behouden"
+
+msgid "Profil anti-empoisonnement invalide."
+msgstr "Ongeldig profiel voor detectie van modelvergiftiging."
+
+msgid "Previously enrolled hospital policy"
+msgstr "Eerder geregistreerd ziekenhuisbeleid"
+
+msgid "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job."
+msgstr "In de benchmark ontdekte V2 19 incidenten meer en gaf V3 34 valse alarmen minder. De keuze ligt vast zodra de eerste deelnemer een trainingsopdracht in de wachtrij plaatst."
+
+msgid "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release."
+msgstr "Voordat het startmodel wordt gevalideerd, moeten alle drie de ziekenhuisbeoordelaars het gekozen profiel in hun beoordelingsbeleid opnemen. Ontbreekt het profiel ergens, dan wordt de vrijgave van het model geblokkeerd."
+
+msgid "Compare V2 and V3 on three hospitals"
+msgstr "V2 en V3 vergelijken voor drie ziekenhuizen"
+
+msgid "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles"
+msgstr "Synthetische segmentatiebenchmark · 20 herhalingen met dezelfde gevallen voor beide profielen"
+
+msgid "Outcome"
+msgstr "Uitkomst"
+
+msgid "Incidents detected"
+msgstr "Gedetecteerde incidenten"
+
+msgid "Subtle incidents detected"
+msgstr "Gedetecteerde subtiele incidenten"
+
+msgid "Coordinated incidents detected"
+msgstr "Gedetecteerde gecoördineerde incidenten"
+
+msgid "False alerts in clean rounds"
+msgstr "Valse alarmen in rondes zonder incident"
+
+msgid "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded."
+msgstr "V2 signaleert een prestatiedaling die twee ziekenhuizen bevestigen. V3 vereist een grotere daling in twee ziekenhuizen of een kleinere daling in alle drie. Eén ziekenhuis kan de vrijgave blokkeren als zijn harde grens wordt overschreden."
+
+msgid "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation."
+msgstr "Een incident kan zowel subtiel als gecoördineerd zijn. De prestaties op patiëntgegevens moeten onafhankelijk worden gevalideerd."
+
+msgid "Benchmark methods and full results"
+msgstr "Methode en volledige benchmarkresultaten"

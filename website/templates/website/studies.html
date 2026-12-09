@@ -20,7 +20,19 @@
             <p>{% translate "Les participants peuvent entraîner des versions individuelles, se transmettre les poids ou moyenner leurs mises à jour avec Flower." %}</p>
             <form method="post" class="stack">
                 {% csrf_token %}
-                {{ form.as_div }}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                    <div>
+                        {{ field.as_field_group }}
+                        {% if field.name == "poisoning_profile" %}
+                            <div id="poisoning-profile-help" class="field-help">
+                                <p>{% translate "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job." %}</p>
+                                <p>{% translate "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release." %}</p>
+                            </div>
+                            {% include "website/poisoning_benchmark.html" %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
                 <button type="submit">{% if editing %}{% translate "Enregistrer" %}{% else %}{% translate "Créer l’étude" %}{% endif %}</button>
             </form>
         </section>

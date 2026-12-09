@@ -200,14 +200,20 @@ class FederationTransportTests(unittest.TestCase):
                     directory = root / role / "authority"
                     directory.mkdir()
                     crypto("identity", directory / "signing.key", directory / "signing.pub")
+                    policy = root / "review" / role / "v1/unet-resnet18/policy.json"
+                    config = json.loads(policy.read_bytes())
+                    config["poisoning_profiles"] = {
+                        "v3": {"dice": {"two_sites": 0.66, "three_sites": 0.33}}
+                    }
+                    policy.write_text(json.dumps(config), encoding="utf-8")
                     keys.append(
                         (
                             role,
                             directory / "signing.pub",
-                            root / "review" / role / "v1/unet-resnet18/policy.json",
+                            policy,
                         )
                     )
-                enroll(root / "roster", "test-study", seed, "v1", keys, 2)
+                enroll(root / "roster", "test-study", seed, "v1", keys, 2, poisoning_profile="v3")
                 create_study_certificates(root)
                 env.update(
                     FLOWER_CA=str(root / "ca.pem"),
@@ -296,11 +302,26 @@ class FederationTransportTests(unittest.TestCase):
                     from workshop_ml.secure_round import release_receipt
 
                     checkpoint = root / "alpha/released.safetensors"
-                    context = {"study": "test-study", "policy": "v1", "profile": "unet-resnet18"}
+                    context = {
+                        "study": "test-study",
+                        "policy": "v1",
+                        "profile": "unet-resnet18",
+                        "poisoning_profile": "v3",
+                    }
                     with patch.dict(os.environ, env):
                         receipt = release_receipt(context, checkpoint, root / "release-audit")
                         self.assertEqual(receipt["decision"], "approved")
+                        self.assertEqual(receipt["poisoning_profile"], "v3")
                         self.assertEqual(set(receipt["sites"]), set(hospitals))
+                        self.assertTrue(
+                            all(s["poisoning_profile"] == "v3" for s in receipt["sites"].values())
+                        )
+                        with self.assertRaisesRegex(ValueError, "differs from enrolled study"):
+                            release_receipt(
+                                {**context, "poisoning_profile": "v2"},
+                                checkpoint,
+                                root / "wrong-profile",
+                            )
                         self.assertEqual(receipt["samples"], 3)
                         self.assertEqual(
                             checkpoint.read_bytes(),

@@ -72,6 +72,15 @@ button:hover { background: #0c3937; }
 .work-area select { display: block; width: 100%; padding: .6rem; font: inherit; }
 .work-area progress { display: block; width: min(20rem, 100%); accent-color: var(--ink); margin-block: .5rem; }
 .work-area .roster a { display: block; overflow-wrap: anywhere; }
+.poisoning-benchmark { max-width: 46rem; margin-block: .8rem 1rem; }
+.poisoning-benchmark summary { color: var(--ink); cursor: pointer; font-weight: 600; }
+.poisoning-benchmark table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .9rem; }
+.poisoning-benchmark caption { padding-bottom: .5rem; color: var(--muted); text-align: start; }
+.poisoning-benchmark th, .poisoning-benchmark td { padding: .35rem .25rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.poisoning-benchmark th { text-align: start; overflow-wrap: anywhere; }
+.poisoning-benchmark thead th:not(:first-child), .poisoning-benchmark td { text-align: end; font-variant-numeric: tabular-nums; }
+.poisoning-benchmark small { display: block; }
+.poisoning-benchmark p { margin-top: .65rem; }
 .notice, .error, .errorlist { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: .4rem; }
 .notice { background: #e0eee4; color: #205036; }
 .error, .errorlist { color: #852d2b; background: #fff0ef; }

@@ -65,6 +65,27 @@ Het SHA-256 van elk vertrouwd Ultralytics model goedkeuren voordat het wordt gel
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+<a id="study-poisoning-profiles"></a>
+
+### De studieprofielen registreren
+
+Vóór de goedkeuring van het startmodel legt de onderzoeksverantwoordelijke van elk ziekenhuis de ondersteunde profielen vast in het eigen bestand `policy.json`. De SHA-256-controlesom die bij het startmodel is opgeslagen, bindt alle rondes en geaggregeerde modellen aan die versie. Om later een profiel toe te voegen, registreert u een nieuwe beleidsversie en laat u een startmodel onder die versie goedkeuren.
+
+Dit fragment toont beide profielen voor een synthetische segmentatiestudie met `limits.dice` gelijk aan 0,06. Bepaal de drempels aan de hand van onafhankelijke lokale validatiegegevens. Elk ziekenhuis bepaalt zijn eigen harde grenzen.
+
+```json
+{
+  "poisoning_profiles": {
+    "v2": {"dice": 0.03},
+    "v3": {"dice": {"two_sites": 0.04, "three_sites": 0.02}}
+  }
+}
+```
+
+Voor tellingen heeft elk profiel regels nodig voor `recall` en `mae`. V2 gebruikt één drempel per maat. V3 gebruikt voor elke maat `two_sites` en `three_sites`. Elke waarschuwingsdrempel moet positief zijn en onder de bijbehorende harde grens liggen. De drempel voor drie ziekenhuizen moet lager zijn dan die voor twee ziekenhuizen.
+
+Oudere studies behouden hun oorspronkelijke beleid. Een ziekenhuis kan het gekozen profiel bevestigen met het bestaande veld `corroboration` als de regels volledig overeenkomen met het profiel en de maten van het model. Als de sleutel `poisoning_profiles` aanwezig is, moet het gekozen profiel daarin staan. Een ontbrekend profiel, onverenigbare regels of een gewijzigde controlesom verhindert de vrijgave.
+
 ## Onderzoek naar een wijziging van de categorielabels
 
 De drie-ziekenhuis benchmark rapporteert valse positieven op goedaardige case-mix veranderingen en gevoeligheid voor categorie frequentie en codering incidenten. Een prevalentieverandering kan echt zijn. Als beoordelaars een coderingsfout bevestigen tegen een onafhankelijk goedgekeurde labelmapping, de broncode corrigeren in een nieuwe datasetversie, opnieuw trainen vanaf het laatst goedgekeurde controlepunt en de drie-site beoordeling herhalen. Onopgeloste dubbelzinnigheid van het etiket blijft in quarantaine. [Meetprotocol en basislijn](benchmark.md#three-hospital-poisoning-detection)

@@ -58,6 +58,8 @@ def deliver(client, event_id, payload):
         "aimer.attempt": str(payload["attempt"]),
         "aimer.round": str(payload["round"]),
     }
+    if "poisoning_profile" in report:
+        tags["aimer.poisoning_profile"] = report["poisoning_profile"]
     existing = client.search_runs(
         [exp_id], filter_string=f"tags.`aimer.alert_id` = '{event_id}'", max_results=1
     )

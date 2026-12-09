@@ -6,10 +6,12 @@
         <a href="{% url 'website:studies' %}">{% translate "Études entre établissements" %}</a>
         <h1>{{ study.title }}</h1>
         <p>{{ study.get_mode_display }} · {{ study.seed.hospital.name }} · {{ study.seed.get_task_display }}</p>
+        <p><strong>{% translate "Profil anti-empoisonnement" %}</strong> · {% if study.poisoning_profile %}{{ study.get_poisoning_profile_display }}{% else %}{% translate "Previously enrolled hospital policy" %}{% endif %}</p>
         {% if study.cancelled %}<p role="status">{% translate "Étude annulée" %}</p>{% endif %}
         {% if organizer and can_edit %}<a href="{% url 'website:study-edit' study.pk %}">{% translate "Modifier l’étude" %}</a>{% endif %}
     </header>
     <details><summary>{% translate "Study help" %}</summary><p>{% translate "Each hospital trains on its own approved data. An update held for review cannot be used for the next round. The owner can inspect the validation history." %}</p></details>
+    {% include "website/poisoning_benchmark.html" %}
     <div class="members-layout work-area">
         <section>
             <h2>{% translate "Participants" %}</h2>

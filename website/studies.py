@@ -33,6 +33,12 @@ class StudyForm(forms.Form):
     title = forms.CharField(max_length=100, label=tr("Nom de l’étude"))
     seed = ModelChoice(queryset=ImagingJob.objects.none(), label=tr("Modèle de départ"))
     mode = forms.ChoiceField(choices=ModelStudy.Mode.choices, label=tr("Mode d’entraînement"))
+    poisoning_profile = forms.ChoiceField(
+        choices=ModelStudy.PoisoningProfile.choices,
+        initial=ModelStudy.PoisoningProfile.V2,
+        label=tr("Profil anti-empoisonnement"),
+        widget=forms.Select(attrs={"aria-describedby": "poisoning-profile-help"}),
+    )
     rounds = forms.IntegerField(
         min_value=1, max_value=100, initial=1, required=False, label=tr("Rondes Flower")
     )
@@ -46,6 +52,13 @@ class StudyForm(forms.Form):
     def __init__(self, tenant, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.tenant = tenant
+        if self.initial.get("poisoning_profile") == "":
+            profile = cast(forms.ChoiceField, self.fields["poisoning_profile"])
+            profile.required = False
+            profile.choices = [
+                ("", tr("Conserver la politique existante")),
+                *ModelStudy.PoisoningProfile.choices,
+            ]
         if settings.FEDERATION_REQUIRE_FHE:
             cast(forms.ChoiceField, self.fields["mode"]).choices = [
                 (value, label)
@@ -126,8 +139,14 @@ def create(tenant, data, pk=None):
         study.sites.all().delete()
     else:
         study = ModelStudy()
+    profile = data.get("poisoning_profile", "")
+    if profile not in ModelStudy.PoisoningProfile.values and not (
+        pk and not study.poisoning_profile and profile == ""
+    ):
+        raise ValidationError(_("Profil anti-empoisonnement invalide."))
     storage.share_checkpoint(seed, storage.client())
     study.title, study.seed, study.mode = data["title"], seed, data["mode"]
+    study.poisoning_profile = profile
     study.rounds = data.get("rounds") or 1
     study.save()
     StudySite.objects.bulk_create(
@@ -221,6 +240,7 @@ async def index(request, pk=None):
             "title": existing.title,
             "seed": existing.seed_id,
             "mode": existing.mode,
+            "poisoning_profile": existing.poisoning_profile,
             "rounds": existing.rounds,
             "participants": ", ".join(names),
         }

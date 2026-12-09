@@ -429,6 +429,7 @@ flush()
                 title=mode,
                 seed=seed["id"],
                 mode=mode,
+                poisoning_profile="v2" if mode == "individual" else "v3",
                 rounds=1,
                 participants=",".join(f"{name}.localhost" for name in hospitals),
             )

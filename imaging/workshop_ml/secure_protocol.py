@@ -72,7 +72,10 @@ def roster(path):
     value = json.loads(small(path))
     sites = value["sites"]
     if (
-        value.get("version") != 1
+        not (
+            (value.get("version") == 1 and "poisoning_profile" not in value)
+            or (value.get("version") == 2 and value.get("poisoning_profile") in ("v2", "v3"))
+        )
         or not SITE.fullmatch(value["study"])
         or not DIGEST.fullmatch(value["nonce"])
         or not DIGEST.fullmatch(value["baseline"])
@@ -217,7 +220,7 @@ class Exchange:
         return updates, weights, result, transcript
 
 
-def enroll(output, study, baseline, policy, hospitals, rounds=1):
+def enroll(output, study, baseline, policy, hospitals, rounds=1, *, poisoning_profile=None):
     data = {
         "version": 1,
         "study": study,
@@ -233,6 +236,9 @@ def enroll(output, study, baseline, policy, hospitals, rounds=1):
             for name, key, rules in hospitals
         },
     }
+    if poisoning_profile is not None:
+        # Older peers must refuse an enrollment whose selected rule they cannot attest.
+        data.update(version=2, poisoning_profile=poisoning_profile)
     with tempfile.TemporaryDirectory() as folder:
         temp = Path(folder) / "roster.json"
         temp.write_bytes(canonical(data))

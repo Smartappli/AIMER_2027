@@ -55,6 +55,27 @@ Use the same canonical training inventory implementation as the trainer in `work
 
 Approve the SHA-256 of every trusted Ultralytics template before loading it. Supply the verified digest in COUNT_WEIGHTS_SHA256 or a read-only file named `count.pt.sha256` next to `count.pt`. The loader checks a private copy before passing it to Ultralytics. Only the institution's model custodian may change the approved digest. Federated participants exchange safetensors.
 
+<a id="study-poisoning-profiles"></a>
+
+### Enroll the profiles offered by a study
+
+Before the starting checkpoint is approved, each hospital’s research steward records the profiles it supports in its own `policy.json`. The SHA-256 recorded with the starting checkpoint pins that file throughout the study, including subsequent rounds and aggregates. To add a profile to a previously approved policy, enroll a new policy version and qualify a starting checkpoint under it.
+
+This excerpt adds both choices to a synthetic segmentation policy with `limits.dice` set to 0.06. Select thresholds using independent local validation data. Each site keeps its own hard limits.
+
+```json
+{
+  "poisoning_profiles": {
+    "v2": {"dice": 0.03},
+    "v3": {"dice": {"two_sites": 0.04, "three_sites": 0.02}}
+  }
+}
+```
+
+For counting, configure both `recall` and `mae` in each profile. V2 uses one threshold per metric. V3 uses `two_sites` and `three_sites` per metric. All warning thresholds must be positive and below the corresponding hard limit. The three-site threshold must be lower than the two-site threshold.
+
+Studies created before profile selection keep their original policy. A site with an older `corroboration` field can attest a selected profile when its rules fully match that profile and the model’s metrics. If `poisoning_profiles` is present, the selection must appear there. An absent profile, an incompatible configuration or a changed policy digest blocks release.
+
 ## Investigate a change in category labels
 
 The three-hospital benchmark reports false positives on benign case-mix changes and sensitivity to category frequency and coding incidents. A prevalence change can be genuine. If reviewers confirm a coding error against an independently approved label mapping, correct the source in a new dataset version, retrain from the last approved checkpoint and repeat the three-site review. Unresolved label ambiguity stays in quarantine. [Measurement protocol and baseline](benchmark.md#three-hospital-poisoning-detection)

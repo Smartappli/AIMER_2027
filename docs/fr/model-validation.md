@@ -65,6 +65,27 @@ Approuver le SHA-256 de chaque gabarit de confiance Ultralytics avant de le char
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+<a id="study-poisoning-profiles"></a>
+
+### Inscrire les profils proposés dans une étude
+
+Avant de valider le modèle de départ, le responsable de recherche de chaque hôpital inscrit les profils pris en charge dans son propre `policy.json`. L’empreinte SHA-256 enregistrée avec le modèle fixe la version de ce fichier pour toute l’étude, y compris les rondes suivantes et les agrégats. Pour ajouter un profil à une politique déjà approuvée, inscrivez une nouvelle version et faites valider un modèle de départ sous cette politique.
+
+Cet extrait propose les deux choix pour une politique de segmentation synthétique dont `limits.dice` vaut 0,06. Déterminez les seuils sur des données locales de validation indépendantes. Chaque site conserve ses propres limites impératives.
+
+```json
+{
+  "poisoning_profiles": {
+    "v2": {"dice": 0.03},
+    "v3": {"dice": {"two_sites": 0.04, "three_sites": 0.02}}
+  }
+}
+```
+
+Pour le dénombrement, configurez `recall` et `mae` dans chaque profil. V2 utilise un seuil par métrique. V3 utilise `two_sites` et `three_sites` pour chacune. Les seuils d’avertissement doivent être positifs et inférieurs à la limite impérative correspondante. Le seuil applicable à trois sites doit être inférieur à celui applicable à deux sites.
+
+Les études créées avant l’introduction du choix conservent leur politique initiale. Un hôpital peut attester le profil choisi avec un ancien champ `corroboration` si ses règles correspondent entièrement au profil et aux métriques du modèle. En présence du champ `poisoning_profiles`, le profil choisi doit y figurer. Un profil absent, une configuration incompatible ou une empreinte modifiée bloque la diffusion.
+
 ## Étudier un changement d'étiquettes de catégorie
 
 Le critère de référence à trois hôpitaux signale des faux positifs sur les changements bénins de la composition des cas et la sensibilité aux incidents de fréquence et de codage des catégories. Un changement de prévalence peut être authentique. Si les évaluateurs confirment une erreur de codage par rapport à une cartographie d'étiquette approuvée de façon indépendante, corrigez la source dans une nouvelle version de l'ensemble de données, reformez-vous à partir du dernier point de contrôle approuvé et répétez l'examen sur trois sites. L'ambiguïté de l'étiquette non résolue demeure en quarantaine. [Protocole de mesure et niveau de référence](benchmark.md#three-hospital-poisoning-detection)

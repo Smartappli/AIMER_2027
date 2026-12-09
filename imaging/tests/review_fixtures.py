@@ -61,6 +61,14 @@ def policy(root, site, profile, seed, snapshot, images, name):
         },
         "count_options": {"tile": 64, "overlap_px": 16, "confidence": 0.25, "iou": 0.5},
     }
+    if profile == "count":
+        config["poisoning_profiles"] = {
+            "v2": {"recall": 0.5, "mae": 2.0},
+            "v3": {
+                "recall": {"two_sites": 2 / 3, "three_sites": 1 / 3},
+                "mae": {"two_sites": 8 / 3, "three_sites": 4 / 3},
+            },
+        }
     (folder / "policy.json").write_text(json.dumps(config), encoding="utf-8")
     return folder
 

@@ -29,6 +29,7 @@ def claim():
     now = timezone.now()
     job = (
         eligible_models()
+        .select_related("model_study", "parent_model")
         .select_for_update(skip_locked=True, of=("self",))
         .filter(state=ImagingJob.State.REVIEW)
         .filter(Q(review_expires__isnull=True) | Q(review_expires__lte=now))
@@ -57,6 +58,11 @@ def claim():
         "aggregate": job.aggregate,
         "task": job.task,
         "policy": job.review_policy,
+        **(
+            {"poisoning_profile": job.model_study.poisoning_profile}
+            if job.model_study and job.model_study.poisoning_profile
+            else {}
+        ),
         "previous_policies": {
             site: record.get("policy_digest")
             for site, record in (
@@ -113,6 +119,18 @@ def decide(pk, lease, report):
     ):
         return 400
     if not blocked:
+        if (
+            study
+            and study.poisoning_profile
+            and (
+                report.get("poisoning_profile") != study.poisoning_profile
+                or any(
+                    site.get("poisoning_profile") != study.poisoning_profile
+                    for site in sites.values()
+                )
+            )
+        ):
+            return 400
         samples = report.get("samples")
         if type(samples) is not int or samples < 1:
             return 400
