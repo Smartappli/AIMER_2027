@@ -8,9 +8,13 @@ import threading
 import webbrowser
 from argparse import Namespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib import import_module
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
+vault = import_module(
+    f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
+)
 ASSETS = Path(__file__).with_name("hospital_ui")
 FILES = {
     "/": ("index.html", "text/html"),
@@ -35,10 +39,16 @@ def directory(value, roots):
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("Choose an absolute path inside an approved installation directory")
     for root in roots:
-        if path.is_relative_to(root):
-            resolved = path.resolve()
-            if resolved.is_relative_to(root):
-                return resolved
+        if not path.is_relative_to(root):
+            continue
+        # Follow links in existing parents even for an installation that has yet to be created.
+        resolved = os.path.realpath(path, strict=os.path.ALLOW_MISSING)
+        if Path(resolved) == vault.key_path().resolve():
+            raise ValueError("The operator key is reserved for the installer")
+        if Path(resolved) == root:
+            return root
+        if resolved.startswith(os.path.join(root, "")):
+            return Path(resolved)
     raise ValueError("Choose a path inside an approved installation directory")
 
 
@@ -48,8 +58,14 @@ def browse(value, certificates, roots):
     while not here.is_dir() and here != root:
         here = here.parent
     entries = []
+    operator_key = vault.key_path().resolve()
     for path in here.iterdir():
-        if path.name.startswith(".") or path.is_symlink() or path.is_junction():
+        if (
+            path == operator_key
+            or path.name.startswith(".")
+            or path.is_symlink()
+            or path.is_junction()
+        ):
             continue
         if path.is_dir():
             entries.append({"name": path.name, "path": str(path), "dir": True})

@@ -126,6 +126,13 @@ class InstallerTests(SimpleTestCase):
         self.assertEqual(len(hospital_wizard.browse(str(self.root), False, roots)["entries"]), 1)
         self.assertEqual(files["parent"], str(roots[0]))
         self.assertEqual(files["roots"], [str(roots[0])])
+        operator_key = self.root / "operator.pem"
+        operator_key.touch()
+        with patch.object(hospital_wizard.vault, "key_path", return_value=operator_key):
+            with self.assertRaisesRegex(ValueError, "reserved"):
+                hospital_wizard.directory(str(operator_key), roots)
+            visible = hospital_wizard.browse(str(self.root), True, roots)["entries"]
+            self.assertNotIn(operator_key.name, [item["name"] for item in visible])
         with self.assertRaisesRegex(ValueError, "approved"):
             hospital_wizard.directory(str(self.root.parent), roots)
         with self.assertRaises(ValueError):

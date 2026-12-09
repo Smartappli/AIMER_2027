@@ -29,9 +29,23 @@ flowchart TD
 ## Standalone portal, step by step
 
 1. Enter the institution name, a short subdomain such as `north-hospital`, the administration domain and two distinct email addresses. The administrator manages institutions. The owner manages this workspace’s team, studies and jobs.
-2. Select a new private installation directory outside the repository and outside any existing data mount. Restrict its permissions to operators, including Windows access control lists. It contains credentials such as `admin.password` and `owner.password`. Back it up securely. The data folder is mounted read-only for the worker.
+2. Select a new private installation directory outside the repository and outside any existing data mount. Restrict its permissions to operators, including Windows access control lists. It holds the encrypted installer credentials in `credentials.enc`. The data folder is mounted read-only for the worker.
 3. For a rehearsal use `localhost` and two different unused ports. For institutional deployment, prepare the configuration, point the administration and hospital names in DNS to the proxy and adapt `ingress.nginx.conf.example` for the institution’s TLS certificate. The portal and gateway bind to loopback. Select a private CA bundle if the worker needs it.
 4. Read the summary, then choose the action. Installation migrates PostgreSQL 19, provisions the institution, enables RustFS bucket versioning, starts the catalogue and checks the worker. In the rehearsal, open `http://north-hospital.localhost:8000/workshop/` as owner and `http://localhost:8000/admin/` as administrator if you kept port 8000. Before storing medical records, enroll the institutional keys in `keys/registry.json` for the numeric tenant ID, assign the KMS workload identity and use **Verify medical storage** on a synthetic sample.
+
+## Retrieve the initial login and back up the key
+
+The installer encrypts the portal passwords and worker token with AES-256-GCM. By default the operator’s key is `~/.aimer/installer.key`. To use a key supplied by your institution, set `AIMER_INSTALLER_KEY_FILE` to the external file containing its 32 raw bytes before starting the installer. The graphical launcher and terminal must use the same key. Keep a restricted backup of the key separate from the installation directory. Recovery requires both.
+
+Docker receives the credentials needed to run each service. Anyone with administrative access to the Docker engine, container exports or host backups can read runtime secrets. Restrict access to all three.
+
+From the repository, run the following command in a private interactive terminal. Replace the example path with the installation directory. Use `owner-password` for the workspace owner or `worker-token` for a compute node.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential admin-password
+```
+
+For an installation created with an older release, back up the private installation directory, then run `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north migrate-credentials` before resuming. Migration keeps the existing credentials. If the encryption key is lost, restore it from its separate backup.
 
 ## Connect a compute node
 
