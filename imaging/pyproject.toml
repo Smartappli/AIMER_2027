@@ -8,7 +8,7 @@ dependencies = [
     "granian==2.8.10",
     "grpcio>=1.70,<2",
     "httpx>=0.28.1,<1",
-    "mlflow-skinny==3.18.0",
+    "mlflow-skinny==3.18.1",
     "nibabel==5.5.0",
     "numpy>=1.26,<3",
     "openslide-bin==4.0.1.2",
@@ -33,7 +33,7 @@ dev = ["coverage==7.18.0", "pypdf>=6.8,<8", "tifffile>=2025.10.16"]
 
 [project.optional-dependencies]
 document-indexing = ["docling==2.157.0"]
-tracking-server = ["mlflow==3.18.0"]
+tracking-server = ["mlflow==3.18.1"]
 rag = [
     "langchain-core==1.9.2",
     "langchain-community==0.4.2",
