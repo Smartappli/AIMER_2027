@@ -35,7 +35,16 @@ async function refresh() {
         const response = await fetch(list.dataset.url, {cache: "no-store"});
         if (response.status === 403 || response.redirected) { location.reload(); return; }
         if (!response.ok) throw new Error();
-        const {jobs} = await response.json();
+        const {jobs, capacity} = await response.json();
+        if (capacity) {
+            document.getElementById("compute-summary").textContent = capacity.summary;
+            const devices = document.getElementById("compute-devices");
+            devices.replaceChildren(...(capacity.devices.length ? capacity.devices : [devices.dataset.empty]).map(label => {
+                const item = document.createElement("li");
+                item.textContent = label;
+                return item;
+            }));
+        }
         if (jobs.length) list.replaceChildren(...jobs.map(row));
         errorNotice.hidden = true;
     } catch { errorNotice.hidden = false; }

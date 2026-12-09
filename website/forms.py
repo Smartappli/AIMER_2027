@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils.translation import gettext_lazy as tr
 
+from .models import ImagingJob
+
 
 class TenantAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(
@@ -29,6 +31,12 @@ class MemberForm(forms.Form):
 
 
 class LocalTrainingForm(forms.Form):
+    compute_preference = forms.ChoiceField(
+        choices=ImagingJob.Compute.choices,
+        initial=ImagingJob.Compute.AUTO,
+        required=False,
+        label=tr("Training device"),
+    )
     dataset = forms.SlugField(max_length=80, label=tr("Jeu de données local"))
     epochs = forms.IntegerField(min_value=1, max_value=100, initial=1, label=tr("Époques locales"))
 

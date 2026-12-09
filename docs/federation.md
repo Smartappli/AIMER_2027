@@ -24,6 +24,38 @@ A hospital worker can process uploads submitted by its departments. A team that 
 
 ## Prepare a dataset at each participating site
 
+### Reserve a training device
+
+The owner selects **Automatic**, **CPU**, **GPU** or **NPU** in the imaging workshop or when enrolling a site. Each hospital can make its own choice for the same study. Later Flower rounds retain the site's choice. Open **Compute capacity** in the imaging workshop to see the local queue, running jobs and the devices reported by authorized workers. A department can also see its parent institution's shared capacity for uploads.
+
+Automatic selection prefers a free training accelerator with the most reported free memory. A CPU-only node yields automatic training to an idle accelerated node at the same site. A host whose accelerators are busy keeps automatic training queued. Explicit GPU or NPU requests wait until that class of training device is available. The scheduler takes the oldest eligible job. An unsatisfied request leaves compatible jobs behind it eligible. Counting reports and checkpoint aggregation have a separate CPU slot.
+
+The worker discovers CUDA and ROCm GPUs, Intel XPU GPUs, Apple Metal GPUs and Ascend NPUs through their PyTorch runtimes. Intel OpenVINO NPUs are listed for inference. On Windows and Linux, a device visible only through its driver has a separate status in the inventory. The worker starts one isolated process per training slot, up to the process CPU count and `WORKER_MAX_JOBS` (default 8). `WORKER_MIN_FREE_MIB` defaults to 512 and applies where the backend reports free memory. Actual model, batch and input dimensions determine the memory required. [PyTorch CUDA](https://docs.pytorch.org/docs/stable/cuda.html) · [Intel XPU](https://docs.pytorch.org/docs/stable/notes/xpu.html) · [Apple Metal](https://docs.pytorch.org/docs/stable/notes/mps.html) · [Ascend PyTorch](https://github.com/Ascend/pytorch) · [OpenVINO NPU](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
+
+The default Linux and Windows environments use the locked CPU wheels. To enable acceleration for one Docker worker, install the matching host driver, expose only that hospital's devices, and build the worker with its PyTorch distribution. For example, set `ALPHA_TORCH_ACCELERATOR=cu134` for NVIDIA CUDA or `xpu` for Intel and rebuild `alpha-worker`. The image installs the accelerator variants of the project's pinned PyTorch and torchvision releases from the official wheel index. On native installations apply the matching wheel pair in the worker environment. An Ascend installation also requires a compatible CANN runtime and PyTorch extension. [PyTorch wheel index](https://download.pytorch.org/whl/)
+
+An example Compose override for an NVIDIA host assigns GPU 0 to Alpha.
+
+```yaml
+services:
+  alpha-worker:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+```
+
+For Intel on Linux, pass the site's render node through Compose `devices`, for example `/dev/dri/renderD128:/dev/dri/renderD128`, with permission to open it. Use a distinct `WORKER_NODE_ID` for each physical node in a site's pool. Worker processes sharing a device namespace use the same node ID. Assign disjoint physical devices to separate hospitals and keep the visible device order stable across replicas. After starting a worker, check the device's training status in **Compute capacity**. [Compose GPU reservations](https://docs.docker.com/compose/how-tos/gpu-support/) · [Resource metrics](observabilite.md#worker-resources-and-network-traffic)
+
+To check an accelerated installation with a synthetic image, set `AIMER_TEST_TRAIN_DEVICE` to an identifier shown by the worker, such as `xpu:0`. From `imaging/`, run `python -m unittest discover -s tests -p test_worker.py` in that environment. The segmentation test trains a timm/SMP model and opens its saved checkpoint.
+
+On the Windows verification host, PyTorch 2.15.0+xpu trained an SMP U-Net with a timm ResNet-18 encoder for one epoch on two synthetic 128 × 128 images. The Intel Arc 140T reported a peak allocation of 277.84 MiB. OpenVINO 2026.5 also discovered the Intel AI Boost NPU and executed a separate synthetic inference check. The workshop presents that NPU as inference-only.
+
+### Mount the local training data
+
 Mount a private dataset root and set `SITE_DATASETS_DIR` on that worker. Compose uses `/site/datasets`. An owner who enters `histology` selects `/site/datasets/histology/`. Each hospital can use a different local name.
 
 For timm/SMP segmentation, put this `manifest.json` in the selected directory. Use paths relative to that directory.

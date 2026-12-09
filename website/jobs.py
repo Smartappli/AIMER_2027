@@ -6,7 +6,8 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from .models import ImagingJob, StudySite
+from . import compute
+from .models import ComputeNode, ImagingJob, StudySite
 from .storage import assignment, client, result_key, share_checkpoint, signed
 
 
@@ -29,18 +30,38 @@ def eligible_models():
 
 
 @transaction.atomic
-def claim(hospital):
+def claim(hospital, report=None):
     now = timezone.now()
+    name, devices = (
+        compute.validate_report(report)
+        if report is not None
+        else ("local", [{"id": "cpu", "name": "CPU"}])
+    )
+    node, _ = ComputeNode.objects.select_for_update().get_or_create(
+        tenant=hospital, name=name, defaults={"last_seen": now, "devices": devices}
+    )
+    node.last_seen = now
+    if report is not None:
+        node.devices = devices
+    node.save(update_fields=["last_seen", "devices"])
+    occupied = ImagingJob.objects.filter(
+        worker_node=node, state=ImagingJob.State.RUNNING, expires__gt=now
+    ).values_list("device", flat=True)
+    available = compute.slots(devices, set(occupied))
+    if available.get("auto") == "cpu" and compute.idle_accelerated_peer(node, now):
+        del available["auto"]
+    if not available:
+        return None
     candidates = (
         eligible_models()
         .select_for_update(skip_locked=True, of=("self",))
-        .filter(worker_scope(hospital))
+        .filter(worker_scope(hospital), compute.eligible_work(available))
     )
     job = (
         candidates.filter(
             Q(state=ImagingJob.State.QUEUED) | Q(state=ImagingJob.State.RUNNING, expires__lte=now)
         )
-        .order_by("created")
+        .order_by("created", "pk")
         .first()
     )
     if not job:
@@ -49,6 +70,10 @@ def claim(hospital):
     job.attempt += 1
     job.completed = job.total = 0
     job.resources = {}
+    job.worker_node = node
+    job.device = (
+        "cpu" if job.aggregate or job.task == job.Task.COUNT else available[job.compute_preference]
+    )
     job.state = job.State.RUNNING
     job.expires = now + timedelta(minutes=5)
     job.save()
@@ -64,10 +89,20 @@ def update(hospital, pk, data):
     job = (
         ImagingJob.objects.select_for_update(of=("self",))
         .filter(worker_scope(hospital), pk=pk, state=ImagingJob.State.RUNNING, expires__gt=now)
+        .filter(Q(worker_node__isnull=True) | Q(worker_node__tenant=hospital))
         .first()
     )
     if not job or str(job.lease) != data.get("lease"):
         return 409, {}
+    node_updates = {"last_seen": now}
+    if "inventory" in data:
+        try:
+            name, devices = compute.validate_report(data["inventory"])
+        except ValueError:
+            return 400, {}
+        if action != "heartbeat" or not job.worker_node or name != job.worker_node.name:
+            return 400, {}
+        node_updates["devices"] = devices
     if "resources" in data:
         sample = data["resources"]
         keys = {
@@ -83,6 +118,9 @@ def update(hospital, pk, data):
             "io_write_mib",
             "network_received_bytes",
             "network_sent_bytes",
+            "accelerator_allocated_mib",
+            "accelerator_peak_mib",
+            "accelerator_device_percent",
         }
         if (
             not isinstance(sample, dict)
@@ -92,6 +130,9 @@ def update(hospital, pk, data):
                 for v in sample.values()
             )
             or sample.get("peak_rss_mib", 0) < sample.get("rss_mib", 0)
+            or sample.get("accelerator_peak_mib", 0) < sample.get("accelerator_allocated_mib", 0)
+            or sample.get("accelerator_device_percent", 0) > 100
+            or (job.device in {"", "cpu"} and any(k.startswith("accelerator_") for k in sample))
             or any(
                 type(sample[key]) is not int
                 for key in ("network_received_bytes", "network_sent_bytes")
@@ -104,6 +145,7 @@ def update(hospital, pk, data):
             # A heartbeat and a progress update can arrive with the same rounded time.
             for key in (
                 "peak_rss_mib",
+                "accelerator_peak_mib",
                 "cpu_seconds",
                 "io_read_mib",
                 "io_write_mib",
@@ -145,6 +187,8 @@ def update(hospital, pk, data):
         return 400, {}
     job.expires = now + timedelta(minutes=5)
     job.save()
+    if job.worker_node_id:
+        ComputeNode.objects.filter(pk=job.worker_node_id).update(**node_updates)
     return 200, response
 
 
@@ -170,6 +214,7 @@ def advance_round(study, finished):
                     task=previous.task,
                     dataset=previous.dataset,
                     epochs=previous.epochs,
+                    compute_preference=previous.compute_preference,
                     encoder=previous.encoder,
                     decoder=previous.decoder,
                     iteration=finished.iteration + 1,

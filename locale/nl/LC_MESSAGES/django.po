@@ -1111,3 +1111,62 @@ msgstr "Controleer deze cel in de pdf"
 
 msgid "Text recovered by OCR"
 msgstr "Tekst herkend met OCR"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Inference only"
+msgstr "Alleen inferentie"
+
+msgid "Driver detected, training runtime unavailable"
+msgstr "Stuurprogramma gevonden, trainingsomgeving niet beschikbaar"
+
+msgid "Busy"
+msgstr "Bezet"
+
+msgid "Insufficient free memory"
+msgstr "Onvoldoende vrij geheugen"
+
+msgid "Available"
+msgstr "Beschikbaar"
+
+msgid "Shared institution worker"
+msgstr "Gedeelde server van de instelling"
+
+#, python-format
+msgid "%(free)s / %(total)s MiB free at last report"
+msgstr "%(free)s / %(total)s MiB vrij bij de laatste meting"
+
+#, python-format
+msgid "%(queued)s queued · %(running)s running"
+msgstr "%(queued)s in de wachtrij · %(running)s actief"
+
+#, python-format
+msgid "Device %(device)s"
+msgstr "Apparaat %(device)s"
+
+#, python-format
+msgid "Peak accelerator memory %(peak)s MiB"
+msgstr "Piekgeheugen accelerator %(peak)s MiB"
+
+#, python-format
+msgid "Device utilization %(value)s%%"
+msgstr "Apparaatbelasting %(value)s%%"
+
+msgid "Choose a supported training device."
+msgstr "Kies een ondersteund trainingsapparaat."
+
+msgid "Compute capacity"
+msgstr "Rekencapaciteit"
+
+msgid "Waiting for a worker report."
+msgstr "Wachten op de eerste melding van de rekenserver."
+
+msgid "Training device"
+msgstr "Trainingsapparaat"
+
+msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
+msgstr "Automatisch geeft voorrang aan een accelerator. Een GPU- of NPU-aanvraag wacht op een geschikt trainingsapparaat. Telrapporten en aggregatie gebruiken de CPU."

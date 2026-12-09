@@ -34,10 +34,11 @@ def dataset_at_site(directory, study=None):
 
 
 class Site(fl.client.NumPyClient):
-    def __init__(self, model, data, study, epochs, progress, tracking=None):
+    def __init__(self, model, data, study, epochs, progress, tracking=None, *, device="cpu"):
         self.model, self.data, self.study, self.epochs = model, data, study, epochs
         self.progress = progress
         self.tracking = tracking
+        self.device = device
         self.finished = False
 
     def get_parameters(self, config):
@@ -64,6 +65,7 @@ class Site(fl.client.NumPyClient):
             self.data,
             self.epochs,
             progress,
+            device=self.device,
             tracking=self.tracking,
             first_epoch=(round_id - 1) * self.epochs,
         )
@@ -81,13 +83,14 @@ class Site(fl.client.NumPyClient):
 
     def evaluate(self, parameters, config):
         self.receive(parameters, config)
-        self.model.eval()
+        self.model.to(self.device).eval()
         loss = 0.0
         with torch.no_grad():
             for images, masks in DataLoader(self.data, batch_size=2):
                 loss += torch.nn.functional.binary_cross_entropy_with_logits(
-                    self.model(images), masks
+                    self.model(images.to(self.device)), masks.to(self.device)
                 ).item() * len(images)
+        self.model.cpu()
         steps = self.epochs * ((len(self.data) + 1) // 2) + 1
         self.progress(config["round"] * steps, config["rounds"] * steps)
         self.finished = config["round"] == config["rounds"]

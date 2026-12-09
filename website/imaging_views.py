@@ -24,7 +24,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from imaging.workshop_ml import profile_summary
 from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
-from . import jobs, storage, workspace_search
+from . import compute, jobs, storage, workspace_search
 from .forms import LocalTrainingForm
 from .models import ImagingJob
 
@@ -58,9 +58,13 @@ async def recent_jobs(hospital):
 
 def resource_label(job):
     values = job.resources
+    device = job.device or (
+        str(job.get_compute_preference_display()) if job.state == "queued" else ""
+    )
+    text = _("Device %(device)s") % {"device": device} if device else ""
     if not values:
-        return ""
-    text = _("Elapsed %(wall)s s · CPU %(cpu)s%%") % {
+        return text
+    text = (text + " · " if text else "") + _("Elapsed %(wall)s s · CPU %(cpu)s%%") % {
         "wall": values["wall_seconds"],
         "cpu": values["cpu_percent"],
     }
@@ -81,6 +85,14 @@ def resource_label(job):
         text += " · " + _("Network received %(rx)s / sent %(tx)s bytes") % {
             "rx": values["network_received_bytes"],
             "tx": values["network_sent_bytes"],
+        }
+    if "accelerator_peak_mib" in values:
+        text += " · " + _("Peak accelerator memory %(peak)s MiB") % {
+            "peak": values["accelerator_peak_mib"]
+        }
+    if "accelerator_device_percent" in values:
+        text += " · " + _("Device utilization %(value)s%%") % {
+            "value": values["accelerator_device_percent"]
         }
     return text
 
@@ -117,6 +129,8 @@ async def workshop(request):
         "website/workshop.html",
         {
             "jobs": await recent_jobs(request.tenant),
+            "capacity": await sync_to_async(compute.capacity)(request.tenant),
+            "compute_choices": ImagingJob.Compute.choices,
             "tasks": tasks,
             "error": error,
             "encoders": ENCODERS,
@@ -134,6 +148,11 @@ DECODERS = ("unet", "fpn")
 
 def submit(request):
     task = request.POST.get("task")
+    preference = request.POST.get("compute_preference", ImagingJob.Compute.AUTO)
+    if preference not in ImagingJob.Compute.values or (
+        task == ImagingJob.Task.COUNT and preference not in {"auto", "cpu"}
+    ):
+        raise ValidationError(_("Choose a supported training device."))
     if request.POST.get("orthanc_id") and task != ImagingJob.Task.COUNT:
         raise ValidationError(_("Choose a valid Orthanc instance or series for counting."))
     epochs = int(request.POST.get("epochs", "1"))
@@ -155,6 +174,7 @@ def submit(request):
             hospital=request.tenant,
             task=task,
             dataset=form.cleaned_data["dataset"],
+            compute_preference=preference,
             epochs=epochs,
             state=ImagingJob.State.QUEUED,
         )
@@ -168,6 +188,7 @@ def submit(request):
             hospital=request.tenant,
             task=task,
             epochs=epochs,
+            compute_preference=preference,
             encoder=encoder,
             decoder=decoder,
             study=settings.FEDERATION_STUDY,
@@ -198,7 +219,12 @@ def submit(request):
         task == ImagingJob.Task.SEGMENT,
     )
     job = ImagingJob.objects.create(
-        hospital=request.tenant, task=task, epochs=epochs, encoder=encoder, decoder=decoder
+        hospital=request.tenant,
+        task=task,
+        epochs=epochs,
+        encoder=encoder,
+        decoder=decoder,
+        compute_preference=preference,
     )
     storage.upload(job, pairs, actor=f"user:{request.user.pk}@{request.tenant.pk}")
 
@@ -208,7 +234,10 @@ def submit(request):
 @require_GET
 async def progress(request):
     await require_owner(request)
-    return JsonResponse({"jobs": await recent_jobs(request.tenant)})
+    payload = {"jobs": await recent_jobs(request.tenant)}
+    if request.GET.get("capacity") == "1":
+        payload["capacity"] = await sync_to_async(compute.capacity)(request.tenant)
+    return JsonResponse(payload)
 
 
 @login_required
@@ -250,13 +279,21 @@ async def worker(request, pk=None):
         request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
     ):
         raise PermissionDenied
-    if pk is None:
-        return JsonResponse({"job": await sync_to_async(jobs.claim)(request.tenant)})
     try:
-        data = json.loads(request.body)
+        if len(request.body) > 32768:
+            raise ValueError
+        data = json.loads(request.body or b"{}")
         if not isinstance(data, dict):
             raise ValueError
-    except ValueError, UnicodeError:
+        if pk is None:
+            if "node" in data or "devices" in data:
+                report = data
+            elif set(data) <= {"action", "lease"}:
+                report = None
+            else:
+                raise ValueError
+            return JsonResponse({"job": await sync_to_async(jobs.claim)(request.tenant, report)})
+    except ValueError, UnicodeError, RecursionError:
         return JsonResponse({}, status=400)
     status, payload = await sync_to_async(jobs.update)(request.tenant, pk, data)
     return JsonResponse(payload, status=status)

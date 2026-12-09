@@ -5,6 +5,8 @@ import logging
 import os
 import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from multiprocessing import get_context
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -56,6 +58,7 @@ def fetch_cases(files, inputs, directory, on_receive=None):
 
 
 def compute(job, cases, destination, progress, tracking=None, parent=None):
+    device = job.get("device", "cpu")
     if job["task"] == "count":
         from .counting import count, counter
 
@@ -69,6 +72,7 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
             overlap_px=int(os.environ.get("COUNT_OVERLAP", "128")),
             confidence=float(os.environ.get("COUNT_CONFIDENCE", ".25")),
             iou=float(os.environ.get("COUNT_IOU", ".5")),
+            device="cpu",
         )
         if tracking:
             tracking.metric("images_processed", len(report["cases"]))
@@ -80,7 +84,9 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
 
     directory = dataset_directory(job["dataset"]) if job.get("dataset") else None
     if job["task"] == "train_counter" and directory is not None:
-        train_counter(directory, parent, destination, job["epochs"], progress, tracking)
+        train_counter(
+            directory, parent, destination, job["epochs"], progress, tracking, device=device
+        )
         return
     from .training import Patches, network, save_model, train
 
@@ -91,7 +97,9 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
 
         study = job["study"]
         data = dataset_at_site(os.environ["FEDERATION_DATA_DIR"], study)
-        launch_site(Site(model, data, study, job["epochs"], progress, tracking=tracking))
+        launch_site(
+            Site(model, data, study, job["epochs"], progress, tracking=tracking, device=device)
+        )
     elif job["task"] == "segment":
         if parent is not None:
             restore(
@@ -105,7 +113,7 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
             data = dataset_at_site(directory)
         else:
             data = Patches(cases)
-        train(model, data, job["epochs"], progress, tracking=tracking)
+        train(model, data, job["epochs"], progress, device=device, tracking=tracking)
     else:
         raise ValueError("Unsupported task")
     from .quality_data import metadata, segmentation_inventory
@@ -116,7 +124,7 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
 
 
 def process(portal, files, job):
-    with ProcessResources(track_transfers=True) as resources:
+    with ProcessResources(track_transfers=True, device=job.get("device", "cpu")) as resources:
         return process_attempt(portal, files, job, resources)
 
 
@@ -124,7 +132,7 @@ def process_attempt(portal, files, job, resources):
     path = f"/api/v1/jobs/{job['id']}/"
 
     def update(action, **values):
-        if action in {"heartbeat", "progress", "done", "failed"}:
+        if action in {"heartbeat", "progress", "done", "failed"} and "resources" not in values:
             values["resources"] = resources.snapshot()
         response = portal.post(path, json={"lease": job["lease"], "action": action, **values})
         response.raise_for_status()
@@ -132,11 +140,17 @@ def process_attempt(portal, files, job, resources):
 
     stop = threading.Event()
     lost = threading.Event()
+    tracking = None
 
     def renew():
         while not stop.wait(30):
             try:
-                update("heartbeat")
+                from .hardware import inventory
+
+                sample = resources.snapshot()
+                update("heartbeat", inventory=inventory(), resources=sample)
+                if tracking is not None:
+                    tracking.resource_sample(sample)
             except httpx.HTTPError:
                 lost.set()
                 return
@@ -218,7 +232,10 @@ def process_attempt(portal, files, job, resources):
 
 
 def poll(portal, files):
-    response = portal.post("/api/v1/jobs/claim/")
+    from .hardware import inventory
+
+    report = inventory()
+    response = portal.post("/api/v1/jobs/claim/", json=report)
     response.raise_for_status()
     job = response.json()["job"]
     if job is not None:
@@ -226,7 +243,12 @@ def poll(portal, files):
     return None
 
 
-def main():
+def serve(slots):
+    import torch
+
+    torch.set_num_threads(
+        max(1, min(torch.get_num_threads(), (os.process_cpu_count() or 1) // slots))
+    )
     headers = {"Authorization": "Bearer " + os.environ["HOSPITAL_TOKEN"]}
     if host := os.environ.get("HOSPITAL_HOST"):
         headers["Host"] = host
@@ -241,6 +263,23 @@ def main():
             except httpx.HTTPError as error:
                 LOG.error("Portal unavailable (%s)", type(error).__name__)
             time.sleep(3)
+
+
+def main():
+    from .hardware import inventory, slot_count
+
+    slots = slot_count(inventory())
+    if slots == 1:
+        return serve(1)
+    # Separate allocators and memory samples for simultaneously running hospital jobs.
+    pool = ProcessPoolExecutor(max_workers=slots, mp_context=get_context("spawn"))
+    try:
+        workers = [pool.submit(serve, slots) for _ in range(slots)]
+        finished, _ = wait(workers, return_when=FIRST_COMPLETED)
+        for child in finished:
+            child.result()
+    finally:
+        pool.terminate_workers()
 
 
 if __name__ == "__main__":
