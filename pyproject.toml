@@ -38,6 +38,9 @@ Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/worksho
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]
+browser = [
+    "playwright==1.65.3",
+]
 dev = [
     "coverage==7.18.0",
     "django-stubs[compatible-mypy]==6.1.3",
