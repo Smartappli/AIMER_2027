@@ -7,6 +7,35 @@ from workshop_ml.review_evidence import record_corroboration, release_decision, 
 
 
 class ConcordanceTests(unittest.TestCase):
+    def test_selected_profile_can_only_use_enrolled_rules_for_the_model_task(self):
+        limits = {"dice": 0.1, "mae": 2, "recall": 0.2}
+        v2 = {"mae": 1, "recall": 0.1}
+        v3 = {
+            "mae": {"two_sites": 1, "three_sites": 0.5},
+            "recall": {"two_sites": 0.1, "three_sites": 0.05},
+        }
+        config = {"poisoning_profiles": {"v2": v2, "v3": v3}}
+        for selected, valid in (("v2", v2), ("v3", v3)):
+            self.assertEqual(
+                validation.study_corroboration(config, selected, "count", limits), valid
+            )
+            self.assertEqual(
+                validation.study_corroboration({"corroboration": valid}, selected, "count", limits),
+                valid,
+            )
+        for selection, rule in (
+            ("v2", {"recall": 0.1}),
+            ("v3", v2),
+            ("v2", v3),
+            ("other", v2),
+            ("v3", {"mae": v3["mae"], "recall": {"three_sites": 0.1, "two_sites": 0.05}}),
+        ):
+            with (
+                self.subTest(selection=selection, rule=rule),
+                self.assertRaises(validation.ReviewFailure),
+            ):
+                validation.study_corroboration({"corroboration": rule}, selection, "count", limits)
+
     def test_thresholds_and_quorums_on_three_hospitals(self):
         baseline = {"device": {"dice": 1.0}}
         policy = {"dice": {"two_sites": 0.125, "three_sites": 0.0625}}

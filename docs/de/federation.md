@@ -13,8 +13,10 @@ Das [Architekturführer](architecture.md#cross-institution-training-and-release)
 ## Starten Sie eine Cross-Hospital-Studie
 
 1. Trainieren Sie ein Segmentierungs- oder Zählmodell im Imaging Workshop. Ein abgeschlossener föderierter Segmentierungslauf kann auch das Startmodell sein. Ein Zählbericht enthält Erkennungen und kann nicht als Kontrollpunkt dienen.
-2. Open **Cross-Institution Studien → Teilen Sie ein ausgebildetes Modell **. Wählen Sie den abgeschlossenen Lauf und einen Studienmodus aus. Geben Sie die teilnehmenden Krankenhaus, Forschungszentrum, Universität oder Team-Domains in der Reihenfolge. Das Portal kopiert die Gewichte des ausgewählten Versuchs in einen privaten, nur lesbaren Checkpoint für die Studie.
+2. Öffnen Sie unter **Einrichtungsübergreifende Studien** das Formular zum Teilen eines trainierten Modells. Wählen Sie Ausgangsmodell, Trainingsmodus und Schutzprofil. Geben Sie die Domains der teilnehmenden Kliniken, Forschungszentren, Universitäten oder Teams in der vorgesehenen Reihenfolge ein. Das Portal legt eine private, schreibgeschützte Kopie der Modellgewichte an.
 3. Jeder Teilnehmer meldet sich in der eingeladenen Subdomain an und öffnet die Studie. Sein Besitzer gibt den Namen eines vorbereiteten lokalen Datensatzes und die Anzahl der Epochen ein. Die Studienseite zeigt den Fortschritt jeder Site. Eine fehlgeschlagene phase kann vom besitzer dieser website erneut versucht werden.
+
+Klappen Sie den Vergleich auf, um die Ergebnisse für dieselben 20 synthetischen Testreihen zu sehen. V2 erkannte 719 von 960 Vorfällen und löste in 960 unbelasteten Runden 118 Fehlalarme aus. V3 erkannte 700 Vorfälle bei 84 Fehlalarmen. Das Profil gilt für alle Teilnehmenden und Runden. Die Studienleitung kann es bis zum ersten Trainingsauftrag ändern. Bestehende Studien behalten ihre bisherigen Regeln, sofern die Studienleitung vor Trainingsbeginn kein Profil auswählt. Jede Klinik muss die ausgewählten Regeln vor der Validierung des Ausgangsmodells genehmigen. [Profile einrichten](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 
 | Modus | Startgewichte an Stelle B | Startgewichte an Stelle C | Wer kann das Ergebnis herunterladen |
 | --- | --- | --- | --- |

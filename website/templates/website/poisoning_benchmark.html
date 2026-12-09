@@ -1,0 +1,20 @@
+{% load i18n %}
+<details class="poisoning-benchmark">
+    <summary>{% translate "Compare V2 and V3 on three hospitals" %}</summary>
+    <table>
+        <caption>{% translate "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles" %}</caption>
+        <thead>
+            <tr><th scope="col">{% translate "Outcome" %}</th><th scope="col">V2</th><th scope="col">V3</th></tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">{% translate "Incidents detected" %}</th><td>719/960 <small>({{ 74.9|floatformat:1 }}%)</small></td><td>700/960 <small>({{ 72.9|floatformat:1 }}%)</small></td></tr>
+            <tr><th scope="row">{% translate "Subtle incidents detected" %}</th><td>483/720 <small>({{ 67.1|floatformat:1 }}%)</small></td><td>465/720 <small>({{ 64.6|floatformat:1 }}%)</small></td></tr>
+            <tr><th scope="row">{% translate "Coordinated incidents detected" %}</th><td>414/480 <small>({{ 86.3|floatformat:1 }}%)</small></td><td>409/480 <small>({{ 85.2|floatformat:1 }}%)</small></td></tr>
+            <tr><th scope="row">{% translate "False alerts in clean rounds" %}</th><td>118/960 <small>({{ 12.3|floatformat:1 }}%)</small></td><td>84/960 <small>({{ 8.8|floatformat:1 }}%)</small></td></tr>
+        </tbody>
+    </table>
+    <p>{% translate "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded." %}</p>
+    <p>{% translate "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation." %}</p>
+    {% get_current_language as benchmark_language %}
+    <a href="https://github.com/Smartappli/AIMER_2027/blob/7381065aa13359dd6226ece6b7c90a920ad3c91a/docs/{% if benchmark_language != 'en' %}{{ benchmark_language }}/{% endif %}benchmark.md" referrerpolicy="no-referrer">{% translate "Benchmark methods and full results" %}</a>
+</details>

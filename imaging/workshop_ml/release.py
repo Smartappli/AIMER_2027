@@ -38,6 +38,8 @@ def poll(portal, files):
             "previous_policies",
         )
     }
+    if "poisoning_profile" in job:
+        context["poisoning_profile"] = job["poisoning_profile"]
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         candidate = folder / "candidate"
@@ -68,6 +70,8 @@ def poll(portal, files):
                         for s in enrollment["sites"]
                     },
                 }
+                if "poisoning_profile" in context:
+                    report["poisoning_profile"] = context["poisoning_profile"]
         else:
             report = assess(context, candidate, parent, contributions)
         if report["decision"] == "quarantine":

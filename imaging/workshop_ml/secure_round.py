@@ -139,6 +139,7 @@ def aggregate_evidence(x, assessments, model_digest, transcript):
             or assessment["transcript"] != transcript
             or not valid_site(evidence, ("dice",))
             or evidence.get("policy_digest") != x.enrollment["sites"][site]["policy_digest"]
+            or evidence.get("poisoning_profile") != x.enrollment.get("poisoning_profile")
             or evidence["reasons"]
         ):
             raise ValueError("Incomplete independent release evidence")
@@ -162,6 +163,8 @@ class HospitalPeer:
             "previous_policies": self.rules,
             "dataset": "federation",
         }
+        if "poisoning_profile" in x.enrollment:
+            self.context["poisoning_profile"] = x.enrollment["poisoning_profile"]
 
     def announce(self, stage, payload, *, private=False):
         self.x.announce(self.site, self.key, stage, payload, self.review if private else None)
@@ -175,6 +178,12 @@ class HospitalPeer:
             valid_site(evidence, ("dice",))
             and evidence.get("policy_digest") == self.rules[self.site]
         )
+        if (
+            valid
+            and not evidence["reasons"]
+            and (evidence.get("poisoning_profile") != context.get("poisoning_profile"))
+        ):
+            evidence["reasons"].append("poisoning_profile_unconfirmed")
         if (
             not valid
             or evidence["reasons"]
@@ -195,6 +204,8 @@ class HospitalPeer:
             "decision": "quarantine",
             "sites": {self.site: evidence},
         }
+        if "poisoning_profile" in self.context:
+            report["poisoning_profile"] = self.context["poisoning_profile"]
         self.announce("quarantine", {"decision": "quarantine"})
         record(self.context, report)
         flush()
@@ -467,6 +478,10 @@ def release_receipt(context, candidate, folder):
     if (
         enrollment["study"] != context["study"]
         or enrollment["policy"] != context["policy"]
+        or (
+            "poisoning_profile" in context
+            and enrollment.get("poisoning_profile") != context["poisoning_profile"]
+        )
         or context["profile"] != PROFILE
     ):
         raise ValueError("Portal job differs from enrolled study")
@@ -498,7 +513,7 @@ def release_receipt(context, candidate, folder):
     counts = [x.signed(s, "update")["samples"] for s in x.sites]
     if any(type(n) is not int or not 1 <= n <= 1_000_000 for n in counts):
         raise ValueError("Invalid final hospital sample count")
-    return {
+    result = {
         "decision": "approved",
         "digest": parent,
         "baseline": enrollment["baseline"],
@@ -507,6 +522,9 @@ def release_receipt(context, candidate, folder):
         "samples": sum(counts),
         "secure_round": x.session,
     }
+    if "poisoning_profile" in enrollment:
+        result["poisoning_profile"] = enrollment["poisoning_profile"]
+    return result
 
 
 def peer():
@@ -549,6 +567,7 @@ def main():
     register.add_argument("--study", required=True)
     register.add_argument("--baseline", type=Path, required=True)
     register.add_argument("--policy", default="v1")
+    register.add_argument("--poisoning-profile", choices=("v2", "v3"))
     register.add_argument("--rounds", type=int, default=1)
     register.add_argument(
         "--hospital",
@@ -574,6 +593,7 @@ def main():
             args.policy,
             [(s, Path(k), Path(p)) for s, k, p in args.hospital],
             args.rounds,
+            poisoning_profile=args.poisoning_profile,
         )
 
 

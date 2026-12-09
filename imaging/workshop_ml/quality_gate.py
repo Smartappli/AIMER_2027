@@ -150,6 +150,11 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
         reports = send(context, candidate, parent, sites, folder)
         if set(reports) != set(sites):
             raise ValueError("Missing site review")
+        selected = context.get("poisoning_profile")
+        if selected is not None:
+            for report in reports.values():
+                if not report["reasons"] and report.get("poisoning_profile") != selected:
+                    report["reasons"].append("poisoning_profile_unconfirmed")
         record_corroboration(reports)
         result = {
             "digest": file_hash(candidate),
@@ -157,6 +162,8 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
             "policy": context["policy"],
             "baseline": file_hash(parent) if parent else "hospital-reference",
         }
+        if selected is not None:
+            result["poisoning_profile"] = selected
         origin = context["origin"]
         first = next(iter(reports.values()))
         if context["aggregate"]:

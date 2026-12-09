@@ -65,6 +65,27 @@ Vor dem Laden wird die SHA-256 von jedem vertrauenswürdigen Ultralytics Templat
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+<a id="study-poisoning-profiles"></a>
+
+### Schutzprofile für eine Studie hinterlegen
+
+Vor der Freigabe des Ausgangsmodells trägt jede Klinik die unterstützten Profile in ihre eigene `policy.json` ein. Der beim Ausgangsmodell erfasste SHA-256-Wert bindet auch alle weiteren Runden und aggregierten Modelle an dieselbe Dateiversion. Um ein Profil nachträglich hinzuzufügen, registrieren Sie eine neue Richtlinienversion und lassen ein Ausgangsmodell unter dieser Version freigeben.
+
+Dieser Ausschnitt zeigt beide Profile für eine synthetische Segmentierungsstudie mit `limits.dice` gleich 0,06. Bestimmen Sie die Schwellen anhand unabhängiger lokaler Validierungsdaten. Die harten Grenzwerte legt jede Klinik fest.
+
+```json
+{
+  "poisoning_profiles": {
+    "v2": {"dice": 0.03},
+    "v3": {"dice": {"two_sites": 0.04, "three_sites": 0.02}}
+  }
+}
+```
+
+Für die Objektzählung braucht jedes Profil Regeln für `recall` und `mae`. V2 verwendet je Kennzahl eine Schwelle. V3 verwendet je Kennzahl `two_sites` und `three_sites`. Jede Warnschwelle muss positiv sein und unter dem zugehörigen harten Grenzwert liegen. Die Schwelle für drei Kliniken muss unter der Schwelle für zwei Kliniken liegen.
+
+Ältere Studien behalten ihre ursprüngliche Richtlinie. Eine Klinik kann das gewählte Profil mit dem bisherigen Feld `corroboration` bestätigen, wenn die Regeln vollständig zum Profil und zu den Modellkennzahlen passen. Enthält die Datei `poisoning_profiles`, muss das gewählte Profil darin stehen. Ein fehlendes Profil, unvereinbare Regeln oder eine geänderte Prüfsumme verhindern die Freigabe.
+
 ## Untersuchen Sie eine Änderung der Kategorie-Etiketten
 
 Der Drei-Krankenhaus-Benchmark berichtet falsch positiv auf gutartige Fall-Mix-Änderungen und Empfindlichkeit gegenüber Kategorie Häufigkeit und Codierung Vorfälle. Eine Prävalenzänderung kann echt sein. Wenn Rezensenten einen Codierfehler mit einer unabhängig genehmigten Etikettenzuordnung bestätigen, korrigieren Sie die Quelle in einer neuen Dataset-Version, trainieren Sie vom letzten genehmigten Checkpoint ab und wiederholen Sie die Drei-Site-Überprüfung. Ungelöste Etikettenmehrdeutigkeit bleibt in Quarantäne. [Messprotokoll und Baseline](benchmark.md#three-hospital-poisoning-detection)

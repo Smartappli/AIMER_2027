@@ -312,13 +312,33 @@ class ModelStudy(models.Model):
         SUCCESSIVE = "successive", _("Modèle commun successif")
         AVERAGE = "average", _("Moyenne fédérée Flower")
 
+    class PoisoningProfile(models.TextChoices):
+        V2 = "v2", "V2"
+        V3 = "v3", "V3"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=100)
     mode = models.CharField(max_length=12, choices=Mode)
+    # A study enrolled before profile selection continues under its original policy.
+    poisoning_profile = models.CharField(
+        _("Profil anti-empoisonnement"),
+        max_length=2,
+        choices=PoisoningProfile,
+        blank=True,
+        default="",
+    )
     seed = models.ForeignKey(ImagingJob, on_delete=models.PROTECT, related_name="model_studies")
     created = models.DateTimeField(auto_now_add=True)
     rounds = models.PositiveSmallIntegerField(default=1)
     cancelled = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(poisoning_profile__in=["", "v2", "v3"]),
+                name="study_valid_poisoning_profile",
+            )
+        ]
 
     def __str__(self):
         return self.title

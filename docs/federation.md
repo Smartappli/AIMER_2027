@@ -9,8 +9,10 @@ The [architecture guide](architecture.md#cross-institution-training-and-release)
 ## Start a cross-hospital study
 
 1. Train a segmentation or counting model in the imaging workshop. A completed federated segmentation run can also be the starting model. A counting report contains detections and cannot serve as a checkpoint.
-2. Open **Cross-institution studies → Share a trained model**. Select the completed run and a study mode. Enter the participating hospital, research center, university or team domains in order. The portal copies the selected attempt’s weights into a private, read-only checkpoint for the study.
+2. Open **Cross-institution studies → Share a trained model**. Choose the starting checkpoint, training mode and poisoning-detection profile. List participating hospitals, research centres, universities or teams by domain, in order. The portal copies the selected weights into a private, read-only checkpoint.
 3. Each participant signs in on the invited subdomain and opens the study. Its owner enters the name of a prepared local dataset and the number of epochs. The study page shows each site’s progress. A failed stage can be retried by that site's owner.
+
+Expand the benchmark comparison to see how V2 and V3 performed on the same 20 synthetic panels. V2 detected 719 of 960 incidents and raised 118 false alarms in 960 clean rounds. V3 detected 700 and raised 84 false alarms. The choice applies to every participant and round. The organizer can change it until the first training job is created. Existing studies retain their enrolled policy unless the organizer selects a profile before training. Each hospital must approve the chosen rules before the starting checkpoint is validated. [Enroll the profiles](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 
 | Mode | Starting weights at site B | Starting weights at site C | Who can download the result |
 | --- | --- | --- | --- |

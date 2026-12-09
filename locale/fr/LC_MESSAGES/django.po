@@ -1305,3 +1305,51 @@ msgstr "Pour une agrégation chiffrée, choisissez l’entraînement fédéré."
 
 msgid "Region selection failed. Try a smaller image or use the brush."
 msgstr "La sélection de la zone a échoué. Essayez une image plus petite ou utilisez le pinceau."
+
+msgid "Profil anti-empoisonnement"
+msgstr "Profil anti-empoisonnement"
+
+msgid "Conserver la politique existante"
+msgstr "Conserver la politique existante"
+
+msgid "Profil anti-empoisonnement invalide."
+msgstr "Profil anti-empoisonnement invalide."
+
+msgid "Previously enrolled hospital policy"
+msgstr "Politique hospitalière enregistrée précédemment"
+
+msgid "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job."
+msgstr "Dans le benchmark, V2 a détecté 19 incidents de plus et V3 a déclenché 34 fausses alertes de moins. Le choix est verrouillé dès que le premier participant met un entraînement en file d’attente."
+
+msgid "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release."
+msgstr "Avant la validation du modèle de départ, chacun des trois évaluateurs hospitaliers doit inscrire le profil choisi dans sa politique. Si le profil manque, la diffusion du modèle est bloquée."
+
+msgid "Compare V2 and V3 on three hospitals"
+msgstr "Comparer V2 et V3 sur trois hôpitaux"
+
+msgid "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles"
+msgstr "Benchmark de segmentation synthétique · 20 répétitions, avec les mêmes cas pour les deux profils"
+
+msgid "Outcome"
+msgstr "Indicateur"
+
+msgid "Incidents detected"
+msgstr "Incidents détectés"
+
+msgid "Subtle incidents detected"
+msgstr "Incidents discrets détectés"
+
+msgid "Coordinated incidents detected"
+msgstr "Incidents coordonnés détectés"
+
+msgid "False alerts in clean rounds"
+msgstr "Fausses alertes lors de tours sains"
+
+msgid "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded."
+msgstr "V2 signale une baisse de performance confirmée par deux hôpitaux. V3 exige une baisse plus marquée dans deux hôpitaux ou une baisse plus faible dans les trois. Un seul hôpital peut bloquer la diffusion en cas de dépassement de son seuil impératif."
+
+msgid "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation."
+msgstr "Un incident peut être à la fois discret et coordonné. Les performances sur des données de patients doivent être validées indépendamment."
+
+msgid "Benchmark methods and full results"
+msgstr "Méthode et résultats détaillés du benchmark"

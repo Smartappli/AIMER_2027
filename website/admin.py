@@ -219,10 +219,26 @@ class StudySiteInline(admin.TabularInline):
 
 @admin.register(ModelStudy)
 class ModelStudyAdmin(admin.ModelAdmin):
-    list_display = ("title", "origin", "mode", "rounds", "cancelled", "created")
-    list_filter = ("mode", "cancelled")
+    list_display = (
+        "title",
+        "origin",
+        "mode",
+        "poisoning_profile",
+        "rounds",
+        "cancelled",
+        "created",
+    )
+    list_filter = ("mode", "poisoning_profile", "cancelled")
     search_fields = ("title", "seed__hospital__name", "sites__tenant__name")
-    readonly_fields = ("title", "seed", "mode", "rounds", "created", "cancelled")
+    readonly_fields = (
+        "title",
+        "seed",
+        "mode",
+        "poisoning_profile",
+        "rounds",
+        "created",
+        "cancelled",
+    )
     inlines = [StudySiteInline]
     actions = ["cancel_studies"]
 

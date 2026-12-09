@@ -13,8 +13,10 @@ Le [guide de l'architecture](architecture.md#cross-institution-training-and-rele
 ## Commencez une étude interhospitalière
 
 1. Former un modèle de segmentation ou de comptage dans l'atelier d'imagerie. Un parcours de segmentation fédéré peut également être le modèle de départ. Un rapport de comptage contient des détections et ne peut servir de point de contrôle.
-2. Open **Études sur les établissements deross → Partager un modèle formé**. Sélectionnez l'exécution terminée et un mode d'étude. Entrez dans l'hôpital, le centre de recherche, l'université ou les domaines d'équipe participants dans l'ordre. Le portail copie les poids de la tentative sélectionnée dans un point de contrôle privé en lecture seule pour l'étude.
+2. Dans **Études entre établissements → Partager un modèle entraîné**, ouvrez le formulaire de partage d’un modèle entraîné. Choisissez le modèle de départ, le mode d’entraînement et le profil anti-empoisonnement. Indiquez, dans l’ordre, les domaines des hôpitaux, centres de recherche, universités ou équipes participants. Le portail conserve une copie privée des poids sélectionnés, en lecture seule.
 3. Chaque participant s'inscrit sur le sous-domaine invité et ouvre l'étude. Son propriétaire entre le nom d'un ensemble de données locales préparé et le nombre d'époques. La page d'étude montre les progrès de chaque site. Une étape ratée peut être rejugée par le propriétaire de ce site.
+
+Dépliez la comparaison pour voir les résultats sur les mêmes 20 panels synthétiques. V2 a détecté 719 incidents sur 960 et déclenché 118 fausses alertes sur 960 tours sains. V3 a détecté 700 incidents et déclenché 84 fausses alertes. Le choix vaut pour tous les participants et toutes les rondes. L’organisateur peut le modifier jusqu’à la création du premier traitement d’entraînement. Les études existantes conservent leur politique, sauf si l’organisateur choisit un profil avant le démarrage. Chaque hôpital doit approuver les règles choisies avant la validation du modèle de départ. [Inscrire les profils](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 
 | Mode | Poids de départ au site B | Poids de départ au site C | Qui peut télécharger le résultat |
 | --- | --- | --- | --- |

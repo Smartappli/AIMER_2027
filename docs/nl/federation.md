@@ -13,8 +13,10 @@ De [architectuurgids](architecture.md#cross-institution-training-and-release) ka
 ## Start een cross-hospital onderzoek
 
 1. Train een segmentatie of telmodel in de imaging workshop. Een voltooide gefedereerde segmentatie run kan ook het startmodel zijn. Een telrapport bevat detecties en kan niet als controlepost dienen.
-2. Open **Cross-institution studies → Deel een getraind model**. Selecteer de voltooide run en een studiemodus. Voer het deelnemende ziekenhuis, onderzoekscentrum, universiteit of teamdomeinen in orde. De portal kopieert de geselecteerde poging .zwaartekracht in een prive, alleen-lezen controlepunt voor het onderzoek.
+2. Open bij **Studies tussen instellingen → Een getraind model delen** het formulier om een getraind model te delen. Kies het startmodel, de trainingsmodus en het profiel voor de detectie van vergiftiging. Geef in de juiste volgorde de domeinen op van de deelnemende ziekenhuizen, onderzoekscentra, universiteiten of teams. Het portaal bewaart een private, alleen-lezen kopie van de gekozen modelgewichten.
 3. Elke deelnemer meldt zich aan op het uitgenodigde subdomein en opent de studie. De eigenaar voert de naam van een voorbereide lokale dataset en het aantal tijdperken in. De studiepagina toont elke site vooruitgang. Een mislukt stadium kan worden teruggehaald door de eigenaar van die site.
+
+Klap de vergelijking open voor de resultaten op dezelfde 20 synthetische testreeksen. V2 detecteerde 719 van 960 incidenten en gaf 118 valse alarmen in 960 schone rondes. V3 detecteerde 700 incidenten en gaf 84 valse alarmen. Het profiel geldt voor alle deelnemers en rondes. De organisator kan het wijzigen tot de eerste trainingsopdracht is aangemaakt. Bestaande studies behouden hun ingeschreven beleid, tenzij de organisator vóór de training een profiel kiest. Elk ziekenhuis moet de gekozen regels goedkeuren voordat het startmodel wordt gevalideerd. [Profielen instellen](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 
 | Modus | Begingewichten op plaats B | Begingewichten op plaats C | Wie kan het resultaat downloaden |
 | --- | --- | --- | --- |

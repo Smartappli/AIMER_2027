@@ -18,18 +18,70 @@ from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
 
 class ReviewIntegrationTests(ThreeHospitalReviewCase):
+    def test_selected_profile_controls_each_independent_hospital_vote(self):
+        losses = {"alpha": 0.04, "beta": 0.04, "gamma": 0}
+        policies = {}
+        for site in SITES:
+            path = self.policy(site)
+            policy = json.loads(path.read_bytes())
+            policy.update(
+                poisoning_profiles={
+                    "v2": {"dice": 0.03},
+                    "v3": {"dice": {"two_sites": 0.045, "three_sites": 0.02}},
+                }
+            )
+            path.write_text(json.dumps(policy), encoding="utf-8")
+            policies[site] = file_hash(path)
+
+        def scores(profile, checkpoint, groups, meta, config):
+            image = groups["instrument"][0]["image"]
+            loss = losses[image.parents[2].name] if checkpoint.name == "candidate" else 0
+            return {"instrument": {"dice": 0.9 - loss}}
+
+        with patch.object(validation, "measure", side_effect=scores):
+            for name, decision in (("v2", "quarantine"), ("v3", "approved")):
+                context = {**self.ctx, "poisoning_profile": name, "previous_policies": policies}
+                report = quality_gate.assess(context, self.candidate)
+                self.assertEqual(report["decision"], decision)
+                self.assertEqual(report["poisoning_profile"], name)
+                for site, evidence in report["sites"].items():
+                    self.assertEqual(evidence["poisoning_profile"], name)
+                    self.assertEqual(evidence["policy_digest"], policies[site])
+            self.assertEqual(quality_gate.assess(self.ctx, self.candidate)["decision"], "approved")
+
+        alpha = self.policy("alpha")
+        policy = json.loads(alpha.read_bytes())
+        del policy["poisoning_profiles"]["v3"]
+        alpha.write_text(json.dumps(policy), encoding="utf-8")
+        ctx = {**self.ctx, "poisoning_profile": "v3"}
+        missing = quality_gate.assess(ctx, self.candidate)
+        self.assertEqual(missing["decision"], "quarantine")
+        self.assertIn("poisoning_profile_unavailable", missing["sites"]["alpha"]["reasons"])
+        self.assertNotIn("poisoning_profile", missing["sites"]["alpha"])
+        # A reviewer from an older deployment may ignore a new context field.
+        old_reports = quality_gate.assess(self.ctx, self.candidate)["sites"]
+        mixed = quality_gate.assess(ctx, self.candidate, send=lambda *_: old_reports)
+        self.assertEqual(mixed["decision"], "quarantine")
+        self.assertIn("poisoning_profile_unconfirmed", mixed["sites"]["beta"]["reasons"])
+
     def test_release_review_and_real_mlflow_quarantine_with_retry(self):
         decision = quality_gate.assess(self.ctx, self.candidate)
         self.assertEqual(decision["decision"], "approved")
         self.assertEqual(decision["samples"], 1)
         self.assertEqual(set(decision["sites"]), set(SITES))
         self.assertIn("instrument.dice.reference", decision["sites"]["gamma"]["metrics"])
+        for site in SITES:
+            path = self.policy(site)
+            config = json.loads(path.read_bytes())
+            config["corroboration"] = {"dice": 0.03}
+            path.write_text(json.dumps(config), encoding="utf-8")
         gamma = self.policy("gamma")
         config = json.loads(gamma.read_text())
         config["holdout"][0]["patient"] = "training"
         gamma.write_text(json.dumps(config))
         job = {
             **self.ctx,
+            "poisoning_profile": "v2",
             "candidate": "https://storage.invalid/frozen",
             "contributions": [],
             "parent_model": None,
@@ -60,6 +112,7 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
             self.assertFalse(release.poll(portal, files))
         report = decisions[0]
         self.assertEqual(report["decision"], "quarantine")
+        self.assertEqual(report["poisoning_profile"], "v2")
         self.assertEqual(report["sites"]["gamma"]["reasons"], ["patient_overlap"])
         event = quality_audit.record(self.ctx, report)
         with patch.object(quality_audit, "deliver", side_effect=OSError("temporarily unavailable")):
@@ -77,6 +130,7 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
         runs = client.search_runs([exp.experiment_id])
         self.assertEqual(len(runs), 1)
         self.assertEqual(runs[0].data.tags["site.gamma.reasons"], "patient_overlap")
+        self.assertEqual(runs[0].data.tags["aimer.poisoning_profile"], "v2")
         self.assertEqual(runs[0].data.tags["aimer.alert_id"], event)
         self.assertIn("site.alpha.instrument.dice.candidate", runs[0].data.metrics)
         self.assertNotIn("image.png", str(runs[0].data))

@@ -1305,3 +1305,51 @@ msgstr "Use Federated training for encrypted aggregation."
 
 msgid "Region selection failed. Try a smaller image or use the brush."
 msgstr "Region selection failed. Try a smaller image or use the brush."
+
+msgid "Profil anti-empoisonnement"
+msgstr "Anti-poisoning profile"
+
+msgid "Conserver la politique existante"
+msgstr "Keep the existing policy"
+
+msgid "Profil anti-empoisonnement invalide."
+msgstr "Invalid anti-poisoning profile."
+
+msgid "Previously enrolled hospital policy"
+msgstr "Previously enrolled hospital policy"
+
+msgid "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job."
+msgstr "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job."
+
+msgid "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release."
+msgstr "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release."
+
+msgid "Compare V2 and V3 on three hospitals"
+msgstr "Compare V2 and V3 on three hospitals"
+
+msgid "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles"
+msgstr "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles"
+
+msgid "Outcome"
+msgstr "Outcome"
+
+msgid "Incidents detected"
+msgstr "Incidents detected"
+
+msgid "Subtle incidents detected"
+msgstr "Subtle incidents detected"
+
+msgid "Coordinated incidents detected"
+msgstr "Coordinated incidents detected"
+
+msgid "False alerts in clean rounds"
+msgstr "False alerts in clean rounds"
+
+msgid "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded."
+msgstr "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded."
+
+msgid "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation."
+msgstr "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation."
+
+msgid "Benchmark methods and full results"
+msgstr "Benchmark methods and full results"

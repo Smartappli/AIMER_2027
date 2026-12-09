@@ -1,6 +1,7 @@
 """Evaluate a checkpoint with one hospital's independently administered reference data."""
 
 import collections
+import hashlib
 import json
 import math
 import os
@@ -160,6 +161,28 @@ def warning_thresholds(corroboration, limits):
     return thresholds
 
 
+def study_corroboration(config, selection, model_profile, limits):
+    """Resolve the requested vote rule from the hospital's pinned study policy."""
+    if selection is None:
+        return config.get("corroboration")
+    if selection not in ("v2", "v3"):
+        raise ReviewFailure("poisoning_profile_unavailable")
+    if "poisoning_profiles" in config:
+        profiles = config["poisoning_profiles"]
+        rule = profiles.get(selection) if isinstance(profiles, dict) else None
+    else:
+        rule = config.get("corroboration")
+    expected = {"mae", "recall"} if model_profile == "count" else {"dice"}
+    if (
+        not isinstance(rule, dict)
+        or rule.keys() != expected
+        or any(isinstance(value, dict) != (selection == "v3") for value in rule.values())
+    ):
+        raise ReviewFailure("poisoning_profile_unavailable")
+    warning_thresholds(rule, limits)
+    return rule
+
+
 def compare_holdout(result, before, after, limits, corroboration=None):
     thresholds = warning_thresholds({} if corroboration is None else corroboration, limits)
     warnings = set()
@@ -230,13 +253,15 @@ def evaluate(context, candidate, parent, site, root):
         folder = (root / alias(context["policy"]) / profile).resolve(strict=True)
         if not folder.is_relative_to(root):
             raise ReviewFailure("invalid_reference")
-        policy = folder / "policy.json"
-        config = json.loads(policy.read_text(encoding="utf-8"))
-        result["policy_digest"] = file_hash(policy)
+        policy = (folder / "policy.json").read_bytes()
+        config = json.loads(policy)
+        result["policy_digest"] = hashlib.sha256(policy).hexdigest()
         pinned = context.get("previous_policies", {}).get(site)
         if pinned and pinned != result["policy_digest"]:
             raise ReviewFailure("policy_changed")
         limits = {k: finite_number(v) for k, v in config["limits"].items()}
+        selected = context.get("poisoning_profile")
+        corroboration = study_corroboration(config, selected, profile, limits)
         with safe_open(candidate, framework="pt") as source:
             meta = source.metadata() or {}
         datasets = config["datasets"]
@@ -272,7 +297,9 @@ def evaluate(context, candidate, parent, site, root):
             base_meta = source.metadata() or {}
         before = measure(profile, baseline, groups, base_meta, config)
         after = measure(profile, candidate, groups, meta, config)
-        compare_holdout(result, before, after, limits, config.get("corroboration"))
+        compare_holdout(result, before, after, limits, corroboration)
+        if selected is not None:
+            result["poisoning_profile"] = selected
     except ReviewFailure as error:
         result["reasons"].append(str(error))
     except OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError, SafetensorError:

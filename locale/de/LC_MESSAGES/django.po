@@ -1305,3 +1305,51 @@ msgstr "Wählen Sie für die verschlüsselte Aggregation das föderierte Trainin
 
 msgid "Region selection failed. Try a smaller image or use the brush."
 msgstr "Die Region konnte nicht ausgewählt werden. Versuchen Sie ein kleineres Bild oder verwenden Sie den Pinsel."
+
+msgid "Profil anti-empoisonnement"
+msgstr "Schutzprofil gegen Modellvergiftung"
+
+msgid "Conserver la politique existante"
+msgstr "Bisherige Richtlinie beibehalten"
+
+msgid "Profil anti-empoisonnement invalide."
+msgstr "Ungültiges Schutzprofil gegen Modellvergiftung."
+
+msgid "Previously enrolled hospital policy"
+msgstr "Bisher hinterlegte Klinikrichtlinie"
+
+msgid "In the benchmark, V2 detected 19 more incidents and V3 raised 34 fewer false alerts. The choice locks when the first participant queues a training job."
+msgstr "Im Benchmark erkannte V2 19 Vorfälle mehr. V3 löste 34 Fehlalarme weniger aus. Die Auswahl ist verbindlich, sobald der erste Teilnehmer einen Trainingsauftrag in die Warteschlange stellt."
+
+msgid "Before the starting model is validated, all three hospital evaluators must include the selected profile in their policies. A missing profile blocks model release."
+msgstr "Vor der Validierung des Ausgangsmodells müssen die Prüfstellen aller drei Kliniken das gewählte Profil in ihrer jeweiligen Richtlinie hinterlegen. Fehlt es bei einer Prüfstelle, bleibt die Modellfreigabe gesperrt."
+
+msgid "Compare V2 and V3 on three hospitals"
+msgstr "V2 und V3 für drei Kliniken vergleichen"
+
+msgid "Synthetic segmentation benchmark · 20 replications on the same cases for both profiles"
+msgstr "Synthetischer Segmentierungsbenchmark · 20 Wiederholungen mit denselben Fällen für beide Profile"
+
+msgid "Outcome"
+msgstr "Kennzahl"
+
+msgid "Incidents detected"
+msgstr "Erkannte Vorfälle"
+
+msgid "Subtle incidents detected"
+msgstr "Erkannte unauffällige Vorfälle"
+
+msgid "Coordinated incidents detected"
+msgstr "Erkannte koordinierte Vorfälle"
+
+msgid "False alerts in clean rounds"
+msgstr "Fehlalarme in Runden ohne Vorfall"
+
+msgid "V2 flags a performance decline confirmed by two hospitals. V3 requires a larger decline at two hospitals or a smaller decline at all three. A single hospital can block release if its hard limit is exceeded."
+msgstr "V2 meldet einen Leistungsabfall, den zwei Kliniken bestätigen. Bei V3 genügt ein stärkerer Rückgang an zwei Kliniken oder ein schwächerer an allen drei. Eine einzige Klinik kann die Freigabe sperren, wenn ihr harter Grenzwert überschritten wird."
+
+msgid "Subtle and coordinated incidents can overlap. Performance on patient data requires independent validation."
+msgstr "Ein Vorfall kann zugleich unauffällig und koordiniert sein. Die Leistung bei Patientendaten muss unabhängig validiert werden."
+
+msgid "Benchmark methods and full results"
+msgstr "Methode und vollständige Benchmarkergebnisse"
