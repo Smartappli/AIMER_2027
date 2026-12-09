@@ -75,6 +75,16 @@ jobs:
       YOLO_OFFLINE: "true"
       BENCHMARK_COMMIT: ${{ inputs.revision || github.event.pull_request.head.sha || github.sha }}
     steps:
+      - name: Verify the dispatched commit belongs to the selected branch
+        if: github.event_name == 'workflow_dispatch' && inputs.revision != ''
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$REVISION...$GITHUB_SHA" --jq .status)
+          [[ "$status" == identical || "$status" == ahead ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -104,7 +114,7 @@ jobs:
           BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
         run: |
           set -e
-          ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$BASE_BRANCH" -f event=push -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.path==".github/workflows/imaging.yml") | .id][:6][]')
+          ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/imaging.yml/runs" -f branch="$BASE_BRANCH" -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.event=="push" or .event=="workflow_dispatch") | .id][:6][]')
           for artifact in benchmark-comptage benchmark-segmentation-classification benchmark-anti-poisoning; do
             for run in $ids; do
               if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/$artifact" && test -s "$RUNNER_TEMP/$artifact/history.json"; then break; fi
@@ -112,8 +122,8 @@ jobs:
           done
       - name: Mesurer la détection et les faux positifs sur trois hôpitaux
         env:
-          MLFLOW_TRACKING_URI: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.MLFLOW_BENCHMARK_TRACKING_URI || '' }}
-          MLFLOW_TRACKING_TOKEN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.MLFLOW_BENCHMARK_TRACKING_TOKEN || '' }}
+          MLFLOW_TRACKING_URI: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.MLFLOW_BENCHMARK_TRACKING_URI || '' }}
+          MLFLOW_TRACKING_TOKEN: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && secrets.MLFLOW_BENCHMARK_TRACKING_TOKEN || '' }}
         run: |
           args=()
           history="$RUNNER_TEMP/benchmark-anti-poisoning/history.json"
