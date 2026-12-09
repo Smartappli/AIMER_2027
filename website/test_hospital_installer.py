@@ -27,6 +27,8 @@ class InstallerTests(SimpleTestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.state = self.root / "North Hospital"
+        self.key = self.root / ".operator" / "installer.key"
+        self.enterContext(patch("tools.hospital_credentials.key_path", return_value=self.key))
         self.out = self.enterContext(redirect_stdout(io.StringIO()))
         self.enterContext(redirect_stderr(io.StringIO()))
 
@@ -179,18 +181,20 @@ class InstallerTests(SimpleTestCase):
 
     def test_prepare_resume_and_stop_preserve_per_site_secrets_and_storage(self):
         self.standalone()
-        token = (self.state / "worker.token").read_text().strip()
-        self.assertEqual(
-            json.loads((self.state / "workers.json").read_text()), {"north_hospital": token}
-        )
-        self.assertNotEqual(
-            (self.state / "admin.password").read_bytes(),
-            (self.state / "owner.password").read_bytes(),
-        )
+        config = json.loads((self.state / "hospital.json").read_text())
+        values = install_hospital.vault.credentials(self.state, config)
+        token = values["worker-token"]
+        self.assertNotEqual(values["admin-password"], values["owner-password"])
+        for name in ("worker.token", "workers.json", "admin.password", "owner.password"):
+            self.assertFalse((self.state / name).exists())
+        for item in self.state.iterdir():
+            if item.is_file():
+                self.assertNotIn(token.encode(), item.read_bytes())
+                self.assertNotIn(values["POSTGRES_PASSWORD"].encode(), item.read_bytes())
         self.assertNotIn(token, self.out.getvalue())
         with self.assertRaises(SystemExit):
             self.standalone()
-        self.assertEqual((self.state / "worker.token").read_text().strip(), token)
+        self.assertEqual(install_hospital.vault.credentials(self.state, config), values)
         if os.name == "posix":
             self.assertEqual((self.state / "settings.env").stat().st_mode & 0o777, 0o600)
         with (
@@ -206,7 +210,9 @@ class InstallerTests(SimpleTestCase):
             self.assertTrue(any("initialize_workshop" in cmd for cmd in commands))
             self.assertTrue(any("--probe" in cmd for cmd in commands))
             env = run.call_args_list[-1].kwargs["env"]
-            self.assertNotIn("POSTGRES_PASSWORD", env)
+            self.assertEqual(env["POSTGRES_PASSWORD"], values["POSTGRES_PASSWORD"])
+            self.assertEqual(env["AIMER_SITE_WORKER_TOKEN"], token)
+            self.assertEqual(json.loads(env["AIMER_SITE_WORKER_MAP"]), {"north_hospital": token})
             self.assertNotIn("COMPOSE_PROFILES", env)
             self.assertEqual(env["SITE_HOST"], "north-hospital.localhost")
             self.cli("check", "--medical")
@@ -215,6 +221,39 @@ class InstallerTests(SimpleTestCase):
             self.assertEqual(run.call_args.args[0][-2:], ["ps", "--all"])
             self.cli("stop")
             self.assertEqual(run.call_args.args[0][-1], "stop")
+
+    def test_migration_authenticates_the_copy_before_retiring_legacy_secrets(self):
+        vault = install_hospital.vault
+        self.standalone()
+        config = json.loads((self.state / "hospital.json").read_text())
+        original = vault.credentials(self.state, config)
+        (self.state / vault.VAULT).unlink()
+        for name, filename in vault.LEGACY_FILES.items():
+            (self.state / filename).write_text(original[name] + "\n")
+        with (self.state / "settings.env").open("a") as stream:
+            for name in vault.SERVICE_KEYS:
+                stream.write(f"{name}={original[name]}\n")
+            stream.write("WORKER_CUSTOM=kept\n")
+        workers = self.state / "workers.json"
+        workers.write_text(json.dumps({"north_hospital": original["worker-token"]}))
+        self.cli("migrate-credentials")
+        self.cli("migrate-credentials")
+        self.assertEqual(vault.credentials(self.state, config), original)
+        self.assertIn("WORKER_CUSTOM=kept", (self.state / "settings.env").read_text())
+        self.assertFalse(workers.exists())
+        for filename in vault.LEGACY_FILES.values():
+            self.assertFalse((self.state / filename).exists())
+        with self.assertRaises(SystemExit):
+            self.cli("credential", "admin-password")
+        with patch.object(self.out, "isatty", return_value=True):
+            self.cli("credential", "admin-password")
+        self.assertTrue(self.out.getvalue().rstrip().endswith(original["admin-password"]))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            vault.credentials(self.state, config | {"project": "another-hospital"})
+        self.key.unlink()
+        with self.assertRaisesRegex(ValueError, "Restore"):
+            vault.credentials(self.state, config)
+        self.assertFalse(self.key.exists())
 
     def test_node_preflight_precedes_start_and_cannot_acquire_a_job(self):
         token_file = self.root / "issued.token"
@@ -329,7 +368,10 @@ class InstallerTests(SimpleTestCase):
         prepared = api("/api/install", data)
         self.assertEqual(prepared["status"], "prepared")
         self.assertNotIn("test-issued", str(prepared))
-        self.assertEqual((self.state / "worker.token").read_text().strip(), "test-issued")
+        config = json.loads((self.state / "hospital.json").read_text())
+        self.assertEqual(
+            install_hospital.vault.credentials(self.state, config)["worker-token"], "test-issued"
+        )
         resume = {"mode": "resume", "directory": str(self.state)}
         api("/api/install", resume)
         self.assertTrue(started.wait(5))

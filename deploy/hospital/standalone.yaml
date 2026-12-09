@@ -59,6 +59,6 @@ services:
     profiles: [setup]
     secrets: [worker_map, admin_password, owner_password]
 secrets:
-  worker_map: {file: "${SITE_STATE:?}/workers.json"}
-  admin_password: {file: "${SITE_STATE:?}/admin.password"}
-  owner_password: {file: "${SITE_STATE:?}/owner.password"}
+  worker_map: {environment: AIMER_SITE_WORKER_MAP}
+  admin_password: {environment: AIMER_SITE_ADMIN_PASSWORD}
+  owner_password: {environment: AIMER_SITE_OWNER_PASSWORD}

@@ -6,6 +6,7 @@ import tempfile
 import threading
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -15,6 +16,12 @@ from tools import hospital_wizard, install_hospital
 class InstallerBrowserTests(TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.enterContext(
+            patch(
+                "tools.hospital_credentials.key_path",
+                return_value=self.root / ".operator" / "installer.key",
+            )
+        )
         self.attempts = []
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(
@@ -39,7 +46,10 @@ class InstallerBrowserTests(TestCase):
     def operation(self, state, action, medical, progress):
         self.attempts.append((action, medical))
         progress("verify")
-        if (state / "owner.password").exists() and len(self.attempts) == 1:
+        if (
+            json.loads((state / "hospital.json").read_text())["mode"] == "standalone"
+            and len(self.attempts) == 1
+        ):
             if not self.unblock.wait(20):
                 raise RuntimeError("Browser did not confirm the running state")
             raise OSError("Temporary service interruption")
@@ -73,7 +83,7 @@ class InstallerBrowserTests(TestCase):
         expect(page.locator("#action-effect")).to_contain_text("secrets")
         page.locator("#prepare").click()
         expect(page.locator("#result-title")).to_have_text("Configuration prête")
-        initial = (state / "owner.password").read_bytes()
+        initial = (state / install_hospital.vault.VAULT).read_bytes()
         page.reload()
         expect(page.locator("#result-title")).to_have_text("Configuration prête")
         self.assertNotIn("#", page.url)
@@ -88,7 +98,7 @@ class InstallerBrowserTests(TestCase):
         page.locator("#medical-check").click()
         expect(page.locator("#outcome")).to_contain_text("échantillon synthétique")
         self.assertEqual(self.attempts, [("up", False), ("up", False), ("check", True)])
-        self.assertEqual((state / "owner.password").read_bytes(), initial)
+        self.assertEqual((state / install_hospital.vault.VAULT).read_bytes(), initial)
         self.assertFalse(self.errors)
 
     def test_connect_node_with_folder_picker_and_masked_token(self):
@@ -119,7 +129,8 @@ class InstallerBrowserTests(TestCase):
         self.assertNotIn(secret, page.locator("#preview").inner_text())
         page.locator("#install").click()
         expect(page.locator("#result-title")).to_have_text("Installation vérifiée")
-        self.assertEqual((state / "worker.token").read_text().strip(), secret)
+        conf = json.loads((state / "hospital.json").read_text())
+        self.assertEqual(install_hospital.vault.credentials(state, conf)["worker-token"], secret)
         self.assertEqual(json.loads((state / "hospital.json").read_text())["mode"], "node")
         self.assertNotIn(secret, page.locator("body").inner_text())
         expect(token).to_have_value("")
