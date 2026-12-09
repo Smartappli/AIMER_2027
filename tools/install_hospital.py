@@ -5,7 +5,6 @@ import json
 import os
 import re
 import secrets
-import shutil
 import ssl
 import subprocess
 import sys
@@ -192,13 +191,19 @@ def configure(state, args, *, supplied_token=None):
         for folder in ("trust", "data"):
             (staging / folder).mkdir(mode=0o700)
         if args.ca_file:
-            if args.ca_file.resolve() == vault.key_path().resolve():
+            if (
+                args.ca_file.suffix.lower() == ".key"
+                or args.ca_file.resolve() == vault.key_path().resolve()
+            ):
                 raise InputError("ca_file", "invalidCA", "Select a public CA certificate")
             try:
-                ssl.create_default_context(cafile=str(args.ca_file))
-            except OSError as exc:
-                raise InputError("ca_file", "invalidCA", "Select a readable PEM CA bundle") from exc
-            shutil.copyfile(args.ca_file, staging / "trust" / "ca.pem")
+                pem = args.ca_file.read_bytes()
+                if b"PRIVATE KEY-----" in pem:
+                    raise ValueError("A CA bundle must contain only public certificates")
+                ssl.create_default_context(cadata=pem.decode("ascii"))
+            except (OSError, ValueError) as exc:
+                raise InputError("ca_file", "invalidCA", "Select a public PEM CA bundle") from exc
+            (staging / "trust" / "ca.pem").write_bytes(pem)
         credentials = {"worker-token": token}
         values = {"WORKER_MAX_JOBS": "8", "WORKER_MIN_FREE_MIB": "512"}
         if args.command == "standalone":
@@ -216,7 +221,7 @@ def configure(state, args, *, supplied_token=None):
         write_private(
             staging / "settings.env", "".join(f"{key}={value}\n" for key, value in values.items())
         )
-        vault.seal(staging, config, credentials)
+        vault.seal(staging, config, credentials, create_key=True)
         write_private(staging / CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         # A Windows file scanner can briefly hold a newly written certificate open.
         for attempt in range(5):
@@ -253,7 +258,10 @@ def workshop_url(config):
 def compose(state, config):
     files: list[str] = []
     credentials = vault.credentials(state, config)
+    if vault.split_environment(state / "settings.env")[1]:
+        raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
     env = {
+        **{k: v for k, v in credentials.items() if k in vault.OPTIONAL_SETTINGS},
         "AIMER_SITE_WORKER_TOKEN": credentials["worker-token"],
         "SITE_STATE": state.as_posix(),
         "SITE_PROJECT": config["project"],
@@ -494,6 +502,11 @@ def main(argv=None):
         "credential", help="Display one initial credential in an interactive terminal"
     )
     credential.add_argument("name", choices=("worker-token", "admin-password", "owner-password"))
+    setting = commands.add_parser(
+        "credential-set",
+        help="Set an optional Compose credential using a hidden prompt (empty clears it)",
+    )
+    setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS))
     commands.add_parser("up", help="Start, resume or upgrade this installation")
     commands.add_parser("status", help="Show the installation's Compose services")
     commands.add_parser("stop", help="Stop this installation and retain its data")
@@ -511,6 +524,18 @@ def main(argv=None):
             with exclusive_change(state):
                 vault.migrate(state, json.loads((state / CONFIG).read_text(encoding="utf-8")))
             print("Migration complete. The encrypted credentials are ready.")
+        elif args.command == "credential-set":
+            if not sys.stdin.isatty():
+                raise ValueError("Set credentials in an interactive terminal")
+            with exclusive_change(state):
+                config = json.loads((state / CONFIG).read_text(encoding="utf-8"))
+                credentials = vault.credentials(state, config)
+                value = getpass(f"{args.name} (empty to remove): ")
+                if value:
+                    credentials[args.name] = value
+                else:
+                    credentials.pop(args.name, None)
+                vault.seal(state, config, credentials)
         elif args.command == "credential":
             if not sys.stdout.isatty():
                 raise ValueError("Read credentials in an interactive terminal")

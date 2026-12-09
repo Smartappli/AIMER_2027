@@ -23,6 +23,26 @@ SERVICE_KEYS = (
     "QDRANT_API_KEY",
     "NEO4J_PASSWORD",
 )
+OPTIONAL_KEYS = frozenset(
+    {
+        "SMTP_PASSWORD",
+        "LANGFUSE_PUBLIC_KEY",
+        "LANGFUSE_SECRET_KEY",
+        "LITERATURE_OBJECT_ACCESS_KEY",
+        "LITERATURE_OBJECT_SECRET_KEY",
+        "MLFLOW_TRACKING_TOKEN",
+    }
+)
+SERVICE_URLS = frozenset(
+    {
+        "MLFLOW_TRACKING_URI",
+        "ORTHANC_URL",
+        "LANGFUSE_BASE_URL",
+        "LITERATURE_OBJECT_ENDPOINT",
+        "OLLAMA_URL",
+    }
+)
+OPTIONAL_SETTINGS = OPTIONAL_KEYS | SERVICE_URLS
 LEGACY_FILES = {
     "worker-token": "worker.token",
     "admin-password": "admin.password",
@@ -71,9 +91,10 @@ def check_key_location(state, config):
         raise ValueError("Keep the operator key outside the installation and dataset directories")
 
 
-def seal(state, config, values):
+def seal(state, config, values, *, create_key=False):
+    validate_values(config, values)
     nonce = secrets.token_bytes(12)
-    cipher = AESGCM(operator_key(create=True)).encrypt(
+    cipher = AESGCM(operator_key(create=create_key)).encrypt(
         nonce, json.dumps(values).encode(), FORMAT + config["project"].encode()
     )
     fd, path = tempfile.mkstemp(dir=state)
@@ -110,10 +131,46 @@ def validate_values(config, values):
         if config["mode"] == "standalone"
         else {"worker-token"}
     )
-    if not isinstance(values, dict) or set(values) != required:
+    if (
+        not isinstance(values, dict)
+        or not required.issubset(values)
+        or set(values) - required - OPTIONAL_SETTINGS
+    ):
         raise ValueError("Incomplete hospital credentials")
     if any(not isinstance(v, str) or not v or not v.isprintable() for v in values.values()):
         raise ValueError("Hospital credential values must be nonempty and printable")
+
+
+def split_environment(env_path):
+    """Separate Compose credentials from public lines without evaluating shell expressions."""
+    public_lines = []
+    remaining = {}
+    for line in env_path.read_text(encoding="utf-8").splitlines(keepends=True):
+        assignment = re.match(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*)$", line)
+        if assignment is None:
+            public_lines.append(line)
+            continue
+        name, raw = assignment[1], assignment[2].strip()
+        private_url = name in SERVICE_URLS and ("@" in raw or "?" in raw)
+        if name not in SERVICE_KEYS and name not in OPTIONAL_KEYS and not private_url:
+            if re.search(
+                r"(?:^|_)(?:PASSWORD|TOKEN|SECRET|API_KEY|PRIVATE_KEY|CREDENTIALS)$", name
+            ):
+                raise ValueError(
+                    f"Store {name} with the deployment's secret manager before migrating"
+                )
+            public_lines.append(line)
+            continue
+        if name in remaining:
+            raise ValueError(f"Check the duplicate legacy value of {name} before migration")
+        if re.fullmatch(r"'[^'\\]*'", raw) or re.fullmatch(r'"[^"\\$]*"', raw):
+            value = raw[1:-1]
+        elif not re.search(r"""[\s$'"\\]""", raw):
+            value = raw
+        else:
+            raise ValueError(f"Use a literal single-line value for {name} before migration")
+        remaining[name] = value
+    return public_lines, remaining
 
 
 def migrate(state, config):
@@ -121,29 +178,22 @@ def migrate(state, config):
     check_key_location(state, config)
     standalone = config["mode"] == "standalone"
     env_path = state / "settings.env"
-    public_lines = []
-    remaining = {}
+    public_lines, raw_settings = split_environment(env_path)
+    remaining = {k: v for k, v in raw_settings.items() if v or k not in OPTIONAL_SETTINGS}
     remove = []
-    for line in env_path.read_text(encoding="utf-8").splitlines(keepends=True):
-        assignment = re.match(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.*)$", line)
-        if assignment and (name := assignment[1]) in SERVICE_KEYS:
-            value = assignment[2].strip()
-            if re.fullmatch(r"'[^'\\]+'", value):
-                value = value[1:-1]
-            elif not re.fullmatch(r"[a-zA-Z0-9._:/+=,@!%~-]+", value):
-                raise ValueError(f"Use a literal single-line value for {name} before migration")
-            if name in remaining:
-                raise ValueError(f"Check the legacy value of {name} before migration")
-            remaining[name] = value
-        else:
-            public_lines.append(line)
     for name, filename in LEGACY_FILES.items():
         path = state / filename
         if path.exists():
             remaining[name] = path.read_text(encoding="utf-8").rstrip("\r\n")
             remove.append(path)
-    if (state / VAULT).exists():
+    existing = (state / VAULT).exists()
+    additions = {}
+    if existing:
         values = credentials(state, config)
+        additions = {
+            k: v for k, v in remaining.items() if k in OPTIONAL_SETTINGS and k not in values
+        }
+        values.update(additions)
         if any(values.get(k) != v for k, v in remaining.items()):
             raise ValueError("Legacy credentials differ from the encrypted copy; migration stopped")
     else:
@@ -157,13 +207,13 @@ def migrate(state, config):
         if json.loads(workers.read_text(encoding="utf-8")) != expected:
             raise ValueError("The legacy worker map differs from the enrolled hospital")
         remove.append(workers)
-    if not (state / VAULT).exists():
-        seal(state, config, values)
+    if not existing or additions:
+        seal(state, config, values, create_key=not existing)
     if credentials(state, config) != values:
         raise ValueError("Unable to verify the migrated credentials")
     # Replace the environment file before removing originals. A retry authenticates the
     # published vault and verifies each remaining original before completing cleanup.
-    if any(name in remaining for name in SERVICE_KEYS):
+    if raw_settings:
         fd, temporary = tempfile.mkstemp(dir=state)
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:

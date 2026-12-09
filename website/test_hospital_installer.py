@@ -87,6 +87,15 @@ class InstallerTests(SimpleTestCase):
             with self.subTest(path, fields=fields), self.assertRaises(install_hospital.InputError):
                 install_hospital.configure(path, Namespace(**(defaults | fields)))
         self.assertFalse(self.state.exists())
+        for name, body in (
+            ("bundle.key", Path(certifi.where()).read_bytes()),
+            ("mixed.pem", b"-----BEGIN PRIVATE KEY-----"),
+        ):
+            args.ca_file = self.root / name
+            args.ca_file.write_bytes(body)
+            with self.assertRaises(install_hospital.InputError):
+                install_hospital.configure(self.state, args)
+            self.assertFalse(self.state.exists())
         args.ca_file = Path(certifi.where())
         install_hospital.configure(self.state, args)
         config = json.loads((self.state / "hospital.json").read_text())
@@ -261,6 +270,36 @@ class InstallerTests(SimpleTestCase):
         with self.assertRaisesRegex(ValueError, "Restore"):
             vault.credentials(self.state, config)
         self.assertFalse(self.key.exists())
+
+    def test_optional_compose_credentials_move_to_the_vault_and_can_be_changed(self):
+        vault = install_hospital.vault
+        self.standalone()
+        config = json.loads((self.state / "hospital.json").read_text())
+        env_file = self.state / "settings.env"
+        with env_file.open("a") as stream:
+            stream.write("SMTP_PASSWORD='original test value'\n")
+            stream.write("LANGFUSE_SECRET_KEY=sample-value\n")
+            stream.write("FLOWER_ADDRESS=coordinator.example:443\n")
+        with self.assertRaisesRegex(ValueError, "migrate-credentials"):
+            install_hospital.compose(self.state, config)
+        self.cli("migrate-credentials")
+        self.cli("migrate-credentials")
+        public = env_file.read_text()
+        self.assertIn("FLOWER_ADDRESS=coordinator.example:443", public)
+        self.assertNotIn("SMTP_PASSWORD", public)
+        self.assertNotIn("sample-value", public)
+        values = vault.credentials(self.state, config)
+        self.assertEqual(values["SMTP_PASSWORD"], "original test value")
+        self.assertEqual(values["LANGFUSE_SECRET_KEY"], "sample-value")
+        with (
+            patch("sys.stdin.isatty", return_value=True),
+            patch("tools.install_hospital.getpass", return_value="rotated credential"),
+        ):
+            self.cli("credential-set", "SMTP_PASSWORD")
+        with patch("subprocess.run") as run:
+            install_hospital.compose(self.state, config)("config", "--quiet")
+            self.assertEqual(run.call_args.kwargs["env"]["SMTP_PASSWORD"], "rotated credential")
+        self.assertNotIn("rotated credential", self.out.getvalue())
 
     def test_node_preflight_precedes_start_and_cannot_acquire_a_job(self):
         token_file = self.root / "issued.token"
