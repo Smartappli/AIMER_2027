@@ -4,6 +4,8 @@
 
 Die Krankenhaus-IT führt die Installation durch. Wenn Sie eine Einladung für ein bestehendes Portal haben, öffnen Sie die dort angegebene Adresse. Öffnen Sie unter Windows `install-hospital.cmd`. Starten Sie unter macOS oder Linux `./install-hospital.command` im Projektordner. Der Assistent öffnet sich im lokalen Browser. Lassen Sie das Terminal offen und wählen Sie Ihre Sprache.
 
+Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers zugreifen. Setzen Sie vor dem Start `AIMER_INSTALLER_ROOTS`, um eigene Datenträger zu verwenden. Geben Sie vorhandene absolute Ordnerpfade an, getrennt durch `;` unter Windows oder `:` unter Linux und macOS. Die Liste gilt auch für manuell eingegebene Pfade.
+
 ```mermaid
 flowchart TD
     Q{"Hat diese Klinik bereits ein AIMER-Portal?"}
@@ -27,9 +29,25 @@ flowchart TD
 ## Eigenständiges Portal Schritt für Schritt
 
 1. Tragen Sie den Namen der Einrichtung, eine kurze Subdomain wie `north-hospital`, die Verwaltungsdomain und zwei verschiedene E-Mail-Adressen ein. Die Administration verwaltet Einrichtungen. Der Eigentümer verwaltet Team, Studien und Aufträge dieses Arbeitsbereichs.
-2. Wählen Sie einen neuen privaten Installationsordner außerhalb von Projekt und bestehenden Dateneinbindungen. Beschränken Sie die Rechte auf das Betriebsteam, einschließlich der Windows-Zugriffslisten. Im Ordner liegen unter anderem `admin.password` und `owner.password`. Sichern Sie ihn geschützt. Der Worker bindet seinen Datenordner schreibgeschützt ein.
+2. Wählen Sie einen neuen privaten Installationsordner außerhalb von Projekt und bestehenden Dateneinbindungen. Beschränken Sie die Rechte auf das Betriebsteam, einschließlich der Windows-Zugriffslisten. Der Ordner enthält die verschlüsselten Zugangsdaten in `credentials.enc`. Der Worker bindet seinen Datenordner schreibgeschützt ein.
 3. Verwenden Sie für einen Probelauf `localhost` und zwei verschiedene freie Ports. Im Kliniknetz richten Sie die DNS-Namen von Verwaltung und Klinik auf den Proxy und passen `ingress.nginx.conf.example` an das TLS-Zertifikat an. Portal und Gateway lauschen auf Loopback. Wählen Sie gegebenenfalls das private CA-Bündel für den Worker.
 4. Lesen Sie die Übersicht und wählen Sie die Aktion. Die Installation migriert PostgreSQL 19, legt die Einrichtung an, aktiviert RustFS-Versionierung, startet den Katalog und prüft den Worker. Im Probelauf mit Port 8000 öffnet der Eigentümer `http://north-hospital.localhost:8000/workshop/` und die Administration `http://localhost:8000/admin/`. Registrieren Sie vor dem Speichern medizinischer Daten die Klinikschlüssel unter der numerischen Mandanten-ID in `keys/registry.json`, richten Sie die KMS-Dienstidentität ein und wählen Sie **Medizinischen Speicher prüfen** für einen synthetischen Test.
+
+## Erste Zugangsdaten abrufen und den Schlüssel sichern
+
+Der Installer verschlüsselt die Portalpasswörter und das Worker-Token mit AES-256-GCM. Der Schlüssel des Betreibers liegt standardmäßig unter `~/.aimer/installer.key`. Wenn Ihre Einrichtung den Schlüssel bereitstellt, setzen Sie `AIMER_INSTALLER_KEY_FILE` vor dem Start auf den Pfad zur externen Datei mit den 32 Rohbytes des Schlüssels. Der grafische Assistent und das Terminal müssen denselben Schlüssel verwenden. Bewahren Sie eine zugriffsgeschützte Sicherung des Schlüssels getrennt vom Installationsordner auf. Für die Wiederherstellung benötigen Sie beides.
+
+Docker erhält die Zugangsdaten für jeden Dienst. Wer die Docker-Engine verwalten kann, kann die verwendeten Zugangsdaten lesen. Beschränken Sie auch den Zugriff auf Containerexporte und Sicherungen des Hosts.
+
+Für ein optionales Dienstpasswort verwenden Sie `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential-set SMTP_PASSWORD`. Die Eingabe im Terminal ist verdeckt. Gewöhnliche Einstellungen wie `FLOWER_ADDRESS` bleiben in `settings.env`.
+
+Führen Sie im Projektordner den folgenden Befehl in einem privaten interaktiven Terminal aus. Ersetzen Sie den Beispielpfad durch Ihren Installationsordner. Verwenden Sie `owner-password` für den Eigentümer des Arbeitsbereichs oder `worker-token` für einen Rechenknoten.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential admin-password
+```
+
+Bei einer älteren Installation sichern Sie zuerst den privaten Installationsordner. Führen Sie vor dem Fortsetzen `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north migrate-credentials` aus. Die vorhandenen Zugangsdaten bleiben gültig. Bei Verlust des Schlüssels stellen Sie ihn aus der getrennten Sicherung wieder her.
 
 ## Einen Rechenknoten anschließen
 

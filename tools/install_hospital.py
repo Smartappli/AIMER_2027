@@ -5,7 +5,6 @@ import json
 import os
 import re
 import secrets
-import shutil
 import ssl
 import subprocess
 import sys
@@ -17,6 +16,9 @@ from importlib import import_module
 from pathlib import Path
 from urllib.parse import urlsplit
 
+vault = import_module(
+    f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
+)
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 CONFIG = "hospital.json"
@@ -165,6 +167,7 @@ def configure(state, args, *, supplied_token=None):
         raise InputError(
             "data_dir", "overlap", "Keep the installation credentials outside the dataset mount"
         )
+    vault.check_key_location(state, config)
     token = secrets.token_hex(32)
     if args.command == "node":
         token = supplied_token
@@ -188,31 +191,28 @@ def configure(state, args, *, supplied_token=None):
         for folder in ("trust", "data"):
             (staging / folder).mkdir(mode=0o700)
         if args.ca_file:
+            if (
+                args.ca_file.suffix.lower() == ".key"
+                or args.ca_file.resolve() == vault.key_path().resolve()
+            ):
+                raise InputError("ca_file", "invalidCA", "Select a public CA certificate")
             try:
-                ssl.create_default_context(cafile=str(args.ca_file))
-            except OSError as exc:
-                raise InputError("ca_file", "invalidCA", "Select a readable PEM CA bundle") from exc
-            shutil.copyfile(args.ca_file, staging / "trust" / "ca.pem")
-        write_private(staging / "worker.token", token + "\n")
+                pem = args.ca_file.read_bytes()
+                if b"PRIVATE KEY-----" in pem:
+                    raise ValueError("A CA bundle must contain only public certificates")
+                ssl.create_default_context(cadata=pem.decode("ascii"))
+            except (OSError, ValueError) as exc:
+                raise InputError("ca_file", "invalidCA", "Select a public PEM CA bundle") from exc
+            (staging / "trust" / "ca.pem").write_bytes(pem)
+        credentials = {"worker-token": token}
         values = {"WORKER_MAX_JOBS": "8", "WORKER_MIN_FREE_MIB": "512"}
         if args.command == "standalone":
             (staging / "keys").mkdir(mode=0o700)
-            for name in ("admin.password", "owner.password"):
-                write_private(staging / name, secrets.token_urlsafe(32) + "\n")
-            write_private(
-                staging / "workers.json", json.dumps({args.site.replace("-", "_"): token}) + "\n"
-            )
-            for name in (
-                "POSTGRES_PASSWORD",
-                "DJANGO_SECRET_KEY",
-                "RUSTFS_SECRET_KEY",
-                "MEDICAL_GATEWAY_SECRET",
-                "KNOWLEDGE_DB_PASSWORD",
-                "QDRANT_API_KEY",
-                "NEO4J_PASSWORD",
-            ):
-                values[name] = secrets.token_hex(32)
-            values.update(RUSTFS_ACCESS_KEY=secrets.token_hex(10), LITERATURE_LIVE="0")
+            for name in ("admin-password", "owner-password"):
+                credentials[name] = secrets.token_urlsafe(32)
+            for name in vault.SERVICE_KEYS:
+                credentials[name] = secrets.token_hex(10 if name == "RUSTFS_ACCESS_KEY" else 32)
+            values["LITERATURE_LIVE"] = "0"
             if not local_domain(config):
                 proxy = (ROOT / "deploy/hospital/nginx.conf.example").read_text(encoding="utf-8")
                 for key in ("domain", "site", "port", "gateway_port"):
@@ -221,6 +221,7 @@ def configure(state, args, *, supplied_token=None):
         write_private(
             staging / "settings.env", "".join(f"{key}={value}\n" for key, value in values.items())
         )
+        vault.seal(staging, config, credentials, create_key=True)
         write_private(staging / CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         # A Windows file scanner can briefly hold a newly written certificate open.
         for attempt in range(5):
@@ -256,7 +257,12 @@ def workshop_url(config):
 
 def compose(state, config):
     files: list[str] = []
+    credentials = vault.credentials(state, config)
+    if vault.split_environment(state / "settings.env")[1]:
+        raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
     env = {
+        **{k: v for k, v in credentials.items() if k in vault.OPTIONAL_SETTINGS},
+        "AIMER_SITE_WORKER_TOKEN": credentials["worker-token"],
         "SITE_STATE": state.as_posix(),
         "SITE_PROJECT": config["project"],
         "SITE_HOST": config["host"],
@@ -271,7 +277,11 @@ def compose(state, config):
         )
         local = local_domain(config)
         origin = "https://" + config["host"]
+        env.update({k: credentials[k] for k in vault.SERVICE_KEYS})
         env.update(
+            AIMER_SITE_WORKER_MAP=json.dumps({env["SITE_SCHEMA"]: credentials["worker-token"]}),
+            AIMER_SITE_ADMIN_PASSWORD=credentials["admin-password"],
+            AIMER_SITE_OWNER_PASSWORD=credentials["owner-password"],
             SITE_DOMAIN=config["domain"],
             SITE_PORT=str(config["port"]),
             SITE_GATEWAY_PORT=str(config["gateway_port"]),
@@ -305,7 +315,7 @@ def compose(state, config):
     inherited = {
         key: value
         for key, value in os.environ.items()
-        if key not in parameters and not key.startswith("COMPOSE_")
+        if key not in parameters and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
     }
 
     def run(*parts):
@@ -484,6 +494,19 @@ def main(argv=None):
     node.add_argument(
         "--token-file", type=Path, help="File containing the hospital token (default: prompt)"
     )
+    commands.add_parser(
+        "migrate-credentials",
+        help="Encrypt and verify existing credentials, then remove the plaintext originals",
+    )
+    credential = commands.add_parser(
+        "credential", help="Display one initial credential in an interactive terminal"
+    )
+    credential.add_argument("name", choices=("worker-token", "admin-password", "owner-password"))
+    setting = commands.add_parser(
+        "credential-set",
+        help="Set an optional Compose credential using a hidden prompt (empty clears it)",
+    )
+    setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS))
     commands.add_parser("up", help="Start, resume or upgrade this installation")
     commands.add_parser("status", help="Show the installation's Compose services")
     commands.add_parser("stop", help="Stop this installation and retain its data")
@@ -497,6 +520,30 @@ def main(argv=None):
             configure(state, args)
             if not args.configure_only:
                 operate(state, "up")
+        elif args.command == "migrate-credentials":
+            with exclusive_change(state):
+                vault.migrate(state, json.loads((state / CONFIG).read_text(encoding="utf-8")))
+            print("Migration complete. The encrypted credentials are ready.")
+        elif args.command == "credential-set":
+            if not sys.stdin.isatty():
+                raise ValueError("Set credentials in an interactive terminal")
+            with exclusive_change(state):
+                config = json.loads((state / CONFIG).read_text(encoding="utf-8"))
+                credentials = vault.credentials(state, config)
+                value = getpass(f"{args.name} (empty to remove): ")
+                if value:
+                    credentials[args.name] = value
+                else:
+                    credentials.pop(args.name, None)
+                vault.seal(state, config, credentials)
+        elif args.command == "credential":
+            if not sys.stdout.isatty():
+                raise ValueError("Read credentials in an interactive terminal")
+            config = json.loads((state / CONFIG).read_text(encoding="utf-8"))
+            credentials = vault.credentials(state, config)
+            if args.name not in credentials:
+                raise ValueError("This credential is not available in node mode")
+            print(credentials[args.name])
         else:
             operate(state, args.command, getattr(args, "medical", False))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

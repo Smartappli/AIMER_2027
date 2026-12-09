@@ -5,6 +5,7 @@ import json
 import os
 import re
 import ssl
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,7 +36,13 @@ def connection(tenant):
         or not (endpoint.scheme == "https" or (endpoint.scheme == "http" and loopback))
     ):
         raise ValueError("Orthanc needs a fixed HTTPS endpoint")
-    secret = Path(os.environ["ORTHANC_PASSWORD_FILE"]).read_text(encoding="utf-8").rstrip("\r\n")
+    source = os.environ["ORTHANC_PASSWORD_FILE"]
+    # A one-shot worker can receive the credential through an anonymous stdin pipe.
+    secret = (
+        sys.stdin.buffer.readline().decode("utf-8")
+        if source == "-"
+        else Path(source).read_text(encoding="utf-8")
+    ).rstrip("\r\n")
     user = os.environ["ORTHANC_USER"]
     if not secret or not user:
         raise ValueError("Missing Orthanc service identity")
