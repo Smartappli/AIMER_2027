@@ -96,13 +96,14 @@ jobs:
       - name: Installer le service d’imagerie et le catalogue scientifique
         id: imaging_env
         run: uv sync --locked --extra rag
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version: "1.27.5", cache-dependency-path: imaging/secureagg/go.sum}
       - name: Check the cryptographic helper against Go vulnerability advisories
         working-directory: imaging/secureagg
-        env: {GOTOOLCHAIN: go1.27.5}
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: Tester les traitements et les trois hôpitaux
         run: |
-          (cd secureagg && GOTOOLCHAIN=go1.27.5 go test -mod=readonly ./... && GOTOOLCHAIN=go1.27.5 go build -mod=readonly -o "$RUNNER_TEMP/aimer-fhe" .)
+          (cd secureagg && go test -mod=readonly ./... && go build -mod=readonly -o "$RUNNER_TEMP/aimer-fhe" .)
           export AIMER_FHE_BIN="$RUNNER_TEMP/aimer-fhe"
           uv run --locked --extra rag coverage run -m unittest discover -s tests
           uv run --locked --extra rag coverage combine
