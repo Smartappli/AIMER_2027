@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import secrets
 import tempfile
 import threading
 from argparse import Namespace
@@ -11,6 +12,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import certifi
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -87,9 +90,15 @@ class InstallerTests(SimpleTestCase):
             with self.subTest(path, fields=fields), self.assertRaises(install_hospital.InputError):
                 install_hospital.configure(path, Namespace(**(defaults | fields)))
         self.assertFalse(self.state.exists())
+        ca_bundle = Path(certifi.where()).read_bytes()
+        encrypted_key = Ed25519PrivateKey.generate().private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.BestAvailableEncryption(secrets.token_bytes(32)),
+        )
         for name, body in (
-            ("bundle.key", Path(certifi.where()).read_bytes()),
-            ("mixed.pem", b"-----BEGIN PRIVATE KEY-----"),
+            ("bundle.key", ca_bundle),
+            ("mixed.pem", ca_bundle + encrypted_key),
         ):
             args.ca_file = self.root / name
             args.ca_file.write_bytes(body)
