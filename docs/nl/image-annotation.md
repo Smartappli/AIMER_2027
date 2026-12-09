@@ -1,0 +1,45 @@
+# Een masker tekenen, een gebied segmenteren en objecten tellen
+
+[English](../image-annotation.md) · [Français](../fr/image-annotation.md) · **Nederlands** · [Deutsch](../de/image-annotation.md)
+
+Een masker beantwoordt de vraag “Welke pixels horen bij mijn gebied?” Een telkader beantwoordt de vraag “Waar bevindt zich één object?” U kunt beide maken voor hetzelfde beeld. Meld u aan als lid van de juiste werkruimte en kies **Een beeld annoteren** op het dashboard. De eigenaar kan het ook vanuit het beeldvormingsatelier openen.
+
+```mermaid
+flowchart TD
+    I["Eén beeld op dit apparaat openen"]
+    I --> B["Een gebied met het penseel tekenen"]
+    I --> S["Een beginpunt in het gebied kiezen"]
+    S --> T["Tolerantie aanpassen en geel voorstel controleren"]
+    T --> A["Accepteren of ander beginpunt kiezen"]
+    A --> M["Masker controleren en als PNG exporteren"]
+    B --> M
+    I --> C["Eén kader per object tekenen"]
+    C --> Y["Telkaders als YOLO-tekst exporteren"]
+```
+
+## Oefening met drie kunstmatige objecten
+
+1. Kies **Voorbeeld proberen**. U ziet drie lichte schijven met een donkerder midden op een donkere achtergrond. Het beeld is 192 × 128 pixels. Beslis vooraf of het midden bij het object hoort en pas die regel op alle drie toe.
+2. Kies **Een samenhangend gebied selecteren**. Klik in de lichte ring van de eerste schijf. Bij **0** worden alleen verbonden pixels met exact dezelfde helderheid geselecteerd. Bij **255** wordt het hele beeld voorgesteld. Probeer beide waarden en kies daarna een waarde die de rand volgt. Het getal bij het voorstel is de oppervlakte in pixels.
+3. Accepteer het gele voorstel. Het geaccepteerde masker is turkoois. Voeg een ontbrekend midden toe met het penseel of een tweede beginpunt. Loopt de selectie over een grens, verwerp ze of verlaag eerst de tolerantie. Corrigeer een geaccepteerd gebied met de gum of **Laatste bewerking ongedaan maken**.
+4. Kies de kaderfunctie en teken een passende rechthoek rond elke schijf. De teller hoort **3** aan te geven. Elk kader staat voor één object, ook als kaders overlappen. Een binair masker alleen onderscheidt twee elkaar rakende objecten niet.
+5. Exporteer het voorbeeldbeeld, het masker en de kaders. Sla het origineel op als `images/sample.png`, het masker als `masks/sample.png` en de kaders als `labels/sample.txt`. Open het origineel opnieuw en laad het masker. De contouren horen op dezelfde schijven te vallen.
+
+## Eigen beelden gebruiken
+
+De editor opent PNG-bestanden met één beeld, maximaal 4096 pixels per zijde en 80 MiB per bestand. Een geïmporteerd masker moet ondoorzichtig zijn, grijswaarden bevatten en dezelfde afmetingen hebben. Het geëxporteerde masker behoudt de oorspronkelijke resolutie met zwart (0) voor de achtergrond en wit (255) voor het gemarkeerde gebied. De bewerking gebeurt lokaal in de browser. Sluiten van het tabblad beëindigt de sessie. Kies een door uw instelling toegestane opslaglocatie en controleer de downloadmap vóór het exporteren.
+
+Op een bevoegde werkplek kan een beheerder één DICOM-coupe of een ondersteund TIFF-bestand naar PNG omzetten. Voer dit uit vanaf de hoofdmap van het project. Bij een NIfTI-volume kiest `--plane 3` de vierde coupe. Gebruik een nieuwe bestandsnaam in een toegestane privémap.
+
+```sh
+cd imaging
+uv run --locked python -m workshop_ml.annotation_image /private/slice.dcm /private/slice.png
+```
+
+De conversie behoudt het pixelraster van de coupe en maakt een 8-bits RGB-voorbeeld. Bij hogere bitdiepten wordt de helderheid met percentielen geschaald. Fysieke afstanden, volumegeometrie en oorspronkelijke intensiteitseenheden blijven in de bron. Noteer bron, coupenummer en beeldvenster. Controleer ingebakken tekst vóór u een PNG deelt. Gebruik het PNG-paar voor 2D-training.
+
+## Een annotatie interpreteren
+
+- **Penseel of samenhangend gebied?** Gebruik het penseel bij grillige randen of aangrenzend weefsel met vergelijkbare helderheid. De assistent vergelijkt de helderheid van elke pixel met die van het beginpunt en volgt buren boven, onder, links en rechts. Het resultaat hangt af van beginpunt, beeldschaling en tolerantie. Controleer elke rand vóór gebruik als trainingslabel.
+- **Toetsenbord** — ga met Tab naar het beeld, beweeg één pixel met de pijltjes en druk op de spatiebalk om te schilderen, wissen of een beginpunt te kiezen. Markeer voor een kader beide tegenoverliggende hoeken met de spatiebalk.
+- **Telformaat** — elke YOLO-regel bevat `class x_center y_center width height` met coördinaten als fractie van de beeldafmetingen. Alle kaders hebben klasse `0`. Een leeg bestand betekent nul geannoteerde objecten. Vermeld deze klasse in de dataset en bewaar beelden, maskers en kaders in afzonderlijke mappen. [Trainingsgegevens voorbereiden](federation.md) · [Een resultaat evalueren](model-validation.md)
