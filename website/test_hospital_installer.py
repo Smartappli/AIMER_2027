@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import secrets
 import tempfile
 import threading
 from argparse import Namespace
@@ -11,6 +12,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import certifi
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -25,13 +28,49 @@ from website.models import Client, Domain
 
 class InstallerTests(SimpleTestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.state = self.root / "North Hospital"
+        self.key = self.root / ".operator" / "installer.key"
+        self.enterContext(patch("tools.hospital_credentials.key_path", return_value=self.key))
         self.out = self.enterContext(redirect_stdout(io.StringIO()))
         self.enterContext(redirect_stderr(io.StringIO()))
 
     def cli(self, *args):
         install_hospital.main(["--directory", str(self.state), *args])
+
+    def test_wizard_roots_record_explicit_aliases_once_at_startup(self):
+        default_home = self.root / "home"
+        default_home.mkdir()
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(Path, "home", return_value=default_home),
+        ):
+            self.assertEqual(hospital_wizard.allowed_roots(), {default_home: default_home})
+        for invalid in ("", "relative", str(self.root / "missing")):
+            with (
+                patch.dict(os.environ, {"AIMER_INSTALLER_ROOTS": invalid}),
+                self.assertRaises(ValueError),
+            ):
+                hospital_wizard.allowed_roots()
+        original = self.root / "original"
+        original.mkdir()
+        alias = self.root / "approved-alias"
+        try:
+            alias.symlink_to(original, target_is_directory=True)
+        except OSError:
+            self.skipTest("Creating a directory symlink requires a Windows privilege")
+        with patch.dict(os.environ, {"AIMER_INSTALLER_ROOTS": str(alias)}):
+            approved = hospital_wizard.allowed_roots()
+        target = original / "new hospital"
+        self.assertEqual(hospital_wizard.directory(str(alias / target.name), approved), target)
+        self.assertEqual(hospital_wizard.directory(str(target), approved), target)
+        self.assertEqual(hospital_wizard.browse("", False, approved)["roots"], [str(original)])
+        alias.unlink()
+        alternate = self.root / "second"
+        alternate.mkdir()
+        alias.symlink_to(alternate, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "approved"):
+            hospital_wizard.directory(str(alias / target.name), approved)
 
     def test_operator_input_is_validated_before_writing_credentials(self):
         defaults = dict(
@@ -85,6 +124,21 @@ class InstallerTests(SimpleTestCase):
             with self.subTest(path, fields=fields), self.assertRaises(install_hospital.InputError):
                 install_hospital.configure(path, Namespace(**(defaults | fields)))
         self.assertFalse(self.state.exists())
+        ca_bundle = Path(certifi.where()).read_bytes()
+        encrypted_key = Ed25519PrivateKey.generate().private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.BestAvailableEncryption(secrets.token_bytes(32)),
+        )
+        for name, body in (
+            ("bundle.key", ca_bundle),
+            ("mixed.pem", ca_bundle + encrypted_key),
+        ):
+            args.ca_file = self.root / name
+            args.ca_file.write_bytes(body)
+            with self.assertRaises(install_hospital.InputError):
+                install_hospital.configure(self.state, args)
+            self.assertFalse(self.state.exists())
         args.ca_file = Path(certifi.where())
         install_hospital.configure(self.state, args)
         config = json.loads((self.state / "hospital.json").read_text())
@@ -118,14 +172,26 @@ class InstallerTests(SimpleTestCase):
         (self.root / "folder").mkdir()
         for name in ("trust.pem", ".private.pem", "worker.token"):
             (self.root / name).touch()
-        files = hospital_wizard.browse(str(self.root / "not-yet-created"), True)
+        roots = hospital_wizard.root_aliases((self.root,))
+        files = hospital_wizard.browse(str(self.root / "not-yet-created"), True, roots)
         self.assertEqual([row["name"] for row in files["entries"]], ["folder", "trust.pem"])
-        self.assertEqual(len(hospital_wizard.browse(str(self.root), False)["entries"]), 1)
+        self.assertEqual(len(hospital_wizard.browse(str(self.root), False, roots)["entries"]), 1)
+        self.assertEqual(files["parent"], str(self.root))
+        self.assertEqual(files["roots"], [str(self.root)])
+        operator_key = self.root / "operator.pem"
+        operator_key.touch()
+        with patch.object(hospital_wizard.vault, "key_path", return_value=operator_key):
+            with self.assertRaisesRegex(ValueError, "reserved"):
+                hospital_wizard.directory(str(operator_key), roots)
+            visible = hospital_wizard.browse(str(self.root), True, roots)["entries"]
+            self.assertNotIn(operator_key.name, [item["name"] for item in visible])
+        with self.assertRaisesRegex(ValueError, "approved"):
+            hospital_wizard.directory(str(self.root.parent), roots)
         with self.assertRaises(ValueError):
-            hospital_wizard.directory("relative-folder")
+            hospital_wizard.directory("relative-folder", roots)
         operation = Mock()
         wizard = hospital_wizard.Installation(
-            install_hospital.configure, operation, install_hospital.workshop_url
+            install_hospital.configure, operation, install_hospital.workshop_url, roots
         )
         with self.assertRaises(ValueError):
             wizard.start({"mode": "unknown", "directory": str(self.state)})
@@ -174,18 +240,20 @@ class InstallerTests(SimpleTestCase):
 
     def test_prepare_resume_and_stop_preserve_per_site_secrets_and_storage(self):
         self.standalone()
-        token = (self.state / "worker.token").read_text().strip()
-        self.assertEqual(
-            json.loads((self.state / "workers.json").read_text()), {"north_hospital": token}
-        )
-        self.assertNotEqual(
-            (self.state / "admin.password").read_bytes(),
-            (self.state / "owner.password").read_bytes(),
-        )
+        config = json.loads((self.state / "hospital.json").read_text())
+        values = install_hospital.vault.credentials(self.state, config)
+        token = values["worker-token"]
+        self.assertNotEqual(values["admin-password"], values["owner-password"])
+        for name in ("worker.token", "workers.json", "admin.password", "owner.password"):
+            self.assertFalse((self.state / name).exists())
+        for item in self.state.iterdir():
+            if item.is_file():
+                self.assertNotIn(token.encode(), item.read_bytes())
+                self.assertNotIn(values["POSTGRES_PASSWORD"].encode(), item.read_bytes())
         self.assertNotIn(token, self.out.getvalue())
         with self.assertRaises(SystemExit):
             self.standalone()
-        self.assertEqual((self.state / "worker.token").read_text().strip(), token)
+        self.assertEqual(install_hospital.vault.credentials(self.state, config), values)
         if os.name == "posix":
             self.assertEqual((self.state / "settings.env").stat().st_mode & 0o777, 0o600)
         with (
@@ -201,7 +269,9 @@ class InstallerTests(SimpleTestCase):
             self.assertTrue(any("initialize_workshop" in cmd for cmd in commands))
             self.assertTrue(any("--probe" in cmd for cmd in commands))
             env = run.call_args_list[-1].kwargs["env"]
-            self.assertNotIn("POSTGRES_PASSWORD", env)
+            self.assertEqual(env["POSTGRES_PASSWORD"], values["POSTGRES_PASSWORD"])
+            self.assertEqual(env["AIMER_SITE_WORKER_TOKEN"], token)
+            self.assertEqual(json.loads(env["AIMER_SITE_WORKER_MAP"]), {"north_hospital": token})
             self.assertNotIn("COMPOSE_PROFILES", env)
             self.assertEqual(env["SITE_HOST"], "north-hospital.localhost")
             self.cli("check", "--medical")
@@ -210,6 +280,134 @@ class InstallerTests(SimpleTestCase):
             self.assertEqual(run.call_args.args[0][-2:], ["ps", "--all"])
             self.cli("stop")
             self.assertEqual(run.call_args.args[0][-1], "stop")
+
+    def test_migration_authenticates_the_copy_before_retiring_legacy_secrets(self):
+        vault = install_hospital.vault
+        self.standalone()
+        config = json.loads((self.state / "hospital.json").read_text())
+        original = vault.credentials(self.state, config)
+        (self.state / vault.VAULT).unlink()
+        for name, filename in vault.LEGACY_FILES.items():
+            (self.state / filename).write_text(original[name] + "\n")
+        with (self.state / "settings.env").open("a") as stream:
+            for name in vault.SERVICE_KEYS:
+                stream.write(f"{name}={original[name]}\n")
+            stream.write("WORKER_CUSTOM=kept\n")
+        workers = self.state / "workers.json"
+        workers.write_text(json.dumps({"north_hospital": original["worker-token"]}))
+        self.cli("migrate-credentials")
+        self.cli("migrate-credentials")
+        self.assertEqual(vault.credentials(self.state, config), original)
+        self.assertIn("WORKER_CUSTOM=kept", (self.state / "settings.env").read_text())
+        self.assertFalse(workers.exists())
+        for filename in vault.LEGACY_FILES.values():
+            self.assertFalse((self.state / filename).exists())
+        with self.assertRaises(SystemExit):
+            self.cli("credential", "admin-password")
+        with patch.object(self.out, "isatty", return_value=True):
+            self.cli("credential", "admin-password")
+        self.assertTrue(self.out.getvalue().rstrip().endswith(original["admin-password"]))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            vault.credentials(self.state, config | {"project": "another-hospital"})
+        self.key.unlink()
+        with self.assertRaisesRegex(ValueError, "Restore"):
+            vault.credentials(self.state, config)
+        self.assertFalse(self.key.exists())
+
+    def test_legacy_migration_preserves_sources_on_conflicts(self):
+        vault = install_hospital.vault
+        self.standalone()
+        config = json.loads((self.state / "hospital.json").read_text())
+        sealed = (self.state / vault.VAULT).read_bytes()
+        source = self.state / "worker.token"
+        source.write_text("different-test-value")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            vault.migrate(self.state, config)
+        self.assertEqual(source.read_text(), "different-test-value")
+        source.unlink()
+        workers = self.state / "workers.json"
+        workers.write_text(json.dumps({"other": "test"}))
+        with self.assertRaisesRegex(ValueError, "map"):
+            vault.migrate(self.state, config)
+        self.assertTrue(workers.exists())
+        self.assertEqual((self.state / vault.VAULT).read_bytes(), sealed)
+
+    def test_environment_parser_validates_optional_settings_before_migration(self):
+        vault = install_hospital.vault
+        env = self.root / "settings.env"
+        env.write_text(
+            "# local choices\nexport SMTP_PASSWORD='space $ allowed'\nLANGFUSE_SECRET_KEY=\nMLFLOW_TRACKING_URI=https://tracking.example/test?view=research\n"
+        )
+        public, protected = vault.split_environment(env)
+        self.assertEqual(public, ["# local choices\n"])
+        self.assertEqual(protected["SMTP_PASSWORD"], "space $ allowed")
+        self.assertEqual(protected["LANGFUSE_SECRET_KEY"], "")
+        self.assertIn("MLFLOW_TRACKING_URI", protected)
+        for content, reason in (
+            ("CUSTOM_TOKEN=sample", "secret manager"),
+            ("SMTP_PASSWORD=one\nSMTP_PASSWORD=two", "duplicate"),
+            ('SMTP_PASSWORD="$UNSET"', "literal"),
+        ):
+            with self.subTest(reason=reason):
+                env.write_text(content)
+                with self.assertRaisesRegex(ValueError, reason):
+                    vault.split_environment(env)
+                self.assertEqual(env.read_text(), content)
+
+    def test_incomplete_or_damaged_node_credentials_are_refused(self):
+        vault = install_hospital.vault
+        self.state.mkdir()
+        config = {"mode": "node", "project": "test-node", "site": "north"}
+        with self.assertRaisesRegex(ValueError, "migrate"):
+            vault.credentials(self.state, config)
+        (self.state / vault.VAULT).write_bytes(b"unfinished")
+        with self.assertRaisesRegex(ValueError, "Invalid"):
+            vault.credentials(self.state, config)
+        for values in ({}, {"worker-token": ""}, {"worker-token": "value", "unknown": "setting"}):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                vault.validate_values(config, values)
+        self.key.parent.mkdir()
+        with open(self.key, "xb", opener=install_hospital.private_opener) as stream:
+            stream.write(b"too short")
+        with self.assertRaisesRegex(ValueError, "32 raw bytes"):
+            vault.operator_key()
+        if os.name == "posix":
+            self.key.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, "0600"):
+                vault.operator_key()
+        for unsafe in (self.key.parent, self.root):
+            with self.subTest(unsafe=unsafe), self.assertRaisesRegex(ValueError, "outside"):
+                vault.check_key_location(self.state, config | {"data": str(unsafe)})
+
+    def test_optional_compose_credentials_move_to_the_vault_and_can_be_changed(self):
+        vault = install_hospital.vault
+        self.standalone()
+        config = json.loads((self.state / "hospital.json").read_text())
+        env_file = self.state / "settings.env"
+        with env_file.open("a") as stream:
+            stream.write("SMTP_PASSWORD='original test value'\n")
+            stream.write("LANGFUSE_SECRET_KEY=sample-value\n")
+            stream.write("FLOWER_ADDRESS=coordinator.example:443\n")
+        with self.assertRaisesRegex(ValueError, "migrate-credentials"):
+            install_hospital.compose(self.state, config)
+        self.cli("migrate-credentials")
+        self.cli("migrate-credentials")
+        public = env_file.read_text()
+        self.assertIn("FLOWER_ADDRESS=coordinator.example:443", public)
+        self.assertNotIn("SMTP_PASSWORD", public)
+        self.assertNotIn("sample-value", public)
+        values = vault.credentials(self.state, config)
+        self.assertEqual(values["SMTP_PASSWORD"], "original test value")
+        self.assertEqual(values["LANGFUSE_SECRET_KEY"], "sample-value")
+        with (
+            patch("sys.stdin.isatty", return_value=True),
+            patch("tools.install_hospital.getpass", return_value="rotated credential"),
+        ):
+            self.cli("credential-set", "SMTP_PASSWORD")
+        with patch("subprocess.run") as run:
+            install_hospital.compose(self.state, config)("config", "--quiet")
+            self.assertEqual(run.call_args.kwargs["env"]["SMTP_PASSWORD"], "rotated credential")
+        self.assertNotIn("rotated credential", self.out.getvalue())
 
     def test_node_preflight_precedes_start_and_cannot_acquire_a_job(self):
         token_file = self.root / "issued.token"
@@ -264,7 +462,10 @@ class InstallerTests(SimpleTestCase):
             finish.wait(5)
 
         server, link = hospital_wizard.make_server(
-            install_hospital.configure, operate, install_hospital.workshop_url
+            install_hospital.configure,
+            operate,
+            install_hospital.workshop_url,
+            roots=(self.root.resolve(),),
         )
         self.addCleanup(server.server_close)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -321,7 +522,10 @@ class InstallerTests(SimpleTestCase):
         prepared = api("/api/install", data)
         self.assertEqual(prepared["status"], "prepared")
         self.assertNotIn("test-issued", str(prepared))
-        self.assertEqual((self.state / "worker.token").read_text().strip(), "test-issued")
+        config = json.loads((self.state / "hospital.json").read_text())
+        self.assertEqual(
+            install_hospital.vault.credentials(self.state, config)["worker-token"], "test-issued"
+        )
         resume = {"mode": "resume", "directory": str(self.state)}
         api("/api/install", resume)
         self.assertTrue(started.wait(5))

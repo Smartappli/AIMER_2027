@@ -4,14 +4,17 @@ import json
 import os
 import secrets
 import subprocess
-import sys
 import threading
 import webbrowser
 from argparse import Namespace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib import import_module
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
+vault = import_module(
+    f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
+)
 ASSETS = Path(__file__).with_name("hospital_ui")
 FILES = {
     "/": ("index.html", "text/html"),
@@ -21,33 +24,70 @@ FILES = {
 }
 
 
-def directory(value):
-    path = Path(value).expanduser()
-    if not path.is_absolute():
-        raise ValueError("Choose an absolute path on the installation host")
-    return path.resolve()
+def root_aliases(paths):
+    aliases = {}
+    for path in paths:
+        if not path.is_absolute() or not path.is_dir():
+            raise ValueError("AIMER_INSTALLER_ROOTS must list existing absolute directories")
+        root = path.resolve(strict=True)
+        aliases[path] = aliases[root] = root
+    if not aliases:
+        raise ValueError("AIMER_INSTALLER_ROOTS must list existing absolute directories")
+    return aliases
 
 
-def browse(value, certificates):
-    here = directory(value) if value else Path.home()
-    while not here.is_dir() and here != here.parent:
+def allowed_roots():
+    configured = os.environ.get("AIMER_INSTALLER_ROOTS")
+    paths = (
+        (Path.home(),)
+        if configured is None
+        else (Path(part) for part in configured.split(os.pathsep) if part)
+    )
+    return root_aliases(paths)
+
+
+def directory(value, roots):
+    path = Path(value)
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("Choose an absolute path inside an approved installation directory")
+    for alias, root in roots.items():
+        if not path.is_relative_to(alias):
+            continue
+        # Follow links in existing parents even for an installation that has yet to be created.
+        resolved = os.path.realpath(path, strict=os.path.ALLOW_MISSING)
+        if Path(resolved) == vault.key_path().resolve():
+            raise ValueError("The operator key is reserved for the installer")
+        if Path(resolved) == root:
+            return root
+        if resolved.startswith(os.path.join(root, "")):
+            return Path(resolved)
+    raise ValueError("Choose a path inside an approved installation directory")
+
+
+def browse(value, certificates, roots):
+    approved = tuple(dict.fromkeys(roots.values()))
+    here = directory(value, roots) if value else approved[0]
+    root = next(r for r in approved if here.is_relative_to(r))
+    while not here.is_dir() and here != root:
         here = here.parent
     entries = []
+    operator_key = vault.key_path().resolve()
     for path in here.iterdir():
-        if path.name.startswith("."):
+        if (
+            path == operator_key
+            or path.name.startswith(".")
+            or path.is_symlink()
+            or path.is_junction()
+        ):
             continue
         if path.is_dir():
             entries.append({"name": path.name, "path": str(path), "dir": True})
         elif certificates and path.suffix.lower() in {".pem", ".crt", ".cer"} and path.is_file():
             entries.append({"name": path.name, "path": str(path), "dir": False})
-    if sys.platform == "win32":
-        roots = os.listdrives()
-    else:
-        roots = ["/"]
     return {
         "path": str(here),
-        "parent": str(here.parent),
-        "roots": roots,
+        "parent": str(here if here == root else here.parent),
+        "roots": [str(r) for r in approved],
         "entries": sorted(entries, key=lambda x: (not x["dir"], x["name"].casefold())),
     }
 
@@ -64,7 +104,8 @@ class InstallationStatus(TypedDict):
 
 
 class Installation:
-    def __init__(self, configure, operate, workshop_url):
+    def __init__(self, configure, operate, workshop_url, roots):
+        self.roots = roots
         self.configure = configure
         self.operate = operate
         self.workshop_url = workshop_url
@@ -80,7 +121,7 @@ class Installation:
             self.result["phases"].append(step)
 
     def start(self, data):
-        state = directory(data["directory"])
+        state = directory(data["directory"], self.roots)
         mode = data["mode"]
         if mode not in {"standalone", "node", "resume"}:
             raise ValueError("Choose a supported installation mode")
@@ -105,8 +146,10 @@ class Installation:
                         )
                     },
                     token_file=None,
-                    data_dir=directory(data["data_dir"]) if data.get("data_dir") else None,
-                    ca_file=directory(data["ca_file"]) if data.get("ca_file") else None,
+                    data_dir=directory(data["data_dir"], self.roots)
+                    if data.get("data_dir")
+                    else None,
+                    ca_file=directory(data["ca_file"], self.roots) if data.get("ca_file") else None,
                     port=int(data.get("port", 8000)),
                     gateway_port=int(data.get("gateway_port", 8002)),
                 )
@@ -147,9 +190,10 @@ class Installation:
                 self.result["status"] = "ready"
 
 
-def make_server(configure, operate, workshop_url):
+def make_server(configure, operate, workshop_url, *, roots=None):
+    roots = allowed_roots() if roots is None else root_aliases(roots)
     session = secrets.token_urlsafe(32)
-    installation = Installation(configure, operate, workshop_url)
+    installation = Installation(configure, operate, workshop_url, roots)
 
     class Handler(BaseHTTPRequestHandler):
         server: ThreadingHTTPServer
@@ -197,7 +241,9 @@ def make_server(configure, operate, workshop_url):
             elif self.path == "/api/status":
                 self.send(200, installation.snapshot())
             elif self.path == "/api/defaults":
-                self.send(200, {"directory": str(Path.home() / "AIMER" / "hospital")})
+                self.send(
+                    200, {"directory": str(next(iter(roots.values())) / "AIMER" / "hospital")}
+                )
             else:
                 self.send(404, {})
 
@@ -217,7 +263,9 @@ def make_server(configure, operate, workshop_url):
                 if not isinstance(data, dict):
                     raise ValueError("Invalid request")
                 if self.path == "/api/browse":
-                    self.send(200, browse(data.get("path", ""), data.get("certificates") is True))
+                    self.send(
+                        200, browse(data.get("path", ""), data.get("certificates") is True, roots)
+                    )
                 elif self.path == "/api/install":
                     installation.start(data)
                     self.send(202, installation.snapshot())

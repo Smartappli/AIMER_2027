@@ -28,4 +28,4 @@ services:
       - {type: bind, source: "${SITE_DATA:?}", target: /site, read_only: true, bind: {create_host_path: false}}
       - {type: bind, source: "${SITE_STATE:?}/trust", target: /trust, read_only: true, bind: {create_host_path: false}}
 secrets:
-  worker_token: {file: "${SITE_STATE:?}/worker.token"}
+  worker_token: {environment: AIMER_SITE_WORKER_TOKEN}

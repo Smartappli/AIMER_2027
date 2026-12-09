@@ -1,5 +1,6 @@
 import io
 import os
+import secrets
 import tempfile
 import unittest
 from pathlib import Path
@@ -129,4 +130,28 @@ class OrthancTests(unittest.TestCase):
                 pass
             password.write_text("")
             with self.assertRaises(ValueError):
+                orthanc.connection("alpha")
+
+    def test_one_shot_pipe_supplies_only_the_authorized_connection(self):
+        password = secrets.token_urlsafe(24)
+        env = {
+            "ORTHANC_TENANT": "alpha",
+            "ORTHANC_URL": "http://127.0.0.1:8042",
+            "ORTHANC_USER": "reader",
+            "ORTHANC_PASSWORD_FILE": "-",
+        }
+        with (
+            io.TextIOWrapper(io.BytesIO((password + "\r\n").encode())) as pipe,
+            patch("sys.stdin", pipe),
+            patch.dict(os.environ, env),
+            patch.object(Path, "read_text", side_effect=AssertionError("unexpected file access")),
+            patch.object(httpx, "Client", wraps=httpx.Client) as client,
+        ):
+            with self.assertRaisesRegex(ValueError, "unavailable for this tenant"):
+                orthanc.connection("beta")
+            with orthanc.connection("alpha"):
+                user, received = client.call_args.kwargs["auth"]
+                self.assertEqual(user, "reader")
+                self.assertTrue(secrets.compare_digest(received, password))
+            with self.assertRaisesRegex(ValueError, "Missing Orthanc service identity"):
                 orthanc.connection("alpha")

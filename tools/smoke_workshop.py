@@ -97,13 +97,6 @@ def main():
             AWS_SECRET_ACCESS_KEY=env["RUSTFS_SECRET_KEY"],
         )
         orthanc_secret = secrets.token_urlsafe(24)
-        secret_file = Path(tmp) / "orthanc-password"
-        secret_file.write_text(orthanc_secret)
-        env.update(
-            ORTHANC__REGISTERED_USERS=json.dumps({"research-test": orthanc_secret}),
-            ORTHANC__AUTHENTICATION_ENABLED="true",
-            ORTHANC__REMOTE_ACCESS_ALLOWED="true",
-        )
         _, pacs_port = docker_service(
             stack,
             "orthancteam/orthanc:26.11.1@sha256:25738bcd515926ac8d33cacf09729a410a32c0a65d6cb8e61bd86fce81a4cd30",
@@ -116,12 +109,17 @@ def main():
                 "-e",
                 "ORTHANC__REMOTE_ACCESS_ALLOWED",
             ],
-            env,
+            {
+                **env,
+                "ORTHANC__REGISTERED_USERS": json.dumps({"research-test": orthanc_secret}),
+                "ORTHANC__AUTHENTICATION_ENABLED": "true",
+                "ORTHANC__REMOTE_ACCESS_ALLOWED": "true",
+            },
         )
         env.update(
             ORTHANC_URL=f"http://127.0.0.1:{pacs_port}",
             ORTHANC_USER="research-test",
-            ORTHANC_PASSWORD_FILE=str(secret_file),
+            ORTHANC_PASSWORD_FILE="-",
             ORTHANC_TENANT="alpha",
         )
         wait_http(env["ORTHANC_URL"] + "/system", expected=401)
@@ -133,8 +131,8 @@ def main():
                 break
             time.sleep(0.5)
 
-        def run(args, cwd=ROOT):
-            subprocess.run(args, cwd=cwd, env=env, check=True, timeout=140)
+        def run(args, cwd=ROOT, *, input_data=None):
+            subprocess.run(args, cwd=cwd, env=env, input=input_data, check=True, timeout=140)
 
         run(
             [
@@ -376,14 +374,14 @@ flush()
                 path, data={**values, "csrfmiddlewaretoken": browser.cookies["csrftoken"]}
             )
 
-        def run_site(name):
+        def run_site(name, *, pacs_password=b""):
             env.update(
                 HOSPITAL_TOKEN=tokens[name],
                 HOSPITAL_HOST=f"{name}.localhost",
                 SITE_DATASETS_DIR=str(Path(tmp) / name),
                 COUNT_TRAIN_SIZE="64",
             )
-            run([str(mlpython), "-c", jobrun], ML)
+            run([str(mlpython), "-c", jobrun], ML, input_data=pacs_password)
 
         for name in hospitals:
             team = teams[f"radiologie.{name}.localhost"]
@@ -411,7 +409,7 @@ flush()
         request = {"task": "count", "orthanc_resource": "series", "orthanc_id": series_id}
         assert post(browsers["beta"], "/workshop/", **request).status_code == 400
         assert post(first, "/workshop/", **request).status_code == 302
-        run_site("alpha")
+        run_site("alpha", pacs_password=orthanc_secret.encode("utf-8"))
         orthanc_job = first.get("/workshop/progress/").json()["jobs"][0]
         assert orthanc_job["state"] == "done"
         assert len(first.get(orthanc_job["download"]).json()["cases"]) == 1
