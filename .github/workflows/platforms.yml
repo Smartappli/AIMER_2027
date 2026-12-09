@@ -47,12 +47,7 @@ jobs:
           sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
           echo "OQS_INSTALL_PATH=$RUNNER_TEMP/oqs" >> "$GITHUB_ENV"
       - name: Verify the native medical-record algorithms
-        run: >-
-          uv run --locked python -c "from website.record_keys import KEM, SIGN, oqs_backend;
-          oqs = oqs_backend();
-          assert oqs.oqs_version() == '0.16.0';
-          assert KEM in oqs.get_enabled_kem_mechanisms() and SIGN in oqs.get_enabled_sig_mechanisms();
-          print(oqs.oqs_version(), KEM, SIGN)"
+        run: uv run --locked python -m unittest -v tools.check_native_pqc
       - name: Test the Django portal
         run: uv run --locked python manage.py test --noinput
       - name: Test three hospital queues and the graphical installer in Chrome
