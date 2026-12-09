@@ -1,5 +1,7 @@
 const list = document.getElementById("job-list");
 const errorNotice = document.getElementById("jobs-error");
+const emptyJobListItem = document.createElement("li");
+emptyJobListItem.textContent = list.dataset.empty;
 
 function row(job) {
     const item = document.createElement("li");
@@ -45,7 +47,7 @@ async function refresh() {
                 return item;
             }));
         }
-        if (jobs.length) list.replaceChildren(...jobs.map(row));
+        list.replaceChildren(...(jobs.length ? jobs.map(row) : [emptyJobListItem]));
         errorNotice.hidden = true;
     } catch { errorNotice.hidden = false; }
     window.setTimeout(refresh, document.hidden ? 15000 : 3000);
