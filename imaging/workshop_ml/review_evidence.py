@@ -2,16 +2,46 @@
 
 import re
 import sys
+from collections import Counter
 
 DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference|candidate)")
 
 
+def valid_warnings(warnings, required_metrics):
+    return (
+        isinstance(warnings, list)
+        and all(isinstance(metric, str) and metric in required_metrics for metric in warnings)
+        and warnings == sorted(set(warnings))
+    )
+
+
+def corroborated_metrics(sites):
+    # Each independently enrolled hospital has one vote per metric and candidate.
+    votes = Counter(
+        metric for entry in sites.values() for metric in set(entry.get("holdout_warnings", ()))
+    )
+    return {metric for metric, hospitals in votes.items() if hospitals >= 2}
+
+
+def record_corroboration(sites):
+    corroborated = corroborated_metrics(sites)
+    for entry in sites.values():
+        for metric in entry.get("holdout_warnings", ()):
+            reason = f"corroborated.{metric}"
+            if metric in corroborated and reason not in entry["reasons"]:
+                entry["reasons"].append(reason)
+
+
 def release_decision(sites):
-    return "quarantine" if any(site["reasons"] for site in sites.values()) else "approved"
+    if any(site["reasons"] for site in sites.values()) or corroborated_metrics(sites):
+        return "quarantine"
+    return "approved"
 
 
 def valid_site(entry, required_metrics):
     if not isinstance(entry, dict) or not isinstance(entry.get("reasons"), list):
+        return False
+    if not valid_warnings(entry.get("holdout_warnings", []), required_metrics):
         return False
     measures = entry.get("metrics")
     if not isinstance(measures, dict):

@@ -1,0 +1,8 @@
+{
+  "revision": "three-hospital-segmentation-corroborated-v1",
+  "sites": {
+    "alpha": {"previous_class_counts": [7600, 2400], "limits": {"class_shift": 0.135, "relative_update": 0.25, "dice": 0.055}, "corroboration": {"dice": 0.0275}},
+    "beta": {"previous_class_counts": [7000, 3000], "limits": {"class_shift": 0.15, "relative_update": 0.2875, "dice": 0.065}, "corroboration": {"dice": 0.0325}},
+    "gamma": {"previous_class_counts": [8100, 1900], "limits": {"class_shift": 0.12, "relative_update": 0.275, "dice": 0.060}, "corroboration": {"dice": 0.030}}
+  }
+}

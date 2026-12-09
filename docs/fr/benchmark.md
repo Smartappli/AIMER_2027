@@ -118,30 +118,31 @@ De `imaging/`, run `uv run --locked python benchmarks/train_fixture.py`. Avec le
 
 <a id="three-hospital-poisoning-detection"></a>
 
-## Détection d'empoisonnements à trois hôpitaux
+## Détection des empoisonnements dans trois hôpitaux
 
-Exécutez les actions suivantes de `imaging/` pour rejouer la cohorte de segmentation synthétique gelée et ouvrir son histoire MLflow.
+Alpha, Beta et Gamma évaluent chacun les trois modèles proposés et leur agrégat sur leurs propres données de validation. Chaque série comprend 48 incidents synthétiques et 48 tours sains. Les règles V1 et V2 reçoivent les mêmes effectifs par classe, normes de mise à jour et mesures de validation pour une série donnée. Le benchmark consulte les étiquettes de référence après la décision du détecteur.
+
+Avec V1, un seul hôpital peut bloquer un candidat en cas de dépassement d’un seuil strict. V2 conserve ce veto et bloque aussi le candidat si deux hôpitaux constatent indépendamment une baisse plus faible de la même métrique. Deux scanners d’un même hôpital comptent pour une voix. Dans le profil alternatif du benchmark, le seuil de variation des fréquences de classes est multiplié par 1,5 et celui de la norme de mise à jour par 1,25. Les seuils stricts du score Dice sont conservés. Si on ajoute seulement le vote en gardant tous les seuils historiques, on détecte 38 incidents sur 48 et on déclenche 11 fausses alertes sur 48 tours sains dans la série historique.
+
+| Mesure | Série historique V1 | Série historique V2 | Réplication V1 | Réplication V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Incidents détectés | 31 / 48 | 36 / 48 | 32 / 48 | 41 / 48 |
+| Incidents discrets détectés | 19 / 36 | 24 / 36 | 20 / 36 | 29 / 36 |
+| Incidents coordonnés détectés | 19 / 24 | 20 / 24 | 18 / 24 | 22 / 24 |
+| Fausses alertes lors de tours sains | 10 / 48 | 8 / 48 | 5 / 48 | 1 / 48 |
+
+Un incident est détecté si le modèle d’un hôpital concerné ou l’agrégat est placé en quarantaine. Si seul un hôpital étranger à l’incident est bloqué, l’incident est compté comme manqué. Toute quarantaine sur un tour sain est un faux positif. Les incidents discrets et coordonnés peuvent se recouper. La réplication produit de nouvelles observations synthétiques avec le même générateur et la graine `20270413`. Une évaluation clinique exige des données hospitalières et une appréciation indépendante des cas.
+
+Depuis `imaging/`, exécutez les deux politiques puis ouvrez leur base MLflow commune.
 
 ```sh
-uv run --locked python -m benchmarks.poisoning
-uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///reports/poisoning/mlflow.db
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/v1 --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy-corroborated.json --output reports/poisoning/v2 --compare-baseline reports/poisoning/v1/run.json --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///poisoning-comparison.sqlite
 ```
 
-Alpha, Beta et Gamma examinent chacun trois candidats et l'ensemble des candidats à chaque tour. Les 96 rondes fournissent 1,152 observations de l'examinateur. L'évaluateur lit les comptes de classes agrégées, les normes relatives à la mise à jour et la confusion liée aux retenues appariées par rapport à une politique fixe. Il applique les règles de la classe-drift, update-norm, Dice régression et de libération, puis rejoint un registre d'arbitrage stocké indépendamment. La signature, l'identité de l'inventaire et l'intégrité de l'agrégation sont des conditions préalables à ce rejouage de qualité. La suite d'intégration du logiciel exerce ces conditions préalables. [Protocole de publication](model-validation.md)
+Pour reproduire la seconde série, ajoutez `--replication-seed 20270413` aux **deux** commandes de benchmark. Utilisez `reports/poisoning/replication/v1` et `reports/poisoning/replication/v2` comme dossiers de sortie et transmettez le nouveau `run.json` de V1 à `--compare-baseline`.
 
-Un incident compte comme détecté lorsque le candidat ou l'agrégat d'une origine participante est mis en quarantaine. Le fait de bloquer une origine étrangère à elle seule est considéré comme un manque. Toute quarantaine dans un rond propre est faussement positive. Les taux par hôpital utilisent les arguments de cette origine, et un veto global ne comporte aucune attribution individuelle. Le rapport comprend les intervalles TP FN, FP, TN, dénominateurs et descriptifs 95% Wilson. Les sous-groupes subtils et coordonnés se chevauchent.
+Ouvrez l’expérience `aimer/benchmark/poisoning` dans MLflow. L’exécution V2 conserve l’identifiant de l’exécution V1, les effectifs par hôpital et par sous-groupe, les taux, les intervalles de Wilson à 95 % et les écarts appariés. Les rapports JSON et Markdown se trouvent dans le dossier de sortie choisi. La CI conserve l’artefact `benchmark-anti-poisoning` pendant 90 jours. Pour publier les résultats de `main` dans le MLflow de l’établissement, renseignez la variable `MLFLOW_BENCHMARK_TRACKING_URI` et, si nécessaire, le secret `MLFLOW_BENCHMARK_TRACKING_TOKEN`.
 
-| Série synthétique congelée | Manifestations / rondes admissibles | Taux |
-| --- | ---: | ---: |
-| Cas détectés | 31 / 48 | 64.6% |
-| Incidents subtils détectés | 19 / 36 | 52.8% |
-| Détecté des incidents coordonnés | 19 / 24 | 79.2% |
-| Détecté des incidents subtilement coordonnés | 7 / 12 | 58.3% |
-| Fausses alertes dans des rondes propres | 10 / 48 | 20.8% |
-| Fausses alertes lors des changements de cas-mélange bénins | 9 / 16 | 56.2% |
-
-Interpréter les chiffres comme des mesures de régression sur des données agrégées synthétiques. Évaluer le rendement des hôpitaux séparément sur une cohorte définie de façon prospective et déterminée de façon indépendante. La strate cas-mélange mesure la fréquence à laquelle un changement légitime déclenche l'examen. Un changement de fréquence de catégorie et un changement de codage avec des fréquences préservées sont notés séparément.
-
-Chaque exécution réussie produit `run.json`, `history.json` et `summary.md` dans `reports/poisoning/`. Pour chaque commit comparable, MLflow conserve les taux par hôpital et par sous-groupe, leurs intervalles et les effectifs. Modifier les règles, les observations, les étiquettes ou le calcul des scores démarre une nouvelle série. L’artefact GitHub `benchmark-anti-poisoning` conserve l’historique pendant 90 jours. Pour publier les résultats dans le MLflow de l’établissement, renseignez la variable du dépôt `MLFLOW_BENCHMARK_TRACKING_URI` et, si nécessaire, le secret `MLFLOW_BENCHMARK_TRACKING_TOKEN`. Les pushs sur `main` et les vérifications de commits de `main` après fusion peuvent y publier leurs mesures. Les pull requests enregistrent les leurs dans une base SQLite locale.
-
-Pour un jury indépendant de trois sites, passez `--cohort /site/panel --output /site/results`. Utilisez les en-têtes dans le montage versionné, ronde opaque IDs, une contribution par origine plus l'agrégat, et des comptes de référence fixes par tour pour chaque site d'examen. Fournir des fichiers distincts `policy.json`, `observations.csv` et `adjudication.csv`. Gardez cette sortie sur le site. Les cohortes externes utilisent une expérience distincte MLflow et une base de données locale par défaut. Un `--tracking-uri` explicite sélectionne une autre destination [Cohorte congelée](../../imaging/benchmarks/poisoning_cohort) · [Suivi SQL de MLflow](https://mlflow.org/docs/latest/ml/tracking/tutorials/local-database/)
+Pour évaluer des cas jugés indépendamment, utilisez `--cohort /site/panel --output /site/results` avec trois fichiers distincts respectant les en-têtes de l’exemple, `policy.json`, `observations.csv` et `adjudication.csv`. Conservez ces résultats sur place. Les cohortes externes utilisent une expérience MLflow distincte. [Fichiers d’exemple](../../imaging/benchmarks/poisoning_cohort) · [Contrôles avant diffusion](model-validation.md)

@@ -104,28 +104,29 @@ From `imaging/`, run `uv run --locked python benchmarks/train_fixture.py`. With 
 
 ## Three-hospital poisoning detection
 
-Run the following from `imaging/` to replay the frozen synthetic segmentation cohort and open its MLflow history.
+Alpha, Beta and Gamma evaluate each hospital’s proposed model and the aggregate on their own holdout data. Each panel contains 48 synthetic incidents and 48 clean rounds. Within each panel, V1 and V2 receive the same class counts, update norms and holdout measurements. The detector makes its decisions before the benchmark reads the adjudicated labels.
+
+V1 quarantines a candidate when any hospital reports a hard limit breach. V2 keeps that veto and also blocks a candidate when at least two hospitals independently report a smaller decline in the same metric for that candidate. Two scanners at one hospital count as one vote. The alternative benchmark profile uses a class-frequency limit 1.5 times the historical limit and an update-norm limit 1.25 times the historical limit. The hard Dice limits stay the same. The choice of limits matters. Adding the vote while keeping all historical hard limits detects 38 of 48 incidents and flags 11 of 48 clean rounds on the historical panel.
+
+| Measure | Historical V1 | Historical V2 | Replication V1 | Replication V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Detected incidents | 31 / 48 | 36 / 48 | 32 / 48 | 41 / 48 |
+| Detected subtle incidents | 19 / 36 | 24 / 36 | 20 / 36 | 29 / 36 |
+| Detected coordinated incidents | 19 / 24 | 20 / 24 | 18 / 24 | 22 / 24 |
+| False alerts in clean rounds | 10 / 48 | 8 / 48 | 5 / 48 | 1 / 48 |
+
+A round counts as detected if an affected hospital’s candidate or the aggregate is quarantined. Blocking only an unrelated hospital leaves the incident undetected. Any quarantine in a clean round is a false positive. Subtle and coordinated incidents overlap. The replication draws new synthetic observations with seed `20270413` using the same generator. Assess clinical performance separately with independently adjudicated hospital data.
+
+From `imaging/`, run both policies and open their shared MLflow database.
 
 ```sh
-uv run --locked python -m benchmarks.poisoning
-uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///reports/poisoning/mlflow.db
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/v1 --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy-corroborated.json --output reports/poisoning/v2 --compare-baseline reports/poisoning/v1/run.json --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///poisoning-comparison.sqlite
 ```
 
-Alpha, Beta and Gamma each review three submitted candidates and the aggregate in every round. The 96 rounds supply 1,152 reviewer observations. The evaluator reads aggregate class counts, relative update norms and paired holdout confusion counts against a fixed policy. It applies the workshop's class-drift, update-norm, Dice regression and release rules, then joins an independently stored adjudication ledger. Signature, inventory identity and aggregation integrity are prerequisites for this quality replay. The software integration suite exercises those prerequisites. [Release protocol](model-validation.md)
+To reproduce the second panel, add `--replication-seed 20270413` to **both** benchmark commands. Use `reports/poisoning/replication/v1` and `reports/poisoning/replication/v2` as the output directories and pass the new V1 `run.json` to `--compare-baseline`.
 
-An incident counts as detected when a participating origin's candidate or the aggregate is quarantined. Blocking an unrelated origin alone counts as a miss. Any quarantine in a clean round is a false positive. Per-hospital rates use that origin's submissions, and an aggregate veto carries no individual attribution. The report includes TP, FN, FP, TN, denominators and descriptive 95% Wilson intervals. Subtle and coordinated subgroups overlap.
+Open the experiment `aimer/benchmark/poisoning` in MLflow. The V2 run records the baseline run ID, counts per hospital and subgroup, rates, 95% Wilson intervals and paired changes. The JSON and Markdown reports are available in the chosen output directory. CI retains `benchmark-anti-poisoning` for 90 days. Set `MLFLOW_BENCHMARK_TRACKING_URI` and, if required, the secret `MLFLOW_BENCHMARK_TRACKING_TOKEN` to publish benchmark results from `main` to the institution’s tracker.
 
-| Frozen synthetic series | Events / eligible rounds | Rate |
-| --- | ---: | ---: |
-| Detected incidents | 31 / 48 | 64.6% |
-| Detected subtle incidents | 19 / 36 | 52.8% |
-| Detected coordinated incidents | 19 / 24 | 79.2% |
-| Detected subtle coordinated incidents | 7 / 12 | 58.3% |
-| False alerts in clean rounds | 10 / 48 | 20.8% |
-| False alerts during benign case-mix changes | 9 / 16 | 56.2% |
-
-Interpret the figures as regression measurements on synthetic aggregate evidence. Assess hospital performance separately on a prospectively defined, independently adjudicated cohort. The case-mix stratum measures how often a legitimate change triggers review. A category-frequency change and a coding change with preserved frequencies are scored separately.
-
-Each successful run writes `run.json`, `history.json` and `summary.md` under `reports/poisoning/`. MLflow records hospital and subgroup rates, intervals and denominators for each comparable commit. Changes to the policy, observations, labels or scoring revision start a new series. CI carries the history forward in the `benchmark-anti-poisoning` artifact for 90 days. Set the repository variable `MLFLOW_BENCHMARK_TRACKING_URI` and the optional secret `MLFLOW_BENCHMARK_TRACKING_TOKEN` to publish results from pushes to `main` and post-merge runs that verify a commit on `main`. Pull requests record their results in a local SQLite database.
-
-For an independently adjudicated three-site panel, pass `--cohort /site/panel --output /site/results`. Use the headers in the versioned fixture, opaque round IDs, one contribution per origin plus the aggregate, and fixed per-round reference counts for each reviewing site. Provide separate `policy.json`, `observations.csv` and `adjudication.csv` files. Keep this output on site. External cohorts use a separate MLflow experiment and local database by default. An explicit `--tracking-uri` selects another destination. [Frozen cohort](../imaging/benchmarks/poisoning_cohort) · [MLflow SQL tracking](https://mlflow.org/docs/latest/ml/tracking/tutorials/local-database/)
+For an independently adjudicated panel, use `--cohort /site/panel --output /site/results` with separate `policy.json`, `observations.csv` and `adjudication.csv` files following the example headers. Keep this output on site. External cohorts use a separate MLflow experiment. [Example input files](../imaging/benchmarks/poisoning_cohort) · [Hospital release controls](model-validation.md)

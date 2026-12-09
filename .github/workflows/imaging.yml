@@ -129,7 +129,11 @@ jobs:
           args=()
           history="$RUNNER_TEMP/benchmark-anti-poisoning/history.json"
           if test -s "$history"; then args+=(--history "$history"); fi
-          uv run --locked --extra rag python -m benchmarks.poisoning "${args[@]}"
+          mkdir -p reports/poisoning
+          export MLFLOW_TRACKING_URI="${MLFLOW_TRACKING_URI:-sqlite:///$PWD/reports/poisoning/mlflow.db}"
+          benchmark=(uv run --locked --extra rag python -m benchmarks.poisoning)
+          "${benchmark[@]}" --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/baseline
+          "${benchmark[@]}" --compare-baseline reports/poisoning/baseline/run.json "${args[@]}"
       - name: Conserver le suivi anti-empoisonnement et les mesures MLflow
         if: ${{ !cancelled() && hashFiles('imaging/reports/poisoning/run.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

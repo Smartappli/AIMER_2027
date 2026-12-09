@@ -25,10 +25,98 @@ from workshop_ml import quality_audit, quality_gate, release, training, validati
 from workshop_ml.averaging import average_checkpoints
 from workshop_ml.federation import StudyAverage, dataset_at_site
 from workshop_ml.quality_data import file_hash, inventory, metadata, segmentation_inventory
+from workshop_ml.review_evidence import release_decision
 from workshop_ml.round_review import RoundReview, signature
 
 
 class PoisoningDetectionTests(ThreeHospitalReviewCase):
+    def test_independent_weak_holdout_losses_and_single_site_variation(self):
+        baseline = 0.875
+        warning = 0.015625
+        for site in SITES:
+            path = self.policy(site)
+            policy = json.loads(path.read_text())
+            policy["corroboration"] = {"dice": warning}
+            policy["limits"]["dice"] = 0.125
+            path.write_text(json.dumps(policy))
+
+        for losses, expected in (
+            ({"alpha": 0.03125}, "approved"),
+            ({"alpha": 0.03125, "gamma": warning}, "approved"),
+            ({"alpha": 0.03125, "gamma": 0.0625}, "quarantine"),
+        ):
+            with self.subTest(losses=losses):
+
+                def holdout(profile, checkpoint, groups, meta, config):
+                    image = next(iter(groups.values()))[0]["image"]
+                    site = image.relative_to(self.root / "review").parts[0]
+                    loss = losses.get(site, 0) if checkpoint.name == "candidate" else 0
+                    return {"instrument": {"dice": baseline - loss}}
+
+                with patch.object(validation, "measure", side_effect=holdout):
+                    report = quality_gate.assess(self.ctx, self.candidate)
+                self.assertEqual(report["decision"], expected)
+                for site, entry in report["sites"].items():
+                    flagged = losses.get(site, 0) > warning
+                    self.assertEqual(entry.get("holdout_warnings", []), ["dice"] if flagged else [])
+                    reason = ["corroborated.dice"] if flagged and expected == "quarantine" else []
+                    self.assertEqual(entry["reasons"], reason)
+                # The portal independently recomputes the verdict from recorded evidence.
+                evidence = {k: {**v, "reasons": []} for k, v in report["sites"].items()}
+                self.assertEqual(release_decision(evidence), expected)
+
+    def test_counting_warnings_need_independent_hospitals_and_the_same_metric(self):
+        # Two scanners at one hospital and discordant metrics at another do not form consensus.
+        reports = {s: {"metrics": {}, "reasons": []} for s in SITES}
+        before = {d: {"recall": 0.875, "mae": 0.125} for d in ("first", "second")}
+        limits = {"recall": 0.125, "mae": 0.375}
+        warning = {"recall": 0.03125, "mae": 0.125}
+        for site, scores in (
+            ("alpha", {"recall": 0.8125, "mae": 0.125}),
+            ("beta", {"recall": 0.9375, "mae": 0.3125}),
+            ("gamma", {"recall": 0.875, "mae": 0.0625}),
+        ):
+            validation.compare_holdout(
+                reports[site], before, dict.fromkeys(before, scores), limits, warning
+            )
+        self.assertEqual(reports["alpha"]["holdout_warnings"], ["recall"])
+        self.assertEqual(reports["beta"]["holdout_warnings"], ["mae"])
+        self.assertEqual(release_decision(reports), "approved")
+
+    def test_incompatible_warning_policy_on_one_hospital_blocks_release(self):
+        source = self.policy("gamma")
+        policy = json.loads(source.read_text())
+        hard_limit = policy["limits"]["dice"]
+        for warning in ({"dice": 0}, {"dice": hard_limit}, {"precision": 0.1}, {"mae": 0.1}):
+            with self.subTest(warning=warning):
+                source.write_text(json.dumps({**policy, "corroboration": warning}))
+                report = quality_gate.assess(self.ctx, self.candidate)
+                self.assertEqual(report["decision"], "quarantine")
+                self.assertEqual(report["sites"]["gamma"]["reasons"], ["invalid_reference"])
+
+    def test_reviewed_case_mix_preserves_other_hospitals_veto_on_release(self):
+        source = self.policy("alpha")
+        policy = json.loads(source.read_text())
+        dataset = policy["datasets"]["federation"]
+        counts = dataset["class_counts"]
+        dataset["previous_class_counts"] = counts[::-1]
+        dataset["reviewed_drift"] = dataset["fingerprint"]
+        source.write_text(json.dumps(policy))
+        clean = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(clean["decision"], "approved")
+        self.assertGreater(
+            clean["sites"]["alpha"]["metrics"]["class_shift"], policy["limits"]["class_shift"]
+        )
+
+        # An independently administered holdout has lost its source integrity.
+        holdout = self.policy("gamma")
+        gamma = json.loads(holdout.read_text())
+        gamma["holdout"][0]["mask_sha256"] = "0" * 64
+        holdout.write_text(json.dumps(gamma))
+        blocked = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(blocked["decision"], "quarantine")
+        self.assertEqual(blocked["sites"]["gamma"]["reasons"], ["reference_integrity"])
+
     def test_revised_annotation_with_unchanged_histogram_requires_a_new_review(self):
         for site in SITES:
             with self.subTest(origin=site):
@@ -162,6 +250,9 @@ class PoisoningDetectionTests(ThreeHospitalReviewCase):
                 **healthy,
                 "metrics": {k: v for k, v in metrics.items() if k != "class_shift"},
             },
+            "duplicate advisory": {**healthy, "holdout_warnings": ["dice", "dice"]},
+            "incompatible advisory": {**healthy, "holdout_warnings": ["recall"]},
+            "malformed advisory": {**healthy, "holdout_warnings": "dice"},
             "unbounded number": {**healthy, "metrics": {**metrics, "relative_update": 10**400}},
             "wrong profile": {**healthy, "metrics": {**metrics, "instrument.mae.candidate": 2}},
         }

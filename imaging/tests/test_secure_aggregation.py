@@ -353,7 +353,7 @@ class SecureAggregationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             protocol.roster(bad)
 
-    def test_one_poisoned_hospital_stops_all_three_before_opening_and_journals_alert(self):
+    def prepare_hospital_peers(self, *, mismatch=None):
         peers = []
         for site in SITES:
             x = self.session("scratch-" + site)
@@ -361,7 +361,7 @@ class SecureAggregationTests(unittest.TestCase):
             destination = inbox / x.session / "candidate.safetensors"
             destination.parent.mkdir(parents=True)
             data = segmentation_inventory(dataset_at_site(self.root / site))
-            if site == "beta":
+            if site == mismatch:
                 data["fingerprint"] = "f" * 64
             training.save_model(
                 self.model, destination, "resnet18", "unet", data["samples"], metadata(data)
@@ -378,18 +378,74 @@ class SecureAggregationTests(unittest.TestCase):
                     self.model,
                 )
             )
+        return peers
+
+    def assert_peer_veto(self, peers):
         with ThreadPoolExecutor(max_workers=3) as executor:
             futures = [executor.submit(peer.run) for peer in peers]
             for f in futures:
                 with self.assertRaises(ValueError):
                     f.result(timeout=30)
         x = peers[0].x
+        self.assertFalse(any(x.public.glob("*.consent.json")))
+        self.assertFalse(any(x.public.glob("*.release.json")))
+        self.assertFalse(any((self.root / "reviewers" / x.session).glob("*.partial.json")))
+
+    def test_independent_weak_evidence_stops_the_encrypted_candidate_before_consent(self):
+        # Exercise the signed private reviewer exchange with synthetic observations.
+        peers = self.prepare_hospital_peers()
+        independent_evaluation = rounds.evaluate
+
+        def heldout_scores(context, candidate, parent, site, root):
+            report = independent_evaluation(context, candidate, parent, site, root)
+            if context["origin"] == "beta" and site in ("alpha", "gamma"):
+                report["metrics"]["instrument.dice.reference"] = 0.875
+                report["metrics"]["instrument.dice.candidate"] = 0.84375
+                report["holdout_warnings"] = ["dice"]
+            return report
+
+        with patch.object(rounds, "evaluate", side_effect=heldout_scores):
+            self.assert_peer_veto(peers)
+        from workshop_ml.quality_audit import connect
+
+        with closing(connect()) as db:
+            reports = [
+                json.loads(row[0])["report"] for row in db.execute("SELECT payload FROM alerts")
+            ]
+        self.assertTrue(
+            any(
+                "corroborated.dice" in site["reasons"]
+                for report in reports
+                for site in report["sites"].values()
+            )
+        )
+
+    def test_signed_observations_on_different_candidates_do_not_combine(self):
+        first, second, third = self.prepare_hospital_peers()
+        candidates = [{"candidate": str(n) * 64, "samples": n} for n in (1, 2, 3)]
+        binding = protocol.digest(candidates)
+        # Position zero refers to the baseline. Each evaluator flags a different candidate.
+        votes = {}
+        for index, peer in enumerate((first, second, third), 1):
+            votes[peer.site] = {
+                "candidates": binding,
+                "warnings": [["dice"] if i == index else [] for i in range(4)],
+            }
+        for peer in (second, third):
+            peer.announce("review", votes[peer.site], private=True)
+        local = [{"holdout_warnings": vote} for vote in votes[first.site]["warnings"]]
+        self.assertEqual(first.review_candidates(candidates, local), protocol.digest(votes))
+        self.assertFalse(any(first.x.public.glob("*.review.json")))
+        self.assertFalse(any(first.x.public.glob("*.quarantine.json")))
+
+    def test_one_poisoned_hospital_stops_all_three_before_opening_and_journals_alert(self):
+        peers = self.prepare_hospital_peers(mismatch="beta")
+        self.assert_peer_veto(peers)
+        x = peers[0].x
         self.assertEqual(
             x.read(x.public / "beta.quarantine.json", "beta", "quarantine"),
             {"decision": "quarantine"},
         )
-        self.assertFalse(any(x.public.glob("*.release.json")))
-        self.assertFalse(any((self.root / "reviewers" / x.session).glob("*.partial.json")))
         from workshop_ml.quality_audit import connect
 
         with closing(connect()) as db:

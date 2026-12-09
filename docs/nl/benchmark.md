@@ -118,30 +118,31 @@ Vanaf `imaging/`, lopen `uv run --locked python benchmarks/train_fixture.py`. Me
 
 <a id="three-hospital-poisoning-detection"></a>
 
-## Drie-ziekenhuis vergiftiging detectie
+## Modelvergiftiging opsporen in drie ziekenhuizen
 
-Voer het volgende uit `imaging/` om de bevroren synthetische segmentatiecohort te herhalen en open zijn MLflow geschiedenis.
+Alpha, Beta en Gamma beoordelen elk de drie ingediende modellen en het samengevoegde model met hun eigen apart gehouden validatiegegevens. Elke reeks bevat 48 gesimuleerde incidenten en 48 schone rondes. V1 en V2 krijgen binnen elke reeks dezelfde aantallen per klasse, normen van de modelupdates en validatiemetingen. De benchmark raadpleegt de opgeslagen referentiebeoordelingen nadat de detector beslist heeft.
+
+In V1 kan één ziekenhuis een kandidaat blokkeren als het een harde grens overschrijdt. Dat veto blijft gelden in V2. V2 blokkeert dezelfde kandidaat ook wanneer minstens twee ziekenhuizen onafhankelijk een kleinere verslechtering van dezelfde maat vaststellen. Twee scanners binnen één ziekenhuis leveren één stem op. Het alternatieve benchmarkprofiel gebruikt voor verschuivingen in klassefrequenties 1,5 keer de oude grens en voor de norm van de modelupdate 1,25 keer de oude grens. De harde Dice-grenzen blijven gelden. Door alleen de stemming toe te voegen en alle oude grenzen te behouden, worden in de historische reeks 38 van de 48 incidenten gedetecteerd en krijgen 11 van de 48 schone rondes een vals alarm.
+
+| Maat | Historisch V1 | Historisch V2 | Herhaling V1 | Herhaling V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Gedetecteerde incidenten | 31 / 48 | 36 / 48 | 32 / 48 | 41 / 48 |
+| Gedetecteerde subtiele incidenten | 19 / 36 | 24 / 36 | 20 / 36 | 29 / 36 |
+| Gedetecteerde gecoördineerde incidenten | 19 / 24 | 20 / 24 | 18 / 24 | 22 / 24 |
+| Valse alarmen in schone rondes | 10 / 48 | 8 / 48 | 5 / 48 | 1 / 48 |
+
+Een incident telt als gedetecteerd als het model van een betrokken ziekenhuis of het samengevoegde model in quarantaine gaat. Als alleen een ander ziekenhuis wordt geblokkeerd, geldt het incident als gemist. Elke quarantaine tijdens een schone ronde is een vals alarm. Subtiele en gecoördineerde incidenten kunnen overlappen. Bij de herhaling maakt dezelfde generator nieuwe waarnemingen met startwaarde `20270413`. Klinische prestaties moeten afzonderlijk worden getoetst met onafhankelijk beoordeelde ziekenhuisgegevens.
+
+Voer beide beleidsprofielen uit vanuit `imaging/` en open daarna de gedeelde MLflow-database.
 
 ```sh
-uv run --locked python -m benchmarks.poisoning
-uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///reports/poisoning/mlflow.db
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/v1 --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy-corroborated.json --output reports/poisoning/v2 --compare-baseline reports/poisoning/v1/run.json --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///poisoning-comparison.sqlite
 ```
 
-Alpha, Beta en Gamma elk onderzoek drie ingediend kandidaten en het totaal in elke ronde. De 96 rondeslevering 1,152 opmerkingen van de beoordelaar. De beoordelaar leest geaggregeerde klassentellingen, relatieve updatenormen en gekoppelde holdout verwarring telt tegen een vast beleid. Het past de klasse-druft, update-norm, Dice regressie en release regels van de workshop toe, dan voegt zich bij een onafhankelijk opgeslagen adjudication grootboek. Handtekening, inventaris-identiteit en aggregatie integriteit zijn voorwaarden voor deze kwaliteit herhaling. De software integratie suite oefent deze voorwaarden. [Release protocol](model-validation.md)
+Voeg voor de herhaling `--replication-seed 20270413` toe aan **beide** benchmarkopdrachten. Gebruik `reports/poisoning/replication/v1` en `reports/poisoning/replication/v2` als uitvoermappen en geef het nieuwe V1-bestand `run.json` mee aan `--compare-baseline`.
 
-Een incident telt als gedetecteerd wanneer de kandidaat van een deelnemende oorsprong of het aggregaat in quarantaine is geplaatst. Het blokkeren van een niet-verbonden oorsprong alleen telt als een misstap. Elke quarantaine in een schone ronde is vals positief. De tarieven per ziekenhuis gebruiken de gegevens van die oorsprong en een gezamenlijk veto heeft geen individuele toeschrijving. Het verslag bevat TP, FN, FP, TN, noemers en beschrijvende 95% Wilson-intervallen. Subtiele en gecoördineerde subgroepen overlappen elkaar.
+Open het experiment `aimer/benchmark/poisoning` in MLflow. De V2-run bewaart de ID van de V1-run, aantallen per ziekenhuis en subgroep, percentages, Wilson-intervallen van 95% en gepaarde verschillen. De JSON- en Markdown-rapporten staan in de gekozen uitvoermap. De CI bewaart het artefact `benchmark-anti-poisoning` 90 dagen. Stel de repositoryvariabele `MLFLOW_BENCHMARK_TRACKING_URI` en zo nodig het geheim `MLFLOW_BENCHMARK_TRACKING_TOKEN` in om resultaten van `main` naar het MLflow-systeem van de instelling te sturen.
 
-| Synthetische series, bevroren | Gebeurtenissen / in aanmerking komende rondes | Percentage |
-| --- | ---: | ---: |
-| Gedetecteerde incidenten | 31 / 48 | 64.6% |
-| Gedetecteerde subtiele incidenten | 19 / 36 | 52.8% |
-| Gecoördineerde incidenten ontdekt | 19 / 24 | 79.2% |
-| Gedetecteerde subtiele gecoördineerde incidenten | 7 / 12 | 58.3% |
-| Valse waarschuwingen in schone rondes | 10 / 48 | 20.8% |
-| Valse waarschuwingen tijdens goedaardige case-mixwijzigingen | 9 / 16 | 56.2% |
-
-Vertolk de cijfers als regressiemetingen op synthetisch geaggregeerde gegevens. Beoordeel de prestaties van het ziekenhuis afzonderlijk op een prospectief gedefinieerde, onafhankelijk berechte cohort. De case-mix stratum meet hoe vaak een legitieme verandering aanleiding geeft tot herziening. Een verandering in de categoriefrequentie en een wijziging van de codering met bewaarde frequenties worden afzonderlijk gescoord.
-
-Elke geslaagde uitvoering schrijft `run.json`, `history.json` en `summary.md` naar `reports/poisoning/`. MLflow bewaart per vergelijkbare commit de cijfers per ziekenhuis en subgroep, de intervallen en de aantallen waarop ze zijn gebaseerd. Wijzigingen in het beleid, de waarnemingen, de labels of de scoreberekening starten een nieuwe reeks. Het GitHub-artefact `benchmark-anti-poisoning` bewaart de geschiedenis 90 dagen. Stel de repositoryvariabele `MLFLOW_BENCHMARK_TRACKING_URI` en zo nodig het geheim `MLFLOW_BENCHMARK_TRACKING_TOKEN` in om resultaten in het MLflow-systeem van de instelling te publiceren. Dit geldt voor pushes naar `main` en controles van een commit op `main` na samenvoeging. Pull requests slaan hun resultaten lokaal op in SQLite.
-
-Voor een onafhankelijk paneel van drie plaatsen, pass `--cohort /site/panel --output /site/results`. Gebruik de headers in de vervormde armatuur, ondoorzichtige ronde IDs, één bijdrage per oorsprong plus het aggregaat, en vaste referentiewaarden per ronde voor elke beoordelingslocatie. Vermeld afzonderlijke `policy.json`, `observations.csv` en `adjudication.csv` bestanden. Hou deze output ter plaatse. Externe cohorten gebruiken standaard een afzonderlijk MLflow experiment en lokale database. Een expliciete `--tracking-uri` kiest een andere bestemming. [Ingevroren cohort](../../imaging/benchmarks/poisoning_cohort) · [MLflow SQL-tracking](https://mlflow.org/docs/latest/ml/tracking/tutorials/local-database/)
+Gebruik voor een onafhankelijk beoordeelde reeks `--cohort /site/panel --output /site/results` met afzonderlijke bestanden voor `policy.json`, `observations.csv` en `adjudication.csv`. Volg de kolomnamen in de voorbeelden. Bewaar de resultaten binnen de instelling. Externe cohorten gebruiken een apart MLflow-experiment. [Voorbeeldbestanden](../../imaging/benchmarks/poisoning_cohort) · [Controles voor vrijgave](model-validation.md)

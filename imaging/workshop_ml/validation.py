@@ -137,7 +137,17 @@ def check_update(result, change, limit):
         raise ReviewFailure("update_norm")
 
 
-def compare_holdout(result, before, after, limits):
+def compare_holdout(result, before, after, limits, corroboration=None):
+    if corroboration is None:
+        corroboration = {}
+    if not isinstance(corroboration, dict) or any(
+        metric not in {"dice", "recall", "mae"}
+        or metric not in limits
+        or not 0 < finite_number(threshold) < limits[metric]
+        for metric, threshold in corroboration.items()
+    ):
+        raise ReviewFailure("invalid_reference")
+    warnings = set()
     for device, scores in after.items():
         for metric, value in scores.items():
             ref = before[device][metric]
@@ -147,6 +157,12 @@ def compare_holdout(result, before, after, limits):
             loss = value - ref if metric == "mae" else ref - value
             if loss > limits[metric]:
                 result["reasons"].append(f"regression.{device}.{metric}")
+            if metric in corroboration and loss > corroboration[metric]:
+                warnings.add(metric)
+    if corroboration:
+        if not all(metric in scores for metric in corroboration for scores in after.values()):
+            raise ReviewFailure("invalid_reference")
+        result["holdout_warnings"] = sorted(warnings)
 
 
 def measure(profile, checkpoint, groups, meta, config):
@@ -240,7 +256,7 @@ def evaluate(context, candidate, parent, site, root):
             base_meta = source.metadata() or {}
         before = measure(profile, baseline, groups, base_meta, config)
         after = measure(profile, candidate, groups, meta, config)
-        compare_holdout(result, before, after, limits)
+        compare_holdout(result, before, after, limits, config.get("corroboration"))
     except ReviewFailure as error:
         result["reasons"].append(str(error))
     except OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError, SafetensorError:

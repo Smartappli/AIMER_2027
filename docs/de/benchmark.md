@@ -118,30 +118,31 @@ Ab `imaging/` laufen `uv run --locked python benchmarks/train_fixture.py`. Mit S
 
 <a id="three-hospital-poisoning-detection"></a>
 
-## Drei-Krankenhaus-Vergiftung Nachweis
+## Modellvergiftung in drei Kliniken erkennen
 
-Führen Sie das Folgende aus `imaging/` aus, um die gefrorene synthetische Segmentierungskohorte wiederzugeben und ihre MLflow Geschichte zu öffnen.
+Alpha, Beta und Gamma prüfen die drei eingereichten Modelle und das daraus berechnete gemeinsame Modell jeweils mit ihren eigenen, für die Prüfung zurückgehaltenen Daten. Jede Testreihe umfasst 48 simulierte Vorfälle und 48 unbelastete Runden. V1 und V2 erhalten innerhalb einer Reihe dieselben Klassenhäufigkeiten, Update-Normen und Messwerte. Erst nach der Entscheidung des Detektors werden die unabhängig gespeicherten Referenzurteile zur Auswertung herangezogen.
+
+Bei V1 kann jede Klinik ein Modell sperren, sobald ein strenger Grenzwert überschritten wird. Bei V2 gilt dieses Veto weiterhin. Zusätzlich wird das Modell gesperrt, wenn mindestens zwei Kliniken unabhängig voneinander eine kleinere Verschlechterung derselben Messgröße feststellen. Zwei Scanner in einer Klinik ergeben eine Stimme. Das alternative Benchmarkprofil verwendet das 1,5-Fache des bisherigen Grenzwerts für Änderungen der Klassenhäufigkeit und das 1,25-Fache für die Update-Norm. Die strengen Dice-Grenzwerte gelten weiterhin. Führt man nur die Abstimmung ein und behält alle bisherigen Grenzwerte bei, erkennt der Detektor in der historischen Reihe 38 von 48 Vorfällen und löst in 11 von 48 unbelasteten Runden einen Fehlalarm aus.
+
+| Messgröße | Historische Reihe V1 | Historische Reihe V2 | Wiederholung V1 | Wiederholung V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Erkannte Vorfälle | 31 / 48 | 36 / 48 | 32 / 48 | 41 / 48 |
+| Erkannte unauffällige Vorfälle | 19 / 36 | 24 / 36 | 20 / 36 | 29 / 36 |
+| Erkannte koordinierte Vorfälle | 19 / 24 | 20 / 24 | 18 / 24 | 22 / 24 |
+| Fehlalarme in unbelasteten Runden | 10 / 48 | 8 / 48 | 5 / 48 | 1 / 48 |
+
+Ein Vorfall zählt als erkannt, wenn das Modell einer betroffenen Klinik oder das gemeinsame Modell gesperrt wird. Wird ausschließlich eine unbeteiligte Klinik gesperrt, gilt der Vorfall als übersehen. Jede Sperre in einer unbelasteten Runde ist ein Fehlalarm. Unauffällige und koordinierte Vorfälle können sich überschneiden. Für die Wiederholung erzeugt derselbe Generator mit dem Startwert `20270413` neue Beobachtungen. Die klinische Aussagekraft muss mit unabhängig beurteilten Krankenhausdaten überprüft werden.
+
+Führen Sie in `imaging/` beide Regelwerke aus und öffnen Sie anschließend die gemeinsame MLflow-Datenbank.
 
 ```sh
-uv run --locked python -m benchmarks.poisoning
-uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///reports/poisoning/mlflow.db
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy.json --output reports/poisoning/v1 --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked python -m benchmarks.poisoning --policy benchmarks/poisoning_cohort/policy-corroborated.json --output reports/poisoning/v2 --compare-baseline reports/poisoning/v1/run.json --tracking-uri sqlite:///poisoning-comparison.sqlite
+uv run --locked --extra tracking-server mlflow ui --backend-store-uri sqlite:///poisoning-comparison.sqlite
 ```
 
-Alpha, Beta und Gamma jeweils drei eingereichte Kandidaten und das Aggregat in jeder Runde. Die 96 Runden liefern 1,152 Reviewer-Beobachtungen. Der Bewerter liest aggregierte Klassenzählungen, relative Aktualisierungsnormen und gepaarte Holdout-Verwirrung zählt gegen eine feste Richtlinie. Es wendet die Klassendrift-, Update-Norm-, Dice-Regressions- und Release-Regeln des Workshops an und schließt sich dann einem unabhängig gespeicherten Beurteilungsbuch an. Signatur, Inventaridentität und Aggregationsintegrität sind Voraussetzungen für diese Qualitätswiedergabe. Die Software-Integrationssuite übt diese Voraussetzungen aus. [Freigabeprotokoll](model-validation.md)
+Ergänzen Sie für die Wiederholung **beide** Benchmarkbefehle um `--replication-seed 20270413`. Verwenden Sie `reports/poisoning/replication/v1` und `reports/poisoning/replication/v2` als Ausgabeverzeichnisse und übergeben Sie die neu erzeugte V1-Datei `run.json` an `--compare-baseline`.
 
-Ein Vorfall zählt als erkannt, wenn der Kandidat eines teilnehmenden Ursprungs oder das Aggregat unter Quarantäne gestellt wird. Das Blockieren eines nicht verwandten Ursprungs zählt allein als Fehlschlag. Jede Quarantäne in einer sauberen Runde ist falsch positiv. Pro-Krankenhaus-Raten verwenden die Einreichungen dieses Ursprungs, und ein aggregiertes Veto trägt keine individuelle Zuordnung. Der Bericht enthält TP, FN, FP, TN, Nenner und beschreibende Wilson-Intervalle 95%. Subtile und koordinierte Untergruppen überschneiden sich.
+Öffnen Sie in MLflow das Experiment `aimer/benchmark/poisoning`. Der V2-Lauf speichert die Kennung des V1-Laufs, Fallzahlen nach Klinik und Untergruppe, Raten, 95%-Wilson-Intervalle und gepaarte Unterschiede. Die JSON- und Markdown-Berichte liegen im gewählten Ausgabeverzeichnis. Die CI bewahrt das Artefakt `benchmark-anti-poisoning` für 90 Tage auf. Um Ergebnisse von `main` im MLflow-System der Einrichtung zu veröffentlichen, setzen Sie die Repository-Variable `MLFLOW_BENCHMARK_TRACKING_URI` und bei Bedarf das Secret `MLFLOW_BENCHMARK_TRACKING_TOKEN`.
 
-| Gefrorene synthetische Reihen | Veranstaltungen/anrechenbare Runden | Satz |
-| --- | ---: | ---: |
-| Festgestellte Vorfälle | 31 / 48 | 64.6% |
-| Aufgespürte subtile Vorfälle | 19 / 36 | 52.8% |
-| Gefundene koordinierte Vorfälle | 19 / 24 | 79.2% |
-| Aufgespürte subtile koordinierte Vorfälle | 7 / 12 | 58.3% |
-| Falsche Ausschreibungen in sauberen Runden | 10 / 48 | 20.8% |
-| Falsche Warnmeldungen während gutartiger Fall-Mix-Änderungen | 9 / 16 | 56.2% |
-
-Interpretieren Sie die Zahlen als Regressionsmessungen auf synthetischen aggregierten Beweisen. Beurteilen Sie die Krankenhausleistung separat auf einer prospektiv definierten, unabhängig beurteilten Kohorte. Die Case-Mix-Schicht misst, wie oft eine legitime Änderung die Überprüfung auslöst. Eine Kategorie-Frequenzänderung und eine Codierungsänderung mit erhaltenen Frequenzen werden separat bewertet.
-
-Jeder erfolgreiche Lauf schreibt `run.json`, `history.json` und `summary.md` in `reports/poisoning/`. MLflow speichert für jeden vergleichbaren Commit die Raten pro Klinik und Untergruppe, die Intervalle und die zugrunde liegenden Fallzahlen. Ändern sich Regeln, Beobachtungen, Kennzeichnungen oder die Bewertung, beginnt eine neue Reihe. Das GitHub-Artefakt `benchmark-anti-poisoning` bewahrt den Verlauf 90 Tage auf. Über die Repository-Variable `MLFLOW_BENCHMARK_TRACKING_URI` und bei Bedarf das Secret `MLFLOW_BENCHMARK_TRACKING_TOKEN` können Ergebnisse an den MLflow-Server der Einrichtung gesendet werden. Dies gilt für Pushes auf `main` und Prüfungen eines Commits auf `main` nach dem Zusammenführen. Pull Requests speichern ihre Ergebnisse in einer lokalen SQLite-Datenbank.
-
-Für ein unabhängig beurteiltes Gremium mit drei Standorten: Pass `--cohort /site/panel --output /site/results`. Verwenden Sie die Header in der versionierten Fixture, undurchsichtige Runde IDs, einen Beitrag pro Ursprung plus das Aggregat und feste Referenzzahlen pro Runde für jede Überprüfungsseite. Geben Sie separate `policy.json`, `observations.csv` und `adjudication.csv` Dateien an. Halten Sie diesen Output vor Ort. Externe Kohorten verwenden standardmäßig ein separates MLflow Experiment und eine lokale Datenbank. Ein explizites `--tracking-uri` wählt ein anderes Ziel aus. [Gefrorene Kohorte](../../imaging/benchmarks/poisoning_cohort) · [MLflow SQL-Tracking](https://mlflow.org/docs/latest/ml/tracking/tutorials/local-database/)
+Für unabhängig beurteilte Krankenhausdaten verwenden Sie `--cohort /site/panel --output /site/results` mit getrennten Dateien für `policy.json`, `observations.csv` und `adjudication.csv` gemäß den Beispielspalten. Bewahren Sie die Ergebnisse vor Ort auf. Externe Kohorten verwenden ein eigenes MLflow-Experiment. [Beispieldaten](../../imaging/benchmarks/poisoning_cohort) · [Prüfung vor der Freigabe](model-validation.md)
