@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import tarfile
 import tempfile
 from pathlib import Path
 from typing import cast
@@ -19,6 +20,7 @@ from django.test import override_settings
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 
 from . import envelope, medical_storage, record_keys
+from .management.commands.site_dataset import restore_files
 from .models import RecordAccess
 from .tests import HospitalFixtures
 
@@ -116,6 +118,19 @@ class MedicalRecordsTests(HospitalFixtures):
         self.assertEqual((restored / "mask.png").read_bytes(), b"synthetic annotation")
         with self.assertRaises(CommandError):
             pack("open", encrypted, restored)
+
+    def test_restore_accepts_an_alias_for_the_private_staging_directory(self):
+        source = self.root / "annotation.txt"
+        source.write_bytes(b"synthetic annotation")
+        stage = self.root / "stage"
+        (stage / "child").mkdir(parents=True)
+        with io.BytesIO() as data:
+            with tarfile.open(fileobj=data, mode="w") as archive:
+                archive.add(source, arcname="annotation.txt")
+            data.seek(0)
+            with tarfile.open(fileobj=data, mode="r:") as archive:
+                restore_files(archive, stage / "child" / "..")
+        self.assertEqual((stage / "annotation.txt").read_bytes(), source.read_bytes())
 
     def test_external_domain_defaults_and_enrollment_fail_closed(self):
         import runpy

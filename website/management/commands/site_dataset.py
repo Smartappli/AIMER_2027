@@ -15,6 +15,7 @@ from website.medical_storage import audit
 
 
 def restore_files(pack, destination):
+    destination = destination.resolve(strict=True)
     remaining = envelope.MAX_BYTES
     for index, member in enumerate(pack):
         if index >= 100000 or member.size > remaining or not (member.isfile() or member.isdir()):
