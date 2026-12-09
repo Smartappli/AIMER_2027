@@ -1,0 +1,29 @@
+{% load i18n static %}
+<section class="presenter" id="presenter" data-current="{{ avatar }}"
+         data-assets="{% static 'website/avatars/' %}"
+         data-intro="{% translate 'Describe your images, annotations and research objective to compare candidate models.' %}"
+         data-unavailable="{% translate 'A local voice for this language is unavailable. You can read the answer below.' %}"
+         data-failed="{% translate 'Your preference could not be saved. Please try again.' %}">
+    <div class="presenter-stage" aria-hidden="true" {% if avatar == 'none' %}hidden{% endif %}>
+        <div class="presenter-portrait" data-person="{{ avatar }}"></div>
+        <canvas width="360" height="360" hidden></canvas>
+    </div>
+    <div class="presenter-settings">
+        <form method="post" action="{% url 'website:presenter-preference' %}">
+            {% csrf_token %}
+            <label for="presenter-choice">{% translate "Virtual presenter" %}</label>
+            <select id="presenter-choice" name="avatar">
+                {% for value,label in avatars %}
+                    <option value="{{ value }}" {% if value == avatar %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="quiet">{% translate "Save choice" %}</button>
+        </form>
+        <div class="presenter-playback" hidden>
+            <button type="button" class="quiet" data-read>{% translate "Read aloud" %}</button>
+            <button type="button" class="quiet" data-stop disabled>{% translate "Stop" %}</button>
+        </div>
+        <p role="status" class="presenter-status"></p>
+    </div>
+</section>
+<script type="module" src="{% static 'website/presenter.js' %}"></script>
