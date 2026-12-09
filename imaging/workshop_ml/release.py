@@ -50,7 +50,25 @@ def poll(portal, files):
             path = folder / str(i)
             download(files, item["url"], path)
             contributions.append({"site": item["site"], "samples": item["samples"], "path": path})
-        report = assess(context, candidate, parent, contributions)
+        if job.get("task") == "federated" and os.environ.get("FHE_ROSTER"):
+            from .secure_round import file_hash, release_receipt, roster
+
+            try:
+                report = release_receipt(context, candidate, folder / "receipt")
+            except ValueError:
+                enrollment = roster(Path(os.environ["FHE_ROSTER"]))
+                report = {
+                    "decision": "quarantine",
+                    "digest": file_hash(candidate),
+                    "baseline": enrollment["baseline"],
+                    "policy": context["policy"],
+                    "sites": {
+                        s: {"reasons": ["invalid_secure_release"], "metrics": {}}
+                        for s in enrollment["sites"]
+                    },
+                }
+        else:
+            report = assess(context, candidate, parent, contributions)
         if report["decision"] == "quarantine":
             record(context, report)
         response = portal.post(

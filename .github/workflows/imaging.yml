@@ -34,6 +34,7 @@ jobs:
         ports: ["7474:7474"]
         env:
           NEO4J_AUTH: neo4j/graph-integration
+          NEO4J_server_memory_heap_initial__size: 192m
           NEO4J_server_memory_heap_max__size: 512m
           NEO4J_server_memory_pagecache_size: 128m
       qdrant:
@@ -80,8 +81,14 @@ jobs:
       - name: Installer le service d’imagerie et le catalogue scientifique
         id: imaging_env
         run: uv sync --locked --extra rag
+      - name: Check the cryptographic helper against Go vulnerability advisories
+        working-directory: imaging/secureagg
+        env: {GOTOOLCHAIN: go1.27.5}
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: Tester les traitements et les trois hôpitaux
         run: |
+          (cd secureagg && GOTOOLCHAIN=go1.27.5 go test -mod=readonly ./... && GOTOOLCHAIN=go1.27.5 go build -mod=readonly -o "$RUNNER_TEMP/aimer-fhe" .)
+          export AIMER_FHE_BIN="$RUNNER_TEMP/aimer-fhe"
           uv run --locked --extra rag coverage run -m unittest discover -s tests
           uv run --locked --extra rag coverage combine
           uv run --locked --extra rag python ../.github/scripts/coverage_quality.py

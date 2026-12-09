@@ -1,5 +1,6 @@
 """One worker per hospital. Portal credentials never accompany a signed object URL."""
 
+import argparse
 import json
 import logging
 import os
@@ -97,9 +98,13 @@ def compute(job, cases, destination, progress, tracking=None, parent=None):
 
         study = job["study"]
         data = dataset_at_site(os.environ["FEDERATION_DATA_DIR"], study)
-        launch_site(
-            Site(model, data, study, job["epochs"], progress, tracking=tracking, device=device)
+        participant = Site(
+            model, data, study, job["epochs"], progress, tracking=tracking, device=device
         )
+        launch_site(participant)
+        if participant.secure:
+            participant.secure.save_result(destination)
+            return
     elif job["task"] == "segment":
         if parent is not None:
             restore(
@@ -243,17 +248,61 @@ def poll(portal, files):
     return None
 
 
+def portal_headers():
+    token_file = os.environ.get("HOSPITAL_TOKEN_FILE")
+    token = Path(token_file).read_text().strip() if token_file else os.environ["HOSPITAL_TOKEN"]
+    headers = {"Authorization": "Bearer " + token}
+    if host := os.environ.get("HOSPITAL_HOST"):
+        headers["Host"] = host
+    return headers
+
+
+def check_connection(require_online, timeout=90):
+    """Verify the TLS route and site identity without claiming or acknowledging a job."""
+    node = os.environ["WORKER_NODE_ID"]
+    deadline = time.monotonic() + timeout
+    message = "Worker has not reported its inventory yet"
+    with httpx.Client(
+        base_url=os.environ["PORTAL_URL"], headers=portal_headers(), timeout=5
+    ) as api:
+        while True:
+            try:
+                response = api.get("/api/v1/worker/status/", params={"node": node})
+                if response.status_code < 500:
+                    if response.status_code != 200:
+                        raise SystemExit(
+                            f"Portal rejected the worker status request (HTTP {response.status_code})"
+                        )
+                    status = response.json()
+                    if (
+                        status.get("schema") != os.environ["HOSPITAL_SCHEMA"]
+                        or status.get("node") != node
+                    ):
+                        raise SystemExit("The portal returned a different hospital or node")
+                    if not require_online or status.get("online") is True:
+                        print(
+                            f"Authenticated site {status['schema']}, node {node}, online={status['online']}"
+                        )
+                        return
+                else:
+                    message = f"Portal unavailable (HTTP {response.status_code})"
+            except httpx.TransportError as error:
+                message = f"Portal connection failed ({type(error).__name__}). Check DNS, TLS and the CA bundle"
+            if time.monotonic() >= deadline:
+                raise SystemExit(message)
+            time.sleep(2)
+
+
 def serve(slots):
     import torch
 
     torch.set_num_threads(
         max(1, min(torch.get_num_threads(), (os.process_cpu_count() or 1) // slots))
     )
-    headers = {"Authorization": "Bearer " + os.environ["HOSPITAL_TOKEN"]}
-    if host := os.environ.get("HOSPITAL_HOST"):
-        headers["Host"] = host
     with (
-        httpx.Client(base_url=os.environ["PORTAL_URL"], headers=headers, timeout=60) as portal,
+        httpx.Client(
+            base_url=os.environ["PORTAL_URL"], headers=portal_headers(), timeout=60
+        ) as portal,
         httpx.Client(timeout=120) as files,
     ):
         while True:
@@ -283,4 +332,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Hospital imaging worker")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--probe", action="store_true", help="Verify portal and tenant credentials")
+    mode.add_argument("--check", action="store_true", help="Also verify a recent inventory report")
+    args = parser.parse_args()
+    if args.probe or args.check:
+        check_connection(args.check)
+    else:
+        main()

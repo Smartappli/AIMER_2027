@@ -3818,7 +3818,7 @@ wheels = [
 
 [[package]]
 name = "ultralytics"
-version = "8.4.230"
+version = "8.4.231"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -3836,9 +3836,9 @@ dependencies = [
     { name = "ultralytics-platform" },
     { name = "ultralytics-thop" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8d/d1/e1afabf22001db94988fa7a97223dd056d5b89544c7b8962c31fcd92a98c/ultralytics-8.4.230.tar.gz", hash = "sha256:bfa988cbfa13abad061680f6b5e03608873c07140e325f6909850d5bff97a26c", size = 1342744, upload-time = "2026-12-07T10:34:35.74Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/e2/74b1951247c74e164ff00d11cc15c949363a74ab9b74345122215531265f/ultralytics-8.4.231.tar.gz", hash = "sha256:2ce48e78e45ecc5b3abe208a4c3f7a3836bec2d93024b1f64ba7832179148b0c", size = 1358648, upload-time = "2026-12-08T23:08:07.551Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/46/29366a7a2ae9d27b7a3c6cd2b32a961ec924b59572b2a6677aedf58e04b1/ultralytics-8.4.230-py3-none-any.whl", hash = "sha256:e5d7606d632cdef5066711eedfed56fd31916341c8f484966e74d42d69251706", size = 1482504, upload-time = "2026-12-07T10:34:31.775Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/06/50f9d0d41000c42e517a202bc38f584c80e5163bdfc426e58700ed8c087f/ultralytics-8.4.231-py3-none-any.whl", hash = "sha256:95ec7e07028e70cc12b3b0e15926eba3fe26505529a53858924b4cd646e226ba", size = 1499122, upload-time = "2026-12-08T23:08:03.423Z" },
 ]
 
 [[package]]
@@ -4153,11 +4153,11 @@ wheels = [
 
 [[package]]
 name = "xmltodict"
-version = "1.1.0"
+version = "1.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c4/7e/1559c2aa98835b285fbde2bbac3cac0699eae46e4f1483fc4761de75c2d5/xmltodict-1.1.0.tar.gz", hash = "sha256:5e4286de30b4379722733b782c6e2aa9f18aa5194abef49cd2c11e7f65246a35", size = 33857, upload-time = "2026-12-07T22:18:26.086Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/54/61/b6c2324063fb38759ba39902b4e534ed56aae81f19adc5a8c2cfe41dac86/xmltodict-1.1.1.tar.gz", hash = "sha256:3a039b00d42d599c1d558cfde30e53b803f3cb4328631b56cd2b154f86998445", size = 34043, upload-time = "2026-12-08T23:48:49.678Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/17/82/9fb5016046558655b34d9fcf099056b0b57efba1b34a44a1837490f458fb/xmltodict-1.1.0-py3-none-any.whl", hash = "sha256:895a5e7f380d1500dc7c5169e91dd751e04ca2a1d8d4b816d94e6fb2c2700ccd", size = 14900, upload-time = "2026-12-07T22:18:25.062Z" },
+    { url = "https://files.pythonhosted.org/packages/47/9d/7ebe9cb05267a65a8217f724aea0e50071a084402e6e0f76f51434d94c2e/xmltodict-1.1.1-py3-none-any.whl", hash = "sha256:6bf5d7f787c3faa3d6925421162bc403bc8bc8294a915cbf710b23f3b7beed96", size = 14959, upload-time = "2026-12-08T23:48:48.533Z" },
 ]
 
 [[package]]

@@ -1,5 +1,7 @@
 # Longitudinal imaging benchmarks
 
+**English** · [Français](fr/benchmark.md) · [Nederlands](nl/benchmark.md) · [Deutsch](de/benchmark.md)
+
 For the article library, the PDF extraction benchmark compares the recovery of published metrics from native and scanned pages. [PDFium and Docling evaluation](pdf-extraction.md)
 
 The imaging workflow measures three different predictions on synthetic data. Segmentation predicts a foreground mask, classification assigns one label to a whole image and counting locates individual objects. All three run on CPU with the locked imaging dependencies and work offline. The classification experiment runs from the command line and CI. The portal offers classification models in its scientific catalogue. [Workshop architecture](architecture.md#from-an-image-to-a-result)

@@ -1,0 +1,45 @@
+# Dessiner un masque, segmenter une zone et compter des objets
+
+[English](../image-annotation.md) · **Français** · [Nederlands](../nl/image-annotation.md) · [Deutsch](../de/image-annotation.md)
+
+Un masque répond à « Quels pixels appartiennent à ma zone ? » Un cadre de comptage répond à « Où se trouve un objet ? » Vous pouvez créer les deux pour la même image. Connectez-vous comme membre de l’espace concerné et ouvrez **Annoter une image** sur le tableau de bord. Le propriétaire y accède aussi depuis l’atelier d’imagerie.
+
+```mermaid
+flowchart TD
+    I["Ouvrir une image sur cet appareil"]
+    I --> B["Tracer une zone au pinceau"]
+    I --> S["Cliquer sur un point dans la zone"]
+    S --> T["Régler la tolérance et examiner la proposition jaune"]
+    T --> A["Accepter ou choisir un autre point"]
+    A --> M["Relire et exporter le masque en PNG"]
+    B --> M
+    I --> C["Tracer un cadre par objet"]
+    C --> Y["Exporter les cadres au format texte YOLO"]
+```
+
+## Exercice avec trois objets fictifs
+
+1. Choisissez **Essayer un exemple**. Vous voyez trois disques clairs au centre plus sombre sur un fond foncé. L’image mesure 192 × 128 pixels. Décidez avant de tracer si le centre fait partie de l’objet et appliquez la même règle aux trois disques.
+2. Sélectionnez **Sélectionner une zone continue**. Cliquez dans l’anneau clair du premier disque. À **0**, seuls les pixels reliés ayant exactement la luminosité du point choisi sont proposés. À **255**, toute l’image est proposée. Essayez les deux valeurs, puis choisissez celle qui suit le contour. Le nombre affiché indique l’aire proposée en pixels.
+3. Acceptez la proposition jaune. La zone ajoutée au masque apparaît en turquoise. Complétez un centre oublié au pinceau ou avec un second point. Si la sélection déborde, abandonnez-la ou réduisez la tolérance avant de l’accepter. La gomme et **Annuler la dernière modification** permettent de corriger une zone acceptée.
+4. Passez aux cadres et dessinez un rectangle ajusté autour de chaque disque. Le compteur doit afficher **3**. Chaque cadre représente un objet, même s’il chevauche un autre cadre. Un masque binaire seul ne distingue pas deux objets qui se touchent.
+5. Exportez l’image d’exemple, le masque et les cadres. Enregistrez l’original sous `images/sample.png`, le masque sous `masks/sample.png` et les cadres sous `labels/sample.txt`. Rouvrez l’original et chargez le masque exporté. Ses contours doivent coïncider avec les mêmes disques.
+
+## Utiliser vos propres images
+
+L’éditeur ouvre les PNG fixes mesurant au plus 4096 pixels par côté, dans la limite de 80 Mio par fichier. Un masque importé doit être opaque, en niveaux de gris et aux mêmes dimensions. Le masque exporté conserve la résolution de l’original, avec le fond en noir (0) et la zone en blanc (255). Le travail se fait dans le navigateur. Fermer l’onglet termine la session. Choisissez un dossier autorisé par votre établissement et vérifiez la destination des téléchargements avant d’exporter.
+
+Sur un poste autorisé, un opérateur peut convertir une coupe DICOM ou un TIFF pris en charge en PNG. Exécutez cette commande depuis la racine du dépôt. Pour un volume NIfTI, `--plane 3` désigne la quatrième coupe. Choisissez un nouveau nom de fichier et un dossier privé autorisé.
+
+```sh
+cd imaging
+uv run --locked python -m workshop_ml.annotation_image /private/slice.dcm /private/slice.png
+```
+
+La conversion conserve la grille de la coupe et produit un aperçu RVB 8 bits. Pour les intensités de plus grande profondeur, l’atelier ajuste l’échelle selon les percentiles. L’espacement physique, la géométrie du volume et les intensités d’origine restent dans la source. Notez la source, la coupe et le fenêtrage de l’étude. Repérez les textes inscrits dans les pixels avant tout partage. Utilisez la paire de PNG pour un entraînement 2D.
+
+## Comment interpréter une annotation
+
+- **Pinceau ou zone continue ?** Préférez le pinceau pour un contour irrégulier ou deux tissus voisins de luminosité semblable. L’outil assisté compare la luminosité de chaque pixel à celle du point choisi et suit les voisins de haut, bas, gauche et droite. Le résultat dépend du point, du réglage d’affichage et de la tolérance. Relisez le contour avant de l’utiliser comme annotation d’entraînement.
+- **Clavier** — donnez le focus à l’image avec Tab, avancez d’un pixel avec les flèches et appuyez sur Espace pour peindre, effacer ou choisir un point. Pour un cadre, marquez le premier coin puis le coin opposé avec Espace.
+- **Format de comptage** — chaque ligne YOLO contient `class x_center y_center width height`, avec des coordonnées relatives aux dimensions de l’image. Tous les cadres utilisent la classe `0`. Un fichier vide correspond à zéro objet annoté. Déclarez cette classe dans le jeu de données et séparez images, masques et cadres. [Préparer un jeu d’entraînement](federation.md) · [Évaluer un résultat](model-validation.md)

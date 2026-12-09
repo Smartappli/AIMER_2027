@@ -1,0 +1,29 @@
+# Overlay for the shared portal, independent release verifier and TLS Flower server.
+services:
+  portal:
+    environment:
+      FEDERATION_REQUIRE_FHE: "1"
+  flower:
+    environment:
+      FLOWER_DEMO_INSECURE: "0"
+      FLOWER_SITE_TOKENS: ""
+      REVIEW_ENDPOINTS: "{}"
+      FLOWER_BASELINE: /enrolled/seed.safetensors
+      FHE_ROSTER: /enrolled/roster.json
+      FHE_PUBLIC_EXCHANGE: /exchange
+      FLOWER_CA: /enrolled/flower-ca.pem
+      FLOWER_CERT: /flower-tls/server.pem
+      FLOWER_KEY: /flower-tls/server.key
+    ports:
+      - "${FHE_BIND_ADDRESS:?Set the study network interface}:${FHE_PORT:-8080}:8080"
+    volumes:
+      - {type: bind, source: "${FHE_ENROLLMENT_DIR:?}", target: /enrolled, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_PUBLIC_DIR:?}", target: /exchange, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_TLS_DIR:?}", target: /flower-tls, read_only: true, bind: {create_host_path: false}}
+  model-release:
+    environment:
+      FHE_ROSTER: /enrolled/roster.json
+      FHE_PUBLIC_EXCHANGE: /exchange
+    volumes:
+      - {type: bind, source: "${FHE_ENROLLMENT_DIR:?}", target: /enrolled, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_PUBLIC_DIR:?}", target: /exchange, read_only: true, bind: {create_host_path: false}}

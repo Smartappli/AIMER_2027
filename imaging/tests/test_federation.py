@@ -11,6 +11,21 @@ from workshop_ml import federation
 
 
 class FederationTests(unittest.TestCase):
+    def test_encrypted_study_keeps_training_loss_at_the_hospital(self):
+        tracking = MagicMock()
+        model = torch.nn.Conv2d(3, 1, 1)
+        data = [(torch.ones(3, 8, 8), torch.zeros(1, 8, 8))]
+        with patch.dict(os.environ, {"FHE_ROSTER": ""}):
+            client = federation.Site(model, data, "study", 1, MagicMock(), tracking)
+        client.secure = MagicMock()
+        result = client.evaluate([], {"round": 1, "rounds": 1})
+        self.assertEqual(result, (0.0, 0, {}))
+        name, loss, step = tracking.metric.call_args.args
+        self.assertEqual((name, step), ("federated_local_bce", 1))
+        self.assertGreater(loss, 0)
+        strategy = federation.StudyAverage(MagicMock(), encrypted=True)
+        self.assertEqual(strategy.aggregate_evaluate(1, [], []), (None, {}))
+
     def test_grpc_tls_and_incomplete_studies(self):
         site = MagicMock()
         flower_home = self.enterContext(tempfile.TemporaryDirectory())
@@ -42,8 +57,14 @@ class FederationTests(unittest.TestCase):
                     patch.object(federation.fl.client, "start_client") as start,
                     patch.object(federation.fl.server, "start_server") as server,
                     patch.object(federation, "network", return_value=torch.nn.Conv2d(3, 1, 1)),
-                    patch.object(federation, "RoundReview") as review,
+                    patch("workshop_ml.secure_round.SecureCoordinator") as review,
                 ):
+                    with self.assertRaisesRegex(ValueError, "FHE_ROSTER"):
+                        federation.launch_site(site)
+                    with self.assertRaisesRegex(ValueError, "FHE_ROSTER"):
+                        federation.coordinate()
+                    os.environ["FHE_ROSTER"] = "enrolled"
+                    os.environ["FLOWER_DEMO_INSECURE"] = "1"
                     federation.launch_site(site)
                     credentials.assert_called_once_with(b"fixture")
                     channel.assert_called_once_with("localhost:8100", credentials.return_value)

@@ -1,6 +1,8 @@
 # Workshop verification and deployment status
 
-This page records what was exercised for the EU research workshop on 8 December 2026. All imaging benchmarks and three-hospital test cases used synthetic data. Corpus counts are a snapshot of the installed catalogue and can change after a refresh.
+**English** · [Français](fr/verification.md) · [Nederlands](nl/verification.md) · [Deutsch](de/verification.md)
+
+This record covers the EU research workshop on 8–9 December 2026. All benchmarks and three-hospital test cases used synthetic data. Corpus counts refer to the installed catalogue at verification time.
 
 | Area | Evidence and scope |
 | --- | --- |
@@ -19,12 +21,31 @@ Private knowledge-base integration tests exercise three hospitals, personal and 
 
 ## Dependency snapshot
 
-Prek checks both lockfiles and detects private keys. Reproduce the separate vulnerability audit from the repository root with `uv audit --locked` and `uv audit --locked --project imaging`. The two audits reported zero known vulnerabilities across 63 portal packages and 185 imaging packages. [Prek hooks](../prek.toml) · [Security review](security-review.md)
+Prek checks both lockfiles, detects private keys and runs `uv audit --locked` for the portal and imaging whenever the corresponding manifest or lockfile changes. `prek run --all-files` runs both advisory checks. On 9 December 2026 they found no known vulnerability in 65 portal packages and 243 imaging packages. The imaging audit also flagged the archived LangChain Community package used for the arXiv and PubMed connectors.
 
-The locked Python environments resolve on Python 3.15.2. Flower 1.45.0 requires Starlette below 1.4.0, so imaging uses 1.3.1. The archived `langchain-community` package still supplies the arXiv and PubMed connectors. Qdrant 1.20.3 and Neo4j Community 5.26.34 match the container images pinned in Compose. Neo4j announced 5.26.35 on 8 December, and its Community container tag was still unavailable at the time of this check. [Imaging lock](../imaging/uv.lock) · [Service images](../compose.knowledge.yaml) · [Neo4j releases](https://neo4j.com/release-notes/database/)
+The 9 December check of 47 direct dependencies updated Ultralytics to 8.4.231 and xmltodict to 1.1.1. Flower 1.45.0 requires Starlette below 1.4, so the imaging lock uses 1.3.1. The Linux imaging job also checks the native aggregation helper with Go’s govulncheck.
+
+The imaging environment uses Python 3.15.2. The Compose deployment pins PostgreSQL 19, Qdrant 1.20.3 and Neo4j Community 5.26.35. [Compose](../compose.knowledge.yaml) · [uv.lock](../imaging/uv.lock)
 
 ## What remains the institution’s responsibility
 
 Before using patient data, provision and enroll production KMS keys, test recovery with the institution’s own custodians, configure access and retention for audit records and telemetry, and validate each model for its intended population. Some scientific recommendations have family-level references only. The evidence card identifies what has been reviewed for the specific model and study. Cross-hospital blinded evaluation records research judgments independently of model release.
 
 The governance register maps FAIR, CRA, DORA, NIS2, the AI Act, the Data Act, the Data Governance Act and Belgian health-data obligations to available evidence and accountable decisions. Legal applicability, operational sign-off and clinical validation remain deployment-specific. [Governance register](governance.md) · [Security review](security-review.md) · [Key recovery procedure](medical-records.md)
+
+[Three-hospital encrypted aggregation and key custody](secure-aggregation.md).
+
+## What the current checks demonstrate
+
+| Question | Evidence and limits |
+| --- | --- |
+| Can a beginner use the editor? | Chrome exercises the synthetic image, assisted selection, mask export/import, undo and normalized counting boxes. A separate DICOM test checks pixel orientation. Annotations can be saved on the workstation. Collaborative case assignment, multi-class boxes and 3D contour editing are outside the current editor. |
+| Can all three hospitals train privately? | The native Flower integration test trains on separate local synthetic images for two rounds. It checks matching global weights, three consents and a signed release receipt. Negative tests cover invalid provenance, a missing reviewer, replay and aggregate mismatch. The evaluators are trusted. Clinical efficacy and post-quantum certification require separate evidence. |
+| What does the installer verify? | The local rehearsal created a standalone hospital and attached another worker over HTTPS with a private CA. Chrome checks both modes and four languages. The medical-storage integration uses a test key service. Production DNS, physical accelerator access and a hospital’s real KMS or HSM must be tested at that hospital. |
+| What can a literature recommendation prove? | It can point to published passages, known limitations and independent evaluations. Missing study-level annotations and external validation stay visibly unknown. PDF acquisition uses permitted direct sources. A citation alone does not establish suitability for a patient. |
+
+The three-site synthetic benchmark detected 31 of 48 incidents (64.6%) and flagged 10 of 48 clean rounds (20.8%). It detected 19 of 36 subtle incidents and 19 of 24 coordinated incidents. The two groups overlap. A passing regression check preserves the recorded behavior. Missed incidents and false alerts both require independent evaluation on the intended population.
+
+The secure transport test uses a small convolutional network and two TLS rounds. Separate tests train the timm/SMP network and check normalization buffers. A hospital must still measure time, memory, bandwidth and model quality with its full-size model and its own hardware.
+
+[Annotation](image-annotation.md) · [BGV / Flower](secure-aggregation.md) · [MLflow](observabilite.md) · [FAIR / CRA / DORA / NIS2 / AI Act](governance.md)

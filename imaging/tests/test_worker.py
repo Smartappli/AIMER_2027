@@ -15,6 +15,42 @@ from workshop_ml import worker
 
 
 class WorkerTests(unittest.TestCase):
+    def test_authenticated_probe_and_heartbeat_never_claim_a_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            token = Path(tmp) / "worker.token"
+            token.write_text("test-site-token\n")
+            env = {
+                "HOSPITAL_TOKEN_FILE": str(token),
+                "HOSPITAL_SCHEMA": "north",
+                "WORKER_NODE_ID": "node-a",
+                "PORTAL_URL": "https://north.example",
+                "HOSPITAL_HOST": "north.example",
+            }
+            with patch.dict(os.environ, env), patch("workshop_ml.worker.httpx.Client") as client:
+                api = client.return_value.__enter__.return_value
+                status = {"schema": "north", "node": "node-a", "online": False}
+                reply = api.get.return_value
+                reply.status_code = 200
+                reply.json.return_value = status
+                worker.check_connection(False, timeout=0)
+                self.assertEqual(worker.portal_headers()["Authorization"], "Bearer test-site-token")
+                with self.assertRaisesRegex(SystemExit, "not reported"):
+                    worker.check_connection(True, timeout=0)
+                reply.json.return_value = dict(status, online=True)
+                worker.check_connection(True, timeout=0)
+                reply.json.return_value = dict(status, schema="other")
+                with self.assertRaisesRegex(SystemExit, "different hospital"):
+                    worker.check_connection(False, timeout=0)
+                for code in (403, 503):
+                    reply.status_code = code
+                    with self.assertRaisesRegex(SystemExit, str(code)):
+                        worker.check_connection(False, timeout=0)
+                api.get.side_effect = httpx.ConnectError("test")
+                with self.assertRaisesRegex(SystemExit, "CA bundle"):
+                    worker.check_connection(False, timeout=0)
+                api.get.assert_called_with("/api/v1/worker/status/", params={"node": "node-a"})
+                api.post.assert_not_called()
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -5,6 +5,7 @@ from typing import cast
 from asgiref.sync import sync_to_async
 from botocore.exceptions import BotoCoreError, ClientError
 from django import forms
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -45,6 +46,12 @@ class StudyForm(forms.Form):
     def __init__(self, tenant, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.tenant = tenant
+        if settings.FEDERATION_REQUIRE_FHE:
+            cast(forms.ChoiceField, self.fields["mode"]).choices = [
+                (value, label)
+                for value, label in ModelStudy.Mode.choices
+                if value != ModelStudy.Mode.AVERAGE
+            ]
         cast(ModelChoice, self.fields["seed"]).queryset = ImagingJob.objects.filter(
             hospital=tenant,
             state=ImagingJob.State.DONE,
@@ -102,6 +109,8 @@ def visible(tenant):
 
 @transaction.atomic
 def create(tenant, data, pk=None):
+    if settings.FEDERATION_REQUIRE_FHE and data["mode"] == ModelStudy.Mode.AVERAGE:
+        raise ValidationError(_("Use Federated training for encrypted aggregation."))
     seed = get_object_or_404(
         ImagingJob.objects.select_for_update(),
         pk=data["seed"].pk,
@@ -144,6 +153,8 @@ def starting_model(study, sites, site):
 @transaction.atomic
 def enroll(pk, tenant, values):
     study = get_object_or_404(visible(tenant).select_for_update(of=("self",)), pk=pk)
+    if settings.FEDERATION_REQUIRE_FHE and study.mode == ModelStudy.Mode.AVERAGE:
+        raise ValidationError(_("Use Federated training for encrypted aggregation."))
     sites = sites_in_order(study)
     site = next((s for s in sites if s.tenant_id == tenant.pk), None)
     if not site:

@@ -1,0 +1,13 @@
+<a id="orthanc-research-connector"></a>
+
+# Orthanc Forschungsstecker
+
+[English](../orthanc.md) · [Français](../fr/orthanc.md) · [Nederlands](../nl/orthanc.md) · **Deutsch**
+
+Ein Institutionsbesitzer kann eine Instanzzählung von einer DICOM Instanz oder Serie im Orthanc des Krankenhauses anfordern. Aktivieren Sie das genaue Mandantenschema in ORTHANC_TENANTS (eine kommagetrennte Liste). Stellen Sie die entsprechenden Arbeiter ORTHANC_TENANT ORTHANC_URL, ORTHANC_USER und ORTHANC_PASSWORD_FILE ein. Die Compose-Variablen verwenden Präfixe wie ALPHA_ORTHANC_URL und ALPHA_ORTHANC_USER. Mounten Sie das Service-Passwort read-only bei /site/orthanc-password. Geben Sie bei Bedarf einen vertrauenswürdigen Privatmann CA mit ORTHANC_CA_FILE. Verwenden Sie eine separate Service-Identität und Autorisierungsgrenze für jedes teilnehmende Krankenhaus oder Team.
+
+1. Wählen Sie im authentifizierten Imaging-Workshop die Instanzzählung aus. Wählen Sie **DICOM instance** oder **DICOM series** unter **Orthanc** und fügen Sie dann den 44-Zeichen Orthanc ID ein. Lassen Sie die Dateieingaben leer.
+2. Das Portal speichert den Retrieval-Descriptor verschlüsselt. Der beauftragte Krankenhausmitarbeiter ruft die autorisierten Serienmetadaten und DICOM Instanzen über den Orthanc REST API ab. Es benennt scheiben lokal nach index und entfernt sein privates temporäres verzeichnis nach dem job. Rohe PACS Bilder bleiben auf dem Krankenhausarbeiter. Das Portal erhält das verschlüsselte Zählergebnis.
+3. Überprüfen Sie die Anzahl der Ergebnisse pro Ebene, Klassen, Konfidenzen und Boxen. Der Importeur akzeptiert Single-Frame-Slices mit bis zu 64 Instanzen, 64 MiB pro Instanz und 512 MiB pro Job. Es lehnt Redirects, übergroße Antworten, doppelte Instanzen, nicht unterstützte Modalitäten oder Frames und einen nicht übereinstimmenden Mieter ab. Die bestehende Serienbestellung des Krankenhauses bleibt erhalten. Der Konnektor verwendet die Ressource der JSON Reihe und den ursprünglichen DICOM Dateiendpunkt. [Orthanc REST API](https://orthanc.uclouvain.be/book/users/rest.html)
+
+Legen Sie einen HTTPS URL für jeden Remote-Server fest. Explicit HTTP wird für den synthetischen Test auf Loopback unterstützt. Beschränken Sie die Mitarbeiteridentität am Orthanc-Autorisierungsproxy auf die genehmigten Studienressourcen und die erforderlichen GET Routen. Die Standard-Orthanc-Basisauthentifizierung selbst implementiert keine Autorisierung auf Studienebene. Halten Sie PACS read/access Auditing aktiv auf dem Krankenhausserver. Der Steckverbinder sendet keine Schreibvorgänge an die PACS. Sein Integrationstest liefert seinen eigenen synthetischen DICOM in einem Einweg-Orthanc-Instanz. [Orthantenzugangskontrolle](https://orthanc.uclouvain.be/book/faq/security.html)

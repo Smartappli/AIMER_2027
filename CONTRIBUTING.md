@@ -8,6 +8,8 @@ Each service declares its dependencies and Python version in its own `pyproject.
 
 Run the following commands at the repository root. PostgreSQL must be reachable and the test user needs permission to create a database.
 
+Use `uv run --locked prek autoupdate --check` to check Git-based hook revisions. Apply available revisions with `uv run --locked prek autoupdate`. The current configuration uses built-in and local hooks. Their tool versions are tracked in the uv lockfiles.
+
 ```sh
 uv sync --locked
 uv run --locked prek install

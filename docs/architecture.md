@@ -1,8 +1,12 @@
 # Workshop architecture
 
+**English** · [Français](fr/architecture.md) · [Nederlands](nl/architecture.md) · [Deutsch](de/architecture.md)
+
 AIMER2027 lets physicians and researchers submit imaging jobs to an institution, train a shared model on several hospitals’ datasets and trace a model recommendation back to a paper. These activities have different data paths. An uploaded image enters encrypted object storage. A federated training image or an Orthanc slice is read at the participating site. A literature query uses the scientific catalogue and approved public research terms. [Workshop guide](workshop.md)
 
 ## Service map
+
+An operator can deploy this stack for one institution, or install only the imaging worker on a machine that joins an existing hospital over HTTPS. The scientific catalogue renders its optional 3D presenter in the user's browser. Voice playback uses a local speech engine and does not add a service to the retrieval pipeline. [Hospital installation](hospital-installation.md) · [Scientific presenters](scientific-avatars.md)
 
 The diagram shows which component initiates a request. The hospital group is repeated for Alpha, Beta and Gamma. Dotted lines show the optional native Flower deployment. Compose runs these roles together for development. An institutional deployment supplies its own site mounts, credentials, network boundaries and TLS. [Deployment configuration](../compose.yaml) · [Installation and operations](exploitation.md)
 
@@ -37,8 +41,8 @@ flowchart LR
     release -->|decisions| portal
     release -->|checkpoint| records
     release -->|evaluate| review
-    worker -.->|round updates| flower
-    flower -.->|evaluate| review
+    worker -.->|signed training commitments| flower
+    review -.->|ciphertexts and approved aggregate| flower
     portal -->|research query| search
 ```
 
@@ -91,7 +95,7 @@ The owner can open **Workspace activity** on the tenant dashboard. Each entry id
 | Individual adaptations | Each invited site trains its own version from the same approved seed. |
 | Successive training | The next site receives the previous site’s released checkpoint. |
 | Portal-managed FedAvg | Sites train from the same round seed. The organizer’s worker aggregates the approved updates, and the portal schedules the next round. |
-| Native Flower gRPC | The optional `federation` profile runs a separate coordinator for the segmentation workflow. Enrolled workers exchange round parameters and example counts with it. |
+| Native Flower gRPC | In the encrypted study, the coordinator receives ciphertexts, public counts and the approved aggregate. Three authorized hospital reviewers verify and co-sign the release. The explicit local demo exchanges clear updates. |
 
 Training images and annotations remain on their site mounts for these studies. Each of the three evaluators uses a separately enrolled holdout. The release controls check training provenance, update integrity and influence, independent performance, and aggregate reconstruction where applicable. A pending review prevents distribution. Quarantine blocks download and onward training. The service journals the alert on the `quality-audit` volume for delivery to MLflow when tracking is available. [Study setup and transports](federation.md) · [Four release controls](model-validation.md#four-release-controls)
 
@@ -153,3 +157,7 @@ The background watch hands publication IDs to the PDF retrieval worker through P
 The main Compose file includes the knowledge stack. The `migrate` job prepares schemas before the portal starts. The five long-running knowledge services use `unless-stopped`. The `vocabulary` profile runs the one-shot Athena import, and the `tracking` profile supplies an optional MLflow server. Back up the portal database, encrypted RustFS objects and key registry under the institutional recovery policy. For scientific search, back up PostgreSQL and the corresponding Qdrant collection together. The Neo4j projection can be rebuilt from the published catalogue and vocabulary. [Operational runbook](exploitation.md) · [Knowledge recovery](knowledge.md#neo4j-projection-and-recovery)
 
 CI checks tenant isolation, image processing, model quarantine and cross-hospital training on synthetic data. Coverage is measured for lines and branches. The imaging workflow retains benchmark results by commit, including a paired augmentation experiment and a case-level classifier occlusion map. [Imaging benchmarks](benchmark.md) · [Verification and deployment status](verification.md) · [Coverage gates](../CONTRIBUTING.md#coverage) · [Security review](security-review.md) · [EU research governance](governance.md)
+
+[Three-hospital encrypted aggregation and key custody](secure-aggregation.md).
+
+[First visit](first-visit.md) · [Image annotation and assisted segmentation](image-annotation.md) · [Choose an installation mode](hospital-installation.md) · [Verification and limitations](verification.md)

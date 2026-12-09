@@ -1,0 +1,13 @@
+<a id="orthanc-research-connector"></a>
+
+# Connecteur de recherche Orthanc
+
+[English](../orthanc.md) · **Français** · [Nederlands](../nl/orthanc.md) · [Deutsch](../de/orthanc.md)
+
+Un propriétaire d'établissement peut demander un décompte d'une instance DICOM dans l'Orthanc de l'hôpital. Activer son schéma de locataire exact dans ORTHANC_TENANTS (une liste séparée par des virgules). Définir le travailleur correspondant ORTHANC_TENANT, ORTHANC_URL, ORTHANC_USER et ORTHANC_PASSWORD_FILE. Les variables Compose utilisent des préfixes tels que ALPHA_ORTHANC_URL et ALPHA_ORTHANC_USER. Montez le mot de passe en lecture seule à /site/orthanc-password. Fournir un privé de confiance CA avec ORTHANC_CA_FILE si nécessaire. Utiliser une identité de service et une limite d'autorisation distinctes pour chaque hôpital ou équipe participante.
+
+1. Dans l'atelier d'imagerie authentifiée, sélectionnez le comptage des instances. Choisissez **DICOM instance** ou **DICOM série** sous **Orthanc**, puis collez son 44-caractère Orthanc ID. Laissez les entrées du fichier vide.
+2. Le portail stocke le descripteur de récupération chiffré. Le travailleur hospitalier désigné récupère les métadonnées de la série autorisée et DICOM les cas sur l'Orthanc REST API. Il nomme les tranches localement par index et supprime son répertoire temporaire privé après le travail. Les images brutes PACS restent sur le travailleur hospitalier. Le portail reçoit le résultat chiffré du comptage.
+3. Inspectez les comptes, les classes, les confidences et les cases du résultat par plan. L'importateur accepte les tranches à cadre unique, avec jusqu'à 64 instances, 64 MiB par instance et 512 MiB par emploi. Il rejette les redirections, les réponses surdimensionnées, les doublons, les modalités ou cadres non pris en charge et un locataire mal assorti. L'ordre de série existant de l'hôpital est conservé. Le connecteur utilise la ressource de la série JSON et le paramètre de fichier original DICOM. [API Orthanc REST](https://orthanc.uclouvain.be/book/users/rest.html)
+
+Définir un HTTPS URL pour tout serveur distant. Explicit HTTP est supporté sur loopback pour le test synthétique. Restreindre l'identité du travailleur à la procuration d'autorisation Orthanc aux ressources approuvées pour l'étude et aux itinéraires requis GET. L'authentification de base standard Orthanc ne met pas en œuvre l'autorisation au niveau de l'étude. Garder PACS read/access l'audit actif sur le serveur hospitalier. Le connecteur n'envoie pas d'écrits au PACS. Ses dispositions d'essai d'intégration sont ses propres produits synthétiques DICOM dans un cas d'Orthanc jetable [Contrôle d'accès Orthanc](https://orthanc.uclouvain.be/book/faq/security.html).

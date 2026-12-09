@@ -1,0 +1,31 @@
+services:
+  worker:
+    build:
+      context: ./imaging
+      args: {TORCH_ACCELERATOR: "${TORCH_ACCELERATOR:-cpu}"}
+    restart: unless-stopped
+    environment:
+      PORTAL_URL: ${SITE_PORTAL_URL:?}
+      HOSPITAL_HOST: ${SITE_HOST:?}
+      HOSPITAL_SCHEMA: ${SITE_SCHEMA:?}
+      HOSPITAL_TOKEN_FILE: /run/secrets/worker_token
+      WORKER_NODE_ID: ${SITE_NODE:?}
+      WORKER_MAX_JOBS: ${WORKER_MAX_JOBS:-8}
+      WORKER_MIN_FREE_MIB: ${WORKER_MIN_FREE_MIB:-512}
+      SITE_DATASETS_DIR: /site/datasets
+      FEDERATION_DATA_DIR: /site/federation
+      COUNT_WEIGHTS: /site/count.pt
+      ORTHANC_TENANT: ${SITE_SCHEMA:?}
+      ORTHANC_URL: ${ORTHANC_URL:-}
+      ORTHANC_USER: ${ORTHANC_USER:-}
+      ORTHANC_PASSWORD_FILE: /site/orthanc-password
+      FLOWER_ADDRESS: ${FLOWER_ADDRESS:-}
+      FLOWER_CA: ${FLOWER_CA:-}
+      SSL_CERT_FILE: ${SITE_CA:-}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+    secrets: [worker_token]
+    volumes:
+      - {type: bind, source: "${SITE_DATA:?}", target: /site, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${SITE_STATE:?}/trust", target: /trust, read_only: true, bind: {create_host_path: false}}
+secrets:
+  worker_token: {file: "${SITE_STATE:?}/worker.token"}

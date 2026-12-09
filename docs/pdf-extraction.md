@@ -1,5 +1,7 @@
 # Extracting evidence from research PDFs
 
+**English** · [Français](fr/pdf-extraction.md) · [Nederlands](nl/pdf-extraction.md) · [Deutsch](de/pdf-extraction.md)
+
 The workshop uses PDFium for native passages and a separate Docling worker for scanned pages and reviewed evidence tables. The paired evaluation below informed this routing decision. [Article indexing](knowledge.md#watch-retrieve-and-index-research-pdfs)
 
 ## What was measured

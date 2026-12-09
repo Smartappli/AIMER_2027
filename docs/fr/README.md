@@ -1,0 +1,28 @@
+# Documentation de l’atelier d’imagerie
+
+[English](../README.md) · **Français** · [Nederlands](../nl/README.md) · [Deutsch](../de/README.md)
+
+**Vous découvrez l’atelier ?** La [première visite](first-visit.md) explique ce qu’est un masque et comment interpréter un comptage. La [visite en images](index.html) montre ce que voient le propriétaire et les membres d’un espace.
+
+## Travailler avec les images et les modèles
+
+- [Dessiner un masque, segmenter une zone et compter des objets](image-annotation.md). Essayez l’éditeur sur trois disques fictifs avant d’ouvrir votre propre image.
+- [Préparer les images, entraîner et suivre un traitement](workshop.md). Découvrez les formats acceptés, les droits du propriétaire et la file d’attente.
+- [S’exercer et évaluer un modèle](model-validation.md). Examinez les explications, les motifs de quarantaine et les preuves exigées pour la diffusion.
+- [Choisir un avatar 3D](scientific-avatars.md). Comparez les sept personnages, la lecture locale et l’option texte seul.
+
+## Préparer une étude
+
+- [Trouver un modèle dans la littérature](knowledge.md). Vérifiez citations, populations étudiées, bases privées et comparaisons à l’aveugle.
+- [Lire les tableaux et les pages numérisées](pdf-extraction.md). Retrouvez la page, la ligne et la colonne d’une mesure publiée.
+- [Entraîner entre établissements](federation.md) et [comprendre la moyenne chiffrée](secure-aggregation.md). Déterminez qui peut lire les contributions individuelles.
+- [Comparer les performances dans le temps](benchmark.md). Suivez la segmentation, la classification, le dénombrement, la recherche et la détection d’empoisonnement.
+- [Utiliser Orthanc](orthanc.md). Raccordez une source locale d’images médicales autorisée.
+
+## Installer et exploiter le service
+
+- [Choisir un mode d’installation](hospital-installation.md). Créez un portail autonome ou raccordez un nœud de calcul.
+- [Comprendre l’architecture](architecture.md) et [exploiter les services](exploitation.md). Suivez le trajet d’une image ou d’une question bibliographique sur les schémas.
+- [Protéger les dossiers médicaux et les clés](medical-records.md). Enregistrez les clés, testez la restauration et planifiez leur rotation.
+- [Suivre les expériences et les ressources](observabilite.md). Consultez les expériences MLflow, les traces Langfuse et les mesures de consommation.
+- Consultez l’[audit de sécurité](security-review.md), les [obligations de gouvernance](governance.md) et l’[état des vérifications](verification.md) avant d’introduire les données de l’établissement.

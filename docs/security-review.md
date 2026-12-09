@@ -1,5 +1,7 @@
 # Security review of the EU research workshop
 
+**English** · [Français](fr/security-review.md) · [Nederlands](nl/security-review.md) · [Deutsch](de/security-review.md)
+
 **Reviewed 8 December 2026.** The review followed an image from an institution or Orthanc through the worker, RustFS, the release coordinator, model delivery and audit. It covered the Django and imaging services, account and tenant boundaries, Flower, service credentials, research telemetry and GitHub Actions. Verification used synthetic records, disposable PostgreSQL 19, RustFS and Orthanc, and a KMS contract fixture performing real ML-KEM and ML-DSA operations.
 
 | Finding | Change and verification |

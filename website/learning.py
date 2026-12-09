@@ -22,6 +22,16 @@ STEPS = ("count", "release", "benchmark")
 
 @login_required
 @never_cache
+@require_GET
+async def annotate(request):
+    user = await request.auser()
+    if not await request.tenant.user_set.filter(pk=user.pk).aexists():
+        raise PermissionDenied
+    return render(request, "website/annotate.html")
+
+
+@login_required
+@never_cache
 @require_http_methods(["GET", "POST"])
 async def demo(request):
     user = await request.auser()

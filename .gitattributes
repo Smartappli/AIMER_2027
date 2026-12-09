@@ -1,1 +1,7 @@
 tools/build_liboqs.sh text eol=lf
+install-hospital.command text eol=lf
+*.mesh binary
+*.webp binary
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf

@@ -2,12 +2,13 @@ import sys
 from datetime import timedelta
 from uuid import uuid4
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from . import compute
-from .models import ComputeNode, ImagingJob, StudySite
+from .models import ComputeNode, ImagingJob, ModelStudy, StudySite
 from .storage import assignment, client, result_key, share_checkpoint, signed
 
 
@@ -24,7 +25,10 @@ def eligible_models():
     pending = ImagingJob.objects.filter(
         model_study_id=OuterRef("model_study_id"), iteration=OuterRef("iteration"), aggregate=False
     ).exclude(state=ImagingJob.State.DONE)
-    return ImagingJob.objects.filter(
+    models = ImagingJob.objects.all()
+    if settings.FEDERATION_REQUIRE_FHE:
+        models = models.exclude(model_study__mode=ModelStudy.Mode.AVERAGE)
+    return models.filter(
         Q(parent_model__isnull=True) | Q(parent_model__state=ImagingJob.State.DONE)
     ).filter(Q(aggregate=False) | ~Exists(pending))
 

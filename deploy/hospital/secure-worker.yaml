@@ -1,0 +1,15 @@
+# Optional compose.local.yaml for an enrolled hospital's installed compute node.
+services:
+  worker:
+    environment:
+      FLOWER_ADDRESS: ${FLOWER_ADDRESS:?Set the coordinator TLS hostname and port}
+      FLOWER_DEMO_INSECURE: "0"
+      FLOWER_CA: /enrolled/flower-ca.pem
+      FLOWER_BASELINE: /enrolled/seed.safetensors
+      FHE_ROSTER: /enrolled/roster.json
+      FHE_PUBLIC_EXCHANGE: /exchange
+      FHE_SITE_INBOX: /inbox
+    volumes:
+      - {type: bind, source: "${FHE_ENROLLMENT_DIR:?}", target: /enrolled, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_PUBLIC_DIR:?}", target: /exchange, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_INBOX_DIR:?}", target: /inbox, bind: {create_host_path: false}}

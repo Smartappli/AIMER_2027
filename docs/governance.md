@@ -1,5 +1,7 @@
 # Governance of the EU research workshop
 
+**English** · [Français](fr/governance.md) · [Nederlands](nl/governance.md) · [Deutsch](de/governance.md)
+
 **Intended use.** A hospital, research centre or university evaluates imaging models in a research study. The practice workshop uses deterministic geometric objects and invented scores. Release authorizes a research checkpoint to circulate within its study. A clinician must not use that decision to diagnose an individual or select treatment.
 
 ## Applicability and evidence register

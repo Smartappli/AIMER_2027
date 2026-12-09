@@ -34,6 +34,30 @@ files = '^imaging/(\.python-version|pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
+id = "guide-links"
+name = "Workshop guides in four languages"
+language = "system"
+entry = "uv run --locked python tools/check_documentation.py"
+files = '^(docs/|tools/check_documentation\.py$)'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "audit-portal"
+name = "Published dependency advisories · portal"
+language = "system"
+entry = "uv audit --locked"
+files = '^(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "audit-imaging"
+name = "Published dependency advisories · imaging"
+language = "system"
+entry = "uv audit --locked --project imaging"
+files = '^imaging/(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "django-upgrade"
 name = "Compatibilité Django 6.1"
 language = "system"

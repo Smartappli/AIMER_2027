@@ -88,6 +88,27 @@ class Domain(DomainMixin):
     pass
 
 
+class PresenterPreference(models.Model):
+    class Avatar(models.TextChoices):
+        NORA = "nora", _("Nora · Nurse")
+        MALIK = "malik", _("Malik · Radiologist")
+        LIN = "lin", _("Lin · Imaging researcher")
+        ASHA = "asha", _("Asha · Physician-scientist")
+        AMARA = "amara", _("Amara · Biomedical engineer")
+        YOUSSEF = "youssef", _("Youssef · Nurse")
+        SALMA = "salma", _("Salma · Hospital pharmacist")
+        NONE = "none", _("Text only")
+
+    tenant = models.ForeignKey(Client, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    avatar = models.CharField(max_length=8, choices=Avatar)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("tenant", "user"), name="unique_workspace_presenter")
+        ]
+
+
 class MembershipInvitation(models.Model):
     tenant = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="invitations")
     email = models.EmailField()

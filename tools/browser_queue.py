@@ -1,8 +1,10 @@
 """Exercise the owner's live queue with Granian, PostgreSQL and a real Chrome browser."""
 
 import asyncio
+import base64
 import secrets
 import socket
+from pathlib import Path
 
 from django.conf import settings
 from django.db import connection
@@ -58,22 +60,102 @@ class WorkshopBrowserTests(TransactionTestCase):
             application,
             port=port,
             interface=Interfaces.ASGINL,
-            static_path_route=["/static"],
-            static_path_mount=[settings.BASE_DIR / "website" / "static"],
+            static_path_route=["/static/website/avatars", "/static"],
+            static_path_mount=[
+                settings.BASE_DIR / "docs" / "avatars" / "assets",
+                settings.BASE_DIR / "website" / "static",
+            ],
         )
         async with asyncio.TaskGroup() as tasks:
             tasks.create_task(server.serve())
             try:
                 async with async_playwright() as playwright:
-                    async with await playwright.chromium.launch(channel="chrome") as browser:
+                    async with await playwright.chromium.launch(
+                        channel="chrome",
+                        args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+                    ) as browser:
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):
                             with self.subTest(site=site, language=language):
                                 async with await browser.new_context(locale=language) as context:
-                                    await self.check_queue(
-                                        await context.new_page(), site, port, language
-                                    )
+                                    page = await context.new_page()
+                                    await self.check_queue(page, site, port, language)
+                                    if site == "alpha":
+                                        await self.check_annotation(page, port)
+                                        await self.check_presenters(page, port)
             finally:
                 server.stop()
+
+    async def check_annotation(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+        await page.locator("#annotation-sample").click()
+        canvas = page.locator("#annotation canvas")
+        await page.locator("#annotation-tool").select_option("region")
+        await canvas.click(position={"x": 61, "y": 42})
+        await expect(page.locator("#region-accept")).to_be_enabled()
+        await expect(page.locator("#annotation-export")).to_be_disabled()
+        self.assertGreater(int((await page.locator("#region-area").inner_text()).split()[0]), 100)
+        await page.locator("#region-tolerance").fill("255")
+        await expect(page.locator("#region-area")).to_have_text("24 576 px")
+        await page.locator("#region-tolerance").fill("0")
+        await expect(page.locator("#region-accept")).to_be_enabled()
+        await page.locator("#region-accept").click()
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-export").click()
+        mask = await downloading.value
+        self.assertEqual(mask.suggested_filename, "sample.png")
+        encoded = base64.b64encode(Path(await mask.path()).read_bytes()).decode("ascii")
+        metrics = await page.evaluate(
+            """async raw => {
+            const image=new Image(); image.src="data:image/png;base64,"+raw; await image.decode();
+            const c=document.createElement("canvas"); c.width=image.width; c.height=image.height;
+            const ctx=c.getContext("2d"); ctx.drawImage(image,0,0);
+            const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+            const levels=new Set();
+            for(let i=0;i<pixels.length;i+=4){if(pixels[i]!==pixels[i+1]||pixels[i]!==pixels[i+2]||pixels[i+3]!==255) return null;levels.add(pixels[i]);}
+            return [image.width,image.height,[...levels].sort((a,b)=>a-b),pixels[4*(42*c.width+61)],pixels[0]];
+        }""",
+            encoded,
+        )
+        self.assertEqual(metrics, [192, 128, [0, 255], 255, 0])
+        await page.locator("#annotation-undo").click()
+        page.on("dialog", lambda dialog: dialog.accept())
+        await page.locator("#annotation-mask").set_input_files(await mask.path())
+        await expect(page.locator("#annotation [role=alert]")).to_be_empty()
+        await page.locator("#annotation-tool").select_option("box")
+        await canvas.focus()
+        await page.keyboard.press("Space")
+        await page.keyboard.press("ArrowRight")
+        await page.keyboard.press("Space")
+        await expect(page.locator("#annotation-count")).to_have_text("1")
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-boxes").click()
+        boxes = await downloading.value
+        row = Path(await boxes.path()).read_text().split()
+        self.assertEqual(boxes.suggested_filename, "sample.txt")
+        self.assertEqual(row[0], "0")
+        self.assertAlmostEqual(float(row[3]), 2 / 192)
+        await page.locator("#annotation-undo").click()
+        await expect(page.locator("#annotation-count")).to_have_text("0")
+
+    async def check_presenters(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        select = page.locator("#presenter-choice")
+        self.assertEqual(await select.locator("option").count(), 8)
+        for person in ("nora", "malik", "lin", "asha", "amara", "youssef", "salma"):
+            await select.select_option(person)
+            await page.locator("#presenter form button").click()
+            await expect(page.locator("#presenter")).to_have_attribute("data-current", person)
+            await expect(page.locator("#presenter canvas")).to_be_visible()
+            angle = page.locator("#presenter input[type=range]")
+            await angle.fill("90")
+            await angle.fill("0")
+        await page.reload()
+        await expect(select).to_have_value("salma")
+        await page.emulate_media(reduced_motion="reduce")
+        await expect(page.locator("#presenter canvas")).to_be_hidden()
+        await select.select_option("none")
+        await page.locator("#presenter form button").click()
+        await expect(page.locator(".presenter-stage")).to_be_hidden()
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"

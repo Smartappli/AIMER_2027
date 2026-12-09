@@ -1,5 +1,7 @@
 # Scientific search and the Athena vocabulary
 
+**English** · [Français](fr/knowledge.md) · [Nederlands](nl/knowledge.md) · [Deutsch](de/knowledge.md)
+
 The workshop answers a model-selection question by finding public papers and following their attributed links to installed timm, SMP and Ultralytics models. The knowledge service has its own PostgreSQL 19 database. It holds titles, abstracts, identifiers, upstream attribution, available reuse information, models and citation scopes. Qdrant holds a UUID and a dense vector for each publication. A dedicated Neo4j Community database stores the publication and terminology edges used for local GraphRAG. The institutional databases and medical object store are separate.
 
 ## Choosing models for a study

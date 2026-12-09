@@ -1170,3 +1170,138 @@ msgstr "Trainingsgerät"
 
 msgid "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU."
 msgstr "Die Automatik bevorzugt einen Beschleuniger. Eine GPU- oder NPU-Anfrage wartet auf ein geeignetes Trainingsgerät. Zählberichte und Aggregation nutzen die CPU."
+
+msgid "Nora · Nurse"
+msgstr "Nora · Pflegefachfrau"
+
+msgid "Malik · Radiologist"
+msgstr "Malik · Radiologe"
+
+msgid "Lin · Imaging researcher"
+msgstr "Lin · Bildgebungsforscherin"
+
+msgid "Text only"
+msgstr "Nur Text"
+
+msgid "Virtual presenter"
+msgstr "Virtuelle Präsentation"
+
+msgid "Save choice"
+msgstr "Auswahl speichern"
+
+msgid "Read aloud"
+msgstr "Vorlesen"
+
+msgid "Stop"
+msgstr "Anhalten"
+
+msgid "Describe your images, annotations and research objective to compare candidate models."
+msgstr "Beschreiben Sie Ihre Bilder, Annotationen und Ihr Forschungsziel, um geeignete Modelle zu vergleichen."
+
+msgid "A local voice for this language is unavailable. You can read the answer below."
+msgstr "Für diese Sprache ist keine lokale Stimme verfügbar. Sie können die Antwort unten lesen."
+
+msgid "Your preference could not be saved. Please try again."
+msgstr "Ihre Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut."
+
+msgid "Asha · Physician-scientist"
+msgstr "Asha · Forschende Ärztin"
+
+msgid "Amara · Biomedical engineer"
+msgstr "Amara · Biomedizintechnikerin"
+
+msgid "Youssef · Nurse"
+msgstr "Youssef · Pflegefachmann"
+
+msgid "Salma · Hospital pharmacist"
+msgstr "Salma · Krankenhausapothekerin"
+
+msgid "Rotate avatar"
+msgstr "Avatar drehen"
+
+msgid "Annotate an image"
+msgstr "Ein Bild annotieren"
+
+msgid "Open an image from this device or try the sample. Edits stay in this tab until you export them."
+msgstr "Öffnen Sie ein Bild von diesem Gerät oder probieren Sie das Beispiel aus. Änderungen bleiben bis zum Export in diesem Tab."
+
+msgid "Open PNG image"
+msgstr "PNG-Bild öffnen"
+
+msgid "Try a sample"
+msgstr "Beispiel ausprobieren"
+
+msgid "Annotation tools"
+msgstr "Annotationswerkzeuge"
+
+msgid "What do you want to mark?"
+msgstr "Was möchten Sie markieren?"
+
+msgid "Paint a region for segmentation"
+msgstr "Einen Bereich für die Segmentierung malen"
+
+msgid "Select a connected region"
+msgstr "Einen zusammenhängenden Bereich auswählen"
+
+msgid "Erase part of the mask"
+msgstr "Einen Teil der Maske löschen"
+
+msgid "Box one object for counting"
+msgstr "Ein zu zählendes Objekt einrahmen"
+
+msgid "Brush diameter in image pixels"
+msgstr "Pinseldurchmesser in Bildpixeln"
+
+msgid "Open an existing binary PNG mask"
+msgstr "Vorhandene binäre PNG-Maske öffnen"
+
+msgid "Undo last edit"
+msgstr "Letzte Änderung rückgängig machen"
+
+msgid "Brightness tolerance (0–255)"
+msgstr "Helligkeitstoleranz (0–255)"
+
+msgid "Add proposed region to mask"
+msgstr "Vorgeschlagenen Bereich zur Maske hinzufügen"
+
+msgid "Discard proposal"
+msgstr "Vorschlag verwerfen"
+
+msgid "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it."
+msgstr "Klicken Sie in den Bereich. Eine höhere Toleranz kann benachbartes Gewebe einschließen. Prüfen Sie den gelben Vorschlag vor der Übernahme."
+
+msgid "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box."
+msgstr "Ziehen Sie zum Malen oder Einrahmen. Wechseln Sie mit der Tabulatortaste zum Bild, bewegen Sie sich mit den Pfeiltasten und markieren Sie mit der Leertaste. Drücken Sie die Leertaste an beiden gegenüberliegenden Ecken eines Rahmens."
+
+msgid "Image annotation canvas"
+msgstr "Bildfläche für Annotationen"
+
+msgid "Objects marked"
+msgstr "Eingerahmte Objekte"
+
+msgid "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image."
+msgstr "Exportieren Sie eine binäre Maske für die Segmentierung oder eine YOLO-Textdatei mit Rahmen für die Zählung. Rahmen haben Klasse 0. Speichern Sie Exporte in einem eigenen Ordner unter demselben Basisnamen wie das Bild."
+
+msgid "Export PNG mask"
+msgstr "PNG-Maske exportieren"
+
+msgid "Export counting boxes"
+msgstr "Zählrahmen exportieren"
+
+msgid "Download sample image"
+msgstr "Beispielbild herunterladen"
+
+msgid "Choose a single PNG image up to 4096 × 4096 pixels."
+msgstr "Wählen Sie ein einzelnes PNG-Standbild mit höchstens 4096 × 4096 Pixeln."
+
+msgid "The mask must match the image dimensions."
+msgstr "Die Maske muss deckend und in Graustufen sein und dieselben Abmessungen wie das Bild haben."
+
+msgid "Replace this image and discard unexported edits?"
+msgstr "Inhalt ersetzen und nicht exportierte Änderungen verwerfen?"
+
+msgid "Use Federated training for encrypted aggregation."
+msgstr "Wählen Sie für die verschlüsselte Aggregation das föderierte Training."
+
+msgid "Region selection failed. Try a smaller image or use the brush."
+msgstr "Die Region konnte nicht ausgewählt werden. Versuchen Sie ein kleineres Bild oder verwenden Sie den Pinsel."

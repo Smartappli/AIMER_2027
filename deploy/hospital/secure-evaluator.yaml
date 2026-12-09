@@ -1,0 +1,23 @@
+# Run once per enrollment on each hospital's independent evaluator host.
+services:
+  evaluator:
+    build: ./imaging
+    command: ["python", "-m", "workshop_ml.secure_round", "peer"]
+    environment:
+      REVIEW_SITE: ${REVIEW_SITE:?Use the enrolled hospital name}
+      REVIEW_ROOT: /validation
+      FLOWER_BASELINE: /enrolled/seed.safetensors
+      FHE_ROSTER: /enrolled/roster.json
+      FHE_PUBLIC_EXCHANGE: /exchange
+      FHE_REVIEW_EXCHANGE: /review-exchange
+      FHE_SITE_INBOX: /inbox
+      FHE_SITE_STATE: /authority
+      QUALITY_AUDIT_DB: /authority/quality.sqlite3
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:?Set the authorized tracking service}
+    volumes:
+      - {type: bind, source: "${FHE_ENROLLMENT_DIR:?}", target: /enrolled, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_PUBLIC_DIR:?}", target: /exchange, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_INBOX_DIR:?}", target: /inbox, read_only: true, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_REVIEW_DIR:?}", target: /review-exchange, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_AUTHORITY_DIR:?}", target: /authority, bind: {create_host_path: false}}
+      - {type: bind, source: "${FHE_VALIDATION_DIR:?}", target: /validation, read_only: true, bind: {create_host_path: false}}

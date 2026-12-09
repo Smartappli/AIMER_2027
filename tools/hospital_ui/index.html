@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIMER 2027 · Installation</title>
+  <link rel="stylesheet" href="/ui.css">
+  <script src="/ui.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><strong class="brand">AIMER <span>2027</span></strong>
+    <select id="language" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select>
+  </div></header>
+  <main>
+    <h1 data-i="title">Installation hospitalière</h1>
+    <ol id="steps"><li data-i="mode"></li><li data-i="config"></li><li data-i="deployment"></li></ol>
+    <section id="choose" class="panel">
+      <h2 tabindex="-1" id="mode-question" data-i="choose"></h2>
+      <div class="cards" role="radiogroup" aria-labelledby="mode-question">
+        <label class="choice"><input type="radio" name="mode" value="standalone" aria-labelledby="standalone-title" aria-describedby="standalone-help" checked><strong id="standalone-title" data-i="standalone"></strong><span id="standalone-help" data-i="standaloneHelp"></span></label>
+        <label class="choice"><input type="radio" name="mode" value="node" aria-labelledby="node-title" aria-describedby="node-help"><strong id="node-title" data-i="node"></strong><span id="node-help" data-i="nodeHelp"></span></label>
+      </div>
+      <p class="hint" data-i="prerequisites"></p>
+      <div class="actions"><button id="resume" class="link" data-i="resume"></button><button id="next" data-i="next"></button></div>
+    </section>
+    <form id="settings" class="panel" hidden>
+      <h2 tabindex="-1" id="form-title"></h2>
+      <div class="fields">
+        <label class="wide"><span id="dir-label"></span><span class="path"><input required name="directory" id="directory"><button type="button" class="secondary picker" data-field="directory" data-i="browse"></button></span><small id="dir-help"></small></label>
+        <label data-for="standalone"><span data-i="name"></span><input name="name" maxlength="100" placeholder="Hôpital du Nord" required></label>
+        <label data-for="standalone node"><span data-i="slug"></span><input name="site" placeholder="north-hospital" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="50" required><small data-i="slugHelp"></small></label>
+        <label class="wide" data-for="standalone"><span data-i="domain"></span><input name="domain" placeholder="research.hospital.example" required><small data-i="domainHelp"></small></label>
+        <label data-for="standalone"><span data-i="admin"></span><input type="email" name="admin_email" placeholder="admin@hospital.example" required></label>
+        <label data-for="standalone"><span data-i="owner"></span><input type="email" name="owner_email" placeholder="owner@hospital.example" required></label>
+        <label class="wide" data-for="node"><span data-i="portal"></span><input type="url" name="portal" placeholder="https://north-hospital.research.example" required><small data-i="portalHelp"></small></label>
+        <label class="wide" data-for="node"><span data-i="token"></span><input type="password" name="token" autocomplete="off" spellcheck="false" required><small data-i="tokenHelp"></small></label>
+      </div>
+      <details data-for="standalone node"><summary data-i="advanced"></summary><div class="fields">
+        <label><span data-i="nodeId"></span><input name="node_id" placeholder="scanner-01" maxlength="48"></label>
+        <label class="wide"><span data-i="data"></span><span class="path"><input id="data_dir" name="data_dir"><button type="button" class="secondary picker" data-field="data_dir" data-i="browse"></button></span></label>
+        <label class="wide"><span data-i="ca"></span><span class="path"><input id="ca_file" name="ca_file"><button type="button" class="secondary picker" data-field="ca_file" data-i="browse"></button></span></label>
+        <label data-for="standalone"><span data-i="port"></span><input type="number" name="port" min="1" max="65535" value="8000" required></label>
+        <label data-for="standalone"><span data-i="gatewayPort"></span><input type="number" name="gateway_port" min="1" max="65535" value="8002" required></label>
+      </div></details>
+      <section aria-labelledby="impact-title">
+        <h3 id="impact-title" data-i="beforeStart"></h3>
+        <p id="impact"></p>
+        <p id="action-effect"></p>
+        <div id="preview"></div>
+      </section>
+      <div class="actions"><button type="button" id="back" class="link" data-i="back"></button><div><button type="submit" id="prepare" class="secondary" data-i="prepare"></button> <button type="submit" id="install" data-i="install"></button></div></div>
+    </form>
+    <section id="progress" class="panel" hidden>
+      <h2 id="result-title" tabindex="-1"></h2><p id="result-site"></p>
+      <progress id="meter" aria-labelledby="result-title"></progress>
+      <ul id="phases" aria-live="polite"></ul>
+      <p id="outcome" role="status"></p><p id="credentials" class="hint" hidden></p>
+      <div class="actions"><button id="again" class="link" data-i="another" hidden></button><div><button id="medical-check" class="secondary" data-i="medicalCheck" hidden></button><button id="apply" data-i="resume" hidden></button><a id="open" class="button" target="_blank" rel="noopener noreferrer" data-i="open" hidden></a></div></div>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+  <dialog id="folders" aria-labelledby="folder-title"><h2 id="folder-title" data-i="browse"></h2><div class="path"><input id="location" aria-labelledby="folder-title"><button class="secondary" id="go" data-i="go"></button></div>
+    <div id="roots"></div><button class="link" id="parent" data-i="parent"></button><ul id="entries"></ul>
+    <div class="actions"><button class="link" id="cancel" data-i="cancel"></button><button id="select" data-i="select"></button></div>
+  </dialog>
+</body>
+</html>
