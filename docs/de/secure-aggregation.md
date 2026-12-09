@@ -65,9 +65,17 @@ Kopieren Sie die [Konfiguration des Rechenknotens](../../deploy/hospital/secure-
 
 Tragen Sie die absoluten Pfade je Rolle in eine private Umgebungsdatei ein. `FHE_ENROLLMENT_DIR` enthält nur das freigegebene `roster.json`, das Ausgangsmodell `seed.safetensors` und `flower-ca.pem`. Alle Beteiligten verwenden `FHE_PUBLIC_DIR`. Eine Klinik teilt `FHE_INBOX_DIR` mit ihrer Prüfstelle. Nur die drei Prüfstellen teilen `FHE_REVIEW_DIR`. Jede Prüfstelle benötigt außerdem ihr eigenes `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, die eingetragene `REVIEW_SITE` und den zugelassenen Dienst `MLFLOW_TRACKING_URI`. Die Koordination benötigt die Studiennetz-IP als `FHE_BIND_ADDRESS` sowie ein eigenes `FHE_TLS_DIR` mit `server.pem` und `server.key`. Setzen Sie `FLOWER_STUDY` und `FLOWER_ROUNDS` entsprechend dem Register. Binden Sie die gemeinsamen Verzeichnisse vor dem Start über verschlüsselten und authentifizierten Speicher ein.
 
+Tragen Sie in der zentralen Umgebungsdatei unter `MODEL_REVIEW_SITES` die drei registrierten Subdomainnamen durch Kommas getrennt ein, etwa `north-hospital,university-centre,research-clinic`. `HOSPITAL_WORKER_TOKENS` ist ein privates JSON-Objekt, das jeden PostgreSQL-Schemanamen (etwa `north_hospital`) dem Token seines Rechenknotens zuordnet. Für reguläre Modellprüfungen ordnet `REVIEW_ENDPOINTS` jedem registrierten Subdomainnamen ein Objekt mit den Feldern `url` und `token` des Prüfdienstes zu. Setzen Sie bei einer externen Domain `INTERNAL_PORTAL_URL` auf die für den Freigabedienst erreichbare HTTPS-Adresse des Portals. Die lokale Demo verwendet standardmäßig Alpha, Beta und Gamma.
+
 ```sh
 docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
 docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
+```
+
+Der Prüfdienst startet auf seinem eigenen Host den Dienst `evaluator-alerts`. Beide Dienste nutzen das lokale Volume `evaluator-audit`. Ist MLflow offline, versucht der Dienst die Übermittlung alle 30 Sekunden erneut. Bewahren Sie das Volume beim Herunterfahren auf. Setzen Sie bei Bedarf `MLFLOW_TRACKING_TOKEN` für den Zugriff auf den Trackingserver. War das bisherige Journal unter `/authority/quality.sqlite3` gespeichert, führen Sie auf dem Prüfhost den folgenden Befehl aus, sobald MLflow wieder erreichbar ist. Er endet erfolgreich, wenn alle ausstehenden Meldungen aus dem alten Journal zugestellt wurden.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm --no-deps -e QUALITY_AUDIT_DB=/authority/quality.sqlite3 evaluator python -m workshop_ml.quality_audit --drain
 ```
 
 ## Fehler, Wiederanlauf und Sicherheitsgrenzen

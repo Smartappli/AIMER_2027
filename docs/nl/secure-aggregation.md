@@ -65,9 +65,17 @@ Kopieer de [configuratie van de rekennode](../../deploy/hospital/secure-worker.y
 
 Vul per rol de absolute paden in een privé-omgevingsbestand in. `FHE_ENROLLMENT_DIR` bevat alleen het goedgekeurde register `roster.json`, het beginmodel `seed.safetensors` en `flower-ca.pem`. Alle deelnemers gebruiken `FHE_PUBLIC_DIR`. Een ziekenhuis deelt `FHE_INBOX_DIR` met zijn eigen beoordelaar. Alleen de drie beoordelaars delen `FHE_REVIEW_DIR`. Elke beoordelaar vult ook de eigen `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, geregistreerde `REVIEW_SITE` en toegestane `MLFLOW_TRACKING_URI` in. De coördinator heeft het IP-adres van het studienetwerk als `FHE_BIND_ADDRESS` nodig en een eigen `FHE_TLS_DIR` met `server.pem` en `server.key`. Stel `FLOWER_STUDY` en `FLOWER_ROUNDS` in volgens het register. Koppel de gedeelde mappen vooraf via versleutelde, geauthenticeerde opslag.
 
+Vul in het centrale omgevingsbestand bij `MODEL_REVIEW_SITES` de drie ingeschreven subdomeinnamen in, gescheiden door komma’s, bijvoorbeeld `north-hospital,university-centre,research-clinic`. Gebruik voor `HOSPITAL_WORKER_TOKENS` een privé-JSON-object dat elke PostgreSQL-schemanaam (zoals `north_hospital`) koppelt aan het eigen workertoken. Voor gewone modelbeoordelingen koppelt `REVIEW_ENDPOINTS` elke ingeschreven subdomeinnaam aan een beoordelaar met de velden `url` en `token`. Stel op een extern domein `INTERNAL_PORTAL_URL` in op het HTTPS-adres van het portaal dat de vrijgavedienst kan bereiken. De lokale demo gebruikt standaard Alpha, Beta en Gamma.
+
 ```sh
 docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
 docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
+```
+
+De beoordelaar start `evaluator-alerts` op zijn eigen host. Beide diensten delen het lokale volume `evaluator-audit`. Als MLflow offline is, probeert de dienst elke 30 seconden opnieuw te verzenden. Bewaar dit volume wanneer de diensten stoppen. Stel `MLFLOW_TRACKING_TOKEN` in als de server een token vereist. Voer bij een bestaande installatie die `/authority/quality.sqlite3` gebruikte de volgende opdracht uit op de host van de beoordelaar zodra MLflow beschikbaar is. De opdracht slaagt zodra alle waarschuwingen uit het oude logboek zijn verzonden.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm --no-deps -e QUALITY_AUDIT_DB=/authority/quality.sqlite3 evaluator python -m workshop_ml.quality_audit --drain
 ```
 
 ## Storing, herstel en beveiligingsgrenzen

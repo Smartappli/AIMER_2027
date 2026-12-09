@@ -61,13 +61,7 @@ def claim(hospital, report=None):
         .select_for_update(skip_locked=True, of=("self",))
         .filter(worker_scope(hospital), compute.eligible_work(available))
     )
-    job = (
-        candidates.filter(
-            Q(state=ImagingJob.State.QUEUED) | Q(state=ImagingJob.State.RUNNING, expires__lte=now)
-        )
-        .order_by("created", "pk")
-        .first()
-    )
+    job = candidates.filter(ImagingJob.waiting_for_worker(now)).order_by("created", "pk").first()
     if not job:
         return None
     job.lease = uuid4()

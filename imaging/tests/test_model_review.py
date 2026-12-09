@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import zipfile
 from contextlib import closing
 from unittest.mock import patch
@@ -62,9 +63,15 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
         self.assertEqual(report["sites"]["gamma"]["reasons"], ["patient_overlap"])
         event = quality_audit.record(self.ctx, report)
         with patch.object(quality_audit, "deliver", side_effect=OSError("temporarily unavailable")):
-            quality_audit.flush()
-        quality_audit.flush()
-        quality_audit.flush()
+            with self.assertRaisesRegex(SystemExit, "Alerts remain"):
+                quality_audit.dispatch(drain=True)
+        # A restarted dispatcher uses the existing SQLite outbox and the real MLflow backend.
+        with patch.object(quality_audit, "time") as clock:
+            clock.sleep.side_effect = KeyboardInterrupt
+            with self.assertRaises(KeyboardInterrupt):
+                quality_audit.dispatch()
+        clock.sleep.assert_called_once_with(30)
+        quality_audit.dispatch(drain=True)
         client = MlflowClient(tracking_uri=self.uri)
         exp = client.get_experiment_by_name("aimer/model-quality")
         runs = client.search_runs([exp.experiment_id])
@@ -300,14 +307,20 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
             patch.object(
                 release,
                 "poll",
-                side_effect=[True, None, httpx.ConnectError("offline"), KeyboardInterrupt],
+                side_effect=[
+                    True,
+                    None,
+                    httpx.ConnectError("offline"),
+                    subprocess.CalledProcessError(1, ["aimer-fhe", "verify"]),
+                    KeyboardInterrupt,
+                ],
             ),
             patch.object(release, "flush"),
             patch.object(release, "time") as clock,
             self.assertRaises(KeyboardInterrupt),
         ):
             release.main()
-        self.assertEqual(clock.sleep.call_count, 2)
+        self.assertEqual(clock.sleep.call_count, 3)
         with patch.dict(os.environ, {"MLFLOW_TRACKING_URI": ""}):
             quality_audit.flush()
 

@@ -377,7 +377,21 @@ class WorkshopTests(HospitalFixtures):
                 assert call is not None
                 self.assertEqual(call.kwargs["json"], {**inputs, "lang": lang})
             get.side_effect = httpx.ConnectError("unavailable")
-            self.assertContains(member.get("/modeles/?goal=count"), "indisponible")
+            self.assertContains(member.get("/modeles/?goal=count"), "indisponible", status_code=503)
+
+    def test_scientific_catalogue_reports_upstream_errors(self):
+        req = httpx.Request("POST", "http://knowledge/recommend")
+        for reply, status in (
+            (httpx.Response(400, request=req), 502),
+            (httpx.Response(503, request=req), 503),
+            (httpx.Response(200, content=b"invalid JSON", request=req), 502),
+            (httpx.Response(200, json=[], request=req), 502),
+        ):
+            with self.subTest(reply=reply), patch("website.imaging_views.httpx.AsyncClient") as api:
+                api.return_value.__aenter__.return_value.post = AsyncMock(return_value=reply)
+                self.assertContains(
+                    self.owner.get("/modeles/?goal=count"), "indisponible", status_code=status
+                )
 
     def test_input_profile_stays_local_and_archived_pdf_requires_membership(self):
         member = self.login(self.alice, self.alpha_domain.domain)

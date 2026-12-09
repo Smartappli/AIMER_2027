@@ -121,6 +121,29 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(tuple(outputs.shape), (2, 1, 32, 32))
         torch.testing.assert_close(outputs[0], outputs[1])
 
+    def test_indexed_png_uses_palette_colours_for_images_and_indices_for_masks(self):
+        labels = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+        indexed = Image.fromarray(labels)
+        indexed.putpalette([255, 0, 0, 0, 0, 255])
+        path = self.root / "indexed.png"
+        indexed.save(path)
+        with open_image(path) as src:
+            np.testing.assert_array_equal(
+                rgb(src.region(0, 0, 0, 2, 2)), np.asarray(indexed.convert("RGB"))
+            )
+        with open_image(path, mask=True) as src:
+            np.testing.assert_array_equal(binary_mask(src.region(0, 0, 0, 2, 2)), labels)
+
+    def test_grayscale_png_with_alpha_preserves_pixel_intensity(self):
+        grayscale = Image.fromarray(np.array([[50, 180]], dtype=np.uint8))
+        alpha = Image.fromarray(np.array([[255, 0]], dtype=np.uint8))
+        path = self.root / "grayscale_alpha.png"
+        Image.merge("LA", (grayscale, alpha)).save(path)
+        with open_image(path) as src:
+            np.testing.assert_array_equal(
+                rgb(src.region(0, 0, 0, 2, 1)), np.asarray(grayscale.convert("RGB"))
+            )
+
     def test_volume_grids_masks_and_tiled_reads(self):
         path = self.root / "f.nii.gz"
         volume = np.zeros((5, 7, 2), dtype=np.int16)

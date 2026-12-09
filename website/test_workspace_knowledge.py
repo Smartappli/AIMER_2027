@@ -189,6 +189,10 @@ class PrivateKnowledgeTests(HospitalFixtures):
                     "audience": "researcher",
                 },
             )
+            http.post.side_effect = httpx.ConnectError("public catalogue offline")
+            partial = self.reader.post("/modeles/", params)
+            self.assertContains(partial, "Use twelve slices per synthetic field.")
+            self.assertContains(partial, "indisponible")
             http.post.reset_mock()
             self.assertEqual(self.other.post("/modeles/", params).status_code, 404)
             self.assertEqual(self.reader.get("/modeles/", params).status_code, 400)

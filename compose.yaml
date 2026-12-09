@@ -26,13 +26,14 @@ x-portal: &portal
     SMTP_USER: ${SMTP_USER:-}
     SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     MEDICAL_KEYRING: /keys/registry.json
-    HOSPITAL_WORKER_TOKENS: '{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}'
+    HOSPITAL_WORKER_TOKENS: '${HOSPITAL_WORKER_TOKENS:-{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}}'
     KNOWLEDGE_URL: http://knowledge:8010
     QDRANT_URL: http://qdrant:6333
     QDRANT_API_KEY: ${QDRANT_API_KEY:?}
     ORTHANC_TENANTS: ${ORTHANC_TENANTS:-}
     MODEL_REVIEW_TOKEN: ${MODEL_REVIEW_TOKEN:?}
     MODEL_REVIEW_POLICY: ${MODEL_REVIEW_POLICY:-v1}
+    MODEL_REVIEW_SITES: ${MODEL_REVIEW_SITES:-alpha,beta,gamma}
     FLOWER_STUDY: ${FLOWER_STUDY:-segmentation-pilot}
   volumes: ["${MEDICAL_KEY_REGISTRY_DIR:-./key-registry}:/keys:ro"]
 
@@ -67,7 +68,7 @@ x-review-local: &review-local
   COUNT_WEIGHTS: /review/count.pt
 
 x-review-central: &review-central
-  REVIEW_ENDPOINTS: '{"alpha":{"url":"http://alpha-review:8020","token":"${ALPHA_REVIEW_TOKEN:?}"},"beta":{"url":"http://beta-review:8020","token":"${BETA_REVIEW_TOKEN:?}"},"gamma":{"url":"http://gamma-review:8020","token":"${GAMMA_REVIEW_TOKEN:?}"}}'
+  REVIEW_ENDPOINTS: '${REVIEW_ENDPOINTS:-{"alpha":{"url":"http://alpha-review:8020","token":"${ALPHA_REVIEW_TOKEN:?}"},"beta":{"url":"http://beta-review:8020","token":"${BETA_REVIEW_TOKEN:?}"},"gamma":{"url":"http://gamma-review:8020","token":"${GAMMA_REVIEW_TOKEN:?}"}}}'
   MODEL_REVIEW_POLICY: ${MODEL_REVIEW_POLICY:-v1}
   QUALITY_AUDIT_DB: /audit/quality.sqlite3
   MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}

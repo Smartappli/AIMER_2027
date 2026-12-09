@@ -65,9 +65,17 @@ Copiez la [configuration du nœud de calcul](../../deploy/hospital/secure-worker
 
 Indiquez les chemins absolus dans un fichier d’environnement privé pour chaque rôle. `FHE_ENROLLMENT_DIR` contient uniquement le registre approuvé `roster.json`, le modèle initial `seed.safetensors` et le certificat `flower-ca.pem`. Tous les participants accèdent à `FHE_PUBLIC_DIR`. Un hôpital et son évaluateur partagent `FHE_INBOX_DIR`. Seuls les trois évaluateurs partagent `FHE_REVIEW_DIR`. Chaque évaluateur renseigne aussi son dossier de clés `FHE_AUTHORITY_DIR`, ses cas de validation `FHE_VALIDATION_DIR`, son identifiant `REVIEW_SITE` et son service `MLFLOW_TRACKING_URI`. Le coordinateur renseigne l’adresse IP réservée à l’étude dans `FHE_BIND_ADDRESS` et son dossier privé `FHE_TLS_DIR` contenant `server.pem` et `server.key`. Réglez `FLOWER_STUDY` et `FLOWER_ROUNDS` conformément au registre. Préparez les montages partagés sur un stockage chiffré et authentifié avant le démarrage.
 
+Dans le fichier d’environnement central, indiquez les trois sous-domaines inscrits dans `MODEL_REVIEW_SITES`, séparés par des virgules, par exemple `north-hospital,university-centre,research-clinic`. Dans `HOSPITAL_WORKER_TOKENS`, associez chaque nom de schéma PostgreSQL (tel que `north_hospital`) à son jeton de calcul, sous forme d’objet JSON privé. Pour les évaluations ordinaires, `REVIEW_ENDPOINTS` associe à chaque sous-domaine inscrit un objet contenant les champs `url` et `token` de son évaluateur. Sur un domaine externe, renseignez dans `INTERNAL_PORTAL_URL` l’adresse HTTPS du portail accessible au service de vérification. La démonstration locale utilise Alpha, Beta et Gamma par défaut.
+
 ```sh
 docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
 docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
+```
+
+L’évaluateur démarre le service `evaluator-alerts` sur sa propre machine. Tous deux partagent le volume local `evaluator-audit`. Lorsque MLflow est indisponible, le service reprend les envois toutes les 30 secondes. Conservez ce volume à l’arrêt des services. Renseignez `MLFLOW_TRACKING_TOKEN` si le serveur exige un jeton. Pour une installation utilisant précédemment `/authority/quality.sqlite3`, lancez la commande suivante sur l’hôte de l’évaluateur une fois MLflow disponible. Elle se termine avec succès lorsque toutes les alertes de l’ancien journal ont été transmises.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm --no-deps -e QUALITY_AUDIT_DB=/authority/quality.sqlite3 evaluator python -m workshop_ml.quality_audit --drain
 ```
 
 ## Échec, reprise et limites de sécurité

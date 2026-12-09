@@ -26,6 +26,9 @@ class SecureDeploymentTests(unittest.TestCase):
             )
             env = dict(os.environ)
             env.update({k: "synthetic" for k in names})
+            overrides = ("MODEL_REVIEW_SITES", "HOSPITAL_WORKER_TOKENS", "REVIEW_ENDPOINTS")
+            for variable in overrides:
+                env.pop(variable, None)
             for name in names:
                 if name.endswith("_DIR") or name in {"SITE_STATE", "SITE_DATA"}:
                     env[name] = (root / name).as_posix()
@@ -53,8 +56,44 @@ class SecureDeploymentTests(unittest.TestCase):
                 return json.loads(result.stdout)["services"]
 
             central = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
+            demo_sites = {"alpha", "beta", "gamma"}
+            self.assertEqual(
+                set(json.loads(central["portal"]["environment"]["HOSPITAL_WORKER_TOKENS"])),
+                demo_sites,
+            )
+            self.assertEqual(
+                set(json.loads(central["model-release"]["environment"]["REVIEW_ENDPOINTS"])),
+                demo_sites,
+            )
+            self.assertEqual(
+                central["portal"]["environment"]["MODEL_REVIEW_SITES"], "alpha,beta,gamma"
+            )
+            institutions = ("north-hospital", "university-centre", "research-clinic")
+            workers = {s.replace("-", "_"): f"test-worker-{i}" for i, s in enumerate(institutions)}
+            reviewers = {
+                s: {"url": f"https://{s}.example", "token": f"test-review-{i}"}
+                for i, s in enumerate(institutions)
+            }
+            env.update(
+                MODEL_REVIEW_SITES=",".join(institutions),
+                HOSPITAL_WORKER_TOKENS=json.dumps(workers),
+                REVIEW_ENDPOINTS=json.dumps(reviewers),
+            )
+            enrolled = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
+            self.assertEqual(
+                json.loads(enrolled["portal"]["environment"]["HOSPITAL_WORKER_TOKENS"]), workers
+            )
+            self.assertEqual(
+                enrolled["portal"]["environment"]["MODEL_REVIEW_SITES"].split(","),
+                list(institutions),
+            )
+            self.assertEqual(
+                json.loads(enrolled["model-release"]["environment"]["REVIEW_ENDPOINTS"]), reviewers
+            )
             worker = rendered(DEPLOY / "node.yaml", DEPLOY / "secure-worker.yaml")["worker"]
-            evaluator = rendered(DEPLOY / "secure-evaluator.yaml")["evaluator"]
+            hospital = rendered(DEPLOY / "secure-evaluator.yaml")
+            evaluator = hospital["evaluator"]
+            dispatcher = hospital["evaluator-alerts"]
 
         def mounts(service):
             return {v["target"]: bool(v.get("read_only")) for v in service["volumes"]}
@@ -69,6 +108,12 @@ class SecureDeploymentTests(unittest.TestCase):
         self.assertTrue(mounts(evaluator)["/validation"])
         self.assertFalse(mounts(evaluator)["/authority"])
         self.assertFalse(mounts(evaluator)["/review-exchange"])
+        self.assertIn("evaluator-alerts", evaluator["depends_on"])
+        self.assertEqual(dispatcher["restart"], "unless-stopped")
+        self.assertEqual(mounts(dispatcher), {"/audit": False})
+        audit_volume = dispatcher["volumes"][0]["source"]
+        self.assertIn(audit_volume, [v["source"] for v in evaluator["volumes"]])
+        self.assertNotIn(audit_volume, [v["source"] for v in central["model-release"]["volumes"]])
         for service in (central["flower"], central["model-release"], worker):
             self.assertFalse(
                 {"/authority", "/validation", "/review-exchange"} & mounts(service).keys()

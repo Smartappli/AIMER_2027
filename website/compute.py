@@ -137,11 +137,7 @@ def capacity(tenant):
                 }
             rows.append(label)
     counts = ImagingJob.objects.filter(hospital=tenant).aggregate(
-        queued=Count(
-            "pk",
-            filter=Q(state=ImagingJob.State.QUEUED)
-            | Q(state=ImagingJob.State.RUNNING, expires__lte=now),
-        ),
+        queued=Count("pk", filter=ImagingJob.waiting_for_worker(now)),
         running=Count("pk", filter=Q(state=ImagingJob.State.RUNNING, expires__gt=now)),
     )
     return {

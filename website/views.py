@@ -36,7 +36,9 @@ def render_dashboard(request, member_form=None):
     if tenant.parent_hospital_id is None:
         context["teams"] = dashboard_teams(request)
     if is_owner:
-        context["running_jobs"] = tenant.imaging_jobs.filter(state=ImagingJob.State.RUNNING).count()
+        context["running_jobs"] = tenant.imaging_jobs.filter(
+            state=ImagingJob.State.RUNNING, expires__gt=timezone.now()
+        ).count()
         context["members"] = tenant.user_set.order_by("email")
         context["invitations"] = tenant.invitations.order_by("email")
         context["member_form"] = member_form if member_form is not None else MemberForm()

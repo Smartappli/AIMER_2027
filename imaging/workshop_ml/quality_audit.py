@@ -1,10 +1,12 @@
 """Persist quarantine decisions before attempting delivery to MLflow."""
 
+import argparse
 import hashlib
 import json
 import logging
 import os
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 
@@ -82,7 +84,7 @@ def deliver(client, event_id, payload):
 def flush():
     uri = os.environ.get("MLFLOW_TRACKING_URI")
     if not uri:
-        return
+        return False
     from mlflow import MlflowClient
 
     try:
@@ -94,5 +96,29 @@ def flush():
             if row:
                 deliver(MlflowClient(tracking_uri=uri), row[0], json.loads(row[1]))
                 db.execute("UPDATE alerts SET delivered=1 WHERE id=?", (row[0],))
+                return True
     except Exception as exc:
         LOG.warning("Model quality audit delivery pending (%s)", type(exc).__name__)
+    return False
+
+
+def dispatch(*, drain=False):
+    if not os.environ.get("MLFLOW_TRACKING_URI"):
+        raise SystemExit("Set MLFLOW_TRACKING_URI to the hospital tracking server")
+    while True:
+        if flush():
+            continue
+        if drain:
+            with closing(connect()) as db:
+                if db.execute("SELECT 1 FROM alerts WHERE delivered=0 LIMIT 1").fetchone():
+                    raise SystemExit(
+                        "Alerts remain in the journal. Check the tracking server and retry."
+                    )
+            return
+        time.sleep(30)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Deliver this evaluator’s queued MLflow alerts.")
+    parser.add_argument("--drain", action="store_true", help="Exit after delivering pending alerts")
+    dispatch(drain=parser.parse_args().drain)
