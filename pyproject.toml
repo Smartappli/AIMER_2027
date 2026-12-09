@@ -38,6 +38,7 @@ Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/worksho
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]
+automation = ["pyyaml==6.0.4"]
 browser = [
     "playwright==1.65.3",
 ]

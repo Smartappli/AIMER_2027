@@ -76,4 +76,6 @@ Elk ziekenhuis kan vrijgave tegenhouden. Een ontbrekende deelnemer, gewijzigd be
 
 Het BGV-circuit in Lattigo verwerkt begrensde vaste-kommagetallen (absolute waarde maximaal 32, schaal 2²⁰), met versleutelde optelling en vermenigvuldiging met een openbaar geheel getal. Elke locatie levert 1–1.000.000 goedgekeurde voorbeelden en maximaal de helft van het effectieve gewicht. De lokale training gebeurt leesbaar in het ziekenhuis. ML-DSA-65 ondertekent de berichten. BGV steunt op wiskundige roosteraannames. De functionele tests gebruiken synthetische gegevens. Voor ziekenhuisgebruik zijn onafhankelijke cryptografische beoordeling, lokale toegangscontroles en klinische validatie nodig.
 
+TLS authenticeert de coördinator. De versleutelde integratietest gebruikt een conventioneel testcertificaat. Voor kwantumveilige bescherming van de verbinding moet het ziekenhuis het onderhandelde transport en de opslag voor de beoordelaars afzonderlijk controleren.
+
 [Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

@@ -1022,6 +1022,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+automation = [
+    { name = "pyyaml" },
+]
 browser = [
     { name = "playwright" },
 ]
@@ -1050,6 +1053,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+automation = [{ name = "pyyaml", specifier = "==6.0.4" }]
 browser = [{ name = "playwright", specifier = "==1.65.3" }]
 dev = [
     { name = "coverage", specifier = "==7.18.0" },

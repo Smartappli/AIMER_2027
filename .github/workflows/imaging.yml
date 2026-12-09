@@ -1,5 +1,10 @@
 name: Imagerie
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      revision: {description: "Optional merge commit to verify", type: string}
 permissions:
   contents: read
 jobs:
@@ -14,7 +19,7 @@ jobs:
       DOCLING_TEST_IMAGE: aimer-document-indexer:ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: "${{ inputs.revision || github.sha }}"}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "0.13.13", python-version: "3.15.2"}
       - run: docker build --target document-indexer --build-arg WITH_RAG=1 -t "$DOCLING_TEST_IMAGE" .
@@ -68,12 +73,12 @@ jobs:
       OMP_NUM_THREADS: "1"
       NO_ALBUMENTATIONS_UPDATE: "1"
       YOLO_OFFLINE: "true"
-      BENCHMARK_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      BENCHMARK_COMMIT: ${{ inputs.revision || github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.revision || github.event.pull_request.head.sha || github.sha }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"

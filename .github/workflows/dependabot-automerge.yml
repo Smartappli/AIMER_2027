@@ -1,52 +1,58 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited]
+  workflow_run:
+    workflows: [CI, Imagerie]
+    types: [completed]
+    branches: ["dependabot/**"]
 
 permissions: {}
 
 jobs:
-  auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: dependabot-merge-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     permissions:
+      checks: read
+      statuses: read
       contents: write
       pull-requests: write
-    concurrency:
-      group: dependabot-auto-merge-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
+    outputs:
+      revision: ${{ steps.merge.outputs.revision }}
     steps:
-      # fetch-metadata verifies the first commit. A PR with extra commits needs manual review.
-      - name: Read signed Dependabot metadata
-        if: ${{ !github.event.pull_request.draft && github.event.pull_request.commits == 1 }}
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          github-token: ${{ github.token }}
-
-      - name: Apply the policy to the current revision
-        if: ${{ !cancelled() }}
+          # workflow_run loads this workflow and its policy from the default branch.
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {version: "0.13.13", python-version: "3.15", enable-cache: false}
+      - name: Merge the verified revision after the required checks pass
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json || '[]' }}
-        run: |
-          set -euo pipefail
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
-          if ! jq -e --arg sha "$HEAD_SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha' <<< "$pr" >/dev/null; then
-            exit 0
-          fi
+          TESTED_REVISION: ${{ github.event.workflow_run.head_sha }}
+        run: uv run --locked --only-group automation python tools/dependabot_merge.py
 
-          enabled_by=$(jq -r '.auto_merge.enabled_by.login // empty' <<< "$pr")
-          if jq -e '.draft == false and .commits == 1' <<< "$pr" >/dev/null &&
-             jq -e 'type == "array" and length > 0 and all(.[]; .updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor")' <<< "$DEPENDENCIES" >/dev/null; then
-            if [[ -z "$enabled_by" ]]; then
-              gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --auto --merge --match-head-commit "$HEAD_SHA"
-            fi
-          elif [[ "$enabled_by" == 'github-actions[bot]' ]]; then
-            gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --disable-auto
-          fi
+  verify-merge:
+    needs: merge
+    if: needs.merge.outputs.revision != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Run post-merge CI on the exact merge commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.merge.outputs.revision }}
+        run: |
+          for workflow in ci.yml imaging.yml platforms.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main -f "revision=$REVISION"
+          done

@@ -14,7 +14,7 @@ from tools import hospital_wizard, install_hospital
 
 class InstallerBrowserTests(TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.attempts = []
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(

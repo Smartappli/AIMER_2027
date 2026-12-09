@@ -1,6 +1,11 @@
 name: Native platforms
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      revision: {description: "Optional merge commit to verify", type: string}
 
 permissions:
   contents: read
@@ -22,7 +27,7 @@ jobs:
       YOLO_OFFLINE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: "${{ inputs.revision || github.sha }}"}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "0.13.13", python-version: "3.15.2"}
       - name: Start PostgreSQL 19 on Linux or macOS
