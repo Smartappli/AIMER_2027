@@ -41,7 +41,7 @@ rag = [
     "psycopg[binary]==3.3.10",
     "arxiv==4.1.1",
     "xmltodict>=0.14,<2",
-    "boto3==1.44.21",
+    "boto3==1.44.22",
     "pypdfium2>=5.10,<7",
 ]
 
