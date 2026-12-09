@@ -215,22 +215,28 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
         requests = (
             (
                 "fr",
-                "Quels modèles pour segmenter les polypes en coloscopie ?",
+                "Quels modèles pourraient segmenter les polypes colorectaux sur les images de la coloscopie ?",
                 "clinician",
                 "population",
                 "hôpital",
             ),
-            ("en", "Compare polyp segmentation in colonoscopy", "analyst", "metrics", "metric"),
+            (
+                "en",
+                "Which models could segment colorectal polyps on colonoscopy images?",
+                "analyst",
+                "metrics",
+                "metric",
+            ),
             (
                 "nl",
-                "Poliepen segmenteren bij colonoscopie",
+                "Welke modellen zouden colorectale poliepen kunnen segmenteren op colonoscopie-afbeeldingen?",
                 "researcher",
                 "external_validation",
                 "cohort",
             ),
             (
                 "de",
-                "Polypen bei der Koloskopie segmentieren",
+                "Welche Modelle könnten kolorektale Polypen auf Koloskopiebildern segmentieren?",
                 "general",
                 "annotations",
                 "Population",
@@ -299,12 +305,41 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
                     self.assertEqual(
                         bool(advice["candidates"]), status in {"provisional", "candidates"}
                     )
-            query = {"model": "unetplusplus", "annotations": "masks", "q": "noyaux"}
-            nuclei = api.post("/recommend", json=query).json()["advice"]["candidates"][0]
-            self.assertEqual(nuclei["study"]["id"], "dsb-nuclei")
-            self.assertEqual(
-                nuclei["study"]["fields"]["external_validation"]["status"], "not_documented"
-            )
+            for question in ("noyaux", "noyaux cellulaires", "cell nuclei in microscopy images"):
+                with self.subTest(question=question):
+                    query = {"model": "unetplusplus", "annotations": "masks", "q": question}
+                    nuclei = api.post("/recommend", json=query).json()["advice"]["candidates"][0]
+                    self.assertEqual(nuclei["study"]["id"], "dsb-nuclei")
+                    self.assertEqual(
+                        nuclei["study"]["fields"]["external_validation"]["status"], "not_documented"
+                    )
+
+    def test_related_literature_survives_when_the_requested_target_or_population_is_unsupported(
+        self,
+    ):
+        questions = (
+            "ulcers in colonoscopy images",
+            "retinal cells in microscopy images",
+            "retinal cell nuclei in microscopy images",
+            "polyps and ulcers in colonoscopy",
+            "colonoscopy images",
+            "polyp segmentation in a transplant cohort",
+            "polyp segmentation without colonoscopy",
+            "noyaux et lésions en microscopie",
+            "poliepen bij neonaten",
+            "Polypen und Geschwüre bei der Koloskopie",
+        )
+        with TestClient(knowledge.app) as api:
+            for question in questions:
+                with self.subTest(question=question):
+                    response = api.post(
+                        "/recommend", json={"q": question, "model": "unet", "annotations": "masks"}
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertTrue(any(model["references"] for model in result["matches"]))
+                    self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+                    self.assertEqual(result["advice"]["candidates"], [])
 
     def test_local_question_never_reaches_public_agents_or_generator(self):
         with (
@@ -329,7 +364,8 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
                 "annotations": "masks",
             }
             data = api.post("/recommend", json=query).json()
-            self.assertEqual(data["advice"]["status"], "candidates")
+            self.assertEqual(data["advice"]["status"], "insufficient_evidence")
+            self.assertFalse(data["advice"]["candidates"])
             self.assertNotIn("zephyr", str(fetch.await_args_list))
             self.assertNotIn("zephyr", str(generator.ainvoke.await_args))
             self.assertEqual(

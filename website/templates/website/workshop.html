@@ -22,9 +22,9 @@
             {% translate "Aucun traitement lancé." as empty_jobs %}
             <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}?capacity=1" data-result="{% translate 'Télécharger le résultat' %}" data-empty="{{ empty_jobs }}">
                 {% for job in jobs %}
-                    <li><div><strong>{{ job.task }}</strong><small>{{ job.label }} · {{ job.completed }}/{{ job.total }}</small>
+                    <li><div><strong>{{ job.task }}</strong><small>{{ job.label }}{% if job.total %} · {{ job.completed }}/{{ job.total }}{% endif %}</small>
                         {% if job.resource_label %}<small>{{ job.resource_label }}</small>{% endif %}
-                        <progress aria-label="{{ job.task }}" {% if job.total %}value="{{ job.completed }}" max="{{ job.total }}"{% endif %}></progress>
+                        {% if job.state == "running" or job.total %}<progress aria-label="{{ job.task }}" {% if job.total %}value="{{ job.completed }}" max="{{ job.total }}"{% endif %}></progress>{% endif %}
                         {% if job.download %}<a href="{{ job.download }}">{% translate "Télécharger le résultat" %}</a>{% endif %}</div></li>
                 {% empty %}<li>{{ empty_jobs }}</li>{% endfor %}
             </ul>

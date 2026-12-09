@@ -48,6 +48,18 @@ def approved(origin="alpha", baseline="hospital-reference", aggregate=False, cou
 
 @override_settings(WORKER_TOKENS={"alpha": "trainer"}, MODEL_REVIEW_TOKEN="release-fixture")
 class ReleaseTests(HospitalFixtures):
+    @override_settings(MODEL_REVIEW_SITES=("north-hospital", "coastal", "university"))
+    def test_release_uses_enrolled_hospital_slug_for_provenance(self):
+        self.alpha.slug = "north-hospital"
+        self.alpha.save(update_fields=["slug"])
+        assignment = self.reviewer.post(self.base + "claim/").json()["job"]
+        self.assertEqual(assignment["origin"], "north-hospital")
+        report = approved()
+        report["sites"] = dict(
+            zip(("north-hospital", "coastal", "university"), report["sites"].values(), strict=True)
+        )
+        self.assertEqual(reviews.decide(self.job.pk, assignment["lease"], report), 200)
+
     @override_settings(FEDERATION_REQUIRE_FHE=True)
     def test_secure_federation_cannot_release_an_unattested_checkpoint(self):
         self.job.task = ImagingJob.Task.FEDERATED

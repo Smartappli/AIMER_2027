@@ -18,14 +18,16 @@
                 {% for site in sites %}
                     <li><div><strong>{{ site.tenant.name }}</strong><small>{{ site.tenant.institution_label }}{% if site.tenant.parent_hospital_id %} · {{ site.tenant.parent_hospital.name }}{% endif %}</small>
                         {% if site.job %}
-                            <small>{{ site.job.get_state_display }} · {{ site.job.completed }}/{{ site.job.total }}</small>
-                            <progress aria-label="{{ site.tenant.name }}" {% if site.job.total %}value="{{ site.job.completed }}" max="{{ site.job.total }}"{% endif %}></progress>
+                            {% with progress=site.job.progress_snapshot %}
+                                <small>{{ progress.label }}{% if progress.total %} · {{ progress.completed }}/{{ progress.total }}{% endif %}</small>
+                                {% if progress.state == "running" or progress.total %}<progress aria-label="{{ site.tenant.name }}" {% if progress.total %}value="{{ progress.completed }}" max="{{ progress.total }}"{% endif %}></progress>{% endif %}
+                            {% endwith %}
                         {% elif site.declined %}<small>{% translate "Invitation déclinée" %}</small>
                         {% else %}<small>{% translate "En attente de participation" %}</small>{% endif %}</div></li>
                 {% endfor %}
             </ol>
             {% for job in aggregations %}
-                <p>{% translate "Agrégation" %} {{ job.iteration }}/{{ study.rounds }} · {{ job.get_state_display }}</p>
+                <p>{% translate "Agrégation" %} {{ job.iteration }}/{{ study.rounds }} · {{ job.progress_snapshot.label }}</p>
                 {% if organizer and job.state == "failed" and not study.cancelled %}
                     <form method="post" action="{% url 'website:study-action' study.pk %}">
                         {% csrf_token %}<button type="submit" name="action" value="retry-aggregate">{% translate "Relancer l’agrégation" %}</button>

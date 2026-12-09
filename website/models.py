@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_tenants.models import DomainMixin
 from django_tenants.utils import get_public_schema_name
@@ -54,6 +55,13 @@ class Client(TenantBase):
                 name="team_inherits_institution_type",
             ),
         ]
+
+    @property
+    def review_site(self) -> str:
+        hospital = self.parent_hospital or self
+        if hospital.slug in settings.MODEL_REVIEW_SITES:
+            return hospital.slug
+        return hospital.schema_name
 
     def save(self, *args, **kwargs):
         if (
@@ -265,6 +273,27 @@ class ImagingJob(models.Model):
     lease = models.UUIDField(null=True)
     expires = models.DateTimeField(null=True)
     created = models.DateTimeField(auto_now_add=True)
+
+    @classmethod
+    def waiting_for_worker(cls, now):
+        return models.Q(state=cls.State.QUEUED) | (
+            models.Q(state=cls.State.RUNNING)
+            & (models.Q(expires__isnull=True) | models.Q(expires__lte=now))
+        )
+
+    @property
+    def progress_snapshot(self):
+        state = self.State(self.state)
+        if state == self.State.RUNNING and (self.expires is None or self.expires <= timezone.now()):
+            state = self.State.QUEUED
+        queued = state == self.State.QUEUED
+        return {
+            "state": state,
+            "label": state.label,
+            "completed": 0 if queued else self.completed,
+            "total": 0 if queued else self.total,
+            "resources": {} if queued else self.resources,
+        }
 
     class Meta:
         indexes = [models.Index(fields=["hospital", "state", "created"], name="hospital_job_queue")]

@@ -42,7 +42,6 @@ def claim():
     job.review_lease = uuid4()
     job.review_expires = now + timedelta(minutes=30)
     job.save(update_fields=["review_lease", "review_expires"])
-    source = job.hospital.parent_hospital or job.hospital
     assignment = storage.assignment(job, actor="service:model-release")
     return {
         "id": str(job.pk),
@@ -50,7 +49,7 @@ def claim():
         "attempt": job.attempt,
         "round": job.iteration,
         "study": str(job.model_study_id or job.study or job.pk),
-        "origin": source.schema_name,
+        "origin": job.hospital.review_site,
         "dataset": job.dataset or ("federation" if job.task == job.Task.FEDERATED else "uploads"),
         "profile": "count"
         if job.task == job.Task.TRAIN_COUNTER
@@ -137,7 +136,7 @@ def decide(pk, lease, report):
             if study or job.aggregate or parent:
                 return 400
         elif not job.aggregate:
-            origin = (job.hospital.parent_hospital or job.hospital).schema_name
+            origin = job.hospital.review_site
             evidence = sites.get(origin, {})
             if (
                 type(evidence.get("samples")) is not int

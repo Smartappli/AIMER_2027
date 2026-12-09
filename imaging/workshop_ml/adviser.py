@@ -56,8 +56,13 @@ QUESTIONS = {
 # Unrecognised topics can still use the full local hybrid and ontology search.
 SUBJECTS = {
     "polyp": "polyp polyps polype polypes poliep poliepen polypen",
-    "colonoscopy": "colon colonoscopy colorectal coloscopie colonoscopie koloskopie darmspiegelung colondb",
-    "nuclei": "nuclei nucleus noyau noyaux celkernen zellkern zellkerne",
+    "colonoscopy": (
+        "colon colonoscopy colorectal colorectaux colorectale kolorektale coloscopie colonoscopie "
+        "koloskopie koloskopiebildern darmspiegelung colondb"
+    ),
+    "nuclei": "nuclei nucleus noyau noyaux celkern celkernen zellkern zellkerne zellkernen",
+    "membrane": "membrane membranes membraan membranen membran",
+    "electron": "electron électronique electronen elektronen",
     "microscopy": "microscopy microscopic microscopie microscopisch mikroskopie",
     "lung": "lung pulmonary poumon pulmonaire longen lunge lungen",
     "liver": "liver hepatic foie hepatique hépatique lever leber",
@@ -72,9 +77,56 @@ SUBJECTS = {
 }
 ALIASES = {word: term for term, words in SUBJECTS.items() for word in words.split()}
 
+# Only these words may be omitted when testing a question against a reviewed study.
+# Keep anatomy, acquisition details, demographics, negations and cohort names out
+# of this list: omitting one could turn a related paper into an unsupported claim.
+QUESTION_WORDS = frozenset(
+    """
+    a an and are as at by can could compare comparison do for from how i in is model models of on
+    or our should the them to use using what which with would you recommend recommended
+    image images imaging segmentation segment segmenting classify classification count counting
+    à au aux avec comparer comparaison de des du en et la le les l ma mon notre ou par pour
+    quel quels quelle quelles pourraient sur un une utiliser recommander modèle modèles imagerie segmenter
+    compter classer classification comptage dénombrement
+    aan als bij dat de een en het in met mijn model modellen of om ons op te van voor welk welke
+    vergelijken gebruiken aanbevelen beelden afbeeldingen beeldvorming segmentatie segmenteren tellen classificeren zouden kunnen
+    am auf aus bei das dem den der des die ein eine einer eines für im in ist mit modell modelle
+    oder um und von zu welche welches welchen könnten vergleichen empfehlen verwenden bild bilder bildern
+    bildgebung segmentierung segmentieren klassifikation klassifizieren zählen zählung
+    """.split()
+)
+# A modality or population alone does not identify what is being segmented or
+# classified. ImageNet and VOC name the specific supervised benchmarks on the cards.
+TARGETS = {"polyp", "nuclei", "membrane", "lung", "liver", "imagenet", "voc"}
+SUBJECT_PHRASES = {
+    "cell nuclei": "nuclei",
+    "cell nucleus": "nuclei",
+    "noyaux cellulaires": "nuclei",
+    "noyau cellulaire": "nuclei",
+    "cell membranes": "membrane",
+    "cell membrane": "membrane",
+    "membranes cellulaires": "membrane",
+    "membrane cellulaire": "membrane",
+    "imagenet 2012": "imagenet",
+    "pascal voc 2007": "voc",
+    "pascal voc": "voc",
+}
+PHRASE_PATTERN = re.compile(r"\b(?:" + "|".join(map(re.escape, SUBJECT_PHRASES)) + r")\b")
+
 
 def subjects(text):
     return {ALIASES[word] for word in re.findall(r"[^\W_]+", text.casefold()) if word in ALIASES}
+
+
+def requested_subjects(topic):
+    if not topic:
+        return set()  # An explicit model lookup may show its reviewed benchmark studies.
+    normalized = PHRASE_PATTERN.sub(lambda m: SUBJECT_PHRASES[m[0]], topic.casefold())
+    words = re.findall(r"[^\W_]+", normalized)
+    if any(word not in ALIASES and word not in QUESTION_WORDS for word in words):
+        return None
+    requested = subjects(normalized)
+    return requested if requested & TARGETS else None
 
 
 def shortlist(context, matches):
@@ -96,10 +148,8 @@ def shortlist(context, matches):
     if annotations not in {expected, "unknown"}:
         return answer
     topic = context.get("question", "") or context.get("public_query", "")
-    requested = subjects(topic)
-    if topic and not requested:
-        # A specific but unrecognised use case stays a bibliography search. Generic
-        # architecture papers cannot establish that its population has been studied.
+    requested = requested_subjects(topic)
+    if requested is None:
         answer["status"] = "insufficient_evidence"
         return answer
     for candidate in matches:

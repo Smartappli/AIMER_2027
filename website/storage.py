@@ -139,7 +139,7 @@ def assignment(job, actor=None):
         "dataset": job.dataset,
         "contributions": [
             {
-                "site": (site_job.hospital.parent_hospital or site_job.hospital).schema_name,
+                "site": site_job.hospital.review_site,
                 "url": signed(s3, "get_object", checkpoint_key(site_job)),
                 "samples": site_job.review["samples"],
             }

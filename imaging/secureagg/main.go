@@ -26,6 +26,9 @@ const modulus = 1125899904679937
 const maxCoordinates = 1 << 29
 const quantization = 1 << 20
 
+// Exit code 2 lets the release worker distinguish a rejected signature from an I/O failure.
+var errInvalidSignature = errors.New("invalid hospital signature")
+
 func check(err error) {
 	if err != nil {
 		panic(err)
@@ -102,7 +105,10 @@ func identity(op string, a []string) {
 		require(len(a) == 3, "verify PUBLIC MESSAGE SIGNATURE")
 		pk, err := mldsa.NewPublicKey(p, small(a[0], int64(p.PublicKeySize())))
 		check(err)
-		check(mldsa.Verify(pk, small(a[1], 1<<20), small(a[2], int64(p.SignatureSize())), &mldsa.Options{Context: "AIMER-secure-FedAvg-v1"}))
+		message, signature := small(a[1], 1<<20), small(a[2], 1<<20)
+		if mldsa.Verify(pk, message, signature, &mldsa.Options{Context: "AIMER-secure-FedAvg-v1"}) != nil {
+			panic(errInvalidSignature)
+		}
 	}
 }
 func keys(p bgv.Parameters, op string, a []string) {
@@ -302,6 +308,9 @@ func main() {
 	defer func() {
 		if err := recover(); err != nil {
 			fmt.Fprintln(os.Stderr, "secure aggregation:", err)
+			if err == errInvalidSignature {
+				os.Exit(2)
+			}
 			os.Exit(1)
 		}
 	}()

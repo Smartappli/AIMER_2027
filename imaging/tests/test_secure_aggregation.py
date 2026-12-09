@@ -1,24 +1,26 @@
 """Defensive failure cases for the hospital release boundary."""
 
+import base64
 import json
 import os
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import torch
 from PIL import Image
 from review_fixtures import SITES, segmentation_policies
 
+from workshop_ml import release, training
 from workshop_ml import secure_protocol as protocol
 from workshop_ml import secure_round as rounds
-from workshop_ml import training
 from workshop_ml.federation import dataset_at_site
 from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
@@ -68,6 +70,71 @@ class SecureAggregationTests(unittest.TestCase):
             self.root / local,
             timeout=12,
         )
+
+    def test_invalid_signature_quarantines_release_and_journals_alert(self):
+        x = self.session("signatures")
+        x.announce("alpha", self.root / "alpha/signing.key", "release", {"model": "a" * 64})
+        record = x.public / "alpha.release.json"
+        signed = json.loads(record.read_bytes())
+        signature = bytearray(base64.b64decode(signed["signature"]))
+        signature[0] ^= 1
+        signed["signature"] = base64.b64encode(signature).decode()
+        record.write_bytes(protocol.canonical(signed))
+        job = dict(
+            id="synthetic",
+            study="study",
+            attempt=1,
+            round=1,
+            profile=rounds.PROFILE,
+            policy="v1",
+            origin="alpha",
+            aggregate=False,
+            dataset="federation",
+            previous_policies={},
+            candidate="frozen",
+            parent_model=None,
+            contributions=[],
+            task="federated",
+            lease="one",
+        )
+        portal = Mock()
+        portal.post.return_value.json.return_value = {"job": job}
+        with (
+            patch.dict(
+                os.environ,
+                FHE_ROSTER=str(self.root / "roster"),
+                FHE_PUBLIC_EXCHANGE=str(x.public.parent),
+            ),
+            patch.object(
+                release,
+                "download",
+                side_effect=lambda _, url, path: path.write_bytes(self.parent.read_bytes()),
+            ),
+        ):
+            self.assertTrue(release.poll(portal, Mock()))
+        posted = portal.post.call_args.kwargs["json"]["report"]
+        self.assertEqual(posted["decision"], "quarantine")
+        self.assertEqual(posted["digest"], file_hash(self.parent))
+        self.assertEqual(set(posted["sites"]), set(SITES))
+        self.assertTrue(
+            all(s["reasons"] == ["invalid_secure_release"] for s in posted["sites"].values())
+        )
+        from workshop_ml.quality_audit import connect
+
+        with closing(connect()) as db:
+            row = db.execute("SELECT payload, delivered FROM alerts").fetchone()
+            self.assertEqual(json.loads(row[0])["report"], posted)
+            self.assertEqual(row[1], 0)
+
+        with patch.object(
+            subprocess, "run", side_effect=subprocess.CalledProcessError(1, ["aimer-fhe"])
+        ):
+            with self.assertRaises(subprocess.CalledProcessError):
+                x.read(record, "alpha", "release")
+        for malformed in ([], {"message": {}, "signature": ""}):
+            record.write_bytes(protocol.canonical(malformed))
+            with self.assertRaises(ValueError):
+                x.read(record, "alpha", "release")
 
     @unittest.skipUnless(os.name == "posix", "POSIX shared group permissions")
     def test_published_records_are_readable_by_the_enrolled_exchange_group(self):

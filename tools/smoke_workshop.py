@@ -75,7 +75,7 @@ def main():
         "OMP_NUM_THREADS": "1",
         "AWS_EC2_METADATA_DISABLED": "true",
     }
-    with ExitStack() as stack, TemporaryDirectory() as tmp:
+    with TemporaryDirectory() as tmp, ExitStack() as stack:
         db, env["PGPORT"] = docker_service(
             stack,
             "postgres:19",
@@ -186,12 +186,15 @@ for name in json.loads(os.environ['HOSPITAL_WORKER_TOKENS']):
         )
 
         def stop(app):
-            if os.name == "nt" and app.poll() is None:
-                subprocess.run(
+            if app.poll() is not None:
+                return
+            if os.name == "nt":
+                result = subprocess.run(
                     ["taskkill", "/PID", str(app.pid), "/T", "/F"],
-                    check=True,
                     stdout=subprocess.DEVNULL,
                 )
+                if result.returncode and app.poll() is None:
+                    result.check_returncode()
             else:
                 app.terminate()
             app.wait(timeout=15)

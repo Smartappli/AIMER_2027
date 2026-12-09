@@ -30,9 +30,14 @@ def digest(value):
 
 
 def crypto(operation, *files):
-    subprocess.run(
-        [os.environ.get("AIMER_FHE_BIN", "aimer-fhe"), operation, *map(str, files)], check=True
-    )
+    try:
+        subprocess.run(
+            [os.environ.get("AIMER_FHE_BIN", "aimer-fhe"), operation, *map(str, files)], check=True
+        )
+    except subprocess.CalledProcessError as exc:
+        if operation == "verify" and exc.returncode == 2:
+            raise ValueError("Invalid hospital signature") from exc
+        raise
 
 
 def small(path, limit=1 << 20):
@@ -124,8 +129,15 @@ class Exchange:
 
     def read(self, path, site, stage):
         item = json.loads(small(path))
-        message = item["message"]
-        if (message["session"], message["site"], message["stage"]) != (self.session, site, stage):
+        if not isinstance(item, dict) or not isinstance(item.get("signature"), str):
+            raise ValueError("Invalid signed round envelope")
+        message = item.get("message")
+        if (
+            not isinstance(message, dict)
+            or not isinstance(message.get("payload"), dict)
+            or (message.get("session"), message.get("site"), message.get("stage"))
+            != (self.session, site, stage)
+        ):
             raise ValueError("Invalid signed round context")
         with tempfile.TemporaryDirectory(dir=self.local) as folder:
             body, sig = Path(folder) / "body", Path(folder) / "signature"

@@ -38,19 +38,20 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./.github/scripts/start-postgres-windows.ps1
+      - name: Set up the Windows C++ toolchain for cryptography and imaging
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
       - name: Build the native cryptography backend
-        if: runner.os != 'Windows'
         shell: bash
         run: |
           sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
           echo "OQS_INSTALL_PATH=$RUNNER_TEMP/oqs" >> "$GITHUB_ENV"
+      - name: Verify the native medical-record algorithms
+        run: uv run --locked python -m unittest -v tools.check_native_pqc
       - name: Test the Django portal
         run: uv run --locked python manage.py test --noinput
       - name: Test three hospital queues and the graphical installer in Chrome
         run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
-      - name: Set up the Windows C++ toolchain for the imaging dependencies
-        if: runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
       - name: Test native CPU imaging and worker scheduling
         working-directory: imaging
         env: {PYTHONPATH: tests}

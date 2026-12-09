@@ -41,28 +41,26 @@ async def require_owner(request):
 async def recent_jobs(hospital):
     result = []
     async for job in ImagingJob.objects.filter(hospital=hospital).order_by("-created")[:50]:
+        progress = job.progress_snapshot
+        device = (
+            job.get_compute_preference_display()
+            if progress["state"] == ImagingJob.State.QUEUED
+            else job.device
+        )
         result.append(
             {
+                **progress,
                 "id": str(job.pk),
                 "task": job.get_task_display(),
-                "state": job.state,
-                "label": job.get_state_display(),
-                "completed": job.completed,
-                "total": job.total,
                 "attempt": job.attempt,
-                "resources": job.resources,
-                "resource_label": resource_label(job),
+                "resource_label": resource_label(device, progress["resources"]),
                 "download": reverse("website:result", args=[job.pk]) if job.state == "done" else "",
             }
         )
     return result
 
 
-def resource_label(job):
-    values = job.resources
-    device = job.device or (
-        str(job.get_compute_preference_display()) if job.state == "queued" else ""
-    )
+def resource_label(device, values):
     text = _("Device %(device)s") % {"device": device} if device else ""
     if not values:
         return text
@@ -423,14 +421,24 @@ async def evidence(request):
                         f"{settings.KNOWLEDGE_URL}/recommend", json=params
                     )
                     response.raise_for_status()
-                    answer = response.json()
-            except httpx.HTTPError, ValueError:
+                    result = response.json()
+                    if not isinstance(result, dict):
+                        raise ValueError("Expected a recommendation object")
+                    answer = result
+            except httpx.RequestError:
+                status = 503
+            except httpx.HTTPStatusError as failure:
+                status = 503 if failure.response.is_server_error else 502
+            except ValueError, RecursionError:
+                status = 502
+            if status != 200:
                 error = _("Le catalogue est temporairement indisponible.")
             if selected:
                 try:
                     workspace_answer = await sync_to_async(workspace_search.retrieve)(
                         request.tenant, user, selected, private_query
                     )
+                    status = 200
                 except workspace_search.SourceUnavailable:
                     error, status = _("The institutional source could not be verified."), 503
     return await sync_to_async(render)(

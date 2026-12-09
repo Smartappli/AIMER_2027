@@ -1,9 +1,11 @@
+from datetime import timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client as Browser
 from django.test import override_settings
+from django.utils import timezone
 from django.utils.translation import override
 from django_tenants.utils import schema_context, schema_exists
 from tenant_users.permissions.models import UserTenantPermissions
@@ -27,7 +29,10 @@ class HospitalTeamTests(HospitalFixtures):
         member = self.login(self.member, "radiologie.alpha.localhost")
         for space in (self.alpha, self.radio, self.beta):
             ImagingJob.objects.create(
-                hospital=space, task=ImagingJob.Task.COUNT, state=ImagingJob.State.RUNNING
+                hospital=space,
+                task=ImagingJob.Task.COUNT,
+                state=ImagingJob.State.RUNNING,
+                expires=timezone.now() + timedelta(minutes=5),
             )
         self.assertEqual(owner.get("/").context["running_jobs"], 1)
         self.assertNotContains(

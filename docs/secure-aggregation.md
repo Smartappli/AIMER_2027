@@ -65,9 +65,17 @@ Use the [worker overlay](../deploy/hospital/secure-worker.yaml) as the installed
 
 Set absolute host paths for each role in a private environment file. `FHE_ENROLLMENT_DIR` contains only the approved `roster.json`, `seed.safetensors` and `flower-ca.pem`. `FHE_PUBLIC_DIR` is shared by the study. `FHE_INBOX_DIR` connects one trainer and its evaluator. Only the three evaluators share `FHE_REVIEW_DIR`. Each evaluator also needs its own `FHE_AUTHORITY_DIR`, `FHE_VALIDATION_DIR`, enrolled `REVIEW_SITE` and authorized `MLFLOW_TRACKING_URI`. The coordinator needs its study-network IP as `FHE_BIND_ADDRESS` and its own `FHE_TLS_DIR` containing `server.pem` and `server.key`. Set `FLOWER_STUDY` and `FLOWER_ROUNDS` to match the roster. Provision the shared mounts over authenticated, encrypted storage before starting.
 
+In the central environment file, set `MODEL_REVIEW_SITES` to the three enrolled subdomain names, separated by commas, for example `north-hospital,university-centre,research-clinic`. Set `HOSPITAL_WORKER_TOKENS` to a private JSON object mapping each PostgreSQL schema name (such as `north_hospital`) to its own worker token. For ordinary model reviews, `REVIEW_ENDPOINTS` maps each enrolled subdomain name to an evaluator object with `url` and `token` fields. On an external domain, set `INTERNAL_PORTAL_URL` to the HTTPS address of the portal reachable by the release verifier. The local demo uses Alpha, Beta and Gamma by default.
+
 ```sh
 docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm evaluator
 docker compose --env-file /private/central.env -f compose.yaml -f deploy/hospital/secure-coordinator.yaml --profile federation up -d --build portal model-release flower
+```
+
+The evaluator starts `evaluator-alerts` on its own host. It shares the local `evaluator-audit` volume with the evaluator and keeps retrying every 30 seconds if MLflow is offline. Keep this volume when stopping services. Set `MLFLOW_TRACKING_TOKEN` if the tracking server requires a token. For installations that previously wrote `/authority/quality.sqlite3`, run the following command on that evaluator host after MLflow is available. It exits successfully when the old journal has no pending alerts.
+
+```sh
+docker compose --project-directory . --env-file /private/evaluator.env -f deploy/hospital/secure-evaluator.yaml run --build --rm --no-deps -e QUALITY_AUDIT_DB=/authority/quality.sqlite3 evaluator python -m workshop_ml.quality_audit --drain
 ```
 
 ## Failure, recovery and security limits

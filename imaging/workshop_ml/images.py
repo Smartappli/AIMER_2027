@@ -78,7 +78,11 @@ def open_image(path, mask=False):
 
             def crop(z, x, y, w, h):
                 area = img.crop((x, y, x + w, y + h))
-                return np.asarray(area.convert("RGB") if area.mode in ("RGBA", "CMYK") else area)
+                if area.mode == "LA":
+                    area = area.getchannel("L")
+                elif area.mode in ("RGBA", "CMYK") or (area.mode == "P" and not mask):
+                    area = area.convert("RGB")
+                return np.asarray(area)
 
             yield Source(*img.size, 1, crop)
 

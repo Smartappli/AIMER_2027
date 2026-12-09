@@ -2,6 +2,7 @@
 
 import logging
 import os
+import subprocess
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -92,7 +93,7 @@ def main():
             try:
                 if poll(portal, files):
                     continue
-            except (OSError, ValueError, httpx.HTTPError) as error:
+            except (OSError, ValueError, httpx.HTTPError, subprocess.CalledProcessError) as error:
                 LOG.error("Release review pending (%s)", type(error).__name__)
             time.sleep(3)
 

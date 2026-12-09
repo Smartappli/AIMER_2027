@@ -68,6 +68,46 @@ class InventoryTests(SimpleTestCase):
 
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class TenantComputeTests(HospitalFixtures):
+    def test_expired_leases_return_to_the_visible_queue_and_can_be_reclaimed(self):
+        now = timezone.now()
+        for tenant, owner, token, expiry in (
+            (self.alpha, self.alice, "first", now - timedelta(seconds=1)),
+            (self.beta, self.bob, "second", None),
+            (self.gamma, self.carol, "third", now + timedelta(minutes=5)),
+        ):
+            with self.subTest(tenant=tenant.schema_name):
+                job = ImagingJob.objects.create(
+                    hospital=tenant,
+                    state="running",
+                    task="segment",
+                    attempt=1,
+                    completed=4,
+                    total=9,
+                    expires=expiry,
+                    device="cpu",
+                    resources={"wall_seconds": 3, "cpu_percent": 20, "cpu_seconds": 1},
+                )
+                owner_ui = self.login(owner, tenant.get_primary_domain().domain)
+                active = tenant.pk == self.gamma.pk
+                self.assertEqual(owner_ui.get("/").context["running_jobs"], int(active))
+                snapshot = owner_ui.get("/workshop/progress/?capacity=1").json()
+                self.assertEqual(snapshot["capacity"]["running"], int(active))
+                self.assertEqual(snapshot["capacity"]["queued"], int(not active))
+                self.assertEqual(len(snapshot["jobs"]), 1)
+                row = snapshot["jobs"][0]
+                self.assertEqual(row["id"], str(job.pk))
+                self.assertEqual(row["state"], "running" if active else "queued")
+                self.assertEqual((row["completed"], row["total"]), (4, 9) if active else (0, 0))
+                self.assertEqual(row["resources"], job.resources if active else {})
+                self.assertContains(owner_ui.get("/workshop/"), "<progress", count=int(active))
+                with patch.object(storage, "client"):
+                    claimed = self.claim(tenant.schema_name, token, report()).json()["job"]
+                if active:
+                    self.assertIsNone(claimed)
+                else:
+                    self.assertEqual((claimed["id"], claimed["attempt"]), (str(job.pk), 2))
+                    self.assertEqual(owner_ui.get("/").context["running_jobs"], 1)
+
     def test_status_checks_the_authenticated_site_without_claiming_work(self):
         api = "/api/v1/worker/status/?node=radiology"
         queued = ImagingJob.objects.create(hospital=self.alpha, task="segment", state="queued")
