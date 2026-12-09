@@ -20,7 +20,7 @@ services:
       QDRANT__TELEMETRY_DISABLED: "true"
     volumes: [knowledge-vectors:/qdrant/storage]
   neo4j:
-    image: neo4j:5.26.34-community@sha256:0bf0ec1c55ca60ea3841fe33615921909b3dd355cd77c1f37ef121fb7192cc88
+    image: neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f
     restart: unless-stopped
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?}
