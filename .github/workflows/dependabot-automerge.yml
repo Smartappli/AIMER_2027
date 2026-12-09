@@ -2,7 +2,7 @@ name: Dependabot auto-merge
 
 on:
   workflow_run:
-    workflows: [CI, Imagerie]
+    workflows: [CI, Imagerie, Native platforms]
     types: [completed]
     branches: ["dependabot/**"]
 

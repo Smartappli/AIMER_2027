@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Smartappli/AIMER_2027/security/advisories/new
+    about: Send a confidential report to the maintainers.
+  - name: Ask a workshop question
+    url: https://github.com/Smartappli/AIMER_2027/discussions
+    about: Discuss installation, study design or using the workshop with synthetic examples.
