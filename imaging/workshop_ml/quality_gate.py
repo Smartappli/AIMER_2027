@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from .quality_data import file_hash
-from .review_evidence import has_provenance, release_decision, valid_site
+from .review_evidence import has_provenance, record_corroboration, release_decision, valid_site
 from .validation import alias, evaluate, relative_update
 
 
@@ -150,6 +150,7 @@ def assess(context, candidate, parent=None, contributions=(), *, send=None):
         reports = send(context, candidate, parent, sites, folder)
         if set(reports) != set(sites):
             raise ValueError("Missing site review")
+        record_corroboration(reports)
         result = {
             "digest": file_hash(candidate),
             "sites": reports,

@@ -10,9 +10,9 @@ PRIORS = (0.24, 0.30, 0.19)
 HERE = Path(__file__).parent
 
 
-def generate(directory):
-    assignment = np.random.default_rng(20270411)
-    measurements = np.random.default_rng(20270412)
+def generate(directory, *, seed=20270411):
+    assignment = np.random.default_rng(seed)
+    measurements = np.random.default_rng(seed + 1)
     episodes = [((), False, "none", i % 3 == 0) for i in range(48)]
     categories = ("frequency", "coding", "other")
     for i in range(24):

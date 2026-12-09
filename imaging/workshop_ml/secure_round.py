@@ -15,7 +15,13 @@ from safetensors.torch import load_file, save_file
 from .averaging import DATA_FIELDS
 from .quality_audit import flush, record
 from .quality_data import file_hash, metadata
-from .review_evidence import has_provenance, valid_site
+from .review_evidence import (
+    corroborated_metrics,
+    has_provenance,
+    release_decision,
+    valid_site,
+    valid_warnings,
+)
 from .secure_protocol import Exchange, crypto, digest, enroll, publish, roster
 from .training import network, save_model_state
 from .validation import evaluate
@@ -124,6 +130,22 @@ def exchange(enrollment, number, parent, public, folder):
     )
 
 
+def aggregate_evidence(x, assessments, model_digest, transcript):
+    reports = {}
+    for site, assessment in zip(x.sites, assessments, strict=True):
+        evidence = assessment["evidence"]
+        if (
+            assessment["model"] != model_digest
+            or assessment["transcript"] != transcript
+            or not valid_site(evidence, ("dice",))
+            or evidence.get("policy_digest") != x.enrollment["sites"][site]["policy_digest"]
+            or evidence["reasons"]
+        ):
+            raise ValueError("Incomplete independent release evidence")
+        reports[site] = evidence
+    return reports
+
+
 class HospitalPeer:
     def __init__(self, x, site, state, inbox, review, policy_root, parent, model):
         self.x, self.site, self.key = x, site, state / "signing.key"
@@ -177,6 +199,39 @@ class HospitalPeer:
         record(self.context, report)
         flush()
 
+    def check_corroboration(self, checksum, reports, local):
+        metrics = corroborated_metrics(reports)
+        if metrics:
+            reasons = [f"corroborated.{metric}" for metric in sorted(metrics)]
+            self.quarantine(checksum, {**local, "reasons": reasons})
+            raise ValueError("Independent holdouts corroborate a model regression")
+
+    def review_candidates(self, candidates, local):
+        # Position zero describes the seed, followed by one candidate per enrolled site.
+        binding = digest(candidates)
+        self.announce(
+            "review",
+            {"candidates": binding, "warnings": [r.get("holdout_warnings", []) for r in local]},
+            private=True,
+        )
+        votes = {s: self.x.signed(s, "review", self.review) for s in self.x.sites}
+        for vote in votes.values():
+            warnings = vote.get("warnings")
+            if (
+                vote.get("candidates") != binding
+                or not isinstance(warnings, list)
+                or len(warnings) != len(local)
+                or not all(valid_warnings(w, ("dice",)) for w in warnings)
+            ):
+                raise ValueError("Incomplete or inconsistent independent candidate reviews")
+        checksums = [self.x.baseline, *(c["candidate"] for c in candidates)]
+        for index, checksum in enumerate(checksums):
+            reports = {
+                s: {"holdout_warnings": vote["warnings"][index]} for s, vote in votes.items()
+            }
+            self.check_corroboration(checksum, reports, local[index])
+        return digest(votes)
+
     def run(self):
         x = self.x
         # Exclusive, persistent per-roster/round claim, even when a previous run crashed.
@@ -195,7 +250,7 @@ class HospitalPeer:
 
     def review_round(self):
         x, site = self.x, self.site
-        self.check("seed", self.parent, seed=x.number == 1, aggregate=True)
+        seed_evidence = self.check("seed", self.parent, seed=x.number == 1, aggregate=True)
         secret, share = x.local / "round.key", x.local / "key.share"
         crypto("keyshare", x.seed, secret, share)
         self.announce("setup", {"share": x.put(share)})
@@ -210,13 +265,11 @@ class HospitalPeer:
         self.announce("candidate", {"candidate": checksum, "samples": samples}, private=True)
         candidates = [x.signed(s, "candidate", self.review) for s in x.sites]
         paths = [x.get(c["candidate"], self.review) for c in candidates]
-        for s, path in zip(x.sites, paths, strict=True):
-            if s != site:
-                self.check(s, path)
-        reviews = digest(candidates)
-        self.announce("review", {"candidates": reviews}, private=True)
-        if any(x.signed(s, "review", self.review) != {"candidates": reviews} for s in x.sites):
-            raise ValueError("Reviewers disagree about candidate identities")
+        local = [
+            approved if s == site else self.check(s, path)
+            for s, path in zip(x.sites, paths, strict=True)
+        ]
+        reviews = self.review_candidates(candidates, [seed_evidence, *local])
         values, cipher = x.local / "fixed", x.local / "encrypted"
         encode_candidate(paths[x.sites.index(site)], self.parent, self.names, samples, values)
         crypto("encrypt", pk, values, cipher)
@@ -266,13 +319,16 @@ class HospitalPeer:
         if not same_model(model, proposed):
             raise ValueError("Aggregate checkpoint differs from the verified sum")
         evidence = self.check("aggregate", proposed, aggregate=True)
+        model_digest = file_hash(proposed)
         self.announce(
             "assessment",
-            {"model": file_hash(proposed), "transcript": transcript, "evidence": evidence},
+            {"model": model_digest, "transcript": transcript, "evidence": evidence},
         )
         assessments = [x.signed(s, "assessment") for s in x.sites]
+        reports = aggregate_evidence(x, assessments, model_digest, transcript)
+        self.check_corroboration(model_digest, reports, evidence)
         release = {
-            "model": file_hash(proposed),
+            "model": model_digest,
             "transcript": transcript,
             "assessments": digest(assessments),
         }
@@ -433,16 +489,9 @@ def release_receipt(context, candidate, folder):
             or any(x.signed(s, "consent") != {"transcript": first["transcript"]} for s in x.sites)
         ):
             raise ValueError("Invalid signed release history")
-        for s, a in zip(x.sites, assessments, strict=True):
-            e = a["evidence"]
-            if (
-                a["model"] != first["model"]
-                or a["transcript"] != first["transcript"]
-                or not valid_site(e, ("dice",))
-                or e["reasons"]
-                or e["policy_digest"] != enrollment["sites"][s]["policy_digest"]
-            ):
-                raise ValueError("Incomplete independent release evidence")
+        reports = aggregate_evidence(x, assessments, first["model"], first["transcript"])
+        if release_decision(reports) != "approved":
+            raise ValueError("Independent holdouts rejected the signed final aggregate")
         parent = first["model"]
     if file_hash(candidate) != parent:
         raise ValueError("Submitted file differs from the signed final aggregate")
@@ -454,7 +503,7 @@ def release_receipt(context, candidate, folder):
         "digest": parent,
         "baseline": enrollment["baseline"],
         "policy": enrollment["policy"],
-        "sites": {s: a["evidence"] for s, a in zip(x.sites, assessments, strict=True)},
+        "sites": reports,
         "samples": sum(counts),
         "secure_round": x.session,
     }

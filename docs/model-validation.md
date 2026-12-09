@@ -45,6 +45,11 @@ The policy has these required fields. Provision it before submitting a training 
 | holdout | Records with pseudonymous patient and device aliases, image and image_sha256. Segmentation adds mask and mask_sha256. Detection adds planes with per-plane arrays of class index and pixel-space boxes [class,x0,y0,x1,y1]. |
 | limits | Nonnegative bounds for class_shift, relative_update and the permitted performance changes (dice for segmentation, recall and mae for counting). The study team must validate these values and establish adequate holdout sizes. |
 | count_options | Optional fixed counting parameters, including confidence, tile, overlap_px and iou. Record these with the approved protocol. |
+| `corroboration` | Optional lower threshold for a change in a holdout metric. For example, with `limits.dice` set to 0.055, `{"dice": 0.0275}` gives a warning when the Dice score drops by more than 0.0275. |
+
+A candidate goes into quarantine when two different hospitals flag the same metric on that candidate. Several scanners at one hospital count as one vote. One hospital exceeding its hard limit still blocks release. Enroll the thresholds in each site’s signed-off study policy before training. The synthetic benchmark also raises its class-frequency and update-norm limits. A change that crosses only an old limit may therefore escape review. Check these limits on independently reviewed local cases.
+
+For a study with three independent reviewers, the concordance profile accepts two warning levels for the same metric. With a hard Dice limit of 0.06, `{"dice": {"two_sites": 0.04, "three_sites": 0.02}}` blocks a candidate when two hospitals each lose more than 0.04 or all three lose more than 0.02. A loss above 0.06 at one hospital still blocks release.
 
 Use the same canonical training inventory implementation as the trainer in `workshop_ml.quality_data`. Review the actual population, labels and data rights independently. Digests bind the reviewed inventory to the bytes seen by training. The smoke fixtures illustrate a complete synthetic enrollment for both model types. Holdouts, identities and raw images remain at the evaluating institution.
 

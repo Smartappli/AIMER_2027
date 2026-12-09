@@ -21,6 +21,19 @@ class ThreeHospitalBenchmarkTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.policy = bench.read(bench.COHORT / "policy.json")["sites"]
 
+    def test_release_policy_improves_detection_and_clean_rounds_on_frozen_panel(self):
+        baseline = bench.metrics(bench.measure(policy_path=bench.COHORT / "policy.json")["quality"])
+        candidate = bench.metrics(bench.measure()["quality"])
+        for key, events in (("rounds.detection", 31), ("rounds.false_positive", 10)):
+            self.assertEqual((baseline[key + ".events"], baseline[key + ".total"]), (events, 48))
+        for group in ("subtle.detection", "coordinated.detection"):
+            self.assertEqual(candidate[group + ".total"], baseline[group + ".total"])
+            self.assertGreater(candidate[group + ".events"], baseline[group + ".events"])
+        self.assertEqual(candidate["rounds.false_positive.total"], 48)
+        self.assertLess(
+            candidate["rounds.false_positive.events"], baseline["rounds.false_positive.events"]
+        )
+
     def test_blind_replay_and_hand_scored_incidents(self):
         cases = [
             ("clean", (), ()),
@@ -75,6 +88,7 @@ class ThreeHospitalBenchmarkTests(unittest.TestCase):
         self.assertEqual(quality["strata"]["benign_case_mix"]["rate"], 1)
         self.assertIsNone(quality["strata"]["category_frequency"]["rate"])
         self.assertEqual(report["protocol"]["scope"], "external")
+        self.assertNotIn("synthetic_alert_bits", report)
         self.assertEqual(bench.rate(0, 10)["low95"], 0)
         self.assertEqual(bench.rate(10, 10)["high95"], 1)
         self.assertAlmostEqual(bench.rate(5, 10)["low95"], 0.23659, places=4)
@@ -156,3 +170,69 @@ class ThreeHospitalBenchmarkTests(unittest.TestCase):
             )[0].info.status,
             "FAILED",
         )
+
+    def test_compare_two_policies_on_identical_replication_in_mlflow(self):
+        uri = "sqlite:///" + (self.root / "tracking.db").as_posix()
+        client = MlflowClient(tracking_uri=uri)
+        self.addCleanup(client._tracking_client.store.engine.dispose)
+        baseline_path = self.root / "original" / "run.json"
+        common = ["--replication-seed", "20270413", "--tracking-uri", uri]
+        with redirect_stdout(io.StringIO()), patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
+            bench.main(
+                [
+                    *common,
+                    "--policy",
+                    str(bench.COHORT / "policy.json"),
+                    "--output",
+                    str(baseline_path.parent),
+                ]
+            )
+            bench.main(
+                [
+                    *common,
+                    "--compare-baseline",
+                    str(baseline_path),
+                    "--output",
+                    str(self.root),
+                ]
+            )
+        baseline = bench.read(baseline_path)
+        candidate = bench.read(self.root / "run.json")
+        stored = client.get_run(candidate["mlflow_run_id"])
+        self.assertEqual(stored.info.status, "FINISHED")
+        self.assertEqual(stored.data.params["baseline_run_id"], baseline["mlflow_run_id"])
+        self.assertNotEqual(
+            stored.data.params["baseline_policy_sha256"],
+            stored.data.params["candidate_policy_sha256"],
+        )
+        self.assertIsNone(bench.previous([baseline], candidate))
+        for group in ("subtle.detection", "coordinated.detection", "rounds.false_positive"):
+            results = candidate["comparison"]["rates"][group]
+            old, new = (bench.metrics(row["quality"]) for row in (baseline, candidate))
+            self.assertEqual(
+                results["new_alerts"] - results["cleared_alerts"],
+                new[group + ".events"] - old[group + ".events"],
+            )
+            self.assertAlmostEqual(
+                stored.data.metrics[f"comparison.{group}.delta_pp"],
+                100 * (new[group + ".rate"] - old[group + ".rate"]),
+            )
+        self.assertIn("Same-panel comparison", (self.root / "summary.md").read_text())
+        self.assertEqual(candidate["protocol"]["replication_seed"], 20270413)
+        historical = {k: v for k, v in baseline.items() if k != "synthetic_alert_bits"}
+        self.assertNotIn(
+            "new_alerts", bench.comparison(candidate, historical)["rates"]["subtle.detection"]
+        )
+        for changed in (
+            {"observations.csv": "changed"},
+            {"adjudication.csv": "changed"},
+            {"scoring_revision": 999},
+            {"scope": "external"},
+            {"replication_seed": 1},
+        ):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                bench.comparison(
+                    candidate, {**baseline, "protocol": {**baseline["protocol"], **changed}}
+                )
+        with self.assertRaises(ValueError):
+            bench.measure(self.root, replication_seed=1)
