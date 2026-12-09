@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 import yaml
 
@@ -13,6 +14,10 @@ REQUIRED = {
     "Contrôles prek",
     "Tests Django sur trois hôpitaux",
     "Tests imagerie et benchmark de comptage",
+    "Docling OCR and evidence cells",
+    "Workshop on ubuntu-24.04",
+    "Workshop on macos-15",
+    "Workshop on windows-2025",
 }
 
 
@@ -91,6 +96,27 @@ def api(path, *args):
     return json.loads(result.stdout)
 
 
+def ready_to_merge(repo, number):
+    for attempt in range(3):
+        result = gh(
+            "pr", "checks", number, "--repo", repo, "--required", "--json", "name,state,bucket"
+        )
+        if result.returncode not in (0, 1, 8) or not result.stdout.strip():
+            result.check_returncode()
+        rows = json.loads(result.stdout)
+        if not required_checks_pass(rows):
+            # CI, Imagerie and Native platforms each trigger a fresh evaluation on completion.
+            return False
+        if any(row["bucket"] in {"fail", "cancel"} for row in rows):
+            return False
+        if not any(row["bucket"] == "pending" for row in rows):
+            return True
+        # A separate required check can finish just after the seven workshop checks.
+        if attempt < 2:
+            time.sleep(15)
+    return False
+
+
 def merge(repo, revision):
     if not SHA.fullmatch(revision):
         raise ValueError("Invalid workflow revision")
@@ -110,10 +136,7 @@ def merge(repo, revision):
     commits = api(path + "/commits")
     if len(commits) != 1 or not verified(commits[0], revision):
         return None
-    result = gh("pr", "checks", number, "--repo", repo, "--required", "--json", "name,state,bucket")
-    if result.returncode not in (0, 1, 8) or not result.stdout.strip():
-        result.check_returncode()
-    if not required_checks_pass(json.loads(result.stdout)):
+    if not ready_to_merge(repo, number):
         return None
     # GitHub enforces branch protection and checks the expected head again during the merge.
     result = api(

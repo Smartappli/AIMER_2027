@@ -1,7 +1,10 @@
 import json
 import subprocess
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
+import yaml
 
 from tools import dependabot_merge as policy
 
@@ -86,6 +89,61 @@ class DependabotPolicyTests(unittest.TestCase):
         ):
             self.assertFalse(policy.required_checks_pass(rows))
         self.assertTrue(policy.required_checks_pass(self.green))
+
+    def test_required_jobs_match_their_workflows_and_completion_triggers(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+
+        def load(name):
+            return yaml.load((workflows / name).read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+
+        jobs = set()
+        names = set()
+        for file, job_ids in (
+            ("ci.yml", ("prek", "django")),
+            ("imaging.yml", ("imaging", "document-indexer")),
+            ("platforms.yml", ("workshop",)),
+        ):
+            workflow = load(file)
+            self.assertIn("pull_request", workflow["on"])
+            names.add(workflow["name"])
+            for job_id in job_ids:
+                job = workflow["jobs"][job_id]
+                if "strategy" in job:
+                    for os in job["strategy"]["matrix"]["os"]:
+                        jobs.add(job["name"].replace("${{ matrix.os }}", os))
+                else:
+                    jobs.add(job["name"])
+        self.assertEqual(policy.REQUIRED, jobs)
+        trigger = load("dependabot-automerge.yml")["on"]["workflow_run"]
+        self.assertTrue(names.issubset(trigger["workflows"]))
+        self.assertIn("completed", trigger["types"])
+        self.assertIn("dependabot/**", trigger["branches"])
+
+    def test_extra_required_check_is_rechecked_only_while_pending(self):
+        extra = {"name": "Additional required check", "bucket": "pending", "state": "IN_PROGRESS"}
+        pending = [*self.green, extra]
+        passed = [*self.green, extra | {"bucket": "pass", "state": "SUCCESS"}]
+        failed = [*self.green, extra | {"bucket": "fail", "state": "FAILURE"}]
+        for snapshots, expected in (
+            ([self.green], True),
+            ([self.green[:-1]], False),
+            ([failed], False),
+            ([pending, passed], True),
+            ([pending, failed], False),
+            ([pending] * 3, False),
+        ):
+            with (
+                self.subTest(snapshots=snapshots),
+                patch.object(policy, "gh") as gh,
+                patch.object(policy.time, "sleep") as sleep,
+            ):
+                gh.side_effect = [
+                    subprocess.CompletedProcess([], 0, json.dumps(rows)) for rows in snapshots
+                ]
+                self.assertEqual(policy.ready_to_merge(REPO, "17"), expected)
+                self.assertEqual(sleep.call_count, len(snapshots) - 1)
+                for call in gh.call_args_list:
+                    self.assertIn("--required", call.args)
 
     def test_merge_uses_the_tested_head_and_returns_the_actual_merge_commit(self):
         for changes, rows, expected in (
