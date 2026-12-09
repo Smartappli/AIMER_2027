@@ -4,6 +4,8 @@
 
 De ICT-dienst van het ziekenhuis voert de installatie uit. Bent u uitgenodigd voor een bestaand portaal, open dan het instellingsadres uit de uitnodiging. Open onder Windows `install-hospital.cmd`. Start op macOS of Linux `./install-hospital.command` vanuit de projectmap. De assistent opent in de lokale browser. Laat het terminalvenster open en kies uw taal.
 
+De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. Stel vóór het starten `AIMER_INSTALLER_ROOTS` in voor afzonderlijke volumes. Geef bestaande absolute mappaden op, gescheiden door `;` op Windows of `:` op Linux en macOS. De lijst geldt ook voor handmatig ingevoerde paden.
+
 ```mermaid
 flowchart TD
     Q{"Heeft dit ziekenhuis al een AIMER-portaal?"}

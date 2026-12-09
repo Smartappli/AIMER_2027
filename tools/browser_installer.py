@@ -18,7 +18,10 @@ class InstallerBrowserTests(TestCase):
         self.attempts = []
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(
-            install_hospital.configure, self.operation, install_hospital.workshop_url
+            install_hospital.configure,
+            self.operation,
+            install_hospital.workshop_url,
+            roots=(self.root,),
         )
         self.addCleanup(self.server.server_close)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -31,9 +34,7 @@ class InstallerBrowserTests(TestCase):
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.goto(url)
-        expect(self.page.locator("#directory")).to_have_value(
-            str(Path.home() / "AIMER" / "hospital")
-        )
+        expect(self.page.locator("#directory")).to_have_value(str(self.root / "AIMER" / "hospital"))
 
     def operation(self, state, action, medical, progress):
         self.attempts.append((action, medical))

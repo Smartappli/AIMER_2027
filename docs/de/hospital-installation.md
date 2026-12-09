@@ -4,6 +4,8 @@
 
 Die Krankenhaus-IT führt die Installation durch. Wenn Sie eine Einladung für ein bestehendes Portal haben, öffnen Sie die dort angegebene Adresse. Öffnen Sie unter Windows `install-hospital.cmd`. Starten Sie unter macOS oder Linux `./install-hospital.command` im Projektordner. Der Assistent öffnet sich im lokalen Browser. Lassen Sie das Terminal offen und wählen Sie Ihre Sprache.
 
+Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers zugreifen. Setzen Sie vor dem Start `AIMER_INSTALLER_ROOTS`, um eigene Datenträger zu verwenden. Geben Sie vorhandene absolute Ordnerpfade an, getrennt durch `;` unter Windows oder `:` unter Linux und macOS. Die Liste gilt auch für manuell eingegebene Pfade.
+
 ```mermaid
 flowchart TD
     Q{"Hat diese Klinik bereits ein AIMER-Portal?"}

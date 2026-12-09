@@ -118,14 +118,19 @@ class InstallerTests(SimpleTestCase):
         (self.root / "folder").mkdir()
         for name in ("trust.pem", ".private.pem", "worker.token"):
             (self.root / name).touch()
-        files = hospital_wizard.browse(str(self.root / "not-yet-created"), True)
+        roots = (self.root.resolve(),)
+        files = hospital_wizard.browse(str(self.root / "not-yet-created"), True, roots)
         self.assertEqual([row["name"] for row in files["entries"]], ["folder", "trust.pem"])
-        self.assertEqual(len(hospital_wizard.browse(str(self.root), False)["entries"]), 1)
+        self.assertEqual(len(hospital_wizard.browse(str(self.root), False, roots)["entries"]), 1)
+        self.assertEqual(files["parent"], str(roots[0]))
+        self.assertEqual(files["roots"], [str(roots[0])])
+        with self.assertRaisesRegex(ValueError, "approved"):
+            hospital_wizard.directory(str(self.root.parent), roots)
         with self.assertRaises(ValueError):
-            hospital_wizard.directory("relative-folder")
+            hospital_wizard.directory("relative-folder", roots)
         operation = Mock()
         wizard = hospital_wizard.Installation(
-            install_hospital.configure, operation, install_hospital.workshop_url
+            install_hospital.configure, operation, install_hospital.workshop_url, roots
         )
         with self.assertRaises(ValueError):
             wizard.start({"mode": "unknown", "directory": str(self.state)})
@@ -264,7 +269,10 @@ class InstallerTests(SimpleTestCase):
             finish.wait(5)
 
         server, link = hospital_wizard.make_server(
-            install_hospital.configure, operate, install_hospital.workshop_url
+            install_hospital.configure,
+            operate,
+            install_hospital.workshop_url,
+            roots=(self.root.resolve(),),
         )
         self.addCleanup(server.server_close)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

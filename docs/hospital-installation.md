@@ -4,6 +4,8 @@
 
 The hospital IT team runs the installer. If you have been invited to use an existing portal, open the institution address in your invitation instead. Windows users open `install-hospital.cmd`. On macOS or Linux, run `./install-hospital.command` from the repository. The assistant opens in your local browser. Leave its terminal open and use the language selector to choose English, French, Dutch or German.
 
+The browser assistant can access the operator’s home directory by default. To use dedicated volumes, set `AIMER_INSTALLER_ROOTS` before starting the launcher. List existing absolute directories, separated by `;` on Windows or `:` on Linux and macOS. This list also limits manually entered paths.
+
 ```mermaid
 flowchart TD
     Q{"Does this hospital already have an AIMER portal?"}

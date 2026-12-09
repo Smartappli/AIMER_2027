@@ -4,6 +4,8 @@
 
 L’installateur est destiné à l’équipe informatique. Si vous avez reçu une invitation à utiliser un portail existant, ouvrez l’adresse de votre établissement indiquée dans l’invitation. Sous Windows, ouvrez `install-hospital.cmd`. Sous macOS ou Linux, lancez `./install-hospital.command` depuis le dépôt. L’assistant s’ouvre dans votre navigateur local. Laissez le terminal ouvert et choisissez votre langue dans la liste.
 
+Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur. Pour utiliser des volumes dédiés, définissez `AIMER_INSTALLER_ROOTS` avant le lancement. Indiquez des dossiers existants en chemin absolu, séparés par `;` sous Windows ou `:` sous Linux et macOS. La liste s’applique aussi aux chemins saisis manuellement.
+
 ```mermaid
 flowchart TD
     Q{"Cet hôpital dispose-t-il déjà d’un portail AIMER ?"}
