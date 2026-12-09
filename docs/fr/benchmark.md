@@ -146,3 +146,22 @@ Pour reproduire la seconde série, ajoutez `--replication-seed 20270413` aux **d
 Ouvrez l’expérience `aimer/benchmark/poisoning` dans MLflow. L’exécution V2 conserve l’identifiant de l’exécution V1, les effectifs par hôpital et par sous-groupe, les taux, les intervalles de Wilson à 95 % et les écarts appariés. Les rapports JSON et Markdown se trouvent dans le dossier de sortie choisi. La CI conserve l’artefact `benchmark-anti-poisoning` pendant 90 jours. Pour publier les résultats de `main` dans le MLflow de l’établissement, renseignez la variable `MLFLOW_BENCHMARK_TRACKING_URI` et, si nécessaire, le secret `MLFLOW_BENCHMARK_TRACKING_TOKEN`.
 
 Pour évaluer des cas jugés indépendamment, utilisez `--cohort /site/panel --output /site/results` avec trois fichiers distincts respectant les en-têtes de l’exemple, `policy.json`, `observations.csv` et `adjudication.csv`. Conservez ces résultats sur place. Les cohortes externes utilisent une expérience MLflow distincte. [Fichiers d’exemple](../../imaging/benchmarks/poisoning_cohort) · [Contrôles avant diffusion](model-validation.md)
+
+### Vingt réplications appariées
+
+Chaque politique a reçu les mêmes observations dans chacune des 20 nouvelles séries synthétiques (graines 937100 à 937119). V3 reprend les seuils stricts de V2. Pour un même modèle, elle exige une baisse du score Dice supérieure aux deux tiers du seuil strict local dans deux hôpitaux ou supérieure au tiers de ce seuil dans les trois.
+
+| Mesure | V1 historique | V2 par défaut dans le benchmark | V3 en option |
+| --- | ---: | ---: | ---: |
+| Incidents détectés | 591 / 960 (61,6 %) | 719 / 960 (74,9 %) | 700 / 960 (72,9 %) |
+| Incidents discrets détectés | 364 / 720 (50,6 %) | 483 / 720 (67,1 %) | 465 / 720 (64,6 %) |
+| Incidents coordonnés détectés | 378 / 480 (78,8 %) | 414 / 480 (86,3 %) | 409 / 480 (85,2 %) |
+| Incidents à la fois discrets et coordonnés détectés | 151 / 240 (62,9 %) | 178 / 240 (74,2 %) | 174 / 240 (72,5 %) |
+| Fausses alertes lors de tours sains | 142 / 960 (14,8 %) | 118 / 960 (12,3 %) | 84 / 960 (8,8 %) |
+| Fausses alertes lors d’un changement bénin de population | 124 / 320 (38,8 %) | 87 / 320 (27,2 %) | 70 / 320 (21,9 %) |
+
+Par rapport à V2, V3 produit 34 fausses alertes de moins et détecte 19 incidents de moins, dont 18 incidents discrets. V2 reste le profil par défaut du benchmark synthétique. Chaque hôpital choisit explicitement sa politique avant de l’enregistrer pour une étude. Pour reproduire la comparaison depuis `imaging/`, exécutez la commande suivante et ouvrez l’expérience `aimer/benchmark/poisoning-replications` dans MLflow.
+
+```sh
+uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
+```

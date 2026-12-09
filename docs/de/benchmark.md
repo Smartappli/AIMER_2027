@@ -146,3 +146,22 @@ Ergänzen Sie für die Wiederholung **beide** Benchmarkbefehle um `--replication
 Öffnen Sie in MLflow das Experiment `aimer/benchmark/poisoning`. Der V2-Lauf speichert die Kennung des V1-Laufs, Fallzahlen nach Klinik und Untergruppe, Raten, 95%-Wilson-Intervalle und gepaarte Unterschiede. Die JSON- und Markdown-Berichte liegen im gewählten Ausgabeverzeichnis. Die CI bewahrt das Artefakt `benchmark-anti-poisoning` für 90 Tage auf. Um Ergebnisse von `main` im MLflow-System der Einrichtung zu veröffentlichen, setzen Sie die Repository-Variable `MLFLOW_BENCHMARK_TRACKING_URI` und bei Bedarf das Secret `MLFLOW_BENCHMARK_TRACKING_TOKEN`.
 
 Für unabhängig beurteilte Krankenhausdaten verwenden Sie `--cohort /site/panel --output /site/results` mit getrennten Dateien für `policy.json`, `observations.csv` und `adjudication.csv` gemäß den Beispielspalten. Bewahren Sie die Ergebnisse vor Ort auf. Externe Kohorten verwenden ein eigenes MLflow-Experiment. [Beispieldaten](../../imaging/benchmarks/poisoning_cohort) · [Prüfung vor der Freigabe](model-validation.md)
+
+### Zwanzig gepaarte Wiederholungen
+
+Alle drei Regelwerke erhielten in jeder der 20 neuen synthetischen Testreihen (Startwerte 937100 bis 937119) dieselben Beobachtungen. V3 verwendet die strengen Grenzwerte von V2. Beim selben Modell muss der Dice-Wert in zwei Kliniken um mehr als zwei Drittel des jeweiligen strengen Grenzwerts sinken oder in allen drei Kliniken um mehr als ein Drittel.
+
+| Messgröße | Historisches V1 | Benchmarkstandard V2 | Optionales V3 |
+| --- | ---: | ---: | ---: |
+| Erkannte Vorfälle | 591 / 960 (61,6 %) | 719 / 960 (74,9 %) | 700 / 960 (72,9 %) |
+| Erkannte unauffällige Vorfälle | 364 / 720 (50,6 %) | 483 / 720 (67,1 %) | 465 / 720 (64,6 %) |
+| Erkannte koordinierte Vorfälle | 378 / 480 (78,8 %) | 414 / 480 (86,3 %) | 409 / 480 (85,2 %) |
+| Erkannte zugleich unauffällige und koordinierte Vorfälle | 151 / 240 (62,9 %) | 178 / 240 (74,2 %) | 174 / 240 (72,5 %) |
+| Fehlalarme in unbelasteten Runden | 142 / 960 (14,8 %) | 118 / 960 (12,3 %) | 84 / 960 (8,8 %) |
+| Fehlalarme bei unbedenklich veränderter Patientenzusammensetzung | 124 / 320 (38,8 %) | 87 / 320 (27,2 %) | 70 / 320 (21,9 %) |
+
+V3 löste 34 Fehlalarme weniger aus als V2 und erkannte 19 Vorfälle weniger, darunter 18 unauffällige Vorfälle. V2 bleibt das Standardprofil des synthetischen Benchmarks. Jede Klinik wählt ihr Regelwerk für eine Studie ausdrücklich und registriert es. Führen Sie den folgenden Befehl in `imaging/` aus, um den Vergleich zu wiederholen, und öffnen Sie das Experiment `aimer/benchmark/poisoning-replications` in MLflow.
+
+```sh
+uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
+```

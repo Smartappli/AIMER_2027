@@ -130,3 +130,22 @@ To reproduce the second panel, add `--replication-seed 20270413` to **both** ben
 Open the experiment `aimer/benchmark/poisoning` in MLflow. The V2 run records the baseline run ID, counts per hospital and subgroup, rates, 95% Wilson intervals and paired changes. The JSON and Markdown reports are available in the chosen output directory. CI retains `benchmark-anti-poisoning` for 90 days. Set `MLFLOW_BENCHMARK_TRACKING_URI` and, if required, the secret `MLFLOW_BENCHMARK_TRACKING_TOKEN` to publish benchmark results from `main` to the institution’s tracker.
 
 For an independently adjudicated panel, use `--cohort /site/panel --output /site/results` with separate `policy.json`, `observations.csv` and `adjudication.csv` files following the example headers. Keep this output on site. External cohorts use a separate MLflow experiment. [Example input files](../imaging/benchmarks/poisoning_cohort) · [Hospital release controls](model-validation.md)
+
+### Twenty paired replications
+
+Three policies were applied to the same observations in each of 20 new synthetic panels (seeds 937100–937119). V3 uses the same hard limits as V2. It requires a Dice decline greater than two thirds of the local hard limit at two hospitals, or greater than one third at all three, for the same candidate.
+
+| Outcome | Historical V1 | Benchmark default V2 | Optional V3 |
+| --- | ---: | ---: | ---: |
+| Detected incidents | 591 / 960 (61.6%) | 719 / 960 (74.9%) | 700 / 960 (72.9%) |
+| Detected subtle incidents | 364 / 720 (50.6%) | 483 / 720 (67.1%) | 465 / 720 (64.6%) |
+| Detected coordinated incidents | 378 / 480 (78.8%) | 414 / 480 (86.3%) | 409 / 480 (85.2%) |
+| Detected subtle coordinated incidents | 151 / 240 (62.9%) | 178 / 240 (74.2%) | 174 / 240 (72.5%) |
+| False alerts in clean rounds | 142 / 960 (14.8%) | 118 / 960 (12.3%) | 84 / 960 (8.8%) |
+| False alerts during benign case-mix changes | 124 / 320 (38.8%) | 87 / 320 (27.2%) | 70 / 320 (21.9%) |
+
+V3 produced 34 fewer false alerts than V2 and detected 19 fewer incidents, including 18 fewer subtle incidents. V2 remains the default for this synthetic benchmark. Each hospital explicitly enrols its chosen policy for a study. To reproduce the comparison from `imaging/`, run the command below and open the experiment `aimer/benchmark/poisoning-replications` in MLflow.
+
+```sh
+uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
+```

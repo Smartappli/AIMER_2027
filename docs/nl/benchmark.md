@@ -146,3 +146,22 @@ Voeg voor de herhaling `--replication-seed 20270413` toe aan **beide** benchmark
 Open het experiment `aimer/benchmark/poisoning` in MLflow. De V2-run bewaart de ID van de V1-run, aantallen per ziekenhuis en subgroep, percentages, Wilson-intervallen van 95% en gepaarde verschillen. De JSON- en Markdown-rapporten staan in de gekozen uitvoermap. De CI bewaart het artefact `benchmark-anti-poisoning` 90 dagen. Stel de repositoryvariabele `MLFLOW_BENCHMARK_TRACKING_URI` en zo nodig het geheim `MLFLOW_BENCHMARK_TRACKING_TOKEN` in om resultaten van `main` naar het MLflow-systeem van de instelling te sturen.
 
 Gebruik voor een onafhankelijk beoordeelde reeks `--cohort /site/panel --output /site/results` met afzonderlijke bestanden voor `policy.json`, `observations.csv` en `adjudication.csv`. Volg de kolomnamen in de voorbeelden. Bewaar de resultaten binnen de instelling. Externe cohorten gebruiken een apart MLflow-experiment. [Voorbeeldbestanden](../../imaging/benchmarks/poisoning_cohort) · [Controles voor vrijgave](model-validation.md)
+
+### Twintig gepaarde herhalingen
+
+In elk van 20 nieuwe synthetische reeksen (startwaarden 937100 tot en met 937119) beoordeelden de drie beleidsprofielen dezelfde waarnemingen. V3 hanteert dezelfde harde grenzen als V2. Voor dezelfde kandidaat moet de Dice-score in twee ziekenhuizen met meer dan twee derde van de plaatselijke grens dalen, of in alle drie met meer dan een derde.
+
+| Uitkomst | Historisch V1 | Benchmarkstandaard V2 | Optioneel V3 |
+| --- | ---: | ---: | ---: |
+| Gedetecteerde incidenten | 591 / 960 (61,6%) | 719 / 960 (74,9%) | 700 / 960 (72,9%) |
+| Gedetecteerde subtiele incidenten | 364 / 720 (50,6%) | 483 / 720 (67,1%) | 465 / 720 (64,6%) |
+| Gedetecteerde gecoördineerde incidenten | 378 / 480 (78,8%) | 414 / 480 (86,3%) | 409 / 480 (85,2%) |
+| Gedetecteerde subtiele én gecoördineerde incidenten | 151 / 240 (62,9%) | 178 / 240 (74,2%) | 174 / 240 (72,5%) |
+| Valse alarmen in schone rondes | 142 / 960 (14,8%) | 118 / 960 (12,3%) | 84 / 960 (8,8%) |
+| Valse alarmen bij onschuldige veranderingen in de patiëntenpopulatie | 124 / 320 (38,8%) | 87 / 320 (27,2%) | 70 / 320 (21,9%) |
+
+V3 geeft 34 valse alarmen minder dan V2 en detecteert 19 incidenten minder, waaronder 18 subtiele incidenten. V2 blijft de standaard voor de synthetische benchmark. Elk ziekenhuis kiest en registreert zelf het beleid voor een studie. Voer vanuit `imaging/` de onderstaande opdracht uit om de vergelijking te herhalen en open daarna het experiment `aimer/benchmark/poisoning-replications` in MLflow.
+
+```sh
+uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
+```
