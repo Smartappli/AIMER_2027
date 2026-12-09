@@ -71,6 +71,10 @@ Read the workshop guides in [English](docs/README.md), [français](docs/fr/READM
 | [Contributing](CONTRIBUTING.md) | PostgreSQL integration tests, coverage thresholds and local quality checks |
 | [Illustrated portal tour](https://smartappli.github.io/AIMER_2027/en/) | Membership and permissions with fictional organizations |
 
+## Questions and security reports
+
+Ask about installation, imaging workflows or choosing a model in [GitHub Discussions](https://github.com/Smartappli/AIMER_2027/discussions). To report a suspected vulnerability privately, follow the [security reporting guide](.github/SECURITY.md).
+
 ## License
 
 AIMER2027 is licensed under AGPL-3.0-only. Imported checkpoints and hospital datasets retain their own licenses and provenance. [Repository license](LICENSE) · [Ultralytics licensing](https://www.ultralytics.com/license)
