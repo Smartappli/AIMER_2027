@@ -39,6 +39,8 @@ L’installateur chiffre les mots de passe du portail et le jeton du worker avec
 
 Docker reçoit les identifiants nécessaires à chaque service. Un administrateur du moteur Docker peut lire les secrets en cours d’utilisation. Restreignez également l’accès aux exports des conteneurs et aux sauvegardes de l’hôte.
 
+Pour configurer un mot de passe facultatif, lancez `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential-set SMTP_PASSWORD`. Saisissez sa valeur à l’invite masquée. Les réglages ordinaires comme `FLOWER_ADDRESS` restent dans `settings.env`.
+
 Depuis le dépôt, exécutez cette commande dans un terminal interactif privé. Remplacez le chemin par celui de l’installation. Utilisez `owner-password` pour le propriétaire de l’espace ou `worker-token` pour un nœud de calcul.
 
 ```sh

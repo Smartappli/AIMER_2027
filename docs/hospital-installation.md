@@ -39,6 +39,8 @@ The installer encrypts the portal passwords and worker token with AES-256-GCM. B
 
 Docker receives the credentials needed to run each service. Anyone with administrative access to the Docker engine, container exports or host backups can read runtime secrets. Restrict access to all three.
 
+To configure an optional service password, run `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential-set SMTP_PASSWORD`. The terminal prompts privately. Keep ordinary settings such as `FLOWER_ADDRESS` in `settings.env`.
+
 From the repository, run the following command in a private interactive terminal. Replace the example path with the installation directory. Use `owner-password` for the workspace owner or `worker-token` for a compute node.
 
 ```sh

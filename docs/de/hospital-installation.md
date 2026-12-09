@@ -39,6 +39,8 @@ Der Installer verschlüsselt die Portalpasswörter und das Worker-Token mit AES-
 
 Docker erhält die Zugangsdaten für jeden Dienst. Wer die Docker-Engine verwalten kann, kann die verwendeten Zugangsdaten lesen. Beschränken Sie auch den Zugriff auf Containerexporte und Sicherungen des Hosts.
 
+Für ein optionales Dienstpasswort verwenden Sie `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential-set SMTP_PASSWORD`. Die Eingabe im Terminal ist verdeckt. Gewöhnliche Einstellungen wie `FLOWER_ADDRESS` bleiben in `settings.env`.
+
 Führen Sie im Projektordner den folgenden Befehl in einem privaten interaktiven Terminal aus. Ersetzen Sie den Beispielpfad durch Ihren Installationsordner. Verwenden Sie `owner-password` für den Eigentümer des Arbeitsbereichs oder `worker-token` für einen Rechenknoten.
 
 ```sh

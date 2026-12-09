@@ -39,6 +39,8 @@ Het installatieprogramma versleutelt de portaalwachtwoorden en het token van de 
 
 Docker ontvangt de toegangsgegevens voor elke dienst. Beheerders van de Docker-engine kunnen de gebruikte geheimen lezen. Beperk ook de toegang tot containerexports en back-ups van de host.
 
+Voor een optioneel wachtwoord gebruikt u `uv run --locked python -m tools.install_hospital --directory /srv/aimer/north credential-set SMTP_PASSWORD`. De invoer is afgeschermd. Gewone instellingen zoals `FLOWER_ADDRESS` blijven in `settings.env`.
+
 Voer vanuit de projectmap de volgende opdracht uit in een afgeschermde interactieve terminal. Vervang het voorbeeldpad door uw installatiemap. Gebruik `owner-password` voor de eigenaar van de werkruimte of `worker-token` voor een rekenknooppunt.
 
 ```sh
