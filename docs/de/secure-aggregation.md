@@ -76,4 +76,6 @@ Jede Klinik kann die Freigabe stoppen. Eine fehlende Teilnahme, geänderte Richt
 
 Das BGV-Verfahren in Lattigo verarbeitet begrenzte Festkommazahlen (Betrag höchstens 32, Skalierung 2²⁰) mit verschlüsselter Addition und Multiplikation mit öffentlichen ganzen Zahlen. Jeder Standort liefert 1 bis 1.000.000 freigegebene Beispiele und höchstens die Hälfte des effektiven Gewichts. Das lokale Gradiententraining erfolgt in der Klinik im Klartext. ML-DSA-65 signiert die Nachrichten. BGV beruht auf mathematischen Gitterannahmen. Die Funktionstests verwenden synthetische Daten. Für den Klinikbetrieb sind unabhängige kryptografische Begutachtung, Zugriffstests vor Ort und klinische Validierung erforderlich.
 
+TLS authentifiziert den Koordinator. Der verschlüsselte Integrationstest verwendet ein herkömmliches Testzertifikat. Wer auch für die Verbindung einen Schutz vor Quantenentschlüsselung benötigt, muss das ausgehandelte Transportverfahren und den Speicher der Prüfstellen separat prüfen.
+
 [Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

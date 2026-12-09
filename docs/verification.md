@@ -46,6 +46,6 @@ The governance register maps FAIR, CRA, DORA, NIS2, the AI Act, the Data Act, th
 
 The three-site synthetic benchmark detected 31 of 48 incidents (64.6%) and flagged 10 of 48 clean rounds (20.8%). It detected 19 of 36 subtle incidents and 19 of 24 coordinated incidents. The two groups overlap. A passing regression check preserves the recorded behavior. Missed incidents and false alerts both require independent evaluation on the intended population.
 
-The secure transport test uses a small convolutional network and two TLS rounds. Separate tests train the timm/SMP network and check normalization buffers. A hospital must still measure time, memory, bandwidth and model quality with its full-size model and its own hardware.
+The secure transport test runs two TLS rounds with a small convolutional network. In a separate local check, three sites trained a full SMP U-Net with a timm ResNet-18 encoder on distinct synthetic images. Their capped weights were 2, 3 and 5. All 14,328,209 values in the decrypted weighted sum matched the independent fixed-point calculation exactly. Each encrypted contribution occupied 917,504,008 bytes (about 917.5 MB). Each hospital still needs to measure network time and resource use on its own infrastructure and validate the model on its intended population.
 
 [Annotation](image-annotation.md) · [BGV / Flower](secure-aggregation.md) · [MLflow](observabilite.md) · [FAIR / CRA / DORA / NIS2 / AI Act](governance.md)

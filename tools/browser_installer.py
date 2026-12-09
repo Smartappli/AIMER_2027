@@ -14,7 +14,7 @@ from tools import hospital_wizard, install_hospital
 
 class InstallerBrowserTests(TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.attempts = []
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(
@@ -96,11 +96,13 @@ class InstallerBrowserTests(TestCase):
         page.get_by_role("button", name="Continuer").click()
         expect(page.locator("[name=admin_email]")).to_be_hidden()
         page.locator("[name=site]").fill("north-hospital")
-        page.locator("#directory").fill(str(self.root))
+        department = self.root / ("radiologyresearch" * 4)
+        department.mkdir()
+        page.locator("#directory").fill(str(department))
         page.locator("[data-field=directory]").click()
         expect(page.get_by_role("dialog")).to_be_visible()
         page.locator("#select").click()
-        state = self.root / "aimer-north-hospital"
+        state = department / "aimer-north-hospital"
         expect(page.locator("#directory")).to_have_value(str(state))
         page.locator("[name=portal]").fill("http://north-hospital.example")
         secret = secrets.token_urlsafe(32)
@@ -121,5 +123,6 @@ class InstallerBrowserTests(TestCase):
         self.assertNotIn(secret, page.locator("body").inner_text())
         expect(token).to_have_value("")
         expect(page.locator("#medical-check")).to_be_hidden()
+        expect(page.locator("#result-site")).to_contain_text(str(state))
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         self.assertFalse(self.errors)

@@ -76,4 +76,6 @@ Chaque hôpital peut s’opposer à la diffusion. Une absence, une politique mod
 
 Le circuit BGV de Lattigo traite des entrées en virgule fixe (valeur absolue maximale 32, échelle 2²⁰), par addition chiffrée et multiplication par un entier public. Chaque site fournit entre 1 et 1 000 000 d’exemples approuvés et au plus la moitié du poids effectif. L’entraînement par gradient se fait en clair à l’hôpital. ML-DSA-65 signe les messages. BGV repose sur des hypothèses liées aux réseaux euclidiens. Les tests fonctionnels portent sur des données synthétiques. Avant un usage hospitalier, une expertise cryptographique indépendante, des contrôles d’accès sur site et une validation clinique restent nécessaires.
 
+TLS authentifie le coordinateur. Le test d’intégration chiffré emploie un certificat classique de test. Un hôpital qui souhaite aussi protéger le canal contre le déchiffrement quantique doit vérifier le protocole effectivement négocié et la protection du stockage réservé aux évaluateurs.
+
 [Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

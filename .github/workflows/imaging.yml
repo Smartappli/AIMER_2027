@@ -1,5 +1,10 @@
 name: Imagerie
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      revision: {description: "Optional merge commit to verify", type: string}
 permissions:
   contents: read
 jobs:
@@ -14,7 +19,7 @@ jobs:
       DOCLING_TEST_IMAGE: aimer-document-indexer:ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: "${{ inputs.revision || github.sha }}"}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {version: "0.13.13", python-version: "3.15.2"}
       - run: docker build --target document-indexer --build-arg WITH_RAG=1 -t "$DOCLING_TEST_IMAGE" .
@@ -68,12 +73,22 @@ jobs:
       OMP_NUM_THREADS: "1"
       NO_ALBUMENTATIONS_UPDATE: "1"
       YOLO_OFFLINE: "true"
-      BENCHMARK_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      BENCHMARK_COMMIT: ${{ inputs.revision || github.event.pull_request.head.sha || github.sha }}
     steps:
+      - name: Verify the dispatched commit belongs to the selected branch
+        if: github.event_name == 'workflow_dispatch' && inputs.revision != ''
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$REVISION...$GITHUB_SHA" --jq .status)
+          [[ "$status" == identical || "$status" == ahead ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.revision || github.event.pull_request.head.sha || github.sha }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"
@@ -81,13 +96,14 @@ jobs:
       - name: Installer le service d’imagerie et le catalogue scientifique
         id: imaging_env
         run: uv sync --locked --extra rag
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version: "1.27.5", cache-dependency-path: imaging/secureagg/go.sum}
       - name: Check the cryptographic helper against Go vulnerability advisories
         working-directory: imaging/secureagg
-        env: {GOTOOLCHAIN: go1.27.5}
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
       - name: Tester les traitements et les trois hôpitaux
         run: |
-          (cd secureagg && GOTOOLCHAIN=go1.27.5 go test -mod=readonly ./... && GOTOOLCHAIN=go1.27.5 go build -mod=readonly -o "$RUNNER_TEMP/aimer-fhe" .)
+          (cd secureagg && go test -mod=readonly ./... && go build -mod=readonly -o "$RUNNER_TEMP/aimer-fhe" .)
           export AIMER_FHE_BIN="$RUNNER_TEMP/aimer-fhe"
           uv run --locked --extra rag coverage run -m unittest discover -s tests
           uv run --locked --extra rag coverage combine
@@ -99,7 +115,7 @@ jobs:
           BASE_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
         run: |
           set -e
-          ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$BASE_BRANCH" -f event=push -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.path==".github/workflows/imaging.yml") | .id][:6][]')
+          ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/imaging.yml/runs" -f branch="$BASE_BRANCH" -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.event=="push" or .event=="workflow_dispatch") | .id][:6][]')
           for artifact in benchmark-comptage benchmark-segmentation-classification benchmark-anti-poisoning; do
             for run in $ids; do
               if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/$artifact" && test -s "$RUNNER_TEMP/$artifact/history.json"; then break; fi
@@ -107,8 +123,8 @@ jobs:
           done
       - name: Mesurer la détection et les faux positifs sur trois hôpitaux
         env:
-          MLFLOW_TRACKING_URI: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.MLFLOW_BENCHMARK_TRACKING_URI || '' }}
-          MLFLOW_TRACKING_TOKEN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.MLFLOW_BENCHMARK_TRACKING_TOKEN || '' }}
+          MLFLOW_TRACKING_URI: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.MLFLOW_BENCHMARK_TRACKING_URI || '' }}
+          MLFLOW_TRACKING_TOKEN: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && secrets.MLFLOW_BENCHMARK_TRACKING_TOKEN || '' }}
         run: |
           args=()
           history="$RUNNER_TEMP/benchmark-anti-poisoning/history.json"

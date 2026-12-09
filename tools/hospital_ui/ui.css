@@ -243,6 +243,7 @@ details .fields {
   padding: 11px 15px;
   overflow-wrap: anywhere;
 }
+#result-site,
 #outcome,
 #credentials,
 #preview {
