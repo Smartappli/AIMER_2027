@@ -104,6 +104,12 @@ De [wetenschappelijk zoekdiagram](architecture.md#scientific-search-and-evidence
 
 Het bewijsmiddel markeert een cataloguscitaat wanneer de live-search dezelfde arXiv ID of PMID van zijn aanbieder teruggeeft. Dit laat zien hoe de publicatie werd gevonden. Validatiebewijs komt van de populatie en resultaten gedocumenteerd in de studiekaart. Een nieuw ontdekte paper vereist een curated model link voordat het een aanbeveling kan ondersteunen.
 
+### Automatische agentkeuze
+
+`/recommend` gebruikt standaard RAG en vermeldt de gekozen agent in `route`. Bij *Welke modellen voor poliepen met externe validatie en Dice?* raadpleegt KAG de catalogus en de ontologie. Elk gevraagd gegeven moet voor hetzelfde model in dezelfde beoordeelde studie staan. Een benoemde metriek vereist een geciteerde tabelcel.
+
+Met `OLLAMA_URL` en `OLLAMA_MODEL` kan *Vergelijk Dice en IoU* via CAG worden beantwoord. Ollama hergebruikt de versiegebonden publieke gids over Dice, IoU, precisie en recall als promptprefix. Het portaal toont de geselecteerde bronpassages. `guide.cached_tokens` bevat het door Ollama gemelde aantal hergebruikte tokens, of `null`. Bij een storing of een ongeldige selectie keert de dienst terug naar RAG met de reden in `cag_status`. Privébronnen en geblindeerde vergelijkingen behouden hun eigen zoekwijze. [Publieke gids](../../imaging/evidence/method-guide.json)
+
 <a id="verify-a-running-search"></a>
 
 ## Een lopende zoekopdracht verifiëren
@@ -133,7 +139,7 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 | `vector_status` | `ready` betekent de dichte tak voltooid. `not_requested` is normaal voor directe modelopzoeken. Wanneer Qdrant niet beschikbaar is, houdt de dienst PostgreSQL resultaten en beschikbare ontologiepaden bij. |
 | `graph_status` | `ready` geeft een gepubliceerde ontologietraversal aan. `no_match` betekent dat de woordenschat geen overeenkomende actieve term bevat. `pending`, `no_vocabulary` en `unavailable` stellen afzonderlijke operationele voorwaarden vast. |
 | `literature` | Elke live-aanbieder rapporteert `ok`, `busy`, `unavailable` of `local_only`. Er wordt een lege lijst verwacht wanneer live zoeken is uitgeschakeld of er geen publiek onderwerp is aangevraagd. |
-| `generation_status` | `applied` betekent dat Ollama ten minste één geldige model- en citaatselectie heeft teruggegeven. `disabled`, `no_selection` en `unavailable` behouden de rangschikking van de catalogus. `not_requested` betekent dat er geen ondersteunde kandidaat was om te rangschikken. |
+| `generation_status` | `applied` geeft een geldige selectie van modellen en citaten of passages uit de publieke gids aan. `disabled`, `no_selection` en `unavailable` behouden de RAG-rangschikking. `not_requested` geldt voor KAG en voor vragen zonder te rangschikken kandidaten. |
 
 Blinde vergelijkingen en benchmarkruns vereisen de gevraagde ophaalmethoden. Een Qdrant onderbreking tijdens een actuele vraag verhindert de dienst om onder de naam van de volledige methode een verminderde vergelijking te maken. Voor telemetrie, controleer het spoor onafhankelijk in uw geconfigureerd Langfuse project. [Sporenconfiguratie](observabilite.md#langfuse-traces)
 
@@ -143,7 +149,7 @@ Blinde vergelijkingen en benchmarkruns vereisen de gevraagde ophaalmethoden. Een
 
 Het portaal stuurt een CSRF-protected POST om te zoeken. De kennisdienst valideert veldnamen, types, lengtes, genormaliseerde tekst en opgesomde keuzes voordat u tools belt of start met traceren. Het verwerpt dubbele sleutels, te grote verzoeken en herkenbare identificatiemiddelen zoals e-mailadressen. Gebruikers dienen alleen onderzoeksdescriptoren in te voeren. Patroon matching kan niet aantonen dat klinische vrije tekst is geanonimiseerd.
 
-Alleen zinnen die geheel uit goedgekeurde wetenschappelijke termen bestaan, kunnen de openbare literatuurdiensten bereiken. Een zin die een onbekende term bevat, blijft in de lokale opzoeking. Modelnamen en lokale `q` waarden blijven lokaal. Een aanbeveling zonder publieke trefwoorden kan een vooraf gedefinieerd publiek onderwerp voor zijn taak gebruiken. Stel `LITERATURE_LIVE=0` in voor offline gebruik. De optionele particuliere generator kan alleen model- en papieren identificatienummers selecteren uit het opgevraagde bewijsmateriaal. De server levert de getoonde begeleiding en lost links op. Langfuse registreert de fasetijden, -tellingen, bronstatus en openbare identificatienummers.
+Alleen zinnen die geheel uit goedgekeurde wetenschappelijke termen bestaan, kunnen de openbare literatuurdiensten bereiken. Een zin die een onbekende term bevat, blijft in de lokale opzoeking. Modelnamen en lokale `q` waarden blijven lokaal. Een aanbeveling zonder publieke trefwoorden kan een vooraf gedefinieerd publiek onderwerp voor zijn taak gebruiken. Stel `LITERATURE_LIVE=0` in voor offline gebruik. Bij RAG kiest de lokale generator model- en publicatie-ID’s uit de gevonden bronnen. Bij CAG kiest hij passage-ID’s uit de publieke gids. De server levert de getoonde begeleiding en lost links op. Langfuse registreert de fasetijden, -tellingen, bronstatus en openbare identificatienummers.
 
 <a id="study-evidence"></a>
 

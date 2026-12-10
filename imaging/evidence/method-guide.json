@@ -1,0 +1,43 @@
+{
+  "source": {
+    "title": "Taha & Hanbury (2015) · Metrics for evaluating 3D medical image segmentation",
+    "url": "https://doi.org/10.1186/s12880-015-0068-x"
+  },
+  "passages": {
+    "dice": {
+      "topics": ["dice"],
+      "en": "Dice measures overlap. Divide twice the size of the intersection by the sum of the sizes of the two masks.",
+      "fr": "Le coefficient de Dice mesure le recouvrement. Divisez deux fois la taille de l’intersection par la somme des tailles des deux masques.",
+      "nl": "Dice meet de overlap. Deel tweemaal de grootte van de doorsnede door de som van de groottes van beide maskers.",
+      "de": "Dice misst die Überlappung. Teilen Sie die doppelte Größe der Schnittmenge durch die Summe der Größen beider Masken."
+    },
+    "iou": {
+      "topics": ["iou"],
+      "en": "IoU, also called the Jaccard index, divides the size of the intersection of two masks by the size of their union.",
+      "fr": "L’IoU, ou indice de Jaccard, est le rapport entre la taille de l’intersection des deux masques et celle de leur union.",
+      "nl": "IoU, ook de Jaccard-index genoemd, deelt de grootte van de doorsnede van twee maskers door de grootte van hun vereniging.",
+      "de": "Die IoU, auch Jaccard-Index genannt, ist das Verhältnis der Größe der Schnittmenge zweier Masken zur Größe ihrer Vereinigungsmenge."
+    },
+    "overlap_relation": {
+      "topics": ["dice", "iou"],
+      "en": "For the same pair of binary masks with a nonempty union, Dice = 2 × IoU / (1 + IoU).",
+      "fr": "Pour la même paire de masques binaires dont l’union est non vide, Dice = 2 × IoU / (1 + IoU).",
+      "nl": "Voor hetzelfde paar binaire maskers met een niet-lege vereniging geldt Dice = 2 × IoU / (1 + IoU).",
+      "de": "Für dasselbe Paar binärer Masken mit nichtleerer Vereinigungsmenge gilt Dice = 2 × IoU / (1 + IoU)."
+    },
+    "precision": {
+      "topics": ["precision"],
+      "en": "Precision is the proportion of predicted positives that are true positives, TP / (TP + FP), when there is at least one predicted positive.",
+      "fr": "La précision est la proportion de vrais positifs parmi les prédictions positives, VP / (VP + FP), lorsqu’il y a au moins une prédiction positive.",
+      "nl": "Precisie is het aandeel terecht positieve voorspellingen onder alle positieve voorspellingen, TP / (TP + FP), bij minstens één positieve voorspelling.",
+      "de": "Präzision ist der Anteil der richtig positiven an allen positiven Vorhersagen, TP / (TP + FP), sofern mindestens eine positive Vorhersage vorliegt."
+    },
+    "recall": {
+      "topics": ["recall"],
+      "en": "Recall, or sensitivity, is the proportion of reference positives detected, TP / (TP + FN), when the reference contains at least one positive.",
+      "fr": "Le rappel, ou sensibilité, est la proportion de positifs de référence détectés, VP / (VP + FN), lorsque la référence comporte au moins un positif.",
+      "nl": "Recall, of sensitiviteit, is het aandeel gedetecteerde positieven onder de werkelijke positieven, TP / (TP + FN), bij minstens één werkelijk positieve waarneming.",
+      "de": "Recall oder Sensitivität ist der Anteil der erkannten an allen tatsächlich Positiven, TP / (TP + FN), sofern mindestens ein tatsächlich positiver Fall vorliegt."
+    }
+  }
+}

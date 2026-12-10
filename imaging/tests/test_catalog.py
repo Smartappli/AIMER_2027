@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import unittest
@@ -120,3 +121,84 @@ class CatalogueTests(unittest.TestCase):
                 result = self.api.get("/recommend?goal=segmentation").json()
                 self.assertEqual(result["matches"][0]["model"], "unet")
                 self.assertEqual(result["generation_status"], status)
+
+    def test_rag_ranks_related_papers_and_abstains_for_unstudied_ulcers(self):
+        selected = []
+
+        def rank(request):
+            self.assertEqual(request.extensions["timeout"]["read"], 40)
+            payload = json.loads(request.content)
+            self.assertEqual(payload["options"]["num_batch"], 128)
+            evidence = json.loads(payload["prompt"])["evidence"]
+            candidate, paper = next(
+                (item, paper)
+                for item in reversed(evidence)
+                for paper in item["papers"]
+                if paper["reviewed_studies"]
+            )
+            selected.append((candidate["model"], paper))
+            ranking = {"model_id": candidate["id"], "paper_ids": [paper["id"]]}
+            return httpx.Response(
+                200, json={"response": json.dumps({"recommendations": [ranking]})}
+            )
+
+        client = httpx.AsyncClient
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"}),
+            patch.object(
+                httpx,
+                "AsyncClient",
+                side_effect=lambda **kw: client(transport=httpx.MockTransport(rank), **kw),
+            ),
+        ):
+            response = self.api.post(
+                "/recommend",
+                json={"q": "ulcers in colonoscopy images", "annotations": "masks", "lang": "en"},
+            )
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual((result["route"], result["generation_status"]), ("rag", "applied"))
+        first = result["matches"][0]
+        self.assertEqual(len(first["citations"]), 1)
+        citation = first["citations"][0]
+        [(model, paper)] = selected
+        self.assertEqual((model, paper["publication_id"]), (first["model"], citation["id"]))
+        self.assertIn(citation, first["references"])
+        self.assertEqual(
+            paper["reviewed_studies"],
+            [
+                {
+                    "study": card["id"],
+                    "findings": {
+                        name: field.get("value", field["status"])
+                        for name, field in card["fields"].items()
+                    },
+                }
+                for card in citation["studies"]
+            ],
+        )
+        self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+        self.assertEqual(result["advice"]["candidates"], [])
+
+    def test_expired_rag_budget_preserves_retrieved_bibliography(self):
+        async def suspended_ranking(evidence):
+            await asyncio.sleep(0)
+            self.fail("An expired RAG deadline must cancel the suspended ranking")
+
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"}),
+            patch.object(knowledge, "RAG_RESPONSE_BUDGET", 0),
+            patch.object(knowledge.generator, "ainvoke", side_effect=suspended_ranking) as rank,
+        ):
+            response = self.api.post(
+                "/recommend",
+                json={"q": "ulcers in colonoscopy images", "annotations": "masks", "lang": "en"},
+            )
+        rank.assert_awaited_once()
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual((result["route"], result["generation_status"]), ("rag", "unavailable"))
+        self.assertEqual(result["catalog_status"], "ok")
+        self.assertTrue(any(model["references"] for model in result["matches"]))
+        self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+        self.assertEqual(result["advice"]["candidates"], [])

@@ -104,6 +104,12 @@ Le [diagramme de recherche scientifique](architecture.md#scientific-search-and-e
 
 L'agent de preuve marque une citation de catalogue lorsque la recherche en direct retourne les mêmes arXiv ID ou PMID de sa part. Cela montre comment la publication a été trouvée. Les preuves de validation proviennent de la population et les résultats documentés dans la carte d'étude. Un nouveau papier doit être relié à un modèle curé avant de pouvoir appuyer une recommandation.
 
+### Routage automatique des recommandations
+
+`/recommend` utilise le RAG par défaut et indique l’agent choisi dans `route`. Une question comme *Quels modèles pour segmenter des polypes en coloscopie avec une validation externe et un score de Dice ?* active le KAG. Il recherche le sujet dans le catalogue et l’ontologie, puis vérifie que la même fiche d’étude documente chaque critère pour ce modèle. Une métrique nommée exige une cellule de tableau citée. La réponse conserve les limites de validation décrites par l’étude et donne accès à la bibliographie quand les preuves manquent.
+
+Avec `OLLAMA_URL` et `OLLAMA_MODEL` configurés, une question comme *Comparer Dice et IoU* peut utiliser le CAG. Son guide public couvre Dice, l’IoU, la précision et le rappel dans les quatre langues du portail. Ollama reçoit le guide versionné comme préfixe réutilisable et les noms normalisés des métriques. Le portail présente les passages cités. `guide.cached_tokens` indique combien de jetons Ollama déclare avoir réutilisés, ou `null` si le moteur ne fournit pas cette mesure. En cas d’indisponibilité ou de sélection invalide, le service revient au RAG et précise le motif dans `cag_status`. La recherche simple, les comparaisons en aveugle et les bases privées suivent leurs circuits habituels. [Passages du guide](../../imaging/evidence/method-guide.json) · [API de génération Ollama](https://docs.ollama.com/api/generate)
+
 <a id="verify-a-running-search"></a>
 
 ## Vérifier une recherche en cours
@@ -133,7 +139,7 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 | `vector_status` | `ready` signifie que la branche dense est terminée. `not_requested` est normale pour les recherches de modèles directs. Lorsque Qdrant n'est pas disponible, le service conserve PostgreSQL les résultats et les chemins d'ontologie disponibles. |
 | `graph_status` | `ready` indique une traversée d'ontologie publiée. `no_match` signifie que le vocabulaire ne contient aucun terme actif correspondant. `pending`, `no_vocabulary` et `unavailable` identifient des conditions opérationnelles distinctes. |
 | `literature` | Chaque fournisseur en direct déclare `ok`, `busy`, `unavailable` ou `local_only`. Une liste vide est attendue lorsque la recherche en direct est désactivée ou qu'aucun sujet public n'a été demandé. |
-| `generation_status` | `applied` signifie qu'Ollama a retourné au moins un modèle valide et une sélection de citations `disabled`, `no_selection` et `unavailable` conservent le classement du catalogue `not_requested` signifie qu'aucun candidat n'avait été soutenu pour se classer. |
+| `generation_status` | `applied` indique qu’Ollama a fourni une sélection valide de modèles et de citations ou de passages du guide public. `disabled`, `no_selection` et `unavailable` conservent le classement RAG. `not_requested` couvre les réponses KAG et les recherches sans candidats à classer. |
 
 Les comparaisons aveuglées et les parcours de référence nécessitent les méthodes de recherche demandées. Une panne Qdrant lors d'une requête topique empêche le service de créer une comparaison réduite sous le nom de la méthode complète. Pour la télémétrie, vérifiez la trace indépendamment dans votre projet configuré Langfuse [Configuration des traces](observabilite.md#langfuse-traces).
 
@@ -143,7 +149,7 @@ Les comparaisons aveuglées et les parcours de référence nécessitent les mét
 
 Le portail envoie un CSRF-protected POST à la recherche. Le service des connaissances valide les noms de champs, les types, les longueurs, le texte normalisé et les choix énumérés avant d'appeler des outils ou de commencer à tracer. Il rejette les clés dupliquées, les requêtes surdimensionnées et les identifiants reconnaissables tels que les adresses e-mail. Les utilisateurs devraient entrer les descripteurs de recherche seulement. La correspondance des motifs ne peut pas établir que le texte clinique libre a été anonymisé.
 
-Seules les phrases composées entièrement de termes scientifiques approuvés peuvent atteindre les services publics de littérature. Une phrase contenant un terme inconnu reste dans la récupération locale. Les noms de modèles et les valeurs locales `q` restent locaux. Une recommandation sans mots clés publics peut utiliser un sujet public prédéfini pour sa tâche. Régler `LITERATURE_LIVE=0` pour une opération hors ligne. Le générateur privé optionnel ne peut sélectionner que les identificateurs de modèle et de papier à partir des preuves récupérées. Le serveur fournit les conseils affichés et résout les liens. Langfuse enregistre les périodes, les dénombrements, l'état de la source et les identifiants publics.
+Seules les phrases composées entièrement de termes scientifiques approuvés peuvent atteindre les services publics de littérature. Une phrase contenant un terme inconnu reste dans la récupération locale. Les noms de modèles et les valeurs locales `q` restent locaux. Une recommandation sans mots clés publics peut utiliser un sujet public prédéfini pour sa tâche. Régler `LITERATURE_LIVE=0` pour une opération hors ligne. En RAG, le générateur local sélectionne des identifiants de modèles et de publications parmi les preuves retrouvées. En CAG, il sélectionne des identifiants de passages du guide public. Le serveur fournit les conseils affichés et résout les liens. Langfuse enregistre les périodes, les dénombrements, l'état de la source et les identifiants publics.
 
 <a id="study-evidence"></a>
 

@@ -118,26 +118,27 @@ def subjects(text):
     return {ALIASES[word] for word in re.findall(r"[^\W_]+", text.casefold()) if word in ALIASES}
 
 
-def requested_subjects(topic):
+def requested_subjects(topic, *, named_model=False, question_words=QUESTION_WORDS):
     if not topic:
         return set()  # An explicit model lookup may show its reviewed benchmark studies.
     normalized = PHRASE_PATTERN.sub(lambda m: SUBJECT_PHRASES[m[0]], topic.casefold())
     words = re.findall(r"[^\W_]+", normalized)
-    if any(word not in ALIASES and word not in QUESTION_WORDS for word in words):
+    if any(word not in ALIASES and word not in question_words for word in words):
         return None
     requested = subjects(normalized)
-    return requested if requested & TARGETS else None
+    return requested if named_model or requested & TARGETS else None
 
 
-def shortlist(context, matches):
+def shortlist(context, matches, *, study_query=None):
     goal, lang = context["goal"], context["lang"]
     audience = context.get("audience", "general")
     annotations = context.get("annotations", "unknown")
     expected = EXPECTED_ANNOTATIONS[goal]
+    focus = study_query.fields[0] if study_query else FOCUS_FIELD[audience]
     answer = {
         "status": "needs_annotations",
         "expected_annotations": expected,
-        "focus_field": FOCUS_FIELD[audience],
+        "focus_field": focus,
         "follow_up": QUESTIONS[lang][goal if annotations != expected else audience],
         "candidates": [],
     }
@@ -148,7 +149,7 @@ def shortlist(context, matches):
     if annotations not in {expected, "unknown"}:
         return answer
     topic = context.get("question", "") or context.get("public_query", "")
-    requested = requested_subjects(topic)
+    requested = study_query.subjects if study_query else requested_subjects(topic)
     if requested is None:
         answer["status"] = "insufficient_evidence"
         return answer
@@ -163,7 +164,7 @@ def shortlist(context, matches):
                 + " "
                 + " ".join(fields[key].get("value", "") for key in ("annotations", "population"))
             )
-            if requested <= subjects(population):
+            if requested <= subjects(population) and (not study_query or study_query.accepts(card)):
                 studies.append(card)
         if studies:
             # Within a matching population prefer a study with a cited external evaluation.
@@ -175,7 +176,7 @@ def shortlist(context, matches):
                     "model": candidate["model"],
                     "library": candidate["library"],
                     "study": study,
-                    "focus": study["fields"][FOCUS_FIELD[audience]],
+                    "focus": study["fields"][focus],
                 }
             )
         if len(answer["candidates"]) == 3:

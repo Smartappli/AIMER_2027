@@ -104,6 +104,12 @@ Das [Wissenschaftliches Suchfeld](architecture.md#scientific-search-and-evidence
 
 Der Evidenzagent kennzeichnet ein Katalog-Zitat, wenn die Live-Suche dasselbe arXiv ID oder PMID von seinem Anbieter zurückgibt. Dies zeigt, wie die Publikation gefunden wurde. Validierungsnachweise stammen aus der Bevölkerung und die Ergebnisse sind in der Studienkarte dokumentiert. Ein neu entdecktes Papier erfordert einen kuratierten Modelllink, bevor es eine Empfehlung unterstützen kann.
 
+### Automatische Agentenauswahl
+
+`/recommend` verwendet standardmäßig RAG und nennt den gewählten Agenten in `route`. Bei *Welche Modelle für Polypen mit externer Validierung und Dice?* durchsucht KAG den Katalog und die Ontologie. Jede angeforderte Angabe muss für dasselbe Modell in derselben geprüften Studie belegt sein. Eine benannte Metrik erfordert eine zitierte Tabellenzelle.
+
+Mit `OLLAMA_URL` und `OLLAMA_MODEL` kann CAG Fragen wie *Vergleiche Dice und IoU* beantworten. Ollama verwendet den versionierten öffentlichen Leitfaden zu Dice, IoU, Präzision und Recall als wiederverwendbares Promptpräfix. Das Portal zeigt die ausgewählten Quellenpassagen. `guide.cached_tokens` enthält die von Ollama gemeldete Anzahl wiederverwendeter Tokens oder `null`. Bei einem Ausfall oder einer ungültigen Auswahl greift der Dienst auf RAG zurück und nennt den Grund in `cag_status`. Private Quellen und verblindete Vergleiche behalten ihren eigenen Suchweg. [Öffentlicher Leitfaden](../../imaging/evidence/method-guide.json)
+
 <a id="verify-a-running-search"></a>
 
 ## Überprüfen Sie eine laufende Suche
@@ -133,7 +139,7 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 | `vector_status` | `ready` bedeutet den dichten Zweig abgeschlossen. `not_requested` ist normal für direkte Modell-Lookups. Wenn Qdrant nicht verfügbar ist, behält der Dienst PostgreSQL Ergebnisse und verfügbare Ontologiepfade. |
 | `graph_status` | `ready` bezeichnet eine veröffentlichte Ontologie-Traversal. `no_match` bedeutet, dass das Vokabular keinen übereinstimmenden aktiven Begriff enthielt. `pending`, `no_vocabulary` und `unavailable` bezeichnen separate Betriebsbedingungen. |
 | `literature` | Jeder Live-Anbieter meldet `ok`, `busy`, `unavailable` oder `local_only`. Eine leere Liste wird erwartet, wenn die Live-Suche deaktiviert ist oder kein öffentliches Thema angefordert wurde. |
-| `generation_status` | `applied` bedeutet, dass Ollama mindestens eine gültige Modell- und Zitatauswahl zurückgegeben hat. `disabled`, `no_selection` und `unavailable` behalten das Katalogranking bei. `not_requested` bedeutet, dass es keinen unterstützten Kandidaten für den Rang gab. |
+| `generation_status` | `applied` kennzeichnet eine gültige Auswahl von Modellen und Zitaten oder von Passagen des öffentlichen Leitfadens. `disabled`, `no_selection` und `unavailable` behalten die RAG-Rangfolge bei. `not_requested` gilt für KAG und für Anfragen ohne einzuordnende Kandidaten. |
 
 Verblendete Vergleiche und Benchmark-Läufe erfordern die angeforderten Abrufmethoden. Ein Qdrant Ausfall während einer aktuellen Abfrage verhindert, dass der Dienst einen reduzierten Vergleich unter dem Namen der vollständigen Methode erstellt. Überprüfen Sie für die Telemetrie die Trace unabhängig in Ihrem konfigurierten Langfuse Projekt. [Spurkonfiguration](observabilite.md#langfuse-traces)
 
@@ -143,7 +149,7 @@ Verblendete Vergleiche und Benchmark-Läufe erfordern die angeforderten Abrufmet
 
 Das Portal sendet eine CSRF-protected POST zur Suche. Der Wissensdienst validiert Feldnamen, Typen, Längen, normalisierten Text und aufgezählte Auswahlmöglichkeiten, bevor er Tools aufruft oder mit dem Tracing beginnt. Es lehnt doppelte Schlüssel, übergroße Anfragen und erkennbare Identifikatoren wie E-Mail-Adressen ab. Benutzer sollten nur Forschungsdeskriptoren eingeben. Pattern matching kann nicht feststellen, dass der klinische freie text anonymisiert wurde.
 
-Nur Phrasen, die vollständig aus anerkannten wissenschaftlichen Begriffen bestehen, können die öffentlichen Literaturdienste erreichen. Eine Phrase, die einen unbekannten Begriff enthält, bleibt im lokalen Abruf. Modellnamen und lokale `q` Werte bleiben lokal. Eine Empfehlung ohne öffentliche Keywords kann ein vordefiniertes öffentliches Thema für ihre Aufgabe verwenden. Set `LITERATURE_LIVE=0` für den Offline-Betrieb. Der optionale private Generator kann nur Modell- und Papierkennungen aus den abgerufenen Beweisen auswählen. Der Server liefert die angezeigte Anleitung und löst Links auf. Langfuse zeichnet Bühnenzeiten, Zählungen, Quellstatus und öffentliche Identifikatoren auf.
+Nur Phrasen, die vollständig aus anerkannten wissenschaftlichen Begriffen bestehen, können die öffentlichen Literaturdienste erreichen. Eine Phrase, die einen unbekannten Begriff enthält, bleibt im lokalen Abruf. Modellnamen und lokale `q` Werte bleiben lokal. Eine Empfehlung ohne öffentliche Keywords kann ein vordefiniertes öffentliches Thema für ihre Aufgabe verwenden. Set `LITERATURE_LIVE=0` für den Offline-Betrieb. Bei RAG wählt der lokale Generator Modell- und Publikationskennungen aus den gefundenen Belegen, bei CAG Passagenkennungen aus dem öffentlichen Leitfaden. Der Server liefert die angezeigte Anleitung und löst Links auf. Langfuse zeichnet Bühnenzeiten, Zählungen, Quellstatus und öffentliche Identifikatoren auf.
 
 <a id="study-evidence"></a>
 

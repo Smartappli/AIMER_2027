@@ -13,7 +13,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from . import adviser, agents, guardrails, literature, pdf_library, terminology
+from . import adviser, agents, cag, guardrails, kag, literature, ollama, pdf_library, terminology
 from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
 from .evidence import bound_studies, display_checks, metric_checks
@@ -63,6 +63,11 @@ TEXT = {
 def candidates(db, descriptors, mode="graph"):
     goal, query = descriptors["goal"], descriptors["query"]
     diagnostics = {"graph_status": "not_requested", "vector_status": "not_requested"}
+    study_query = descriptors.get("study_query")
+    if study_query:
+        if study_query.models:
+            return kag.named_candidates(db, goal, study_query, diagnostics), diagnostics
+        query = " ".join(sorted(study_query.subjects))
     options = dict(
         mode=mode, model_only=descriptors.get("model_only", False), diagnostics=diagnostics
     )
@@ -71,9 +76,9 @@ def candidates(db, descriptors, mode="graph"):
         matches = retrieve(db, "encoder", query, **options)
     if mode == "graph":
         terms = adviser.subjects(query) if not descriptors.get("model_only") else set()
-        study_query = " OR ".join(sorted(terms)) or query
+        evidence_query = " OR ".join(sorted(terms)) or query
         matches = agents.review_candidates(
-            db, {**descriptors, "query": study_query}, matches, include_studies=bool(terms)
+            db, {**descriptors, "query": evidence_query}, matches, include_studies=bool(terms)
         )
     return matches, diagnostics
 
@@ -142,29 +147,46 @@ TASK_PROMPTS = {
     "count": "Compare instance-counting models for the stated unit of counting and annotation granularity.",
 }
 
+# Reserve the last five seconds of the portal's 45s request for returning the catalogue.
+RAG_RESPONSE_BUDGET = 40
+RANKING_FORMAT = {
+    "type": "object",
+    "properties": {
+        "recommendations": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "model_id": {"type": "integer"},
+                    "paper_ids": {
+                        "type": "array",
+                        "items": {"type": "integer"},
+                        "minItems": 1,
+                        "maxItems": 5,
+                    },
+                },
+                "required": ["model_id", "paper_ids"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["recommendations"],
+    "additionalProperties": False,
+}
+
 
 async def local_generation(evidence):
-    async with asyncio.timeout(10), httpx.AsyncClient(timeout=8, trust_env=False) as session:
-        async with session.stream(
-            "POST",
-            os.environ["OLLAMA_URL"].rstrip("/") + "/api/generate",
-            json={
-                "model": os.environ["OLLAMA_MODEL"],
-                "stream": False,
-                "format": "json",
-                "options": {"num_predict": 384},
-                "system": SELECTION_PROMPT.format(task_prompt=TASK_PROMPTS[evidence["task"]]),
-                "prompt": json.dumps(evidence, ensure_ascii=False),
-            },
-        ) as response:
-            response.raise_for_status()
-            body = bytearray()
-            async for chunk in response.aiter_bytes():
-                guardrails.append_bounded(body, chunk, 64 * 1024)
-        output = json.loads(body)["response"]
-        if not isinstance(output, str) or len(output) > 8192:
-            raise ValueError("Invalid selection")
-        return json.loads(output)
+    result, _ = await ollama.generate(
+        {
+            "format": RANKING_FORMAT,
+            "options": {"temperature": 0, "num_predict": 384},
+            "system": SELECTION_PROMPT.format(task_prompt=TASK_PROMPTS[evidence["task"]]),
+            "prompt": json.dumps(evidence, ensure_ascii=False, separators=(",", ":")),
+        },
+        read_timeout=RAG_RESPONSE_BUDGET,
+    )
+    return result
 
 
 generator = RunnableLambda(local_generation, name="local-generation")
@@ -192,8 +214,13 @@ async def synthesize(context):
         # An optional local generator receives only retrieved public records. Resolve its
         # cited candidates against those records; references are always rendered by the server.
         url, model = os.getenv("OLLAMA_URL"), os.getenv("OLLAMA_MODEL")
-        generation_status = "unavailable" if url or model else "disabled"
-        if url and model:
+        if context.get("study_query"):
+            generation_status = "not_requested"
+        elif not (url and model) or context.get("cag_status"):
+            generation_status = context.get("cag_status") or (
+                "unavailable" if url or model else "disabled"
+            )
+        else:
             evidence = {
                 "language": lang,
                 "task": goal,
@@ -213,7 +240,13 @@ async def synthesize(context):
                                 "scope": r["relation"],
                                 "abstract": r.get("abstract", "")[:1800],
                                 "reviewed_studies": [
-                                    {"study": card["id"], "findings": card["fields"]}
+                                    {
+                                        "study": card["id"],
+                                        "findings": {
+                                            name: field.get("value", field["status"])
+                                            for name, field in card["fields"].items()
+                                        },
+                                    }
                                     for card in bound_studies(m, r)[:3]
                                 ],
                             }
@@ -226,7 +259,8 @@ async def synthesize(context):
                 ],
             }
             try:
-                answer = await generator.ainvoke(evidence)
+                async with asyncio.timeout_at(context["rag_deadline"]):
+                    answer = await generator.ainvoke(evidence)
                 ranking = []
                 if not isinstance(answer, dict):
                     raise ValueError("Invalid selection")
@@ -248,12 +282,28 @@ async def synthesize(context):
                         ranking.append(candidate)
                 matches = ranking + [m for m in matches if m not in ranking]
                 generation_status = "applied" if ranking else "no_selection"
-            except httpx.HTTPError, ValueError, TypeError, KeyError, RecursionError, TimeoutError:
+            except (
+                httpx.HTTPError,
+                httpx.InvalidURL,
+                ValueError,
+                TypeError,
+                KeyError,
+                RecursionError,
+                TimeoutError,
+            ):
                 generation_status = "unavailable"
+    if context.get("study_query"):
+        advice = await kag.agent.ainvoke(context)
+        route = "kag"
+    else:
+        advice = adviser.shortlist(context, matches)
+        route = "rag"
     return display_checks(
         {
             "guidance": guidance,
-            "advice": adviser.shortlist(context, matches),
+            "advice": advice,
+            "route": route,
+            **({"cag_status": context["cag_status"]} if "cag_status" in context else {}),
             "matches": matches,
             "format": fmt,
             "goal": goal,
@@ -271,6 +321,49 @@ async def synthesize(context):
 retriever = RunnableLambda(retrieve_public, name="literature-retrieval")
 guarded_retriever = retriever | agents.evidence_agent
 pipeline = guarded_retriever | RunnableLambda(synthesize, name="literature-synthesis")
+
+
+async def orchestrate(descriptors):
+    if study_query := kag.plan(descriptors):
+        descriptors = {**descriptors, "study_query": study_query}
+    elif request := cag.plan(descriptors):
+        url, model = os.getenv("OLLAMA_URL"), os.getenv("OLLAMA_MODEL")
+        status = "unavailable" if url or model else "disabled"
+        if url and model:
+            try:
+                guide = await cag.agent.ainvoke(request, config=trace_config("cag-agent"))
+                if guide:
+                    return {
+                        "route": "cag",
+                        "guide": guide,
+                        "guidance": " ".join(p["text"] for p in guide["passages"]),
+                        "goal": descriptors["goal"],
+                        "format": descriptors["format"],
+                        "advice": None,
+                        "matches": [],
+                        "article_passages": [],
+                        "literature": [],
+                        "catalog_status": "not_requested",
+                        "graph_status": "not_requested",
+                        "vector_status": "not_requested",
+                        "generation_status": "applied",
+                    }
+                status = "no_selection"
+            except (
+                httpx.HTTPError,
+                httpx.InvalidURL,
+                OSError,
+                ValueError,
+                TypeError,
+                KeyError,
+                RecursionError,
+            ):
+                status = "unavailable"
+        descriptors = {**descriptors, "cag_status": status}
+    return await pipeline.ainvoke(
+        {**descriptors, "rag_deadline": asyncio.get_running_loop().time() + RAG_RESPONSE_BUDGET},
+        config=trace_config("literature-rag"),
+    )
 
 
 def response(data):
@@ -319,7 +412,7 @@ async def recommend(request):
     except ValueError, RecursionError:
         return invalid_input()
     with tracing_context(enabled=False):
-        result = await pipeline.ainvoke(descriptors, config=trace_config("literature-rag"))
+        result = await orchestrate(descriptors)
     return response(result)
 
 

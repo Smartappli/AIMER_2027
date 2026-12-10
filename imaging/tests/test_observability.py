@@ -97,7 +97,8 @@ class ArticlePipelineTests(unittest.TestCase):
         spans = exporter.get_finished_spans()
         self.assertEqual(
             {s.name for s in spans},
-            set(observability.STAGES) - {"arxiv-retrieval-agent", "pubmed-retrieval-agent"},
+            set(observability.STAGES)
+            - {"arxiv-retrieval-agent", "pubmed-retrieval-agent", "kag-agent", "cag-agent"},
         )
         root = next(s for s in spans if s.name == "literature-rag")
         children = [s for s in spans if s.context.trace_id == root.context.trace_id]

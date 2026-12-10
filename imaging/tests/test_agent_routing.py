@@ -1,0 +1,230 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+import httpx
+from kb_fixtures import start, synthetic
+from starlette.testclient import TestClient
+
+from workshop_ml import cag, kag, knowledge, ollama
+from workshop_ml.descriptors import descriptors
+
+
+class StudyRoutingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        start()
+        synthetic(concept_label="polyp")
+
+    def test_relational_question_requires_every_finding_in_the_same_reviewed_study(self):
+        with TestClient(knowledge.app) as api:
+            for question in (
+                "Quels modèles pour segmenter des polypes en coloscopie avec une validation externe et un score de Dice ?",
+                "Which models for polyps with external validation and Dice?",
+                "Welke modellen voor poliepen met externe validatie en Dice?",
+                "Welche Modelle für Polypen mit externer Validierung und Dice?",
+            ):
+                with self.subTest(question=question):
+                    result = api.post(
+                        "/recommend", json={"q": question, "annotations": "masks"}
+                    ).json()
+                    self.assertEqual(result["route"], "kag")
+                    advice = result["advice"]
+                    self.assertEqual(advice["required_fields"], ["external_validation", "metrics"])
+                    self.assertEqual(
+                        {item["model"] for item in advice["candidates"]}, {"unet", "unetplusplus"}
+                    )
+                    for item in advice["candidates"]:
+                        self.assertEqual(item["study"]["id"], "colondb")
+                        self.assertIn("independence was not established", item["focus"]["value"])
+                        self.assertTrue(
+                            item["focus"]["passages"][0]["url"].startswith("https://arxiv.org/pdf/")
+                        )
+            for question, model in (
+                ("cell nuclei with external validation", "unetplusplus"),
+                ("external validation", "unetplus"),
+                ("Dice for ImageNet", "resnet18"),
+            ):
+                with self.subTest(question=question, model=model):
+                    result = api.post("/recommend", json={"q": question, "model": model}).json()
+                    self.assertEqual(result["route"], "kag")
+                    self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+
+    def test_named_models_link_the_ontology_path_to_the_selected_publication(self):
+        body = {
+            "q": "Comparer U-Net et U-Net++ sur les polypes avec validation externe et Dice",
+            "annotations": "masks",
+        }
+        with (
+            TestClient(knowledge.app) as api,
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"}),
+            patch.object(ollama, "generate", side_effect=AssertionError("Unexpected generation")),
+        ):
+            result = api.post("/recommend", json=body).json()
+            self.assertEqual(
+                (result["route"], result["graph_status"], result["generation_status"]),
+                ("kag", "ready", "not_requested"),
+            )
+            candidates = result["advice"]["candidates"]
+            self.assertEqual([item["model"] for item in candidates], ["unet", "unetplusplus"])
+            for item in candidates:
+                self.assertEqual(
+                    item["concept_path"]["publication"], item["study"]["publication_id"]
+                )
+                self.assertEqual(item["concept_path"]["snomed_code"], "DEMO-B")
+            with patch.object(kag.graph, "paths", return_value=({}, "unavailable")):
+                result = api.post("/recommend", json=body).json()
+                self.assertEqual(result["graph_status"], "unavailable")
+                self.assertEqual(result["advice"]["status"], "candidates")
+                self.assertNotIn("concept_path", result["advice"]["candidates"][0])
+
+    def test_open_or_unsupported_qualifiers_keep_the_original_rag(self):
+        with TestClient(knowledge.app) as api:
+            for question in (
+                "polyp segmentation",
+                "polyp segmentation without external validation",
+                "polyp segmentation with external validation or Dice",
+                "ulcers and polyps with external validation",
+                "polyp segmentation with external validation in independent hospitals",
+            ):
+                with self.subTest(question=question):
+                    result = api.post(
+                        "/recommend", json={"q": question, "annotations": "masks"}
+                    ).json()
+                    self.assertEqual(result["route"], "rag")
+                    if question != "polyp segmentation":
+                        self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+
+    def test_guide_failure_runs_rag_once_and_preserves_service_status(self):
+        body = {"q": "What is Dice?", "lang": "en"}
+        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test"}
+        with TestClient(knowledge.app) as api, patch.dict(os.environ, env):
+            with patch.object(
+                ollama, "generate", side_effect=httpx.ConnectError("offline")
+            ) as generate:
+                data = api.post("/recommend", json=body).json()
+                generate.assert_awaited_once()
+                self.assertEqual(
+                    (data["route"], data["cag_status"], data["catalog_status"]),
+                    ("rag", "unavailable", "ok"),
+                )
+            for answer in (
+                None,
+                {},
+                {"passages": []},
+                {"passages": ["iou"]},
+                {"passages": ["https://invalid"]},
+                {"passages": [2]},
+                {"passages": ["dice", "dice"]},
+            ):
+                with (
+                    self.subTest(answer=answer),
+                    patch.object(ollama, "generate", return_value=(answer, 0)),
+                ):
+                    data = api.post("/recommend", json=body).json()
+                    self.assertEqual((data["route"], data["cag_status"]), ("rag", "no_selection"))
+                    self.assertNotIn("guide", data)
+            with patch.dict(os.environ, {"OLLAMA_URL": "", "OLLAMA_MODEL": ""}):
+                data = api.post("/recommend", json=body).json()
+                self.assertEqual((data["route"], data["cag_status"]), ("rag", "disabled"))
+            for question, incomplete in (
+                ("Compare Dice and IoU", ["dice"]),
+                ("Define Dice and IoU", ["overlap_relation"]),
+            ):
+                with patch.object(
+                    ollama, "generate", return_value=({"passages": incomplete}, None)
+                ):
+                    result = api.post("/recommend", json={"q": question}).json()
+                    self.assertEqual(
+                        (result["route"], result["cag_status"]), ("rag", "no_selection")
+                    )
+
+
+class GuideRoutingTests(unittest.TestCase):
+    def test_resident_model_receives_a_versioned_public_prefix_and_only_canonical_requests(self):
+        calls = []
+
+        def generate(request):
+            payload = json.loads(request.content)
+            calls.append(payload)
+            query = json.loads(payload["prompt"])
+            result = {"passages": query["topics"]}
+            return httpx.Response(
+                200,
+                json={
+                    "response": json.dumps(result),
+                    "prompt_eval_cached_count": 64 if len(calls) == 2 else 0,
+                },
+            )
+
+        real_client = httpx.AsyncClient
+        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "first"}
+        with (
+            TestClient(knowledge.app) as api,
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, env),
+            patch.object(
+                httpx,
+                "AsyncClient",
+                side_effect=lambda **kw: real_client(transport=httpx.MockTransport(generate), **kw),
+            ),
+            patch.object(knowledge, "pipeline") as rag,
+        ):
+            rag.ainvoke = AsyncMock(
+                side_effect=AssertionError("Unexpected retrieval for a guide answer")
+            )
+            for lang, question in (
+                ("fr", "Qu’est-ce que le Dice ?"),
+                ("de", "Vergleiche Dice und IoU"),
+            ):
+                data = api.post("/recommend", json={"q": question, "lang": lang}).json()
+                self.assertEqual(
+                    (data["route"], data["catalog_status"], data["matches"]),
+                    ("cag", "not_requested", []),
+                )
+                self.assertTrue(data["guide"]["url"].startswith("https://doi.org/"))
+                self.assertNotIn(question, str(calls[-1]))
+            self.assertEqual(calls[0]["system"], calls[1]["system"])
+            self.assertEqual(data["guide"]["cached_tokens"], 64)
+            self.assertIn("Schnittmenge", data["guidance"])
+            guide_file = Path(tmp) / "guide.json"
+            guide_file.write_bytes(
+                cag.GUIDE.read_bytes().replace(
+                    b"Dice measures overlap.", b"Dice quantifies overlap."
+                )
+            )
+            with (
+                patch.object(cag, "GUIDE", guide_file),
+                patch.dict(os.environ, {"OLLAMA_MODEL": "next"}),
+            ):
+                changed = api.post("/recommend", json={"q": "What is Dice?", "lang": "en"}).json()
+            self.assertNotEqual(data["guide"]["edition"], changed["guide"]["edition"])
+            self.assertIn("Dice quantifies overlap.", changed["guidance"])
+            self.assertNotEqual(calls[1]["system"], calls[2]["system"])
+            self.assertEqual(calls[2]["model"], "next")
+            rag.ainvoke.assert_not_awaited()
+
+    def test_ambiguous_study_private_or_discovery_requests_do_not_use_the_guide(self):
+        for body in (
+            {"q": "Dice"},
+            {"q": "Compare Dice"},
+            {"q": "What is Dice for private cohort zephyr?"},
+            {"q": "What is Dice?", "public_query": "medical imaging"},
+            {"q": "What is Dice?", "model": "unet"},
+            {"q": "What is Dice?", "data_status": "partial"},
+            {"q": "Latest studies on Dice and IoU"},
+        ):
+            with self.subTest(body=body):
+                self.assertIsNone(cag.plan(descriptors(body)))
+        for lang, question in (
+            ("en", "Compare precision and recall"),
+            ("nl", "Wat is de precisie?"),
+        ):
+            self.assertIsNotNone(cag.plan(descriptors({"lang": lang, "q": question})))
+        self.assertIsNone(kag.plan(descriptors({"q": "What is external validation?"})))
+        self.assertIsNone(kag.plan(descriptors({"q": "Dice for ResNet-18.a1_in1k on ImageNet"})))
+        self.assertIsNone(kag.plan(descriptors({"q": "Dice for U-Net", "model": "unetplusplus"})))
+        self.assertIsNone(kag.plan(descriptors({"q": "Dice for polyps", "data_status": "partial"})))
