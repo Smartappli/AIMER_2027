@@ -185,6 +185,7 @@ class KnowledgeDocument(models.Model):
     sealed = models.BinaryField()
     created = models.DateTimeField(auto_now_add=True)
     indexed = models.BooleanField(default=False)
+    embedding_indexed = models.BooleanField(default=False)
     withdrawn = models.BooleanField(default=False)
 
 

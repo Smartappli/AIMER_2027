@@ -8,17 +8,51 @@ from uuid import uuid4
 import httpx
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 
-from . import record_keys
+from . import record_keys, workspace_embeddings
 from . import workspace_search as search
 from .models import KnowledgeDocument
 from .tests import HospitalFixtures
 
 
-@override_settings(WORKSPACE_QDRANT_URL="")
+@override_settings(WORKSPACE_EMBEDDING_URL="http://local-embedder")
+class EmbeddingTests(SimpleTestCase):
+    def test_scoped_coordinates_preserve_similarity_and_reject_invalid_responses(self):
+        size = workspace_embeddings.DIMENSIONS
+        vector = [0.0] * (size - 1) + [1.0]
+        request = httpx.Request("POST", "http://local-embedder/api/embed")
+        payload = {"model": workspace_embeddings.MODEL, "embeddings": [vector, vector]}
+        with patch.object(httpx, "post") as post:
+            post.return_value = httpx.Response(200, json=payload, request=request)
+            first = workspace_embeddings.encode(["Dog", "chien"], b"first")
+            second = workspace_embeddings.encode(["Dog", "chien"], b"second")
+            self.assertEqual(sum(a * b for a, b in zip(*first, strict=True)), 1.0)
+            self.assertNotEqual(first, second)
+            self.assertEqual(post.call_args.args, (str(request.url),))
+            self.assertEqual(
+                post.call_args.kwargs["json"],
+                {
+                    "model": "bge-m3:567m",
+                    "input": ["Dog", "chien"],
+                    "truncate": False,
+                },
+            )
+            for invalid in (
+                {**payload, "model": "other"},
+                {**payload, "embeddings": []},
+                {**payload, "embeddings": [[1.0], vector]},
+                {**payload, "embeddings": [[0.0] * size, vector]},
+            ):
+                with self.subTest(model=invalid["model"], count=len(invalid["embeddings"])):
+                    post.return_value = httpx.Response(200, json=invalid, request=request)
+                    with self.assertRaises(ValueError):
+                        workspace_embeddings.encode(["Dog", "chien"], b"first")
+
+
+@override_settings(WORKSPACE_QDRANT_URL="", WORKSPACE_EMBEDDING_URL="")
 class PrivateKnowledgeTests(HospitalFixtures):
     def setUp(self):
         super().setUp()
@@ -280,6 +314,96 @@ class PrivateKnowledgeTests(HospitalFixtures):
         empty = self.make_base(self.owner, "Temporary", "tenant")
         self.assertEqual(self.owner.post(empty, {"action": "delete-base"}).status_code, 302)
         self.assertEqual(self.owner.get(empty).status_code, 404)
+
+    @skipUnless(
+        os.getenv("QDRANT_URL") and os.getenv("QDRANT_API_KEY"),
+        "Qdrant integration service required",
+    )
+    def test_semantic_backfill_fallback_revocation_and_withdrawal(self):
+        collection = "aimer_workspace_test_" + uuid4().hex
+        self.enterContext(
+            override_settings(
+                WORKSPACE_QDRANT_URL=os.environ["QDRANT_URL"],
+                WORKSPACE_QDRANT_KEY=os.environ["QDRANT_API_KEY"],
+                WORKSPACE_VECTOR_COLLECTION=collection,
+            )
+        )
+        collections = (collection, search.embedding_collection())
+
+        def cleanup():
+            with search.vector_client() as api:
+                for name in collections:
+                    api.delete("/collections/" + name)
+
+        self.addCleanup(cleanup)
+        group = self.make_base(self.reader, "Animals", "group", members=[self.alice.pk])
+        doc = self.add(self.reader, group, "Dog", "Dog.")
+
+        def lookup(question):
+            return search.retrieve(self.alpha, self.alice, doc.base_id, question)
+
+        self.assertTrue(doc.indexed)
+        self.assertFalse(doc.embedding_indexed)
+        self.assertEqual(lookup("chien")["citations"], [])
+        local_url = os.getenv("WORKSPACE_TEST_EMBEDDING_URL")
+        self.enterContext(
+            override_settings(WORKSPACE_EMBEDDING_URL=local_url or "http://local-embedder")
+        )
+        if not local_url:
+            response = httpx.Response(
+                200,
+                request=httpx.Request("POST", "http://local-embedder/api/embed"),
+                json={
+                    "model": workspace_embeddings.MODEL,
+                    "embeddings": [[1.0] + [0.0] * (workspace_embeddings.DIMENSIONS - 1)],
+                },
+            )
+            self.enterContext(patch.object(httpx, "post", return_value=response))
+        with patch.object(
+            workspace_embeddings, "encode", side_effect=httpx.ConnectError("offline")
+        ):
+            foreign = self.add(
+                self.other,
+                self.make_base(self.other, "Beta animals", "personal"),
+                "Another dog",
+                "Dog.",
+            )
+            self.assertTrue(foreign.indexed)
+            self.assertFalse(foreign.embedding_indexed)
+            with self.assertRaises(CommandError):
+                call_command("sync_workspace_knowledge")
+            self.assertEqual(lookup("Dog")["citations"][0]["document"], doc.pk)
+        call_command("sync_workspace_knowledge")
+        doc.refresh_from_db()
+        self.assertTrue(doc.embedding_indexed)
+        result = lookup("chien")
+        self.assertTrue(result["embedding_ready"])
+        self.assertEqual([c["document"] for c in result["citations"]], [doc.pk])
+        with patch.object(
+            workspace_embeddings, "encode", side_effect=httpx.ConnectError("offline")
+        ):
+            fallback = lookup("Dog")
+            self.assertFalse(fallback["embedding_ready"])
+            self.assertTrue(fallback["vectors_ready"])
+            self.assertEqual(fallback["citations"][0]["document"], doc.pk)
+        self.reader.post(group, {"action": "settings", "name": "Animals"})
+        with patch.object(
+            workspace_embeddings, "encode", side_effect=AssertionError("Revoked access")
+        ):
+            self.assertEqual(
+                self.owner.post(group, {"action": "search", "query": "chien"}).status_code, 404
+            )
+        with override_settings(WORKSPACE_EMBEDDING_URL=""):
+            self.assertEqual(
+                self.reader.post(group + f"sources/{doc.pk}/withdraw/").status_code, 302
+            )
+        with search.vector_client() as api:
+            for name in collections:
+                count = api.post(
+                    "/collections/" + name + "/points/count",
+                    json={"exact": True, "filter": search.point_filter(doc.base, doc.pk)},
+                )
+                self.assertEqual(count.json()["result"]["count"], 0)
 
     @skipUnless(
         os.getenv("QDRANT_URL") and os.getenv("QDRANT_API_KEY"),

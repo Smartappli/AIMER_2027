@@ -19,6 +19,7 @@ x-portal: &portal
     KNOWLEDGE_URL: http://knowledge:8010
     QDRANT_URL: http://qdrant:6333
     QDRANT_API_KEY: ${QDRANT_API_KEY:?}
+    WORKSPACE_EMBEDDING_URL: ${WORKSPACE_EMBEDDING_URL-${OLLAMA_URL:+http://ollama:11434}}
     ORTHANC_TENANTS: ${ORTHANC_TENANTS:-}
     SMTP_HOST: ${SMTP_HOST:-localhost}
     SMTP_PORT: ${SMTP_PORT:-587}

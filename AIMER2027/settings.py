@@ -58,6 +58,7 @@ KNOWLEDGE_URL = os.environ.get("KNOWLEDGE_URL", "http://127.0.0.1:8010")
 WORKSPACE_QDRANT_URL = os.environ.get("QDRANT_URL", "")
 WORKSPACE_QDRANT_KEY = os.environ.get("QDRANT_API_KEY", "")
 WORKSPACE_VECTOR_COLLECTION = "aimer_workspace_passages_v1"
+WORKSPACE_EMBEDDING_URL = os.environ.get("WORKSPACE_EMBEDDING_URL", "")
 ORTHANC_TENANTS = set(filter(None, os.environ.get("ORTHANC_TENANTS", "").split(",")))
 FEDERATION_STUDY = os.environ.get("FLOWER_STUDY", "segmentation-pilot")
 FEDERATION_REQUIRE_FHE = (
