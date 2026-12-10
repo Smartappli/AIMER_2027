@@ -3,3 +3,7 @@ services:
   knowledge:
     ports:
       - "127.0.0.1:8010:8010"
+  ollama:
+    networks: [default, inference]
+networks:
+  inference: {}

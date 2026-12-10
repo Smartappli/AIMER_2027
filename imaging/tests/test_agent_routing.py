@@ -153,7 +153,7 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
             payload = json.loads(request.content)
             requests.append(payload)
             loaded.set()
-            return httpx.Response(200, json={"response": "{}"})
+            return httpx.Response(200, json={"done": True, "response": "{}"})
 
         real_client = httpx.AsyncClient
         environment = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "", "OLLAMA_PRELOAD": ""}
@@ -169,15 +169,59 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.wait_for(loaded.wait(), 2)
                 await ollama.generate({"prompt": "select", "keep_alive": "5m"})
             warmup, selection = requests
-            self.assertNotIn("prompt", warmup)
+            self.assertEqual(warmup["options"]["num_predict"], 1)
+            self.assertTrue(warmup["prompt"])
+            self.assertFalse(warmup["think"])
             self.assertEqual(warmup["model"], "medgemma2:26b")
-            for key in ("model", "keep_alive", "options"):
+            for key in ("model", "keep_alive"):
                 self.assertEqual(warmup[key], selection[key])
+            self.assertEqual(selection["options"], {"num_batch": 128, "use_mmap": True})
+            self.assertEqual(warmup["options"], {**selection["options"], "num_predict": 1})
             self.assertEqual(selection["keep_alive"], -1)
             with patch.dict(os.environ, {"OLLAMA_PRELOAD": "0"}):
                 async with ollama.lifespan(None):
                     self.assertFalse(ollama.keep_loaded("medgemma2:26b"))
             self.assertEqual(len(requests), 2)
+
+    async def test_cold_requests_share_warmup_and_an_evicted_model_is_warmed_again(self):
+        release = asyncio.Event()
+
+        async def prime(*_):
+            await release.wait()
+            return True
+
+        with patch.object(ollama, "preload", side_effect=prime) as preload:
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            try:
+                self.assertEqual(
+                    await asyncio.gather(resident.status(), resident.status()),
+                    ["warming", "warming"],
+                )
+                preload.assert_awaited_once()
+                release.set()
+                await resident.task
+                real_client = httpx.AsyncClient
+                models = [{"name": ollama.DEFAULT_MODEL}]
+
+                def process_list(request):
+                    self.assertEqual(request.url.path, "/api/ps")
+                    return httpx.Response(200, json={"models": models})
+
+                with patch.object(
+                    httpx,
+                    "AsyncClient",
+                    side_effect=lambda **kw: real_client(
+                        transport=httpx.MockTransport(process_list), **kw
+                    ),
+                ):
+                    self.assertEqual(await resident.status(), "ready")
+                    models.clear()
+                    resident.next_check = 0
+                    self.assertEqual(await resident.status(), "warming")
+                    await resident.task
+                    self.assertEqual(preload.await_count, 2)
+            finally:
+                await resident.close()
 
 
 class GuideRoutingTests(unittest.TestCase):

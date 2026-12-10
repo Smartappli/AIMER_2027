@@ -25,6 +25,13 @@ def keep_loaded(model):
     return setting == "1" if setting else model == DEFAULT_MODEL
 
 
+def runner_options(model):
+    options = {"num_batch": PROMPT_BATCH}
+    if model == DEFAULT_MODEL:
+        options["use_mmap"] = True
+    return options
+
+
 async def preload(url, model):
     try:
         async with httpx.AsyncClient(
@@ -34,31 +41,78 @@ async def preload(url, model):
                 url.rstrip("/") + "/api/generate",
                 json={
                     "model": model,
+                    "prompt": "Reply with a digit.",
                     "stream": False,
                     "keep_alive": -1,
-                    "options": {"num_batch": PROMPT_BATCH},
+                    "options": {**runner_options(model), "num_predict": 1},
+                    **({"think": False} if model.partition(":")[0] == "medgemma2" else {}),
                 },
             )
             response.raise_for_status()
-    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            return response.json().get("done") is True
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError, AttributeError) as exc:
         logging.getLogger(__name__).warning(
             "Ollama preload failed for %s (%s)", model, type(exc).__name__
         )
+        return False
+
+
+class ResidentModel:
+    """Keep the first inference and recovery from an Ollama restart outside user requests."""
+
+    def __init__(self, url, model):
+        self.url = url.rstrip("/")
+        self.model = model
+        self.lock = asyncio.Lock()
+        self.task = asyncio.create_task(preload(self.url, model))
+        self.next_check = 0.0
+        self.last_status = "warming"
+
+    async def status(self):
+        async with self.lock:
+            if not self.task.done():
+                return "warming"
+            now = asyncio.get_running_loop().time()
+            if now < self.next_check:
+                return self.last_status
+            if self.task.result():
+                try:
+                    async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
+                        reply = await client.get(self.url + "/api/ps")
+                        reply.raise_for_status()
+                        names = {m["name"] for m in reply.json()["models"]}
+                    if self.model in names or self.model + ":latest" in names:
+                        self.last_status = "ready"
+                        self.next_check = now + 2
+                        return "ready"
+                except httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError, KeyError:
+                    pass
+            elif self.last_status != "unavailable":
+                self.last_status = "unavailable"
+                self.next_check = now + 3
+                return "unavailable"
+            self.task = asyncio.create_task(preload(self.url, self.model))
+            self.next_check = 0.0
+            self.last_status = "warming"
+            return "warming"
+
+    async def close(self):
+        self.task.cancel()
+        with suppress(asyncio.CancelledError):
+            await self.task
 
 
 @asynccontextmanager
 async def lifespan(app):
     url, model = configuration()
     if not url or not keep_loaded(model):
-        yield
+        yield {"resident_model": None}
         return
-    task = asyncio.create_task(preload(url, model))
+    resident = ResidentModel(url, model)
     try:
-        yield
+        yield {"resident_model": resident}
     finally:
-        task.cancel()
-        with suppress(asyncio.CancelledError):
-            await task
+        await resident.close()
 
 
 async def generate(payload, *, read_timeout=8):
@@ -70,7 +124,7 @@ async def generate(payload, *, read_timeout=8):
     if keep_loaded(model):
         payload = {**payload, "keep_alive": -1}
     # Both agents share a runner. Prefilling in smaller batches reduces CPU latency.
-    options = {"num_batch": PROMPT_BATCH, **payload.get("options", {})}
+    options = {**runner_options(model), **payload.get("options", {})}
     async with (
         asyncio.timeout(read_timeout + 2),
         httpx.AsyncClient(timeout=timeout, trust_env=False) as session,

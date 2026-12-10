@@ -1353,3 +1353,6 @@ msgstr "Ein Vorfall kann zugleich unauffällig und koordiniert sein. Die Leistun
 
 msgid "Benchmark methods and full results"
 msgstr "Methode und vollständige Benchmarkergebnisse"
+
+msgid "The local model is starting. The bibliography is ready. Synthesis will update automatically."
+msgstr "Das lokale Modell startet. Die Literaturangaben sind verfügbar. Die Synthese wird automatisch aktualisiert."

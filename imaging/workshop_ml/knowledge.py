@@ -215,9 +215,11 @@ async def synthesize(context):
         url, model = ollama.configuration()
         if context.get("study_query"):
             generation_status = "not_requested"
-        elif not (url and model) or context.get("cag_status"):
-            generation_status = context.get("cag_status") or (
-                "unavailable" if url or model else "disabled"
+        elif not (url and model) or context.get("cag_status") or context.get("runner_status"):
+            generation_status = (
+                context.get("cag_status")
+                or context.get("runner_status")
+                or ("unavailable" if url or model else "disabled")
             )
         else:
             evidence = {
@@ -322,13 +324,18 @@ guarded_retriever = retriever | agents.evidence_agent
 pipeline = guarded_retriever | RunnableLambda(synthesize, name="literature-synthesis")
 
 
-async def orchestrate(descriptors):
-    if study_query := kag.plan(descriptors):
+async def orchestrate(descriptors, resident=None):
+    study_query = kag.plan(descriptors)
+    if resident and not study_query:
+        status = await resident.status()
+        if status != "ready":
+            descriptors = {**descriptors, "runner_status": status}
+    if study_query:
         descriptors = {**descriptors, "study_query": study_query}
     elif request := cag.plan(descriptors):
         url, model = ollama.configuration()
-        status = "unavailable" if url or model else "disabled"
-        if url and model:
+        status = descriptors.get("runner_status") or ("unavailable" if url or model else "disabled")
+        if url and model and not descriptors.get("runner_status"):
             try:
                 guide = await cag.agent.ainvoke(request, config=trace_config("cag-agent"))
                 if guide:
@@ -411,8 +418,18 @@ async def recommend(request):
     except ValueError, RecursionError:
         return invalid_input()
     with tracing_context(enabled=False):
-        result = await orchestrate(descriptors)
+        result = await orchestrate(descriptors, getattr(request.state, "resident_model", None))
     return response(result)
+
+
+async def generation_status(request):
+    resident = getattr(request.state, "resident_model", None)
+    status = (
+        await resident.status()
+        if resident
+        else ("ready" if all(ollama.configuration()) else "disabled")
+    )
+    return JSONResponse({"status": status}, headers={"Cache-Control": "no-store"})
 
 
 async def search(request):
@@ -505,6 +522,7 @@ app = Starlette(
     lifespan=ollama.lifespan,
     routes=[
         Route("/recommend", recommend, methods=["GET", "POST"]),
+        Route("/generation/status", generation_status, methods=["GET"]),
         Route("/retrieve", search, methods=["GET", "POST"]),
         Route("/articles/{digest:str}.pdf", article_pdf),
         Route("/review-packet", review_packet, methods=["POST"]),

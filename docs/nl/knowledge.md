@@ -112,6 +112,8 @@ Het bewijsmiddel markeert een cataloguscitaat wanneer de live-search dezelfde ar
 
 Zodra `OLLAMA_URL` is ingesteld, gebruiken de RAG-synthese en CAG standaard het lokale model MedGemma 2 26B. Knowledge laadt het 26B-model bij het starten op de achtergrond en houdt het tussen aanvragen in het geheugen. Stel `OLLAMA_PRELOAD=0` in om het model op aanvraag te laden. Installeer het op de Ollama-server met `ollama pull medgemma2:26b`. Met `OLLAMA_MODEL` kies je een ander geïnstalleerd model. CAG kan vragen zoals *Vergelijk Dice en IoU* beantwoorden. Ollama hergebruikt de versiegebonden publieke gids over Dice, IoU, precisie en recall als promptprefix. Het portaal toont de geselecteerde bronpassages. `guide.cached_tokens` bevat het door Ollama gemelde aantal hergebruikte tokens, of `null`. Bij een storing of een ongeldige selectie keert de dienst terug naar RAG met de reden in `cag_status`. Privébronnen en geblindeerde vergelijkingen behouden hun eigen zoekwijze. [Publieke gids](../../imaging/evidence/method-guide.json)
 
+Op een CPU-server met weinig geheugen voorkomt `OLLAMA_CPU_REPACK=0` dat de gewichten bij het starten opnieuw worden ingedeeld. Het 26B-model leest de gewichten via geheugenmapping en genereert één token om te controleren of het gereed is. Tijdens het opstarten toont het portaal de literatuurlijst met `generation_status=warming`. De synthese wordt bijgewerkt zodra het model klaar is. Voor de inferentie blijft de RAG-tijdslimiet van 40 seconden gelden.
+
 <a id="verify-a-running-search"></a>
 
 ## Een lopende zoekopdracht verifiëren

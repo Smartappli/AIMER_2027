@@ -112,6 +112,8 @@ Der Evidenzagent kennzeichnet ein Katalog-Zitat, wenn die Live-Suche dasselbe ar
 
 Wenn `OLLAMA_URL` gesetzt ist, verwenden die RAG-Synthese und CAG standardmäßig das lokale Modell MedGemma 2 26B. Knowledge lädt das 26B-Modell beim Start im Hintergrund und hält es zwischen Anfragen im Speicher. Mit `OLLAMA_PRELOAD=0` wird es bei Bedarf geladen. Installieren Sie es mit `ollama pull medgemma2:26b` auf dem Ollama-Server. Mit `OLLAMA_MODEL` können Sie ein anderes installiertes Modell auswählen. CAG kann Fragen wie *Vergleiche Dice und IoU* beantworten. Ollama verwendet den versionierten öffentlichen Leitfaden zu Dice, IoU, Präzision und Recall als wiederverwendbares Promptpräfix. Das Portal zeigt die ausgewählten Quellenpassagen. `guide.cached_tokens` enthält die von Ollama gemeldete Anzahl wiederverwendeter Tokens oder `null`. Bei einem Ausfall oder einer ungültigen Auswahl greift der Dienst auf RAG zurück und nennt den Grund in `cag_status`. Private Quellen und verblindete Vergleiche behalten ihren eigenen Suchweg. [Öffentlicher Leitfaden](../../imaging/evidence/method-guide.json)
 
+Auf CPU-Servern mit knappem Arbeitsspeicher verhindert `OLLAMA_CPU_REPACK=0`, dass die Gewichte beim Start umgepackt werden. Das 26B-Modell bindet die Gewichte per Memory-Mapping ein und erzeugt zur Bereitschaftsprüfung ein Token. Während des Starts zeigt das Portal die Literaturangaben mit `generation_status=warming` und aktualisiert die Synthese, sobald das Modell bereit ist. Für die Inferenz gilt weiterhin das RAG-Zeitlimit von 40 Sekunden.
+
 <a id="verify-a-running-search"></a>
 
 ## Überprüfen Sie eine laufende Suche

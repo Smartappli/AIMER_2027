@@ -62,6 +62,63 @@ class StudyCellRenderingTests(SimpleTestCase):
 
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
+    def test_cold_public_synthesis_resumes_for_the_original_hospital_and_account(self):
+        response = httpx.Response(
+            200,
+            request=httpx.Request("POST", "http://knowledge/recommend"),
+            json={
+                "route": "rag",
+                "generation_status": "warming",
+                "catalog_status": "ok",
+                "guidance": "Retrieved bibliography",
+                "matches": [],
+            },
+        )
+        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+            client = AsyncMock()
+            client.post.return_value = response
+            factory.return_value.__aenter__.return_value = client
+            body = {"q": "ulcères en coloscopie", "annotations": "masks", "profile": ""}
+            first = self.owner.post("/modeles/", body)
+            self.assertNotIn("profile", client.post.await_args.kwargs["json"])
+            self.assertContains(first, "Retrieved bibliography")
+            self.assertContains(first, "generation-retry.js")
+            ticket = {"ticket": first.context["generation_ticket"]}
+            url = "/modeles/synthese/"
+            self.alpha.add_user(self.member)
+            other_reader = self.login(self.member, "alpha.localhost")
+            for browser, payload in (
+                (self.second, ticket),
+                (other_reader, ticket),
+                (self.owner, {"ticket": ticket["ticket"] + "x"}),
+            ):
+                self.assertEqual(browser.post(url, payload).status_code, 403)
+            client.get.assert_not_awaited()
+
+            def state(status):
+                return httpx.Response(
+                    200,
+                    request=httpx.Request("GET", "http://knowledge/generation/status"),
+                    json={"status": status},
+                )
+
+            client.get.return_value = state("warming")
+            pending = self.owner.post(url, ticket)
+            self.assertEqual(pending.status_code, 202)
+            self.assertEqual(pending["Retry-After"], "3")
+            client.post.assert_awaited_once()
+
+            client.get.return_value = state("ready")
+            client.post.return_value = httpx.Response(
+                200,
+                request=response.request,
+                json={**response.json(), "generation_status": "no_selection"},
+            )
+            final = self.owner.post(url, ticket)
+            self.assertContains(final, 'data-generation-status="no_selection"')
+            self.assertNotContains(final, 'id="generation-retry"')
+            self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])
+
     def setUp(self):
         super().setUp()
         self.owner = self.login(self.alice, "alpha.localhost")

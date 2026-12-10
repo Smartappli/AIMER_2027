@@ -10,6 +10,7 @@ from asgiref.sync import sync_to_async
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
@@ -384,6 +385,13 @@ async def evidence(request):
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
+            # Browsers submit an empty filename when the optional profile was not selected.
+            if (
+                request.method == "POST"
+                and params.get("profile") == ""
+                and "profile" not in request.FILES
+            ):
+                del params["profile"]
             base_id = params.pop("base", "")
             private_query = params.pop("private_query", "").strip()
             if base_id or private_query:
@@ -446,6 +454,13 @@ async def evidence(request):
         "website/evidence.html",
         {
             "answer": answer,
+            "generation_ticket": signing.dumps(
+                [str(request.tenant.pk), str(user.pk), params],
+                salt="research-generation",
+                compress=True,
+            )
+            if answer and answer.get("generation_status") == "warming"
+            else "",
             "error": error,
             "bases": bases,
             "workspace_answer": workspace_answer,
@@ -462,4 +477,38 @@ async def evidence(request):
             "language_next": request.path,
         },
         status=status,
+    )
+
+
+@login_required
+@never_cache
+@require_POST
+@sensitive_post_parameters("ticket")
+async def resume_generation(request):
+    try:
+        tenant_id, user_id, params = signing.loads(
+            request.POST.get("ticket", ""), salt="research-generation", max_age=300
+        )
+    except signing.BadSignature:
+        raise PermissionDenied from None
+    if tenant_id != str(request.tenant.pk) or user_id != str((await request.auser()).pk):
+        raise PermissionDenied
+    try:
+        async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
+            state = await session.get(f"{settings.KNOWLEDGE_URL}/generation/status", timeout=3)
+            state.raise_for_status()
+            status = state.json()["status"]
+            if status == "warming":
+                return HttpResponse(status=202, headers={"Retry-After": "3"})
+            if status != "ready":
+                return HttpResponse(status=503)
+            reply = await session.post(f"{settings.KNOWLEDGE_URL}/recommend", json=params)
+            reply.raise_for_status()
+            answer = reply.json()
+            if answer["generation_status"] == "warming":
+                return HttpResponse(status=202, headers={"Retry-After": "3"})
+    except httpx.HTTPError, KeyError, TypeError, ValueError:
+        return HttpResponse(status=503)
+    return await sync_to_async(render)(
+        request, "website/evidence_public.html", {"answer": answer, "submitted": params}
     )

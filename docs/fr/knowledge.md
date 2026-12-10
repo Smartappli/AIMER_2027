@@ -112,6 +112,8 @@ L'agent de preuve marque une citation de catalogue lorsque la recherche en direc
 
 Une fois `OLLAMA_URL` renseigné, la synthèse RAG et le CAG utilisent par défaut le modèle local MedGemma 2 26B. Knowledge précharge le modèle 26B en arrière-plan au démarrage et le garde en mémoire entre les requêtes. `OLLAMA_PRELOAD=0` active le chargement à la demande. Installez-le sur le serveur Ollama avec `ollama pull medgemma2:26b`. `OLLAMA_MODEL` permet de choisir un autre modèle installé. Une question comme *Comparer Dice et IoU* peut utiliser le CAG. Son guide public couvre Dice, l’IoU, la précision et le rappel dans les quatre langues du portail. Ollama reçoit le guide versionné comme préfixe réutilisable et les noms normalisés des métriques. Le portail présente les passages cités. `guide.cached_tokens` indique combien de jetons Ollama déclare avoir réutilisés, ou `null` si le moteur ne fournit pas cette mesure. En cas d’indisponibilité ou de sélection invalide, le service revient au RAG et précise le motif dans `cag_status`. La recherche simple, les comparaisons en aveugle et les bases privées suivent leurs circuits habituels. [Passages du guide](../../imaging/evidence/method-guide.json) · [API de génération Ollama](https://docs.ollama.com/api/generate)
 
+Sur un serveur CPU à mémoire limitée, `OLLAMA_CPU_REPACK=0` évite de réorganiser les poids au démarrage. Le modèle 26B accède aux poids par projection mémoire et génère un jeton pour vérifier sa disponibilité. Pendant ce temps, le portail affiche la bibliographie avec `generation_status=warming`, puis actualise la synthèse dès que le modèle est prêt. Le délai de 40 secondes du RAG s’applique toujours à l’inférence.
+
 <a id="verify-a-running-search"></a>
 
 ## Vérifier une recherche en cours

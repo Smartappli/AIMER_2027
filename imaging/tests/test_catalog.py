@@ -2,7 +2,7 @@ import asyncio
 import json
 import os
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 from kb_fixtures import start
@@ -202,3 +202,18 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(any(model["references"] for model in result["matches"]))
         self.assertEqual(result["advice"]["status"], "insufficient_evidence")
         self.assertEqual(result["advice"]["candidates"], [])
+
+    def test_first_cold_request_returns_the_bibliography_before_ollama_is_ready(self):
+        descriptors = knowledge.validate_descriptors(
+            {"q": "ulcers in colonoscopy images", "annotations": "masks"}
+        )
+        resident = Mock()
+        resident.status = AsyncMock(return_value="warming")
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "medgemma2:26b"}),
+            patch.object(knowledge.generator, "ainvoke", new_callable=AsyncMock) as rank,
+        ):
+            result = asyncio.run(knowledge.orchestrate(descriptors, resident))
+        rank.assert_not_awaited()
+        self.assertEqual((result["route"], result["generation_status"]), ("rag", "warming"))
+        self.assertTrue(result["matches"][0]["references"])
