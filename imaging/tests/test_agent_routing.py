@@ -161,7 +161,7 @@ class StudyRoutingTests(unittest.TestCase):
 class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
     async def test_interrupted_preload_keeps_the_first_browser_request_pending(self):
         with patch.object(
-            ollama, "preload", new=AsyncMock(side_effect=[False, False, False, True])
+            ollama, "preload", new=AsyncMock(side_effect=[None, None, None, True])
         ) as preload:
             resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
             self.addAsyncCleanup(resident.close)
@@ -170,7 +170,7 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await resident.status(), expected)
                 self.assertEqual(await resident.status(), expected)
                 self.assertEqual(preload.await_count, attempt)
-                resident.retry_after = -1
+                resident.next_check = -1
                 self.assertEqual(await resident.status(), "warming")
             await resident.task
             with patch.object(httpx, "AsyncClient") as factory:
@@ -204,6 +204,31 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
                 await resident.rank({"paper": 2}, run, wait=1), (True, {"recommendations": [2]})
             )
             self.assertEqual(run.await_count, 2)
+
+    async def test_first_request_can_retry_a_preload_that_failed_while_idle(self):
+        loop = asyncio.get_running_loop()
+        with patch.object(ollama, "preload", side_effect=[False, True]) as preload:
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            try:
+                await resident.task
+                with patch.object(loop, "time", return_value=loop.time() + 60):
+                    self.assertEqual(await resident.status(), "warming")
+                    self.assertEqual(await resident.status(), "warming")
+                await resident.task
+                self.assertEqual(preload.await_count, 2)
+            finally:
+                await resident.close()
+
+    async def test_failed_preload_throttles_immediate_retries(self):
+        with patch.object(ollama, "preload", return_value=False) as preload:
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            try:
+                await resident.task
+                self.assertEqual(await resident.status(), "unavailable")
+                self.assertEqual(await resident.status(), "unavailable")
+                preload.assert_awaited_once()
+            finally:
+                await resident.close()
 
     async def test_preload_and_generation_share_runner_settings(self):
         requests = []
@@ -285,6 +310,59 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
 
 
 class GuideRoutingTests(unittest.TestCase):
+    def test_slow_live_search_keeps_completed_catalogue_and_provider_results(self):
+        body = descriptors({"q": "What is Dice?"})
+        local = AsyncMock(return_value=([], {"graph_status": "ready", "vector_status": "ready"}))
+        pubmed = {"source": "pubmed", "status": "ok", "publications": []}
+
+        async def unresponsive(*args):
+            await asyncio.Event().wait()
+
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "", "LITERATURE_LIVE": "1"}),
+            patch.object(knowledge, "RAG_RESPONSE_BUDGET", 0.1),
+            patch.object(knowledge.catalogue_agent, "ainvoke", local),
+            patch.object(
+                knowledge.agents.arxiv_agent, "ainvoke", side_effect=unresponsive
+            ) as arxiv,
+            patch.object(knowledge.agents.pubmed_agent, "ainvoke", return_value=pubmed) as live,
+        ):
+            result = asyncio.run(knowledge.orchestrate(body))
+
+        self.assertEqual(result["catalog_status"], "ok")
+        self.assertEqual(
+            result["literature"],
+            [{"source": "arxiv", "status": "unavailable", "publications": []}, pubmed],
+        )
+        for search in (local, arxiv, live):
+            search.assert_awaited_once()
+
+    def test_stalled_catalogue_retries_once_with_expired_optional_reads(self):
+        async def run():
+            attempts = 0
+
+            async def lookup(func, inputs):
+                nonlocal attempts
+                attempts += 1
+                if attempts == 1:
+                    await asyncio.Event().wait()
+                with self.assertRaises(httpx.TimeoutException):
+                    request_budget.remaining_timeout(12)
+                return [], {"graph_status": "unavailable", "vector_status": "unavailable"}
+
+            with (
+                patch.dict(os.environ, {"LITERATURE_LIVE": "0", "OLLAMA_URL": ""}),
+                patch.object(knowledge, "RAG_RESPONSE_BUDGET", 0.1),
+                patch.object(knowledge.asyncio, "to_thread", side_effect=lookup),
+            ):
+                result = await knowledge.orchestrate(descriptors({"q": "research publications"}))
+            self.assertEqual(attempts, 2)
+            self.assertEqual(
+                (result["catalog_status"], result["vector_status"]), ("ok", "unavailable")
+            )
+
+        asyncio.run(run())
+
     def test_cag_trace_records_only_the_bounded_result_metadata(self):
         backend = MagicMock()
         config = {"run_name": "cag-agent", "callbacks": [observability.LiteratureTrace(backend)]}

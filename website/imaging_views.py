@@ -360,6 +360,11 @@ async def presenter_preference(request):
     return redirect("website:evidence")
 
 
+def generation_pending(answer):
+    # A methods guide can still be loading when the fallback has no models to rank.
+    return answer.get("generation_status") == "warming" or answer.get("cag_status") == "warming"
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -461,7 +466,7 @@ async def evidence(request):
                 salt="research-generation",
                 compress=True,
             )
-            if answer and answer.get("generation_status") == "warming"
+            if answer and generation_pending(answer)
             else "",
             "error": error,
             "bases": bases,
@@ -511,9 +516,11 @@ async def resume_generation(request):
             )
             reply.raise_for_status()
             answer = reply.json()
-            if answer["generation_status"] == "warming":
+            if not isinstance(answer, dict) or "generation_status" not in answer:
+                return HttpResponse(status=503)
+            if generation_pending(answer):
                 return HttpResponse(status=202, headers={"Retry-After": "3"})
-    except httpx.HTTPError, KeyError, TypeError, ValueError:
+    except httpx.HTTPError, KeyError, TypeError, ValueError, RecursionError:
         return HttpResponse(status=503)
     return await sync_to_async(render)(
         request, "website/evidence_public.html", {"answer": answer, "submitted": params}

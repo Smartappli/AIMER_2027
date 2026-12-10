@@ -55,6 +55,10 @@ async def preload(url, model):
         logging.getLogger(__name__).warning(
             "Ollama preload failed for %s (%s)", model, type(exc).__name__
         )
+        if isinstance(exc, httpx.TransportError) or (
+            isinstance(exc, httpx.HTTPStatusError) and exc.response.is_server_error
+        ):
+            return None  # The daemon can disappear or return 5xx while it restarts.
         return False
 
 
@@ -65,12 +69,10 @@ class ResidentModel:
         self.url = url.rstrip("/")
         self.model = model
         self.lock = asyncio.Lock()
-        self.task = asyncio.create_task(preload(self.url, model))
         self.next_check = 0.0
-        self.retry_after = 0.0
         self.preload_failures = 0
-        self.last_status = "warming"
         self.rankings = {}
+        self.task = asyncio.create_task(self._warm())
 
     async def rank(self, evidence, generate, wait):
         """Share an in-flight public ranking across polls and bound work on the single runner."""
@@ -95,39 +97,36 @@ class ResidentModel:
         done, _ = await asyncio.wait({task}, timeout=wait)
         return (True, task.result()) if done else (False, None)
 
+    async def _warm(self):
+        ready = await preload(self.url, self.model)
+        self.preload_failures = self.preload_failures + 1 if ready is None else 0
+        if not ready:
+            self.next_check = asyncio.get_running_loop().time() + 3
+        return ready
+
     async def status(self):
         async with self.lock:
             if not self.task.done():
                 return "warming"
             now = asyncio.get_running_loop().time()
+            ready = self.task.result()
             if now < self.next_check:
-                return self.last_status
-            if self.task.result():
-                self.preload_failures = 0
+                if ready is None and self.preload_failures < 3:
+                    return "warming"
+                return "ready" if ready else "unavailable"
+            if ready:
                 try:
                     async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
                         reply = await client.get(self.url + "/api/ps")
                         reply.raise_for_status()
                         names = {m["name"] for m in reply.json()["models"]}
                     if self.model in names or self.model + ":latest" in names:
-                        self.last_status = "ready"
                         self.next_check = now + 2
                         return "ready"
                 except httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError, KeyError:
                     pass
-            else:
-                # Restarting the daemon can interrupt a first load. Keep the portal
-                # polling through transient failures while bounding repeated attempts.
-                if not self.retry_after:
-                    self.preload_failures += 1
-                    self.retry_after = now + 3
-                if now < self.retry_after:
-                    self.last_status = "warming" if self.preload_failures < 3 else "unavailable"
-                    return self.last_status
-            self.task = asyncio.create_task(preload(self.url, self.model))
             self.next_check = 0.0
-            self.retry_after = 0.0
-            self.last_status = "warming"
+            self.task = asyncio.create_task(self._warm())
             return "warming"
 
     async def close(self):

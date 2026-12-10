@@ -41,6 +41,8 @@ class TenantActivityMiddleware(MiddlewareMixin):
         context = getattr(request, "activity_context", None)
         if context:
             tenant, original_user, action, started = context
+            if action == "resume-generation" and response.status_code == 202:
+                return response
             actor = original_user or getattr(request, "accepted_user_id", None) or request.user.pk
             if actor is not None:
                 TenantActivity.objects.create(
