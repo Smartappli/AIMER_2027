@@ -87,7 +87,7 @@ class LiteratureTrace(BaseCallbackHandler):
                         key: output[key]
                         for key, allowed in (
                             ("route", {"rag", "kag", "cag"}),
-                            ("cag_status", {"disabled", "unavailable", "no_selection"}),
+                            ("cag_status", {"disabled", "unavailable", "no_selection", "warming"}),
                             ("vector_status", {"ready", "not_requested", "unavailable"}),
                             (
                                 "generation_status",
@@ -97,6 +97,7 @@ class LiteratureTrace(BaseCallbackHandler):
                                     "not_requested",
                                     "no_selection",
                                     "unavailable",
+                                    "warming",
                                 },
                             ),
                         )

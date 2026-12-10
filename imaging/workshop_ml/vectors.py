@@ -9,6 +9,8 @@ from collections import Counter
 import httpx
 import numpy as np
 
+from .request_budget import remaining_timeout
+
 STOP = frozenset(
     "a an and are as at be by for from in is it of on or that the this to we with".split()
 )
@@ -72,7 +74,7 @@ def client():
         base_url=os.environ["QDRANT_URL"].rstrip("/"),
         headers={"api-key": os.environ["QDRANT_API_KEY"]},
         trust_env=False,
-        timeout=12,
+        timeout=remaining_timeout(12),
     )
 
 

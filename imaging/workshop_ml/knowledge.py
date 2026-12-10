@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 
 import httpx
 import psycopg
@@ -17,6 +18,7 @@ from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
 from .evidence import bound_studies, display_checks, metric_checks
 from .observability import trace_config
+from .request_budget import retrieval_deadline
 from .retrieval import CatalogUnavailable, retrieve
 
 TEXT = {
@@ -176,11 +178,20 @@ RANKING_FORMAT = {
 
 
 async def local_generation(evidence):
+    task = evidence["task"]
+    if evidence.get("target_unverified"):
+        system = (
+            "Select model_id and paper_ids only for supported research comparisons. "
+            "The requested target has no verified match. Check the reviewed populations. "
+            "Return empty recommendations when support is missing."
+        )
+    else:
+        system = SELECTION_PROMPT.format(task_prompt=TASK_PROMPTS[task])
     result, _ = await ollama.generate(
         {
             "format": RANKING_FORMAT,
             "options": {"temperature": 0, "num_predict": 384},
-            "system": SELECTION_PROMPT.format(task_prompt=TASK_PROMPTS[evidence["task"]]),
+            "system": system,
             "prompt": json.dumps(evidence, ensure_ascii=False, separators=(",", ":")),
         },
         read_timeout=RAG_RESPONSE_BUDGET,
@@ -195,6 +206,47 @@ MODEL_SCOPES = {"model-card", "model", "architecture", "family", "evaluation-stu
 
 def supports_comparison(model, reference):
     return reference["relation"] in MODEL_SCOPES or bool(bound_studies(model, reference))
+
+
+def ranking_papers(model, target_unverified):
+    papers = []
+    for index, ref in enumerate(model["references"]):
+        studies = bound_studies(model, ref)[:3]
+        abstract = ref.get("abstract", "")
+        if not studies and (ref["relation"] not in MODEL_SCOPES or not abstract):
+            continue
+        paper = {"id": index, "publication_id": ref["id"]}
+        if target_unverified and studies:
+            # Only cohort evidence bears on an unmatched target. Full citations stay in the portal.
+            paper["reviewed_studies"] = [
+                {
+                    "study": card["id"],
+                    "population": card["fields"]["population"].get("value", card["title"]),
+                }
+                for card in studies
+            ]
+        elif target_unverified:
+            paper["title"] = ref["title"]
+        else:
+            paper.update(
+                title=ref["title"],
+                scope=ref["relation"],
+                abstract=abstract[:1800],
+                reviewed_studies=[
+                    {
+                        "study": card["id"],
+                        "findings": {
+                            name: field.get("value", field["status"])
+                            for name, field in card["fields"].items()
+                        },
+                    }
+                    for card in studies
+                ],
+            )
+        papers.append(paper)
+        if len(papers) == 5:
+            break
+    return papers
 
 
 async def synthesize(context):
@@ -222,39 +274,26 @@ async def synthesize(context):
                 or ("unavailable" if url or model else "disabled")
             )
         else:
+            topic = context.get("question") or context.get("public_query", "")
+            target_unverified = adviser.requested_subjects(topic) is None
             evidence = {
-                "language": lang,
                 "task": goal,
                 "format": fmt,
                 "annotations": annotations,
-                "public_subject": guardrails.public_topic(context.get("public_query", "")),
-                "guidance": guidance,
+                **(
+                    {"target_unverified": True}
+                    if target_unverified
+                    else {
+                        "language": lang,
+                        "public_subject": guardrails.public_topic(context.get("public_query", "")),
+                        "guidance": guidance,
+                    }
+                ),
                 "evidence": [
                     {
                         "id": i,
                         "model": m["model"],
-                        "papers": [
-                            {
-                                "id": j,
-                                "publication_id": r["id"],
-                                "title": r["title"],
-                                "scope": r["relation"],
-                                "abstract": r.get("abstract", "")[:1800],
-                                "reviewed_studies": [
-                                    {
-                                        "study": card["id"],
-                                        "findings": {
-                                            name: field.get("value", field["status"])
-                                            for name, field in card["fields"].items()
-                                        },
-                                    }
-                                    for card in bound_studies(m, r)[:3]
-                                ],
-                            }
-                            for j, r in enumerate(m["references"])
-                            if supports_comparison(m, r)
-                            and (r.get("abstract") or bound_studies(m, r))
-                        ][:5],
+                        "papers": ranking_papers(m, target_unverified),
                     }
                     for i, m in enumerate(supported)
                 ],
@@ -325,6 +364,8 @@ pipeline = guarded_retriever | RunnableLambda(synthesize, name="literature-synth
 
 
 async def orchestrate(descriptors, resident=None):
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + RAG_RESPONSE_BUDGET
     study_query = kag.plan(descriptors)
     if resident and not study_query:
         status = await resident.status()
@@ -337,23 +378,13 @@ async def orchestrate(descriptors, resident=None):
         status = descriptors.get("runner_status") or ("unavailable" if url or model else "disabled")
         if url and model and not descriptors.get("runner_status"):
             try:
-                guide = await cag.agent.ainvoke(request, config=trace_config("cag-agent"))
+                async with asyncio.timeout_at(min(deadline, loop.time() + 25)):
+                    guide = await cag.agent.ainvoke(
+                        {**request, "goal": descriptors["goal"], "format": descriptors["format"]},
+                        config=trace_config("cag-agent"),
+                    )
                 if guide:
-                    return {
-                        "route": "cag",
-                        "guide": guide,
-                        "guidance": " ".join(p["text"] for p in guide["passages"]),
-                        "goal": descriptors["goal"],
-                        "format": descriptors["format"],
-                        "advice": None,
-                        "matches": [],
-                        "article_passages": [],
-                        "literature": [],
-                        "catalog_status": "not_requested",
-                        "graph_status": "not_requested",
-                        "vector_status": "not_requested",
-                        "generation_status": "applied",
-                    }
+                    return guide
                 status = "no_selection"
             except (
                 httpx.HTTPError,
@@ -363,13 +394,37 @@ async def orchestrate(descriptors, resident=None):
                 TypeError,
                 KeyError,
                 RecursionError,
+                TimeoutError,
             ):
                 status = "unavailable"
         descriptors = {**descriptors, "cag_status": status}
-    return await pipeline.ainvoke(
-        {**descriptors, "rag_deadline": asyncio.get_running_loop().time() + RAG_RESPONSE_BUDGET},
-        config=trace_config("literature-rag"),
-    )
+    # All optional Qdrant and graph reads, including the encoder and PDF searches,
+    # share what is left after CAG. Leave two seconds for PostgreSQL and rendering.
+    inputs = {**descriptors, "rag_deadline": deadline}
+    config = trace_config("literature-rag")
+    if "cag_status" not in inputs:
+        return await pipeline.ainvoke(inputs, config=config)
+    with retrieval_deadline.set(time.monotonic() + deadline - loop.time() - 2):
+        try:
+            async with asyncio.timeout_at(deadline):
+                return await pipeline.ainvoke(inputs, config=config)
+        except TimeoutError:
+            # Recover the SQL bibliography if a remote peer kept an HTTP read alive
+            # in chunks. Expired optional reads are skipped, including PDF vectors.
+            try:
+                async with asyncio.timeout_at(deadline + 4):
+                    return await pipeline.ainvoke(inputs, config=config)
+            except TimeoutError:
+                return await synthesize(
+                    {
+                        **inputs,
+                        "matches": [],
+                        "literature": [],
+                        "catalog_status": "unavailable",
+                        "graph_status": "unavailable",
+                        "vector_status": "unavailable",
+                    }
+                )
 
 
 def response(data):

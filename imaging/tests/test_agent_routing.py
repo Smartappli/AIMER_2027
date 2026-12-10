@@ -4,13 +4,13 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 from kb_fixtures import start, synthetic
 from starlette.testclient import TestClient
 
-from workshop_ml import cag, kag, knowledge, ollama
+from workshop_ml import cag, kag, knowledge, observability, ollama, request_budget
 from workshop_ml.descriptors import descriptors
 
 
@@ -143,6 +143,20 @@ class StudyRoutingTests(unittest.TestCase):
                         (result["route"], result["cag_status"]), ("rag", "no_selection")
                     )
 
+    def test_expired_optional_reads_still_return_the_local_catalogue_after_cag(self):
+        with (
+            TestClient(knowledge.app) as api,
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_PRELOAD": "0"}),
+            patch.object(ollama, "generate", side_effect=httpx.ReadTimeout("slow model")),
+            patch.object(request_budget, "time") as clock,
+        ):
+            clock.monotonic.return_value = float("inf")
+            answer = api.post("/recommend", json={"q": "What is Dice?", "goal": "segmentation"})
+        self.assertEqual(answer.status_code, 200)
+        data = answer.json()
+        self.assertEqual((data["route"], data["cag_status"]), ("rag", "unavailable"))
+        self.assertEqual((data["catalog_status"], data["vector_status"]), ("ok", "unavailable"))
+
 
 class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
     async def test_preload_and_generation_share_runner_settings(self):
@@ -225,6 +239,55 @@ class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
 
 
 class GuideRoutingTests(unittest.TestCase):
+    def test_cag_trace_records_only_the_bounded_result_metadata(self):
+        backend = MagicMock()
+        config = {"run_name": "cag-agent", "callbacks": [observability.LiteratureTrace(backend)]}
+        with (
+            TestClient(knowledge.app) as api,
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_PRELOAD": "0"}),
+            patch.object(knowledge, "trace_config", return_value=config),
+            patch.object(
+                ollama, "generate", new=AsyncMock(return_value=({"passages": ["dice"]}, 0))
+            ),
+        ):
+            data = api.post("/recommend", json={"q": "What is Dice?", "lang": "en"}).json()
+        metadata = backend.start_observation.return_value.update.call_args.kwargs["metadata"]
+        self.assertEqual((metadata["route"], metadata["generation_status"]), ("cag", "applied"))
+        self.assertNotIn(data["guidance"], str(metadata))
+        self.assertNotIn("What is Dice?", str(metadata))
+
+    def test_slow_guide_and_all_optional_reads_share_one_deadline(self):
+        async def run():
+            guide_started = []
+
+            async def fail_guide(*args, **kwargs):
+                guide_started.append(asyncio.get_running_loop().time())
+                raise httpx.ReadTimeout("slow model")
+
+            async def read_catalogue(inputs, config):
+                remaining = request_budget.remaining_timeout(12)
+                self.assertLessEqual(inputs["rag_deadline"], guide_started[0] + 8)
+                self.assertLessEqual(remaining, 6)
+                self.assertGreater(remaining, 0)
+                # The same cutoff follows the request into its synchronous catalogue worker.
+                cutoff = await asyncio.to_thread(request_budget.retrieval_deadline.get)
+                with patch.object(request_budget.time, "monotonic", return_value=cutoff + 0.01):
+                    for _ in ("model vectors", "encoder fallback", "PDF vectors", "graph"):
+                        with self.assertRaises(httpx.TimeoutException):
+                            request_budget.remaining_timeout(12)
+                return {"route": "rag", "cag_status": inputs["cag_status"]}
+
+            with (
+                patch.dict(os.environ, {"OLLAMA_URL": "http://local"}),
+                patch.object(knowledge, "RAG_RESPONSE_BUDGET", 8),
+                patch.object(cag, "agent", ainvoke=AsyncMock(side_effect=fail_guide)),
+                patch.object(knowledge, "pipeline", ainvoke=AsyncMock(side_effect=read_catalogue)),
+            ):
+                return await knowledge.orchestrate(descriptors({"q": "What is Dice?"}))
+
+        self.assertEqual(asyncio.run(run()), {"route": "rag", "cag_status": "unavailable"})
+        self.assertEqual(request_budget.remaining_timeout(12), 12)
+
     def test_resident_model_receives_a_versioned_public_prefix_and_only_canonical_requests(self):
         calls = []
 

@@ -129,12 +129,15 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(request.extensions["timeout"]["read"], 40)
             payload = json.loads(request.content)
             self.assertEqual(payload["options"]["num_batch"], 128)
-            evidence = json.loads(payload["prompt"])["evidence"]
+            prompt = json.loads(payload["prompt"])
+            self.assertTrue(prompt["target_unverified"])
+            self.assertNotIn("ulcers", payload["prompt"])
+            evidence = prompt["evidence"]
             candidate, paper = next(
                 (item, paper)
                 for item in reversed(evidence)
                 for paper in item["papers"]
-                if paper["reviewed_studies"]
+                if paper.get("reviewed_studies")
             )
             selected.append((candidate["model"], paper))
             ranking = {"model_id": candidate["id"], "paper_ids": [paper["id"]]}
@@ -169,16 +172,19 @@ class CatalogueTests(unittest.TestCase):
             [
                 {
                     "study": card["id"],
-                    "findings": {
-                        name: field.get("value", field["status"])
-                        for name, field in card["fields"].items()
-                    },
+                    "population": card["fields"]["population"].get("value", card["title"]),
                 }
                 for card in citation["studies"]
             ],
         )
         self.assertEqual(result["advice"]["status"], "insufficient_evidence")
         self.assertEqual(result["advice"]["candidates"], [])
+        detailed = next(
+            p
+            for p in knowledge.ranking_papers(first, False)
+            if p["publication_id"] == citation["id"]
+        )
+        self.assertIn("metrics", detailed["reviewed_studies"][0]["findings"])
 
     def test_expired_rag_budget_preserves_retrieved_bibliography(self):
         async def suspended_ranking(evidence):
