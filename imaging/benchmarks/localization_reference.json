@@ -1,0 +1,64 @@
+{
+  "protocol": {
+    "revision": 1,
+    "dataset": "4eaf5585cf30f4324ec84540344e7d5da7e146311ad64d7d6ddb182aeed00b68",
+    "weights": "90f728eab13c97d614ea16b54c994a4e92e1241da8e7b993b4b205a864a139f7",
+    "tile": 128,
+    "overlap": 64,
+    "confidence": 0.25,
+    "merge_iou": 0.5,
+    "matching_iou": 0.5,
+    "device": "cpu",
+    "localization_iou": [
+      0.5,
+      0.75
+    ]
+  },
+  "quality": {
+    "fields": 8,
+    "reference_instances": 18,
+    "tp": 18,
+    "fp": 0,
+    "fn": 0,
+    "mae": 0.0,
+    "rmse": 0.0,
+    "exact_count_rate": 1.0,
+    "macro_mae": 0.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "by_class": {
+      "cell": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "bias": 0.0,
+        "mae": 0.0
+      },
+      "marker": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "bias": 0.0,
+        "mae": 0.0
+      }
+    },
+    "precision_iou75": 1.0,
+    "recall_iou75": 1.0,
+    "mean_matched_iou50": 0.8979411576227533,
+    "mean_center_error_px": 0.5017915306179439,
+    "count_by_density": {
+      "empty": {
+        "fields": 1,
+        "mae": 0.0
+      },
+      "1-2": {
+        "fields": 3,
+        "mae": 0.0
+      },
+      "3+": {
+        "fields": 4,
+        "mae": 0.0
+      }
+    }
+  }
+}

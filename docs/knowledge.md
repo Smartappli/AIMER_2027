@@ -206,6 +206,8 @@ The imaging CI publishes `benchmark-recherche/run.json` per commit. It contains 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+The `benchmark-knowledge-routing` artifact covers 12 scenarios in English, French, Dutch and German, each repeated three times. It checks the default RAG bibliography and abstention, graph-linked KAG candidates, and cited CAG glossary passages. A second report verifies that four simultaneous requests keep the bibliography available and start one ranking inference. PostgreSQL, Qdrant and Neo4j use isolated test data. A controlled Ollama HTTP response makes these checks reproducible. Measure model loading and generation time on the deployed hardware.
+
 ## Updating the timm bibliography
 
 When a dependency pull request changes the timm version, run the following in `imaging/`. Commit the refreshed evidence files on the same branch as the pin and lockfile. The refresh reads the tagged upstream documentation, resolves newly cited arXiv papers, and retains verified publisher DOIs for architectures such as TinyNeXt. CI builds the catalogue offline and checks that every installed model has a citation.

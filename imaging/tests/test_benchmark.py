@@ -66,6 +66,59 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             metrics(report, [[[], []]], ["cell"])
 
+    def test_exact_counts_can_have_imprecise_localization(self):
+        labels = [[[[0, 0, 0, 10, 10]], []]]
+        prediction = {"class_id": 0, "confidence": 0.9, "bbox_xyxy": [2, 0, 12, 10]}
+        planes = [{"count": 1, "instances": [prediction]}, {"count": 0, "instances": []}]
+        score = metrics({"cases": [{"planes": planes}]}, labels, ["cell"], localization=True)
+        self.assertEqual(
+            (score["exact_count_rate"], score["precision"], score["recall"]), (1, 1, 1)
+        )
+        self.assertEqual((score["precision_iou75"], score["recall_iou75"]), (0, 0))
+        self.assertAlmostEqual(score["mean_matched_iou50"], 2 / 3)
+        self.assertEqual(score["mean_center_error_px"], 2)
+        self.assertEqual(
+            score["count_by_density"], {k: {"fields": 1, "mae": 0} for k in ("empty", "1-2")}
+        )
+        current = {"protocol": {}, "hardware": {}, "quality": score}
+        worse = {
+            **score,
+            "mean_center_error_px": 3,
+            "mean_matched_iou50": 0.55,
+            "count_by_density": {**score["count_by_density"], "empty": {"fields": 1, "mae": 1}},
+        }
+        self.assertCountEqual(
+            compare({**current, "quality": worse}, current)["regressions"],
+            ["mean_center_error_px", "mean_matched_iou50", "MAE density empty"],
+        )
+
+    def test_localization_matches_each_reference_once_at_each_threshold(self):
+        labels = [[[[0, 0, 0, 10, 10], [1, 0, 0, 10, 10]]]]
+        detections = [
+            {"class_id": 0, "confidence": 0.8, "bbox_xyxy": [0, 0, 10, 10]},
+            {"class_id": 0, "confidence": 0.9, "bbox_xyxy": [2, 0, 12, 10]},
+        ]
+        field = {"count": 2, "instances": detections}
+        score = metrics(
+            {"cases": [{"planes": [field]}]}, labels, ["cell", "marker"], localization=True
+        )
+        self.assertEqual((score["tp"], score["fp"], score["fn"]), (1, 1, 1))
+        self.assertEqual((score["precision_iou75"], score["recall_iou75"]), (0.5, 0.5))
+        self.assertEqual(score["mean_center_error_px"], 2)
+        empty = metrics(
+            {"cases": [{"planes": [{"count": 0, "instances": []}]}]},
+            [[[]]],
+            ["cell"],
+            localization=True,
+        )
+        for key in (
+            "precision_iou75",
+            "recall_iou75",
+            "mean_matched_iou50",
+            "mean_center_error_px",
+        ):
+            self.assertIsNone(empty[key])
+
     def test_private_benchmark_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

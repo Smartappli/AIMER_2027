@@ -232,6 +232,8 @@ Die Bildgebung CI veröffentlicht `benchmark-recherche/run.json` per Commit. Es 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+Das Artefakt `benchmark-knowledge-routing` umfasst zwölf Szenarien auf Englisch, Französisch, Niederländisch und Deutsch mit je drei Durchläufen. Geprüft werden die Bibliografie und der Verzicht auf eine Empfehlung bei unzureichender Evidenz im Standardpfad RAG, die mit Studien verknüpften KAG-Kandidaten und die von CAG zitierten Glossareinträge. Ein zweiter Bericht prüft, ob vier gleichzeitige Anfragen die Bibliografie erhalten und zusammen nur einen Modellaufruf zur Rangbildung auslösen. PostgreSQL, Qdrant und Neo4j verwenden isolierte Testdaten. Kontrollierte HTTP-Antworten von Ollama machen den Test reproduzierbar. Lade- und Generierungszeiten werden auf der eingesetzten Hardware gemessen.
+
 <a id="updating-the-timm-bibliography"></a>
 
 ## Aktualisierung der timm Bibliographie

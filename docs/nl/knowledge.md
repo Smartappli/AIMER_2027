@@ -232,6 +232,8 @@ De beeldvorming CI publiceert `benchmark-recherche/run.json` per commit. Het bev
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+Het artefact `benchmark-knowledge-routing` bestrijkt 12 scenario’s in het Engels, Frans, Nederlands en Duits, elk met drie herhalingen. Het controleert of de standaardroute RAG de bibliografie toont en zich bij onvoldoende bewijs onthoudt, of KAG kandidaten uit gekoppelde studies vindt en of CAG de juiste begrippen uit de gids citeert. Een tweede rapport controleert of vier gelijktijdige verzoeken de bibliografie behouden en samen één modelaanroep voor de rangschikking starten. PostgreSQL, Qdrant en Neo4j gebruiken geïsoleerde testgegevens. Gecontroleerde HTTP-antwoorden van Ollama maken de test reproduceerbaar. Meet de laad- en generatietijd op de hardware waarop het model draait.
+
 <a id="updating-the-timm-bibliography"></a>
 
 ## Bijwerking van de timm bibliografie
