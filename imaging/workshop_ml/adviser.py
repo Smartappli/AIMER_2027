@@ -2,7 +2,7 @@
 
 import re
 
-from .descriptors import EXPECTED_ANNOTATIONS
+from .descriptors import EXPECTED_ANNOTATIONS, has_math_symbol
 from .evidence import verified_cards
 
 FOCUS_FIELD = {
@@ -121,6 +121,9 @@ def subjects(text):
 def requested_subjects(topic, *, named_model=False, question_words=QUESTION_WORDS):
     if not topic:
         return set()  # An explicit model lookup may show its reviewed benchmark studies.
+    # Tokenizing an inequality would discard the relation the study must establish.
+    if has_math_symbol(topic):
+        return None
     normalized = PHRASE_PATTERN.sub(lambda m: SUBJECT_PHRASES[m[0]], topic.casefold())
     words = re.findall(r"[^\W_]+", normalized)
     if any(word not in ALIASES and word not in question_words for word in words):

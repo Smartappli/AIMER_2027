@@ -9,6 +9,7 @@ from pathlib import Path
 from langchain_core.runnables import RunnableLambda
 
 from . import ollama
+from .descriptors import has_math_symbol
 
 GUIDE = Path(__file__).resolve().parents[1] / "evidence" / "method-guide.json"
 METRICS = {
@@ -70,6 +71,7 @@ def plan(descriptors):
         descriptors["model_only"]
         or descriptors["public_query"]
         or descriptors["data_status"] != "unprofiled"
+        or has_math_symbol(descriptors["question"])
     ):
         return None
     question = " ".join(re.findall(r"[^\W_]+", descriptors["question"].casefold()))

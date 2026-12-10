@@ -8,7 +8,7 @@ from uuid import uuid4
 import httpx
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 
@@ -16,6 +16,19 @@ from . import record_keys
 from . import workspace_search as search
 from .models import KnowledgeDocument
 from .tests import HospitalFixtures
+
+
+class CitationSelectionTests(SimpleTestCase):
+    def test_selects_the_matching_sentence_and_keeps_its_original_spelling(self):
+        for query, sentence in (
+            ("résolution", "La re\u0301solution est mesurée sur la mire."),
+            ("microspectroscopi", "Microspectroscopy uses a phantom."),
+        ):
+            with self.subTest(query=query):
+                citation = {"ordinal": 2, "text": "Protocol overview. " + sentence}
+                self.assertEqual(
+                    search.extract_answer([citation], query), [{**citation, "text": sentence}]
+                )
 
 
 @override_settings(WORKSPACE_QDRANT_URL="")
