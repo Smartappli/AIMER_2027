@@ -76,6 +76,19 @@ class EmbeddingTests(SimpleTestCase):
                         workspace_embeddings.encode(["Dog", "chien"], b"first")
 
 
+class CitationSelectionTests(SimpleTestCase):
+    def test_selects_the_matching_sentence_and_keeps_its_original_spelling(self):
+        for query, sentence in (
+            ("résolution", "La re\u0301solution est mesurée sur la mire."),
+            ("microspectroscopi", "Microspectroscopy uses a phantom."),
+        ):
+            with self.subTest(query=query):
+                citation = {"ordinal": 2, "text": "Protocol overview. " + sentence}
+                self.assertEqual(
+                    search.extract_answer([citation], query), [{**citation, "text": sentence}]
+                )
+
+
 @override_settings(WORKSPACE_QDRANT_URL="", WORKSPACE_EMBEDDING_URL="")
 class PrivateKnowledgeTests(HospitalFixtures):
     def setUp(self):

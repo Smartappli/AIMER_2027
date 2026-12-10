@@ -434,6 +434,16 @@ class GuideRoutingTests(unittest.TestCase):
         self.assertEqual(asyncio.run(run()), {"route": "rag", "cag_status": "unavailable"})
         self.assertEqual(request_budget.remaining_timeout(12), 12)
 
+    def test_math_relations_are_not_reduced_to_metric_names(self):
+        for operator in ("=", "≥", "≠"):
+            with self.subTest(operator=operator):
+                relation = f"Dice {operator} IoU"
+                self.assertIsNone(kag.plan(descriptors({"q": f"{relation} for U-Net++ on polyps"})))
+                self.assertIsNone(cag.plan(descriptors({"q": f"What is {relation}?"})))
+        study = kag.plan(descriptors({"q": "Dice and IoU for U-Net++ on polyps"}))
+        self.assertEqual(study.models, ("unetplusplus",))
+        self.assertEqual(study.metrics, {"dice", "iou"})
+
     def test_resident_model_receives_a_versioned_public_prefix_and_only_canonical_requests(self):
         calls = []
 

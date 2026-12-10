@@ -90,7 +90,12 @@ class SecureDeploymentTests(unittest.TestCase):
             self.assertEqual(
                 json.loads(enrolled["model-release"]["environment"]["REVIEW_ENDPOINTS"]), reviewers
             )
+            env["MLFLOW_TRACKING_TOKEN"] = "synthetic-worker-tracking-token"
             worker = rendered(DEPLOY / "node.yaml", DEPLOY / "secure-worker.yaml")["worker"]
+            self.assertEqual(
+                worker["environment"]["MLFLOW_TRACKING_TOKEN"], env["MLFLOW_TRACKING_TOKEN"]
+            )
+            env.pop("MLFLOW_TRACKING_TOKEN")
             hospital = rendered(DEPLOY / "secure-evaluator.yaml")
             evaluator = hospital["evaluator"]
             dispatcher = hospital["evaluator-alerts"]

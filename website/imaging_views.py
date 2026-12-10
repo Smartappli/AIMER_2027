@@ -390,7 +390,7 @@ async def evidence(request):
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
-            # Browsers submit an empty filename when the optional profile was not selected.
+            # Django treats a multipart upload with filename="" as an empty text field.
             if (
                 request.method == "POST"
                 and params.get("profile") == ""

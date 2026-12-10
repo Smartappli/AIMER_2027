@@ -66,21 +66,25 @@ def paragraphs(text):
             remaining = remaining[end:].lstrip()
 
 
-def features(text, key):
-    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
-    term_ids = set()
-    grams: Counter[int] = Counter()
-    for word in set(words):
-        term_ids.add(
-            hashlib.blake2b(
-                word.encode(), key=key, person=b"aimer-word", digest_size=16
-            ).hexdigest()
-        )
+def word_features(text):
+    words = set(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold()))
+    trigrams: Counter[str] = Counter()
+    for word in words:
         padded = "^" + word + "$"
-        for i in range(len(padded) - 2):
-            token = padded[i : i + 3].encode()
-            gram = hashlib.blake2b(token, key=key, person=b"aimer-trigram", digest_size=4).digest()
-            grams[int.from_bytes(gram)] += 1
+        trigrams.update(padded[i : i + 3] for i in range(len(padded) - 2))
+    return words, trigrams
+
+
+def features(text, key):
+    words, trigrams = word_features(text)
+    term_ids = {
+        hashlib.blake2b(word.encode(), key=key, person=b"aimer-word", digest_size=16).hexdigest()
+        for word in words
+    }
+    grams: Counter[int] = Counter()
+    for token, count in trigrams.items():
+        gram = hashlib.blake2b(token.encode(), key=key, person=b"aimer-trigram", digest_size=4)
+        grams[int.from_bytes(gram.digest())] += count
     indices = sorted(grams)
     length = math.sqrt(sum(n * n for n in grams.values()))
     return sorted(term_ids), {"indices": indices, "values": [grams[i] / length for i in indices]}
@@ -282,22 +286,26 @@ def semantic_nearest(base, query):
 
 def extract_answer(citations, query):
     """Choose exact sentences from the authorized passages, with a source for each."""
-    words = set(re.findall(r"[^\W_]+", query.casefold()))
+    words, query_grams = word_features(query)
+
+    def relevance(sentence):
+        terms, grams = word_features(sentence)
+        # The query norm is constant when comparing these sentence cosine scores.
+        norm = math.sqrt(sum(n * n for n in grams.values()))
+        similarity = sum(n * query_grams[g] for g, n in grams.items()) / norm if norm else 0
+        return len(words & terms), similarity
+
     statements = []
     seen = set()
     for citation in citations:
         sentences = re.split(r"(?<=[.!?])\s+|\n+", citation["text"])
-        scored = [
-            (len(words.intersection(re.findall(r"[^\W_]+", sentence.casefold()))), sentence)
-            for sentence in sentences
-            if sentence.strip()
-        ]
+        scored = [(relevance(sentence), sentence) for sentence in sentences if sentence.strip()]
         if scored:
             overlap, sentence = max(scored, key=lambda pair: pair[0])
             if sentence not in seen:
                 statements.append((overlap, {**citation, "text": sentence}))
                 seen.add(sentence)
-    statements.sort(key=lambda item: -item[0])
+    statements.sort(key=lambda item: item[0], reverse=True)
     return [result for _, result in statements[:3]]
 
 
