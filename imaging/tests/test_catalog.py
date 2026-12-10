@@ -8,7 +8,7 @@ import httpx
 from kb_fixtures import start
 from starlette.testclient import TestClient
 
-from workshop_ml import catalog, knowledge, terminology
+from workshop_ml import adviser, catalog, knowledge, terminology
 from workshop_ml.retrieval import retrieve
 
 
@@ -130,17 +130,15 @@ class CatalogueTests(unittest.TestCase):
             payload = json.loads(request.content)
             self.assertEqual(payload["options"]["num_batch"], 128)
             prompt = json.loads(payload["prompt"])
-            self.assertTrue(prompt["target_unverified"])
+            self.assertEqual(prompt["public_subject"], "polyp segmentation")
             self.assertNotIn("ulcers", payload["prompt"])
-            evidence = prompt["evidence"]
-            candidate, paper = next(
-                (item, paper)
-                for item in reversed(evidence)
-                for paper in item["papers"]
-                if paper.get("reviewed_studies")
+            model_id, paper_id, subjects = next(
+                row
+                for row in reversed(prompt["evidence"])
+                if isinstance(row[2], list) and "polyp" in row[2]
             )
-            selected.append((candidate["model"], paper))
-            ranking = {"model_id": candidate["id"], "paper_ids": [paper["id"]]}
+            selected.append((paper_id, subjects))
+            ranking = {"model_id": model_id, "paper_ids": [paper_id]}
             return httpx.Response(
                 200, json={"response": json.dumps({"recommendations": [ranking]})}
             )
@@ -156,7 +154,12 @@ class CatalogueTests(unittest.TestCase):
         ):
             response = self.api.post(
                 "/recommend",
-                json={"q": "ulcers in colonoscopy images", "annotations": "masks", "lang": "en"},
+                json={
+                    "q": "ulcers in colonoscopy images",
+                    "annotations": "masks",
+                    "lang": "en",
+                    "public_query": "polyp segmentation",
+                },
             )
         self.assertEqual(response.status_code, 200)
         result = response.json()
@@ -164,18 +167,16 @@ class CatalogueTests(unittest.TestCase):
         first = result["matches"][0]
         self.assertEqual(len(first["citations"]), 1)
         citation = first["citations"][0]
-        [(model, paper)] = selected
-        self.assertEqual((model, paper["publication_id"]), (first["model"], citation["id"]))
-        self.assertIn(citation, first["references"])
+        [(paper_id, subjects)] = selected
+        self.assertEqual(citation, first["references"][paper_id])
         self.assertEqual(
-            paper["reviewed_studies"],
-            [
-                {
-                    "study": card["id"],
-                    "population": card["fields"]["population"].get("value", card["title"]),
-                }
-                for card in citation["studies"]
-            ],
+            set(subjects),
+            set().union(
+                *(
+                    adviser.subjects(card["fields"]["population"]["value"])
+                    for card in citation["studies"]
+                )
+            ),
         )
         self.assertEqual(result["advice"]["status"], "insufficient_evidence")
         self.assertEqual(result["advice"]["candidates"], [])

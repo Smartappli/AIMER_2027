@@ -3,11 +3,12 @@
 import asyncio
 import json
 import time
+from contextvars import ContextVar
 
 import httpx
 import psycopg
 from langchain_core.prompts import PromptTemplate
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableConfig, RunnableLambda
 from langsmith import tracing_context
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
@@ -150,6 +151,11 @@ TASK_PROMPTS = {
 
 # Reserve the last five seconds of the portal's 45s request for returning the catalogue.
 RAG_RESPONSE_BUDGET = 40
+# An opted-in portal request can poll this work without keeping an HTTP request open.
+DEFERRED_RANKING_BUDGET = 90
+deferred_ranker: ContextVar[ollama.ResidentModel | None] = ContextVar(
+    "deferred_ranker", default=None
+)
 RANKING_FORMAT = {
     "type": "object",
     "properties": {
@@ -177,29 +183,43 @@ RANKING_FORMAT = {
 }
 
 
-async def local_generation(evidence):
+async def local_generation(evidence, config: RunnableConfig):
     task = evidence["task"]
     if evidence.get("target_unverified"):
         system = (
-            "Select model_id and paper_ids only for supported research comparisons. "
-            "The requested target has no verified match. Check the reviewed populations. "
-            "Return empty recommendations when support is missing."
+            "Unverified research target. Rows give model_id, paper_id and studied populations or title. "
+            "Return only supported recommendations."
         )
+        rows = [
+            [model["id"], paper["id"], paper["population_or_title"]]
+            for model in evidence["evidence"]
+            for paper in model["papers"]
+        ]
+        prompt = {"public_subject": evidence["public_subject"], "evidence": rows}
     else:
         system = SELECTION_PROMPT.format(task_prompt=TASK_PROMPTS[task])
+        prompt = evidence
     result, _ = await ollama.generate(
         {
             "format": RANKING_FORMAT,
             "options": {"temperature": 0, "num_predict": 384},
             "system": system,
-            "prompt": json.dumps(evidence, ensure_ascii=False, separators=(",", ":")),
+            "prompt": json.dumps(prompt, ensure_ascii=False, separators=(",", ":")),
         },
-        read_timeout=RAG_RESPONSE_BUDGET,
+        read_timeout=config.get("configurable", {}).get("ranking_timeout", RAG_RESPONSE_BUDGET),
     )
     return result
 
 
 generator = RunnableLambda(local_generation, name="local-generation")
+
+
+async def deferred_generation(evidence):
+    async with asyncio.timeout(DEFERRED_RANKING_BUDGET):
+        return await generator.ainvoke(
+            evidence, config={"configurable": {"ranking_timeout": DEFERRED_RANKING_BUDGET}}
+        )
+
 
 MODEL_SCOPES = {"model-card", "model", "architecture", "family", "evaluation-study"}
 
@@ -217,16 +237,20 @@ def ranking_papers(model, target_unverified):
             continue
         paper = {"id": index, "publication_id": ref["id"]}
         if target_unverified and studies:
-            # Only cohort evidence bears on an unmatched target. Full citations stay in the portal.
-            paper["reviewed_studies"] = [
-                {
-                    "study": card["id"],
-                    "population": card["fields"]["population"].get("value", card["title"]),
-                }
-                for card in studies
+            # Use only subjects from the cited populations. Keep a cohort's own wording
+            # when it has no catalogue terms, and retain every full study in the response.
+            populations = [
+                card["fields"]["population"].get("value") or card["title"] for card in studies
             ]
+            paper["population_or_title"] = list(
+                dict.fromkeys(
+                    subject
+                    for population in populations
+                    for subject in sorted(adviser.subjects(population)) or [population]
+                )
+            )
         elif target_unverified:
-            paper["title"] = ref["title"]
+            paper["population_or_title"] = ref["title"]
         else:
             paper.update(
                 title=ref["title"],
@@ -247,6 +271,32 @@ def ranking_papers(model, target_unverified):
         if len(papers) == 5:
             break
     return papers
+
+
+def apply_ranking(answer, evidence, supported, matches, rationale):
+    ranking = []
+    if not isinstance(answer, dict):
+        raise ValueError("Invalid selection")
+    for suggestion in answer.get("recommendations", [])[:8]:
+        if not isinstance(suggestion, dict):
+            continue
+        i = suggestion.get("model_id")
+        if type(i) is not int or not 0 <= i < len(supported):
+            continue
+        candidate = supported[i]
+        sent = {p["id"] for p in evidence["evidence"][i]["papers"]}
+        choices = suggestion.get("paper_ids")
+        if not isinstance(choices, list):
+            continue
+        cited = {j for j in choices[:5] if type(j) is int and j in sent}
+        citations = [r for j, r in enumerate(candidate["references"]) if j in cited]
+        if citations and candidate not in ranking:
+            candidate.update(rationale=rationale, citations=citations)
+            ranking.append(candidate)
+
+    return ranking + [
+        m for m in matches if m not in ranking
+    ], "applied" if ranking else "no_selection"
 
 
 async def synthesize(context):
@@ -280,12 +330,12 @@ async def synthesize(context):
                 "task": goal,
                 "format": fmt,
                 "annotations": annotations,
+                "public_subject": guardrails.public_topic(context.get("public_query", "")),
                 **(
                     {"target_unverified": True}
                     if target_unverified
                     else {
                         "language": lang,
-                        "public_subject": guardrails.public_topic(context.get("public_query", "")),
                         "guidance": guidance,
                     }
                 ),
@@ -299,29 +349,21 @@ async def synthesize(context):
                 ],
             }
             try:
-                async with asyncio.timeout_at(context["rag_deadline"]):
-                    answer = await generator.ainvoke(evidence)
-                ranking = []
-                if not isinstance(answer, dict):
-                    raise ValueError("Invalid selection")
-                for suggestion in answer.get("recommendations", [])[:8]:
-                    if not isinstance(suggestion, dict):
-                        continue
-                    i = suggestion.get("model_id")
-                    if type(i) is not int or not 0 <= i < len(supported):
-                        continue
-                    candidate = supported[i]
-                    sent = {p["id"] for p in evidence["evidence"][i]["papers"]}
-                    choices = suggestion.get("paper_ids")
-                    if not isinstance(choices, list):
-                        continue
-                    cited = {j for j in choices[:5] if type(j) is int and j in sent}
-                    citations = [r for j, r in enumerate(candidate["references"]) if j in cited]
-                    if citations and candidate not in ranking:
-                        candidate.update(rationale=TEXT[lang][goal], citations=citations)
-                        ranking.append(candidate)
-                matches = ranking + [m for m in matches if m not in ranking]
-                generation_status = "applied" if ranking else "no_selection"
+                ready = True
+                if resident := deferred_ranker.get():
+                    remaining = context["rag_deadline"] - asyncio.get_running_loop().time()
+                    ready, answer = await resident.rank(
+                        evidence, deferred_generation, wait=max(0, min(1, remaining))
+                    )
+                else:
+                    async with asyncio.timeout_at(context["rag_deadline"]):
+                        answer = await generator.ainvoke(evidence)
+                if ready:
+                    matches, generation_status = apply_ranking(
+                        answer, evidence, supported, matches, TEXT[lang][goal]
+                    )
+                else:
+                    generation_status = "warming"
             except (
                 httpx.HTTPError,
                 httpx.InvalidURL,
@@ -472,8 +514,10 @@ async def recommend(request):
         descriptors = await input_data(request)
     except ValueError, RecursionError:
         return invalid_input()
-    with tracing_context(enabled=False):
-        result = await orchestrate(descriptors, getattr(request.state, "resident_model", None))
+    resident = getattr(request.state, "resident_model", None)
+    prefer_async = request.headers.get("prefer") == "respond-async"
+    with tracing_context(enabled=False), deferred_ranker.set(resident if prefer_async else None):
+        result = await orchestrate(descriptors, resident)
     return response(result)
 
 

@@ -1354,5 +1354,5 @@ msgstr "Een incident kan zowel subtiel als gecoördineerd zijn. De prestaties op
 msgid "Benchmark methods and full results"
 msgstr "Methode en volledige benchmarkresultaten"
 
-msgid "The local model is starting. The bibliography is ready. Synthesis will update automatically."
-msgstr "Het lokale model start op. De literatuurlijst is beschikbaar. De synthese wordt automatisch bijgewerkt."
+msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
+msgstr "De literatuurlijst is beschikbaar. Deze pagina wordt bijgewerkt zodra het lokale model de synthese heeft afgerond."

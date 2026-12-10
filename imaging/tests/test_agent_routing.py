@@ -159,6 +159,29 @@ class StudyRoutingTests(unittest.TestCase):
 
 
 class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_polls_share_one_ranking_and_do_not_block_on_slow_generation(self):
+        release = asyncio.Event()
+
+        async def generate(evidence):
+            await release.wait()
+            return {"recommendations": [evidence["paper"]]}
+
+        with patch.object(ollama, "preload", new=AsyncMock(return_value=True)):
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            self.addAsyncCleanup(resident.close)
+            run = AsyncMock(side_effect=generate)
+            for value in (1, 1, 2, 3):
+                self.assertEqual(await resident.rank({"paper": value}, run, wait=0), (False, None))
+            self.assertEqual(run.await_count, 2)
+            release.set()
+            self.assertEqual(
+                await resident.rank({"paper": 1}, run, wait=1), (True, {"recommendations": [1]})
+            )
+            self.assertEqual(
+                await resident.rank({"paper": 2}, run, wait=1), (True, {"recommendations": [2]})
+            )
+            self.assertEqual(run.await_count, 2)
+
     async def test_preload_and_generation_share_runner_settings(self):
         requests = []
         loaded = asyncio.Event()

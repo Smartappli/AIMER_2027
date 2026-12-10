@@ -426,7 +426,9 @@ async def evidence(request):
             try:
                 async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
-                        f"{settings.KNOWLEDGE_URL}/recommend", json=params
+                        f"{settings.KNOWLEDGE_URL}/recommend",
+                        json=params,
+                        headers={"Prefer": "respond-async"},
                     )
                     response.raise_for_status()
                     result = response.json()
@@ -502,7 +504,11 @@ async def resume_generation(request):
                 return HttpResponse(status=202, headers={"Retry-After": "3"})
             if status != "ready":
                 return HttpResponse(status=503)
-            reply = await session.post(f"{settings.KNOWLEDGE_URL}/recommend", json=params)
+            reply = await session.post(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json=params,
+                headers={"Prefer": "respond-async"},
+            )
             reply.raise_for_status()
             answer = reply.json()
             if answer["generation_status"] == "warming":

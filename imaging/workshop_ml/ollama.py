@@ -1,6 +1,7 @@
 """Bounded JSON generation on the configured local model."""
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -67,6 +68,30 @@ class ResidentModel:
         self.task = asyncio.create_task(preload(self.url, model))
         self.next_check = 0.0
         self.last_status = "warming"
+        self.rankings = {}
+
+    async def rank(self, evidence, generate, wait):
+        """Share an in-flight public ranking across polls and bound work on the single runner."""
+        key = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).digest()
+        now = asyncio.get_running_loop().time()
+        for digest, (started, task) in list(self.rankings.items()):
+            if task.done() and now - started >= 300:
+                del self.rankings[digest]
+        if key not in self.rankings:
+            if len(self.rankings) >= 8:
+                oldest_done = next((k for k, (_, t) in self.rankings.items() if t.done()), None)
+                if oldest_done is None:
+                    return False, None
+                del self.rankings[oldest_done]
+            if sum(not task.done() for _, task in self.rankings.values()) >= 2:
+                return False, None
+            task = asyncio.create_task(generate(evidence))
+            # A user can leave before the next poll. Observe errors even then.
+            task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
+            self.rankings[key] = (now, task)
+        task = self.rankings[key][1]
+        done, _ = await asyncio.wait({task}, timeout=wait)
+        return (True, task.result()) if done else (False, None)
 
     async def status(self):
         async with self.lock:
@@ -100,6 +125,10 @@ class ResidentModel:
         self.task.cancel()
         with suppress(asyncio.CancelledError):
             await self.task
+        ranking_tasks = [task for _, task in self.rankings.values()]
+        for task in ranking_tasks:
+            task.cancel()
+        await asyncio.gather(*ranking_tasks, return_exceptions=True)
 
 
 @asynccontextmanager

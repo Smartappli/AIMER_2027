@@ -4,7 +4,7 @@
         <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
             {% csrf_token %}
             <input type="hidden" name="ticket" value="{{ generation_ticket }}">
-            <p role="status">{% translate "The local model is starting. The bibliography is ready. Synthesis will update automatically." %}</p>
+            <p role="status">{% translate "The bibliography is ready. This page will update when the local model finishes the synthesis." %}</p>
         </form>
     {% endif %}
     {% if answer.guide %}

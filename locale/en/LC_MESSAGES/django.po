@@ -1354,5 +1354,5 @@ msgstr "Subtle and coordinated incidents can overlap. Performance on patient dat
 msgid "Benchmark methods and full results"
 msgstr "Benchmark methods and full results"
 
-msgid "The local model is starting. The bibliography is ready. Synthesis will update automatically."
-msgstr "The local model is starting. The bibliography is ready. Synthesis will update automatically."
+msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
+msgstr "The bibliography is ready. This page will update when the local model finishes the synthesis."

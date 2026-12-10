@@ -81,6 +81,7 @@ class WorkshopTests(HospitalFixtures):
             body = {"q": "ulcères en coloscopie", "annotations": "masks", "profile": ""}
             first = self.owner.post("/modeles/", body)
             self.assertNotIn("profile", client.post.await_args.kwargs["json"])
+            self.assertEqual(client.post.await_args.kwargs["headers"], {"Prefer": "respond-async"})
             self.assertContains(first, "Retrieved bibliography")
             self.assertContains(first, "generation-retry.js")
             ticket = {"ticket": first.context["generation_ticket"]}
