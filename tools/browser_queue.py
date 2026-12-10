@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import os
 import secrets
 import socket
 from pathlib import Path
@@ -71,7 +72,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             try:
                 async with async_playwright() as playwright:
                     async with await playwright.chromium.launch(
-                        channel="chrome",
+                        channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome"),
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):

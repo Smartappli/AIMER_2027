@@ -16,7 +16,9 @@ REQUIRED = {
     "Tests imagerie et benchmark de comptage",
     "Docling OCR and evidence cells",
     "Workshop on ubuntu-26.04",
+    "Workshop on ubuntu-26.04-arm",
     "Workshop on macos-15",
+    "Workshop on macos-15-intel",
     "Workshop on windows-2025",
 }
 
