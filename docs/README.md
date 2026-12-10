@@ -37,3 +37,5 @@
 - [Observe jobs and research experiments](observabilite.md). Follow MLflow experiments, Langfuse traces and resource measurements.
 
 - [Review security](security-review.md), [governance obligations](governance.md) and [what has been verified](verification.md) before introducing institutional data.
+
+- [Native platforms and PR checks](native-platforms.md) lists the seven runners, their browser and imaging coverage, and reproduction steps.

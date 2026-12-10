@@ -119,6 +119,22 @@ Des images et des annotations de formation restent sur leur site pour ces étude
 
 Le portail offre trois champs de connaissances supplémentaires au sein de chaque locataire. Une question privée est répondue à partir des passages que l'appelant peut lire dans la base personnelle, de groupe ou d'espace de travail sélectionnée. PostgreSQL détient ses règles d'accès, ses titres sources, son texte chiffré et son index de mots clés. Deux collections Qdrant distinctes stockent les trigrammes à clé et, si la recherche sémantique est activée, les embeddings BGE-M3 dans des coordonnées propres à la base. Toutes deux utilisent des identifiants opaques et des filtres par tenant et par base. Le portail combine ces classements, revérifie l'accès et vérifie l'enveloppe source avant de citer une phrase. Le catalogue public ne reçoit que la tâche sélectionnée, le format d'image, le type d'annotation, la perspective de lecture et la langue lors d'une recherche combinée. Texte privé et questions restent en dehors du graphique de publication, agents externes, générateurs, traceurs et paquets d'examen aveuglés. [Bases de connaissances sur l'espace de travail](knowledge.md#workspace-knowledge-bases)
 
+### Routage des questions
+
+Le service de recommandation choisit une route d’après les descripteurs de la demande. Le KAG vérifie les résultats liés dans une même fiche modèle–étude. Le CAG sélectionne des passages citables du guide méthodologique public et versionné. Les autres questions empruntent le RAG, qui consulte le catalogue avant la génération facultative. Le portail peut afficher la bibliographie pendant le chargement de MedGemma. La recherche dans les KB privées vérifie séparément le tenant et les droits du lecteur. [Exemples de routage et champs de la réponse](knowledge.md)
+
+```mermaid
+flowchart TD
+    Q{"Question de recherche"} -->|Résultats liés dans une étude| KAG[KAG]
+    Q -->|Question de méthode du guide| CAG[CAG]
+    Q -->|Autres questions| RAG[RAG]
+    RAG --> B["Catalogue public et bibliographie"]
+    CAG -->|Sélection indisponible| RAG
+    KAG --> A["Réponse sourcée"]
+    CAG --> A
+    B --> A
+```
+
 Le service de connaissances fonctionne sur Granian et utilise une base de données distincte PostgreSQL. Les flèches ci-dessous suivent la preuve de sa source à la réponse. Les chemins pointillés nécessitent un service externe ou privé configuré. [Déploiement des connaissances](../../compose.knowledge.yaml)
 
 ```mermaid

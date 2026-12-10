@@ -66,3 +66,33 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, private Konfiguration und Schlüsselregister. Üben Sie die Wiederherstellung mit den Schlüsselverantwortlichen der Klinik. Zusätzliche Compose-Einstellungen gehören in die private Datei `compose.local.yaml`. Der Assistent installiert Portal oder Knoten. Verschlüsselte klinikübergreifende Studien benötigen eine getrennte Registrierung und Prüfer. [Schlüsselverwaltung](medical-records.md) · [Föderation einrichten](secure-aggregation.md) · [Betrieb](exploitation.md)
+
+<a id="local-inference"></a>
+
+## Lokale Generierung und private semantische Suche
+
+Beide Funktionen lassen sich unabhängig voneinander auf einem institutionellen Ollama-Server aktivieren. Setzen Sie `OLLAMA_URL` in Knowledge für MedGemma und `WORKSPACE_EMBEDDING_URL` im Portal für BGE-M3. Im selben Compose-Netzwerk können beide Adressen `http://ollama:11434` lauten. Planen Sie Speicherplatz und Arbeitsspeicher für die installierten Modelle ein.
+
+Verwalten Sie den Workshop aus dem Stammverzeichnis des Repositorys, verwenden Sie durchgängig dasselbe Compose-Projekt und dieselbe Umgebungsdatei. Starten Sie Ollama, installieren Sie die gewünschten Modelle in dessen persistentem Volume und erstellen Sie die betroffenen Dienste für die geänderten Einstellungen neu. Laden Sie nur die Modelle für die aktivierten Funktionen herunter.
+
+```sh
+docker compose --profile local-generation up -d ollama
+docker compose exec ollama ollama pull medgemma2:26b
+docker compose exec ollama ollama pull bge-m3:567m
+docker compose up -d --force-recreate knowledge portal
+```
+
+Bewahren Sie bei einem eigenständigen Krankenhaus die Einstellungen im Installationsverzeichnis auf. Wenden Sie Änderungen an Portal und Knowledge mit der Aktion **up** des Installationsprogramms an. Stellt ein anderes institutionelles Projekt Ollama bereit, verbinden Sie in der krankenhauseigenen `compose.local.yaml` nur die nutzenden Dienste mit dessen privatem Inferenznetzwerk. Belassen Sie Katalogdatenbank, Qdrant und Neo4j im eigenen Krankenhausnetzwerk. Installieren Sie die Modelle im Projekt, das Ollama betreibt. Bei der Host-Konfiguration für Knowledge und dem Projektnamen `aimer` heißt das Inferenznetzwerk `aimer_inference`.
+
+### Start prüfen und eine kalte Suche wiederholen
+
+Sobald die HTTP-API erreichbar ist, kann der Katalog bereits während des Modellstarts Publikationen liefern. Prüfen Sie den Generierungsstatus im Knowledge-Container. Indexieren Sie vorhandene private Quellen nach den Migrationen und der Aktivierung der Embeddings im Portal.
+
+```sh
+docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
+docker compose exec portal python manage.py sync_workspace_knowledge
+```
+
+Melden Sie sich für einen Kaltstarttest an einer Testinstanz oder in einem Wartungsfenster an. Öffnen Sie den **Wissenschaftlichen Katalog**, starten Sie den institutionellen Ollama-Dienst neu und prüfen Sie, dass `ollama ps` anfangs kein geladenes Modell anzeigt. Suchen Sie nach *Ulzera bei der Koloskopie* mit Segmentierung, 2D und Masken. Lassen Sie die öffentlichen Suchbegriffe leer. Messen Sie die Zeit bis zur Literaturliste und bis zur fertigen Synthese getrennt. Eine Studie ausschließlich zu Polypen begründet keine Modellwahl für Ulzera.
+
+Bleibt `warming` bestehen, prüfen Sie `docker compose logs knowledge ollama`, die installierten Modelle mit `docker compose exec ollama ollama list` und die Netzwerkverbindung der Dienste. Auf CPU-Systemen mit wenig Arbeitsspeicher kann `OLLAMA_CPU_REPACK=0` den Start beschleunigen. Erstellen Sie den Ollama-Dienst für die Änderung neu. Bei `OLLAMA_PRELOAD=0` wird das Modell auf Anfrage geladen. Das Zeitbudget von 40 Sekunden für die Rangfolge und das HTTP-Zeitlimit des Portals von 45 Sekunden gelten pro Anfrage. Hardware und Ladezeit bestimmen die Gesamtdauer eines Kaltstarts. [Routing und Antwortfelder](knowledge.md)

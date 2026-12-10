@@ -66,3 +66,33 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 Stopping retains volumes. Back up PostgreSQL, versioned objects, private configuration and key registry. Rehearse restoration with the hospital’s own key custodians. Additional Compose settings belong in the private `compose.local.yaml`. The basic installer provides the portal or the node. Cross-hospital encrypted studies require separate enrollment and reviewer roles. [Key custody](medical-records.md) · [Federation setup](secure-aggregation.md) · [Operations](exploitation.md)
+
+<a id="local-inference"></a>
+
+## Local generation and private semantic search
+
+The two features can be enabled independently on an institutional Ollama server. Set `OLLAMA_URL` on Knowledge for MedGemma and `WORKSPACE_EMBEDDING_URL` on the portal for BGE-M3. With the Compose Ollama service on the same network, both addresses can be `http://ollama:11434`. Allocate memory and disk for the models you install.
+
+For a workshop managed from the repository root, use the same Compose project and environment file throughout. Start the model server, install the desired models into its persistent volume, then recreate the affected services so their new settings take effect. Install only the models for the features you enable.
+
+```sh
+docker compose --profile local-generation up -d ollama
+docker compose exec ollama ollama pull medgemma2:26b
+docker compose exec ollama ollama pull bge-m3:567m
+docker compose up -d --force-recreate knowledge portal
+```
+
+For a standalone hospital, keep its settings with its installation and use the hospital installer’s **up** action to apply portal and Knowledge changes. If a separate institutional project supplies Ollama, attach only the consuming services to its private inference network in the hospital’s `compose.local.yaml`. Keep the hospital’s catalogue database, Qdrant and Neo4j on its own network. Run model installation in the project that owns Ollama. With the host Knowledge override and project name `aimer`, the inference network is `aimer_inference`.
+
+### Check startup and repeat a cold search
+
+An HTTP-ready catalogue can already serve papers while the model is loading. Inspect the generation status from the Knowledge container. Run the private backfill in the portal after migrations and after enabling embeddings.
+
+```sh
+docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
+docker compose exec portal python manage.py sync_workspace_knowledge
+```
+
+For a cold test on a test or maintenance instance, sign in, open **Scientific catalogue**, restart the institution’s Ollama service and verify that `ollama ps` initially lists no loaded model. Submit *ulcers on colonoscopy*, using segmentation, 2D and masks, with an empty public-discovery field. Record the time to the bibliography and the time to the final synthesis separately. A study of polyps alone does not substantiate a recommendation for ulcers.
+
+If `warming` persists, inspect `docker compose logs knowledge ollama`, check installed tags with `docker compose exec ollama ollama list`, and confirm that both services share the configured network. On memory-constrained CPU hosts `OLLAMA_CPU_REPACK=0` can reduce startup overhead. Apply it by recreating the Ollama service. With `OLLAMA_PRELOAD=0`, loading happens on demand. The 40-second ranking budget and the portal’s 45-second HTTP timeout apply to an individual request. Hardware and model loading determine the full cold-start time. [Routing and response fields](knowledge.md)

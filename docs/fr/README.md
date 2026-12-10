@@ -26,3 +26,5 @@
 - [Protéger les dossiers médicaux et les clés](medical-records.md). Enregistrez les clés, testez la restauration et planifiez leur rotation.
 - [Suivre les expériences et les ressources](observabilite.md). Consultez les expériences MLflow, les traces Langfuse et les mesures de consommation.
 - Consultez l’[audit de sécurité](security-review.md), les [obligations de gouvernance](governance.md) et l’[état des vérifications](verification.md) avant d’introduire les données de l’établissement.
+
+- Le guide des [plateformes natives et contrôles de PR](native-platforms.md) détaille les sept runners, les navigateurs, les tests d’imagerie et les commandes de reproduction.

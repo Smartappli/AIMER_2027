@@ -21,6 +21,8 @@ Dit overzicht beschrijft de controles van de Europese onderzoeksworkshop op 8 en
 
 De integratietests voor privékennisbanken controleren toegang voor personen en groepen in drie ziekenhuizen. Ze toetsen ook het intrekken van lidmaatschap, de toegangsfilters in PostgreSQL en Qdrant, de juistheid van citaten en het zoekgedrag bij uitval van Qdrant. [Privékennisbanken](knowledge.md#workspace-knowledge-bases)
 
+De [matrix met native platforms](native-platforms.md) vermeldt de controles per architectuur en de omvang van de beeldvormingstests op Intel-macOS. De uitvoering voor de commit van de PR toont de actuele resultaten.
+
 <a id="dependency-snapshot"></a>
 
 ## Gecontroleerde versies en afhankelijkheden

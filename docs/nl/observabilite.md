@@ -27,6 +27,8 @@ De lokale ophaaldienst werkt offline. De catalogus, arXiv en PubMed-agenten draa
 
 Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` en `LANGFUSE_SECRET_KEY` voor de kennisdienst. Herschep die dienst en zoek in de **Wetenschappelijke catalogus**. In Langfuse, open een `literature-rag` trace voor een aanbeveling of `literature-search` voor een verzoek om opvraging. De spanten rapporteren de duur van de fase, beschikbaarheid van de bron, wedstrijdtellingen en openbare aanhaling IDs. In een aanbeveling wordt ook aangegeven of particuliere generatie heeft bijgedragen. De callback laat querytekst, prompts, gegenereerde tekst en afbeeldingen weg. [Observaties van de langfuse](https://langfuse.com/docs/observability/overview)
 
+Een geslaagde methodievraag levert een `cag-agent`-span op met `route=cag` en `generation_status=applied`. Na een mislukte CAG-poging bevat de `literature-rag`-trace `cag_status`. CAG en de optionele graaf- en vectorzoekopdrachten delen één tijdslimiet, ook voor encoders en PDF-passages. Alleen de voorziene statussen en aantallen komen in de metadata. Prompts, gidstekst en de inhoud van privékennisbanken blijven erbuiten.
+
 <a id="mlflow-experiments"></a>
 
 ## MLflow Experimenten

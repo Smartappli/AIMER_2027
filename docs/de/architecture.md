@@ -119,6 +119,22 @@ Trainingsbilder und Anmerkungen bleiben für diese Studien auf ihren Seitenhalte
 
 Das Portal bietet drei zusätzliche Knowledge-Base-Bereiche innerhalb jedes Mieters. Eine private frage wird aus passagen beantwortet, die der anrufer in der ausgewählten personal-, gruppen- oder arbeitsplatzbasis lesen kann. PostgreSQL hält seine Zugriffsregeln, Quelltitel, verschlüsselten Text und Keyed Word Index. Getrennte Qdrant-Sammlungen speichern die schlüsselbasierten Zeichentrigramme und bei aktivierter semantischer Suche BGE-M3-Vektoren in wissensbasisspezifischen Koordinaten. Beide verwenden opake Kennungen und Filter für Mandant und Wissensbasis. Das Portal kombiniert diese Rankings, überprüft den Zugriff erneut und überprüft den Quellumschlag, bevor ein Satz zitiert wird. Der öffentliche Katalog erhält nur die ausgewählte Aufgabe, das Bildformat, den Annotationstyp, die Leseperspektive und die Sprache während einer kombinierten Suche. Private Texte und Fragen bleiben außerhalb des Publikationsgraphen, externe Agenten, Generatoren, Tracing und verblendete Review-Pakete. [Arbeitsbereich Wissensdatenbanken](knowledge.md#workspace-knowledge-bases)
 
+### Routing der Forschungsfragen
+
+Der Empfehlungsdienst wählt anhand der Aufgabenbeschreibung eine Route. KAG prüft verknüpfte Ergebnisse in derselben geprüften Modell-Studien-Karte. CAG wählt zitierbare Passagen aus dem versionierten öffentlichen Methodenleitfaden. Andere Fragen verwenden RAG, das vor der optionalen Generierung den Katalog durchsucht. Das Portal kann die Literaturliste während des Ladens von MedGemma anzeigen. Private Wissensbasen prüfen den aktuellen Mandanten und die Leserechte separat. [Routingbeispiele und Antwortfelder](knowledge.md)
+
+```mermaid
+flowchart TD
+    Q{"Forschungsfrage"} -->|Verknüpfte Studienergebnisse| KAG[KAG]
+    Q -->|Methodenfrage aus dem Leitfaden| CAG[CAG]
+    Q -->|Weitere Fragen| RAG[RAG]
+    RAG --> B["Öffentlicher Katalog und Literaturliste"]
+    CAG -->|Keine verwertbare Auswahl| RAG
+    KAG --> A["Antwort mit Quellen"]
+    CAG --> A
+    B --> A
+```
+
 Der Wissensdienst läuft auf Granian und verwendet eine separate PostgreSQL Datenbank. Die Pfeile unten folgen den Beweisen von ihrer Quelle bis zur Antwort. Gepunktete Pfade erfordern einen konfigurierten externen oder privaten Dienst. [Wissensvermittlung](../../compose.knowledge.yaml)
 
 ```mermaid

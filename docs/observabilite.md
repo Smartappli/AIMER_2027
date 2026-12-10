@@ -21,6 +21,8 @@ Local retrieval works offline. The catalogue, arXiv and PubMed agents run concur
 
 Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the knowledge service. Recreate that service and search the **Scientific catalogue**. In Langfuse, open a `literature-rag` trace for a recommendation or `literature-search` for a retrieval-only request. The spans report stage durations, source availability, match counts and public citation IDs. A recommendation also exposes whether private generation contributed. The callback omits query text, prompts, generated text and images. [Langfuse observations](https://langfuse.com/docs/observability/overview)
 
+A successful methods question produces a `cag-agent` span with `route=cag` and `generation_status=applied`. A failed CAG attempt falls back to `literature-rag` with `cag_status`. CAG and optional graph and vector reads share the same request budget, including the encoder and PDF searches. The trace exports bounded statuses and counts. Prompts, guide passages and private KB content stay outside the metadata.
+
 ## MLflow experiments
 
 Set `MLFLOW_TRACKING_URI=http://mlflow:5000` in `.env` and start the tracking profile.

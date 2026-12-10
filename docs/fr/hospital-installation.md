@@ -66,3 +66,33 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés, la configuration privée et le registre de clés. Testez la restauration avec les dépositaires des clés de l’hôpital. Placez les réglages Compose supplémentaires dans le fichier privé `compose.local.yaml`. L’assistant installe le portail ou le nœud. Une étude chiffrée interhospitalière demande une inscription et des évaluateurs distincts. [Garde des clés](medical-records.md) · [Configuration fédérée](secure-aggregation.md) · [Exploitation](exploitation.md)
+
+<a id="local-inference"></a>
+
+## Génération locale et recherche sémantique privée
+
+Les deux fonctions s’activent indépendamment sur un serveur Ollama de l’établissement. Définissez `OLLAMA_URL` dans Knowledge pour MedGemma et `WORKSPACE_EMBEDDING_URL` dans le portail pour BGE-M3. Si Ollama est sur le même réseau Compose, les deux adresses peuvent valoir `http://ollama:11434`. Prévoyez la mémoire et l’espace disque pour les modèles installés.
+
+Pour un atelier géré depuis la racine du dépôt, utilisez le même projet Compose et le même fichier d’environnement à chaque étape. Démarrez Ollama, installez les modèles utiles dans son volume persistant, puis recréez les services concernés pour appliquer leurs réglages. Exécutez uniquement les téléchargements correspondant aux fonctions activées.
+
+```sh
+docker compose --profile local-generation up -d ollama
+docker compose exec ollama ollama pull medgemma2:26b
+docker compose exec ollama ollama pull bge-m3:567m
+docker compose up -d --force-recreate knowledge portal
+```
+
+Pour un hôpital autonome, conservez les réglages dans le dossier d’installation de l’établissement et appliquez les changements du portail et de Knowledge avec l’action **up** de l’installateur. Si un autre projet institutionnel héberge Ollama, rattachez uniquement les services consommateurs à son réseau privé d’inférence dans le `compose.local.yaml` de l’hôpital. Gardez la base du catalogue, Qdrant et Neo4j sur le réseau de l’hôpital. Installez les modèles dans le projet propriétaire d’Ollama. Pour le projet `aimer` avec la surcharge Knowledge de l’hôte, le réseau d’inférence se nomme `aimer_inference`.
+
+### Vérifier le démarrage et reproduire une recherche à froid
+
+Dès que son API HTTP répond, le catalogue peut fournir les articles pendant le chargement du modèle. Consultez l’état de génération depuis le conteneur Knowledge. Après les migrations et l’activation des embeddings, indexez les sources privées existantes dans le portail.
+
+```sh
+docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
+docker compose exec portal python manage.py sync_workspace_knowledge
+```
+
+Pour un essai à froid sur une instance de test ou en maintenance, connectez-vous, ouvrez le **Catalogue scientifique**, redémarrez le service Ollama de l’établissement et vérifiez que `ollama ps` affiche initialement une liste vide. Soumettez *ulcères en coloscopie*, avec segmentation, images 2D et masques, en laissant les mots-clés de découverte publique vides. Mesurez séparément le délai de la bibliographie et celui de la synthèse finale. Une étude portant uniquement sur des polypes ne suffit pas à étayer un choix de modèle pour des ulcères.
+
+Si `warming` persiste, consultez `docker compose logs knowledge ollama`, vérifiez les modèles installés avec `docker compose exec ollama ollama list` et contrôlez le réseau entre les services. Sur CPU avec une mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le coût du démarrage. Recréez le service Ollama pour appliquer le réglage. Avec `OLLAMA_PRELOAD=0`, le chargement se fait à la demande. Les 40 secondes du classement et les 45 secondes du délai HTTP du portail s’appliquent à chaque requête. Le matériel et le temps de chargement déterminent la durée totale à froid. [Routage et champs de la réponse](knowledge.md)

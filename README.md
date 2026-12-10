@@ -58,6 +58,7 @@ Read the workshop guides in [English](docs/README.md), [français](docs/fr/READM
 | [Workshop guide](docs/workshop.md) | Hospitals and teams, supported image formats, segmentation, counting and literature search |
 | [Multi-agent scientific search](docs/knowledge.md) | Run a research query, inspect agent availability, trace citations, import Athena and evaluate recommendations across three hospitals |
 | [Workspace knowledge bases](docs/knowledge.md#workspace-knowledge-bases) | Curate personal, group or institution-wide research sources and get private answers with passage citations |
+| [Native platforms and PR checks](docs/native-platforms.md) | Seven GitHub-hosted runners, browser and CPU imaging coverage by architecture, and how to reproduce a failing check |
 | [Installation and operations](docs/exploitation.md) | Containers, ASGI, RustFS, configuration, troubleshooting and HTTP routes |
 | [Cross-hospital training](docs/federation.md) | Individual and successive studies, local data and Flower FedAvg |
 | [Imaging benchmarks](docs/benchmark.md) | Reproduce the segmentation, classification and counting baselines, inspect quality over time and evaluate private count annotations |

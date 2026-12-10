@@ -21,6 +21,8 @@ Dieser Bericht dokumentiert die Prüfungen des europäischen Forschungsworkshops
 
 Die Integrationstests für private Wissensdatenbanken prüfen den Zugriff einzelner Personen und Gruppen in drei Kliniken. Sie kontrollieren den Entzug einer Mitgliedschaft, die Zugriffsfilter in PostgreSQL und Qdrant, die Genauigkeit von Zitaten und das Suchverhalten bei einem Ausfall von Qdrant. [Private Wissensdatenbanken](knowledge.md#workspace-knowledge-bases)
 
+Die [Matrix der nativen Plattformen](native-platforms.md) nennt die Prüfungen pro Architektur und den Umfang der Bildverarbeitungstests auf Intel-macOS. Der Lauf für den geprüften PR-Commit zeigt die aktuellen Ergebnisse.
+
 <a id="dependency-snapshot"></a>
 
 ## Geprüfte Versionen und Abhängigkeiten

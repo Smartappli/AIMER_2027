@@ -103,6 +103,22 @@ Training images and annotations remain on their site mounts for these studies. E
 
 The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. Separate Qdrant collections hold keyed character trigrams and, when enabled, BGE-M3 passage embeddings in base-specific coordinates. Both use opaque identifiers and tenant and base filters. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. The public catalogue receives only the selected task, image format, annotation type, reading perspective and language during a combined search. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
 
+### Request routing
+
+The recommendation endpoint chooses a route from the task descriptors. KAG checks linked findings against one reviewed model–study card. CAG selects cited passages in the versioned public methods guide. Other questions use RAG, which retrieves the catalogue before optional generation. The portal can display the bibliography while MedGemma loads. Private KB retrieval applies the current tenant and reader permissions independently. [Routing examples and response fields](knowledge.md)
+
+```mermaid
+flowchart TD
+    Q{"Research question"} -->|Linked study findings| KAG[KAG]
+    Q -->|Public methods question| CAG[CAG]
+    Q -->|Other questions| RAG[RAG]
+    RAG --> B["Public catalogue and bibliography"]
+    CAG -->|Selection unavailable| RAG
+    KAG --> A["Cited answer"]
+    CAG --> A
+    B --> A
+```
+
 The knowledge service runs on Granian and uses a separate PostgreSQL database. The arrows below follow the evidence from its source to the response. Dotted paths require a configured external or private service. [Knowledge deployment](../compose.knowledge.yaml)
 
 ```mermaid
