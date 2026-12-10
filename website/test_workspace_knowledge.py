@@ -14,7 +14,7 @@ from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, pro
 
 from . import record_keys, workspace_embeddings
 from . import workspace_search as search
-from .models import KnowledgeDocument
+from .models import KnowledgeBase, KnowledgeDocument
 from .tests import HospitalFixtures
 
 
@@ -134,6 +134,41 @@ class PrivateKnowledgeTests(HospitalFixtures):
                 self.assertEqual(response.status_code, 400)
         self.make_base(self.owner, "Group awaiting readers", "group")
 
+    def test_invalid_reader_update_preserves_the_group_name_and_all_grants(self):
+        self.alpha.add_user(self.bob)
+        url = self.make_base(self.reader, "Original group", "group", members=[self.alice.pk])
+        response = self.reader.post(
+            url,
+            {
+                "action": "settings",
+                "name": "Changed group",
+                "members": [self.bob.pk, self.carol.pk],
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("members", response.context["edit"].errors)
+        base = KnowledgeBase.objects.get(tenant=self.alpha, owner=self.member)
+        self.assertEqual(base.name, "Original group")
+        self.assertCountEqual(base.members.values_list("pk", flat=True), [self.alice.pk])
+
+    def test_revoking_one_reader_applies_only_to_the_selected_group(self):
+        self.alpha.add_user(self.bob)
+        bob = self.login(self.bob, "alpha.localhost")
+        first = self.make_base(
+            self.reader, "First group", "group", members=[self.alice.pk, self.bob.pk]
+        )
+        second = self.make_base(self.reader, "Second group", "group", members=[self.bob.pk])
+        self.assertEqual(bob.get(first).status_code, 200)
+        self.assertEqual(bob.get(second).status_code, 200)
+
+        updated = self.reader.post(
+            first, {"action": "settings", "name": "First group", "members": [self.alice.pk]}
+        )
+        self.assertEqual(updated.status_code, 302)
+        self.assertEqual(bob.get(first).status_code, 404)
+        self.assertEqual(self.owner.get(first).status_code, 200)
+        self.assertEqual(bob.get(second).status_code, 200)
+
     def test_scopes_and_immediate_revocation_across_three_hospitals(self):
         self.alpha.add_user(self.bob)
         creator = self.login(self.bob, "alpha.localhost")
@@ -237,6 +272,48 @@ class PrivateKnowledgeTests(HospitalFixtures):
         returning = self.login(self.member, "alpha.localhost")
         self.assertEqual(returning.get(doc_url).status_code, 404)
         self.assertEqual(returning.get(personal).status_code, 200)
+
+    def test_hybrid_search_combines_ranks_and_cites_only_passages_in_the_selected_base(self):
+        url = self.make_base(self.reader, "Measurements", "personal")
+        doc = self.add(
+            self.reader,
+            url,
+            "Observations",
+            "Baseline sensor protocol.\n\nBaseline sensor alignment.\n\nInstrument drift."
+            "\n\nReference measurements.",
+        )
+        doc.embedding_indexed = True
+        doc.save(update_fields=["embedding_indexed"])
+        passages = dict(doc.passages.values_list("ordinal", "pk"))
+        other_url = self.make_base(self.reader, "Separate collection", "personal")
+        other_doc = self.add(self.reader, other_url, "Other source", "Separate measurements.")
+        with (
+            override_settings(
+                WORKSPACE_QDRANT_URL="http://qdrant",
+                WORKSPACE_EMBEDDING_URL="http://local-embedder",
+            ),
+            patch.object(search, "nearest", return_value=([passages[3], passages[2]], True)),
+            patch.object(
+                search,
+                "semantic_nearest",
+                return_value=(
+                    [passages[4], passages[2], other_doc.passages.get().pk, uuid4()],
+                    True,
+                ),
+            ),
+            patch.object(search, "read_document", wraps=search.read_document) as decrypt,
+        ):
+            result = search.retrieve(
+                self.alpha, self.member, doc.base_id, "baseline sensor protocol"
+            )
+
+        self.assertTrue(result["embedding_ready"])
+        citations = [
+            (citation["document"], citation["ordinal"]) for citation in result["citations"]
+        ]
+        self.assertEqual(citations[0], (doc.pk, 2))
+        self.assertCountEqual(citations, [(doc.pk, n) for n in range(1, 5)])
+        decrypt.assert_called_once_with(doc)
 
     def test_private_question_stays_local_and_grounded_on_an_exact_sentence(self):
         url = self.make_base(self.reader, "My research", "personal")
