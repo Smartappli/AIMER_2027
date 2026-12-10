@@ -325,7 +325,7 @@ def retrieve(tenant, user, base_id, query):
     embedding_ready = None
     if settings.WORKSPACE_EMBEDDING_URL and settings.WORKSPACE_QDRANT_URL:
         embedding_ready = False
-        if passages.filter(document__embedding_indexed=True).exists():
+        if terms and passages.filter(document__embedding_indexed=True).exists():
             semantic, embedding_ready = semantic_nearest(base, query)
     scores: dict[UUID, float] = {}
     for ranking in (list(lexical), vectors, semantic):

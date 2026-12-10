@@ -20,6 +20,30 @@ from .tests import HospitalFixtures
 
 @override_settings(WORKSPACE_EMBEDDING_URL="http://local-embedder")
 class EmbeddingTests(SimpleTestCase):
+    def test_long_documents_keep_passage_order_across_batches(self):
+        batches = []
+
+        def embed(url, *, json, **kwargs):
+            batch = json["input"]
+            batches.append(batch)
+            vectors = []
+            for passage in batch:
+                v = [0.0] * workspace_embeddings.DIMENSIONS
+                v[int(passage)] = 1.0
+                vectors.append(v)
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", url),
+                json={"model": workspace_embeddings.MODEL, "embeddings": vectors},
+            )
+
+        texts = [str(n) for n in range(10)]
+        with patch.object(httpx, "post", side_effect=embed):
+            result = workspace_embeddings.encode(texts, b"key")
+            self.assertEqual(batches, [texts[:8], texts[8:]])
+            self.assertEqual(result[-1], workspace_embeddings.encode([texts[-1]], b"key")[0])
+            self.assertEqual(len({tuple(vector) for vector in result}), len(texts))
+
     def test_scoped_coordinates_preserve_similarity_and_reject_invalid_responses(self):
         size = workspace_embeddings.DIMENSIONS
         vector = [0.0] * (size - 1) + [1.0]
