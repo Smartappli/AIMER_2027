@@ -106,7 +106,7 @@ On memory-constrained CPU hosts, `OLLAMA_CPU_REPACK=0` can reduce startup overhe
 
 A general research question such as *ulcers on colonoscopy* follows RAG. When the target cannot be matched to a reviewed population, the ranker receives a compact list of public study populations or paper titles. The catalogue still shows the full references. `no_selection` means the model returned no supported choice. `advice.status=insufficient_evidence` means the study cards do not establish suitability for the requested target.
 
-The cold-start budget is per catalogue request. `warming` returns the available bibliography immediately. The signed, user- and tenant-bound continuation at `/modeles/synthese/` checks readiness and refreshes the public answer while the page stays open. It preserves any private KB results. The total time from clicking to synthesis includes model loading. For installation, diagnostics and a repeatable cold test, see the [hospital operations instructions](hospital-installation.md#local-inference).
+The cold-start budget is per catalogue request. `warming` returns the available bibliography immediately. The signed, user- and tenant-bound continuation at `/modeles/synthese/` checks readiness and refreshes the public answer while the page stays open. It preserves any private KB results. The total time from clicking to synthesis includes model loading. Polling stops when the signed ticket expires after 300 seconds. Repeat the search to obtain a new ticket if the model is still loading. For installation, diagnostics and a repeatable cold test, see the [hospital operations instructions](hospital-installation.md#local-inference).
 
 ## Verify a running search
 

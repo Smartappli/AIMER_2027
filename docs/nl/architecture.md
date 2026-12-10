@@ -130,9 +130,9 @@ flowchart TD
     Q -->|Overige vragen| RAG[RAG]
     RAG --> B["Openbare catalogus en literatuurlijst"]
     CAG -->|Geen bruikbare selectie| RAG
-    KAG --> A["Antwoord met bronnen"]
+    KAG --> B
+    B --> A["Antwoord met bronnen"]
     CAG --> A
-    B --> A
 ```
 
 De kennisdienst draait op Granian en maakt gebruik van een aparte PostgreSQL database. De pijlen hieronder volgen het bewijs van de bron naar de reactie. Gestippelde paden vereisen een geconfigureerde externe of particuliere dienst. [Kennisverspreiding](../../compose.knowledge.yaml)

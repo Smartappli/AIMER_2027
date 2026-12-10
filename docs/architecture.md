@@ -114,9 +114,9 @@ flowchart TD
     Q -->|Other questions| RAG[RAG]
     RAG --> B["Public catalogue and bibliography"]
     CAG -->|Selection unavailable| RAG
-    KAG --> A["Cited answer"]
+    KAG --> B
+    B --> A["Cited answer"]
     CAG --> A
-    B --> A
 ```
 
 The knowledge service runs on Granian and uses a separate PostgreSQL database. The arrows below follow the evidence from its source to the response. Dotted paths require a configured external or private service. [Knowledge deployment](../compose.knowledge.yaml)

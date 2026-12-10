@@ -130,9 +130,9 @@ flowchart TD
     Q -->|Autres questions| RAG[RAG]
     RAG --> B["Catalogue public et bibliographie"]
     CAG -->|Sélection indisponible| RAG
-    KAG --> A["Réponse sourcée"]
+    KAG --> B
+    B --> A["Réponse sourcée"]
     CAG --> A
-    B --> A
 ```
 
 Le service de connaissances fonctionne sur Granian et utilise une base de données distincte PostgreSQL. Les flèches ci-dessous suivent la preuve de sa source à la réponse. Les chemins pointillés nécessitent un service externe ou privé configuré. [Déploiement des connaissances](../../compose.knowledge.yaml)

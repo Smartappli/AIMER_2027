@@ -82,6 +82,13 @@ docker compose exec ollama ollama pull bge-m3:567m
 docker compose up -d --force-recreate knowledge portal
 ```
 
+Pour un hôpital autonome qui héberge son propre Ollama, renseignez `http://ollama:11434` pour les URL souhaitées dans son `settings.env`. Depuis le dépôt, indiquez le dossier d’installation de l’hôpital. L’installateur lance le service Ollama de son profil et télécharge les modèles dans le volume de cet hôpital. Passez un seul nom de modèle pour activer une seule fonction.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
+```
+
 Pour un hôpital autonome, conservez les réglages dans le dossier d’installation de l’établissement et appliquez les changements du portail et de Knowledge avec l’action **up** de l’installateur. Si un autre projet institutionnel héberge Ollama, rattachez uniquement les services consommateurs à son réseau privé d’inférence dans le `compose.local.yaml` de l’hôpital. Gardez la base du catalogue, Qdrant et Neo4j sur le réseau de l’hôpital. Installez les modèles dans le projet propriétaire d’Ollama. Pour le projet `aimer` avec la surcharge Knowledge de l’hôte, le réseau d’inférence se nomme `aimer_inference`.
 
 ### Vérifier le démarrage et reproduire une recherche à froid
@@ -89,10 +96,10 @@ Pour un hôpital autonome, conservez les réglages dans le dossier d’installat
 Dès que son API HTTP répond, le catalogue peut fournir les articles pendant le chargement du modèle. Consultez l’état de génération depuis le conteneur Knowledge. Après les migrations et l’activation des embeddings, indexez les sources privées existantes dans le portail.
 
 ```sh
-docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
-docker compose exec portal python manage.py sync_workspace_knowledge
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference sync-embeddings
 ```
 
 Pour un essai à froid sur une instance de test ou en maintenance, connectez-vous, ouvrez le **Catalogue scientifique**, redémarrez le service Ollama de l’établissement et vérifiez que `ollama ps` affiche initialement une liste vide. Soumettez *ulcères en coloscopie*, avec segmentation, images 2D et masques, en laissant les mots-clés de découverte publique vides. Mesurez séparément le délai de la bibliographie et celui de la synthèse finale. Une étude portant uniquement sur des polypes ne suffit pas à étayer un choix de modèle pour des ulcères.
 
-Si `warming` persiste, consultez `docker compose logs knowledge ollama`, vérifiez les modèles installés avec `docker compose exec ollama ollama list` et contrôlez le réseau entre les services. Sur CPU avec une mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le coût du démarrage. Recréez le service Ollama pour appliquer le réglage. Avec `OLLAMA_PRELOAD=0`, le chargement se fait à la demande. Chaque requête HTTP du portail dispose de 45 secondes. Avec le modèle en mémoire, le classement en arrière-plan peut se poursuivre jusqu’à 90 secondes pendant que le portail consulte brièvement son état. Les clients synchrones disposent de 40 secondes pour le classement. La durée depuis le clic comprend aussi le chargement du modèle. [Routage et champs de la réponse](knowledge.md)
+Si `warming` persiste, consultez les journaux de Knowledge et d’Ollama dans leurs projets Compose respectifs. Vérifiez les modèles installés sur le serveur Ollama et sa connexion aux services qui l’utilisent. Sur CPU avec une mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le coût du démarrage. Recréez le service Ollama pour appliquer le réglage. Avec `OLLAMA_PRELOAD=0`, le chargement se fait à la demande. Chaque requête HTTP du portail dispose de 45 secondes. Avec le modèle en mémoire, le classement en arrière-plan peut se poursuivre jusqu’à 90 secondes pendant que le portail consulte brièvement son état. Les clients synchrones disposent de 40 secondes pour le classement. La durée depuis le clic comprend aussi le chargement du modèle. [Routage et champs de la réponse](knowledge.md)

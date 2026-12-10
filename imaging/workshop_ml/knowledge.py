@@ -391,8 +391,10 @@ async def synthesize(context):
                 KeyError,
                 RecursionError,
                 TimeoutError,
-            ):
-                generation_status = "unavailable"
+            ) as exc:
+                generation_status = (
+                    "warming" if resident and ollama.retryable_error(exc) else "unavailable"
+                )
     if context.get("study_query"):
         advice = await kag.agent.ainvoke(context)
         route = "kag"

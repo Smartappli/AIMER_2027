@@ -82,6 +82,13 @@ docker compose exec ollama ollama pull bge-m3:567m
 docker compose up -d --force-recreate knowledge portal
 ```
 
+Betreibt ein eigenständiges Krankenhaus Ollama selbst, setzen Sie die benötigten URLs in seiner `settings.env` auf `http://ollama:11434`. Führen Sie die folgenden Befehle im Repository mit dem Installationsverzeichnis des Krankenhauses aus. Das Installationsprogramm startet den Ollama-Dienst aus dem Profil und lädt die angegebenen Modelle in das Volume dieses Krankenhauses. Geben Sie für eine einzelne Funktion nur das zugehörige Modell an.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
+```
+
 Bewahren Sie bei einem eigenständigen Krankenhaus die Einstellungen im Installationsverzeichnis auf. Wenden Sie Änderungen an Portal und Knowledge mit der Aktion **up** des Installationsprogramms an. Stellt ein anderes institutionelles Projekt Ollama bereit, verbinden Sie in der krankenhauseigenen `compose.local.yaml` nur die nutzenden Dienste mit dessen privatem Inferenznetzwerk. Belassen Sie Katalogdatenbank, Qdrant und Neo4j im eigenen Krankenhausnetzwerk. Installieren Sie die Modelle im Projekt, das Ollama betreibt. Bei der Host-Konfiguration für Knowledge und dem Projektnamen `aimer` heißt das Inferenznetzwerk `aimer_inference`.
 
 ### Start prüfen und eine kalte Suche wiederholen
@@ -89,10 +96,10 @@ Bewahren Sie bei einem eigenständigen Krankenhaus die Einstellungen im Installa
 Sobald die HTTP-API erreichbar ist, kann der Katalog bereits während des Modellstarts Publikationen liefern. Prüfen Sie den Generierungsstatus im Knowledge-Container. Indexieren Sie vorhandene private Quellen nach den Migrationen und der Aktivierung der Embeddings im Portal.
 
 ```sh
-docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
-docker compose exec portal python manage.py sync_workspace_knowledge
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference sync-embeddings
 ```
 
 Melden Sie sich für einen Kaltstarttest an einer Testinstanz oder in einem Wartungsfenster an. Öffnen Sie den **Wissenschaftlichen Katalog**, starten Sie den institutionellen Ollama-Dienst neu und prüfen Sie, dass `ollama ps` anfangs kein geladenes Modell anzeigt. Suchen Sie nach *Ulzera bei der Koloskopie* mit Segmentierung, 2D und Masken. Lassen Sie die öffentlichen Suchbegriffe leer. Messen Sie die Zeit bis zur Literaturliste und bis zur fertigen Synthese getrennt. Eine Studie ausschließlich zu Polypen begründet keine Modellwahl für Ulzera.
 
-Bleibt `warming` bestehen, prüfen Sie `docker compose logs knowledge ollama`, die installierten Modelle mit `docker compose exec ollama ollama list` und die Netzwerkverbindung der Dienste. Auf CPU-Systemen mit wenig Arbeitsspeicher kann `OLLAMA_CPU_REPACK=0` den Start beschleunigen. Erstellen Sie den Ollama-Dienst für die Änderung neu. Bei `OLLAMA_PRELOAD=0` wird das Modell auf Anfrage geladen. Für jede HTTP-Anfrage des Portals gilt ein Zeitlimit von 45 Sekunden. Bei geladenem Modell kann die Rangfolge bis zu 90 Sekunden im Hintergrund berechnet werden, während das Portal den Status mit kurzen Anfragen abruft. Synchrone Clients haben 40 Sekunden für die Rangfolge. Die Zeit seit dem Klick umfasst auch das Laden des Modells. [Routing und Antwortfelder](knowledge.md)
+Bleibt `warming` bestehen, prüfen Sie die Protokolle von Knowledge und Ollama in den jeweiligen Compose-Projekten. Kontrollieren Sie die auf dem Ollama-Server installierten Modelle und die Verbindung zu den nutzenden Diensten. Auf CPU-Systemen mit wenig Arbeitsspeicher kann `OLLAMA_CPU_REPACK=0` den Start beschleunigen. Erstellen Sie den Ollama-Dienst für die Änderung neu. Bei `OLLAMA_PRELOAD=0` wird das Modell auf Anfrage geladen. Für jede HTTP-Anfrage des Portals gilt ein Zeitlimit von 45 Sekunden. Bei geladenem Modell kann die Rangfolge bis zu 90 Sekunden im Hintergrund berechnet werden, während das Portal den Status mit kurzen Anfragen abruft. Synchrone Clients haben 40 Sekunden für die Rangfolge. Die Zeit seit dem Klick umfasst auch das Laden des Modells. [Routing und Antwortfelder](knowledge.md)

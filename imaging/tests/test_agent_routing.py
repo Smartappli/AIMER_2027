@@ -159,6 +159,28 @@ class StudyRoutingTests(unittest.TestCase):
 
 
 class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_an_identical_search_can_recover_after_a_failed_or_cancelled_ranking(self):
+        with patch.object(ollama, "preload", return_value=True):
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            self.addAsyncCleanup(resident.close)
+            evidence = {"paper": 1}
+            generate = AsyncMock(
+                side_effect=[
+                    httpx.ConnectError("restarting"),
+                    asyncio.CancelledError(),
+                    {"recommendations": []},
+                ]
+            )
+            with self.assertRaises(httpx.ConnectError):
+                await resident.rank(evidence, generate, wait=1)
+            with self.assertRaises(asyncio.CancelledError):
+                await resident.rank(evidence, generate, wait=1)
+            for _ in range(2):
+                self.assertEqual(
+                    await resident.rank(evidence, generate, wait=1), (True, {"recommendations": []})
+                )
+            self.assertEqual(generate.await_count, 3)
+
     async def test_interrupted_preload_keeps_the_first_browser_request_pending(self):
         with patch.object(
             ollama, "preload", new=AsyncMock(side_effect=[None, None, None, True])
