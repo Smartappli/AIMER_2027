@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import tempfile
@@ -143,6 +144,42 @@ class StudyRoutingTests(unittest.TestCase):
                     )
 
 
+class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_preload_and_generation_share_runner_settings(self):
+        requests = []
+        loaded = asyncio.Event()
+
+        def respond(request):
+            payload = json.loads(request.content)
+            requests.append(payload)
+            loaded.set()
+            return httpx.Response(200, json={"response": "{}"})
+
+        real_client = httpx.AsyncClient
+        environment = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "", "OLLAMA_PRELOAD": ""}
+        with (
+            patch.dict(os.environ, environment),
+            patch.object(
+                httpx,
+                "AsyncClient",
+                side_effect=lambda **kw: real_client(transport=httpx.MockTransport(respond), **kw),
+            ),
+        ):
+            async with ollama.lifespan(None):
+                await asyncio.wait_for(loaded.wait(), 2)
+                await ollama.generate({"prompt": "select", "keep_alive": "5m"})
+            warmup, selection = requests
+            self.assertNotIn("prompt", warmup)
+            self.assertEqual(warmup["model"], "medgemma2:26b")
+            for key in ("model", "keep_alive", "options"):
+                self.assertEqual(warmup[key], selection[key])
+            self.assertEqual(selection["keep_alive"], -1)
+            with patch.dict(os.environ, {"OLLAMA_PRELOAD": "0"}):
+                async with ollama.lifespan(None):
+                    self.assertFalse(ollama.keep_loaded("medgemma2:26b"))
+            self.assertEqual(len(requests), 2)
+
+
 class GuideRoutingTests(unittest.TestCase):
     def test_resident_model_receives_a_versioned_public_prefix_and_only_canonical_requests(self):
         calls = []
@@ -161,7 +198,7 @@ class GuideRoutingTests(unittest.TestCase):
             )
 
         real_client = httpx.AsyncClient
-        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": ""}
+        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "", "OLLAMA_PRELOAD": "0"}
         with (
             TestClient(knowledge.app) as api,
             tempfile.TemporaryDirectory() as tmp,

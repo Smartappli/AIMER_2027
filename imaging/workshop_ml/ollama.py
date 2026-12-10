@@ -2,17 +2,63 @@
 
 import asyncio
 import json
+import logging
 import os
+from contextlib import asynccontextmanager, suppress
 
 import httpx
 
 from .guardrails import append_bounded
 
+DEFAULT_MODEL = "medgemma2:26b"
+PROMPT_BATCH = 128
+
 
 def configuration() -> tuple[str, str]:
     url = os.getenv("OLLAMA_URL", "")
-    model = os.getenv("OLLAMA_MODEL") or ("medgemma2:26b" if url else "")
+    model = os.getenv("OLLAMA_MODEL") or (DEFAULT_MODEL if url else "")
     return url, model
+
+
+def keep_loaded(model):
+    setting = os.getenv("OLLAMA_PRELOAD")
+    return setting == "1" if setting else model == DEFAULT_MODEL
+
+
+async def preload(url, model):
+    try:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(180, connect=5), trust_env=False
+        ) as client:
+            response = await client.post(
+                url.rstrip("/") + "/api/generate",
+                json={
+                    "model": model,
+                    "stream": False,
+                    "keep_alive": -1,
+                    "options": {"num_batch": PROMPT_BATCH},
+                },
+            )
+            response.raise_for_status()
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        logging.getLogger(__name__).warning(
+            "Ollama preload failed for %s (%s)", model, type(exc).__name__
+        )
+
+
+@asynccontextmanager
+async def lifespan(app):
+    url, model = configuration()
+    if not url or not keep_loaded(model):
+        yield
+        return
+    task = asyncio.create_task(preload(url, model))
+    try:
+        yield
+    finally:
+        task.cancel()
+        with suppress(asyncio.CancelledError):
+            await task
 
 
 async def generate(payload, *, read_timeout=8):
@@ -21,8 +67,10 @@ async def generate(payload, *, read_timeout=8):
     if model.partition(":")[0] == "medgemma2":
         # Reserve the bounded generation budget for the schema-constrained selection.
         payload = {**payload, "think": False}
+    if keep_loaded(model):
+        payload = {**payload, "keep_alive": -1}
     # Both agents share a runner. Prefilling in smaller batches reduces CPU latency.
-    options = {"num_batch": 128, **payload.get("options", {})}
+    options = {"num_batch": PROMPT_BATCH, **payload.get("options", {})}
     async with (
         asyncio.timeout(read_timeout + 2),
         httpx.AsyncClient(timeout=timeout, trust_env=False) as session,

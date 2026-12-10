@@ -502,10 +502,11 @@ async def review_packet(request):
 
 
 app = Starlette(
+    lifespan=ollama.lifespan,
     routes=[
         Route("/recommend", recommend, methods=["GET", "POST"]),
         Route("/retrieve", search, methods=["GET", "POST"]),
         Route("/articles/{digest:str}.pdf", article_pdf),
         Route("/review-packet", review_packet, methods=["POST"]),
-    ]
+    ],
 )
