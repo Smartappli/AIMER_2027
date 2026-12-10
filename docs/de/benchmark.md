@@ -57,6 +57,8 @@ Bei jedem Pull Request führt der Bildgebungsworkflow zwei zusätzliche CPU-Benc
 
 `benchmark-localization` prüft den festgelegten YOLO-Detektor anhand von acht Bildfeldern mit insgesamt 18 annotierten Objekten, darunter ein leeres Feld. Die 128 Pixel breiten Kacheln überlappen sich um 64 Pixel. Präzision und Recall werden bei IoU 0,50 und 0,75 unabhängig mit eindeutigen Zuordnungen innerhalb derselben Klasse berechnet. Der Bericht nennt die mittlere Box-IoU und den mittleren Abstand der Mittelpunkte für Treffer bei 0,50 sowie den mittleren absoluten Zählfehler für Felder mit null, ein bis zwei oder mindestens drei Objekten. Die CI toleriert einen Rückgang um 0,05 bei Präzision oder Recall am strengeren Schwellwert, um 0,03 bei der mittleren IoU, einen Anstieg um 0,5 Pixel beim Mittelpunktabstand und um 0,5 beim Zählfehler je Dichteklasse.
 
+Die Standardreferenz für kontrastarme Bilder stammt vom AMD-EPYC-Runner von GitHub. Die Referenzdatei enthält auch die Messung der Intel-Workstation. Historische Vergleiche verwenden dieselbe CPU-Konfiguration und dieselben Bibliotheksversionen, da sich die Konturen beim erneuten Training des U-Net auf einem anderen Prozessor verändern können.
+
 Führen Sie beide Befehle in `imaging/` aus. GitHub Actions bewahrt die Berichte samt Verlauf 90 Tage auf. Laufzeiten dienen der Information.
 
 ```bash

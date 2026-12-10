@@ -49,6 +49,8 @@ The imaging workflow runs two additional CPU benchmarks on synthetic images on e
 
 `benchmark-localization` evaluates the fixed YOLO detector on eight fields containing 18 annotated objects, including one empty field. Tiles are 128 pixels wide with 64 pixels of overlap. Precision and recall use independent one-to-one matches of the same class at IoU 0.50 and 0.75. The report gives mean box IoU and centre distance in pixels for matches at 0.50, and count MAE for fields with zero, one to two, or at least three objects. CI allows a drop of 0.05 in strict precision or recall, a drop of 0.03 in mean IoU, an increase of 0.5 pixels in centre distance, or an increase of 0.5 in MAE for each density group.
 
+For the low-contrast gate the default reference comes from GitHub’s AMD EPYC runner. The reference file also records the Intel workstation measurement. Historical comparisons use the same CPU configuration and library versions because retraining the U-Net can change the contours across processors.
+
 Run both from `imaging/`. GitHub Actions retains the reports and their history for 90 days. Timings are informational.
 
 ```bash

@@ -57,6 +57,8 @@ Bij elk pull request voert de imagingworkflow twee extra CPU-benchmarks met synt
 
 `benchmark-localization` evalueert de vastgelegde YOLO-detector op acht beeldvelden met in totaal 18 geannoteerde objecten, waaronder één leeg veld. Tegels van 128 pixels overlappen met 64 pixels. Precisie en recall worden bij IoU 0,50 en 0,75 afzonderlijk berekend met een-op-eenkoppelingen binnen dezelfde klasse. Het rapport toont de gemiddelde IoU en de gemiddelde afstand tussen middelpunten voor koppelingen bij 0,50, plus de gemiddelde absolute telfout voor velden met nul, één tot twee, of minstens drie objecten. De CI tolereert een daling van 0,05 in precisie of recall bij 0,75, een daling van 0,03 in gemiddelde IoU, een stijging van 0,5 pixel in afstand tussen middelpunten en een stijging van 0,5 in telfout per dichtheidsgroep.
 
+Voor beelden met laag contrast komt de standaardreferentie van de AMD EPYC-runner van GitHub. Het referentiebestand bevat ook de meting op het Intel-werkstation. Voor historische vergelijkingen moeten de CPU-configuratie en bibliotheekversies overeenkomen, omdat het opnieuw trainen van U-Net op een andere processor de contouren kan veranderen.
+
 Voer de opdrachten uit vanuit `imaging/`. GitHub Actions bewaart de rapporten en hun geschiedenis 90 dagen. De looptijden dienen ter informatie.
 
 ```bash

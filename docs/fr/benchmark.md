@@ -57,6 +57,8 @@ Chaque `run.json` comprend la précision, la sensibilité et la spécificité de
 
 `benchmark-localization` évalue le détecteur YOLO figé sur huit champs, dont un vide, pour 18 objets annotés. Les tuiles de 128 pixels se chevauchent sur 64 pixels. La précision et le rappel reposent sur des appariements un à un de même classe, calculés séparément aux seuils d’IoU de 0,50 et 0,75. Le rapport donne l’IoU moyen des boîtes et la distance moyenne entre centres au seuil de 0,50, ainsi que l’erreur absolue moyenne de comptage pour les champs à zéro, un ou deux, et au moins trois objets. Les tolérances sont de 0,05 de baisse pour la précision et le rappel à 0,75, de 0,03 de baisse pour l’IoU moyen, de 0,5 pixel de hausse pour la distance entre centres et de 0,5 de hausse pour l’erreur de comptage de chaque groupe.
 
+Pour les images à faible contraste, la référence par défaut provient du runner GitHub AMD EPYC. Le fichier contient aussi la mesure du poste Intel. L’historique compare les exécutions ayant la même configuration CPU et les mêmes versions des bibliothèques, car le réentraînement du U-Net peut faire varier les contours selon le processeur.
+
 Lancez les deux commandes depuis `imaging/`. GitHub Actions conserve les rapports et leur historique pendant 90 jours. Les temps d’exécution sont fournis à titre indicatif.
 
 ```bash

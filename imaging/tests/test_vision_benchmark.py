@@ -205,3 +205,25 @@ class VisionBenchmarkTests(unittest.TestCase):
         self.assertCountEqual(
             regressions(worse, reference), ["boundary_f1_px1", "multiclass_brier"]
         )
+
+    def test_low_contrast_uses_the_measured_reference_for_the_same_cpu_and_libraries(self):
+        quality = dict.fromkeys(TOLERANCES, 0.8) | {
+            "multiclass_brier": 0.25,
+            "boundary_f1_px1": 0.14,
+        }
+        protocol = {"evaluation_contrast": {"factor": 0.6}}
+        local = {
+            "hardware": {"cpu": "local"},
+            "versions": {"torch": "1"},
+            "quality": {**quality, "boundary_f1_px1": 0.23},
+        }
+        reference = {"protocol": protocol, "quality": quality, "runtime_references": [local]}
+        current = {
+            "protocol": protocol,
+            "hardware": local["hardware"],
+            "versions": local["versions"],
+            "quality": quality,
+        }
+        self.assertEqual(regressions(current, reference), ["boundary_f1_px1"])
+        self.assertEqual(regressions({**current, "hardware": {"cpu": "hosted"}}, reference), [])
+        self.assertEqual(regressions({**current, "versions": {"torch": "2"}}, reference), [])

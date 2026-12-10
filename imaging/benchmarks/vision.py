@@ -284,6 +284,12 @@ def evaluate(repeats, *, augmentation=False, explain_case=None, output=None, low
     }
 
 
+def same_runtime(current, measurement):
+    return current["hardware"] == measurement.get("hardware") and current[
+        "versions"
+    ] == measurement.get("versions")
+
+
 def regressions(current, reference):
     if current["protocol"] != reference["protocol"]:
         raise ValueError(
@@ -293,8 +299,16 @@ def regressions(current, reference):
     limits = TOLERANCES | (
         CONTRAST_TOLERANCES if "evaluation_contrast" in current["protocol"] else {}
     )
+    reference_quality = next(
+        (
+            row["quality"]
+            for row in reference.get("runtime_references", ())
+            if same_runtime(current, row)
+        ),
+        reference["quality"],
+    )
     for metric, tolerance in limits.items():
-        drop = reference["quality"][metric] - current["quality"][metric]
+        drop = reference_quality[metric] - current["quality"][metric]
         if metric in {"empty_false_positive_rate", "multiclass_brier"}:
             drop = -drop
         if drop > tolerance + 1e-8:
@@ -358,7 +372,10 @@ def main():
     for timing in record["inference_ms"].values():
         timing["fields_per_second"] = 1000 * record["protocol"]["test_cases"] / timing["median"]
     history = read(args.history) if args.history else []
-    last = previous(history, record)
+    comparable_history = (
+        [row for row in history if same_runtime(record, row)] if args.low_contrast else history
+    )
+    last = previous(comparable_history, record)
     checks = {}
     if args.baseline:
         checks["reference"] = regressions(record, read(args.baseline))

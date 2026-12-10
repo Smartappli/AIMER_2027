@@ -31,12 +31,12 @@
     }
   },
   "quality": {
-    "dice": 0.831203281879425,
-    "iou": 0.7123561501502991,
+    "dice": 0.8049829602241516,
+    "iou": 0.6754214763641357,
     "empty_false_positive_rate": 0.0,
-    "pixel_precision": 0.7208993733873941,
+    "pixel_precision": 0.6846600854162291,
     "pixel_sensitivity": 1.0,
-    "pixel_specificity": 0.9407965722685265,
+    "pixel_specificity": 0.9295688751974229,
     "accuracy": 0.4444444477558136,
     "balanced_accuracy": 0.4444444477558136,
     "macro_f1": 0.3484848439693451,
@@ -80,7 +80,91 @@
         "f1": 0.5
       }
     },
-    "boundary_f1_px1": 0.19059686362743378,
-    "multiclass_brier": 0.5408167243003845
-  }
+    "boundary_f1_px1": 0.13901713490486145,
+    "multiclass_brier": 0.5408169031143188
+  },
+  "hardware": {
+    "system": "Linux",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "runner": "github-hosted",
+    "threads": 1
+  },
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "timm": "1.0.32",
+    "segmentation-models-pytorch": "0.6.0",
+    "albumentations": "2.0.8"
+  },
+  "source": "https://github.com/Smartappli/AIMER_2027/actions/runs/48661163143",
+  "runtime_references": [
+    {
+      "hardware": {
+        "system": "Linux",
+        "arch": "x86_64",
+        "cpu": "Intel(R) Core(TM) Ultra 7 255H",
+        "runner": "local",
+        "threads": 1
+      },
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "timm": "1.0.32",
+        "segmentation-models-pytorch": "0.6.0",
+        "albumentations": "2.0.8"
+      },
+      "quality": {
+        "dice": 0.831203281879425,
+        "iou": 0.7123561501502991,
+        "empty_false_positive_rate": 0.0,
+        "pixel_precision": 0.7208993733873941,
+        "pixel_sensitivity": 1.0,
+        "pixel_specificity": 0.9407965722685265,
+        "accuracy": 0.4444444477558136,
+        "balanced_accuracy": 0.4444444477558136,
+        "macro_f1": 0.3484848439693451,
+        "confusion_matrix": [
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            4,
+            0,
+            2
+          ]
+        ],
+        "per_class": {
+          "empty": {
+            "support": 6,
+            "precision": 0.375,
+            "sensitivity": 1.0,
+            "specificity": 0.1666666716337204,
+            "f1": 0.5454545617103577
+          },
+          "cell": {
+            "support": 6,
+            "precision": 0.0,
+            "sensitivity": 0.0,
+            "specificity": 1.0,
+            "f1": 0.0
+          },
+          "marker": {
+            "support": 6,
+            "precision": 1.0,
+            "sensitivity": 0.3333333432674408,
+            "specificity": 1.0,
+            "f1": 0.5
+          }
+        },
+        "boundary_f1_px1": 0.19059686362743378,
+        "multiclass_brier": 0.5408167243003845
+      }
+    }
+  ]
 }
