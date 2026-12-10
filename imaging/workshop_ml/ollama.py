@@ -11,7 +11,7 @@ from .guardrails import append_bounded
 
 def configuration() -> tuple[str, str]:
     url = os.getenv("OLLAMA_URL", "")
-    model = os.getenv("OLLAMA_MODEL") or ("medgemma2:e4b" if url else "")
+    model = os.getenv("OLLAMA_MODEL") or ("medgemma2:26b" if url else "")
     return url, model
 
 

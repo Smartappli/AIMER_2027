@@ -187,7 +187,7 @@ class GuideRoutingTests(unittest.TestCase):
                 )
                 self.assertTrue(data["guide"]["url"].startswith("https://doi.org/"))
                 self.assertNotIn(question, str(calls[-1]))
-            self.assertEqual(calls[0]["model"], "medgemma2:e4b")
+            self.assertEqual(calls[0]["model"], "medgemma2:26b")
             self.assertIs(calls[0]["think"], False)
             self.assertEqual(calls[0]["system"], calls[1]["system"])
             self.assertEqual(data["guide"]["cached_tokens"], 64)
