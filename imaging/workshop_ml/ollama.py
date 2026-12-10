@@ -64,36 +64,36 @@ class ResidentModel:
         self.url = url.rstrip("/")
         self.model = model
         self.lock = asyncio.Lock()
-        self.task = asyncio.create_task(preload(self.url, model))
         self.next_check = 0.0
-        self.last_status = "warming"
+        self.task = asyncio.create_task(self._warm())
+
+    async def _warm(self):
+        ready = await preload(self.url, self.model)
+        if not ready:
+            self.next_check = asyncio.get_running_loop().time() + 3
+        return ready
 
     async def status(self):
         async with self.lock:
             if not self.task.done():
                 return "warming"
             now = asyncio.get_running_loop().time()
+            ready = self.task.result()
             if now < self.next_check:
-                return self.last_status
-            if self.task.result():
+                return "ready" if ready else "unavailable"
+            if ready:
                 try:
                     async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
                         reply = await client.get(self.url + "/api/ps")
                         reply.raise_for_status()
                         names = {m["name"] for m in reply.json()["models"]}
                     if self.model in names or self.model + ":latest" in names:
-                        self.last_status = "ready"
                         self.next_check = now + 2
                         return "ready"
                 except httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError, KeyError:
                     pass
-            elif self.last_status != "unavailable":
-                self.last_status = "unavailable"
-                self.next_check = now + 3
-                return "unavailable"
-            self.task = asyncio.create_task(preload(self.url, self.model))
             self.next_check = 0.0
-            self.last_status = "warming"
+            self.task = asyncio.create_task(self._warm())
             return "warming"
 
     async def close(self):

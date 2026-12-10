@@ -94,7 +94,22 @@ def lookup(descriptors):
 
 
 async def local_lookup(descriptors):
-    return await asyncio.to_thread(lookup, descriptors)
+    if "rag_deadline" not in descriptors:
+        return await asyncio.to_thread(lookup, descriptors)
+    deadline = descriptors["rag_deadline"]
+    if asyncio.get_running_loop().time() < deadline:
+        try:
+            async with asyncio.timeout_at(deadline):
+                return await asyncio.to_thread(lookup, descriptors)
+        except TimeoutError:
+            # A peer can keep an HTTP read alive with intermittent chunks.
+            pass
+    # Optional reads now see an expired cutoff. Recover the SQL bibliography.
+    try:
+        async with asyncio.timeout_at(deadline + 4):
+            return await asyncio.to_thread(lookup, descriptors)
+    except TimeoutError as error:
+        raise CatalogUnavailable("Catalogue deadline exceeded") from error
 
 
 catalogue_agent = RunnableLambda(local_lookup, name="catalogue-agent")
@@ -102,8 +117,12 @@ catalogue_agent = RunnableLambda(local_lookup, name="catalogue-agent")
 
 async def retrieve_public(descriptors):
     topic = literature.public_query(descriptors)
+    deadline = descriptors.get("rag_deadline")
+    remaining = None if deadline is None else deadline - asyncio.get_running_loop().time()
     searches = [
-        agent.ainvoke(topic) for agent in (agents.arxiv_agent, agents.pubmed_agent) if topic
+        asyncio.wait_for(agent.ainvoke(topic), remaining)
+        for agent in (agents.arxiv_agent, agents.pubmed_agent)
+        if topic
     ]
     local, *external = await asyncio.gather(
         catalogue_agent.ainvoke(descriptors), *searches, return_exceptions=True
@@ -280,12 +299,12 @@ async def synthesize(context):
                 "task": goal,
                 "format": fmt,
                 "annotations": annotations,
+                "public_subject": guardrails.public_topic(context.get("public_query", "")),
                 **(
                     {"target_unverified": True}
                     if target_unverified
                     else {
                         "language": lang,
-                        "public_subject": guardrails.public_topic(context.get("public_query", "")),
                         "guidance": guidance,
                     }
                 ),
@@ -399,32 +418,11 @@ async def orchestrate(descriptors, resident=None):
                 status = "unavailable"
         descriptors = {**descriptors, "cag_status": status}
     # All optional Qdrant and graph reads, including the encoder and PDF searches,
-    # share what is left after CAG. Leave two seconds for PostgreSQL and rendering.
+    # share the request budget. Leave two seconds for PostgreSQL and rendering.
     inputs = {**descriptors, "rag_deadline": deadline}
     config = trace_config("literature-rag")
-    if "cag_status" not in inputs:
-        return await pipeline.ainvoke(inputs, config=config)
     with retrieval_deadline.set(time.monotonic() + deadline - loop.time() - 2):
-        try:
-            async with asyncio.timeout_at(deadline):
-                return await pipeline.ainvoke(inputs, config=config)
-        except TimeoutError:
-            # Recover the SQL bibliography if a remote peer kept an HTTP read alive
-            # in chunks. Expired optional reads are skipped, including PDF vectors.
-            try:
-                async with asyncio.timeout_at(deadline + 4):
-                    return await pipeline.ainvoke(inputs, config=config)
-            except TimeoutError:
-                return await synthesize(
-                    {
-                        **inputs,
-                        "matches": [],
-                        "literature": [],
-                        "catalog_status": "unavailable",
-                        "graph_status": "unavailable",
-                        "vector_status": "unavailable",
-                    }
-                )
+        return await pipeline.ainvoke(inputs, config=config)
 
 
 def response(data):

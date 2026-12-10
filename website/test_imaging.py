@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.utils.translation import override
 
 from . import jobs, storage
-from .models import ImagingJob
+from .models import ImagingJob, TenantActivity
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
@@ -118,6 +118,44 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(final, 'data-generation-status="no_selection"')
             self.assertNotContains(final, 'id="generation-retry"')
             self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])
+            journal = TenantActivity.objects.filter(tenant=self.alpha, action="resume-generation")
+            self.assertFalse(journal.filter(status=202).exists())
+            self.assertTrue(journal.filter(status=403).exists())
+            self.assertTrue(journal.filter(status=200).exists())
+
+    def test_cold_methods_guide_resumes_without_rankable_models(self):
+        question = "What is Dice?"
+        pending = {
+            "route": "rag",
+            "catalog_status": "ok",
+            "generation_status": "not_requested",
+            "cag_status": "warming",
+            "matches": [],
+        }
+        guide = {
+            "route": "cag",
+            "generation_status": "applied",
+            "guide": {"title": "Methods guide", "passages": [{"text": "Dice measures overlap."}]},
+        }
+        upstream = httpx.Request("POST", "http://knowledge/recommend")
+        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+            client = AsyncMock()
+            client.get.return_value = httpx.Response(
+                200, request=upstream, json={"status": "ready"}
+            )
+            client.post.side_effect = [
+                httpx.Response(200, request=upstream, json=data)
+                for data in (pending, pending, guide)
+            ]
+            factory.return_value.__aenter__.return_value = client
+            page = self.owner.post("/modeles/", {"q": question})
+            self.assertContains(page, 'id="generation-retry"')
+            ticket = {"ticket": page.context["generation_ticket"]}
+            self.assertEqual(self.owner.post("/modeles/synthese/", ticket).status_code, 202)
+            final = self.owner.post("/modeles/synthese/", ticket)
+            self.assertContains(final, question)
+            self.assertContains(final, "Dice measures overlap.")
+            self.assertNotContains(final, 'id="generation-retry"')
 
     def setUp(self):
         super().setUp()
