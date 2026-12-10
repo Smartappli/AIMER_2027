@@ -49,7 +49,7 @@ dev = [
     "djlint==1.54.8",
     "mypy==2.4.1",
     "prek==0.6.1",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 
 [tool.coverage.run]
