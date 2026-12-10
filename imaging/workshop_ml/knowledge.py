@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import os
 
 import httpx
 import psycopg
@@ -213,7 +212,7 @@ async def synthesize(context):
         guidance = TEXT[lang][goal] + " " + TEXT[lang][fmt]
         # An optional local generator receives only retrieved public records. Resolve its
         # cited candidates against those records; references are always rendered by the server.
-        url, model = os.getenv("OLLAMA_URL"), os.getenv("OLLAMA_MODEL")
+        url, model = ollama.configuration()
         if context.get("study_query"):
             generation_status = "not_requested"
         elif not (url and model) or context.get("cag_status"):
@@ -327,7 +326,7 @@ async def orchestrate(descriptors):
     if study_query := kag.plan(descriptors):
         descriptors = {**descriptors, "study_query": study_query}
     elif request := cag.plan(descriptors):
-        url, model = os.getenv("OLLAMA_URL"), os.getenv("OLLAMA_MODEL")
+        url, model = ollama.configuration()
         status = "unavailable" if url or model else "disabled"
         if url and model:
             try:

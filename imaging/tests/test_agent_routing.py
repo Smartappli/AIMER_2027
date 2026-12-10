@@ -161,7 +161,7 @@ class GuideRoutingTests(unittest.TestCase):
             )
 
         real_client = httpx.AsyncClient
-        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "first"}
+        env = {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": ""}
         with (
             TestClient(knowledge.app) as api,
             tempfile.TemporaryDirectory() as tmp,
@@ -187,6 +187,7 @@ class GuideRoutingTests(unittest.TestCase):
                 )
                 self.assertTrue(data["guide"]["url"].startswith("https://doi.org/"))
                 self.assertNotIn(question, str(calls[-1]))
+            self.assertEqual(calls[0]["model"], "medgemma2:e4b")
             self.assertEqual(calls[0]["system"], calls[1]["system"])
             self.assertEqual(data["guide"]["cached_tokens"], 64)
             self.assertIn("Schnittmenge", data["guidance"])

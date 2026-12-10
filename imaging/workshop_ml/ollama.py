@@ -9,7 +9,14 @@ import httpx
 from .guardrails import append_bounded
 
 
+def configuration() -> tuple[str, str]:
+    url = os.getenv("OLLAMA_URL", "")
+    model = os.getenv("OLLAMA_MODEL") or ("medgemma2:e4b" if url else "")
+    return url, model
+
+
 async def generate(payload, *, read_timeout=8):
+    url, model = configuration()
     timeout = httpx.Timeout(8, read=read_timeout)
     # Both agents share a runner. Prefilling in smaller batches reduces CPU latency.
     options = {"num_batch": 128, **payload.get("options", {})}
@@ -19,11 +26,11 @@ async def generate(payload, *, read_timeout=8):
     ):
         async with session.stream(
             "POST",
-            os.environ["OLLAMA_URL"].rstrip("/") + "/api/generate",
+            url.rstrip("/") + "/api/generate",
             json={
                 **payload,
                 "options": options,
-                "model": os.environ["OLLAMA_MODEL"],
+                "model": model,
                 "stream": False,
             },
         ) as response:
