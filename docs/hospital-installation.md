@@ -82,6 +82,13 @@ docker compose exec ollama ollama pull bge-m3:567m
 docker compose up -d --force-recreate knowledge portal
 ```
 
+For a standalone hospital that runs its own Ollama, set the desired URLs to `http://ollama:11434` in its `settings.env`. Run the following from the repository, using the hospital’s installation directory. The installer starts the profiled Ollama service and pulls the requested tags into that hospital’s volume. Pass either tag to enable just one feature.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
+```
+
 For a standalone hospital, keep its settings with its installation and use the hospital installer’s **up** action to apply portal and Knowledge changes. If a separate institutional project supplies Ollama, attach only the consuming services to its private inference network in the hospital’s `compose.local.yaml`. Keep the hospital’s catalogue database, Qdrant and Neo4j on its own network. Run model installation in the project that owns Ollama. With the host Knowledge override and project name `aimer`, the inference network is `aimer_inference`.
 
 ### Check startup and repeat a cold search
@@ -89,10 +96,10 @@ For a standalone hospital, keep its settings with its installation and use the h
 An HTTP-ready catalogue can already serve papers while the model is loading. Inspect the generation status from the Knowledge container. Run the private backfill in the portal after migrations and after enabling embeddings.
 
 ```sh
-docker compose exec knowledge python -c "import httpx; print(httpx.get('http://127.0.0.1:8010/generation/status').json())"
-docker compose exec portal python manage.py sync_workspace_knowledge
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference sync-embeddings
 ```
 
 For a cold test on a test or maintenance instance, sign in, open **Scientific catalogue**, restart the institution’s Ollama service and verify that `ollama ps` initially lists no loaded model. Submit *ulcers on colonoscopy*, using segmentation, 2D and masks, with an empty public-discovery field. Record the time to the bibliography and the time to the final synthesis separately. A study of polyps alone does not substantiate a recommendation for ulcers.
 
-If `warming` persists, inspect `docker compose logs knowledge ollama`, check installed tags with `docker compose exec ollama ollama list`, and confirm that both services share the configured network. On memory-constrained CPU hosts `OLLAMA_CPU_REPACK=0` can reduce startup overhead. Apply it by recreating the Ollama service. With `OLLAMA_PRELOAD=0`, loading happens on demand. A portal request has a 45-second HTTP timeout. Background ranking with a resident model can continue for up to 90 seconds across short polls. Synchronous clients have a 40-second ranking budget. Wall-clock time from the first click also includes loading the model. [Routing and response fields](knowledge.md)
+If `warming` persists, inspect the Knowledge and Ollama logs for the services in the corresponding Compose projects. Check the installed model tags on the Ollama server and confirm that the consuming services can reach it. On memory-constrained CPU hosts `OLLAMA_CPU_REPACK=0` can reduce startup overhead. Apply it by recreating the Ollama service. With `OLLAMA_PRELOAD=0`, loading happens on demand. A portal request has a 45-second HTTP timeout. Background ranking with a resident model can continue for up to 90 seconds across short polls. Synchronous clients have a 40-second ranking budget. Wall-clock time from the first click also includes loading the model. [Routing and response fields](knowledge.md)

@@ -118,7 +118,7 @@ Sur un serveur CPU à mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le 
 
 Une question générale comme *ulcères en coloscopie* emprunte le RAG. Si la cible ne correspond à aucune population vérifiée, le modèle reçoit une liste abrégée de populations étudiées ou de titres de publications publiques. Les références intégrales restent consultables. `no_selection` indique que le modèle n’a retenu aucun choix étayé. `advice.status=insufficient_evidence` indique que les fiches d’étude ne permettent pas d’établir l’adéquation à la cible demandée.
 
-Le délai s’applique à chaque requête du catalogue. Avec `warming`, la bibliographie disponible s’affiche immédiatement. Tant que la page reste ouverte, le portail consulte `/modeles/synthese/` avec un jeton signé lié à l’utilisateur et au tenant, puis actualise la réponse publique. Les résultats des KB privées restent affichés. Le temps entre le clic et la synthèse comprend le chargement du modèle. La [procédure d’exploitation à l’hôpital](hospital-installation.md#local-inference) décrit l’installation, le diagnostic et le test à froid.
+Le délai s’applique à chaque requête du catalogue. Avec `warming`, la bibliographie disponible s’affiche immédiatement. Tant que la page reste ouverte, le portail consulte `/modeles/synthese/` avec un jeton signé lié à l’utilisateur et au tenant, puis actualise la réponse publique. Les résultats des KB privées restent affichés. Le temps entre le clic et la synthèse comprend le chargement du modèle. Le suivi s’arrête à l’expiration du jeton signé après 300 secondes. Si le modèle charge encore, relancez la recherche pour obtenir un nouveau jeton. La [procédure d’exploitation à l’hôpital](hospital-installation.md#local-inference) décrit l’installation, le diagnostic et le test à froid.
 
 <a id="verify-a-running-search"></a>
 
@@ -232,6 +232,8 @@ L'imagerie CI publie `benchmark-recherche/run.json` par commit. Il contient le r
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+L’artefact `benchmark-knowledge-routing` couvre 12 scénarios en anglais, français, néerlandais et allemand, répétés trois fois chacun. Il vérifie la bibliographie et l’abstention du RAG par défaut, les candidats reliés aux études par le KAG et les passages du glossaire cités par le CAG. Un deuxième rapport vérifie que quatre requêtes simultanées conservent la bibliographie et ne déclenchent qu’une inférence de classement. PostgreSQL, Qdrant et Neo4j utilisent des données de test isolées. Les réponses HTTP d’Ollama sont contrôlées pour rendre le test reproductible. Les temps de chargement et de génération du modèle se mesurent sur le matériel déployé.
+
 <a id="updating-the-timm-bibliography"></a>
 
 ## Mise à jour de la bibliographie timm

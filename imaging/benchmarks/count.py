@@ -105,7 +105,7 @@ def evaluate(args):
             start = time.perf_counter()
             result = run()
             durations.append((time.perf_counter() - start) * 1000)
-            measured = metrics(result, truth, classes)
+            measured = metrics(result, truth, classes, localization=args.localization)
             if accuracy is not None and accuracy != measured:
                 raise RuntimeError("Predictions changed between repeated runs")
             accuracy = measured
@@ -120,6 +120,8 @@ def evaluate(args):
             "matching_iou": 0.5,
             "device": "cpu",
         }
+        if args.localization:
+            protocol["localization_iou"] = [0.5, 0.75]
         return {
             "commit": commit_id(),
             "date": datetime.now(timezone.utc).isoformat(),
@@ -152,6 +154,10 @@ def compare(current, baseline):
         ("exact_count_rate", 0.125, -1),
         ("recall", 0.03, -1),
         ("precision", 0.03, -1),
+        ("precision_iou75", 0.05, -1),
+        ("recall_iou75", 0.05, -1),
+        ("mean_matched_iou50", 0.03, -1),
+        ("mean_center_error_px", 0.5, 1),
     ]:
         if b.get(name) is None:
             continue
@@ -160,6 +166,9 @@ def compare(current, baseline):
     for name, row in a["by_class"].items():
         if row["mae"] - b["by_class"][name]["mae"] > 0.125 + 1e-9:
             result["regressions"].append(f"MAE {name}")
+    for group, row in b.get("count_by_density", {}).items():
+        if a["count_by_density"][group]["mae"] - row["mae"] > 0.5 + 1e-9:
+            result["regressions"].append(f"MAE density {group}")
     if current["hardware"] == baseline.get("hardware") and baseline.get("timing_ms"):
         result["latency_change_percent"] = 100 * (
             current["timing_ms"]["median"] / baseline["timing_ms"]["median"] - 1
@@ -178,6 +187,11 @@ def main():
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--tile", type=int, default=128)
     parser.add_argument("--overlap", type=int, default=32)
+    parser.add_argument(
+        "--localization",
+        action="store_true",
+        help="Score box overlap, center error and counts by density",
+    )
     parser.add_argument("--confidence", type=float, default=0.25)
     parser.add_argument("--merge-iou", type=float, default=0.5)
     args = parser.parse_args()
@@ -204,7 +218,9 @@ def main():
     write(args.output / "history.json", history)
     q = record["quality"]
     lines = [
-        "### Counting benchmark",
+        "### Tiled counting and object localization"
+        if args.localization
+        else "### Counting benchmark",
         "",
         f"{q['fields']} fields · {q['reference_instances']} reference objects",
         "",
@@ -213,6 +229,16 @@ def main():
     ]
     for key in ("mae", "macro_mae", "rmse", "exact_count_rate", "precision", "recall", "fp", "fn"):
         lines.append(f"| {key} | {q[key]} |")
+    if args.localization:
+        for key in (
+            "precision_iou75",
+            "recall_iou75",
+            "mean_matched_iou50",
+            "mean_center_error_px",
+        ):
+            lines.append(f"| {key} | {q[key]} |")
+        for group, row in q["count_by_density"].items():
+            lines.append(f"| count MAE ({group} reference objects) | {row['mae']} |")
     lines += [
         f"| Median batch duration (ms) | {record['timing_ms']['median']:.1f} |",
         f"| p95 batch duration (ms) | {record['timing_ms']['p95']:.1f} |",

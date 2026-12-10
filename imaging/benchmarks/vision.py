@@ -15,6 +15,7 @@ import numpy as np
 import timm
 import torch
 from PIL import Image, ImageDraw
+from torch.nn import functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
 from workshop_ml.explain import class_occlusion, write_explanation
@@ -31,6 +32,8 @@ TRAIN_SEED, TEST_SEED, MODEL_SEED = 274, 7331, 41
 AUGMENTATION_SEED = 143
 CLASSIFIER_LR = 0.0003
 CLASSIFIER_BATCH = 6
+CONTRAST_FACTOR = 0.60
+CONTRAST_TOLERANCES = {"boundary_f1_px1": 0.05, "multiclass_brier": 0.05}
 # Maximum tolerated absolute change from each comparable reference.
 TOLERANCES = {
     "dice": 0.04,
@@ -165,7 +168,23 @@ def measure(model, images, repeats):
     }
 
 
-def evaluate(repeats, *, augmentation=False, explain_case=None, output=None):
+def boundary_f1(prediction, reference):
+    """Micro boundary F1 within one pixel in the 8-connected neighbourhood."""
+
+    def boundary(mask):
+        x = mask.float()
+        eroded = -F.max_pool2d(-F.pad(x, (1, 1, 1, 1)), 3, stride=1)
+        return (x > eroded).float()
+
+    p, t = boundary(prediction), boundary(reference)
+    if not p.any() and not t.any():
+        return 1.0
+    precision = (p * F.max_pool2d(t, 3, stride=1, padding=1)).sum() / p.sum().clamp(min=1)
+    recall = (t * F.max_pool2d(p, 3, stride=1, padding=1)).sum() / t.sum().clamp(min=1)
+    return (2 * precision * recall / (precision + recall).clamp(min=1e-12)).item()
+
+
+def evaluate(repeats, *, augmentation=False, explain_case=None, output=None, low_contrast=False):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     with TemporaryDirectory() as tmp:
@@ -176,6 +195,8 @@ def evaluate(repeats, *, augmentation=False, explain_case=None, output=None):
             augmentation_seed=AUGMENTATION_SEED if augmentation else None,
         )
         test_x, test_y, test_labels, test_hash = phantom_split(Path(tmp) / "test", TEST_SEED, 6)
+    if low_contrast:
+        test_x = 0.5 + CONTRAST_FACTOR * (test_x - 0.5)
     if explain_case is not None and not 0 <= explain_case < len(test_x):
         raise ValueError(f"Select an evaluation field between 0 and {len(test_x) - 1}")
     torch.manual_seed(MODEL_SEED)
@@ -201,6 +222,20 @@ def evaluate(repeats, *, augmentation=False, explain_case=None, output=None):
             directory / "field.png"
         )
     protocol_variant = {}
+    challenge_quality = {}
+    if low_contrast:
+        protocol_variant["evaluation_contrast"] = {
+            "factor": CONTRAST_FACTOR,
+            "midpoint": 0.5,
+            "boundary_tolerance_px": 1,
+            "transformed_sha256": hashlib.sha256(test_x.contiguous().numpy().tobytes()).hexdigest(),
+        }
+        probabilities = logits.softmax(dim=1)
+        labels_one_hot = F.one_hot(test_labels, num_classes=len(CLASSES))
+        challenge_quality = {
+            "boundary_f1_px1": boundary_f1(masks > 0, test_y),
+            "multiclass_brier": (probabilities - labels_one_hot).square().sum(1).mean().item(),
+        }
     if augmentation:
         protocol_variant["augmentation"] = {
             "preset": "translation-brightness-contrast-v1",
@@ -243,6 +278,7 @@ def evaluate(repeats, *, augmentation=False, explain_case=None, output=None):
         "quality": {
             **segmentation_scores(masks > 0, test_y),
             **classification_scores(logits.argmax(1), test_labels),
+            **challenge_quality,
         },
         "inference_ms": {"segmentation": seg_time, "classification": class_time},
     }
@@ -254,9 +290,12 @@ def regressions(current, reference):
             "Reference protocol mismatch: review the changed dataset or training recipe"
         )
     failed = []
-    for metric, tolerance in TOLERANCES.items():
+    limits = TOLERANCES | (
+        CONTRAST_TOLERANCES if "evaluation_contrast" in current["protocol"] else {}
+    )
+    for metric, tolerance in limits.items():
         drop = reference["quality"][metric] - current["quality"][metric]
-        if metric == "empty_false_positive_rate":
+        if metric in {"empty_false_positive_rate", "multiclass_brier"}:
             drop = -drop
         if drop > tolerance + 1e-8:
             failed.append(metric)
@@ -285,6 +324,9 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
+        "--low-contrast", action="store_true", help="Reduce contrast on held-out fields"
+    )
+    parser.add_argument(
         "--augmentation", action="store_true", help="Apply seeded transforms to training fields"
     )
     parser.add_argument("--control", type=Path, help="Unaugmented run.json for the same commit")
@@ -302,12 +344,15 @@ def main():
         args.output = Path("reports/segmentation-classification")
         if args.augmentation:
             args.output = args.output / "augmentation"
+        elif args.low_contrast:
+            args.output = Path("reports/imaging-challenges/low-contrast")
     with ProcessResources() as usage:
         record = evaluate(
             args.repeats,
             augmentation=args.augmentation,
             explain_case=args.explain_case,
             output=args.output,
+            low_contrast=args.low_contrast,
         )
         record["resources"] = usage.snapshot()
     for timing in record["inference_ms"].values():
@@ -329,7 +374,9 @@ def main():
         "### Training augmentation" if args.augmentation else "### Segmentation and classification"
     )
     lines = [title, "", "| Metric | Value |", "| --- | ---: |"]
-    for key in TOLERANCES:
+    if args.low_contrast:
+        lines[0] = "### Low-contrast classification and segmentation"
+    for key in TOLERANCES | (CONTRAST_TOLERANCES if args.low_contrast else {}):
         lines.append(f"| {key} | {record['quality'][key]:.4f} |")
     for task, timing in record["inference_ms"].items():
         lines.append(f"| {task} median inference (ms) | {timing['median']:.1f} |")

@@ -130,9 +130,9 @@ flowchart TD
     Q -->|Weitere Fragen| RAG[RAG]
     RAG --> B["Öffentlicher Katalog und Literaturliste"]
     CAG -->|Keine verwertbare Auswahl| RAG
-    KAG --> A["Antwort mit Quellen"]
+    KAG --> B
+    B --> A["Antwort mit Quellen"]
     CAG --> A
-    B --> A
 ```
 
 Der Wissensdienst läuft auf Granian und verwendet eine separate PostgreSQL Datenbank. Die Pfeile unten folgen den Beweisen von ihrer Quelle bis zur Antwort. Gepunktete Pfade erfordern einen konfigurierten externen oder privaten Dienst. [Wissensvermittlung](../../compose.knowledge.yaml)

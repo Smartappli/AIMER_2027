@@ -106,7 +106,7 @@ On memory-constrained CPU hosts, `OLLAMA_CPU_REPACK=0` can reduce startup overhe
 
 A general research question such as *ulcers on colonoscopy* follows RAG. When the target cannot be matched to a reviewed population, the ranker receives a compact list of public study populations or paper titles. The catalogue still shows the full references. `no_selection` means the model returned no supported choice. `advice.status=insufficient_evidence` means the study cards do not establish suitability for the requested target.
 
-The cold-start budget is per catalogue request. `warming` returns the available bibliography immediately. The signed, user- and tenant-bound continuation at `/modeles/synthese/` checks readiness and refreshes the public answer while the page stays open. It preserves any private KB results. The total time from clicking to synthesis includes model loading. For installation, diagnostics and a repeatable cold test, see the [hospital operations instructions](hospital-installation.md#local-inference).
+The cold-start budget is per catalogue request. `warming` returns the available bibliography immediately. The signed, user- and tenant-bound continuation at `/modeles/synthese/` checks readiness and refreshes the public answer while the page stays open. It preserves any private KB results. The total time from clicking to synthesis includes model loading. Polling stops when the signed ticket expires after 300 seconds. Repeat the search to obtain a new ticket if the model is still loading. For installation, diagnostics and a repeatable cold test, see the [hospital operations instructions](hospital-installation.md#local-inference).
 
 ## Verify a running search
 
@@ -206,6 +206,8 @@ The imaging CI publishes `benchmark-recherche/run.json` per commit. It contains 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+The `benchmark-knowledge-routing` artifact covers 12 scenarios in English, French, Dutch and German, each repeated three times. It checks the default RAG bibliography and abstention, graph-linked KAG candidates, and cited CAG glossary passages. A second report verifies that four simultaneous requests keep the bibliography available and start one ranking inference. PostgreSQL, Qdrant and Neo4j use isolated test data. A controlled Ollama HTTP response makes these checks reproducible. Measure model loading and generation time on the deployed hardware.
+
 ## Updating the timm bibliography
 
 When a dependency pull request changes the timm version, run the following in `imaging/`. Commit the refreshed evidence files on the same branch as the pin and lockfile. The refresh reads the tagged upstream documentation, resolves newly cited arXiv papers, and retains verified publisher DOIs for architectures such as TinyNeXt. CI builds the catalogue offline and checks that every installed model has a citation.

@@ -41,6 +41,21 @@ Each `run.json` includes pooled pixel precision, sensitivity and specificity, an
 
 `--explain-case 1` selects the second held-out field. The `class-explanation/` directory contains the field, its occlusion map and the measured probability changes for the original predicted class. [How to interpret the explanation](model-validation.md#explain-a-case-locally)
 
+## Low-contrast images and tiled object localization
+
+The imaging workflow runs two additional CPU benchmarks on synthetic images on every pull request. The stored references describe these fixtures. Clinical performance needs independent evaluation.
+
+`benchmark-low-contrast` trains a ResNet-18 classifier and a U-Net segmenter on 24 fields. It reduces contrast to 60% around mid-grey on 18 separate evaluation fields, six per class. The report includes the confusion matrix, macro F1 and multiclass Brier score for classification, plus Dice, IoU and boundary F1 within one pixel for segmentation. CI fails if Brier increases or boundary F1 drops by more than 0.05, alongside the existing quality checks.
+
+`benchmark-localization` evaluates the fixed YOLO detector on eight fields containing 18 annotated objects, including one empty field. Tiles are 128 pixels wide with 64 pixels of overlap. Precision and recall use independent one-to-one matches of the same class at IoU 0.50 and 0.75. The report gives mean box IoU and centre distance in pixels for matches at 0.50, and count MAE for fields with zero, one to two, or at least three objects. CI allows a drop of 0.05 in strict precision or recall, a drop of 0.03 in mean IoU, an increase of 0.5 pixels in centre distance, or an increase of 0.5 in MAE for each density group.
+
+Run both from `imaging/`. GitHub Actions retains the reports and their history for 90 days. Timings are informational.
+
+```bash
+uv run --locked --extra rag python -m benchmarks.vision --low-contrast --baseline benchmarks/contrast_reference.json
+uv run --locked --extra rag python -m benchmarks.count --localization --overlap 64 --baseline benchmarks/localization_reference.json --output reports/imaging-challenges/localization
+```
+
 ## Reproduce the public baseline
 
 ```sh

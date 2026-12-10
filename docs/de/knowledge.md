@@ -118,7 +118,7 @@ Auf CPU-Systemen mit knappem Arbeitsspeicher kann `OLLAMA_CPU_REPACK=0` den Star
 
 Eine allgemeine Forschungsfrage wie *Ulzera bei der Koloskopie* verwendet RAG. Lässt sich das Ziel keiner geprüften Studienpopulation zuordnen, erhält das Modell eine kurze Liste öffentlicher Studienpopulationen oder Publikationstitel. Die vollständigen Referenzen bleiben abrufbar. `no_selection` bedeutet, dass das Modell keine belegte Auswahl getroffen hat. `advice.status=insufficient_evidence` bedeutet, dass die Studienkarten die Eignung für das angefragte Ziel nicht belegen.
 
-Das Zeitlimit gilt pro Kataloganfrage. Bei `warming` erscheint die verfügbare Literaturliste sofort. Solange die Seite geöffnet ist, prüft das Portal über `/modeles/synthese/` die Bereitschaft und aktualisiert die öffentliche Antwort. Das signierte Token ist an Benutzer und Mandant gebunden. Private Suchergebnisse bleiben sichtbar. Die Zeit vom Klick bis zur Synthese umfasst auch das Laden des Modells. Die [Betriebsanleitung für Krankenhäuser](hospital-installation.md#local-inference) beschreibt Einrichtung, Diagnose und einen wiederholbaren Kaltstarttest.
+Das Zeitlimit gilt pro Kataloganfrage. Bei `warming` erscheint die verfügbare Literaturliste sofort. Solange die Seite geöffnet ist, prüft das Portal über `/modeles/synthese/` die Bereitschaft und aktualisiert die öffentliche Antwort. Das signierte Token ist an Benutzer und Mandant gebunden. Private Suchergebnisse bleiben sichtbar. Die Zeit vom Klick bis zur Synthese umfasst auch das Laden des Modells. Nach 300 Sekunden läuft das signierte Ticket ab und die Statusabfrage endet. Wiederholen Sie die Suche für ein neues Ticket, falls das Modell noch lädt. Die [Betriebsanleitung für Krankenhäuser](hospital-installation.md#local-inference) beschreibt Einrichtung, Diagnose und einen wiederholbaren Kaltstarttest.
 
 <a id="verify-a-running-search"></a>
 
@@ -232,6 +232,8 @@ Die Bildgebung CI veröffentlicht `benchmark-recherche/run.json` per Commit. Es 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+Das Artefakt `benchmark-knowledge-routing` umfasst zwölf Szenarien auf Englisch, Französisch, Niederländisch und Deutsch mit je drei Durchläufen. Geprüft werden die Bibliografie und der Verzicht auf eine Empfehlung bei unzureichender Evidenz im Standardpfad RAG, die mit Studien verknüpften KAG-Kandidaten und die von CAG zitierten Glossareinträge. Ein zweiter Bericht prüft, ob vier gleichzeitige Anfragen die Bibliografie erhalten und zusammen nur einen Modellaufruf zur Rangbildung auslösen. PostgreSQL, Qdrant und Neo4j verwenden isolierte Testdaten. Kontrollierte HTTP-Antworten von Ollama machen den Test reproduzierbar. Lade- und Generierungszeiten werden auf der eingesetzten Hardware gemessen.
+
 <a id="updating-the-timm-bibliography"></a>
 
 ## Aktualisierung der timm Bibliographie

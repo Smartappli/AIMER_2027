@@ -349,6 +349,30 @@ def operate(state, action, medical=False, progress=lambda stage: None):
         run_operation(state, action, medical, progress)
 
 
+def inference(state, action, models=()):
+    config = json.loads((state / CONFIG).read_text(encoding="utf-8"))
+    if config["mode"] != "standalone":
+        raise ValueError("Run inference operations on the standalone portal host")
+    with exclusive_change(state) if action != "status" else nullcontext():
+        run = compose(state, config)
+        if action == "install":
+            run("--profile", "local-generation", "up", "-d", "--wait", "ollama")
+            for model in models:
+                run("exec", "-T", "ollama", "ollama", "pull", model)
+        elif action == "status":
+            run(
+                "exec",
+                "-T",
+                "knowledge",
+                "python",
+                "-c",
+                "import httpx; r = httpx.get('http://127.0.0.1:8010/generation/status'); "
+                "r.raise_for_status(); print(r.json())",
+            )
+        elif action == "sync-embeddings":
+            run("exec", "-T", "portal", "python", "manage.py", "sync_workspace_knowledge")
+
+
 def run_operation(state, action, medical, progress):
     config = json.loads((state / CONFIG).read_text(encoding="utf-8"))
     standalone = config["mode"] == "standalone"
@@ -509,6 +533,14 @@ def main(argv=None):
     setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS))
     commands.add_parser("up", help="Start, resume or upgrade this installation")
     commands.add_parser("status", help="Show the installation's Compose services")
+    local = commands.add_parser(
+        "inference", help="Manage local inference for this hospital"
+    ).add_subparsers(dest="operation", required=True)
+    local.add_parser(
+        "install", help="Start hospital Ollama and pull the selected models"
+    ).add_argument("models", nargs="+", metavar="MODEL")
+    local.add_parser("status", help="Read generation readiness from hospital Knowledge")
+    local.add_parser("sync-embeddings", help="Backfill the hospital portal's knowledge bases")
     commands.add_parser("stop", help="Stop this installation and retain its data")
     commands.add_parser("check", help="Verify the live hospital installation").add_argument(
         "--medical", action="store_true", help="Exercise the institutional KMS with synthetic data"
@@ -520,6 +552,8 @@ def main(argv=None):
             configure(state, args)
             if not args.configure_only:
                 operate(state, "up")
+        elif args.command == "inference":
+            inference(state, args.operation, getattr(args, "models", ()))
         elif args.command == "migrate-credentials":
             with exclusive_change(state):
                 vault.migrate(state, json.loads((state / CONFIG).read_text(encoding="utf-8")))

@@ -238,6 +238,30 @@ class InstallerTests(SimpleTestCase):
             "--configure-only",
         )
 
+    def test_inference_commands_use_the_selected_hospital_for_models_status_and_backfill(self):
+        self.standalone()
+        with patch("tools.install_hospital.subprocess.run") as docker:
+            self.cli("inference", "install", "medgemma2:26b", "bge-m3:567m")
+            self.cli("inference", "status")
+            self.cli("inference", "sync-embeddings")
+        calls = [c.args[0] for c in docker.call_args_list]
+        self.assertEqual(len(calls), 5)
+        project = json.loads((self.state / "hospital.json").read_text(encoding="utf-8"))["project"]
+        for cmd in calls:
+            self.assertEqual(cmd[cmd.index("--project-name") + 1], project)
+            self.assertEqual(cmd[cmd.index("--env-file") + 1], str(self.state / "settings.env"))
+        self.assertEqual(
+            calls[0][-6:], ["--profile", "local-generation", "up", "-d", "--wait", "ollama"]
+        )
+        self.assertEqual(
+            [cmd[-2:] for cmd in calls[1:3]], [["pull", "medgemma2:26b"], ["pull", "bge-m3:567m"]]
+        )
+        self.assertEqual(calls[3][-4:-1], ["knowledge", "python", "-c"])
+        self.assertIn("/generation/status", calls[3][-1])
+        self.assertEqual(
+            calls[4][-4:], ["portal", "python", "manage.py", "sync_workspace_knowledge"]
+        )
+
     def test_prepare_resume_and_stop_preserve_per_site_secrets_and_storage(self):
         self.standalone()
         config = json.loads((self.state / "hospital.json").read_text())

@@ -33,6 +33,12 @@ def runner_options(model):
     return options
 
 
+def retryable_error(exc):
+    return isinstance(exc, (httpx.TransportError, TimeoutError)) or (
+        isinstance(exc, httpx.HTTPStatusError) and exc.response.is_server_error
+    )
+
+
 async def preload(url, model):
     try:
         async with httpx.AsyncClient(
@@ -55,9 +61,7 @@ async def preload(url, model):
         logging.getLogger(__name__).warning(
             "Ollama preload failed for %s (%s)", model, type(exc).__name__
         )
-        if isinstance(exc, httpx.TransportError) or (
-            isinstance(exc, httpx.HTTPStatusError) and exc.response.is_server_error
-        ):
+        if retryable_error(exc):
             return None  # The daemon can disappear or return 5xx while it restarts.
         return False
 
@@ -79,7 +83,9 @@ class ResidentModel:
         key = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).digest()
         now = asyncio.get_running_loop().time()
         for digest, (started, task) in list(self.rankings.items()):
-            if task.done() and now - started >= 300:
+            if task.done() and (
+                task.cancelled() or task.exception() is not None or now - started >= 300
+            ):
                 del self.rankings[digest]
         if key not in self.rankings:
             if len(self.rankings) >= 8:

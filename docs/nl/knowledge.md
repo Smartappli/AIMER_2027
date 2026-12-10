@@ -118,7 +118,7 @@ Bij beperkt werkgeheugen op een CPU-host kan `OLLAMA_CPU_REPACK=0` het starten v
 
 Een algemene onderzoeksvraag zoals *ulcera bij coloscopie* volgt RAG. Als de doelgroep niet aan een beoordeelde onderzoekspopulatie kan worden gekoppeld, krijgt het model een beknopte lijst met openbare studiepopulaties of publicatietitels. De volledige referenties blijven beschikbaar. `no_selection` betekent dat het model geen onderbouwde keuze heeft gemaakt. `advice.status=insufficient_evidence` betekent dat de studiekaarten de geschiktheid voor de gevraagde doelgroep niet onderbouwen.
 
-De tijdslimiet geldt per catalogusaanvraag. Bij `warming` verschijnt de beschikbare literatuurlijst meteen. Zolang de pagina openstaat, controleert het portaal via `/modeles/synthese/` de gereedheid en werkt het het openbare antwoord bij. Het ondertekende token is aan de gebruiker en tenant gebonden. Privéresultaten blijven zichtbaar. De tijd tussen de klik en de synthese omvat ook het laden van het model. De [instructies voor ziekenhuisbeheer](hospital-installation.md#local-inference) beschrijven installatie, diagnose en een herhaalbare koude test.
+De tijdslimiet geldt per catalogusaanvraag. Bij `warming` verschijnt de beschikbare literatuurlijst meteen. Zolang de pagina openstaat, controleert het portaal via `/modeles/synthese/` de gereedheid en werkt het het openbare antwoord bij. Het ondertekende token is aan de gebruiker en tenant gebonden. Privéresultaten blijven zichtbaar. De tijd tussen de klik en de synthese omvat ook het laden van het model. Het portaal stopt met opvragen zodra het ondertekende token na 300 seconden verloopt. Herhaal de zoekopdracht voor een nieuw token als het model nog laadt. De [instructies voor ziekenhuisbeheer](hospital-installation.md#local-inference) beschrijven installatie, diagnose en een herhaalbare koude test.
 
 <a id="verify-a-running-search"></a>
 
@@ -232,6 +232,8 @@ De beeldvorming CI publiceert `benchmark-recherche/run.json` per commit. Het bev
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
 ```
+Het artefact `benchmark-knowledge-routing` bestrijkt 12 scenario’s in het Engels, Frans, Nederlands en Duits, elk met drie herhalingen. Het controleert of de standaardroute RAG de bibliografie toont en zich bij onvoldoende bewijs onthoudt, of KAG kandidaten uit gekoppelde studies vindt en of CAG de juiste begrippen uit de gids citeert. Een tweede rapport controleert of vier gelijktijdige verzoeken de bibliografie behouden en samen één modelaanroep voor de rangschikking starten. PostgreSQL, Qdrant en Neo4j gebruiken geïsoleerde testgegevens. Gecontroleerde HTTP-antwoorden van Ollama maken de test reproduceerbaar. Meet de laad- en generatietijd op de hardware waarop het model draait.
+
 <a id="updating-the-timm-bibliography"></a>
 
 ## Bijwerking van de timm bibliografie

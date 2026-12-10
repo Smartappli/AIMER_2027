@@ -116,7 +116,7 @@ jobs:
         run: |
           set -e
           ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/imaging.yml/runs" -f branch="$BASE_BRANCH" -f status=success -f per_page=60 --jq '[.workflow_runs[] | select(.event=="push" or .event=="workflow_dispatch") | .id][:6][]')
-          for artifact in benchmark-comptage benchmark-segmentation-classification benchmark-anti-poisoning; do
+          for artifact in benchmark-comptage benchmark-segmentation-classification benchmark-anti-poisoning benchmark-low-contrast benchmark-localization; do
             for run in $ids; do
               if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/$artifact" && test -s "$RUNNER_TEMP/$artifact/history.json"; then break; fi
             done
@@ -162,6 +162,50 @@ jobs:
           history="$RUNNER_TEMP/benchmark-segmentation-classification/augmentation/history.json"
           if test -s "$history"; then args+=(--history "$history"); fi
           uv run --locked --extra rag python -m benchmarks.vision --augmentation --control reports/segmentation-classification/run.json --baseline benchmarks/augmentation_reference.json --explain-case 1 "${args[@]}"
+      - name: Benchmark classification and segmentation on low-contrast images
+        if: ${{ !cancelled() && steps.imaging_env.outcome == 'success' }}
+        run: |
+          args=()
+          history="$RUNNER_TEMP/benchmark-low-contrast/history.json"
+          if test -s "$history"; then args+=(--history "$history"); fi
+          uv run --locked --extra rag python -m benchmarks.vision --low-contrast \
+            --baseline benchmarks/contrast_reference.json --output reports/imaging-challenges/low-contrast "${args[@]}"
+      - name: Benchmark tiled counting and bounding-box localization
+        if: ${{ !cancelled() && steps.imaging_env.outcome == 'success' }}
+        run: |
+          args=()
+          history="$RUNNER_TEMP/benchmark-localization/history.json"
+          if test -s "$history"; then args+=(--history "$history"); fi
+          uv run --locked --extra rag python -m benchmarks.count --localization --overlap 64 \
+            --baseline benchmarks/localization_reference.json --output reports/imaging-challenges/localization "${args[@]}"
+      - name: Benchmark multilingual routing and concurrent cold requests
+        if: ${{ !cancelled() && steps.imaging_env.outcome == 'success' }}
+        env: {PYTHONPATH: tests}
+        run: uv run --locked --extra rag python -m benchmarks.knowledge_routing
+      - name: Publish low-contrast classification and segmentation metrics
+        if: ${{ !cancelled() && hashFiles('imaging/reports/imaging-challenges/low-contrast/run.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-low-contrast
+          path: imaging/reports/imaging-challenges/low-contrast/
+          retention-days: 90
+          overwrite: true
+      - name: Publish tiled counting and localization metrics
+        if: ${{ !cancelled() && hashFiles('imaging/reports/imaging-challenges/localization/run.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-localization
+          path: imaging/reports/imaging-challenges/localization/
+          retention-days: 90
+          overwrite: true
+      - name: Publish routing and cold-start metrics
+        if: ${{ !cancelled() && hashFiles('imaging/reports/agent-benchmarks/*.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-knowledge-routing
+          path: imaging/reports/agent-benchmarks/
+          retention-days: 90
+          overwrite: true
       - name: Conserver les mesures de segmentation et de classification
         if: ${{ !cancelled() && hashFiles('imaging/reports/segmentation-classification/run.json') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
