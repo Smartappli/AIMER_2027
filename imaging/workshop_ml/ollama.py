@@ -18,6 +18,9 @@ def configuration() -> tuple[str, str]:
 async def generate(payload, *, read_timeout=8):
     url, model = configuration()
     timeout = httpx.Timeout(8, read=read_timeout)
+    if model.partition(":")[0] == "medgemma2":
+        # Reserve the bounded generation budget for the schema-constrained selection.
+        payload = {**payload, "think": False}
     # Both agents share a runner. Prefilling in smaller batches reduces CPU latency.
     options = {"num_batch": 128, **payload.get("options", {})}
     async with (

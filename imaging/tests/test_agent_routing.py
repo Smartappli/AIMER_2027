@@ -188,6 +188,7 @@ class GuideRoutingTests(unittest.TestCase):
                 self.assertTrue(data["guide"]["url"].startswith("https://doi.org/"))
                 self.assertNotIn(question, str(calls[-1]))
             self.assertEqual(calls[0]["model"], "medgemma2:e4b")
+            self.assertIs(calls[0]["think"], False)
             self.assertEqual(calls[0]["system"], calls[1]["system"])
             self.assertEqual(data["guide"]["cached_tokens"], 64)
             self.assertIn("Schnittmenge", data["guidance"])
@@ -206,6 +207,7 @@ class GuideRoutingTests(unittest.TestCase):
             self.assertIn("Dice quantifies overlap.", changed["guidance"])
             self.assertNotEqual(calls[1]["system"], calls[2]["system"])
             self.assertEqual(calls[2]["model"], "next")
+            self.assertNotIn("think", calls[2])
             rag.ainvoke.assert_not_awaited()
 
     def test_ambiguous_study_private_or_discovery_requests_do_not_use_the_guide(self):
