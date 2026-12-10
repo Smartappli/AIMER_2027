@@ -92,7 +92,7 @@ requires-dist = [
     { name = "albumentations", specifier = "==2.0.8" },
     { name = "arxiv", marker = "extra == 'rag'", specifier = "==4.1.1" },
     { name = "boto3", marker = "extra == 'rag'", specifier = "==1.44.22" },
-    { name = "docling", marker = "extra == 'document-indexing'", specifier = "==2.157.0" },
+    { name = "docling", marker = "extra == 'document-indexing'", specifier = "==2.158.0" },
     { name = "flwr", specifier = "==1.46.0" },
     { name = "granian", specifier = "==2.8.10" },
     { name = "grpcio", specifier = ">=1.70,<2" },
@@ -726,14 +726,14 @@ wheels = [
 
 [[package]]
 name = "docling"
-version = "2.157.0"
+version = "2.158.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docling-slim", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/6a/9c45ebdfebf917d4319287d3925efe4b83898d7e8cd55899e7382ecc2336/docling-2.157.0.tar.gz", hash = "sha256:f99e009271bebdedf24ca3eed052acecf748cf37aba0a8bfd4b300b31c468e42", size = 9315, upload-time = "2026-12-08T06:34:50.213Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/89/f0a6e2d98e7d21f27b2e2b36e92fc85824ba20d6c9f0545d84d79ad316b2/docling-2.158.0.tar.gz", hash = "sha256:7d2ad2effe7f94f5372a1472ee3de6b1e975e1b8c17bd20bc6ee8adfd10804fe", size = 9313, upload-time = "2026-12-10T16:26:47.126Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bb/b0/ae8a7d5aa32fcf18292e58886e0f205b717e54b28fa9355cc54b30648e33/docling-2.157.0-py3-none-any.whl", hash = "sha256:ba6ef4341697b73dba5447c5e4c70b356e4514af7fa1e3803f3d419d119f8892", size = 5367, upload-time = "2026-12-08T06:34:48.832Z" },
+    { url = "https://files.pythonhosted.org/packages/86/d7/6ed75f39360d7eaa6616ede3403611d43d31d13a11548edc0d7fc94665b4/docling-2.158.0-py3-none-any.whl", hash = "sha256:bb30bc8ffd6e791393b296bee0543e316d5b1b6cc71bd3311a0f13b1fd76a6f4", size = 5366, upload-time = "2026-12-10T16:26:45.98Z" },
 ]
 
 [[package]]
@@ -813,7 +813,7 @@ wheels = [
 
 [[package]]
 name = "docling-slim"
-version = "2.157.0"
+version = "2.158.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -826,9 +826,9 @@ dependencies = [
     { name = "requests" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cc/1f/066b716e4c81d64c13434fe00f888b532c5d0f9ad24d6c339bfb9708c76e/docling_slim-2.157.0.tar.gz", hash = "sha256:2105d558f7f909fbf02d51fc6ff1d536fdce5fe75f29661156ba93256497dc63", size = 1164221, upload-time = "2026-12-08T06:33:31.716Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2b/65/f6490044ac23e585fd2ed1a939aedf32af2ad30949a28f25e30ce5a7a4fe/docling_slim-2.158.0.tar.gz", hash = "sha256:b323f5f63fd9498d0f2d04c0dc3484366cb63457b275a1433a20f0e21e538d0f", size = 1178746, upload-time = "2026-12-10T16:25:28.241Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ca/15/45f10b7b548c67c39e2aedfac2ea488f3807a3f4df556ad23c36052261b2/docling_slim-2.157.0-py3-none-any.whl", hash = "sha256:eb70743817fa5ddab95cc579ac236e587d0fd6bc75f81128a5fcc4fdf97a085e", size = 1389774, upload-time = "2026-12-08T06:33:29.637Z" },
+    { url = "https://files.pythonhosted.org/packages/16/4a/a09c85d1092a338a22faa3485e578b6fbfcfd2e4ed1eb70f35b9eadc1c04/docling_slim-2.158.0-py3-none-any.whl", hash = "sha256:61aa51f79b69513d0fe48f0cc68d35c47b6f70a44b09a948bc8b3d11d794f053", size = 1404826, upload-time = "2026-12-10T16:25:26.158Z" },
 ]
 
 [package.optional-dependencies]
