@@ -55,8 +55,31 @@ class PrivateKnowledgeTests(HospitalFixtures):
         )
         return KnowledgeDocument.objects.get(title=title)
 
+    def test_group_creation_options_for_tenant_members(self):
+        self.alpha.add_user(self.bob)
+        self.bob.is_active = False
+        self.bob.save(update_fields=["is_active"])
+        url = "/modeles/bases/"
+        page = self.reader.get(url)
+        self.assertContains(page, 'value="personal"')
+        self.assertContains(page, 'value="group"')
+        self.assertNotContains(page, 'value="tenant"')
+        self.assertContains(page, self.alice.email)
+        self.assertNotContains(page, self.bob.email)
+        self.assertNotContains(page, self.carol.email)
+        self.assertContains(self.owner.get(url), 'value="tenant"')
+        for user in (self.bob, self.carol):
+            with self.subTest(reader=user.email):
+                response = self.reader.post(
+                    url, {"name": "Invalid readers", "scope": "group", "members": [user.pk]}
+                )
+                self.assertEqual(response.status_code, 400)
+        self.make_base(self.owner, "Group awaiting readers", "group")
+
     def test_scopes_and_immediate_revocation_across_three_hospitals(self):
-        group = self.make_base(self.owner, "Alpha readers", "group", members=[self.member.pk])
+        self.alpha.add_user(self.bob)
+        creator = self.login(self.bob, "alpha.localhost")
+        group = self.make_base(creator, "Alpha readers", "group", members=[self.member.pk])
         shared = self.make_base(self.owner, "Whole institution", "tenant")
         personal = self.make_base(self.reader, "Only my source", "personal")
         self.assertEqual(
@@ -64,12 +87,8 @@ class PrivateKnowledgeTests(HospitalFixtures):
             400,
         )
         self.assertEqual(
-            self.reader.post("/modeles/bases/", {"scope": "group", "name": "Invalid"}).status_code,
-            400,
-        )
-        self.assertEqual(
-            self.owner.post(
-                "/modeles/bases/", {"scope": "group", "name": "Invalid", "members": [self.carol.pk]}
+            creator.post(
+                group, {"action": "settings", "name": "Invalid", "members": [self.carol.pk]}
             ).status_code,
             400,
         )
@@ -81,13 +100,14 @@ class PrivateKnowledgeTests(HospitalFixtures):
             400,
         )
         self.assertContains(self.reader.get("/modeles/bases/"), "Whole institution")
+        self.assertEqual(self.owner.get(group).status_code, 404)
         self.assertEqual(self.owner.get(personal).status_code, 404)
         for browser in (self.other, self.third):
             for url in (group, shared, personal):
                 self.assertEqual(browser.get(url).status_code, 404)
         marker = "A research protocol uses sixteen synthetic calibration fields."
         doc = self.add(
-            self.owner,
+            creator,
             group,
             "Calibration",
             "Background statement. " + marker + "\n\nSecond passage.",
@@ -96,6 +116,10 @@ class PrivateKnowledgeTests(HospitalFixtures):
         self.assertNotIn(marker.encode(), bytes(doc.sealed))
         self.assertNotIn("calibration", str(doc.passages.first().terms))
         self.assertContains(self.reader.get(doc_url), marker)
+        self.assertEqual(
+            self.reader.post(group, {"action": "settings", "name": "Reader edit"}).status_code,
+            403,
+        )
         self.assertEqual(
             self.reader.post(
                 group, {"action": "add", "title": "forged", "body": "data"}
@@ -128,7 +152,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
         self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(self.reader.get(personal + f"sources/{doc.pk}/").status_code, 404)
         self.assertEqual(
-            self.owner.post(group, {"action": "settings", "name": "Edited group"}).status_code, 302
+            creator.post(group, {"action": "settings", "name": "Edited group"}).status_code, 302
         )
         self.assertEqual(self.reader.get(doc_url).status_code, 404)
         self.assertEqual(
@@ -136,10 +160,20 @@ class PrivateKnowledgeTests(HospitalFixtures):
         )
         self.assertEqual(self.reader.get(shared).status_code, 200)
         self.assertNotContains(self.reader.get("/modeles/bases/"), "Edited group")
-        self.owner.post(
-            group, {"action": "settings", "name": "Edited group", "members": [self.member.pk]}
+        self.assertEqual(
+            creator.post(
+                group,
+                {
+                    "action": "settings",
+                    "name": "Edited group",
+                    "scope": "tenant",
+                    "members": [self.member.pk],
+                },
+            ).status_code,
+            302,
         )
         self.assertEqual(self.reader.get(doc_url).status_code, 200)
+        self.assertEqual(self.owner.get(group).status_code, 404)
         self.assertEqual(self.owner.post(f"/membres/{self.member.pk}/retirer/").status_code, 302)
         self.alpha.add_user(self.member)
         returning = self.login(self.member, "alpha.localhost")
