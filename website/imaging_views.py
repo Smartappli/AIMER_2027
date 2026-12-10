@@ -384,6 +384,13 @@ async def evidence(request):
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
+            # Django treats a multipart upload with filename="" as an empty text field.
+            if (
+                request.method == "POST"
+                and params.get("profile") == ""
+                and "profile" not in request.FILES
+            ):
+                del params["profile"]
             base_id = params.pop("base", "")
             private_query = params.pop("private_query", "").strip()
             if base_id or private_query:

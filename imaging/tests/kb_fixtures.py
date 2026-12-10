@@ -36,7 +36,7 @@ CASES = [
 ]
 
 
-def dump(directory, *, archive=False, broken=False):
+def dump(directory, *, archive=False, broken=False, concept_label="neuronal structures"):
     first, child, mapped, retired = range(2000000100, 2000000104)
 
     def concept(cid, name, vocab, flag, code, invalid=""):
@@ -59,7 +59,7 @@ def dump(directory, *, archive=False, broken=False):
         ],
         "concept": [
             concept(first, "fictieve microscopiefamilie", "SNOMED", "S", "DEMO-A"),
-            concept(child, "neuronal structures", "SNOMED", "S", "DEMO-B"),
+            concept(child, concept_label, "SNOMED", "S", "DEMO-B"),
             concept(mapped, "demo örtlicher alias", "LOCAL", "", "DEMO-C"),
             concept(retired, "ancien terme inactif", "SNOMED", "S", "DEMO-D", "D"),
         ],
@@ -113,9 +113,11 @@ def start():
     return collection
 
 
-def synthetic():
+def synthetic(*, concept_label="neuronal structures"):
     with tempfile.TemporaryDirectory() as tmp:
-        version = terminology.import_athena(dump(Path(tmp), archive=True))
+        version = terminology.import_athena(
+            dump(Path(tmp), archive=True, concept_label=concept_label)
+        )
         edition = graph.synchronize()
 
         def cleanup():

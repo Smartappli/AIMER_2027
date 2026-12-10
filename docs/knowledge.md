@@ -92,6 +92,12 @@ The [scientific search diagram](architecture.md#scientific-search-and-evidence) 
 
 The evidence agent marks a catalogue citation when the live search returns the same arXiv ID or PMID from its provider. This shows how the publication was found. Validation evidence comes from the population and results documented in the study card. A newly discovered paper requires a curated model link before it can support a recommendation.
 
+### Automatic routing for recommendations
+
+`/recommend` uses RAG by default and reports the selected agent in `route`. A question such as *Which models for polyps with external validation and Dice?* invokes KAG. It looks up the subject in the catalogue and ontology, then checks every requested finding against the same reviewed model–study card. Named metrics require a cited table cell. The response retains the study's wording about validation and the bibliography when evidence is insufficient.
+
+With `OLLAMA_URL` and `OLLAMA_MODEL` configured, a methods question such as *Compare Dice and IoU* can use CAG. The public guide covers Dice, IoU, precision and recall in all four portal languages. Ollama receives the versioned guide as a reusable prefix and canonical metric names. The portal displays only cited guide passages. `guide.cached_tokens` gives the number of prompt tokens Ollama reports reusing, or `null` if unreported. A missing generator, failed request or unsupported selection returns to RAG with `cag_status`. Retrieval-only searches, blinded comparisons and private workspace sources use their existing paths. [Guide passages](../imaging/evidence/method-guide.json) · [Ollama generation API](https://docs.ollama.com/api/generate)
+
 ## Verify a running search
 
 Sign in on a hospital subdomain and open **Scientific catalogue**. Select **Segmentation** and enter `polyp segmentation` in **Public research keywords**. To inspect the same response, open a Python shell in the running service with `docker compose -p aimer -f compose.knowledge.yaml exec knowledge python` and enter this example.
@@ -119,7 +125,7 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 | `vector_status` | `ready` means the dense branch completed. `not_requested` is normal for direct model lookups. When Qdrant is unavailable, the service keeps PostgreSQL results and available ontology paths. |
 | `graph_status` | `ready` indicates a published ontology traversal. `no_match` means the vocabulary contained no matching active term. `pending`, `no_vocabulary` and `unavailable` identify separate operational conditions. |
 | `literature` | Each live provider reports `ok`, `busy`, `unavailable` or `local_only`. An empty list is expected when live search is disabled or no public topic was requested. |
-| `generation_status` | `applied` means Ollama returned at least one valid model and citation selection. `disabled`, `no_selection` and `unavailable` retain the catalogue ranking. `not_requested` means there was no supported candidate to rank. |
+| `generation_status` | `applied` means Ollama accepted an evidence-backed selection of models and citations, or returned valid public guide passage IDs. `disabled`, `no_selection` and `unavailable` retain the RAG catalogue ranking. `not_requested` covers the deterministic KAG answer and requests without candidates to rank. |
 
 Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
 
@@ -127,7 +133,7 @@ Blinded comparisons and benchmark runs require the requested retrieval methods. 
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.
 
-Only phrases composed entirely of approved scientific terms can reach the public literature services. A phrase containing an unknown term stays in local retrieval. Model names and local `q` values stay local. A recommendation with no public keywords can use a predefined public topic for its task. Set `LITERATURE_LIVE=0` for offline operation. The optional private generator can select only model and paper identifiers from the retrieved evidence. The server supplies the displayed guidance and resolves links. Langfuse records stage timings, counts, source status and public identifiers.
+Only phrases composed entirely of approved scientific terms can reach the public literature services. A phrase containing an unknown term stays in local retrieval. Model names and local `q` values stay local. A recommendation with no public keywords can use a predefined public topic for its task. Set `LITERATURE_LIVE=0` for offline operation. For RAG the optional generator selects model and paper identifiers from the retrieved evidence. For CAG it selects passage identifiers from the public guide. The server supplies the displayed guidance and resolves links. Langfuse records stage timings, counts, source status and public identifiers.
 
 ## Study evidence
 

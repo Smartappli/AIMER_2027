@@ -38,6 +38,10 @@ SENSITIVE = re.compile(
 )
 
 
+def has_math_symbol(text):
+    return any(unicodedata.category(char) == "Sm" for char in text)
+
+
 def safe_text(value, size):
     if not isinstance(value, str) or len(value) > size:
         return False

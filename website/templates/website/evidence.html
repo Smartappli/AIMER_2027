@@ -43,7 +43,11 @@
             {% endif %}
             {% if workspace_answer %}{% include "website/library_citations.html" with answer=workspace_answer only %}{% endif %}
             {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-            {% if answer %}
+            {% if answer.guide %}
+                <h2>{{ submitted.q }}</h2>
+                {% for passage in answer.guide.passages %}<p data-presenter-speech>{{ passage.text }}</p>{% endfor %}
+                <p><a href="{{ answer.guide.url }}">{{ answer.guide.title }}</a></p>
+            {% elif answer %}
                 <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
                 {% if answer.catalog_status == "unavailable" %}<p role="status" data-presenter-speech>{% translate "The local catalogue is unavailable." %}</p>{% else %}<p data-presenter-speech>{{ answer.guidance }}</p>{% endif %}
                 {% if answer.catalog_status == "ok" %}

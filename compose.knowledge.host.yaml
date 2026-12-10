@@ -1,0 +1,5 @@
+# Use with compose.knowledge.yaml when the portal runs directly on the Docker host.
+services:
+  knowledge:
+    ports:
+      - "127.0.0.1:8010:8010"

@@ -23,6 +23,7 @@ services:
       FLOWER_CA: ${FLOWER_CA:-}
       SSL_CERT_FILE: ${SITE_CA:-}
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+      MLFLOW_TRACKING_TOKEN: ${MLFLOW_TRACKING_TOKEN:-}
     secrets: [worker_token]
     volumes:
       - {type: bind, source: "${SITE_DATA:?}", target: /site, read_only: true, bind: {create_host_path: false}}

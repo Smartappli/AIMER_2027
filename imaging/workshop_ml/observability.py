@@ -18,6 +18,8 @@ STAGES = {
     "arxiv-retrieval-agent": "retriever",
     "pubmed-retrieval-agent": "retriever",
     "evidence-audit-agent": "chain",
+    "kag-agent": "chain",
+    "cag-agent": "generation",
 }
 PUBLICATION_ID = re.compile(r"(?:\d{4}\.\d{4,5}|pmid:\d+)")
 
@@ -84,6 +86,8 @@ class LiteratureTrace(BaseCallbackHandler):
                     **{
                         key: output[key]
                         for key, allowed in (
+                            ("route", {"rag", "kag", "cag"}),
+                            ("cag_status", {"disabled", "unavailable", "no_selection"}),
                             ("vector_status", {"ready", "not_requested", "unavailable"}),
                             (
                                 "generation_status",

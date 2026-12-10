@@ -376,6 +376,19 @@ class WorkshopTests(HospitalFixtures):
                 call = get.await_args
                 assert call is not None
                 self.assertEqual(call.kwargs["json"], {**inputs, "lang": lang})
+            response.json.return_value = {
+                "route": "cag",
+                "guide": {
+                    "title": "Public methods guide",
+                    "url": "https://doi.org/10.1186/s12880-015-0068-x",
+                    "passages": [{"text": "Dice measures overlap."}],
+                },
+            }
+            page = member.post("/modeles/", {"q": "What is Dice?"}, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertContains(page, "<h2>What is Dice?</h2>", html=True)
+            self.assertContains(page, "Dice measures overlap.")
+            self.assertContains(page, "https://doi.org/10.1186/s12880-015-0068-x")
+            self.assertNotContains(page, "Models to compare")
             get.side_effect = httpx.ConnectError("unavailable")
             self.assertContains(member.get("/modeles/?goal=count"), "indisponible", status_code=503)
 
@@ -392,6 +405,32 @@ class WorkshopTests(HospitalFixtures):
                 self.assertContains(
                     self.owner.get("/modeles/?goal=count"), "indisponible", status_code=status
                 )
+
+    def test_catalogue_accepts_a_multipart_form_with_no_profile_selected(self):
+        body = (
+            '--form\r\nContent-Disposition: form-data; name="q"\r\n\r\nWhat is Dice?\r\n'
+            '--form\r\nContent-Disposition: form-data; name="profile"; filename=""\r\n'
+            'Content-Type: application/octet-stream\r\n\r\n\r\n--form--\r\n'
+        ).encode()
+        with patch("website.imaging_views.httpx.AsyncClient") as api:
+            post = AsyncMock(
+                return_value=httpx.Response(
+                    200,
+                    json={"catalog_status": "ok"},
+                    request=httpx.Request("POST", "http://knowledge/recommend"),
+                )
+            )
+            api.return_value.__aenter__.return_value.post = post
+            reply = self.owner.post(
+                "/modeles/",
+                body,
+                content_type="multipart/form-data; boundary=form",
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+        self.assertEqual(reply.status_code, 200)
+        post.assert_awaited_once_with(
+            f"{settings.KNOWLEDGE_URL}/recommend", json={"q": "What is Dice?", "lang": "en"}
+        )
 
     def test_input_profile_stays_local_and_archived_pdf_requires_membership(self):
         member = self.login(self.alice, self.alpha_domain.domain)
