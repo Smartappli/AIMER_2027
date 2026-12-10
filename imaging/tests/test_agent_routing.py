@@ -159,6 +159,29 @@ class StudyRoutingTests(unittest.TestCase):
 
 
 class OllamaStartupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_interrupted_preload_keeps_the_first_browser_request_pending(self):
+        with patch.object(
+            ollama, "preload", new=AsyncMock(side_effect=[False, False, False, True])
+        ) as preload:
+            resident = ollama.ResidentModel("http://local", ollama.DEFAULT_MODEL)
+            self.addAsyncCleanup(resident.close)
+            for attempt, expected in enumerate(("warming", "warming", "unavailable"), 1):
+                await resident.task
+                self.assertEqual(await resident.status(), expected)
+                self.assertEqual(await resident.status(), expected)
+                self.assertEqual(preload.await_count, attempt)
+                resident.retry_after = -1
+                self.assertEqual(await resident.status(), "warming")
+            await resident.task
+            with patch.object(httpx, "AsyncClient") as factory:
+                factory.return_value.__aenter__.return_value.get.return_value = httpx.Response(
+                    200,
+                    json={"models": [{"name": ollama.DEFAULT_MODEL}]},
+                    request=httpx.Request("GET", "http://local/api/ps"),
+                )
+                self.assertEqual(await resident.status(), "ready")
+            self.assertEqual(resident.preload_failures, 0)
+
     async def test_polls_share_one_ranking_and_do_not_block_on_slow_generation(self):
         release = asyncio.Event()
 

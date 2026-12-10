@@ -67,6 +67,8 @@ class ResidentModel:
         self.lock = asyncio.Lock()
         self.task = asyncio.create_task(preload(self.url, model))
         self.next_check = 0.0
+        self.retry_after = 0.0
+        self.preload_failures = 0
         self.last_status = "warming"
         self.rankings = {}
 
@@ -101,6 +103,7 @@ class ResidentModel:
             if now < self.next_check:
                 return self.last_status
             if self.task.result():
+                self.preload_failures = 0
                 try:
                     async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
                         reply = await client.get(self.url + "/api/ps")
@@ -112,12 +115,18 @@ class ResidentModel:
                         return "ready"
                 except httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError, KeyError:
                     pass
-            elif self.last_status != "unavailable":
-                self.last_status = "unavailable"
-                self.next_check = now + 3
-                return "unavailable"
+            else:
+                # Restarting the daemon can interrupt a first load. Keep the portal
+                # polling through transient failures while bounding repeated attempts.
+                if not self.retry_after:
+                    self.preload_failures += 1
+                    self.retry_after = now + 3
+                if now < self.retry_after:
+                    self.last_status = "warming" if self.preload_failures < 3 else "unavailable"
+                    return self.last_status
             self.task = asyncio.create_task(preload(self.url, self.model))
             self.next_check = 0.0
+            self.retry_after = 0.0
             self.last_status = "warming"
             return "warming"
 
