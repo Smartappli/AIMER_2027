@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-15, macos-15-intel, windows-2025]
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-15, macos-15-intel, macos-26, macos-26-intel, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
@@ -58,7 +58,7 @@ jobs:
           WORKSHOP_BROWSER_CHANNEL: ${{ matrix.os == 'ubuntu-26.04-arm' && 'chromium' || 'chrome' }}
         run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
       - name: Test native CPU imaging and worker scheduling
-        if: matrix.os != 'macos-15-intel'
+        if: ${{ !endsWith(matrix.os, '-intel') }}
         working-directory: imaging
         env: {PYTHONPATH: tests}
         run: >-
@@ -67,7 +67,7 @@ jobs:
           test_hardware test_worker test_resources
       # The locked PyTorch release publishes macOS wheels for Apple Silicon only.
       - name: Test native worker resource accounting on Intel macOS
-        if: matrix.os == 'macos-15-intel'
+        if: endsWith(matrix.os, '-intel')
         working-directory: imaging
         env: {PYTHONPATH: tests}
         shell: bash

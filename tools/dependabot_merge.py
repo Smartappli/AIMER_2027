@@ -19,6 +19,8 @@ REQUIRED = {
     "Workshop on ubuntu-26.04-arm",
     "Workshop on macos-15",
     "Workshop on macos-15-intel",
+    "Workshop on macos-26",
+    "Workshop on macos-26-intel",
     "Workshop on windows-2025",
 }
 
