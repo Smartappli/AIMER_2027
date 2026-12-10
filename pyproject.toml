@@ -40,7 +40,7 @@ Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 [dependency-groups]
 automation = ["pyyaml==6.0.4"]
 browser = [
-    "playwright==1.65.3",
+    "playwright==1.66.0",
 ]
 dev = [
     "coverage==7.18.0",
