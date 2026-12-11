@@ -14,6 +14,8 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
@@ -29,7 +31,7 @@ from imaging.workshop_ml import profile_summary
 from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
 from . import compute, jobs, storage, workspace_search
-from .forms import LocalTrainingForm
+from .forms import JobArchiveForm, LocalTrainingForm
 from .models import ComputeNode, ImagingJob, PresenterPreference
 
 MAX_ARTICLE_BYTES = 24 * 1024**2
@@ -153,6 +155,46 @@ async def workshop(request):
 
 ENCODERS = ("resnet18", "resnet34", "efficientnet_b0")
 DECODERS = ("unet", "fpn")
+
+
+@login_required
+@never_cache
+@require_GET
+def job_archive(request):
+    if request.user.pk != request.tenant.owner_id:
+        raise PermissionDenied
+    form = JobArchiveForm(request.GET)
+    page = None
+    if form.is_valid():
+        records = (
+            ImagingJob.objects.filter(hospital=request.tenant)
+            .only("task", "state", "created", "aggregate")
+            .annotate(
+                waiting=ImagingJob.waiting_for_worker(timezone.now()),
+                has_card=Q(state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE])
+                & ~Q(review={}),
+            )
+            .order_by("-created", "-pk")
+        )
+        if job := form.cleaned_data["job"]:
+            records = records.filter(pk=job)
+        if task := form.cleaned_data["task"]:
+            if task == "aggregate":
+                records = records.filter(aggregate=True)
+            else:
+                records = records.filter(task=task, aggregate=False)
+        if state := form.cleaned_data["state"]:
+            if state == ImagingJob.State.QUEUED:
+                records = records.filter(waiting=True)
+            else:
+                records = records.filter(state=state, waiting=False)
+        page = Paginator(records, 50).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "website/job_archive.html",
+        {"form": form, "page": page},
+        status=400 if form.errors else 200,
+    )
 
 
 def submit(request):

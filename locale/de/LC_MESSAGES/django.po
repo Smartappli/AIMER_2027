@@ -150,6 +150,37 @@ msgstr "Keine Aufträge gestartet."
 msgid "Lancer un traitement"
 msgstr "Auftrag starten"
 
+msgid "Job archive"
+msgstr "Auftragsverlauf"
+
+msgid "Job status"
+msgstr "Auftragsstatus"
+
+msgid "All statuses"
+msgstr "Alle Statuswerte"
+
+msgid "All tasks"
+msgstr "Alle Aufgaben"
+
+msgid "Job identifier (UUID)"
+msgstr "Auftragskennung (UUID)"
+
+msgid "Filter jobs"
+msgstr "Aufträge filtern"
+
+msgid "Job outputs"
+msgstr "Auftragsergebnisse"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validierungskarte (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Keine passenden Aufträge gefunden."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Seite %(number)s von %(total)s"
+
 msgid "Traitement"
 msgstr "Aufgabe"
 

@@ -130,6 +130,17 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(launch.locator('input[name="task"]')).to_have_value("segment")
             job = await ImagingJob.objects.aget(hospital__schema_name="alpha", task="train_counter")
             self.assertEqual((job.dataset, job.epochs), ("synthetic-demo", 3))
+            await page.get_by_role("link", name="Historique des traitements").click()
+            await page.get_by_label("Identifiant du traitement (UUID)").fill(str(job.pk))
+            await page.get_by_label("État du traitement").select_option("queued")
+            await page.get_by_role("button", name="Filtrer les traitements").click()
+            await expect(page.get_by_role("rowheader", name=str(job.pk))).to_be_visible()
+            await expect(page.get_by_role("cell", name="En attente", exact=True)).to_be_visible()
+            await page.get_by_label("État du traitement").select_option("done")
+            await page.get_by_role("button", name="Filtrer les traitements").click()
+            await expect(
+                page.get_by_text("Aucun traitement ne correspond à la recherche.")
+            ).to_be_visible()
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"

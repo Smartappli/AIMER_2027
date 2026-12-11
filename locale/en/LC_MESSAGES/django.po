@@ -150,6 +150,37 @@ msgstr "No jobs submitted."
 msgid "Lancer un traitement"
 msgstr "Start a job"
 
+msgid "Job archive"
+msgstr "Job archive"
+
+msgid "Job status"
+msgstr "Job status"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "All tasks"
+msgstr "All tasks"
+
+msgid "Job identifier (UUID)"
+msgstr "Job identifier (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filter jobs"
+
+msgid "Job outputs"
+msgstr "Job outputs"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validation card (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "No matching jobs."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
 msgid "Traitement"
 msgstr "Task"
 

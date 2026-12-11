@@ -150,6 +150,37 @@ msgstr "Geen taken gestart."
 msgid "Lancer un traitement"
 msgstr "Een taak starten"
 
+msgid "Job archive"
+msgstr "Taakgeschiedenis"
+
+msgid "Job status"
+msgstr "Taakstatus"
+
+msgid "All statuses"
+msgstr "Alle statussen"
+
+msgid "All tasks"
+msgstr "Alle taken"
+
+msgid "Job identifier (UUID)"
+msgstr "Taakidentificatie (UUID)"
+
+msgid "Filter jobs"
+msgstr "Taken filteren"
+
+msgid "Job outputs"
+msgstr "Taakresultaten"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validatiekaart (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Geen taken voldoen aan de zoekcriteria."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Pagina %(number)s van %(total)s"
+
 msgid "Traitement"
 msgstr "Taak"
 

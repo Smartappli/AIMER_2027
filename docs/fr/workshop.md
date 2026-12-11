@@ -55,6 +55,8 @@ Pour l’inférence, choisissez **Comptage d’instances** et déposez les image
 
 ## Suivre une tâche
 
+Ouvrez **Historique des traitements** pour retrouver un traitement au-delà des 50 plus récents. Filtrez par type et par état, ou saisissez son UUID complet. Chaque ligne indique la date du dépôt. Un traitement terminé donne accès à son résultat. Un traitement terminé ou en quarantaine donne aussi accès à sa fiche de validation si une revue est enregistrée.
+
 Sur le sous-domaine qui a servi au dépôt, le propriétaire peut suivre la tâche et télécharger le résultat final. Le processus de calcul renouvelle son bail pendant l’exécution. Si le bail expire, un processus peut reprendre la tâche avec une nouvelle tentative et une nouvelle clé de sortie. Dans une étude entre établissements, chaque propriétaire peut également suivre l’avancement des sites participants.
 
 Si le processus de calcul les transmet, la vue de progression affiche la durée écoulée, l’utilisation du processeur, le pic de mémoire vive, le stockage temporaire et les transferts réseau mesurés. Dans le tableau de bord, **Activité de l’espace** ouvre l’historique paginé réservé au propriétaire. Il comprend les connexions réussies, les déconnexions et les refus d’accès pour les utilisateurs identifiés. [Définition des mesures et portée du journal](observabilite.md#worker-resources-and-network-traffic)

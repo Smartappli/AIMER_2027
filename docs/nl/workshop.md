@@ -55,6 +55,8 @@ Kies **Instanties tellen** en upload de beelden. De worker verdeelt grote beelde
 
 ## De voortgang van een taak volgen
 
+Open **Taakgeschiedenis** om ook taken buiten de 50 meest recente terug te vinden. Filter op taaktype en status of voer de volledige UUID in. Elke rij toont het tijdstip van indiening. Voltooide taken hebben een link naar het resultaat. Bij een voltooide taak of een taak in quarantaine met een beoordeling vindt u ook de validatiekaart.
+
 De eigenaar kan op hetzelfde subdomein de voortgang volgen en het resultaat downloaden. De worker verlengt tijdens het rekenen de reservering van de taak. Verloopt de reservering, dan kan een worker een nieuwe poging starten met een nieuwe sleutel voor de uitvoer. Bij een gezamenlijke studie ziet elke eigenaar ook de voortgang bij de andere deelnemende instellingen.
 
 Als de worker deze metingen rapporteert, ziet u de verstreken tijd, het CPU-gebruik, het piekgeheugen, tijdelijke opslag en gemeten netwerkverkeer. Bij de werkruimteactiviteit op het dashboard ziet alleen de eigenaar de gebruikershandelingen per pagina, waaronder geslaagde aanmeldingen, afmeldingen en geweigerde toegang voor bekende gebruikers. [Wat de metingen en logboeken bevatten](observabilite.md#worker-resources-and-network-traffic)

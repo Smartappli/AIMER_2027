@@ -150,6 +150,37 @@ msgstr "Aucun traitement lancé."
 msgid "Lancer un traitement"
 msgstr "Lancer un traitement"
 
+msgid "Job archive"
+msgstr "Historique des traitements"
+
+msgid "Job status"
+msgstr "État du traitement"
+
+msgid "All statuses"
+msgstr "Tous les états"
+
+msgid "All tasks"
+msgstr "Tous les traitements"
+
+msgid "Job identifier (UUID)"
+msgstr "Identifiant du traitement (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filtrer les traitements"
+
+msgid "Job outputs"
+msgstr "Résultats du traitement"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Fiche de validation (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Aucun traitement ne correspond à la recherche."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s sur %(total)s"
+
 msgid "Traitement"
 msgstr "Traitement"
 
