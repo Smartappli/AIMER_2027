@@ -57,6 +57,11 @@ class SecureDeploymentTests(unittest.TestCase):
 
             central = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
             demo_sites = {"alpha", "beta", "gamma"}
+            self.assertEqual(central["portal"]["environment"]["PGUSER"], "aimer_portal")
+            self.assertEqual(central["object-gateway"]["environment"]["PGUSER"], "aimer_portal")
+            self.assertEqual(central["migrate"]["environment"]["PGUSER"], "postgres")
+            self.assertEqual(central["knowledge"]["environment"]["PGUSER"], "aimer_kb_reader")
+            self.assertEqual(central["catalog-publish"]["environment"]["PGUSER"], "aimer_kb_writer")
             self.assertEqual(
                 set(json.loads(central["portal"]["environment"]["HOSPITAL_WORKER_TOKENS"])),
                 demo_sites,

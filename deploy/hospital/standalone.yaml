@@ -1,10 +1,10 @@
 x-portal: &portal
   image: ${SITE_PROJECT:?}-portal
-  environment:
+  environment: &portal-env
     PGHOST: postgres
-    PGUSER: postgres
+    PGUSER: aimer_portal
     PGDATABASE: postgres
-    PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    PGPASSWORD: ${PORTAL_DB_PASSWORD:?}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
     DJANGO_DEBUG: "0"
     DJANGO_TRUST_PROXY_HTTPS: ${SITE_TRUST_PROXY:?}
@@ -52,16 +52,24 @@ services:
       retries: 12
   portal:
     <<: *portal
+    depends_on:
+      portal-db-roles: {condition: service_completed_successfully}
     build: .
     restart: unless-stopped
     ports: ["127.0.0.1:${SITE_PORT:?}:8000"]
   object-gateway:
     <<: *portal
+    depends_on:
+      portal-db-roles: {condition: service_completed_successfully}
     restart: unless-stopped
     ports: ["127.0.0.1:${SITE_GATEWAY_PORT:?}:8000"]
     command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8000", "AIMER2027.gateway:application"]
   bootstrap:
     <<: *portal
+    environment:
+      <<: *portal-env
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
     profiles: [setup]
     secrets: [worker_map, admin_password, owner_password]
 secrets:

@@ -310,6 +310,9 @@ class InstallerTests(SimpleTestCase):
         self.standalone()
         config = json.loads((self.state / "hospital.json").read_text())
         original = vault.credentials(self.state, config)
+        # A legacy installation predates the dedicated runtime credentials.
+        for name in vault.RUNTIME_KEYS:
+            original.pop(name)
         (self.state / vault.VAULT).unlink()
         for name, filename in vault.LEGACY_FILES.items():
             (self.state / filename).write_text(original[name] + "\n")

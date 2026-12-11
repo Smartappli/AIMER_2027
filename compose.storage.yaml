@@ -9,6 +9,18 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  portal-db-roles:
+    image: postgres:19
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PORTAL_DB_PASSWORD: ${PORTAL_DB_PASSWORD:?}
+    volumes: ["./deploy/postgres/portal.sql:/roles.sql:ro"]
+    command: ["psql", "-X", "-f", "/roles.sql"]
   rustfs:
     image: rustfs/rustfs:1.0.7
     environment:

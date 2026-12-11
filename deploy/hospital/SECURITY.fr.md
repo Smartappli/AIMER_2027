@@ -28,6 +28,14 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Comptes PostgreSQL
+
+Le portail et la passerelle se connectent avec `aimer_portal`. Le portail peut créer un schéma dans sa base pour ouvrir un établissement et migrer ses nouvelles tables. Les migrations générales et l’initialisation hospitalière utilisent une tâche distincte. Le rôle applicatif conserve un accès métier à plusieurs schémas de cette base. Les autorisations entre utilisateurs continuent donc à dépendre des contrôles du portail. [PostgreSQL, privilèges sur les bases, schémas et tables](https://www.postgresql.org/docs/19/ddl-priv.html)
+
+Le service de publication construit le catalogue avec `aimer_kb_writer`. L’API utilise `aimer_kb_reader` avec le droit de lecture dans `kb` et `omop`. Les tâches de veille et d’indexation partagent le rôle d’écriture. Le provisionnement applique les droits aux objets existants et configure les privilèges par défaut des futurs objets. Ces derniers dépendent du rôle qui crée la table. [PostgreSQL, privilèges par défaut](https://www.postgresql.org/docs/19/sql-alterdefaultprivileges.html)
+
+Avant la mise à niveau, sauvegarder les bases et le coffre. Pour un déploiement Compose manuel, attribuer trois valeurs aléatoires indépendantes à `PORTAL_DB_PASSWORD`, `KNOWLEDGE_WRITER_PASSWORD` et `KNOWLEDGE_READER_PASSWORD`. L’installateur crée ces secrets dans le coffre chiffré, y compris à la première utilisation d’un ancien coffre. Les scripts exécutés par `portal-db-roles` et `knowledge-db-roles` sont transactionnels et peuvent être rejoués. Sur une ancienne base du catalogue, le transfert de propriété cible les tables, vues et séquences de l’ancien administrateur dans les deux schémas du catalogue. Conserver la sauvegarde pour le retour arrière.
+
 #### Transport des passages privés
 
 Les clients de synthèse et d’embeddings résolvent une fois le nom configuré par l’opérateur. Ils vérifient toutes les réponses avant de contacter une adresse, conservent le nom dans l’en-tête HTTP et dans la vérification TLS, et désactivent redirections et proxys d’environnement. Par défaut, ils acceptent le bouclage, les réseaux IPv4 privés et les adresses IPv6 locales uniques. `WORKSPACE_OLLAMA_NETWORKS` permet de limiter ces plages au sous-réseau de l’établissement ou à une adresse précise. Pour un trajet entre machines, configurer une origine HTTPS dont le certificat est approuvé par le portail. [OWASP, validation DNS](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) · [HTTPX, extension SNI](https://www.python-httpx.org/advanced/extensions/#sni_hostname)

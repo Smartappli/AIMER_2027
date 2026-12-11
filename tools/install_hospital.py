@@ -210,7 +210,7 @@ def configure(state, args, *, supplied_token=None):
             (staging / "keys").mkdir(mode=0o700)
             for name in ("admin-password", "owner-password"):
                 credentials[name] = secrets.token_urlsafe(32)
-            for name in vault.SERVICE_KEYS:
+            for name in (*vault.SERVICE_KEYS, *vault.RUNTIME_KEYS):
                 credentials[name] = secrets.token_hex(10 if name == "RUSTFS_ACCESS_KEY" else 32)
             values["LITERATURE_LIVE"] = "0"
             if not local_domain(config):
@@ -258,6 +258,13 @@ def workshop_url(config):
 def compose(state, config):
     files: list[str] = []
     credentials = vault.credentials(state, config)
+    if config["mode"] == "standalone" and not set(vault.RUNTIME_KEYS).issubset(credentials):
+        with exclusive_change(state, "credentials-upgrade.lock"):
+            credentials = vault.credentials(state, config)
+            for name in vault.RUNTIME_KEYS:
+                if name not in credentials:
+                    credentials[name] = secrets.token_hex(32)
+            vault.seal(state, config, credentials)
     if vault.split_environment(state / "settings.env")[1]:
         raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
     env = {
@@ -325,9 +332,9 @@ def compose(state, config):
 
 
 @contextmanager
-def exclusive_change(state):
+def exclusive_change(state, filename="installer.lock"):
     # The OS releases the lock even if the installer is interrupted.
-    with open(state / "installer.lock", "a+b", opener=private_opener) as stream:
+    with open(state / filename, "a+b", opener=private_opener) as stream:
         try:
             if sys.platform == "win32":
                 import msvcrt
@@ -401,6 +408,7 @@ def run_operation(state, action, medical, progress):
         if standalone:
             progress("storage")
             run("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "rustfs")
+            run("run", "--rm", "--no-deps", "-T", "portal-db-roles")
             bootstrap = ["run", "--rm", "--no-deps", "-T", "bootstrap", "python", "manage.py"]
             progress("migrate")
             run(*bootstrap, "migrate_schemas", "--noinput")

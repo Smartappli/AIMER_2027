@@ -7,9 +7,9 @@ x-portal: &portal
   build: .
   environment: &portal-env
     PGHOST: postgres
-    PGUSER: postgres
+    PGUSER: aimer_portal
     PGDATABASE: postgres
-    PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    PGPASSWORD: ${PORTAL_DB_PASSWORD:?}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
     DJANGO_DEBUG: "0"
     OBJECT_ENDPOINT: http://rustfs:9000
@@ -85,9 +85,13 @@ x-review-central: &review-central
 services:
   migrate:
     <<: *portal
+    environment:
+      <<: *portal-env
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
     depends_on:
-      postgres: {condition: service_healthy}
+      portal-db-roles: {condition: service_completed_successfully}
   portal:
     <<: *portal
     ports: ["127.0.0.1:8000:8000"]
