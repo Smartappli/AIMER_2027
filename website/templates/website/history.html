@@ -32,6 +32,23 @@
         </table>
     </div>
     <h2>{% translate "Model cards" %}</h2>
-    <ul class="roster">{% for job in jobs %}<li><div><a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a><small>{{ job.get_state_display }} · {{ job.review_policy }}</small>
-        {% for site, item in job.review.sites.items %}{% if item.reasons %}<p>{{ site }} · {{ item.reasons|join:", " }}</p>{% endif %}{% endfor %}</div></li>{% endfor %}</ul>
+    <ul class="roster">
+        {% for job, votes, reasons in cards %}
+            <li><div>
+                <a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a>
+                <small>{% if job.review.decision == 'approved' %}{% translate "Approved for release" %}{% else %}{{ job.get_state_display }}{% endif %} · {{ job.review_policy }}</small>
+                <p>{% translate "Holdout warnings" %}</p>
+                <ul>
+                    {% for vote in votes %}
+                        <li><strong>{% if vote.confirmed %}{% translate "Quorum reached" %}{% else %}{% translate "Below quorum" %}{% endif %}</strong>
+                            · {{ vote.metric }} · {% translate "Hospital votes (recorded / required)" %} {{ vote.sites|length }} / {{ vote.quorum }} ·
+                            {{ vote.sites|join:", " }}</li>
+                    {% empty %}<li>{% translate "This report lists no holdout warning votes." %}</li>{% endfor %}
+                </ul>
+                {% for site, code, label in reasons %}
+                    <p>{{ site }} · {% if label %}{% translate label %} {% endif %}<code>{{ code }}</code></p>
+                {% endfor %}
+            </div></li>
+        {% endfor %}
+    </ul>
 {% endblock %}

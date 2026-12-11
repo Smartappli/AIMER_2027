@@ -8,10 +8,16 @@ from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from imaging.workshop_ml.review_evidence import DEVICE_SCORE, training_fields, valid_policy_digest
+from imaging.workshop_ml.review_evidence import (
+    DEVICE_SCORE,
+    holdout_votes,
+    training_fields,
+    valid_policy_digest,
+)
 
 from .imaging_views import require_owner
 from .models import ImagingJob
@@ -21,6 +27,11 @@ FIELD = ((2, 2, 95, True), (5, 1, 84, True), (4, 4, 72, True), (1, 5, 36, True),
 HOSPITAL_DICE = (("Alpha", 91, 90), ("Beta", 88, 88), ("Gamma", 89, 76))
 RUNS = (("A", "v1", 4, 10), ("B", "v1", 2, 10), ("C", "v2", 1, 8))
 STEPS = ("count", "release", "benchmark")
+REASON_LABELS = {
+    "update_norm": gettext_noop("The model update exceeded the site's limit."),
+    "insufficient_reference": gettext_noop("The reference data were insufficient for evaluation."),
+    "unverifiable": gettext_noop("The evaluator could not verify the evidence."),
+}
 
 
 @login_required
@@ -124,6 +135,18 @@ def comparisons(jobs):
     return list(reversed(rows))
 
 
+def review_reasons(sites):
+    for site, entry in sorted(sites.items()):
+        for code in entry.get("reasons", ()):
+            if code.startswith("regression."):
+                label = gettext_noop("Performance on this device exceeded the permitted loss.")
+            elif code.startswith("corroborated."):
+                label = gettext_noop("The evaluator recorded a corroborated holdout warning.")
+            else:
+                label = REASON_LABELS.get(code, "")
+            yield site, code, label
+
+
 @login_required
 @never_cache
 @require_GET
@@ -137,8 +160,12 @@ async def history(request):
         .exclude(review={})
         .order_by("created", "pk")
     ]
+    cards = [
+        (job, holdout_votes(job.review["sites"]), review_reasons(job.review["sites"]))
+        for job in reversed(jobs)
+    ]
     return await sync_to_async(render)(
-        request, "website/history.html", {"rows": comparisons(jobs), "jobs": reversed(jobs)}
+        request, "website/history.html", {"rows": comparisons(jobs), "cards": cards}
     )
 
 
@@ -160,7 +187,7 @@ async def card(request, pk):
         evidence.append(
             {
                 k: entry[k]
-                for k in ("metrics", "reasons", "policy_digest", "data_version")
+                for k in ("metrics", "reasons", "holdout_warnings", "policy_digest", "data_version")
                 if k in entry
             }
             | {"site": site}
@@ -169,6 +196,9 @@ async def card(request, pk):
         "release decision": report["decision"],
         "operation": "aggregation" if job.aggregate else job.task,
     }
+    for vote in holdout_votes(report["sites"]):
+        properties[f"holdout.{vote.code}.votes"] = len(vote.sites)
+        properties[f"holdout.{vote.code}.quorum"] = vote.quorum
     for field in training_fields(job.task, aggregate=job.aggregate):
         properties["configured local epochs" if field == "epochs" else field] = getattr(job, field)
     task_label = _("Agrégation") if job.aggregate else job.get_task_display()

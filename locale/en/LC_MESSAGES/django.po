@@ -1553,3 +1553,36 @@ msgstr "Recalculate comparison"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "This profile does not compare patient pseudonyms across partitions."
+
+msgid "Approved for release"
+msgstr "Approved for release"
+
+msgid "Holdout warnings"
+msgstr "Holdout warnings"
+
+msgid "Quorum reached"
+msgstr "Quorum reached"
+
+msgid "Below quorum"
+msgstr "Below quorum"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Hospital votes (recorded / required)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "This report lists no holdout warning votes."
+
+msgid "The model update exceeded the site's limit."
+msgstr "The model update exceeded the site's limit."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "The reference data were insufficient for evaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "The evaluator could not verify the evidence."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "Performance on this device exceeded the permitted loss."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "The evaluator recorded a corroborated holdout warning."

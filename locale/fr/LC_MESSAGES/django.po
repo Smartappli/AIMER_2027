@@ -1553,3 +1553,36 @@ msgstr "Recalculer la comparaison"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Ce profil ne compare pas les pseudonymes des patients entre partitions."
+
+msgid "Approved for release"
+msgstr "Diffusion autorisée"
+
+msgid "Holdout warnings"
+msgstr "Alertes sur le jeu de validation indépendant"
+
+msgid "Quorum reached"
+msgstr "Quorum atteint"
+
+msgid "Below quorum"
+msgstr "Quorum insuffisant"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Votes des hôpitaux (enregistrés / requis)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Ce rapport ne répertorie aucun vote d’alerte sur le jeu de validation indépendant."
+
+msgid "The model update exceeded the site's limit."
+msgstr "La mise à jour du modèle a dépassé la limite fixée par le site."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Les données de référence étaient insuffisantes pour l’évaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "L’évaluateur n’a pas pu vérifier les éléments du rapport."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "La baisse de performance sur cet appareil a dépassé la limite autorisée."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "L’évaluateur a enregistré une alerte corroborée sur le jeu de validation indépendant."

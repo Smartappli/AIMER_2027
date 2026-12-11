@@ -1553,3 +1553,36 @@ msgstr "Vergelijking opnieuw berekenen"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."
+
+msgid "Approved for release"
+msgstr "Goedgekeurd voor vrijgave"
+
+msgid "Holdout warnings"
+msgstr "Waarschuwingen op de onafhankelijke validatieset"
+
+msgid "Quorum reached"
+msgstr "Quorum bereikt"
+
+msgid "Below quorum"
+msgstr "Quorum niet bereikt"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Stemmen van ziekenhuizen (geregistreerd / vereist)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Dit rapport vermeldt geen stemmen voor waarschuwingen op de onafhankelijke validatieset."
+
+msgid "The model update exceeded the site's limit."
+msgstr "De modelupdate overschreed de limiet van de locatie."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Er waren onvoldoende referentiegegevens voor de beoordeling."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "De beoordelaar kon de onderbouwing niet verifiëren."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "De prestatiedaling op dit apparaat overschreed de toegestane grens."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "De beoordelaar registreerde een bevestigde waarschuwing op de onafhankelijke validatieset."
