@@ -28,7 +28,7 @@ from . import (
 )
 from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
-from .evidence import bound_studies, display_checks, metric_checks
+from .evidence import bound_studies, comparable_metrics, display_checks, metric_checks
 from .observability import trace_config
 from .request_budget import retrieval_deadline
 from .retrieval import CatalogUnavailable, retrieve
@@ -409,15 +409,24 @@ async def recommend_models(context):
                 generation_status = (
                     "warming" if resident and ollama.retryable_error(exc) else "unavailable"
                 )
-    if context.get("study_query"):
+    checks = context.get("metric_checks", {})
+    if study_query := context.get("study_query"):
         advice = await kag.agent.ainvoke(context)
         route = "kag"
+        comparisons = comparable_metrics(
+            matches,
+            checks,
+            studies=(item["study"] for item in advice["candidates"]),
+            include_metric=study_query.includes_metric,
+        )
     else:
         advice = adviser.shortlist(context, matches)
         route = "rag"
+        comparisons = comparable_metrics(matches, checks) if advice["candidates"] else []
     return display_checks(
         {
             "guidance": guidance,
+            "metric_comparisons": comparisons,
             "advice": advice,
             "route": route,
             **({"cag_status": context["cag_status"]} if "cag_status" in context else {}),
@@ -431,7 +440,7 @@ async def recommend_models(context):
             "vector_status": context["vector_status"],
             "generation_status": generation_status,
         },
-        context.get("metric_checks", {}),
+        checks,
     )
 
 

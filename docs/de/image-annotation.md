@@ -43,3 +43,9 @@ Die Konvertierung behält das Pixelraster der Schicht bei und erzeugt eine 8-Bit
 - **Pinsel oder zusammenhängender Bereich?** Bei unregelmäßigen Rändern oder benachbartem Gewebe ähnlicher Helligkeit eignet sich der Pinsel. Die Bereichsauswahl vergleicht die Pixelhelligkeit mit der des Startpunkts und folgt den Nachbarpixeln oben, unten, links und rechts. Die gefundene Kontur hängt von Startpunkt, Darstellung und Toleranz ab. Prüfen Sie sie, bevor Sie die Maske für das Training verwenden.
 - **Tastatur** — wechseln Sie mit Tab zum Bild, gehen Sie mit den Pfeiltasten je einen Pixel weiter und malen, löschen oder wählen Sie den Startpunkt mit der Leertaste. Für einen Rahmen markieren Sie beide gegenüberliegenden Ecken mit der Leertaste.
 - **Zählformat** — jede YOLO-Zeile enthält `class x_center y_center width height` mit auf die Bildgröße normierten Koordinaten. Alle Rahmen verwenden Klasse `0`. Eine leere Datei bezeichnet null annotierte Objekte. Führen Sie diese Klasse im Datensatz auf und trennen Sie Bilder, Masken und Rahmen in eigene Ordner. [Trainingsdaten vorbereiten](federation.md) · [Ergebnis prüfen](model-validation.md)
+
+## Zählannotation fortsetzen
+
+Öffnen Sie dasselbe PNG und wählen Sie unter **YOLO-Zählrahmen öffnen** die zugehörige Textdatei (höchstens 8 MiB). Jede gültige Zeile ergibt einen Rahmen im aktuellen Bild. Prüfen Sie Bild und Dateinamen gemeinsam, da die Textdatei keine Bildkennung enthält. Der Import ersetzt alle Rahmen in einem rückgängig machbaren Schritt und erhält die Maske. Eine leere Datei entfernt die Rahmen. Bei einer ungültigen Zeile zeigt der Editor deren Nummer an und behält die bisherigen Rahmen.
+
+Die Koordinaten folgen dem Ultralytics-Detektionsformat. Der Editor unterstützt die einzelne Zählklasse `0` und erhält beim erneuten Export die eingelesenen normierten Koordinaten. [Ultralytics-Datenformat für Objekterkennung](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)

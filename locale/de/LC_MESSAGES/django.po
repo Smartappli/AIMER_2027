@@ -1408,3 +1408,28 @@ msgstr "Ausgewählte Textstellen"
 
 msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
 msgstr "30,08 % IoU für das U-Net-Referenzmodell bei der Polypensegmentierung auf ASU–Mayo."
+
+msgid "Results by study"
+msgstr "Ergebnisse nach Studie"
+
+msgid "Catalogue model"
+msgstr "Katalogmodell"
+
+msgid "Model as published"
+msgstr "Modellbezeichnung in der Publikation"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Tabelle %(table)s, Seite %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "YOLO-Zählrahmen öffnen"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Ungültiger YOLO-Rahmen der Klasse 0 in Zeile"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "Die YOLO-Labeldatei darf höchstens 8 MiB groß sein."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"

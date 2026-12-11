@@ -155,7 +155,8 @@ class WorkshopBrowserTests(TransactionTestCase):
         )
         self.assertEqual(metrics, [192, 128, [0, 255], 255, 0])
         await page.locator("#annotation-undo").click()
-        page.on("dialog", lambda dialog: dialog.accept())
+        dismiss = False
+        page.on("dialog", lambda dialog: dialog.dismiss() if dismiss else dialog.accept())
         await page.locator("#annotation-mask").set_input_files(await mask.path())
         await expect(page.locator("#annotation [role=alert]")).to_be_empty()
         await page.locator("#annotation-tool").select_option("box")
@@ -173,6 +174,52 @@ class WorkshopBrowserTests(TransactionTestCase):
         self.assertAlmostEqual(float(row[3]), 2 / 192)
         await page.locator("#annotation-undo").click()
         await expect(page.locator("#annotation-count")).to_have_text("0")
+
+        labels = page.locator("#annotation-labels")
+        count = page.locator("#annotation-count")
+        error = page.locator("#annotation [role=alert]")
+        exported = Path(await boxes.path()).read_bytes()
+
+        def label_file(content):
+            return {"name": "sample.txt", "mimeType": "text/plain", "buffer": content}
+
+        await labels.set_input_files(label_file(exported))
+        await expect(count).to_have_text("1")
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-boxes").click()
+        self.assertEqual(Path(await (await downloading.value).path()).read_bytes(), exported)
+
+        # A full-image box and a fractional box touching the upper-left edge.
+        edges = b"0 0.5 0.5 1 1\r\n0 0.00005 0.00005 0.0001 0.0001\r\n"
+        await labels.set_input_files(label_file(edges))
+        await expect(count).to_have_text("2")
+        for line, invalid in enumerate(
+            (b"1 .5 .5 .2 .2", b"0 .95 .5 .2 .2", b"0 NaN .5 .1 .1", b"0 .5 .5 0 .1"), 3
+        ):
+            await labels.set_input_files(label_file(edges + b"\n" * (line - 3) + invalid))
+            await expect(error).to_contain_text(f"ligne {line}")
+            await expect(count).to_have_text("2")
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-boxes").click()
+        after_error = Path(await (await downloading.value).path()).read_bytes()
+        self.assertEqual(after_error.splitlines(), edges.splitlines())
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-export").click()
+        self.assertEqual(
+            Path(await (await downloading.value).path()).read_bytes(),
+            Path(await mask.path()).read_bytes(),
+        )
+
+        await labels.set_input_files(label_file(b""))
+        await expect(count).to_have_text("0")
+        await expect(error).to_be_empty()
+        await page.locator("#annotation-undo").click()
+        await expect(count).to_have_text("2")
+        dismiss = True
+        async with page.expect_event("dialog"):
+            await labels.set_input_files(label_file(b""))
+        await expect(count).to_have_text("2")
+        dismiss = False
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")

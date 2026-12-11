@@ -43,3 +43,9 @@ Conversion preserves the pixel grid of the selected plane and produces an 8-bit 
 - **Brush or connected region?** Use a brush for an irregular boundary or similarly coloured neighbouring tissue. The assisted tool compares the brightness of each pixel to the starting pixel and follows up/down/left/right neighbours. The result depends on the seed, display scaling and tolerance. Review each boundary before using it as a training label.
 - **Keyboard** — focus the canvas with Tab, move one pixel using the arrows and press Space to paint, erase or pick a seed. In box mode, mark the first and opposite corners with Space.
 - **Counting format** — each YOLO row is `class x_center y_center width height`, normalized to the image dimensions. All boxes use class `0`; an empty file means zero annotated objects. Include this class in your dataset’s label list. Keep the image, mask and boxes in separate directories. [Prepare a training dataset](federation.md) · [Evaluate a result](model-validation.md)
+
+## Resume counting annotations
+
+Open the same PNG, then choose **Open YOLO counting boxes** and its label file (up to 8 MiB). Each accepted row becomes one box on the current image. Check the image and filename together because the text file contains no image identifier. Import replaces all boxes in one undoable edit and preserves the mask. An empty file clears the boxes. If a row is invalid, the editor shows its line number and keeps the existing boxes.
+
+Coordinates use the Ultralytics detection format. This editor supports the single counting class `0` and keeps the original normalized coordinates of imported boxes when you export them again. [Ultralytics detection dataset format](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)

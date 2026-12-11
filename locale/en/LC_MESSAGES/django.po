@@ -1408,3 +1408,28 @@ msgstr "Selected excerpts"
 
 msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
 msgstr "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+
+msgid "Results by study"
+msgstr "Results by study"
+
+msgid "Catalogue model"
+msgstr "Catalogue model"
+
+msgid "Model as published"
+msgstr "Model as published"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Table %(table)s, page %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "Open YOLO counting boxes"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Invalid class-0 YOLO box on line"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "The YOLO label file must be 8 MiB or smaller."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "Replace the unexported counting boxes?"
