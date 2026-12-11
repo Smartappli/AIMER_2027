@@ -1270,6 +1270,9 @@ msgstr "Effacer une partie du masque"
 msgid "Box one object for counting"
 msgstr "Encadrer un objet à compter"
 
+msgid "Mask opacity"
+msgstr "Opacité du masque"
+
 msgid "Brush diameter in image pixels"
 msgstr "Diamètre du pinceau en pixels de l’image"
 
@@ -1434,6 +1437,12 @@ msgstr "Modèle dans la publication"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tableau %(table)s, page %(page)s"
 
+msgid "Box number in export order"
+msgstr "Numéro du cadre dans l’ordre d’export"
+
+msgid "Remove selected box"
+msgstr "Supprimer le cadre sélectionné"
+
 msgid "Open YOLO counting boxes"
 msgstr "Ouvrir des cadres de comptage YOLO"
 
@@ -1502,6 +1511,45 @@ msgstr "Aucun pseudonyme commun trouvé parmi les valeurs fournies."
 
 msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
 msgstr "Certains cas n’ont pas de pseudonyme. Leur présence dans plusieurs partitions reste inconnue."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarisez le masque 16 bits dans sa profondeur d’origine, puis enregistrez un PNG 8 bits avec les valeurs 0 et 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Le masque doit contenir uniquement des pixels opaques en niveaux de gris."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Indéfini (les deux masques sont vides)"
+
+msgid "Compare two masks"
+msgstr "Comparer deux masques"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Masque de comparaison pour la même image (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Le masque de travail a changé. Recalculez la comparaison pour la mettre à jour."
+
+msgid "Working mask (pixels)"
+msgstr "Masque de travail (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Masque de comparaison (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "Dans les deux masques (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Uniquement dans le masque de travail (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Uniquement dans le masque de comparaison (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Coefficient de Dice"
+
+msgid "Recalculate comparison"
+msgstr "Recalculer la comparaison"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Ce profil ne compare pas les pseudonymes des patients entre partitions."

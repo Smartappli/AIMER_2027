@@ -83,6 +83,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     if site == "alpha":
                                         await self.check_task_forms(browser, context, port)
                                         await self.check_annotation(page, port)
+                                        await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
             finally:
@@ -165,9 +166,85 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(page.locator("#public-evidence")).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
 
+    async def check_mask_opacity(self, page):
+        source = await page.evaluate("""() => {
+            const image = document.createElement('canvas');
+            image.width = image.height = 16;
+            return image.toDataURL('image/png').split(',')[1];
+        }""")
+        await page.locator("#annotation-source").set_input_files(
+            {"name": "clear.png", "mimeType": "image/png", "buffer": base64.b64decode(source)}
+        )
+        canvas = page.locator("#annotation canvas")
+        await expect(canvas).to_be_visible()
+        await canvas.press("Space")
+        opacity = page.locator("#annotation-opacity")
+        pixel = "c => Array.from(c.getContext('2d').getImageData(8, 8, 1, 1).data)"
+        await opacity.press("End")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 166, 156, 255])
+        export = page.locator("#annotation-export")
+        async with page.expect_download() as solid:
+            await export.click()
+        await opacity.press("Home")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 0, 0, 0])
+        async with page.expect_download() as hidden:
+            await export.click()
+        self.assertEqual(
+            Path(await (await solid.value).path()).read_bytes(),
+            Path(await (await hidden.value).path()).read_bytes(),
+        )
+
+    async def check_stroke_replay(self, page):
+        canvas = page.locator("#annotation canvas")
+        tool = page.locator("#annotation-tool")
+        diameter = page.locator("#annotation-width")
+
+        async def export_mask():
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-export").click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        async def drag(points):
+            await canvas.scroll_into_view_if_needed()
+            bounds = await canvas.bounding_box()
+            for index, (x, y) in enumerate(points):
+                await page.mouse.move(
+                    bounds["x"] + (x + 0.5) * bounds["width"] / 192,
+                    bounds["y"] + (y + 0.5) * bounds["height"] / 128,
+                )
+                if index == 0:
+                    await page.mouse.down()
+            await page.mouse.up()
+
+        await diameter.fill("2")
+        await drag([(4, 4), (12, 5), (4, 5)])
+        painted = await export_mask()
+        await tool.select_option("erase")
+        self.assertEqual(await export_mask(), painted)
+        # Erase an angled stroke inside a solid foreground disk.
+        await tool.select_option("brush")
+        await diameter.fill("30")
+        await drag([(51, 49)])
+        disk = await export_mask()
+        await tool.select_option("erase")
+        await diameter.fill("2")
+        await drag([(48, 48), (56, 49), (48, 49)])
+        erased = await export_mask()
+        self.assertNotEqual(erased, disk)
+        await tool.select_option("brush")
+        self.assertEqual(await export_mask(), erased)
+        await drag([(110, 75)])
+        self.assertNotEqual(await export_mask(), erased)
+        await page.locator("#annotation-undo").click()
+        self.assertEqual(await export_mask(), erased)
+
     async def check_annotation(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+        await self.check_mask_opacity(page)
         await page.locator("#annotation-sample").click()
+        await self.check_stroke_replay(page)
+        await page.locator("#annotation-sample").click()
+        await expect(page.locator("#annotation-opacity")).to_have_value("52")
         canvas = page.locator("#annotation canvas")
         await page.locator("#annotation-tool").select_option("region")
         await canvas.click(position={"x": 61, "y": 42})
@@ -275,6 +352,70 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(count).to_have_text("2")
         dismiss = False
         await self.check_annotation_file_race(page, png)
+        await self.check_single_box_removal(page, png)
+
+    async def check_single_box_removal(self, page, png):
+        async def export(control):
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-" + control).click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        canvas = page.locator("#annotation canvas")
+        count = page.locator("#annotation-count")
+        number = page.locator("#annotation-box-number")
+        remove = page.locator("#annotation-remove-box")
+        undo = page.locator("#annotation-undo")
+        await page.locator("#annotation-sample").click()
+        await expect(number).to_be_disabled()
+        first = b"0 0.5000 0.5000 .250 .250\n"
+        second = b"0 .5 .5 .2500 .2500\n"
+        await page.locator("#annotation-labels").set_input_files(
+            {"name": "sample.txt", "mimeType": "text/plain", "buffer": first + second}
+        )
+        await expect(count).to_have_text("2")
+        await page.locator("#annotation-tool").select_option("box")
+        await canvas.focus()
+        await canvas.press("Space")
+        await canvas.press("ArrowRight")
+        await canvas.press("Space")
+        await expect(count).to_have_text("3")
+        rows = await export("boxes")
+        self.assertTrue(rows.startswith(first + second))
+        await page.locator("#annotation-tool").select_option("brush")
+        await canvas.press("Space")
+        painted = await export("export")
+        await number.focus()
+        plain = await canvas.evaluate("c => c.toDataURL()")
+        await number.fill("1")
+        self.assertNotEqual(await canvas.evaluate("c => c.toDataURL()"), plain)
+        await number.press("ArrowUp")
+        await expect(number).to_have_value("2")
+        await number.press("ArrowDown")
+        await number.press("Tab")
+        await expect(remove).to_be_focused()
+        await remove.press("Space")
+        await expect(count).to_have_text("2")
+        await expect(remove).to_be_disabled()
+        self.assertEqual(await export("boxes"), rows.removeprefix(first))
+        self.assertEqual(await export("export"), painted)
+        await undo.click()
+        await expect(number).to_have_value("1")
+        self.assertEqual(await export("boxes"), rows)
+        await number.fill("3")
+        await remove.click()
+        self.assertEqual(await export("boxes"), first + second)
+        # Replacing the painted mask preserves the independent box removal history.
+        await page.locator("#annotation-mask").set_input_files(png)
+        await page.wait_for_function(
+            """() => document.querySelector('#annotation canvas').getContext('2d')
+            .getImageData(61, 42, 1, 1).data[0] < 130"""
+        )
+        await undo.click()
+        self.assertEqual(await export("boxes"), rows)
+        self.assertEqual(await export("export"), png["buffer"])
+        await page.locator("#annotation-sample").click()
+        await expect(count).to_have_text("0")
+        await expect(number).to_be_disabled()
 
     async def check_annotation_file_race(self, page, png):
         # Hold reads until explicitly released, regardless of filesystem speed.
@@ -337,6 +478,129 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(count).to_have_text("0")
         await expect(labels).to_be_enabled()
         await expect(error).to_be_empty()
+
+    async def check_mask_comparison(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+
+        async def png(name, values):
+            encoded = await page.evaluate(
+                """values => {
+                    const c = document.createElement('canvas');
+                    c.width = values.length; c.height = 1;
+                    const ctx = c.getContext('2d');
+                    values.forEach((v, x) => {
+                        ctx.fillStyle = typeof v === 'string' ? v : 'rgb(' + v + ',' + v + ',' + v + ')';
+                        ctx.fillRect(x, 0, 1, 1);
+                    });
+                    return c.toDataURL('image/png').split(',')[1];
+                }""",
+                values,
+            )
+            return {"name": name, "mimeType": "image/png", "buffer": base64.b64decode(encoded)}
+
+        work = await png("work.png", [1, 255, 0, 0])
+        other = await png("other.png", [0, 255, 0, 255])
+        empty = await png("empty.png", [0, 0, 0, 0])
+        source = page.locator("#annotation-source")
+        await source.set_input_files(empty)
+        await expect(page.locator("#annotation-size")).to_have_text("4 × 1 px")
+        await page.locator("#annotation-mask").set_input_files(work)
+        await page.wait_for_function(
+            "() => document.querySelector('#annotation canvas').getContext('2d')"
+            ".getImageData(0,0,1,1).data[1] > 50"
+        )
+        await page.locator("#annotation-labels").set_input_files(
+            {"name": "boxes.txt", "mimeType": "text/plain", "buffer": b"0 .5 .5 1 1"}
+        )
+        await expect(page.locator("#annotation-count")).to_have_text("1")
+
+        async def exported_mask():
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-export").click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        before = await exported_mask()
+        compare_file = page.locator("#annotation-comparison")
+        await page.locator("details").filter(has=compare_file).locator("summary").click()
+        await compare_file.set_input_files(other)
+        results = page.locator("#annotation-comparison-results")
+        values = results.locator("dd")
+        await expect(values).to_have_text(["2", "2", "1", "1", "1", "0,5"])
+        self.assertEqual(await exported_mask(), before)
+        # Comparing did not add an undo entry, so undo removes the imported box.
+        await page.locator("#annotation-undo").click()
+        await expect(page.locator("#annotation-count")).to_have_text("0")
+        await expect(results).to_be_visible()
+        await page.locator("#annotation-tool").select_option("erase")
+        await page.locator("#annotation-width").fill("20")
+        await page.locator("#annotation canvas").focus()
+        await page.keyboard.press("Space")
+        await expect(results).to_be_hidden()
+        await expect(page.locator("#annotation-comparison-stale")).to_be_visible()
+        await page.locator("#annotation-compare").click()
+        await expect(values).to_have_text(["0", "2", "0", "0", "2", "0"])
+        await compare_file.set_input_files(empty)
+        await expect(values).to_have_text(
+            ["0", "0", "0", "0", "0", "Indéfini (les deux masques sont vides)"]
+        )
+        await compare_file.set_input_files(await png("wrong.png", [0, 0]))
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("dimensions")
+        for color in ("red", "transparent"):
+            await compare_file.set_input_files(await png("color.png", [color, 0, 0, 0]))
+            await expect(page.locator("#annotation [role=alert]")).to_contain_text("opaques")
+        await expect(results).to_be_visible()
+        await expect(page.locator("#annotation-comparison-name")).to_have_text("empty.png")
+        await expect(page.locator("#annotation-dice")).to_contain_text("Indéfini")
+        # A four-pixel grayscale PNG with 16-bit samples 0, 1, 255 and 65535.
+        high_depth = {
+            "name": "high-depth.png",
+            "mimeType": "image/png",
+            "buffer": base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAQAAAABEAAAAACMx4xSAAAAEUlEQVR4nGNgYGBgZPj//z8ABggC/8c8YAwAAAAASUVORK5CYII="
+            ),
+        }
+        await compare_file.set_input_files(high_depth)
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("16 bits")
+        await expect(page.locator("#annotation-comparison-name")).to_have_text("empty.png")
+        await page.locator("#annotation-mask").set_input_files(high_depth)
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("16 bits")
+        await page.locator("#annotation-undo").click()
+        self.assertEqual(await exported_mask(), before)
+        await compare_file.set_input_files(other)
+        await expect(values).to_have_text(["2", "2", "1", "1", "1", "0,5"])
+        await page.evaluate("""() => {
+            const decode = window.createImageBitmap;
+            window.createImageBitmap = (file, ...options) => file.name === 'slow.png'
+              ? new Promise(resolve => {
+                  window.finishComparison = () => decode(file, ...options).then(bitmap => {
+                      resolve(bitmap); return new Promise(done => setTimeout(done, 0));
+                  });
+              }) : decode(file, ...options);
+        }""")
+        await compare_file.set_input_files(other | {"name": "slow.png"})
+        await page.wait_for_function("() => typeof window.finishComparison === 'function'")
+        async with page.expect_download():
+            await page.locator("#annotation-boxes").click()
+        await page.locator("#annotation-sample").click()
+        await page.evaluate("window.finishComparison()")
+        await expect(results).to_be_hidden()
+        await expect(page.locator("#annotation-compare")).to_be_disabled()
+        await source.set_input_files(high_depth)
+        await expect(page.locator("#annotation-size")).to_have_text("4 × 1 px")
+        # A near-perfect overlap and a one-pixel overlap must not display as perfect or zero.
+        await source.set_input_files(await png("strip.png", [0] * 4096))
+        await expect(page.locator("#annotation-size")).to_have_text("4096 × 1 px")
+        await page.locator("#annotation-mask").set_input_files(
+            await png("left.png", [255] * 2048 + [0] * 2048)
+        )
+        await page.wait_for_function(
+            "() => document.querySelector('#annotation canvas').getContext('2d')"
+            ".getImageData(0,0,1,1).data[1] > 50"
+        )
+        await compare_file.set_input_files(await png("shorter.png", [255] * 2047 + [0] * 2049))
+        await expect(page.locator("#annotation-dice")).to_have_text(">0,999")
+        await compare_file.set_input_files(await png("right.png", [0] * 2047 + [255] * 2049))
+        await expect(page.locator("#annotation-dice")).to_have_text("<0,001")
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")

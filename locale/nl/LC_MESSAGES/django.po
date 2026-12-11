@@ -1270,6 +1270,9 @@ msgstr "Een deel van het masker wissen"
 msgid "Box one object for counting"
 msgstr "Eén te tellen object omkaderen"
 
+msgid "Mask opacity"
+msgstr "Dekking van het masker"
+
 msgid "Brush diameter in image pixels"
 msgstr "Penseeldiameter in beeldpixels"
 
@@ -1434,6 +1437,12 @@ msgstr "Modelnaam in de publicatie"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tabel %(table)s, pagina %(page)s"
 
+msgid "Box number in export order"
+msgstr "Kadernummer in de exportvolgorde"
+
+msgid "Remove selected box"
+msgstr "Geselecteerd kader verwijderen"
+
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-telkaders openen"
 
@@ -1502,6 +1511,45 @@ msgstr "Onder de opgegeven waarden is geen gedeeld pseudoniem gevonden."
 
 msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
 msgstr "Sommige gevallen hebben geen pseudoniem. Hun overlap kan niet worden beoordeeld."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binariseer het 16-bits masker op de oorspronkelijke bitdiepte en sla het op als een 8-bits PNG met de waarden 0 en 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Het masker mag alleen ondoorzichtige grijstinten bevatten."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Ongedefinieerd (beide maskers zijn leeg)"
+
+msgid "Compare two masks"
+msgstr "Twee maskers vergelijken"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Vergelijkingsmasker voor dezelfde afbeelding (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Het werkmasker is gewijzigd. Bereken de vergelijking opnieuw."
+
+msgid "Working mask (pixels)"
+msgstr "Werkmasker (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Vergelijkingsmasker (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "In beide maskers (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Alleen in het werkmasker (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Alleen in het vergelijkingsmasker (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Dice-coëfficiënt"
+
+msgid "Recalculate comparison"
+msgstr "Vergelijking opnieuw berekenen"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."
