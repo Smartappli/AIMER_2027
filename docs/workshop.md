@@ -27,6 +27,8 @@ For DICOM, the decoder applies modality rescaling and honours MONOCHROME1. Conve
 
 ## Train a segmentation model
 
+Choose a task in the workshop before entering its settings. Each task link opens its own form and works with a keyboard and with JavaScript disabled. Segmentation asks for paired files, instance counting accepts images or an enabled Orthanc source, local detector training asks for the enrolled dataset name, and federated training uses the study’s local data. After a rejected submission, check the message above the fields, keep or correct the displayed settings, and reselect any files you need. The forms place input instructions next to the relevant controls and give corrective feedback following the W3C WAI guidance. [Form instructions](https://www.w3.org/WAI/tutorials/forms/instructions/) · [User notifications](https://www.w3.org/WAI/tutorials/forms/notifications/)
+
 In **Imaging workshop**, select segmentation training, images, masks, encoder, decoder and epoch count. Albumentations applies the same spatial transform to image and mask and normalizes the image. SMP builds the network with a timm encoder. Training uses AdamW and binary cross-entropy with logits. Download the trained state dictionary in safetensors format. The form offers the tested training architectures. The scientific catalogue covers additional candidates. [timm encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP models](https://smp.readthedocs.io/en/latest/models.html) · [Joint transformations](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 ## Train and use an instance counter

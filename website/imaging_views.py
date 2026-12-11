@@ -126,6 +126,10 @@ async def workshop(request):
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
     tasks = available_tasks(request.tenant)
+    selected_task = (request.POST if request.method == "POST" else request.GET).get("task")
+    if selected_task not in dict(tasks):
+        selected_task = ImagingJob.Task.SEGMENT
+    uses_uploads = selected_task in (ImagingJob.Task.COUNT, ImagingJob.Task.SEGMENT)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
@@ -134,6 +138,9 @@ async def workshop(request):
             "capacity": await sync_to_async(compute.capacity)(request.tenant),
             "compute_choices": ImagingJob.Compute.choices,
             "tasks": tasks,
+            "selected_task": selected_task,
+            "submitted": request.POST,
+            "reselect_files": uses_uploads and bool(request.FILES),
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,

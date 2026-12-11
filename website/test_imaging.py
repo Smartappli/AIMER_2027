@@ -16,7 +16,7 @@ from django.template.loader import render_to_string
 from django.test import Client as Browser
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import gettext, override
 
 from . import jobs, storage
 from .models import ImagingJob, TenantActivity
@@ -305,7 +305,9 @@ class WorkshopTests(HospitalFixtures):
     def test_orthanc_descriptor_is_private_and_bound_to_the_authorized_hospital(self):
         uid = "-".join(["a" * 8] * 5)
         values = {"task": "count", "orthanc_id": uid, "orthanc_resource": "series"}
-        self.assertContains(self.owner.get("/workshop/"), "Orthanc")
+        self.assertContains(self.owner.get("/workshop/?task=count"), 'name="orthanc_id"')
+        self.assertNotContains(self.owner.get("/workshop/?task=segment"), 'name="orthanc_id"')
+        self.assertNotContains(self.second.get("/workshop/?task=count"), 'name="orthanc_id"')
         self.assertEqual(self.second.post("/workshop/", values).status_code, 400)
         self.assertEqual(
             self.owner.post("/workshop/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
@@ -360,6 +362,40 @@ class WorkshopTests(HospitalFixtures):
         self.assertEqual(async_to_sync(collect)(), b'{"count":3}')
         self.assertTrue(response.headers["Content-Disposition"].endswith('.json"'))
 
+    def test_failed_training_submission_keeps_its_parameters_and_requests_new_files(self):
+        parameters = {
+            "task": "segment",
+            "encoder": "resnet34",
+            "decoder": "fpn",
+            "compute_preference": "gpu",
+            "epochs": "7",
+        }
+        rejected = self.owner.post(
+            "/workshop/?task=count",
+            parameters | {"images": SimpleUploadedFile("slice.png", b"image")},
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertContains(rejected, "one matching mask", status_code=400)
+        self.assertContains(rejected, "Select the files again", status_code=400)
+        self.assertContains(rejected, '<option selected>resnet34</option>', status_code=400)
+        self.assertContains(rejected, '<option selected>fpn</option>', status_code=400)
+        self.assertContains(rejected, 'value="gpu" selected', status_code=400)
+        self.assertContains(rejected, 'value="7"', status_code=400)
+        self.assertNotContains(rejected, "slice.png", status_code=400)
+        self.assertFalse(ImagingJob.objects.exists())
+        response = self.owner.post(
+            "/workshop/",
+            parameters
+            | {
+                "images": SimpleUploadedFile("slice.png", b"image"),
+                "masks": SimpleUploadedFile("slice.png", b"mask"),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        job = ImagingJob.objects.get()
+        self.assertEqual((job.encoder, job.decoder, job.epochs), ("resnet34", "fpn", 7))
+        self.assertEqual(job.compute_preference, "gpu")
+
     def test_owner_switches_the_language_of_the_workshop(self):
         labels = {
             "fr": ("Workshop d’imagerie", "Comptage d’instances"),
@@ -374,6 +410,15 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(page, f'lang="{language}"')
             self.assertContains(page, f"<h1>{heading}</h1>", html=True)
             self.assertContains(page, label)
+            form = self.owner.get("/workshop/?task=federated")
+            with override(language):
+                advice = gettext(
+                    "Federated training uses the resnet18 encoder and unet decoder. "
+                    "The study images and masks stay on the institution’s worker."
+                )
+            self.assertContains(form, advice)
+            self.assertNotContains(form, 'type="file"')
+            self.assertNotContains(form, 'name="encoder"')
 
     def test_worker_resource_samples_follow_the_lease_and_owner_scope(self):
         self.upload()

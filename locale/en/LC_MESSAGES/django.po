@@ -1437,6 +1437,24 @@ msgstr "Table %(table)s, page %(page)s"
 msgid "Open YOLO counting boxes"
 msgstr "Open YOLO counting boxes"
 
+msgid "Select the files again before submitting."
+msgstr "Select the files again before submitting."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "For segmentation, upload 1 to 64 images and one matching mask per image."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "For counting, upload 1 to 64 images without masks."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Invalid class-0 YOLO box on line"
 
