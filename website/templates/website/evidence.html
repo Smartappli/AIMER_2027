@@ -40,6 +40,18 @@
                 {% if profile_state == "mask_grid" %}<p role="status">{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</p>
                 {% elif profile_state == "mixed_format" %}<p role="status">{% translate "Split the dataset by image format before choosing a pipeline." %}</p>
                 {% elif profile_state == "partial" or profile_state == "missing" %}<p role="status">{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</p>{% endif %}
+                {% if partition_audit %}
+                    <h3>{% translate "Patient overlap between partitions" %}</h3>
+                    <table>
+                        <thead><tr><th scope="col">{% translate "Data partition" %}</th><th scope="col">{% translate "Cases" %}</th><th scope="col">{% translate "Distinct pseudonyms" %}</th><th scope="col">{% translate "Cases without a pseudonym" %}</th></tr></thead>
+                        <tbody>{% for label, counts in partition_audit.rows %}<tr><th scope="row">{{ label }}</th><td>{{ counts.cases }}</td><td>{{ counts.patients }}</td><td>{{ counts.missing }}</td></tr>{% endfor %}</tbody>
+                    </table>
+                    <p>{% translate "Pseudonyms present in both partitions" %}</p>
+                    <ul>{% for left, right, count in partition_audit.pairs %}<li>{{ left }} / {{ right }} · {% if count is None %}{% translate "Not available" %}{% else %}{{ count }}{% endif %}</li>{% endfor %}</ul>
+                    {% if partition_audit.has_overlap %}<p>{% translate "Review the shared pseudonyms locally before interpreting model performance." %}</p>
+                    {% elif partition_audit.has_comparable_pairs %}<p>{% translate "No shared pseudonym was found among the values supplied." %}</p>{% endif %}
+                    {% if partition_audit.has_missing %}<p>{% translate "Some cases lack a pseudonym. Their overlap cannot be assessed." %}</p>{% endif %}
+                {% else %}<p>{% translate "This profile does not compare patient pseudonyms across partitions." %}</p>{% endif %}
             {% endif %}
             {% if workspace_answer %}{% include "website/library_citations.html" with answer=workspace_answer only %}{% endif %}
             {% if error %}<p role="alert">{{ error }}</p>{% endif %}

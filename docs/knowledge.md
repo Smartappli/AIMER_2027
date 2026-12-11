@@ -36,6 +36,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 
 The site profiler measures image counts, format, ranges of width, height and slice count, annotation coverage and image–mask grid alignment. It uses the same image readers and alignment check as segmentation training. The uploaded summary accepts only the versioned schema and numeric aggregates. The portal sends the derived image format, annotation category and review status to the catalogue. A mixed format, incomplete reference labels or misaligned masks prompts a data review before suggesting training candidates. Class names, paths, pixels and DICOM identifiers stay on site. Label correctness and cohort independence require separate assessment.
 
+#### Compare declared patient groups before modelling
+
+Use a separate manifest for each partition. Give each case a local text pseudonym in the `patient` field. Use the same pseudonym for the same person across all compared files. Supply either or both optional manifests.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Only the training images contribute to the existing format and annotation profile. For every supplied partition, the version 2 report adds the number of cases, distinct supplied pseudonyms and cases without a pseudonym. For each pair it counts the pseudonyms present in both. The catalogue displays these aggregates locally. Version 1 profiles remain readable.
+
+For example, two training images from patient `A` and one test image from `A` yield one shared pseudonym. A blank or absent pseudonym leaves the corresponding case unassessed. Matching is case-sensitive and ignores surrounding whitespace. Different pseudonyms for one person can hide overlap. This check compares declarations and does not establish cohort independence or create partitions. CLAIM asks authors to state the level at which data partitions are disjoint. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
+
 ## Watch, retrieve and index research PDFs
 
 PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)

@@ -42,6 +42,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 
 L’outil local mesure le nombre d’images, leurs formats, les plages de dimensions et de nombres de coupes, la couverture des annotations et l’alignement des masques sur les images. Il utilise les mêmes lecteurs et contrôles d’alignement que l’entraînement de segmentation. Le résumé transmis n’accepte que le schéma versionné et des données numériques agrégées. Le portail envoie au catalogue l’état `data_status` et la catégorie d’annotation déduite du profil, qui remplace celle du formulaire. Il remplace aussi le format du formulaire si le profil contient un seul format d’image. Des formats hétérogènes, des annotations incomplètes ou des masques mal alignés imposent d’examiner les données avant de recommander un modèle à entraîner. Les noms de classes, chemins de fichiers, pixels et identifiants DICOM restent sur place. L’exactitude des annotations et l’indépendance de la cohorte nécessitent des vérifications distinctes.
 
+#### Comparer les groupes de patients avant la modélisation
+
+Préparez un manifeste distinct par partition. Dans le champ `patient` de chaque cas, indiquez un pseudonyme local sous forme de texte. Employez le même pseudonyme pour une personne dans tous les fichiers comparés. Fournissez l’un des deux manifestes facultatifs ou les deux.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Les formats et annotations du profil portent sur les images d’entraînement. Pour chaque partition fournie, le rapport de version 2 ajoute les nombres de cas, de pseudonymes distincts et de cas sans pseudonyme. Pour chaque paire de partitions, il compte les pseudonymes communs. Le catalogue affiche ces agrégats localement. Les profils de version 1 restent lisibles.
+
+Par exemple, deux images d’entraînement du patient `A` et une image de test du patient `A` donnent un pseudonyme commun. Une valeur vide ou absente laisse le cas sans comparaison. La comparaison respecte la casse et ignore les espaces en début et fin de texte. Deux pseudonymes différents pour une même personne peuvent masquer un chevauchement. Le contrôle porte sur les déclarations. L’indépendance des cohortes et la création des partitions relèvent du protocole d’étude. CLAIM demande de préciser à quel niveau les partitions sont disjointes. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Suivre les publications, récupérer les PDF et les indexer

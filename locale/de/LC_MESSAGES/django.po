@@ -1448,3 +1448,42 @@ msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"
 
 msgid "Download the reviewed study card (JSON, English)"
 msgstr "Geprüfte Studienkarte herunterladen (JSON, Englisch)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patienten in mehreren Partitionen"
+
+msgid "Data partition"
+msgstr "Datenpartition"
+
+msgid "Cases"
+msgstr "Fälle"
+
+msgid "Distinct pseudonyms"
+msgstr "Verschiedene Pseudonyme"
+
+msgid "Cases without a pseudonym"
+msgstr "Fälle ohne Pseudonym"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validierung"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonyme in beiden Partitionen"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Prüfen Sie die gemeinsamen Pseudonyme vor Ort, bevor Sie die Modellleistung interpretieren."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Unter den angegebenen Werten wurde kein gemeinsames Pseudonym gefunden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Für einige Fälle fehlt ein Pseudonym. Ihre Überschneidung lässt sich nicht prüfen."
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dieses Profil vergleicht keine Patientenpseudonyme zwischen Partitionen."

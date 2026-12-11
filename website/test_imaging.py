@@ -706,6 +706,7 @@ class WorkshopTests(HospitalFixtures):
             )
             self.assertContains(result, "Width × height")
             self.assertContains(result, "Identify the labelled subset")
+            self.assertContains(result, "This profile does not compare patient pseudonyms")
             self.assertContains(result, path + "#page=2")
             self.assertContains(result, path + "?view=1#page=2")
             self.assertContains(result, "p. 2 · version v1")
@@ -735,6 +736,67 @@ class WorkshopTests(HospitalFixtures):
                 )
                 self.assertEqual(result.status_code, 400)
             self.assertEqual(len(sent), 1)
+
+    def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        overlaps = {"train_test": 1}
+        test_counts = {"cases": 2, "patients": 1, "missing": 1}
+        report = {
+            "version": 2,
+            "images": 3,
+            "formats": {"2d": 3, "slide": 0, "volume": 0},
+            "dimensions": {"width": [8, 8], "height": [8, 8], "planes": [1, 1]},
+            "annotations": {"masks": 3, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+            "partitions": {
+                "train": {"cases": 3, "patients": 2, "missing": 0},
+                "test": test_counts,
+            },
+            "overlaps": overlaps,
+        }
+        sent = []
+
+        def responder(req):
+            sent.append(json.loads(req.content))
+            return httpx.Response(200, json={"catalog_status": "ok"})
+
+        def post_profile():
+            return member.post(
+                "/modeles/",
+                {
+                    "goal": "segmentation",
+                    "profile": SimpleUploadedFile("summary.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+
+        real = httpx.AsyncClient
+        with patch(
+            "website.imaging_views.httpx.AsyncClient",
+            side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
+        ):
+            result = post_profile()
+            self.assertContains(result, "Training / Test · 1")
+            self.assertContains(result, "Review the shared pseudonyms locally")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            overlaps["train_test"] = 0
+            result = post_profile()
+            self.assertContains(result, "No shared pseudonym was found among the values supplied")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            test_counts.update(patients=0, missing=2)
+            result = post_profile()
+            self.assertContains(result, "Training / Test · Not available")
+            self.assertNotContains(result, "No shared pseudonym")
+            report["patient"] = "private identifier"
+            self.assertEqual(post_profile().status_code, 400)
+        expected = {
+            "goal": "segmentation",
+            "lang": "en",
+            "format": "2d",
+            "annotations": "masks",
+            "data_status": "ready",
+        }
+        self.assertEqual(sent, [expected, expected, expected])
 
     def test_pdf_gateway_failures_and_invalid_profile_cannot_start_a_search(self):
         member = self.login(self.alice, self.alpha_domain.domain)

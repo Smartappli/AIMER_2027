@@ -42,6 +42,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 
 Das lokale Profiling erfasst Bildanzahl, Format, Spannweiten der Breite, Höhe und Schichtzahl sowie Abdeckung durch Annotationen und Ausrichtung von Bildern und Masken. Es nutzt dieselben Leser und Ausrichtungsprüfungen wie das Segmentierungstraining. Beim Upload akzeptiert das Portal nur das versionierte Schema mit numerischen Aggregaten. Für die Kataloganfrage bestimmt das Profil die Annotationskategorie und den Prüfstatus. Es überschreibt die Formatwahl im Formular, wenn die Bilder ein einziges Format haben. Gemischte Formate, unvollständige Referenzannotation oder verschobene Masken lösen eine Aufforderung zur Datenprüfung aus. Klassennamen, Pfade, Pixel und DICOM-Kennungen bleiben vor Ort. Korrektheit der Annotationen und Unabhängigkeit der Kohorte müssen gesondert beurteilt werden.
 
+#### Patientengruppen vor der Modellierung vergleichen
+
+Verwenden Sie für jede Partition ein eigenes Manifest. Tragen Sie für jeden Fall ein lokales Pseudonym als Text im Feld `patient` ein. Verwenden Sie für dieselbe Person in allen verglichenen Dateien dasselbe Pseudonym. Geben Sie eines oder beide der optionalen Manifeste an.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Die Angaben zu Formaten und Annotationen beziehen sich auf die Trainingsbilder. Der Bericht in Version 2 ergänzt für jede angegebene Partition die Anzahl der Fälle, der verschiedenen angegebenen Pseudonyme und der Fälle ohne Pseudonym. Für jedes Partitionspaar zählt er die gemeinsamen Pseudonyme. Der Katalog zeigt diese aggregierten Angaben lokal an. Profile der Version 1 bleiben lesbar.
+
+Zwei Trainingsbilder und ein Testbild von Patient `A` ergeben beispielsweise ein gemeinsames Pseudonym. Bei einem fehlenden oder leeren Pseudonym lässt sich die Überschneidung für diesen Fall nicht bestimmen. Der Vergleich unterscheidet Groß- und Kleinschreibung und ignoriert Leerraum am Anfang und Ende. Verschiedene Pseudonyme für dieselbe Person können eine Überschneidung verdecken. Die Prüfung vergleicht die Angaben in den Manifesten. Für die Aufteilung und die Beurteilung der Unabhängigkeit der Kohorten ist das Studienprotokoll maßgeblich. CLAIM verlangt die Angabe der Ebene, auf der die Partitionen voneinander getrennt sind. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren

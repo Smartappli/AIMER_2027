@@ -1448,3 +1448,42 @@ msgstr "Replace the unexported counting boxes?"
 
 msgid "Download the reviewed study card (JSON, English)"
 msgstr "Download the reviewed study card (JSON, English)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patient overlap between partitions"
+
+msgid "Data partition"
+msgstr "Data partition"
+
+msgid "Cases"
+msgstr "Cases"
+
+msgid "Distinct pseudonyms"
+msgstr "Distinct pseudonyms"
+
+msgid "Cases without a pseudonym"
+msgstr "Cases without a pseudonym"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validation"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonyms present in both partitions"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Review the shared pseudonyms locally before interpreting model performance."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "No shared pseudonym was found among the values supplied."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Some cases lack a pseudonym. Their overlap cannot be assessed."
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "This profile does not compare patient pseudonyms across partitions."

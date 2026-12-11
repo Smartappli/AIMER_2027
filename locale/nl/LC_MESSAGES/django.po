@@ -1448,3 +1448,42 @@ msgstr "De nog niet geëxporteerde telkaders vervangen?"
 
 msgid "Download the reviewed study card (JSON, English)"
 msgstr "Gecontroleerde studiekaart downloaden (JSON, Engels)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patiënten in meerdere partities"
+
+msgid "Data partition"
+msgstr "Datapartitie"
+
+msgid "Cases"
+msgstr "Gevallen"
+
+msgid "Distinct pseudonyms"
+msgstr "Unieke pseudoniemen"
+
+msgid "Cases without a pseudonym"
+msgstr "Gevallen zonder pseudoniem"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validatie"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudoniemen in beide partities"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Controleer de gedeelde pseudoniemen lokaal voordat u de modelprestaties interpreteert."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Onder de opgegeven waarden is geen gedeeld pseudoniem gevonden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Sommige gevallen hebben geen pseudoniem. Hun overlap kan niet worden beoordeeld."
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."

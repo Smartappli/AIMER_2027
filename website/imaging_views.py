@@ -372,6 +372,25 @@ def generation_pending(answer):
     )
 
 
+def partition_display(profile):
+    if not profile or "partitions" not in profile:
+        return None
+    labels = {"train": _("Training"), "validation": _("Validation"), "test": _("Test")}
+    partitions, overlaps = profile["partitions"], profile["overlaps"]
+    pairs = []
+    for a, b in profile_summary.partition_pairs(partitions):
+        comparable = partitions[a]["patients"] and partitions[b]["patients"]
+        count = overlaps[f"{a}_{b}"] if comparable else None
+        pairs.append((labels[a], labels[b], count))
+    return {
+        "rows": [(label, partitions[name]) for name, label in labels.items() if name in partitions],
+        "pairs": pairs,
+        "has_comparable_pairs": any(count is not None for _, _, count in pairs),
+        "has_missing": any(row["missing"] for row in partitions.values()),
+        "has_overlap": any(overlaps.values()),
+    }
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -487,6 +506,7 @@ async def evidence(request):
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,
+            "partition_audit": partition_display(profile),
             "profile_state": profile_state,
             "language_next": request.path,
         },
