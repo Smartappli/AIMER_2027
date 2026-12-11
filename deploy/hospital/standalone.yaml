@@ -17,8 +17,6 @@ x-portal: &portal
     MEDICAL_KEYRING: /keys/registry.json
     HOSPITAL_WORKER_TOKENS_FILE: /run/secrets/worker_map
     KNOWLEDGE_URL: http://knowledge:8010
-    QDRANT_URL: http://qdrant:6333
-    QDRANT_API_KEY: ${QDRANT_API_KEY:?}
     WORKSPACE_OLLAMA_NETWORKS: ${WORKSPACE_OLLAMA_NETWORKS:-}
     WORKSPACE_EMBEDDING_URL: ${WORKSPACE_EMBEDDING_URL:-}
     WORKSPACE_SYNTHESIS_URL: ${WORKSPACE_SYNTHESIS_URL:-}
@@ -52,7 +50,13 @@ services:
       retries: 12
   portal:
     <<: *portal
+    networks: [default, workspace-index]
+    environment:
+      <<: *portal-env
+      WORKSPACE_QDRANT_URL: http://workspace-qdrant:6333
+      WORKSPACE_QDRANT_API_KEY: ${WORKSPACE_QDRANT_API_KEY:?}
     depends_on:
+      workspace-qdrant: {condition: service_started}
       portal-db-roles: {condition: service_completed_successfully}
     build: .
     restart: unless-stopped

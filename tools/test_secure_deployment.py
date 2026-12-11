@@ -26,6 +26,7 @@ class SecureDeploymentTests(unittest.TestCase):
             )
             env = dict(os.environ)
             env.update({k: "synthetic" for k in names})
+            env.update(QDRANT_API_KEY="test-catalog", WORKSPACE_QDRANT_API_KEY="test-private")
             overrides = ("MODEL_REVIEW_SITES", "HOSPITAL_WORKER_TOKENS", "REVIEW_ENDPOINTS")
             for variable in overrides:
                 env.pop(variable, None)
@@ -56,6 +57,13 @@ class SecureDeploymentTests(unittest.TestCase):
                 return json.loads(result.stdout)["services"]
 
             central = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
+            self.assertEqual(
+                central["portal"]["environment"]["WORKSPACE_QDRANT_API_KEY"], "test-private"
+            )
+            self.assertNotIn("QDRANT_API_KEY", central["portal"]["environment"])
+            self.assertEqual(central["knowledge"]["environment"]["QDRANT_API_KEY"], "test-catalog")
+            self.assertNotIn("workspace-index", central["knowledge"]["networks"])
+            self.assertEqual(set(central["workspace-qdrant"]["networks"]), {"workspace-index"})
             demo_sites = {"alpha", "beta", "gamma"}
             self.assertEqual(central["portal"]["environment"]["PGUSER"], "aimer_portal")
             self.assertEqual(central["object-gateway"]["environment"]["PGUSER"], "aimer_portal")

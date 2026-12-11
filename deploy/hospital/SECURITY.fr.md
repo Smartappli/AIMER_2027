@@ -28,6 +28,12 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Migration des index vectoriels
+
+Compose affecte au portail une instance `workspace-qdrant`, un volume et une clé dédiés. Seuls le portail et cette instance rejoignent le réseau interne `workspace-index`. La bibliographie conserve son instance et ses collections versionnées. L’indexation privée crée au besoin les collections lexicales et sémantiques. Qdrant réserve la création de collections au droit de gestion, ce qui motive la séparation des instances. [Qdrant, droits de gestion des collections](https://qdrant.tech/documentation/security/#table-of-access)
+
+Pour migrer un site existant, suspendre les ajouts de documents privés, sauvegarder PostgreSQL, les clés médicales et l’ancien volume Qdrant, puis démarrer les nouveaux services. En Compose manuel, fournir une valeur aléatoire distincte pour `WORKSPACE_QDRANT_API_KEY`. Exécuter `docker compose exec -T portal python manage.py sync_workspace_knowledge --rebuild` avec le service de clés disponible. Une erreur laisse des sources en attente. Relancer la commande sans `--rebuild` pour reprendre. Vérifier la recherche et les citations avec un compte habilité avant de rouvrir les écritures. L’ancienne instance conserve les anciens index privés jusqu’à leur retrait par l’administrateur après validation de la migration et de la sauvegarde.
+
 #### Comptes PostgreSQL
 
 Le portail et la passerelle se connectent avec `aimer_portal`. Le portail peut créer un schéma dans sa base pour ouvrir un établissement et migrer ses nouvelles tables. Les migrations générales et l’initialisation hospitalière utilisent une tâche distincte. Le rôle applicatif conserve un accès métier à plusieurs schémas de cette base. Les autorisations entre utilisateurs continuent donc à dépendre des contrôles du portail. [PostgreSQL, privilèges sur les bases, schémas et tables](https://www.postgresql.org/docs/19/ddl-priv.html)

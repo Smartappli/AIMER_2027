@@ -55,8 +55,13 @@ MODEL_REVIEW_TOKEN = os.environ.get("MODEL_REVIEW_TOKEN", "")
 MODEL_REVIEW_POLICY = os.environ.get("MODEL_REVIEW_POLICY", "v1")
 MODEL_REVIEW_SITES = tuple(os.environ.get("MODEL_REVIEW_SITES", "alpha,beta,gamma").split(","))
 KNOWLEDGE_URL = os.environ.get("KNOWLEDGE_URL", "http://127.0.0.1:8010")
-WORKSPACE_QDRANT_URL = os.environ.get("QDRANT_URL", "")
-WORKSPACE_QDRANT_KEY = os.environ.get("QDRANT_API_KEY", "")
+if "WORKSPACE_QDRANT_URL" in os.environ:
+    WORKSPACE_QDRANT_URL = os.environ["WORKSPACE_QDRANT_URL"]
+    WORKSPACE_QDRANT_KEY = os.environ.get("WORKSPACE_QDRANT_API_KEY", "")
+else:
+    # Native installations using the original pair can migrate both settings together.
+    WORKSPACE_QDRANT_URL = os.environ.get("QDRANT_URL", "")
+    WORKSPACE_QDRANT_KEY = os.environ.get("QDRANT_API_KEY", "")
 WORKSPACE_VECTOR_COLLECTION = "aimer_workspace_passages_v1"
 WORKSPACE_OLLAMA_NETWORKS = os.environ.get("WORKSPACE_OLLAMA_NETWORKS", "")
 WORKSPACE_EMBEDDING_URL = os.environ.get("WORKSPACE_EMBEDDING_URL", "")
