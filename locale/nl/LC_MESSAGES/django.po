@@ -603,8 +603,8 @@ msgstr "Validatiegeschiedenis"
 msgid "Reading the results"
 msgstr "Resultaten interpreteren"
 
-msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy."
-msgstr "Hogere waarden voor Dice en recall en een lagere gemiddelde absolute fout (MAE) wijzen op betere prestaties. De vorige run is de laatste eerdere meting van een kandidaat met hetzelfde profiel, ziekenhuis, apparaat, dezelfde metriek en hetzelfde validatiebeleid."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Hogere waarden voor Dice en recall en een lagere gemiddelde absolute fout (MAE) wijzen op betere prestaties. De aanmaaktijd van de taak bepaalt de volgorde. De vergelijking gebruikt de voorafgaande run met een kandidaatwaarde voor hetzelfde profiel, ziekenhuis, apparaat, dezelfde metriek en hetzelfde validatiebeleid."
 
 msgid "Not available"
 msgstr "Niet beschikbaar"

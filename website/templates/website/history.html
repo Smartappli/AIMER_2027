@@ -3,7 +3,7 @@
 {% block title %}{% translate "Validation history" %}{% endblock %}
 {% block content %}
     <header class="page-heading"><a href="{% url 'website:workshop' %}">{% translate "Imaging workshop" %}</a><h1>{% translate "Validation history" %}</h1></header>
-    <details><summary>{% translate "Reading the results" %}</summary><p>{% translate "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy." %}</p></details>
+    <details><summary>{% translate "Reading the results" %}</summary><p>{% translate "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy." %}</p></details>
     {% translate "Not available" as unavailable %}
     <div class="history-measurements">
         <table>
