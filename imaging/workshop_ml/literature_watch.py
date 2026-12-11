@@ -17,6 +17,43 @@ from . import agents, article_sources, evidence, guardrails, literature, pdf_lib
 LOG = logging.getLogger(__name__)
 
 
+def seed_catalog(db, sources):
+    """Enrol public catalogue identifiers once, keeping the state of known downloads."""
+    reviewed = {
+        card["publication_id"]: card["version"] for card in evidence.approved_cards().values()
+    }
+    rows = db.execute(
+        """SELECT p.pid,p.title,p.metadata->>'version',p.metadata->>'doi'
+           FROM kb.paper p WHERE NOT EXISTS (SELECT 1 FROM kb.literature_watch w WHERE w.pid=p.pid)
+           ORDER BY p.pid"""
+    )
+    pending = []
+    for pid, title, version, reported_doi in rows:
+        if not guardrails.safe_title(title):
+            continue
+        doi = normalize_doi(reported_doi)
+        revision = ""
+        if article_sources.ARXIV.fullmatch(pid):
+            if "arxiv" not in sources:
+                continue
+            version = version or reviewed.get(pid) or ""
+            if article_sources.VERSION.fullmatch(version):
+                revision = version
+        elif pid.startswith("https://doi.org/") and (doi := normalize_doi(pid)):
+            pid = "https://doi.org/" + quote(doi, safe="/")
+        elif not article_sources.PMID.fullmatch(pid) or not {"pubmed", "europepmc"}.intersection(
+            sources
+        ):
+            continue
+        pending.append((pid, title, revision, doi))
+    with db.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO kb.literature_watch(pid,title,revision,doi) VALUES (%s,%s,%s,%s)
+               ON CONFLICT(pid) DO NOTHING""",
+            pending,
+        )
+
+
 def queue_revision(db, pid, revision):
     db.execute(
         """UPDATE kb.literature_watch SET revision=%s,status='queued',next_attempt=now(),
@@ -162,9 +199,14 @@ def check_arxiv(db, client):
 
 
 def fetch_one(db, client):
-    row = db.execute("""SELECT w.pid,w.revision,w.doi,w.title FROM kb.literature_watch w WHERE status IN ('queued','unavailable')
-                      AND NOT EXISTS (SELECT 1 FROM kb.retracted_literature r WHERE r.pid=w.pid)
-                      AND next_attempt<=now() ORDER BY next_attempt,pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""").fetchone()
+    row = db.execute(
+        """SELECT w.pid,w.revision,w.doi,w.title FROM kb.literature_watch w
+           WHERE status IN ('queued','unavailable') AND next_attempt<=now()
+           AND (w.revision<>'' OR w.pid !~ %s)
+           AND NOT EXISTS (SELECT 1 FROM kb.retracted_literature r WHERE r.pid=w.pid)
+           ORDER BY next_attempt,(pid LIKE 'pmid:%%') DESC,pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""",
+        ("^" + article_sources.ARXIV.pattern + "$",),
+    ).fetchone()
     if not row:
         return False
     pid, revision, doi, title = row
@@ -230,21 +272,12 @@ def index_one(db):
 def cycle(topics, limit):
     if os.getenv("LITERATURE_LIVE", "1") != "1":
         return
+    sources = literature.enabled_sources()
     with terminology.connect() as db:
         terminology.begin_update(db)
-        with db.cursor() as cur:
-            cur.executemany(
-                """INSERT INTO kb.literature_watch(pid,revision,title) SELECT pid,%s,title FROM kb.paper WHERE pid=%s
-                ON CONFLICT(pid) DO NOTHING""",
-                sorted(
-                    {
-                        (card["version"], card["publication_id"])
-                        for card in evidence.approved_cards().values()
-                    }
-                ),
-            )
-    discover(topics)
-    sources = literature.enabled_sources()
+        seed_catalog(db, sources)
+    if topics:
+        discover(topics)
     with httpx.Client(
         timeout=httpx.Timeout(12, connect=5), trust_env=False, follow_redirects=False
     ) as client:
@@ -272,20 +305,33 @@ def main(argv=None):
     parser.add_argument(
         "--watch", action="store_true", help="Repeat the cycle at the configured interval"
     )
-    parser.add_argument("--topic", action="append", help="Public scientific keywords, repeatable")
+    discovery = parser.add_mutually_exclusive_group()
+    discovery.add_argument(
+        "--topic", action="append", help="Public scientific keywords, repeatable"
+    )
+    discovery.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Process tracked and catalogue PDFs without searching for new publications by topic",
+    )
     parser.add_argument("--limit", type=int, default=24)
     args = parser.parse_args(argv)
-    topics = args.topic or [
-        t.strip()
-        for t in os.getenv(
-            "LITERATURE_WATCH_TOPICS",
-            "polyp segmentation,medical image classification,cell counting",
-        ).split(",")
-    ]
+    topics = (
+        []
+        if args.catalog_only
+        else args.topic
+        or [
+            t.strip()
+            for t in os.getenv(
+                "LITERATURE_WATCH_TOPICS",
+                "polyp segmentation,medical image classification,cell counting",
+            ).split(",")
+        ]
+    )
     interval = int(os.getenv("LITERATURE_WATCH_INTERVAL", "86400"))
     if (
         not 1 <= args.limit <= 256
-        or not 1 <= len(topics) <= 16
+        or (not args.catalog_only and not 1 <= len(topics) <= 16)
         or interval < 60
         or not all(guardrails.public_topic(t) for t in topics)
     ):

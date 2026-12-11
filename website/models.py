@@ -183,6 +183,11 @@ class KnowledgeDocument(models.Model):
     base = models.ForeignKey(KnowledgeBase, on_delete=models.CASCADE, related_name="documents")
     title = models.CharField(max_length=160)
     sealed = models.BinaryField()
+    sealed_pdf = models.BinaryField(null=True)
+    pdf_sha256 = models.CharField(max_length=64, blank=True)
+    pdf_series = models.UUIDField(null=True)
+    pdf_version = models.PositiveIntegerField(default=0)
+    superseded = models.BooleanField(default=False)
     created = models.DateTimeField(auto_now_add=True)
     indexed = models.BooleanField(default=False)
     embedding_indexed = models.BooleanField(default=False)
@@ -195,6 +200,7 @@ class KnowledgePassage(models.Model):
         KnowledgeDocument, on_delete=models.CASCADE, related_name="passages"
     )
     ordinal = models.PositiveSmallIntegerField()
+    page = models.PositiveSmallIntegerField(null=True)
     terms = ArrayField(models.CharField(max_length=32))
 
     class Meta:

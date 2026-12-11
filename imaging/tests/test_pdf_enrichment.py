@@ -338,7 +338,7 @@ class EnrichmentIntegrationTests(unittest.TestCase):
                 returned[0]["fields"]["metrics"]["cells"][0]["extractor"], "docling-test"
             )
 
-    def test_operator_checks_exact_local_edition_and_the_watch_seeds_reviewed_editions(self):
+    def test_operator_checks_exact_local_edition(self):
         start()
         card = copy.deepcopy(
             evidence.approved_cards()["smp", "unetplusplus", "1807.10165", "asu-mayo-polyps"]
@@ -374,23 +374,6 @@ class EnrichmentIntegrationTests(unittest.TestCase):
                 ).fetchone()
             )
             db.execute("DELETE FROM kb.metric_extraction WHERE sha256=%s", (digest,))
-        with (
-            patch.dict(os.environ, {"LITERATURE_LIVE": "1"}),
-            patch.object(literature_watch, "discover"),
-            patch.object(literature_watch, "fetch_one", return_value=False),
-            patch.object(literature_watch, "index_one", return_value=False),
-        ):
-            literature_watch.cycle(["medical imaging"], 1)
-            literature_watch.cycle(["medical imaging"], 1)
-        with terminology.connect() as db:
-            self.assertEqual(
-                db.execute(
-                    "SELECT revision FROM kb.literature_watch WHERE pid=%s",
-                    (card["publication_id"],),
-                ).fetchall(),
-                [(card["version"],)],
-            )
-            db.execute("DELETE FROM kb.literature_watch WHERE pid=%s", (card["publication_id"],))
         with patch.object(pdf_enrichment, "process_one", side_effect=[True, False]) as step:
             pdf_enrichment.main([])
             self.assertEqual(step.call_count, 2)

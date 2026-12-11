@@ -1,0 +1,224 @@
+import asyncio
+import json
+import os
+import unittest
+from unittest.mock import AsyncMock, MagicMock, patch
+
+from workshop_ml import ollama, pdf_library, pdf_synthesis, vectors
+from workshop_ml.article_sources import PMC
+
+
+def hit(version="v2", **fields):
+    return {
+        "sha256": "a" * 64,
+        "version": version,
+        "page": 7,
+        "title": "Segmentation study",
+        "passage": "A first control sentence. " * 22 + "The external cohort included 85 images.",
+        **fields,
+    }
+
+
+class SummaryTests(unittest.IsolatedAsyncioTestCase):
+    def context(self, **fields):
+        return {
+            "lang": "fr",
+            "query": "private zephyr cohort",
+            "public_query": "external validation",
+            "rag_deadline": asyncio.get_running_loop().time() + 2,
+            "article_passages": [hit()],
+            **fields,
+        }
+
+    async def test_source_after_420_characters_and_version_are_bound_on_the_server(self):
+        answer = {
+            "statements": [
+                {
+                    "text": "La cohorte externe comprenait 85 images.",
+                    "sources": [{"id": 0, "support": "external cohort included 85 images"}],
+                }
+            ]
+        }
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "tiny"}),
+            patch.object(ollama, "generate", return_value=(answer, 0)) as model,
+        ):
+            result = await pdf_synthesis.summarize(self.context())
+        payload = model.await_args.args[0]
+        self.assertNotIn("zephyr", str(payload))
+        prompt = json.loads(payload["prompt"])
+        self.assertEqual((prompt["language"], prompt["topic"]), ("fr", "external validation"))
+        schema = payload["format"]["properties"]["statements"]
+        self.assertLessEqual(schema["maxItems"], 2)
+        allowed = schema["items"]["properties"]["sources"]["items"]["oneOf"]
+        for variant, excerpt in zip(allowed, prompt["excerpts"], strict=True):
+            self.assertEqual(variant["properties"]["id"]["const"], excerpt["id"])
+            self.assertEqual(variant["properties"]["support"]["enum"], excerpt["supports"])
+            self.assertTrue(all(s in excerpt["text"] for s in excerpt["supports"]))
+        (statement,) = result["statements"]
+        (citation,) = statement["citations"]
+        self.assertEqual(result["status"], "generated")
+        self.assertEqual(
+            citation,
+            {
+                "title": "Segmentation study",
+                "page": 7,
+                "version": "v2",
+                "sha256": "a" * 64,
+                "quote": "The external cohort included 85 images.",
+            },
+        )
+
+    async def test_fabricated_sources_numbers_and_server_errors_recover_original_excerpts(self):
+        source = {"id": 0, "support": "external cohort included 85 images"}
+        for reply in (
+            {"text": "Unsupported result", "sources": [-1]},
+            {"text": "Unsupported result", "sources": [source | {"id": True}]},
+            {"text": "Unsupported result", "sources": [source | {"support": "85"}]},
+            {
+                "text": "Unsupported result",
+                "sources": [source | {"support": "The external cohort included 2 masks."}],
+            },
+            {"text": "The external cohort included 1500000 images.", "sources": [source]},
+            {"text": "https://forged.example", "sources": [source]},
+            {
+                "text": "On page 85 the paper cites [a link](/articles/forged.pdf).",
+                "sources": [source],
+            },
+            {"text": "The v85 revision found similar results.", "sources": [source]},
+            {"text": "Unsupported result", "sources": []},
+        ):
+            with (
+                self.subTest(reply=reply),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "generate", return_value=({"statements": [reply]}, 0)),
+            ):
+                result = await pdf_synthesis.summarize(self.context())
+                self.assertEqual(result["status"], "extractive")
+                for row in result["statements"]:
+                    self.assertEqual(row["text"], row["citations"][0]["quote"])
+        with (
+            patch.object(ollama, "configuration", return_value=("http://local", "model")),
+            patch.object(ollama, "generate", side_effect=TimeoutError),
+        ):
+            self.assertEqual(
+                (await pdf_synthesis.summarize(self.context()))["status"], "extractive"
+            )
+
+    def test_support_cannot_be_attributed_to_another_page_or_an_ambiguous_excerpt(self):
+        p3 = "The challenge comprised different target regions, modalities and challenging characteristics."
+        p7 = "We organized the first biomedical image segmentation challenge."
+        citations = [{"page": 3, "quote": p3}, {"page": 7, "quote": p7}]
+        support = "different target regions, modalities and challenging characteristics"
+        row = {
+            "text": "Le défi comportait plusieurs régions cibles et modalités.",
+            "sources": [{"id": 1, "support": support}],
+        }
+        with self.assertRaises(ValueError):
+            pdf_synthesis.resolve({"statements": [row]}, citations)
+        row["sources"][0]["id"] = 0
+        summary = pdf_synthesis.resolve({"statements": [row]}, citations)
+        self.assertEqual(summary["statements"][0]["citations"], citations[:1])
+        with self.assertRaises(ValueError):
+            pdf_synthesis.resolve({"statements": [row]}, citations + [{"page": 2, "quote": p3}])
+
+    def test_truncated_last_sentence_of_a_full_width_hit_is_not_used_as_evidence(self):
+        body = "A complete result. " * 60 + "The challenge had many important exceptions"
+        body += " remaining" * 100
+        selected = pdf_synthesis.excerpts([hit(passage=body[:1200])], "challenge")
+        self.assertEqual([c["quote"] for c in selected], ["A complete result."])
+
+    async def test_deferred_invalid_or_timed_out_generation_completes_for_subsequent_polls(self):
+        for timed_out in (False, True):
+            finished = asyncio.Event()
+
+            async def fail_model(*args, **kwargs):
+                await finished.wait()
+                return {"statements": [{"text": "Invalid reference", "sources": [-1]}]}, 0
+
+            with (
+                self.subTest(timed_out=timed_out),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "preload", return_value=True),
+                patch.object(ollama, "generate", side_effect=fail_model) as model,
+                patch.object(pdf_synthesis, "GENERATION_TIMEOUT", 0.03),
+            ):
+                resident = ollama.ResidentModel("http://local", "model")
+                self.addAsyncCleanup(resident.close)
+                cold = await pdf_synthesis.summarize(self.context(rag_deadline=0), resident)
+                self.assertEqual(cold["status"], "warming")
+                if not timed_out:
+                    finished.set()
+                for _ in range(2):
+                    result = await pdf_synthesis.summarize(self.context(), resident)
+                    self.assertEqual(result["status"], "extractive")
+                    self.assertTrue(result["statements"])
+                model.assert_awaited_once()
+
+    async def test_empty_disabled_expired_cold_and_deferred_paths(self):
+        with patch.object(ollama, "configuration", return_value=("", "")):
+            self.assertEqual(
+                (await pdf_synthesis.summarize(self.context()))["status"], "extractive"
+            )
+            empty = await pdf_synthesis.summarize(self.context(article_passages=[hit(sha256=None)]))
+            self.assertEqual(empty, {"status": "no_evidence", "statements": []})
+        with patch.object(ollama, "configuration", return_value=("http://local", "model")):
+            cold = await pdf_synthesis.summarize(self.context(runner_status="warming"))
+            self.assertEqual(cold["status"], "warming")
+            self.assertTrue(cold["statements"])
+            resident = MagicMock()
+            resident.rank = AsyncMock(return_value=(False, None))
+            result = await pdf_synthesis.summarize(self.context(), resident)
+            self.assertEqual(result["status"], "warming")
+            evidence = resident.rank.await_args.args[0]
+            old = evidence["citations"][0]
+            await pdf_synthesis.summarize(
+                self.context(article_passages=[hit("v3", sha256="b" * 64)]), resident
+            )
+            newest = resident.rank.await_args.args[0]["citations"][0]
+            self.assertNotEqual(
+                (old["sha256"], old["version"]), (newest["sha256"], newest["version"])
+            )
+            self.assertNotIn("zephyr", str(evidence))
+            with patch.object(ollama, "generate", return_value=({"statements": []}, 0)):
+                self.assertEqual(await pdf_synthesis.generate(evidence), empty)
+
+            async def block(*args, **kwargs):
+                await asyncio.Event().wait()
+
+            with patch.object(ollama, "generate", side_effect=block):
+                timed = await pdf_synthesis.summarize(self.context(rag_deadline=0))
+                self.assertEqual(timed["status"], "extractive")
+
+    def test_exact_publisher_version_and_digest_fallback(self):
+        src = f"{PMC}/metadata/PMC9287542.1.json"
+        pdf = f"{PMC}/PMC9287542.1/PMC9287542.1.pdf"
+        pubmed = "pmid:35840566"
+        doi = "https://doi.org/10.1234/abc"
+        arxiv = "1807.10165"
+        exact = f"https://arxiv.org/abs/{arxiv}v2"
+        for pid, revision, metadata, url, expected in (
+            (pubmed, "2022-07-14", src, pdf, "PMC9287542.1"),
+            (pubmed, "2022-07-14", src, pdf + ".old", "sha256:abc"),
+            (pubmed, "2022-07-14", None, None, "sha256:abc"),
+            (doi, "v2", exact, None, "sha256:abc"),
+            (doi, "", src, pdf, "PMC9287542.1"),
+            (arxiv, "v2", exact, None, "v2"),
+            (arxiv, "v2", None, None, "sha256:abc"),
+            (arxiv, "2022", exact, None, "sha256:abc"),
+        ):
+            with self.subTest(pid=pid, revision=revision, metadata=metadata):
+                self.assertEqual(
+                    pdf_library.version_label(pid, revision, metadata, url, "abc"), expected
+                )
+
+    def test_dense_retrieval_over_stale_versions_keeps_valid_pagination(self):
+        db = MagicMock()
+        db.execute.side_effect = [[], [("new",)]]
+        with (
+            patch.object(pdf_library.retrieval, "projection"),
+            patch.object(vectors, "client"),
+            patch.object(vectors, "nearest", side_effect=[["old"] * 20, ["new"]]) as search,
+        ):
+            self.assertEqual(pdf_library.dense_passages(db, "corpus", "polyp"), ["new"])
+        self.assertEqual([call.kwargs["offset"] for call in search.call_args_list], [0, 20])

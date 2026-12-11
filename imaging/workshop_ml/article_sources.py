@@ -110,36 +110,47 @@ def doi_locations(client, doi):
             yield url, license_code, endpoint
 
 
+def latest_pmc_version(client, pmcid):
+    params = {"list-type": "2", "prefix": f"metadata/{pmcid}."}
+    latest = 0
+    deadline = time.monotonic() + 30
+    while True:
+        listing = xmltodict.parse(body(client, PMC, params=params), force_list=("Contents",))[
+            "ListBucketResult"
+        ]
+        for entry in listing.get("Contents", []):
+            if match := re.fullmatch(rf"metadata/{pmcid}\.([1-9]\d{{0,8}})\.json", entry["Key"]):
+                latest = max(latest, int(match[1]))
+        if listing.get("IsTruncated", "false") == "false":
+            return latest
+        token = listing.get("NextContinuationToken")
+        if not token or token == params.get("continuation-token") or time.monotonic() >= deadline:
+            raise ValueError("Incomplete PMC metadata listing")
+        params["continuation-token"] = token
+
+
+class RetractedPublication(Exception):
+    """A primary source has withdrawn the article; stop searching for copies."""
+
+
 def pmc_locations(client, pmcid, uid):
-    if not PMC_ID.fullmatch(pmcid):
+    if not PMC_ID.fullmatch(pmcid) or not (version := latest_pmc_version(client, pmcid)):
         return
-    listing = xmltodict.parse(
-        body(
-            client, PMC, params={"list-type": "2", "prefix": f"metadata/{pmcid}.", "max-keys": "30"}
-        ),
-        force_list=("Contents",),
-    )
-    for entry in reversed(listing["ListBucketResult"].get("Contents", [])):
-        key = entry["Key"]
-        if not re.fullmatch(rf"metadata/{pmcid}\.[1-9]\d*\.json", key):
-            continue
-        source = f"{PMC}/{key}"
-        record = json.loads(body(client, source))
-        license_code = allowed_license(record.get("license_code"))
-        if (
-            not license_code
-            or str(record.get("pmid")) != uid
-            or record.get("pmcid") != pmcid
-            or str(record.get("is_retracted")).lower() in {"yes", "true", "1"}
-        ):
-            continue
-        obj = urlsplit(record.get("pdf_url") or "")
-        prefix = key.removeprefix("metadata/").removesuffix(".json")
-        if (
-            obj.netloc in {"pmc-oa-opendata", "pmc-oa-opendata.s3.amazonaws.com"}
-            and obj.path == f"/{prefix}/{prefix}.pdf"
-        ):
-            yield PMC + obj.path, license_code, source
+    prefix = f"{pmcid}.{version}"
+    source = f"{PMC}/metadata/{prefix}.json"
+    record = json.loads(body(client, source))
+    if str(record.get("pmid")) != uid or record.get("pmcid") != pmcid:
+        return
+    if str(record.get("is_retracted")).lower() in {"yes", "true", "1"}:
+        raise RetractedPublication
+    obj = urlsplit(record.get("pdf_url") or "")
+    license_code = allowed_license(record.get("license_code"))
+    if (
+        license_code
+        and obj.netloc in {"pmc-oa-opendata", "pmc-oa-opendata.s3.amazonaws.com"}
+        and obj.path == f"/{prefix}/{prefix}.pdf"
+    ):
+        yield PMC + obj.path, license_code, source
 
 
 def arxiv_record(client, pid):
@@ -192,6 +203,8 @@ def locations(client, pid, revision, doi):
         try:
             for url, license_code, source in pmc_locations(client, ids.get("pmc", ""), uid):
                 yield url, license_code, source, doi
+        except RetractedPublication:
+            return
         except httpx.HTTPStatusError as error:
             if error.response.status_code not in {401, 403, 404, 410}:
                 raise

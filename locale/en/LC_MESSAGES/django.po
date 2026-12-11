@@ -1365,3 +1365,43 @@ msgstr "Benchmark methods and full results"
 
 msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
 msgstr "The bibliography is ready. This page will update when the local model finishes the synthesis."
+
+msgid "Synthesis from cited PDFs"
+msgstr "Synthesis from cited PDFs"
+
+msgid "Selected PDF excerpts"
+msgstr "Selected PDF excerpts"
+
+#, python-format
+msgid "p. %(page)s · version %(version)s"
+msgstr "p. %(page)s · version %(version)s"
+
+msgid "Supporting passage"
+msgstr "Supporting passage"
+
+msgid "No indexed PDF passage matched this question."
+msgstr "No indexed PDF passage matched this question."
+
+msgid "PDF with searchable text"
+msgstr "PDF with searchable text"
+
+msgid "Replace a PDF in this base"
+msgstr "Replace a PDF in this base"
+
+msgid "New source"
+msgstr "New source"
+
+msgid "The PDF must be 24 MiB or smaller."
+msgstr "The PDF must be 24 MiB or smaller."
+
+msgid "The PDF could not be indexed. Upload a PDF with searchable text."
+msgstr "The PDF could not be indexed. Upload a PDF with searchable text."
+
+msgid "Index PDF"
+msgstr "Index PDF"
+
+msgid "Synthesis from this knowledge base"
+msgstr "Synthesis from this knowledge base"
+
+msgid "Selected excerpts"
+msgstr "Selected excerpts"

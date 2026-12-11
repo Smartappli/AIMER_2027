@@ -16,13 +16,13 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if options["rebuild"]:
-            KnowledgeDocument.objects.filter(withdrawn=False).update(
+            KnowledgeDocument.objects.filter(withdrawn=False, superseded=False).update(
                 indexed=False, embedding_indexed=False
             )
         failed = 0
         pending = Q(indexed=False) | Q(withdrawn=True)
         if settings.WORKSPACE_EMBEDDING_URL:
-            pending |= Q(embedding_indexed=False)
+            pending |= Q(embedding_indexed=False, superseded=False)
         for pk in KnowledgeDocument.objects.filter(pending).values_list("pk", flat=True).iterator():
             try:
                 if not sync_document(pk):

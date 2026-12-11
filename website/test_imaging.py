@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 from datetime import timedelta
@@ -123,6 +124,43 @@ class WorkshopTests(HospitalFixtures):
             self.assertFalse(journal.filter(status=202).exists())
             self.assertTrue(journal.filter(status=403).exists())
             self.assertTrue(journal.filter(status=200).exists())
+
+    def test_portal_polls_for_pdf_synthesis_after_catalogue_ranking_finishes(self):
+        digest = "f" * 64
+        quote = "The two sites used different scanners."
+        summary_text = "Scanner type varied by site."
+        citation = {
+            "title": "Segmentation study",
+            "page": 7,
+            "version": "v2",
+            "sha256": digest,
+            "quote": quote,
+        }
+        catalogue = {"route": "rag", "catalog_status": "ok", "generation_status": "no_selection"}
+        statement = {"text": summary_text, "citations": [citation]}
+        endpoint = httpx.Request("POST", "http://knowledge/recommend")
+        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+            client = AsyncMock()
+            client.get.return_value = httpx.Response(
+                200, request=endpoint, json={"status": "ready"}
+            )
+            client.post.side_effect = [
+                httpx.Response(200, request=endpoint, json={**catalogue, "pdf_synthesis": summary})
+                for summary in (
+                    {"status": "warming", "statements": []},
+                    {"status": "generated", "statements": [statement]},
+                )
+            ]
+            factory.return_value.__aenter__.return_value = client
+            page = self.owner.post("/modeles/", {"q": "scanner sites"})
+            self.assertContains(page, 'id="generation-retry"')
+            final = self.owner.post(
+                "/modeles/synthese/", {"ticket": page.context["generation_ticket"]}
+            )
+            self.assertContains(final, summary_text)
+            self.assertContains(final, quote)
+            self.assertContains(final, f"/modeles/articles/{digest}.pdf?view=1#page=7")
+            self.assertNotContains(final, 'id="generation-retry"')
 
     def test_cold_methods_guide_resumes_without_rankable_models(self):
         question = "What is Dice?"
@@ -540,7 +578,8 @@ class WorkshopTests(HospitalFixtures):
             "annotations": {"masks": 2, "image_labels": 0, "instances": 0},
             "misaligned_masks": 0,
         }
-        digest = "f" * 64
+        pdf = b"%PDF-example"
+        digest = hashlib.sha256(pdf).hexdigest()
         article = {
             "id": "pmid:1",
             "title": "Study PDF",
@@ -549,6 +588,7 @@ class WorkshopTests(HospitalFixtures):
             "url": "https://pubmed.ncbi.nlm.nih.gov/1/",
             "pdf_url": "https://arxiv.org/pdf/1807.10165v1#page=2",
             "page": 2,
+            "version": "v1",
             "passage": "A cited passage.",
             "extractor": "docling-ocr",
         }
@@ -558,9 +598,22 @@ class WorkshopTests(HospitalFixtures):
             if req.method == "POST":
                 sent.append(json.loads(req.content))
                 return httpx.Response(
-                    200, json={"catalog_status": "ok", "article_passages": [article]}
+                    200,
+                    json={
+                        "catalog_status": "ok",
+                        "article_passages": [article],
+                        "pdf_synthesis": {
+                            "status": "generated",
+                            "statements": [
+                                {
+                                    "text": "The study compared the protocols.",
+                                    "citations": [{**article, "quote": "A cited passage."}],
+                                }
+                            ],
+                        },
+                    },
                 )
-            return httpx.Response(200, content=b"%PDF-example")
+            return httpx.Response(200, content=pdf)
 
         real = httpx.AsyncClient
         with patch(
@@ -575,6 +628,9 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(result, "Width × height")
             self.assertContains(result, "Identify the labelled subset")
             self.assertContains(result, path + "#page=2")
+            self.assertContains(result, path + "?view=1#page=2")
+            self.assertContains(result, "p. 2 · version v1")
+            self.assertContains(result, "The study compared the protocols.")
             self.assertContains(result, "Text recovered by OCR")
             self.assertEqual(
                 sent,
@@ -589,6 +645,9 @@ class WorkshopTests(HospitalFixtures):
                 ],
             )
             self.assertEqual(member.get(path).content, b"%PDF-example")
+            inline = member.get(path + "?view=1")
+            self.assertEqual(inline.content, pdf)
+            self.assertEqual(inline["Content-Disposition"], f'inline; filename="{digest}.pdf"')
             self.assertEqual(member.get("/modeles/articles/invalid.pdf").status_code, 404)
             self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(path).status_code, 302)
             for raw in (b"{}", b"x" * 4097):
@@ -608,6 +667,7 @@ class WorkshopTests(HospitalFixtures):
                 httpx.Response(503),
                 httpx.Response(200, content=b"login"),
                 httpx.Response(200, content=b"%PDF-oversize"),
+                httpx.Response(200, content=b"%PDF-bad"),
             ]
         )
         with (
@@ -619,7 +679,7 @@ class WorkshopTests(HospitalFixtures):
             ),
             patch("website.imaging_views.MAX_ARTICLE_BYTES", 8),
         ):
-            for expected in [404, 503, 502, 502]:
+            for expected in [404, 503, 502, 502, 502]:
                 self.assertEqual(member.get(path).status_code, expected)
         with patch("website.imaging_views.httpx.AsyncClient") as http:
             for payload in (

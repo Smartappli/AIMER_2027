@@ -1,5 +1,6 @@
 import hashlib
 import io
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -8,6 +9,7 @@ from uuid import uuid4
 import httpx
 from kb_fixtures import database, start
 from langchain_core.documents import Document
+from psycopg.types.json import Jsonb
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from starlette.testclient import TestClient
@@ -46,6 +48,39 @@ def example_pdf():
     stream = io.BytesIO()
     writer.write(stream)
     return stream.getvalue()
+
+
+def pmc_response(req, raw):
+    if req.url.path.endswith("esummary.fcgi"):
+        return httpx.Response(
+            200,
+            json={
+                "result": {
+                    "12": {
+                        "articleids": [
+                            {"idtype": "pmc", "value": "PMC41"},
+                            {"idtype": "doi", "value": "10.1234/one"},
+                        ]
+                    }
+                }
+            },
+        )
+    if req.url.path == "/":
+        return httpx.Response(
+            200,
+            text="<ListBucketResult><Contents><Key>metadata/PMC41.2.json</Key></Contents></ListBucketResult>",
+        )
+    if req.url.path.endswith(".json"):
+        return httpx.Response(
+            200,
+            json={
+                "pmcid": "PMC41",
+                "pmid": 12,
+                "license_code": "CC BY",
+                "pdf_url": "s3://pmc-oa-opendata/PMC41.2/PMC41.2.pdf?md5=test",
+            },
+        )
+    return httpx.Response(200, content=raw)
 
 
 class ArticleSourceTests(unittest.TestCase):
@@ -133,6 +168,9 @@ class ArticleSourceTests(unittest.TestCase):
         with patch.object(watch, "cycle") as cycle:
             watch.main(["--topic", "polyp segmentation", "--limit", "1"])
             cycle.assert_called_once_with(["polyp segmentation"], 1)
+        with patch.object(watch, "cycle") as cycle:
+            watch.main(["--catalog-only", "--limit", "1"])
+            cycle.assert_called_once_with([], 1)
         with (
             patch.object(watch, "cycle", side_effect=TimeoutError),
             self.assertRaises(TimeoutError),
@@ -145,40 +183,7 @@ class ArticleSourceTests(unittest.TestCase):
 
     def test_exact_pmc_metadata_and_license_lead_to_real_pdf_bytes(self):
         raw = example_pdf()
-
-        def publisher(req):
-            if req.url.path.endswith("esummary.fcgi"):
-                return httpx.Response(
-                    200,
-                    json={
-                        "result": {
-                            "12": {
-                                "articleids": [
-                                    {"idtype": "pmc", "value": "PMC41"},
-                                    {"idtype": "doi", "value": "10.1234/one"},
-                                ]
-                            }
-                        }
-                    },
-                )
-            if req.url.path == "/":
-                return httpx.Response(
-                    200,
-                    text="<ListBucketResult><Contents><Key>metadata/PMC41.2.json</Key></Contents></ListBucketResult>",
-                )
-            if req.url.path.endswith(".json"):
-                return httpx.Response(
-                    200,
-                    json={
-                        "pmcid": "PMC41",
-                        "pmid": 12,
-                        "license_code": "CC BY",
-                        "pdf_url": "s3://pmc-oa-opendata/PMC41.2/PMC41.2.pdf?md5=test",
-                    },
-                )
-            return httpx.Response(200, content=raw)
-
-        with httpx.Client(transport=httpx.MockTransport(publisher)) as api:
+        with httpx.Client(transport=httpx.MockTransport(lambda req: pmc_response(req, raw))) as api:
             result = sources.acquire(api, "pmid:12", "2026", "")
             self.assertEqual(
                 result,
@@ -244,6 +249,68 @@ class ArticleSourceTests(unittest.TestCase):
             self.assertIsNone(sources.download(api, "https://arxiv.org/pdf/test"))
             self.assertIsNone(sources.download(api, "https://user@arxiv.org/test"))
 
+    def test_latest_pmc_version_is_numeric_and_retraction_stops_all_fallbacks(self):
+        hits = []
+        retracted = False
+
+        def publisher(req):
+            hits.append(req.url.path)
+            if req.url.path.endswith("esummary.fcgi"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "result": {
+                            "12": {
+                                "articleids": [
+                                    {"idtype": "pmc", "value": "PMC41"},
+                                    {"idtype": "doi", "value": "10.1234/p"},
+                                ]
+                            }
+                        }
+                    },
+                )
+            if req.url.path == "/":
+                more = "continuation-token" not in req.url.params
+                version = 9 if more else 10
+                marker = (
+                    "<IsTruncated>true</IsTruncated><NextContinuationToken>after9</NextContinuationToken>"
+                    if more
+                    else ""
+                )
+                return httpx.Response(
+                    200,
+                    text=f"<ListBucketResult>{marker}<Contents><Key>metadata/PMC41.{version}.json</Key></Contents></ListBucketResult>",
+                )
+            if req.url.path == "/metadata/PMC41.10.json":
+                return httpx.Response(
+                    200,
+                    json={
+                        "pmcid": "PMC41",
+                        "pmid": 12,
+                        "license_code": "CC BY",
+                        "is_retracted": retracted,
+                        "pdf_url": "s3://pmc-oa-opendata/PMC41.10/PMC41.10.pdf",
+                    },
+                )
+            self.fail(f"Unexpected URL {req.url}")
+
+        with (
+            patch.dict(os.environ, {"UNPAYWALL_EMAIL": "library@example.test"}),
+            httpx.Client(transport=httpx.MockTransport(publisher)) as api,
+        ):
+            latest = next(sources.locations(api, "pmid:12", "", ""))
+            self.assertEqual(
+                latest[:3],
+                (
+                    sources.PMC + "/PMC41.10/PMC41.10.pdf",
+                    "cc-by",
+                    sources.PMC + "/metadata/PMC41.10.json",
+                ),
+            )
+            retracted = True
+            self.assertEqual(list(sources.locations(api, "pmid:12", "", "")), [])
+        self.assertEqual(hits.count("/metadata/PMC41.10.json"), 2)
+
 
 @unittest.skipUnless(
     os.getenv("PGHOST") or os.getenv("KNOWLEDGE_DATABASE_URL"), "requires PostgreSQL"
@@ -253,6 +320,49 @@ class PublicationUpdateTests(unittest.TestCase):
         self.enterContext(database())
         self.db = self.enterContext(terminology.connect())
         terminology.begin_update(self.db)
+
+    def test_catalogue_seeds_identifiers_once_preserving_revision_and_retry_state(self):
+        db = self.db
+        card = watch.evidence.approved_cards()[
+            "smp", "unetplusplus", "1807.10165", "asu-mayo-polyps"
+        ]
+        rows = [
+            ("pmid:12", {}),
+            (card["publication_id"], {}),
+            ("2101.12345", {"version": "v2"}),
+            ("2101.54321", {}),
+            ("https://doi.org/10.1234/Article", {}),
+            ("https://not-a-publisher.example/paper", {}),
+        ]
+        with db.cursor() as cur:
+            cur.executemany(
+                """INSERT INTO kb.paper(pid,point,title,url,metadata,terms)
+                   VALUES (%s,%s,'Published medical study','','{}'::jsonb || %s,''::tsvector)""",
+                [(pid, uuid4(), Jsonb(metadata)) for pid, metadata in rows],
+            )
+        watch.seed_catalog(db, ("pubmed",))
+        self.assertEqual(
+            db.execute("SELECT pid FROM kb.literature_watch ORDER BY pid").fetchall(),
+            [("https://doi.org/10.1234/article",), ("pmid:12",)],
+        )
+        watch.seed_catalog(db, ("pubmed", "arxiv"))
+        with patch.object(sources, "acquire", return_value=None) as acquire:
+            self.assertTrue(watch.fetch_one(db, None))
+            acquire.assert_called_once_with(None, "pmid:12", "", "")
+        watch.queue_revision(db, "2101.12345", "v4")
+        watch.seed_catalog(db, ("pubmed", "arxiv"))
+        self.assertEqual(
+            db.execute(
+                "SELECT pid,revision,status FROM kb.literature_watch ORDER BY pid"
+            ).fetchall(),
+            [
+                (card["publication_id"], card["version"], "queued"),
+                ("2101.12345", "v4", "queued"),
+                ("2101.54321", "", "queued"),
+                ("https://doi.org/10.1234/article", "", "queued"),
+                ("pmid:12", "", "unavailable"),
+            ],
+        )
 
     def test_crossref_rotation_archives_notices_and_filters_both_search_paths(self):
         db = self.db
@@ -446,6 +556,71 @@ class PublicationUpdateTests(unittest.TestCase):
     os.getenv("LITERATURE_OBJECT_ENDPOINT"), "requires the literature RustFS service"
 )
 class ThreeAgentIntegrationTests(unittest.TestCase):
+    def test_catalogue_cycle_indexes_a_licensed_pmc_edition_once(self):
+        self.enterContext(database())
+        bucket = "test-catalogue-" + uuid4().hex
+        self.enterContext(
+            patch.dict(
+                os.environ,
+                {
+                    "LITERATURE_LIVE": "1",
+                    "LITERATURE_SOURCES": "pubmed",
+                    "LITERATURE_OBJECT_BUCKET": bucket,
+                },
+            )
+        )
+        pid = "pmid:12"
+        collection = pdf_library.retrieval.publish(
+            {
+                pid: {
+                    "title": "Polyp segmentation study",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/12/",
+                }
+            },
+            [],
+        )
+        raw = example_pdf()
+        digest = hashlib.sha256(raw).hexdigest()
+
+        def cleanup():
+            with vectors.client() as api:
+                api.delete(f"/collections/{collection}_pdfs")
+                api.delete(f"/collections/{collection}")
+            store = pdf_library.storage()
+            store.delete_object(Bucket=bucket, Key=f"pdf/{digest}.pdf")
+            store.delete_bucket(Bucket=bucket)
+
+        pdf_library.storage().create_bucket(Bucket=bucket)
+        self.addCleanup(cleanup)
+        requests = []
+
+        def publisher(req):
+            requests.append(req.url.path)
+            return pmc_response(req, raw)
+
+        acquire = sources.acquire
+        with (
+            httpx.Client(transport=httpx.MockTransport(publisher)) as api,
+            patch.object(sources, "acquire", side_effect=lambda _, *args: acquire(api, *args)),
+            patch.object(watch, "discover") as discover,
+        ):
+            watch.main(["--catalog-only", "--limit", "1"])
+            watch.main(["--catalog-only", "--limit", "1"])
+            discover.assert_not_called()
+        self.assertEqual(requests.count("/PMC41.2/PMC41.2.pdf"), 1)
+        with terminology.connect() as db:
+            self.assertEqual(
+                db.execute(
+                    "SELECT pid,sha256,license,license_source,published FROM kb.literature_pdf_version"
+                ).fetchall(),
+                [(pid, digest, "cc-by", sources.PMC + "/metadata/PMC41.2.json", True)],
+            )
+            hits = pdf_library.search(db, "Independent polyp segmentation")
+            self.assertIn(
+                (pid, 2, digest), [(hit["id"], hit["page"], hit["sha256"]) for hit in hits]
+            )
+        self.assertEqual(pdf_library.published_pdf(digest), raw)
+
     def test_watch_fetch_index_search_and_download_across_retries(self):
         collection = start()
         pid = "pmid:999999991"
@@ -508,7 +683,34 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
                 ],
                 2,
             )
-        with TestClient(knowledge.app) as api:
+
+        async def generate(payload, *, read_timeout):
+            if "statements" not in payload["format"]["properties"]:
+                return {"recommendations": []}, 0
+            sources = json.loads(payload["prompt"])["excerpts"]
+            ref = next(row["id"] for row in sources if "Independent polyp" in row["text"])
+            return {
+                "statements": [
+                    {
+                        "text": "The study reports independent validation.",
+                        "sources": [
+                            {
+                                "id": ref,
+                                "support": "Independent polyp segmentation validation cohort",
+                            }
+                        ],
+                    }
+                ]
+            }, 0
+
+        with (
+            patch.dict(
+                os.environ,
+                {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "test", "OLLAMA_PRELOAD": "0"},
+            ),
+            patch.object(knowledge.ollama, "generate", side_effect=generate),
+            TestClient(knowledge.app) as api,
+        ):
             result = api.post(
                 "/recommend",
                 json={
@@ -519,7 +721,15 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
             page = next(hit for hit in result["article_passages"] if hit["page"] == 2)
             self.assertEqual(page["sha256"], sha)
             self.assertIn("Independent polyp", page["passage"])
+            self.assertEqual(result["pdf_synthesis"]["status"], "generated")
+            (statement,) = result["pdf_synthesis"]["statements"]
+            (citation,) = statement["citations"]
+            self.assertEqual(
+                (citation["title"], citation["page"], citation["version"]),
+                (page["title"], 2, f"sha256:{sha}"),
+            )
+            self.assertIn(citation["quote"], page["passage"])
             self.assertNotIn(pid, str(result["advice"]["candidates"]))
-            self.assertEqual(api.get(f"/articles/{sha}.pdf").content, raw)
+            self.assertEqual(api.get(f"/articles/{citation['sha256']}.pdf").content, raw)
             for digest in ("x", "0" * 64):
                 self.assertEqual(api.get(f"/articles/{digest}.pdf").status_code, 404)

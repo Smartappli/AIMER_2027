@@ -20,6 +20,9 @@
             <small>{% translate "Use research text you may share with these readers. Exclude patient identifiers." %}</small>
             <button type="submit" name="action" value="add">{% translate "Add research source" %}</button>
         </form>
+        <form method="post" enctype="multipart/form-data" class="stack add-panel">{% csrf_token %}{{ pdf_form.as_p }}
+            <button type="submit" name="action" value="add-pdf">{% translate "Index PDF" %}</button>
+        </form>
         <details><summary>{% translate "Knowledge base settings" %}</summary>
             <form method="post" class="stack">{% csrf_token %}{{ edit.as_p }}<button type="submit" name="action" value="settings">{% translate "Save settings" %}</button></form>
             <form method="post">{% csrf_token %}<button type="submit" name="action" value="delete-base" class="quiet">{% translate "Delete empty knowledge base" %}</button></form>

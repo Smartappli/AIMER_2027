@@ -14,7 +14,18 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from . import adviser, agents, cag, guardrails, kag, literature, ollama, pdf_library, terminology
+from . import (
+    adviser,
+    agents,
+    cag,
+    guardrails,
+    kag,
+    literature,
+    ollama,
+    pdf_library,
+    pdf_synthesis,
+    terminology,
+)
 from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
 from .evidence import bound_studies, display_checks, metric_checks
@@ -89,7 +100,10 @@ def lookup(descriptors):
     with terminology.connect() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         matches, diagnostics = candidates(db, descriptors)
-        diagnostics["article_passages"] = pdf_library.search(db, descriptors["query"])
+        pdf_query = (
+            descriptors.get("question") or descriptors.get("public_query") or descriptors["query"]
+        )
+        diagnostics["article_passages"] = pdf_library.search(db, pdf_query)
         diagnostics["metric_checks"] = metric_checks(db, matches)
         return matches, diagnostics
 
@@ -318,7 +332,7 @@ def apply_ranking(answer, evidence, supported, matches, rationale):
     ], "applied" if ranking else "no_selection"
 
 
-async def synthesize(context):
+async def recommend_models(context):
     goal, fmt, lang = context["goal"], context["format"], context["lang"]
     matches = context["matches"]
     supported = [m for m in matches if any(supports_comparison(m, ref) for ref in m["references"])]
@@ -419,6 +433,15 @@ async def synthesize(context):
         },
         context.get("metric_checks", {}),
     )
+
+
+async def synthesize(context):
+    # Both readers share the request deadline. A PDF answer can be generated even if
+    # the catalogue contains no model matching the question.
+    summary, answer = await asyncio.gather(
+        pdf_synthesis.summarize(context, deferred_ranker.get()), recommend_models(context)
+    )
+    return {**answer, "pdf_synthesis": summary}
 
 
 retriever = RunnableLambda(retrieve_public, name="literature-retrieval")

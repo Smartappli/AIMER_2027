@@ -1365,3 +1365,43 @@ msgstr "Methode en volledige benchmarkresultaten"
 
 msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
 msgstr "De literatuurlijst is beschikbaar. Deze pagina wordt bijgewerkt zodra het lokale model de synthese heeft afgerond."
+
+msgid "Synthesis from cited PDFs"
+msgstr "Synthese van de geciteerde pdf’s"
+
+msgid "Selected PDF excerpts"
+msgstr "Geselecteerde pdf-fragmenten"
+
+#, python-format
+msgid "p. %(page)s · version %(version)s"
+msgstr "p. %(page)s · versie %(version)s"
+
+msgid "Supporting passage"
+msgstr "Onderbouwende passage"
+
+msgid "No indexed PDF passage matched this question."
+msgstr "Geen passage uit de geïndexeerde pdf’s kwam overeen met deze vraag."
+
+msgid "PDF with searchable text"
+msgstr "Pdf met doorzoekbare tekst"
+
+msgid "Replace a PDF in this base"
+msgstr "Een pdf in deze kennisbank vervangen"
+
+msgid "New source"
+msgstr "Nieuwe bron"
+
+msgid "The PDF must be 24 MiB or smaller."
+msgstr "Het pdf-bestand mag maximaal 24 MiB groot zijn."
+
+msgid "The PDF could not be indexed. Upload a PDF with searchable text."
+msgstr "Indexeren is mislukt. Upload een pdf met doorzoekbare tekst."
+
+msgid "Index PDF"
+msgstr "Pdf indexeren"
+
+msgid "Synthesis from this knowledge base"
+msgstr "Synthese uit deze kennisbank"
+
+msgid "Selected excerpts"
+msgstr "Geselecteerde fragmenten"

@@ -14,6 +14,21 @@
     {% elif answer %}
         <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
         {% if answer.catalog_status == "unavailable" %}<p role="status" data-presenter-speech>{% translate "The local catalogue is unavailable." %}</p>{% else %}<p data-presenter-speech>{{ answer.guidance }}</p>{% endif %}
+        {% if answer.pdf_synthesis.statements %}
+            <section id="pdf-synthesis" aria-labelledby="pdf-synthesis-heading">
+                <h2 id="pdf-synthesis-heading">{% if answer.pdf_synthesis.status == "generated" %}{% translate "Synthesis from cited PDFs" %}{% else %}{% translate "Selected PDF excerpts" %}{% endif %}</h2>
+                {% for statement in answer.pdf_synthesis.statements %}
+                    <p>{{ statement.text }}</p>
+                    <ul>{% for citation in statement.citations %}
+                        <li><a href="{% url 'website:literature-pdf' citation.sha256 %}?view=1#page={{ citation.page }}">{{ citation.title }} · {% blocktranslate with page=citation.page version=citation.version %}p. {{ page }} · version {{ version }}{% endblocktranslate %}</a>
+                            {% if citation.quote and citation.quote != statement.text %}<details><summary>{% translate "Supporting passage" %}</summary><blockquote>{{ citation.quote }}</blockquote></details>{% endif %}
+                        </li>
+                    {% endfor %}</ul>
+                {% endfor %}
+            </section>
+        {% elif answer.pdf_synthesis.status == "no_evidence" %}
+            <p>{% translate "No indexed PDF passage matched this question." %}</p>
+        {% endif %}
         {% if answer.catalog_status == "ok" %}
             {% if answer.advice %}
                 <h3>{% translate "Models to compare" %}</h3>
@@ -50,7 +65,7 @@
             <ul>{% for article in answer.article_passages %}<li>
                 <a href="{{ article.url }}">{{ article.title }}</a>
                 <blockquote>{{ article.passage }}</blockquote>
-                <a href="{{ article.pdf_url }}">p. {{ article.page }}</a>{% if article.extractor == "docling-ocr" %} · {% translate "Text recovered by OCR" %}{% endif %} · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
+                <a href="{% url 'website:literature-pdf' article.sha256 %}?view=1#page={{ article.page }}">p. {{ article.page }}{% if article.version %} · {{ article.version }}{% endif %}</a>{% if article.extractor == "docling-ocr" %} · {% translate "Text recovered by OCR" %}{% endif %} · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
                 <a href="{% url 'website:literature-pdf' article.sha256 %}#page={{ article.page }}">{% translate "Download the archived PDF" %}</a>
             </li>{% endfor %}</ul>
         {% endif %}
