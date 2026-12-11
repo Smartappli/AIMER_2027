@@ -2,7 +2,7 @@ module github.com/Smartappli/AIMER_2027/imaging/secureagg
 
 go 1.27.0
 
-require github.com/tuneinsight/lattigo/v6 v6.2.0
+require github.com/tuneinsight/lattigo/v6 v6.3.0
 
 require (
 	github.com/ALTree/bigfloat v0.2.0 // indirect
