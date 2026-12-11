@@ -1,0 +1,18 @@
+# Plan de sécurisation du catalogue et du portail
+
+## Ordre de mise en œuvre
+
+La revue du 11 décembre 2026 porte sur le catalogue public, les documents de travail privés et le déploiement Compose. Les essais utilisent des données synthétiques. Le classement tient compte des composants activés par défaut et des données auxquelles ils accèdent.
+
+| Étape | Décision technique et justification | Critère de vérification |
+| --- | --- | --- |
+| 1. Images livrées | Actualiser les paquets Debian lors de la reconstruction et contrôler les versions dans l’image finale. Une image de base en cache peut conserver des paquets déjà corrigés en amont. [Docker, bonnes pratiques de construction](https://docs.docker.com/build/building/best-practices/) · [Suivi de sécurité Debian](https://security-tracker.debian.org/tracker/) | Inventaire des paquets sur l’image reconstruite et démarrage du catalogue. |
+| 2. Texte privé envoyé à Ollama | Vérifier les adresses IPv4 et IPv6 de la destination configurée et connecter le client à une adresse validée. Une seconde résolution lors de la connexion annulerait la garantie de la première. [OWASP, prévention des requêtes vers une destination indue](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) | Aucun texte transmis pour une résolution refusée. Vérification du nom TLS et du modèle local sur le chemin autorisé. |
+| 3. Bases PostgreSQL | Séparer l’identité d’administration des connexions applicatives. Les recherches, les écritures métier et la création de schémas hospitaliers demandent des privilèges différents. [PostgreSQL 19, attributs des rôles](https://www.postgresql.org/docs/19/role-attributes.html) | Vérification des rôles connectés, publication et lecture du catalogue, migration puis utilisation d’un établissement synthétique. |
+| 4. Index vectoriels | Séparer les collections publiques et privées ainsi que leurs identifiants. Le portail crée des collections pour les espaces de travail. Cette opération exige le droit de gestion de l’instance Qdrant. [Qdrant, tableau des droits](https://qdrant.tech/documentation/security/#table-of-access) | Deux stockages et deux clés distinctes, réindexation des documents existants à partir des sources chiffrées. |
+| 5. PDF privés | Confier le décodage à un processus isolé des identifiants médicaux, avec des limites de taille, de temps et de ressources. [OWASP, traitement des fichiers déposés](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) | Extraction d’un PDF synthétique, contrôle de l’utilisateur, du réseau et des montages du parseur. |
+| 6. Connexion au portail | Limiter les essais par compte et consigner les échecs avec des attributs minimaux. Les utilisateurs sont partagés entre les établissements. [NIST SP 800-63B-4, § 3.2.2](https://pages.nist.gov/800-63-4/sp800-63b.html#throttle) | Limite partagée entre les points de connexion, reprise après le délai et absence de mot de passe dans le journal. |
+
+## Recette d’établissement
+
+La mise en service nécessite de relever l’identifiant de l’image réellement démarrée, de vérifier les sauvegardes avant migration et de faire tester les parcours privés par un compte autorisé. L’équipe de l’établissement peut vérifier séparément son frontal HTTPS, ses alertes et l’authentification multifacteur des administrateurs avec son fournisseur d’identité. Les essais du dépôt ne mesurent pas ces contrôles d’exploitation.
