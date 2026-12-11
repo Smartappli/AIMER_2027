@@ -93,7 +93,7 @@ Lors de l’essai de référence, le détecteur a retrouvé les 18 objets et ajo
 
 ## Lire l’historique
 
-À chaque push ou pull request, le workflow cherche l’historique de chaque benchmark parmi les six exécutions réussies les plus récentes qu’il retient sur la branche de référence (push ou lancement manuel). Il reprend le premier artefact contenant un fichier `history.json` non vide, puis ajoute les mesures du commit testé. GitHub Actions conserve `benchmark-comptage` pendant 90 jours. Si aucune de ces six exécutions ne fournit l’historique, la comparaison repose sur la référence du dépôt, même si un artefact plus ancien existe encore.
+À chaque push ou pull request, le workflow consulte les 60 exécutions réussies les plus récentes de la branche de référence. Dans cette fenêtre, il retient au plus les six derniers lancements par push ou déclenchement manuel. Pour chaque benchmark, il reprend le premier artefact contenant un fichier `history.json` non vide et y ajoute les mesures du commit testé. GitHub Actions conserve `benchmark-comptage` pendant 90 jours. Si aucune des exécutions retenues ne fournit l’historique, la comparaison repose sur la référence du dépôt, même si un artefact plus ancien existe encore.
 
 | Fichier dans `reports/benchmark/` | Contenu |
 | --- | --- |

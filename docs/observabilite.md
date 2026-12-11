@@ -15,7 +15,7 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
-Catalogue search works offline. With live discovery enabled, the catalogue, arXiv and PubMed agents search in parallel. The evidence agent matches publication IDs across sources and checks stored study cards against their approved copies. A newly discovered paper enters the reading list. Its findings require a reviewed study card before they can support a recommendation. Set `OLLAMA_URL` to enable local ranking with the default `medgemma2:26b` model. Set `OLLAMA_MODEL` to use another installed model. For RAG, `generation_status=applied` means the selected model cited a matching publication ID. The adviser separately assesses whether reviewed evidence supports the requested population. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
+Catalogue search works offline. With live discovery enabled, the catalogue, arXiv and PubMed agents search in parallel. The evidence agent matches publication IDs across sources and checks stored study cards against their approved copies. A paper found by a user’s live search appears in the response. The background watch independently discovers papers for its configured topics and queues them for ingestion. PDF search reads passages from indexed watch entries. A paper needs a reviewed study card before its findings can support a recommendation. Set `OLLAMA_URL` to enable local ranking with the default `medgemma2:26b` model. Set `OLLAMA_MODEL` to use another installed model. For RAG, `generation_status=applied` means the selected model cited a matching publication ID. The adviser separately checks the study evidence. Read the study card to confirm the population. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
 
 ## Langfuse traces
 
@@ -31,7 +31,9 @@ Set `MLFLOW_TRACKING_URI=http://mlflow:5000` in `.env` and start the tracking pr
 docker compose --profile tracking up -d --build mlflow portal alpha-worker beta-worker gamma-worker
 ```
 
-Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experiment groups that tenant’s attempts. The worker receives the job’s tenant ID even when a hospital processes its team’s upload. When tracking starts successfully, the run records the task, PyTorch version, duration and final status. If MLflow is unavailable at startup, the worker logs a warning and continues the attempt without an MLflow run. Segmentation records encoder, decoder, epochs and training loss. Flower records local evaluation loss by round. Counting records image and plane totals.
+Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experiment groups runs recorded for that tenant. The worker receives the job’s tenant ID even when a hospital processes its team’s upload. The worker logs the task and PyTorch version at startup. Segmentation also logs the encoder, decoder, epochs and training loss. Flower logs local evaluation loss by round. Counting logs image and plane totals.
+
+If MLflow fails before creating a run, the worker logs a warning and continues without one. If it creates the run but cannot log the initial parameters, it tries to mark that run `FAILED` and continues the attempt without tracking. Later failures to write metrics, duration, resource samples or the final status also produce warnings. The run can remain visible with incomplete data or an outdated status.
 
 The local MLflow UI is for operators. Configure MLflow authentication and authorization or run a private server per institution before granting hospital users direct access. The `mlflow-data` volume holds tracking metadata. Images, checkpoints and case-level results stay in their designated storage. [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
 
@@ -41,7 +43,7 @@ The three-hospital replay logs each successful execution to `aimer/benchmark/poi
 
 ## Worker resources and network traffic
 
-Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. When tracking is configured, MLflow records a batch of resource measurements on each 30-second heartbeat and a final snapshot for successful and failed attempts. The step is elapsed seconds in that attempt. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)
+Open the owner’s imaging workshop to see the latest sample beside each job. Workers send measurements with progress, heartbeat and terminal updates using the current lease. When tracking is active, the worker sends a batch of resource measurements on each 30-second heartbeat and a final snapshot for successful and failed attempts. An unavailable MLflow server can leave gaps. The step is elapsed seconds in that attempt. The benchmark artifacts include their own local resource snapshot and fields processed per second. [Worker sampling](../imaging/workshop_ml/resources.py) · [Portal job updates](../website/jobs.py)
 
 | Measurement | Scope and interpretation |
 | --- | --- |
