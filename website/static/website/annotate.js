@@ -14,6 +14,8 @@
   const error = root.querySelector("[role=alert]");
   const undo = element("undo"),
     tool = element("tool");
+  const boxNumber = element("box-number"),
+    removeBox = element("remove-box");
   const workerUrl = new URL("connected-region.js", document.currentScript.src);
   let filename = "",
     marks = [],
@@ -60,9 +62,7 @@
     ].map((value) => value.toFixed(8));
   }
   function rectangle(row) {
-    const [x, y, width, height] = row.map(Number);
-    display.strokeStyle = "#ffca2c";
-    display.lineWidth = Math.max(1, frame.width / 550);
+    const [x, y, width, height] = row;
     display.strokeRect(
       (x - width / 2) * frame.width,
       (y - height / 2) * frame.height,
@@ -80,8 +80,24 @@
       display.drawImage(regionImage, 0, 0);
     }
     display.globalAlpha = 1;
+    display.strokeStyle = "#ffca2c";
+    display.lineWidth = Math.max(1, frame.width / 550);
     boxes.forEach(rectangle);
     if (stroke?.kind === "box") rectangle(drawnBox(stroke));
+    boxNumber.max = String(boxes.length);
+    boxNumber.disabled = !boxes.length;
+    const selected = boxes[boxNumber.valueAsNumber - 1];
+    removeBox.disabled = !selected;
+    if (selected) {
+      display.save();
+      display.lineWidth *= 2;
+      display.strokeStyle = "#151515";
+      rectangle(selected);
+      display.setLineDash([3 * display.lineWidth, 2 * display.lineWidth]);
+      display.strokeStyle = "#fff";
+      rectangle(selected);
+      display.restore();
+    }
     if (cursor && document.activeElement === frame) {
       display.strokeStyle = "#fff";
       display.lineWidth = 1;
@@ -90,14 +106,15 @@
     element("count").value = String(boxes.length);
     undo.disabled = !marks.length;
   }
+  function isBoxEdit(mark) {
+    return mark.kind === "box" || mark.kind === "boxes" || mark.kind === "remove-box";
+  }
   function rebuild() {
     layer.clearRect(0, 0, frame.width, frame.height);
     if (initialMask) layer.drawImage(initialMask, 0, 0);
-    boxes = [];
     for (const mark of marks) {
-      if (mark.kind === "box") boxes.push(mark.row);
-      else if (mark.kind === "boxes") boxes = mark.rows.slice();
-      else if (mark.kind === "region")
+      if (isBoxEdit(mark)) continue;
+      if (mark.kind === "region")
         layer.drawImage(coloredMask(mark.bits, [0, 166, 156, 255], true), 0, 0);
       else drawStroke(mark);
     }
@@ -183,6 +200,8 @@
     filename = name;
     initialMask = null;
     marks = [];
+    boxes = [];
+    boxNumber.value = "";
     unsavedMask = unsavedBoxes = false;
     opacity.value = opacity.defaultValue;
     updateOpacityLabel();
@@ -255,7 +274,7 @@
       if (unsavedMask && !window.confirm(root.dataset.discard)) return;
       clearProposal();
       initialMask = coloredMask(bits, [0, 166, 156, 255]);
-      marks = marks.filter((m) => m.kind === "box" || m.kind === "boxes");
+      marks = marks.filter(isBoxEdit);
       unsavedMask = false;
       error.textContent = "";
       rebuild();
@@ -305,8 +324,9 @@
       const rows = parseBoxes(text);
       if (unsavedBoxes && !window.confirm(root.dataset.replaceBoxes)) return;
       if (stroke?.kind === "box") stroke = null;
-      marks.push({ kind: "boxes", rows });
-      boxes = rows.slice();
+      marks.push({ kind: "boxes", previous: boxes });
+      boxes = rows;
+      boxNumber.value = "";
       unsavedBoxes = false;
       error.textContent = "";
       redraw();
@@ -380,7 +400,7 @@
     if (!stroke) return;
     if (stroke.kind === "box") {
       const row = drawnBox(stroke);
-      marks.push({ kind: "box", row });
+      marks.push({ kind: "box" });
       boxes.push(row);
       unsavedBoxes = true;
     } else {
@@ -453,11 +473,34 @@
     redraw();
   };
   updateOpacityLabel();
+  boxNumber.oninput = redraw;
+  removeBox.onclick = () => {
+    const index = boxNumber.valueAsNumber - 1;
+    if (!boxes[index]) return;
+    const [row] = boxes.splice(index, 1);
+    marks.push({ kind: "remove-box", index, row });
+    boxNumber.value = "";
+    unsavedBoxes = true;
+    redraw();
+    (boxes.length ? boxNumber : undo).focus();
+  };
   undo.onclick = () => {
     const last = marks.pop();
-    if (last?.kind === "box" || last?.kind === "boxes") unsavedBoxes = true;
-    else unsavedMask = true;
-    rebuild();
+    if (!last) return;
+    if (isBoxEdit(last)) {
+      boxNumber.value = "";
+      if (last.kind === "box") boxes.pop();
+      else if (last.kind === "boxes") boxes = last.previous;
+      else {
+        boxes.splice(last.index, 0, last.row);
+        boxNumber.value = String(last.index + 1);
+      }
+      unsavedBoxes = true;
+      redraw();
+    } else {
+      unsavedMask = true;
+      rebuild();
+    }
   };
   region("cancel").onclick = () => {
     clearProposal();

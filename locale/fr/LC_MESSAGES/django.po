@@ -1437,6 +1437,12 @@ msgstr "Modèle dans la publication"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tableau %(table)s, page %(page)s"
 
+msgid "Box number in export order"
+msgstr "Numéro du cadre dans l’ordre d’export"
+
+msgid "Remove selected box"
+msgstr "Supprimer le cadre sélectionné"
+
 msgid "Open YOLO counting boxes"
 msgstr "Ouvrir des cadres de comptage YOLO"
 

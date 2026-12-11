@@ -51,3 +51,7 @@ Conversion preserves the pixel grid of the selected plane and produces an 8-bit 
 Open the same PNG, then choose **Open YOLO counting boxes** and its label file (up to 8 MiB). Each accepted row becomes one box on the current image. Check the image and filename together because the text file contains no image identifier. Import replaces all boxes in one undoable edit and preserves the mask. An empty file clears the boxes. If a row is invalid, the editor shows its line number and keeps the existing boxes.
 
 Coordinates use the Ultralytics detection format. This editor supports the single counting class `0` and keeps the original normalized coordinates of imported boxes when you export them again. [Ultralytics detection dataset format](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Correct one counting box
+
+Enter the box number in export order, starting at 1. The selected box has a dashed black and white outline, drawn over any overlapping boxes. Choose **Remove selected box** to remove that row. **Undo last edit** restores it at its original position. The other boxes keep their coordinates and order. The mask is edited separately. CVAT also provides a remove action for individual objects in its sidebar. [CVAT objects sidebar](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)

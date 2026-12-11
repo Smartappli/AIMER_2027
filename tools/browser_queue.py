@@ -305,6 +305,70 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(count).to_have_text("2")
         dismiss = False
         await self.check_annotation_file_race(page, png)
+        await self.check_single_box_removal(page, png)
+
+    async def check_single_box_removal(self, page, png):
+        async def export(control):
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-" + control).click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        canvas = page.locator("#annotation canvas")
+        count = page.locator("#annotation-count")
+        number = page.locator("#annotation-box-number")
+        remove = page.locator("#annotation-remove-box")
+        undo = page.locator("#annotation-undo")
+        await page.locator("#annotation-sample").click()
+        await expect(number).to_be_disabled()
+        first = b"0 0.5000 0.5000 .250 .250\n"
+        second = b"0 .5 .5 .2500 .2500\n"
+        await page.locator("#annotation-labels").set_input_files(
+            {"name": "sample.txt", "mimeType": "text/plain", "buffer": first + second}
+        )
+        await expect(count).to_have_text("2")
+        await page.locator("#annotation-tool").select_option("box")
+        await canvas.focus()
+        await canvas.press("Space")
+        await canvas.press("ArrowRight")
+        await canvas.press("Space")
+        await expect(count).to_have_text("3")
+        rows = await export("boxes")
+        self.assertTrue(rows.startswith(first + second))
+        await page.locator("#annotation-tool").select_option("brush")
+        await canvas.press("Space")
+        painted = await export("export")
+        await number.focus()
+        plain = await canvas.evaluate("c => c.toDataURL()")
+        await number.fill("1")
+        self.assertNotEqual(await canvas.evaluate("c => c.toDataURL()"), plain)
+        await number.press("ArrowUp")
+        await expect(number).to_have_value("2")
+        await number.press("ArrowDown")
+        await number.press("Tab")
+        await expect(remove).to_be_focused()
+        await remove.press("Space")
+        await expect(count).to_have_text("2")
+        await expect(remove).to_be_disabled()
+        self.assertEqual(await export("boxes"), rows.removeprefix(first))
+        self.assertEqual(await export("export"), painted)
+        await undo.click()
+        await expect(number).to_have_value("1")
+        self.assertEqual(await export("boxes"), rows)
+        await number.fill("3")
+        await remove.click()
+        self.assertEqual(await export("boxes"), first + second)
+        # Replacing the painted mask preserves the independent box removal history.
+        await page.locator("#annotation-mask").set_input_files(png)
+        await page.wait_for_function(
+            """() => document.querySelector('#annotation canvas').getContext('2d')
+            .getImageData(61, 42, 1, 1).data[0] < 130"""
+        )
+        await undo.click()
+        self.assertEqual(await export("boxes"), rows)
+        self.assertEqual(await export("export"), png["buffer"])
+        await page.locator("#annotation-sample").click()
+        await expect(count).to_have_text("0")
+        await expect(number).to_be_disabled()
 
     async def check_annotation_file_race(self, page, png):
         # Hold reads until explicitly released, regardless of filesystem speed.

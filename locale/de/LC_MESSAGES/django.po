@@ -1437,6 +1437,12 @@ msgstr "Modellbezeichnung in der Publikation"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tabelle %(table)s, Seite %(page)s"
 
+msgid "Box number in export order"
+msgstr "Rahmennummer in der Exportreihenfolge"
+
+msgid "Remove selected box"
+msgstr "Ausgewählten Rahmen entfernen"
+
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-Zählrahmen öffnen"
 

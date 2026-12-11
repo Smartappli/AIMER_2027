@@ -51,3 +51,7 @@ De conversie behoudt het pixelraster van de coupe en maakt een 8-bits RGB-voorbe
 Open dezelfde PNG en kies bij **YOLO-telkaders openen** het bijbehorende tekstbestand (maximaal 8 MiB). Elke geldige regel levert één kader op de huidige afbeelding. Controleer de afbeelding en de bestandsnaam samen, want het tekstbestand bevat geen beeldidentificatie. De import vervangt alle kaders in één stap die u ongedaan kunt maken en behoudt het masker. Een leeg bestand wist de kaders. Bij een ongeldige regel toont de editor het regelnummer en blijven de bestaande kaders behouden.
 
 De coördinaten volgen het detectieformaat van Ultralytics. De editor ondersteunt één telklasse, `0`, en behoudt bij een nieuwe export de genormaliseerde coördinaten uit het geïmporteerde bestand. [Ultralytics-formaat voor objectdetectie](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Eén telkader corrigeren
+
+Voer het nummer van het kader in de exportvolgorde in, beginnend bij 1. Het geselecteerde kader krijgt een zwart-witte stippellijn boven de overlappende kaders. Met **Geselecteerd kader verwijderen** verwijdert u die regel. Maak de laatste wijziging ongedaan om het kader op zijn oorspronkelijke positie terug te zetten. De andere kaders behouden hun coördinaten en volgorde. Het masker wordt afzonderlijk bewerkt. Ook in het zijpaneel van CVAT kunt u één object verwijderen. [Objectenpaneel van CVAT](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)

@@ -1437,6 +1437,12 @@ msgstr "Model as published"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Table %(table)s, page %(page)s"
 
+msgid "Box number in export order"
+msgstr "Box number in export order"
+
+msgid "Remove selected box"
+msgstr "Remove selected box"
+
 msgid "Open YOLO counting boxes"
 msgstr "Open YOLO counting boxes"
 

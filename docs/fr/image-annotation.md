@@ -51,3 +51,7 @@ La conversion conserve la grille de la coupe et produit un aperçu RVB 8 bits. P
 Ouvrez la même image PNG, puis choisissez **Ouvrir des cadres de comptage YOLO** et son fichier de libellés (8 Mio maximum). Chaque ligne valide correspond à un cadre sur l’image courante. Vérifiez ensemble l’image et le nom du fichier, car le texte ne contient aucun identifiant d’image. L’import remplace tous les cadres en une modification annulable et conserve le masque. Un fichier vide efface les cadres. Si une ligne est invalide, l’éditeur indique son numéro et conserve les cadres existants.
 
 Les coordonnées suivent le format de détection Ultralytics. L’éditeur utilise la classe de comptage unique `0` et conserve les coordonnées normalisées des cadres importés lors d’un nouvel export. [Format des jeux de détection Ultralytics](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Corriger un cadre de comptage
+
+Saisissez le numéro du cadre dans l’ordre d’export, à partir de 1. Le cadre sélectionné apparaît en pointillés noirs et blancs au-dessus des cadres qui le chevauchent. Choisissez **Supprimer le cadre sélectionné** pour retirer cette ligne. **Annuler la dernière modification** la rétablit à sa position initiale. Les autres cadres conservent leurs coordonnées et leur ordre. Le masque se corrige séparément. CVAT propose aussi de supprimer un objet depuis son panneau latéral. [Panneau des objets de CVAT](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)

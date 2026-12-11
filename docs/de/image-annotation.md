@@ -51,3 +51,7 @@ Die Konvertierung behält das Pixelraster der Schicht bei und erzeugt eine 8-Bit
 Öffnen Sie dasselbe PNG und wählen Sie unter **YOLO-Zählrahmen öffnen** die zugehörige Textdatei (höchstens 8 MiB). Jede gültige Zeile ergibt einen Rahmen im aktuellen Bild. Prüfen Sie Bild und Dateinamen gemeinsam, da die Textdatei keine Bildkennung enthält. Der Import ersetzt alle Rahmen in einem rückgängig machbaren Schritt und erhält die Maske. Eine leere Datei entfernt die Rahmen. Bei einer ungültigen Zeile zeigt der Editor deren Nummer an und behält die bisherigen Rahmen.
 
 Die Koordinaten folgen dem Ultralytics-Detektionsformat. Der Editor unterstützt die einzelne Zählklasse `0` und erhält beim erneuten Export die eingelesenen normierten Koordinaten. [Ultralytics-Datenformat für Objekterkennung](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Einen einzelnen Zählrahmen korrigieren
+
+Geben Sie die Nummer des Rahmens in der Exportreihenfolge ein, beginnend bei 1. Der ausgewählte Rahmen erscheint mit einer schwarz-weiß gestrichelten Kontur über den überlappenden Rahmen. Mit **Ausgewählten Rahmen entfernen** löschen Sie diese Zeile. Machen Sie die letzte Änderung rückgängig, um den Rahmen an seiner ursprünglichen Position wiederherzustellen. Die übrigen Rahmen behalten ihre Koordinaten und ihre Reihenfolge. Die Maske wird separat bearbeitet. Auch in der Seitenleiste von CVAT können einzelne Objekte entfernt werden. [Objektseitenleiste in CVAT](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)

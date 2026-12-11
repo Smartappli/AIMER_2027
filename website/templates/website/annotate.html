@@ -37,6 +37,10 @@
             <p>{% translate "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box." %}</p>
             <canvas tabindex="0" aria-label="{% translate 'Image annotation canvas' %}" width="1" height="1" hidden></canvas>
             <p><span id="annotation-size"></span> · {% translate "Objects marked" %} <output id="annotation-count">0</output></p>
+            <div class="annotation-tools">
+                <label>{% translate "Box number in export order" %}<input type="number" id="annotation-box-number" min="1" step="1" disabled></label>
+                <button type="button" class="quiet" id="annotation-remove-box" disabled>{% translate "Remove selected box" %}</button>
+            </div>
             <p>{% translate "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image." %}</p>
             <div class="annotation-tools"><button type="button" id="annotation-export">{% translate "Export PNG mask" %}</button>
                 <button type="button" class="quiet" id="annotation-boxes">{% translate "Export counting boxes" %}</button>
