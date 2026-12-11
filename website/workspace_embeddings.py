@@ -26,7 +26,7 @@ def encode(texts: list[str], key: bytes, *, timeout: float = 20) -> list[list[fl
         )
         for i in range(DIMENSIONS)
     )
-    result = []
+    result: list[list[float]] = []
     if not texts:
         return result
     target, host, hostname = local_endpoint(settings.WORKSPACE_EMBEDDING_URL)

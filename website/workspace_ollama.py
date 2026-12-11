@@ -32,7 +32,9 @@ def local_endpoint(endpoint):
             ipaddress.ip_network(n.strip()) for n in settings.WORKSPACE_OLLAMA_NETWORKS.split(",")
         )
         if not all(
-            any(n.version == base.version and n.subnet_of(base) for base in LOCAL_NETWORKS)
+            any(
+                n.network_address in base and n.broadcast_address in base for base in LOCAL_NETWORKS
+            )
             for n in networks
         ):
             raise ValueError("Ollama networks must be private or loopback")

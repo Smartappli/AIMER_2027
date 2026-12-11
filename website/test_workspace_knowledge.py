@@ -59,13 +59,13 @@ def mock_embedding_api(test):
     api.get.return_value.json.return_value = {
         "models": [{"name": workspace_embeddings.MODEL, "size": 20}]
     }
-    return api
+    return client, api
 
 
 @override_settings(WORKSPACE_EMBEDDING_URL="http://127.0.0.1:11434")
 class EmbeddingTests(SimpleTestCase):
     def setUp(self):
-        self.api = mock_embedding_api(self)
+        self.factory, self.api = mock_embedding_api(self)
 
     @override_settings(
         WORKSPACE_EMBEDDING_URL="https://models.intranet.example:11434",
@@ -93,7 +93,7 @@ class EmbeddingTests(SimpleTestCase):
             with self.assertRaises(ValueError):
                 workspace_embeddings.encode(["passage"], b"test")
             dns.assert_called_once()
-            options = workspace_embeddings.Client.call_args.kwargs
+            options = self.factory.call_args.kwargs
             self.assertEqual(str(options["base_url"]), "https://10.24.0.7:11434")
             self.assertEqual(options["headers"]["Host"], "models.intranet.example:11434")
             self.assertFalse(options["trust_env"])
@@ -879,7 +879,8 @@ class PrivateKnowledgeTests(HospitalFixtures):
                     "embeddings": [[1.0] + [0.0] * (workspace_embeddings.DIMENSIONS - 1)],
                 },
             )
-            mock_embedding_api(self).post.return_value = response
+            _, embed_api = mock_embedding_api(self)
+            embed_api.post.return_value = response
         with patch.object(
             workspace_embeddings, "encode", side_effect=httpx.ConnectError("offline")
         ):
