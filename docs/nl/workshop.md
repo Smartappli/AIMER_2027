@@ -1,6 +1,6 @@
 <a id="imaging-workshop-guide"></a>
 
-# Beeldende workshop gids
+# Werken met medische beelden
 
 [English](../workshop.md) · [Français](../fr/workshop.md) · **Nederlands** · [Deutsch](../de/workshop.md)
 
@@ -8,66 +8,66 @@
 
 ## Instellingen, afdelingen en teams
 
-Op het publieke domein, maak een actieve account aan in **Accounts**, open dan **Website → Instellingen → Toevoegen**. Kies **Hospital**, **Onderzoekscentrum** of **Universiteit** en voer zijn naam, subdomein en eigenaar in. Een kogel als `north-hospital` creëert de gastheer `north-hospital.localhost` en schema `north_hospital`. Gebruik de schemanaam voor het werkteken. De centrale administrateur kan het soort instelling later wijzigen. De teams erven die veranderen en behouden hun domeinen, leden en studies. Bestaande instellingen beginnen als ziekenhuizen.
+Maak op het centrale domein een actief account aan onder **Accounts**. Open **Website → Instellingen → Toevoegen** en kies het type instelling (ziekenhuis, onderzoekscentrum of universiteit), de naam, het subdomein en de eigenaar. De identificatiecode `north-hospital` levert de hostnaam `north-hospital.localhost` en het databaseschema `north_hospital` op. Gebruik de schemanaam voor het workertoken. De centrale beheerder kan het type instelling later wijzigen. Teams nemen die wijziging over met behoud van hun domeinen, leden en studies. Bestaande instellingen krijgen aanvankelijk het type ziekenhuis.
 
-Eigenaren melden zich aan op hun subdomein van de instelling. Ze kunnen bestaande accounts toevoegen, uitnodigingen versturen, opnieuw verzenden en annuleren of leden verwijderen. Een persoon die tot meerdere instellingen behoort, heeft in elk van hen afzonderlijke machtigingen en sessies. Leden kunnen door de wetenschappelijke catalogus bladeren. Voor het indienen van werk, voortgang, downloads en studiemanagement is de huidige account van de eigenaar nodig.
+Eigenaars melden zich aan op het subdomein van hun instelling. Ze kunnen bestaande accounts toevoegen, uitnodigingen versturen, opnieuw verzenden of intrekken en leden verwijderen. Wie bij meerdere instellingen werkt, heeft per instelling een eigen sessie en afzonderlijke rechten. Alle leden kunnen de wetenschappelijke catalogus raadplegen. Alleen de huidige eigenaar kan taken indienen en volgen, resultaten downloaden en studies beheren.
 
-1. Aanmelden als eigenaar van `alpha.localhost:8000`. Voeg indien nodig de toekomstige teameigenaar toe aan de instelling.
-2. Selecteer **Maak een team** in het dashboard van klinische afdelingen, laboratoria of faculteiten sectie. Een kogel van `radiology` produceert `radiology.alpha.localhost:8000`. Een andere instelling kan dezelfde kogel gebruiken.
-3. Meld je aan op het teamdomein om de leden en imaging jobs te beheren. De eigenaar van de instelling kan het team hernoemen of eigendom overdragen. Bestaande banen blijven in de werkruimte die ze heeft ingediend.
+1. Meld u als eigenaar aan op `alpha.localhost:8000`. Voeg de toekomstige teameigenaar zo nodig toe aan de instelling.
+2. Kies **Team aanmaken** in het dashboard bij de klinische afdelingen, laboratoria of faculteiten. Met `radiology` als identificatiecode krijgt het team het adres `radiology.alpha.localhost:8000`. Een andere instelling kan dezelfde code gebruiken.
+3. Meld u aan op het teamdomein om leden en beeldverwerkingstaken te beheren. De instellingseigenaar kan het team hernoemen of het eigenaarschap overdragen. Bestaande taken blijven in de werkruimte van waaruit ze werden ingediend.
 
 <a id="prepare-images-and-annotations"></a>
 
 ## Beelden en annotaties voorbereiden
 
-| Formaat | Verwerkingseenheid | Binaire segmentatielabel |
+| Formaat | Verwerkingseenheid | Label voor binaire segmentatie |
 | --- | --- | --- |
-| PNG plat TIFF | 2D afbeelding | Uitgelijnd binair masker |
-| DICOM `.dcm` | Enkel grijswaarden of RGB frame | Masker met dezelfde pixelafmetingen |
-| NIfTI `.nii` of `.nii.gz` | Inheems rasterschijfje langs de z-as | Volume met bijpassende vorm en affijn |
-| OpenSlide-compatibel SVS of piramidaal TIFF | Niveau-nultegel | Masker uitgelijnd met het schuifrooster |
+| PNG of niet-piramidale TIFF | 2D-beeld | Uitgelijnd binair masker |
+| DICOM `.dcm` | Eén grijswaarden- of RGB-frame | Masker met dezelfde pixelafmetingen |
+| NIfTI `.nii` of `.nii.gz` | Coupe langs de z-as van het oorspronkelijke raster | Volume met dezelfde afmetingen en affiene transformatie |
+| OpenSlide-compatibel SVS of piramidale TIFF | Tegel op niveau 0 | Masker uitgelijnd met het raster van het preparaat |
 
-DICOM Decodering is van toepassing op modality hercaling en honorering MONOCHROME1. Converteer multiframe bestanden of niet-ondersteunde gecomprimeerde coderingen voordat u wordt geüpload. De intensiteiten buiten het 8-bit bereik worden per veld geschaald. Voor studies die afhankelijk zijn van een bepaald fysiek venster, eerst de studie . windowing protocol toe te passen. Match afbeeldingen en maskers met bestandsnaamstam, zoals `scan.dcm` en `scan.png`. Positieve maskerwaarden vertegenwoordigen de voorgrond. Elke upload accepteert tot 64 gevallen.
+Bij het decoderen van DICOM worden de intensiteiten volgens de modaliteit geschaald en wordt rekening gehouden met MONOCHROME1. Converteer multiframe-bestanden en bestanden met niet-ondersteunde compressie vóór het uploaden. Intensiteiten buiten het 8-bits bereik worden per beeldveld geschaald. Vereist het studieprotocol een specifiek intensiteitsvenster, pas dat dan vooraf toe. Geef beeld en masker dezelfde basisnaam, bijvoorbeeld `scan.dcm` en `scan.png`. Positieve maskerwaarden markeren de voorgrond. Per upload zijn maximaal 64 gevallen toegestaan.
 
 <a id="train-a-segmentation-model"></a>
 
-## Trein een segmentatiemodel
+## Een segmentatiemodel trainen
 
-In **Imaging workshop**, selecteer segmentatietraining, afbeeldingen, maskers, encoder, decoder en tijdperk tellen. Albumentations past dezelfde ruimtelijke transformatie toe op afbeelding en masker en normaliseert het beeld. SMP bouwt het netwerk met een timm encoder. Training gebruikt AdamW en binaire kruis-entropie met logits. Download het getrainde staatswoordenboek in safetensors formaat. Het formulier biedt de geteste trainingsarchitecturen. De wetenschappelijke catalogus heeft betrekking op bijkomende kandidaten. [timm encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP-modellen](https://smp.readthedocs.io/en/latest/models.html) · [Gezamenlijke transformaties](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
+Kies in het beeldvormingsatelier voor segmentatietraining. Selecteer de beelden, maskers, encoder, decoder en het aantal trainingsepochen. Albumentations past dezelfde ruimtelijke transformatie toe op het beeld en het masker en normaliseert het beeld. SMP bouwt het netwerk met een timm-encoder. De training gebruikt AdamW en binaire kruisentropie met logits. U kunt de getrainde modelgewichten als safetensors-bestand downloaden. Het formulier biedt de geteste trainingsarchitecturen. In de catalogus vindt u ook andere modellen. [timm-encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP-modellen](https://smp.readthedocs.io/en/latest/models.html) · [Gezamenlijke transformaties](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 <a id="train-and-use-an-instance-counter"></a>
 
-## Trein en gebruik een instantieteller
+## Een model trainen en gebruiken om objecten te tellen
 
-Een siteoperator levert een vertrouwde lokale `count.pt` detector of instance segmenter. Registreer de klassen, betrouwbaarheidsdrempel, tegelinstellingen en evaluatieprotocol. U kunt een lokale startdetector trainen met Ultralytics.
+De beheerder van de locatie levert een vertrouwd lokaal `count.pt`-model voor detectie of instantiesegmentatie. Leg de klassen, betrouwbaarheidsdrempel, tegelinstellingen en het evaluatieprotocol vast. U kunt een eigen startmodel trainen met Ultralytics.
 
 ```sh
 uv run --locked yolo detect train model=yolo11n.yaml data=/site/annotations/data.yaml pretrained=False
 ```
 
-Bijvoorbeeld maskers, gebruik `yolo segment train model=yolo11n-seg.yaml` en veelhoekannotaties. Monteer het geselecteerde controlepunt in het juiste ziekenhuis. Om het te verfijnen via de portal, kies **Train counting model** en de naam van de geannoteerde lokale dataset. Voltooide segmentatie- en telmodellen kunnen gedeeld worden via een [cross-hospital onderzoek](federation.md).
+Gebruik voor maskers per object `yolo segment train model=yolo11n-seg.yaml` met polygoonannotaties. Maak het gekozen checkpoint via een mount beschikbaar bij het juiste ziekenhuis. Kies in het portaal **Telmodel trainen** en de naam van de geannoteerde lokale dataset om het model verder te trainen. U kunt getrainde segmentatie- en telmodellen delen in een [studie met meerdere ziekenhuizen](federation.md).
 
-Kies voor gevolgtrekkingen **Instance counting** en upload afbeeldingen. De werker tilt grote beelden, kaarten voorspellingen in het oorspronkelijke coördinatensysteem en verwijdert duplicaten in overlappende tegels. In het JSON resultaat worden de hash, drempels, per-beeld en per-vlaktellingen, klasse, vertrouwen en coördinaten geregistreerd. Controleer valse positieven en gemiste objecten met onafhankelijke annotaties. [Telbenchmark](benchmark.md)
+Kies **Instanties tellen** en upload de beelden. De worker verdeelt grote beelden in tegels, zet de voorspellingen terug in de oorspronkelijke beeldcoördinaten en verwijdert dubbele detecties in de overlap. Het JSON-resultaat bevat de hash, drempels, tellingen per beeld en per vlak, klasse, betrouwbaarheid en coördinaten. Vergelijk met onafhankelijke annotaties om fout-positieven en gemiste objecten te vinden. [Telbenchmark](benchmark.md)
 
 <a id="follow-a-job"></a>
 
-## Een baan volgen
+## De voortgang van een taak volgen
 
-De eigenaar kan de voortgang volgen en een voltooid resultaat downloaden van de workshop op hetzelfde subdomein. Een werknemer vernieuwt zijn huurcontract tijdens de berekening. Na een verlopen lease kan de job opnieuw worden opgeëist met een nieuwe pogings- en outputsleutel. In een cross-hospital studie, kan elke eigenaar ook de deelnemende sites en hun vooruitgang te zien.
+De eigenaar kan op hetzelfde subdomein de voortgang volgen en het resultaat downloaden. De worker verlengt tijdens het rekenen de reservering van de taak. Verloopt de reservering, dan kan een worker een nieuwe poging starten met een nieuwe sleutel voor de uitvoer. Bij een gezamenlijke studie ziet elke eigenaar ook de voortgang bij de andere deelnemende instellingen.
 
-De voortgangsweergave omvat verstreken tijd CPU, piek RAM, krasopslag en gemeten netwerkoverdrachten wanneer de werknemer ze rapporteert. Open **Workspace activiteit** op het dashboard voor de gepagineerde, eigenaar-alleen geschiedenis van gebruikersacties in deze werkruimte. Het omvat succesvolle inlog-ins, afmelden en weigeringen van toestemming voor geïdentificeerde gebruikers. [Meetdefinities en toepassingsgebied van tijdschriften](observabilite.md#worker-resources-and-network-traffic)
+Als de worker deze metingen rapporteert, ziet u de verstreken tijd, het CPU-gebruik, het piekgeheugen, tijdelijke opslag en gemeten netwerkverkeer. Bij de werkruimteactiviteit op het dashboard ziet alleen de eigenaar de gebruikershandelingen per pagina, waaronder geslaagde aanmeldingen, afmeldingen en geweigerde toegang voor bekende gebruikers. [Wat de metingen en logboeken bevatten](observabilite.md#worker-resources-and-network-traffic)
 
 <a id="search-the-scientific-catalogue"></a>
 
 ## Zoeken in de wetenschappelijke catalogus
 
-In de wetenschappelijke adviseur kan elk lid een medische avatar kiezen voor zijn eigen werkplek, naar het antwoord luisteren of in tekst verdergaan. [Kies een hulplijn en gebruik spraakweergave](scientific-avatars.md)
+Elk lid kan voor de eigen werkruimte een presentator kiezen, het catalogusantwoord laten voorlezen of de tekst zelf lezen. [Een presentator kiezen en gebruiken](scientific-avatars.md)
 
-Selecteer de taak, afbeeldingsformaat en optionele architectuur. Een hybride PostgreSQL en Qdrant catalogus verbindt geïnstalleerde timm/SMP vermeldingen met officiële modelkaarten, documentatie en gearchiveerde publicaties. Links identificeren architectuurpapieren, gewichtskaarten, modelfamilies, modulebibliotheken en aanverwante methoden. CSATv2 heeft een contextuele verwijzing naar frequentiemethoden. Het geverifieerde origineel MA-Net papier is gepubliceerd bij IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
+Selecteer de taak en het beeldformaat en geef eventueel een architectuur op. De catalogus koppelt geïnstalleerde timm- en SMP-modellen via PostgreSQL en Qdrant aan officiële modelkaarten, documentatie en gearchiveerde publicaties. Bij elke link staat het verband, bijvoorbeeld een architectuurartikel, een beschrijving van gewichten, een modelfamilie, een modulebibliotheek of een verwante methode. Bij CSATv2 is de verwijzing naar frequentiemethoden bedoeld als achtergrond. Het oorspronkelijke artikel over MA-Net is bij IEEE verschenen. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
 
-Kies voor een eerste zoekopdracht **Segmentatie**, laat de architectuur leeg en voer `polyp segmentation` in **Public research keywords**. Open een studiekaart en volg een passage naar de geciteerde PDF pagina. De arXiv en PubMed secties tonen actuele ontdekkingen. Een bijpassende catalogus citaat noemt de provider die ook vond het. Wanneer dit is geconfigureerd, kan een private Ollama-server kandidaten rangschikken met behulp van door de dienst geverifieerde aanhaling IDs. Evaluatie van modellen op de shortlist voor afzonderlijke patiënten en, indien mogelijk, gegevens over een ander ziekenhuis. [Zoekstatus en Athena-import](knowledge.md#verify-a-running-search) · [Corpus en tracing](observabilite.md) · [Metrics herladen](https://doi.org/10.1038/s41592-023-02151-z)
+Kies voor een eerste zoekopdracht **Segmentatie**, laat de architectuur leeg en vul bij de openbare zoektermen `polyp segmentation` in. Open een studiekaart en volg de verwijzing naar de geciteerde pdf-pagina. Onder arXiv en PubMed staan actuele zoekresultaten. Bij een publicatie die ook in de catalogus staat, wordt de externe bron vermeld. Een geconfigureerde privéserver met Ollama kan de kandidaten rangschikken aan de hand van geverifieerde bron-ID’s. Beoordeel kandidaatmodellen op gegevens van andere patiënten en waar mogelijk van een ander ziekenhuis. [Zoekstatus en Athena-import](knowledge.md#verify-a-running-search) · [Corpus en tracering](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
-Vernieuwen van de publieke verwijzingen uit `imaging/`.
+Voer de volgende opdrachten uit vanuit `imaging/` om de openbare verwijzingen te vernieuwen.
 
 ```sh
 uv run --locked python tools/refresh_cards.py

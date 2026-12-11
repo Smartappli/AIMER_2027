@@ -412,7 +412,8 @@ flush()
         run_site("alpha", pacs_password=orthanc_secret.encode("utf-8"))
         orthanc_job = first.get("/workshop/progress/").json()["jobs"][0]
         assert orthanc_job["state"] == "done"
-        assert len(first.get(orthanc_job["download"]).json()["cases"]) == 1
+        reported_cases = first.get(orthanc_job["download"]).json()["cases"]
+        assert [case["orthanc_instance_id"] for case in reported_cases] == [ingested.json()["ID"]]
         assert (
             post(first, "/workshop/", task="train_counter", dataset="fields", epochs=1).status_code
             == 302

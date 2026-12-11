@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/README.md) · [Nederlands](nl/README.md) · [Deutsch](de/README.md)
 
-**New to the workshop?** Start with [your first visit](first-visit.md). Follow a worked example with three artificial objects, learn what a mask is and try counting. The [illustrated tour](index.html) shows an institution owner’s and a member’s screens.
+If this is your first visit, try counting three objects in a synthetic image. The exercise introduces masks, missed detections and false positives. You can also see what changes when the same person signs in as a workspace owner or as a member. [First visit](first-visit.md) · [Illustrated tour](index.html)
 
 ## Use images and models
 
@@ -16,13 +16,13 @@
 
 ## Design a study
 
-- [Find a candidate in the literature](knowledge.md). Inspect references, study populations, private knowledge bases and blinded comparisons.
+- [Choose a model to study](knowledge.md). Find the study population and annotations behind a recommendation, or look up who can read a workspace knowledge base.
 
 - [Read evidence tables and scanned pages](pdf-extraction.md). Trace a metric back to its page, row and column.
 
 - [Train a shared model](federation.md) and [decide whether to use encrypted averaging](secure-aggregation.md). Review who can see individual contributions.
 
-- [Compare benchmarks over time](benchmark.md). Read segmentation, classification, counting, retrieval and poisoning-detection measurements.
+- [Read the benchmark reports](benchmark.md). Check classification and segmentation on low-contrast images, counts and box locations on tiled images, and how the software handles retrieval and poisoning detection.
 
 - [Use Orthanc](orthanc.md). Connect an authorized source of medical images at the hospital.
 
@@ -38,4 +38,4 @@
 
 - [Review security](security-review.md), [governance obligations](governance.md) and [what has been verified](verification.md) before introducing institutional data.
 
-- [Native platforms and PR checks](native-platforms.md) lists the seven runners, their browser and imaging coverage, and reproduction steps.
+- [Check native platforms](native-platforms.md). Find the browser, imaging and cryptography tests for each runner and reproduce a failing check.

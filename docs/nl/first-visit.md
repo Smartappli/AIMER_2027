@@ -2,7 +2,7 @@
 
 [English](../first-visit.md) · [Français](../fr/first-visit.md) · **Nederlands** · [Deutsch](../de/first-visit.md)
 
-Stel dat u cellen wilt tellen op een microscoopbeeld. Met een ledenaccount kunt u dit oefenen op fictieve gegevens in de ingebouwde oefening. Een browser volstaat. U kunt de installatie, de opdrachtregel en patiëntendossiers voorlopig overslaan.
+Wilt u cellen leren tellen op een microscoopbeeld? Met een ledenaccount kunt u dit in de browser oefenen op fictieve gegevens. Voor deze eerste oefening hebt u alleen toegang tot het portaal nodig.
 
 ## 1. Vind uw werkruimte
 
@@ -21,9 +21,9 @@ flowchart TD
     L --> K["Classificatie kent één label toe"]
 ```
 
-Een **model** is een programma dat leert uit voorbeelden. Een **annotatie** is een aanduiding bij een voorbeeld, zoals een kader rond een cel. Een **masker** is een even groot beeld waarin gemarkeerde pixels een gebied afbakenen. Het portaal biedt segmentatie en telling. Classificatie van hele beelden is beschikbaar in de onderzoekstest.
+Een **model** leert patronen herkennen aan de hand van voorbeelden. Een **annotatie** geeft aan wat er in een voorbeeld te zien is, zoals een kader rond een cel. Een **masker** heeft dezelfde afmetingen als het beeld en markeert welke pixels bij een gebied horen. In het portaal kunt u segmenteren en tellen. De onderzoeksbenchmark test ook classificatie van volledige beelden.
 
-## 3. Probeer een telbeslissing
+## 3. Controleer een telling
 
 1. Open vanuit de balk van uw instelling de oefenomgeving en kies de teloefening. Noteer het referentieaantal.
 2. Verander de betrouwbaarheidsdrempel, de minimale score om een detectie mee te tellen. Bekijk welke objecten verdwijnen wanneer u de drempel verhoogt.

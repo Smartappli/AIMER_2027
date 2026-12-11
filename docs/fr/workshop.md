@@ -1,20 +1,20 @@
 <a id="imaging-workshop-guide"></a>
 
-# Guide de l'atelier sur l'imagerie
+# Guide de l’atelier d’imagerie
 
 [English](../workshop.md) · **Français** · [Nederlands](../nl/workshop.md) · [Deutsch](../de/workshop.md)
 
 <a id="institutions-departments-and-teams"></a>
 
-## Institutions, départements et équipes
+## Établissements, services et équipes
 
-Sur le domaine public, créez un compte actif dans **Comptes**, puis ouvrez **Site Web → Institutions → Ajouter**. Choisissez **Hospital**, **Centre de recherche** ou **Université** et entrez son nom, sous-domaine et propriétaire. Une limace telle que `north-hospital` crée l'hôte `north-hospital.localhost` et le schéma `north_hospital`. Utilisez le nom du schéma pour le jeton travailleur. L'administrateur central peut modifier le type d'établissement plus tard. Ses équipes héritent de ce changement et conservent leurs domaines, leurs membres et leurs études. Les établissements existants commencent par des hôpitaux.
+Dans l’administration du domaine public, créez un compte actif dans **Comptes**, puis ouvrez **Site Web → Institutions → Ajouter**. Sélectionnez **Hôpital**, **Centre de recherche** ou **Université** et renseignez le nom, le sous-domaine et le propriétaire. Par exemple, `north-hospital` donne l’hôte `north-hospital.localhost` et le schéma `north_hospital`. Utilisez le nom du schéma pour configurer le jeton du nœud de calcul. L’administrateur central peut ensuite modifier le type de l’établissement. Ses équipes héritent de ce changement et conservent leurs domaines, membres et études. Les établissements existants sont initialement classés comme hôpitaux.
 
-Les propriétaires se connectent sur leur sous-domaine de l'institution. Ils peuvent ajouter des comptes existants, envoyer, renvoyer et annuler des invitations, ou supprimer des membres. Une personne appartenant à plusieurs institutions a des permissions et des sessions distinctes dans chacune d'elles. Les membres peuvent consulter le catalogue scientifique. La soumission des emplois, l'avancement, les téléchargements et la gestion des études nécessitent le compte propriétaire de l'espace de travail actuel.
+Les propriétaires se connectent sur le sous-domaine de leur établissement. Ils peuvent ajouter des comptes existants, envoyer, renouveler ou annuler une invitation et retirer un membre. Une personne rattachée à plusieurs établissements dispose de droits et d’une session propres à chacun. Les membres ont accès au catalogue scientifique. Seul le propriétaire de l’espace peut y soumettre des tâches, en suivre la progression, télécharger les résultats et gérer les études.
 
-1. Connectez-vous comme propriétaire de `alpha.localhost:8000`. Ajouter le futur propriétaire de l'équipe à l'établissement si nécessaire.
-2. Sélectionnez **Créez une équipe** dans la section des départements cliniques, laboratoires ou facultés du tableau de bord. Une limace de `radiology` produit `radiology.alpha.localhost:8000`. Une autre institution peut utiliser la même limace.
-3. Connectez-vous sur le domaine de l'équipe pour gérer ses membres et les emplois d'imagerie. Le propriétaire de l'établissement peut renommer l'équipe ou transférer la propriété. Les emplois existants restent dans l'espace de travail qui les a soumis.
+1. Connectez-vous en tant que propriétaire de `alpha.localhost:8000`. Si nécessaire, ajoutez à l’établissement la personne qui sera propriétaire de l’équipe.
+2. Choisissez **Créer une équipe** dans la rubrique des services cliniques, laboratoires ou facultés du tableau de bord. L’identifiant `radiology` donne l’adresse `radiology.alpha.localhost:8000`. Un autre établissement peut employer le même identifiant.
+3. Ouvrez le domaine de l’équipe pour gérer ses membres et ses tâches d’imagerie. Le propriétaire de l’établissement peut renommer l’équipe ou en transférer la propriété. Les tâches existantes restent dans l’espace qui les a soumises.
 
 <a id="prepare-images-and-annotations"></a>
 
@@ -22,40 +22,40 @@ Les propriétaires se connectent sur leur sous-domaine de l'institution. Ils peu
 
 | Format | Unité de traitement | Étiquette de segmentation binaire |
 | --- | --- | --- |
-| PNG plat TIFF | Image 2D | Masque binaire aligné |
-| DICOM `.dcm` | Cadre à une seule échelle de gris ou RGB | Masque avec les mêmes dimensions de pixel |
-| NIfTI `.nii` ou `.nii.gz` | Tranche de grille native le long de l'axe z | Volume avec la forme et l'affine correspondantes |
-| Compatible avec les diapositives ouvertes SVS ou pyramidale TIFF | Tuiles de niveau zéro | Masque aligné sur la grille de diapositives |
+| PNG ou TIFF non pyramidal | Image 2D | Masque binaire aligné |
+| DICOM `.dcm` | Image unique en niveaux de gris ou en RVB | Masque de mêmes dimensions en pixels |
+| NIfTI `.nii` ou `.nii.gz` | Coupe suivant l’axe z sur la grille d’origine | Volume de mêmes dimensions avec la même transformation affine |
+| SVS ou TIFF pyramidal compatible avec OpenSlide | Tuile du niveau zéro | Masque aligné sur la grille de la lame |
 
-DICOM Le décodage applique la modalité récalcitrante et les honneurs MONOCHROME1. Convertir des fichiers multi-images ou des encodages compressés non pris en charge avant le téléchargement. Les intensités en dehors de la plage 8-bit sont écalées par champ. Pour les études qui dépendent d'une fenêtre physique particulière, appliquer le protocole de fenêtre d'étude en premier. Correspond à des images et masques par tige de nom de fichier, tels que `scan.dcm` et `scan.png`. Les valeurs positives du masque représentent le premier plan. Chaque téléchargement accepte jusqu'à 64 cas.
+Le décodage DICOM applique la remise à l’échelle de la modalité et tient compte de `MONOCHROME1`. Avant le dépôt, convertissez les fichiers multitrames et les compressions non prises en charge. Les intensités hors de la plage de 8 bits sont remises à l’échelle par champ. Si l’étude exige une fenêtre physique précise, appliquez son protocole de fenêtrage au préalable. Associez chaque image à son masque en utilisant le même nom de base, par exemple `scan.dcm` et `scan.png`. Les valeurs positives du masque désignent le premier plan. Chaque dépôt accepte jusqu’à 64 cas.
 
 <a id="train-a-segmentation-model"></a>
 
-## Former un modèle de segmentation
+## Entraîner un modèle de segmentation
 
-Dans **Atelier d'imagerie**, sélectionnez la formation de segmentation, les images, les masques, l'encodeur, le décodeur et le compte d'époque. Albumentations applique la même transformation spatiale à l'image et au masque et normalise l'image. SMP construit le réseau avec un encodeur timm. La formation utilise AdamW et l'entropie binaire croisée avec des logits. Téléchargez le dictionnaire d'état formé au format safetensors. Le formulaire offre les architectures de formation testées. Le catalogue scientifique couvre d'autres candidats [encodeurs timm](https://huggingface.co/docs/timm/main/reference/models) · [Modèles SMP](https://smp.readthedocs.io/en/latest/models.html) · [Transformations conjointes](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
+Dans **Atelier d’imagerie**, choisissez l’entraînement de segmentation, les images, les masques, l’encodeur, le décodeur et le nombre d’époques. Albumentations applique la même transformation spatiale à l’image et au masque, puis normalise l’image. SMP construit le réseau à partir d’un encodeur timm. L’entraînement utilise AdamW et l’entropie croisée binaire sur les logits. Téléchargez les paramètres entraînés au format safetensors. Le formulaire propose les architectures déjà testées. Le catalogue scientifique présente d’autres candidats. [Encodeurs timm](https://huggingface.co/docs/timm/main/reference/models) · [Modèles SMP](https://smp.readthedocs.io/en/latest/models.html) · [Transformations conjointes](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 <a id="train-and-use-an-instance-counter"></a>
 
-## Trainer et utiliser un compteur d'instances
+## Entraîner et utiliser un modèle de comptage
 
-Un opérateur de site fournit un détecteur local de confiance `count.pt` ou segmenteur d'instance. Enregistrez les classes, le seuil de confiance, les paramètres des tuiles et le protocole d'évaluation. Vous pouvez former un détecteur de départ local avec Ultralytics.
+L’opérateur du site fournit un modèle local de confiance `count.pt` pour la détection ou la segmentation d’instances. Consignez les classes, le seuil de confiance, les paramètres de découpage en tuiles et le protocole d’évaluation. Vous pouvez entraîner un premier détecteur local avec Ultralytics.
 
 ```sh
 uv run --locked yolo detect train model=yolo11n.yaml data=/site/annotations/data.yaml pretrained=False
 ```
 
-Par exemple masques, utiliser `yolo segment train model=yolo11n-seg.yaml` et annotations polygonales. Montez le poste de contrôle sélectionné dans le bon hôpital. Pour l'affiner à travers le portail, choisissez **Train computing model** et le nom de son ensemble de données locales annoté. Les modèles de segmentation et de comptage complétés peuvent être partagés par l'intermédiaire d'un [étude interhospitalière](federation.md).
+Pour produire un masque par instance, utilisez `yolo segment train model=yolo11n-seg.yaml` avec des annotations polygonales. Montez le point de contrôle retenu dans l’hôpital concerné. Dans le portail, choisissez **Entraîner le modèle de comptage** et indiquez le nom du jeu de données local annoté pour poursuivre l’entraînement. Les modèles de segmentation et de comptage entraînés peuvent être partagés dans une [étude entre établissements](federation.md).
 
-Pour l'inférence, choisissez **Dénombrement d'instance** et téléchargez des images. Le travailleur tuile de grandes images, cartographie les prédictions dans le système de coordonnées d'origine et supprime les duplications dans les tuiles recoupantes. Le JSON résultat enregistre le hachage, les seuils, le comptage par image et par avion, la classe, la confiance et les coordonnées. Examiner les faux positifs et les objets manqués en utilisant des annotations indépendantes. [Référence de comptage](benchmark.md)
+Pour l’inférence, choisissez **Comptage d’instances** et déposez les images. Le processus de calcul découpe les grandes images en tuiles, replace ses prédictions dans les coordonnées d’origine et élimine les doublons des zones de chevauchement. Le résultat JSON contient l’empreinte du point de contrôle, les seuils, les totaux par image et par plan, ainsi que la classe, le score de confiance et les coordonnées de chaque détection. Utilisez des annotations indépendantes pour examiner les faux positifs et les objets manqués. [Benchmark de comptage](benchmark.md)
 
 <a id="follow-a-job"></a>
 
-## Suivre un emploi
+## Suivre une tâche
 
-Le propriétaire peut suivre les progrès et télécharger un résultat final de l'atelier sur le même sous-domaine. Un travailleur renouvelle son bail pendant le calcul. Après un bail expiré, l'emploi peut être réclamé à nouveau avec une nouvelle clé de tentative et de sortie. Dans une étude interhospitalière, chaque propriétaire peut également voir les sites participants et leurs progrès.
+Sur le sous-domaine qui a servi au dépôt, le propriétaire peut suivre la tâche et télécharger le résultat final. Le processus de calcul renouvelle son bail pendant l’exécution. Si le bail expire, un processus peut reprendre la tâche avec une nouvelle tentative et une nouvelle clé de sortie. Dans une étude entre établissements, chaque propriétaire peut également suivre l’avancement des sites participants.
 
-L'affichage de progression comprend le temps écoulé, CPU, le pic RAM, le stockage des rayures et les transferts de réseau mesurés lorsque le travailleur les signale. Ouvrir l'activité **Espace de travail** sur le tableau de bord pour l'historique paginé, propriétaire-seulement des actions utilisateur dans cet espace de travail. Il comprend des signatures réussies, des signatures et des refus d'autorisation pour les utilisateurs identifiés [Définitions des mesures et portée de la revue](observabilite.md#worker-resources-and-network-traffic).
+Si le processus de calcul les transmet, la vue de progression affiche la durée écoulée, l’utilisation du processeur, le pic de mémoire vive, le stockage temporaire et les transferts réseau mesurés. Dans le tableau de bord, **Activité de l’espace** ouvre l’historique paginé réservé au propriétaire. Il comprend les connexions réussies, les déconnexions et les refus d’accès pour les utilisateurs identifiés. [Définition des mesures et portée du journal](observabilite.md#worker-resources-and-network-traffic)
 
 <a id="search-the-scientific-catalogue"></a>
 
@@ -67,7 +67,7 @@ Sélectionnez la tâche, le format d'image et l'architecture optionnelle. Un cat
 
 Pour une première recherche, choisissez **Segmentation**, laissez l'architecture vide et entrez `polyp segmentation` dans **Mots-clés de recherche publique**. Ouvrir une carte d'étude et suivre un passage à sa page PDF citée. Les sections arXiv et PubMed montrent les découvertes actuelles. Une citation de catalogue correspondante désigne le fournisseur qui l'a également trouvée. Lorsque configuré, un serveur privé Ollama peut classer les candidats en utilisant la citation IDs vérifiée par le service. Évaluer les modèles présélectionnés sur des patients séparés et, si possible, sur des données d'un autre hôpital [Statut de recherche et importation d'Athéna](knowledge.md#verify-a-running-search) · [Corpus et traçage](observabilite.md) · [Métriques rechargés](https://doi.org/10.1038/s41592-023-02151-z)
 
-Actualiser les références publiques de `imaging/`.
+Pour actualiser les références publiques, exécutez ces commandes depuis `imaging/`.
 
 ```sh
 uv run --locked python tools/refresh_cards.py

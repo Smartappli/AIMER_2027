@@ -1,16 +1,16 @@
 <a id="extracting-evidence-from-research-pdfs"></a>
 
-# Uit onderzoek verkregen bewijsmateriaal PDFs
+# Onderzoeksresultaten uit pdf’s halen
 
 [English](../pdf-extraction.md) · [Français](../fr/pdf-extraction.md) · **Nederlands** · [Deutsch](../de/pdf-extraction.md)
 
-De workshop gebruikt PDFium voor inheemse passages en een aparte Docling werknemer voor gescande pagina's en herziene bewijstabellen. De onderstaande gekoppelde evaluatie heeft deze routeringsbeslissing meegedeeld [Artikel-indexering](knowledge.md#watch-retrieve-and-index-research-pdfs)
+De werkplaats leest bestaande PDF-tekst met PDFium. Een afzonderlijke Docling-worker verwerkt gescande pagina’s en tabellen die beoordeelde studieresultaten onderbouwen. De vergelijking hieronder laat zien waarop deze taakverdeling berust. [Artikel-indexering](knowledge.md#watch-retrieve-and-index-research-pdfs)
 
 <a id="what-was-measured"></a>
 
 ## Wat werd gemeten?
 
-Beide motoren lezen dezelfde vijf complete documenten, in totaal 34 pagina's. De drie gepubliceerde papers gebruiken hun originele paginatie. Een vierde document bevat een synthetische twee-ziekenhuis Dice tabel en twee korte tekst kolommen. Het renderen van dat document op 216 dpi levert de vijfde, alleen een afbeelding PDF op. Alle modellen liepen lokaal op CPU met het netwerk losgekoppeld.
+Beide programma’s lazen dezelfde vijf documenten, samen 34 pagina’s. De drie gepubliceerde artikelen behielden hun oorspronkelijke paginering. Het vierde document bevatte een synthetische tabel met Dice-scores van twee ziekenhuizen en twee korte tekstkolommen. Voor het vijfde document werd die pagina op 216 dpi als afbeelding in een PDF opgeslagen. Alle modellen draaiden lokaal op de CPU met uitgeschakelde netwerkverbinding.
 
 | Document | Referentie voor het controleren van de output |
 | --- | --- |
@@ -19,51 +19,51 @@ Beide motoren lezen dezelfde vijf complete documenten, in totaal 34 pagina's. De
 | UNet++, 8 bladzijden | Vier IoU-resultaten voor U-Net, Wide U-Net en UNet++ met en zonder diep toezicht, tabel 3 op fysieke bladzijde 7. [arXiv v1](https://arxiv.org/pdf/1807.10165v1#page=7) |
 | Synthetische native pagina en de gescande tweeling | Vier model-, ziekenhuis- en dobbelstenencombinaties per document plus vier woorden met een gedefinieerde kolomleesvolgorde [Fixatie- en referentiewaarden](../../imaging/benchmarks/pdf_extraction.py) |
 
-De geautomatiseerde score vereist de exacte afgedrukte decimaal op de verwachte pagina. De attribution check vereist bovendien een lezer om de juiste modelvariant, populatie, metriek en waarde te herstellen van de output op die pagina. Het gebruikt de titel, rijtitels, cohortlabels en kolomvolgorde. De herziening gebruikte de volledige uitgepakte pagina. Een opgehaalde 1,200-karakter passage kan minder context bevatten. Alle referentiewaarden zijn gespecificeerd voordat ze werden gebruikt Docling.
+De automatische controle zoekt de exact afgedrukte waarde op de verwachte pagina. Voor juiste toeschrijving moet een lezer uit dezelfde pagina ook de modelvariant, populatie en maatstaf kunnen achterhalen. Daarbij tellen het onderschrift, de rijnamen, de cohortlabels en de kolomvolgorde mee. De beoordelaar las de volledig geëxtraheerde pagina. Een zoekfragment van 1.200 tekens kan minder context bevatten. De referentiewaarden lagen vóór de proef met Docling vast.
 
 <a id="findings"></a>
 
-## Bevinding
+## Resultaten
 
-| Controleren | Workshop PDFium | Docling met Tesseract |
+| Controle | PDFium in de werkplaats | Docling met Tesseract |
 | --- | ---: | ---: |
 | Titel en DOI op de verwachte bladzijde | 2/2 | 2/2 |
-| Voorgeselecteerde waarden toe te rekenen op de twee gepubliceerde resultaatpagina's | 8/8 | 8/8 |
-| Voorgeselecteerde waarden toe te rekenen op de synthetische pagina | 4/4 | 4/4 |
-| Voorgeselecteerde waarden toe te schrijven aan de gescande tweeling | 0/4 | 4/4 |
+| Correct toegeschreven referentiewaarden op de twee gepubliceerde resultaatpagina’s | 8/8 | 8/8 |
+| Correct toegeschreven referentiewaarden op de synthetische pagina met tekstlaag | 4/4 | 4/4 |
+| Correct toegeschreven referentiewaarden op de gescande versie | 0/4 | 4/4 |
 | Synthetische documenten met juiste leesvolgorde in twee kolommen | 0/2 | 0/2 |
 
-| CPU kosten voor het volledige 34 pagina corpus | PDFium 5.15.2 | Docling 2.157.0 |
+| CPU-meting voor alle 34 pagina’s | PDFium 5.15.2 | Docling 2.157.0 |
 | --- | ---: | ---: |
-| Warm pass, som van de conversietijden per document | 0.474 s | 60.943 s |
-| Totale wandtijd, vers proces en twee passen | 1.143 s | 134.284 s |
-| Piekmonsterde procesboom RSS over beide passen | 160.8 MiB | 3,212.9 MiB |
+| Opgewarmde uitvoering, som van de conversietijden per document | 0,474 s | 60,943 s |
+| Totale doorlooptijd, nieuw proces en twee uitvoeringen | 1,143 s | 134,284 s |
+| Hoogst gemeten resident geheugen voor de procesboom over beide uitvoeringen | 160,8 MiB | 3.212,9 MiB |
 
-De metingen gebruikten een Intel Core Ultra 7 255H onder Linux/WSL2, Python 3.15.2, CPU PyTorch 2.15.0, Heron lay-out, TableFormer accurate en Tesseract 5.5.0 Engels OCR. Afhankelijkheid installatie en model downloads vooraf timing. Twee pasjes gaven identieke geautomatiseerde scores terug. Deze timingn beschrijven één machine. [Machineleesbare basislijn](../../imaging/benchmarks/pdf_extraction_baseline.json)
+De meting vond plaats op een Intel Core Ultra 7 255H met Linux/WSL2, Python 3.15.2, de CPU-versie van PyTorch 2.15.0, Heron voor de pagina-indeling, TableFormer in de nauwkeurige stand en Tesseract 5.5.0 voor Engelse OCR. De vereiste software en modelgewichten waren vóór de tijdmeting geïnstalleerd. De twee uitvoeringen leverden dezelfde automatische scores op. De tijden gelden voor deze machine. [Machineleesbare basislijn](../../imaging/benchmarks/pdf_extraction_baseline.json)
 
-Docling geretourneerde tabelcellen met expliciete rijen en kolommen. Bijvoorbeeld, de UNet++ tabel behield het verschil tussen **33.45%** IoU zonder diep toezicht en **32.12%** met het voor dikke darm poliepen. Beide waarden bleven ook uit de tekst van PDFium te halen. Op de scan heeft PDFium een lege pagina teruggegeven en Docling beide modelnamen, zowel ziekenhuizen als alle vier Dice waarden teruggekregen. [UNet++ tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7)
+Docling leverde cellen met expliciete rijen en kolommen. Voor colonpoliepen behield de UNet++-tabel bijvoorbeeld het verschil tussen **33,45%** IoU zonder deep supervision en **32,12%** met deep supervision. Uit de PDFium-tekst waren beide waarden eveneens terug te vinden. De gescande pagina leverde met PDFium geen tekst op. Docling herkende beide modelnamen, beide ziekenhuizen en alle vier de Dice-scores. [UNet++ tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7)
 
-Bij een verdere inspectie is een fout vastgesteld buiten de vooraf gespecificeerde cellen. Op dezelfde PraNet pagina Docling plaatsten drie methodenamen in één cel van tabel 3 en lieten de volgende twee methode cellen leeg. De numerieke waarden overleefden. PDFium elk van deze namen naast zijn cijfers bewaard. Het bevorderen van een getal dat alleen gebaseerd is op het verschijnen van een gestructureerde tabel, kan het resultaat van een ander model aan een aanbeveling toekennen. [PraNet tabel 3](https://arxiv.org/pdf/2006.11392v4#page=7)
+Bij nadere controle bleek op dezelfde PraNet-pagina ook een fout buiten de vooraf gekozen cellen te staan. Docling voegde in tabel 3 drie methodenamen samen in één cel en liet de twee volgende naamcellen leeg. De cijfers bleven behouden. PDFium hield elke naam naast de bijbehorende cijfers. Wie alleen op de tabelstructuur afgaat, kan zo de score van het ene model aan het andere toeschrijven. [PraNet tabel 3](https://arxiv.org/pdf/2006.11392v4#page=7)
 
-Het monster bevat drie Engelstalige artikelen en een schone synthetische scan. Het meet extractie en toeschrijving op geselecteerde pagina's. Er werden geen patiënten, gedegradeerde scans, andere talen, zoekrankings of chatbot antwoorden geëvalueerd. De toeschrijvingscontrole had een enkele beoordelaar.
+De steekproef omvatte drie Engelstalige artikelen en één schone synthetische scan. Eén beoordelaar onderzocht tekstextractie en de toeschrijving van meetwaarden op geselecteerde pagina’s. Patiëntgegevens, beschadigde scans, andere talen, rangschikkingen van zoekresultaten en antwoorden van de chatbot vielen buiten de proef.
 
 <a id="indexing-decision"></a>
 
-## Indexeringsbesluit
+## Keuze van de indexeringsmethode
 
-PDFium publiceert de oorspronkelijke tekst eerst. De indexeeragent wacht in individuele gescande pagina's en de precieze pagina's waarnaar wordt verwezen door beoordeelde metrische cellen. De Docling werker haalt de gearchiveerde bytes door SHA-256, isoleert een fysieke pagina en loopt Tesseract, Heron en TableFormer lokaal. PostgreSQL registreert de fysieke pagina, het gedrukte tabelnummer, een rij en kolom met inbegrip van koppen, herziene etiketten, waargenomen bijschrift en verificatiestatus. Een samengevoegd modellabel of een mismatch laat de cel gemarkeerd voor beoordeling.
+PDFium publiceert eerst de bestaande tekstlaag. De indexeerder zet losse scanpagina’s en pagina’s met beoordeelde tabelcellen in de wachtrij. De Docling-worker haalt het gearchiveerde document op via de SHA-256-hash, isoleert de betreffende PDF-pagina en verwerkt die lokaal met Tesseract, Heron en TableFormer. PostgreSQL bewaart pagina, gedrukt tabelnummer, rij en kolom (vanaf één, inclusief koppen), beoordeelde labels, gevonden onderschrift en verificatiestatus. Bij samengevoegde modelnamen of een afwijking blijft de cel gemarkeerd voor beoordeling.
 
-De paginawerker controleerde de elf samengestelde metrieken op de originele edities van vijf papers. Het bevestigde acht, waaronder de twee UNet++ cohorten, vier PraNet vergelijkingen, ResNet-18 top-1 fout en YOLO mAP. In de U-Net elektronenmicroscopie tabel, bevatte de geëxtraheerde derde rij de scores van de volgende methode. Alle drie de cellen werden gemarkeerd voor herziening. De kaarten behouden hun oorspronkelijke herziene waarden en fysieke coördinaten. [U-Net tabel 1, bladzijde 6](https://arxiv.org/pdf/1505.04597v1#page=6)
+De worker controleerde elf geselecteerde meetwaarden in de oorspronkelijke edities van vijf artikelen. Acht waarden werden bevestigd, waaronder de twee UNet++-cohorten, vier PraNet-vergelijkingen, de top-1-fout van ResNet-18 en de mAP van YOLO. In de elektronenmicroscopietabel van U-Net bevatte de uitgelezen derde rij de scores van de daaropvolgende methode. Alle drie de cellen werden voor beoordeling gemarkeerd. De kaarten behouden de oorspronkelijk gecontroleerde waarden en paginacoördinaten. [U-Net tabel 1, bladzijde 6](https://arxiv.org/pdf/1505.04597v1#page=6)
 
-De native reader staat 40 seconden per document toe en stelt een 768 MiB adres-ruimtelimiet op Linux in. De Docling container ontvangt twee CPUs en 5 GiB, met een 180-seconde subproces deadline per pagina. Zijn gepinde modelgewichten schip in de afbeelding. Docling Grafiek heeft betrekking op de latere extractie van entiteiten en relaties. [Begrenzing van werknemers](../../imaging/workshop_ml/pdf_text.py) · [Conversie-opties](https://docling-project.github.io/docling/usage/advanced_options/) · [Grafiek aankoppelen](https://docling-project.github.io/docling-graph/)
+PDFium krijgt 40 seconden per document en op Linux maximaal 768 MiB adresruimte. De Docling-container krijgt twee CPU’s en 5 GiB, met een tijdslimiet van 180 seconden per pagina voor het subprocess. De vastgelegde modelgewichten zitten in de containerimage. Docling Graph is bedoeld voor de daaropvolgende extractie van entiteiten en relaties. [Limieten voor de worker](../../imaging/workshop_ml/pdf_text.py) · [Conversie-opties](https://docling-project.github.io/docling/usage/advanced_options/) · [Docling Graph](https://docling-project.github.io/docling-graph/)
 
-De standaard Docling 2.157.0 distributie verklaart ook `pypdfium2` als afhankelijkheid. Het overschakelen van de parser op die distributie zou nog steeds PDFium bindingen installeren. [Gepinde pakketmetadata](https://github.com/docling-project/docling/blob/v2.157.0/pyproject.toml)
+De standaarddistributie van Docling 2.157.0 heeft ook `pypdfium2` als afhankelijkheid. Wie de parser vervangt door die distributie, installeert daarmee nog steeds de PDFium-bindings. [Gepinde pakketmetadata](https://github.com/docling-project/docling/blob/v2.157.0/pyproject.toml)
 
 <a id="repeat-the-comparison"></a>
 
 ## De vergelijking herhalen
 
-Gebruik een geïsoleerde Linux checkout met Python 3.15.2, de afgesloten CPU imaging omgeving van de workshop, een C/C++ toolchain voor pakketten die als bron worden gedistribueerd en Tesseract 5.5 met Engelse en oriëntatiegegevens. Bewaar de drie exacte PDFs die hierboven als `msd.pdf`, `pranet.pdf` en `unetplusplus.pdf` zijn gekoppeld in een lokale map. Het harnas controleert hun hashes. De papieren en alle teksten blijven in dat adresboek staan.
+Gebruik een afzonderlijke Linux-checkout met Python 3.15.2, de vastgelegde CPU-omgeving voor beeldvorming, C/C++-bouwgereedschap voor bronpakketten en Tesseract 5.5 met Engelse taal- en oriëntatiegegevens. Bewaar de drie hierboven vermelde PDF-versies in een lokale map als `msd.pdf`, `pranet.pdf` en `unetplusplus.pdf`. Het testprogramma verifieert de hashes. De artikelen en de uitgelezen volledige tekst blijven in die map.
 
 ```sh
 cd imaging
@@ -79,4 +79,4 @@ export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 OMP_THREAD_LIMIT=2 MKL_NUM_THREADS=2 O
 .venv/bin/python -m benchmarks.pdf_extraction run /path/to/papers --repeats 2
 ```
 
-Elke motor krijgt een nieuw proces. De eerste pas bevat model initialisatie en de tweede hergebruikt het. De moedermonstert het ingezeten geheugen van het proces en de afstammelingen ervan elke 20 ms, inclusief OCR subprocessen. Gedeelde pagina's kunnen in meer dan één proces worden geteld. `run.json` bevat per document tijden en pagina scores, `resources.json` registreert totale wandtijd en bemonsterd piekgeheugen, en `inputs.json` identificeert de bytes vergeleken. Gebruik de per-pagina beoordelingsbestanden voor toeschrijving. [Harnas](../../imaging/benchmarks/pdf_extraction.py)
+Voor elk programma start een nieuw proces. De eerste uitvoering omvat ook het laden van het model. De tweede hergebruikt het geladen model. Elke 20 ms meet het bovenliggende proces het residente geheugen van de hele procesboom, inclusief OCR-subprocessen. Gedeelde geheugenpagina’s kunnen meermaals zijn meegeteld. `run.json` bevat de tijden en paginascores per document, `resources.json` de totale duur en het hoogst gemeten geheugen, en `inputs.json` de identiteit van de vergeleken documenten. Gebruik de beoordelingsbestanden per pagina om de toeschrijving van waarden te controleren. [Harnas](../../imaging/benchmarks/pdf_extraction.py)

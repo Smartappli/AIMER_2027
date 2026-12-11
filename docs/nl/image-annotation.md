@@ -2,7 +2,7 @@
 
 [English](../image-annotation.md) · [Français](../fr/image-annotation.md) · **Nederlands** · [Deutsch](../de/image-annotation.md)
 
-Een masker beantwoordt de vraag “Welke pixels horen bij mijn gebied?” Een telkader beantwoordt de vraag “Waar bevindt zich één object?” U kunt beide maken voor hetzelfde beeld. Meld u aan als lid van de juiste werkruimte en kies **Een beeld annoteren** op het dashboard. De eigenaar kan het ook vanuit het beeldvormingsatelier openen.
+Met een masker geeft u aan welke pixels bij een gebied horen. Met een kader markeert u waar één te tellen object ligt. U kunt beide annotaties op hetzelfde beeld maken. Meld u aan in de juiste werkruimte en kies **Een beeld annoteren** op het dashboard. Als eigenaar kunt u de editor ook vanuit de werkplaats voor beeldvorming openen.
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
 
 1. Kies **Voorbeeld proberen**. U ziet drie lichte schijven met een donkerder midden op een donkere achtergrond. Het beeld is 192 × 128 pixels. Beslis vooraf of het midden bij het object hoort en pas die regel op alle drie toe.
 2. Kies **Een samenhangend gebied selecteren**. Klik in de lichte ring van de eerste schijf. Bij **0** worden alleen verbonden pixels met exact dezelfde helderheid geselecteerd. Bij **255** wordt het hele beeld voorgesteld. Probeer beide waarden en kies daarna een waarde die de rand volgt. Het getal bij het voorstel is de oppervlakte in pixels.
-3. Accepteer het gele voorstel. Het geaccepteerde masker is turkoois. Voeg een ontbrekend midden toe met het penseel of een tweede beginpunt. Loopt de selectie over een grens, verwerp ze of verlaag eerst de tolerantie. Corrigeer een geaccepteerd gebied met de gum of **Laatste bewerking ongedaan maken**.
+3. Accepteer het gele voorstel. Het geaccepteerde masker is turkoois. Voeg een ontbrekend midden toe met het penseel of een tweede beginpunt. Loopt de selectie over een grens, verwerp het voorstel of verlaag eerst de tolerantie. Corrigeer een geaccepteerd gebied met de gum of **Laatste bewerking ongedaan maken**.
 4. Kies de kaderfunctie en teken een passende rechthoek rond elke schijf. De teller hoort **3** aan te geven. Elk kader staat voor één object, ook als kaders overlappen. Een binair masker alleen onderscheidt twee elkaar rakende objecten niet.
 5. Exporteer het voorbeeldbeeld, het masker en de kaders. Sla het origineel op als `images/sample.png`, het masker als `masks/sample.png` en de kaders als `labels/sample.txt`. Open het origineel opnieuw en laad het masker. De contouren horen op dezelfde schijven te vallen.
 

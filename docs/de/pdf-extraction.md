@@ -1,29 +1,29 @@
 <a id="extracting-evidence-from-research-pdfs"></a>
 
-# Extraktion von Forschungsergebnissen PDFs
+# Forschungsergebnisse aus PDF-Artikeln auslesen
 
 [English](../pdf-extraction.md) · [Français](../fr/pdf-extraction.md) · [Nederlands](../nl/pdf-extraction.md) · **Deutsch**
 
-Der Workshop verwendet PDFium für native Passagen und einen separaten Docling Arbeiter für gescannte Seiten und überprüfte Beweistabellen. Die gepaarte Bewertung unten informierte diese Routing-Entscheidung. [Artikelindexierung](knowledge.md#watch-retrieve-and-index-research-pdfs)
+Der Workshop nutzt PDFium für eingebetteten Text und einen separaten Docling-Worker für gescannte Seiten und geprüfte Ergebnistabellen. Grundlage dieser Aufteilung ist der folgende Vergleich beider Verfahren an denselben Dokumenten. [Artikel indexieren](knowledge.md#watch-retrieve-and-index-research-pdfs)
 
 <a id="what-was-measured"></a>
 
 ## Was gemessen wurde
 
-Beide Engines lesen die gleichen fünf vollständigen Dokumente, insgesamt 34 Seiten. Die drei veröffentlichten Papiere verwenden ihre ursprüngliche Paginierung. Ein viertes Dokument enthält einen synthetischen Zwei-Krankenhaus-Würfeltisch und zwei kurze Textspalten. Wenn Sie dieses Dokument bei 216 dpi abspielen, entsteht das fünfte Dokument, ein reines Bild PDF. Alle Modelle liefen lokal auf CPU mit getrenntem Netzwerk.
+Beide Verfahren lasen dieselben fünf Dokumente mit insgesamt 34 Seiten. Drei davon sind veröffentlichte Artikel mit ursprünglicher Seitennummerierung. Das vierte enthält eine synthetische Tabelle mit Dice-Werten aus zwei Kliniken und einen kurzen zweispaltigen Text. Daraus entstand durch Rastern mit 216 dpi das fünfte Dokument, ein reines Bild-PDF. Alle Modelle liefen lokal auf der CPU ohne Netzwerkverbindung.
 
 | Dokument | Referenz für die Prüfung der Leistung |
 | --- | --- |
 | The Medical Segmentation Decathlon, 13 Seiten | Artikeltitel und DOI auf der physischen Seite 1 [Veröffentlicht PDF](https://pmc-oa-opendata.s3.amazonaws.com/PMC9287542.1/PMC9287542.1.pdf#page=1) |
 | PraNet 11 Seiten | Vier mittlere Dice- und IoU-Ergebnisse für U-Net auf ColonDB und U-Net++ auf ETIS, Tabelle 2 auf der physikalischen Seite 7. [arXiv v4](https://arxiv.org/pdf/2006.11392v4#page=7) |
 | UNet++, 8 Seiten | Vier IoU-Ergebnisse für U-Net, Wide U-Net und UNet++ mit und ohne tiefe Überwachung, Tabelle 3 auf der physischen Seite 7. [arXiv v1](https://arxiv.org/pdf/1807.10165v1#page=7) |
-| Synthetische native Seite und ihr gescannter Zwilling | Vier Modell-, Krankenhaus- und Würfelkombinationen pro Dokument plus vier Wörter mit einer definierten Spaltenlesereihenfolge. [Anbringung und Referenzwerte](../../imaging/benchmarks/pdf_extraction.py) |
+| Synthetische Originalseite und gescannte Fassung | Je Dokument vier Kombinationen aus Modell, Klinik und Dice-Wert sowie vier Wörter mit vorgegebener Lesereihenfolge über zwei Spalten. [Testdaten und Referenzwerte](../../imaging/benchmarks/pdf_extraction.py) |
 
-Die automatisierte Partitur erfordert die genaue gedruckte Dezimalzahl auf der erwarteten Seite. Die Attributionsüberprüfung erfordert zusätzlich, dass ein Leser die korrekte Modellvariante, Population, Metrik und Wert aus der Ausgabe auf dieser Seite wiederherstellt. Es verwendet die Beschriftung, Zeilenüberschriften, Kohortenbeschriftungen und Spaltenreihenfolge. Die Rezension verwendete die vollständige extrahierte Seite. Eine abgerufene 1,200-Zeichenpassage kann weniger Kontext enthalten. Alle Referenzwerte wurden vor dem Laufen angegeben Docling.
+Die automatische Auswertung prüft, ob der exakt gedruckte Dezimalwert auf der erwarteten Seite erscheint. Für die inhaltliche Zuordnung musste eine prüfende Person daraus zusätzlich die richtige Modellvariante, Population, Kennzahl und den Wert ablesen können. Dafür nutzte sie Tabellenbeschriftung, Zeilentitel, Kohortenbezeichnungen und Spaltenreihenfolge auf der vollständig extrahierten Seite. Ein einzelner Suchtreffer von 1.200 Zeichen kann weniger Kontext enthalten. Alle Referenzwerte standen vor dem Docling-Lauf fest.
 
 <a id="findings"></a>
 
-## Feststellungen
+## Ergebnisse
 
 | Überprüfung | Workshop PDFium | Docling mit Tesseract |
 | --- | ---: | ---: |
@@ -33,37 +33,37 @@ Die automatisierte Partitur erfordert die genaue gedruckte Dezimalzahl auf der e
 | Vorgewählte Werte, die auf den gescannten Zwilling zurückzuführen sind | 0/4 | 4/4 |
 | Synthetische Dokumente mit korrekter zweispaltiger Lesereihenfolge | 0/2 | 0/2 |
 
-| CPU Kosten für den vollständigen 34-seitigen Korpus | PDFium 5.15.2 | Docling 2.157.0 |
+| CPU-Laufzeit und Speicher für alle 34 Seiten | PDFium 5.15.2 | Docling 2.157.0 |
 | --- | ---: | ---: |
-| Warmpass, Summe der Konvertierungszeiten pro Dokument | 0.474 s | 60.943 s |
-| Gesamtwandzeit, frischer Prozess und zwei Durchgänge | 1.143 s | 134.284 s |
-| Prozessbaum mit Peak-Probenahme RSS bei beiden Durchgängen | 160.8 MiB | 3,212.9 MiB |
+| Summe der Konvertierungszeiten je Dokument im zweiten Durchlauf | 0.474 s | 60.943 s |
+| Verstrichene Gesamtzeit bei neuem Prozess und zwei Durchläufen | 1.143 s | 134.284 s |
+| Höchster gemessener residenter Speicher (RSS) des Prozessbaums in beiden Durchläufen | 160.8 MiB | 3,212.9 MiB |
 
-Bei den Messungen wurde ein Intel Core Ultra 7 255H unter Linux/WSL2, Python 3.15.2, CPU PyTorch 2.15.0, Heron Layout, TableFormer accurate und Tesseract 5.5.0 English OCR verwendet. Dependency Installation und Modell-Downloads gingen dem Timing voraus. Zwei Pässe gaben identische automatisierte Ergebnisse zurück. Diese Timings beschreiben eine Maschine. [Maschinenlesbare Baseline](../../imaging/benchmarks/pdf_extraction_baseline.json)
+Gemessen wurde auf einem Intel Core Ultra 7 255H unter Linux/WSL2 mit Python 3.15.2, der CPU-Version von PyTorch 2.15.0, Heron Layout, TableFormer accurate und Tesseract 5.5.0 mit englischer Texterkennung. Abhängigkeiten und Modelle waren vor der Zeitmessung installiert. In beiden Durchläufen ergab die automatische Prüfung identische Werte. Die Laufzeiten gelten für diesen Rechner. [Maschinenlesbare Referenz](../../imaging/benchmarks/pdf_extraction_baseline.json)
 
-Docling zurückgegebene Tabellenzellen mit expliziten Zeilen und Spalten. Zum Beispiel behielt die UNet++ Tabelle den Unterschied zwischen **33.45%** IoU ohne tiefe Überwachung und **32.12%** mit ihr für Dickdarmpolypen bei. Beide Werte blieben auch aus PDFium Text wiederherstellbar. Auf dem Scan gab PDFium eine leere Seite zurück und Docling stellte beide Modellnamen, beide Krankenhäuser und alle vier Dice-Werte wieder her. [UNet++ Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7)
+Docling gab Tabellenzellen mit Zeilen- und Spaltenzuordnung zurück. Bei UNet++ blieb für Kolonpolypen beispielsweise der Unterschied zwischen **33.45%** IoU ohne Deep Supervision und **32.12%** mit Deep Supervision erkennbar. Beide Werte ließen sich auch aus dem PDFium-Text ablesen. Beim Scan lieferte PDFium eine leere Seite. Docling erkannte beide Modellnamen, beide Kliniken und alle vier Dice-Werte. [UNet++, Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7)
 
-Bei einer weiteren Inspektion wurde ein Fehler außerhalb der vorgegebenen Zellen festgestellt. Auf derselben PraNet-Seite, Docling Platziert drei methodennamen in einer zelle der tabelle. 3 und ließ die nächsten beiden methodenzellen leer. Die Zahlenwerte überlebten. PDFium behielt jeden dieser Namen neben seinen Figuren. Eine Zahl zu fördern, die nur auf dem Aussehen einer strukturierten Tabelle basiert, könnte das Ergebnis eines anderen Modells einer Empfehlung zuweisen. [PraNet-Tabelle 3](https://arxiv.org/pdf/2006.11392v4#page=7)
+Bei der weiteren Sichtprüfung fiel ein Fehler außerhalb der vorab ausgewählten Zellen auf. Auf derselben PraNet-Seite setzte Docling in Tabelle 3 drei Methodennamen in eine Zelle und ließ die nächsten beiden Namenszellen leer. Die Zahlen blieben erhalten. Bei PDFium stand jeder Name neben den zugehörigen Zahlen. Wer einen Wert allein aufgrund der Tabellenstruktur übernimmt, kann ihn dadurch dem falschen Modell zuschreiben. [PraNet, Tabelle 3](https://arxiv.org/pdf/2006.11392v4#page=7)
 
-Die Probe enthält drei englischsprachige Artikel und einen sauberen synthetischen Scan. Es misst Extraktion und Zuordnung auf ausgewählten Seiten. Es wurden keine Patienten, degradierte Scans, andere Sprachen, Retrieval-Rankings oder Chatbot-Antworten ausgewertet. Die Attributionsüberprüfung hatte einen einzigen Rezensenten.
+Die Stichprobe umfasst drei englischsprachige Artikel und einen gut lesbaren synthetischen Scan. Untersucht wurden Extraktion und Zuordnung auf ausgewählten Seiten. Die Prüfung deckte weder Patientendaten, schwer lesbare Scans oder andere Sprachen noch Suchrankings oder Chatbot-Antworten ab. Die inhaltliche Zuordnung prüfte eine Person.
 
 <a id="indexing-decision"></a>
 
-## Indexierungsentscheidung
+## Auswahl des Verfahrens bei der Indexierung
 
-PDFium veröffentlicht zuerst nativen Text. Der Indexierungsagent stellt einzelne gescannte Seiten und die genauen Seiten, auf die von überprüften metrischen Zellen verwiesen wird, in Warteschlangen. Der Docling Worker holt die archivierten Bytes ab SHA-256, isoliert eine physische Seite und führt lokal Tesseract, Heron und TableFormer aus. PostgreSQL zeichnet die physische Seite, die gedruckte Tabellennummer, eine basierte Zeile und Spalte einschließlich Kopfzeilen, überprüfte Etiketten, beobachtete Beschriftung und Verifizierungsstatus auf. Ein fusioniertes Modelllabel oder eine Fehlanpassung lässt die Zelle zur Überprüfung markiert.
+PDFium stellt zuerst den eingebetteten Text bereit. Der Indexierungsagent reiht gescannte Seiten und solche mit bereits geprüften Tabellenwerten zur weiteren Verarbeitung ein. Der Docling-Worker lädt das archivierte Dokument anhand seiner SHA-256-Prüfsumme, isoliert die betreffende PDF-Seite und führt Tesseract, Heron und TableFormer lokal aus. PostgreSQL erfasst die physische Seite, die gedruckte Tabellennummer, Zeile und Spalte (ab 1, einschließlich Kopfzeilen), die geprüften Bezeichnungen, die gelesene Tabellenbeschriftung und den Prüfstatus. Zusammengeführte Modellnamen oder andere Abweichungen werden zur Nachprüfung markiert.
 
-Der Seitenarbeiter überprüfte die elf kuratierten Metriken der Originalausgaben von fünf Artikeln. Es bestätigte acht, einschließlich der beiden UNet++ Kohorten, vier PraNet-Vergleiche, ResNet-18 top-1 Fehler und YOLO mAP. In der U-Net-Elektronenmikroskopie-Tabelle enthielt die extrahierte dritte Reihe die Ergebnisse der folgenden Methode. Alle drei Zellen wurden zur Überprüfung markiert. Die Karten behalten ihre ursprünglich überprüften Werte und physischen Koordinaten bei. [U-Net Tabelle 1, Seite 6](https://arxiv.org/pdf/1505.04597v1#page=6)
+Der Worker prüfte elf kuratierte Kennzahlen aus den Originalausgaben von fünf Artikeln. Acht wurden bestätigt, darunter beide UNet++-Kohorten, vier PraNet-Vergleiche, der Top-1-Fehler für ResNet-18 und die mAP für YOLO. In der Elektronenmikroskopie-Tabelle von U-Net enthielt die dritte extrahierte Zeile Werte der nachfolgenden Methode. Alle drei Zellen wurden zur Nachprüfung markiert. Die Katalogkarten behalten ihre ursprünglich geprüften Werte und Koordinaten auf der PDF-Seite. [U-Net, Tabelle 1 auf Seite 6](https://arxiv.org/pdf/1505.04597v1#page=6)
 
-Der native Reader erlaubt 40 Sekunden pro Dokument und setzt unter Linux ein 768 MiB-Adressraumlimit. Der Docling Container erhält zwei CPUs und 5 GiB, mit einer 180 zweiten Subprozess-Frist pro Seite. Sein angeheftetes Modell gewichtet Schiff im Bild. Docling Graph betrifft die nachfolgende Extraktion von Entitäten und Beziehungen [Grenzwerte für Arbeitnehmer](../../imaging/workshop_ml/pdf_text.py) · [Konvertierungsoptionen dotieren](https://docling-project.github.io/docling/usage/advanced_options/) · [Docing-Diagramm](https://docling-project.github.io/docling-graph/).
+Für PDFium gelten 40 Sekunden pro Dokument und unter Linux ein Adressraumlimit von 768 MiB. Der Docling-Container erhält zwei CPUs und 5 GiB. Für den Unterprozess gilt je Seite eine Frist von 180 Sekunden. Die Modellgewichte in den festgelegten Versionen sind im Image enthalten. Docling Graph dient der nachgelagerten Extraktion von Entitäten und Beziehungen. [Grenzwerte für Worker](../../imaging/workshop_ml/pdf_text.py) · [Docling-Konvertierungsoptionen](https://docling-project.github.io/docling/usage/advanced_options/) · [Docling Graph](https://docling-project.github.io/docling-graph/)
 
 Die Standardverteilung Docling 2.157.0 deklariert auch `pypdfium2` als Abhängigkeit. Wenn Sie den Parser der Anwendung auf diese Distribution umschalten, werden immer noch PDFium Bindungen installiert. [Angeheftete Paket-Metadaten](https://github.com/docling-project/docling/blob/v2.157.0/pyproject.toml)
 
 <a id="repeat-the-comparison"></a>
 
-## Wiederholen Sie den Vergleich
+## Vergleich wiederholen
 
-Verwenden Sie einen isolierten Linux-Checkout mit Python 3.15.2, die gesperrte CPU Imaging-Umgebung des Workshops, eine C/C++ Toolchain für Pakete, die als Quelle verteilt sind, und Tesseract 5.5 mit Englisch- und Orientierungsdaten. Speichern Sie die drei oben als `msd.pdf`, `pranet.pdf` und `unetplusplus.pdf` verlinkten exakten PDFs in einem lokalen Verzeichnis. Das Geschirr überprüft ihre Hashes. Die Papiere und extrahierten Volltexte bleiben in diesem Verzeichnis.
+Verwenden Sie einen isolierten Linux-Checkout mit Python 3.15.2, der festgelegten CPU-Umgebung des Workshops, einer C/C++-Werkzeugkette für Pakete aus dem Quellcode sowie Tesseract 5.5 mit Daten für englische Schrift- und Orientierungserkennung. Speichern Sie die drei oben verlinkten PDF-Fassungen als `msd.pdf`, `pranet.pdf` und `unetplusplus.pdf` in einem lokalen Verzeichnis. Das Testprogramm prüft deren Hashwerte. Artikel und extrahierte Volltexte bleiben in diesem Verzeichnis.
 
 ```sh
 cd imaging
@@ -79,4 +79,4 @@ export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 OMP_THREAD_LIMIT=2 MKL_NUM_THREADS=2 O
 .venv/bin/python -m benchmarks.pdf_extraction run /path/to/papers --repeats 2
 ```
 
-Jeder Motor erhält einen neuen Prozess. Der erste Durchlauf beinhaltet die Modellinitialisierung und der zweite verwendet sie wieder. Das Elternsystem tastet das Resident-Gedächtnis des Prozesses und seine Nachkommen alle 20 ms ab, einschließlich OCR Subprozesse. Geteilte Seiten können in mehr als einem Prozess gezählt werden. `run.json` enthält pro Dokument Zeiten und Seitenwerte, `resources.json` zeichnet die Gesamtwandzeit und den abgetasteten Peak-Speicher auf und `inputs.json` identifiziert die verglichenen Bytes. Verwenden Sie die pro-Seiten-Review-Dateien für die Zuordnung. [Harnstoff](../../imaging/benchmarks/pdf_extraction.py)
+Jedes Verfahren läuft in einem neuen Prozess. Der erste Durchgang umfasst die Modellinitialisierung, der zweite verwendet das bereits geladene Modell. Der übergeordnete Prozess erfasst alle 20 ms den residenten Speicher des Prozessbaums einschließlich der OCR-Unterprozesse. Gemeinsam genutzte Speicherseiten können mehrfach gezählt werden. `run.json` enthält Laufzeiten je Dokument und Messwerte je Seite, `resources.json` die verstrichene Gesamtzeit und den höchsten gemessenen Speicherverbrauch. `inputs.json` identifiziert die verwendeten Eingabedateien. Für die inhaltliche Zuordnung stehen Prüfdateien je Seite bereit. [Testprogramm](../../imaging/benchmarks/pdf_extraction.py)

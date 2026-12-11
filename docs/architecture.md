@@ -2,13 +2,13 @@
 
 **English** · [Français](fr/architecture.md) · [Nederlands](nl/architecture.md) · [Deutsch](de/architecture.md)
 
-AIMER2027 lets physicians and researchers submit imaging jobs to an institution, train a shared model on several hospitals’ datasets and trace a model recommendation back to a paper. These activities have different data paths. An uploaded image enters encrypted object storage. A federated training image or an Orthanc slice is read at the participating site. A literature query uses the scientific catalogue and approved public research terms. [Workshop guide](workshop.md)
+Where the data goes depends on what you do. Upload an image for a job and the portal puts it in encrypted object storage. Run federated training or read an Orthanc slice and the worker reads the image at the hospital. Ask for a model recommendation and the portal searches the scientific catalogue. With live literature search enabled, public searches use terms from a fixed scientific vocabulary. An empty public-keyword field uses the predefined topic for the selected task without a separate approval step. The private question stays in the workspace. [Workshop guide](workshop.md)
 
 ## Service map
 
 An operator can deploy this stack for one institution, or install only the imaging worker on a machine that joins an existing hospital over HTTPS. The scientific catalogue renders its optional 3D presenter in the user's browser. Voice playback uses a local speech engine and does not add a service to the retrieval pipeline. [Hospital installation](hospital-installation.md) · [Scientific presenters](scientific-avatars.md)
 
-The diagram shows which component initiates a request. The hospital group is repeated for Alpha, Beta and Gamma. Dotted lines show the optional native Flower deployment. Compose runs these roles together for development. An institutional deployment supplies its own site mounts, credentials, network boundaries and TLS. [Deployment configuration](../compose.yaml) · [Installation and operations](exploitation.md)
+Read each arrow from the component that starts the request. Alpha, Beta and Gamma each have their own copy of the hospital group. Dotted lines follow the optional native Flower deployment. Compose runs the roles together for development. An institutional deployment supplies its own site mounts, credentials, network boundaries and TLS. [Deployment configuration](../compose.yaml) · [Installation and operations](exploitation.md)
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
     portal -->|research query| search
 ```
 
-The storage box represents two entry points to the same encryption code. The portal handles browser uploads and downloads in process. Workers and the release service use the separately served `object-gateway` with a signed, expiring grant for one object and HTTP method. The portal and gateway record access outcomes in PostgreSQL. [Storage adapter and gateway](../website/medical_storage.py) · [Key custody and recovery](medical-records.md)
+The storage box represents two entry points to the same encryption code. The portal handles browser uploads and downloads in process. Workers and the release service use the separately served `object-gateway` with a signed, expiring grant for one object and HTTP method. The portal and gateway log object-access outcomes in PostgreSQL when they have an identifiable object and actor. A signed grant used with the wrong HTTP method creates a denied `RecordAccess` entry. A missing or invalid grant returns HTTP 403 before an audit row is created. [Storage adapter and gateway](../website/medical_storage.py) · [Key custody and recovery](medical-records.md)
 
 ## How medical records are encrypted and signed
 
@@ -101,7 +101,7 @@ Training images and annotations remain on their site mounts for these studies. E
 
 ## Scientific search and evidence
 
-The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. Separate Qdrant collections hold keyed character trigrams and, when enabled, BGE-M3 passage embeddings in base-specific coordinates. Both use opaque identifiers and tenant and base filters. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. The public catalogue receives only the selected task, image format, annotation type, reading perspective and language during a combined search. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
+The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. Separate Qdrant collections hold keyed character trigrams and, when enabled, BGE-M3 passage embeddings in base-specific coordinates. Both use opaque identifiers and tenant and base filters. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. For a combined search, the portal sends the selected task, image format, annotation type, reading perspective and language to the scientific catalogue. An attached site profile replaces the selected annotation category with the type expected for the task if that type is present, or `none` otherwise. If the profile contains exactly one image format, that format also replaces the user’s selection. The catalogue receives the resulting fields and `data_status`, which can report missing annotations, mixed formats or misaligned masks. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
 
 ### Request routing
 

@@ -2,7 +2,7 @@
 
 [English](../hospital-installation.md) · [Français](../fr/hospital-installation.md) · **Nederlands** · [Deutsch](../de/hospital-installation.md)
 
-De ICT-dienst van het ziekenhuis voert de installatie uit. Bent u uitgenodigd voor een bestaand portaal, open dan het instellingsadres uit de uitnodiging. Open onder Windows `install-hospital.cmd`. Start op macOS of Linux `./install-hospital.command` vanuit de projectmap. De assistent opent in de lokale browser. Laat het terminalvenster open en kies uw taal.
+De ICT-dienst installeert het portaal voor het ziekenhuis. Bent u uitgenodigd voor een bestaand portaal? Open dan het adres van uw instelling uit de uitnodiging. Voor een nieuwe installatie opent u onder Windows `install-hospital.cmd`. Start op macOS of Linux `./install-hospital.command` vanuit de projectmap. De installatieassistent opent in uw browser. Laat het terminalvenster open en kies uw taal.
 
 De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. Stel vóór het starten `AIMER_INSTALLER_ROOTS` in voor afzonderlijke volumes. Geef bestaande absolute mappaden op, gescheiden door `;` op Windows of `:` op Linux en macOS. De lijst geldt ook voor handmatig ingevoerde paden.
 
@@ -69,7 +69,7 @@ Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéc
 
 <a id="local-inference"></a>
 
-## Lokale generatie en privé semantisch zoeken
+## Lokale tekstgeneratie en semantisch zoeken in privébronnen
 
 De twee functies zijn onafhankelijk in te schakelen op een Ollama-server van de instelling. Stel `OLLAMA_URL` in op Knowledge voor MedGemma en `WORKSPACE_EMBEDDING_URL` op het portaal voor BGE-M3. Op hetzelfde Compose-netwerk kunnen beide adressen `http://ollama:11434` zijn. Reserveer geheugen en schijfruimte voor de gekozen modellen.
 

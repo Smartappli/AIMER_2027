@@ -71,7 +71,7 @@ L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés,
 
 ## Génération locale et recherche sémantique privée
 
-Les deux fonctions s’activent indépendamment sur un serveur Ollama de l’établissement. Définissez `OLLAMA_URL` dans Knowledge pour MedGemma et `WORKSPACE_EMBEDDING_URL` dans le portail pour BGE-M3. Si Ollama est sur le même réseau Compose, les deux adresses peuvent valoir `http://ollama:11434`. Prévoyez la mémoire et l’espace disque pour les modèles installés.
+L’établissement peut activer séparément la génération et la recherche sémantique sur son serveur Ollama. Dans le service `knowledge`, renseignez `OLLAMA_URL` pour utiliser le modèle de génération par défaut `medgemma2:26b`. Dans le portail, renseignez `WORKSPACE_EMBEDDING_URL` pour calculer les vecteurs des passages privés avec BGE-M3. Lorsque les services partagent le réseau Compose d’Ollama, les deux adresses peuvent prendre la valeur `http://ollama:11434`. Prévoyez la mémoire et l’espace disque pour les modèles retenus.
 
 Pour un atelier géré depuis la racine du dépôt, utilisez le même projet Compose et le même fichier d’environnement à chaque étape. Démarrez Ollama, installez les modèles utiles dans son volume persistant, puis recréez les services concernés pour appliquer leurs réglages. Exécutez uniquement les téléchargements correspondant aux fonctions activées.
 
@@ -93,7 +93,7 @@ Pour un hôpital autonome, conservez les réglages dans le dossier d’installat
 
 ### Vérifier le démarrage et reproduire une recherche à froid
 
-Dès que son API HTTP répond, le catalogue peut fournir les articles pendant le chargement du modèle. Consultez l’état de génération depuis le conteneur Knowledge. Après les migrations et l’activation des embeddings, indexez les sources privées existantes dans le portail.
+Dès que son API HTTP répond, le catalogue peut fournir les références pendant le chargement du modèle. Pour un hôpital autonome, les commandes de l’installateur ci-dessous consultent d’abord l’état de la génération via le point d’accès `/generation/status` du service Knowledge, puis indexent les sources privées existantes après les migrations et l’activation de la recherche sémantique. Le premier contrôle peut indiquer `disabled` même si les embeddings sont activés sur le portail.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status

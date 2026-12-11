@@ -1,12 +1,12 @@
 <a id="longitudinal-imaging-benchmarks"></a>
 
-# Benchmarks voor longitudinale weergave
+# Prestaties van beeldmodellen vergelijken over de tijd
 
 [English](../benchmark.md) · [Français](../fr/benchmark.md) · **Nederlands** · [Deutsch](../de/benchmark.md)
 
-Voor de artikelbibliotheek vergelijkt de PDF extractiebenchmark het herstel van gepubliceerde metrieken uit native en gescande pagina's. [Evaluatie van pdf- en docling-systemen](pdf-extraction.md)
+De PDF-benchmark meet hoe goed de artikelbibliotheek gepubliceerde meetwaarden terugvindt in digitale en gescande pagina’s. [Vergelijking van PDFium en Docling](pdf-extraction.md)
 
-De beeldvorming workflow meet drie verschillende voorspellingen op synthetische data. Segmentatie voorspelt een voorgrondmasker, classificatie wijst één label toe aan een hele afbeelding en tellen lokaliseert individuele objecten. Alle drie lopen op CPU met de vergrendelde beeldafhankelijkheden en werken offline. Het classificatieexperiment loopt vanaf de commandoregel en CI. Het portaal biedt classificatiemodellen in zijn wetenschappelijke catalogus. [Werkplaatsarchitectuur](architecture.md#from-an-image-to-a-result)
+De benchmarks draaien offline op de CPU met synthetische beelden en de vastgelegde bibliotheekversies. Bij classificatie krijgt het hele beeld één klasse. Bij segmentatie voorspelt het model welke pixels tot de voorgrond behoren. De telproef controleert hoeveel objecten de detector vindt. De lokalisatieproef meet hoe nauwkeurig de voorspelde kaders overeenkomen met de annotaties. U kunt de classificatieproef vanaf de opdrachtregel uitvoeren. De proef draait ook in CI. In het portaal staan de classificatiemodellen in de wetenschappelijke catalogus. [Van beeld tot resultaat](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>
 
@@ -18,34 +18,34 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json
 ```
 
-Elke runtrein op 24 gegenereerde velden en evalueert 18 afzonderlijke velden, zes elk voor lege achtergrond, een cel en een marker. Aparte zaden genereren de twee sets. De maskers komen van de vorm annotaties. Beide taken maken gebruik van de voorbewerking Albumentations image/mask van de werkplaats. De segmentatiebenchmark traint de workshop SMP U-Net met een timm ResNet18 encoder. De volledige beeldklasser traint een timm ResNet18 met groepsnormalisatie en drie uitgangen. Beide starten vanaf gezaaid gewichten, lopen vijf tijdperken op een CPU draad en gebruiken de uitgehouden velden alleen voor evaluatie.
+Elke uitvoering traint op 24 gegenereerde beeldvelden en evalueert op 18 andere velden, zes per klasse (lege achtergrond, cel en marker). De twee reeksen gebruiken verschillende startwaarden voor de toevalsgenerator. De maskers zijn afgeleid van de vormannotaties. Beide taken gebruiken Albumentations om beelden en maskers voor te bewerken. Voor segmentatie traint de benchmark het SMP U-Net van de werkplaats met een timm ResNet18-encoder. Voor beeldclassificatie traint hij een timm ResNet18 met groepsnormalisatie en drie uitgangen. Beide starten met reproduceerbare beginwaarden en trainen vijf epochen op één CPU-thread. De 18 evaluatievelden blijven buiten de training.
 
-| Wat de score vangt | Synthetische referentie, bevroren | Poort tegen de referentie en de vorige vergelijkbare commit |
+| Maatstaf | Vastgelegde synthetische referentie | Grens ten opzichte van de referentie en de vorige vergelijkbare commit |
 | --- | ---: | --- |
-| Gemiddelde voorgrond Dice / IoU over niet-lege referentiemaskers | 0.9494 / 0.9040 | Maximale absolute daling van 0.04 / 0.05 |
-| Fraction van lege referentieafbeeldingen met elke voorspelde voorgrond | 0 / 6 | Elke verhoging mislukt |
-| Volledige beeldnauwkeurigheid / evenwichtige nauwkeurigheid / macro-F1 | 1.0 / 1.0 / 1.0 | Maximale absolute daling van 0.04 voor elke |
+| Gemiddelde Dice / IoU voor de voorgrond van niet-lege referentiemaskers | 0,9494 / 0,9040 | Maximale absolute daling van respectievelijk 0,04 en 0,05 |
+| Aandeel lege referentiebeelden waarin het model voorgrond voorspelt | 0 / 6 | Elke toename laat de test falen |
+| Nauwkeurigheid voor het hele beeld / gebalanceerde nauwkeurigheid / macro-F1 | 1,0 / 1,0 / 1,0 | Maximale absolute daling van 0,04 per maatstaf |
 
-Gebalanceerde nauwkeurigheidsgemiddelden per klasse terugroepen. Macro-F1 geeft elke klasse gelijk gewicht en straft een onvoorspelbare klasse. In de verwarringsmatrix worden werkelijke klassen per rij en voorspelde klassen per kolom in volgorde `empty`, `cell` `marker` genoemd. Deze kleine synthetische taken maken software wijzigingen meetbaar. Beoordeel de medische prestaties afzonderlijk bij een onafhankelijke doelgroep.
+Gebalanceerde nauwkeurigheid is de gemiddelde recall over de klassen. Macro-F1 geeft elke klasse evenveel gewicht en daalt als het model een klasse nooit voorspelt. In de verwarringsmatrix staan de werkelijke klassen in de rijen en de voorspelde klassen in de kolommen, in de volgorde `empty`, `cell`, `marker`. Deze kleine synthetische taken meten het effect van softwarewijzigingen. Voor medische prestaties is een onafhankelijke evaluatie in de beoogde populatie nodig.
 
-Het `benchmark-segmentation-classification` actie-artefact bevat `run.json`, `comparison.json`, `history.json` en `summary.md` van `reports/segmentation-classification/`. Het registreert de commit, softwareversies, hardware, gedeelde vingerafdrukken en trainingsrecept. Timings dekken volledige batch gevolgtrekking na warming-up, met mediane, p95 en individuele monsters. Vergelijk de timings op bijpassende hardware. Een andere evaluatie vingerafdruk of recept vereist een herziene referentie. Pas `--history path/to/history.json` om een longitudinale vergelijking te reproduceren [Referentie bevroren](../../imaging/benchmarks/vision_reference.json)
+Het Actions-artefact `benchmark-segmentation-classification` bevat `run.json`, `comparison.json`, `history.json` en `summary.md` uit `reports/segmentation-classification/`. Het vermeldt de commit, softwareversies, hardware, hashes van de gegevensverdeling en trainingsinstellingen. Na het opwarmen rapporteert de benchmark de inferentietijd voor een volledige batch, zowel de losse metingen als de mediaan en p95. Vergelijk tijden op gelijkwaardige hardware. Een gewijzigde evaluatieset of trainingsconfiguratie vereist een nieuw beoordeelde referentie. Met `--history path/to/history.json` kunt u de vergelijking in de tijd herhalen. [Vastgelegde referentie](../../imaging/benchmarks/vision_reference.json)
 
 <a id="compare-training-augmentation-and-explain-a-prediction"></a>
 
-### Vergelijk trainingsvergroting en leg een voorspelling uit
+### Data-augmentatie vergelijken en een voorspelling verklaren
 
-Voer beide commando's van `imaging/` uit op dezelfde commit. De eerste is de controle. De tweede maakt gebruik van een afzonderlijk geversieerde referentie en schrijft de resultaten onder `augmentation/`.
+Voer de twee opdrachten vanuit `imaging/` uit op dezelfde commit. De eerste is de controleproef. De tweede gebruikt een apart beheerde referentie en schrijft de resultaten naar `augmentation/`.
 
 ```sh
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json --explain-case 1
 uv run --locked python -m benchmarks.vision --augmentation --control reports/segmentation-classification/run.json --baseline benchmarks/augmentation_reference.json --explain-case 1
 ```
 
-De behandeling is van toepassing op één gezaadte trainingsweergave per veld met een vertaling tot 8% plus optionele helderheid en contrastveranderingen. Het beeld en het masker delen dezelfde ruimtelijke transformatie. Maskers gebruiken de dichtstbijzijnde buur interpolatie. De originele gevallen, hold-out beelden, klasse labels, initialisatie en tijdperk aantal zijn identiek tussen de armen. CI behoudt zowel de geschiedenis als de gepaarde verandering in de kwaliteitscores. Op basis van de synthetische referentie verhuisde dobbelsteen van 0.9494 naar 0.9510 en IoU van 0.9040 naar 0.9067. Beide classificatoren die zijn geëtiketteerd 18 van 18 velden correct. De prestaties van een patiëntenpopulatie moeten afzonderlijk worden geëvalueerd met klinisch geschikte transformaties. [Aangepaste verwijzing](../../imaging/benchmarks/augmentation_reference.json) · [Opleidingstransformaties](../../imaging/workshop_ml/training.py)
+De tweede proef past op elk trainingsveld één reproduceerbare verplaatsing van maximaal 8% toe, eventueel met aangepaste helderheid en contrast. Beeld en masker ondergaan dezelfde ruimtelijke transformatie. Voor maskers gebruikt de proef naaste-buurinterpolatie. Beide proeven gebruiken dezelfde oorspronkelijke casussen, testbeelden, klasselabels, initialisatie en hetzelfde aantal epochen. CI bewaart beide meetreeksen en het verschil in kwaliteit per paar. Op de synthetische referentie steeg Dice van 0,9494 naar 0,9510 en IoU van 0,9040 naar 0,9067. Beide classificatoren herkenden alle 18 velden correct. Toepassing op patiëntbeelden vereist een afzonderlijke evaluatie met klinisch passende transformaties. [Referentie met augmentatie](../../imaging/benchmarks/augmentation_reference.json) · [Trainingstransformaties](../../imaging/workshop_ml/training.py)
 
-Elke `run.json` omvat gepoolde precisie, gevoeligheid en specificiteit van de pixels en precisie, gevoeligheid, specificiteit, F1 en ondersteuning voor elke klasseringsklasse. Precisie wordt geregistreerd als nul wanneer een klasse geen voorspellingen heeft. De specificiteit per klasse gebruikt alle andere klassen als negatieven. Controleer de verwarringsmatrix naast deze scores. De verwarmde mediane batchtijd geeft doorvoer in velden per seconde. CPU RAM en metingen van het tijdelijke bestandssysteem worden naast de modelkwaliteit geregistreerd [Definitie van hulpbronnen](observabilite.md#worker-resources-and-network-traffic)
+Elk `run.json` vermeldt precision, sensitiviteit en specificiteit over alle pixels samen. Voor elke beeldklasse rapporteert het bestand daarnaast precision, sensitiviteit, specificiteit, F1 en het aantal voorbeelden. Zonder voorspellingen voor een klasse is de precision nul. Bij de berekening van specificiteit voor één klasse gelden alle andere klassen als negatief. Lees deze scores samen met de verwarringsmatrix. De mediane batchtijd na opwarming levert de doorvoer in velden per seconde op. Naast de modelkwaliteit vindt u metingen voor CPU, RAM en het tijdelijke bestandssysteem. [Definities van resourcegebruik](observabilite.md#worker-resources-and-network-traffic)
 
-`--explain-case 1` selecteert het tweede uitgehouden veld. De `class-explanation/` directory bevat het veld, de occlusiekaart en de gemeten kansveranderingen voor de oorspronkelijke voorspelde klasse [Hoe de uitleg te interpreteren](model-validation.md#explain-a-case-locally)
+Met `--explain-case 1` kiest u het tweede veld uit de apart gehouden evaluatieset. In `class-explanation/` vindt u het veld, de occlusiekaart en de gemeten kansveranderingen voor de oorspronkelijk voorspelde klasse. [De occlusiekaart interpreteren](model-validation.md#explain-a-case-locally)
 
 <a id="low-contrast-images-and-tiled-object-localization"></a>
 
@@ -68,7 +68,7 @@ uv run --locked --extra rag python -m benchmarks.count --localization --overlap 
 
 <a id="reproduce-the-public-baseline"></a>
 
-## De publieke basislijn herproduceren
+## De openbare referentiemeting herhalen
 
 ```sh
 cd imaging
@@ -76,43 +76,43 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.count --baseline benchmarks/reference.json
 ```
 
-Acht velden bevatten 18 geannoteerde vormen in twee klassen, waaronder een leeg veld, aangrenzende voorwerpen en overlappende tegels. Een kleine Ultralytics detector werd getraind op afzonderlijke synthetische beelden. De armaturen, annotaties, architectuur, bevroren safetensors gewichten en basislijnen zijn vervormd. De CPU run maakt gebruik van een opwarming gevolgd door vijf gemeten pasjes standaard. Verandering `--repeats` en `--threads` indien nodig.
+De acht beeldvelden bevatten samen 18 geannoteerde vormen in twee klassen. De reeks omvat een leeg veld, aangrenzende objecten en overlappende tegels. Een kleine Ultralytics-detector is op andere synthetische beelden getraind. De testbeelden, annotaties, architectuur, vastgelegde safetensors-gewichten en referentie staan onder versiebeheer. Na het opwarmen meet de benchmark standaard vijf CPU-uitvoeringen. U kunt `--repeats` en `--threads` aanpassen.
 
-| Metrisch | Definitie |
+| Maatstaf | Definitie |
 | --- | --- |
-| MAE | Gemiddeld absoluut verschil tussen voorspelde en geannoteerde aantallen per veld |
-| Per klasse MAE en macro-MAE | Fout voor elke klasse over velden, dan het gemiddelde tussen de klassen |
-| RMSE en exacte tellingspercentage | Root mean kwadraat count error en fractie van velden met een exact correct totaal, inclusief lege velden |
-| Vooroordeel per klasse | Gemiddeld ondertekend verschil tussen voorspelde en referentietellingen |
-| Precisie, terugroepen FP en FN | Een-op-een, zelfde klasse matching in aflopende betrouwbaarheidsvolgorde met vak IoU van ten minste 0.5 |
-| Mediane en p95 latentie | Volledige batch gelezen, gevolgtrekkingen, deduplicatie en output tijd na het inladen en opwarmen van model |
+| MAE | Gemiddelde absolute afwijking tussen het voorspelde en het geannoteerde aantal per veld |
+| MAE per klasse en macro-MAE | Eerst de fout per klasse over alle velden, daarna het gemiddelde over de klassen |
+| RMSE en aandeel exacte tellingen | Wortel uit de gemiddelde kwadratische telfout en het aandeel velden met precies het juiste totaal, inclusief lege velden |
+| Systematische afwijking per klasse | Gemiddeld verschil tussen de voorspelde telling en de referentietelling, met behoud van het teken |
+| Precision, recall, FP en FN | Een-op-eenkoppeling binnen dezelfde klasse, in aflopende volgorde van betrouwbaarheid, bij een IoU van de begrenzingskaders van minstens 0,5 |
+| Mediane responstijd en p95 | Tijd voor inlezen, inferentie, ontdubbelen en wegschrijven van een volledige batch nadat het model is geladen en opgewarmd |
 
-De versioned counting baseline vond alle 18 objecten en één fout positief. Zeven van de acht velden hebben de exacte telling, de MAE is **0.125 objecten per veld** en de RMSE is **0.354**. Correcte totale aantallen kunnen een gemist object en een vals positief verbergen, dus inspecteer beide. [Ingevroren telreferentie](../../imaging/benchmarks/reference.json)
+De vastgelegde referentiemeting vond alle 18 objecten en gaf één fout-positieve detectie. In zeven van de acht velden klopte de telling precies. De MAE bedroeg **0,125 object per veld** en de RMSE **0,354**. Een gemist object en een fout-positieve detectie kunnen elkaar in het totaal opheffen. Controleer daarom beide soorten fouten. [Referentiemeting voor tellingen](../../imaging/benchmarks/reference.json)
 
 <a id="read-the-history"></a>
 
-## Lees de geschiedenis
+## De meetgeschiedenis interpreteren
 
-De beeldvorming workflow draait op pushes en trek verzoeken. Het importeert de nieuwste beschikbare succesvolle branchegeschiedenis bij baseline, voegt de geteste commit toe en behoudt het `benchmark-comptage` artefact voor 90 dagen. Elk nieuw artefact draagt vorige punten naar voren. Als eerdere artefacten zijn verlopen, levert de vervormde referentie de basislijn.
+De workflow voor beeldvorming draait bij pushes en pull requests. Per benchmark zoekt hij op de referentiebranch naar een `history.json` met eerdere meetpunten. Hij begint met maximaal de 60 recentste geslaagde uitvoeringen op die branch. Binnen dat venster controleert hij hoogstens de zes recentste uitvoeringen die door een push of handmatig zijn gestart. Per artefact gebruikt hij het eerste bruikbare bestand uit die selectie. Ontbreekt het bij al deze uitvoeringen, dan begint de meetreeks opnieuw met de geteste commit en blijft de vastgelegde referentie beschikbaar voor vergelijking. Dit kan ook gebeuren als een oudere uitvoering nog een bruikbaar artefact heeft. GitHub bewaart `benchmark-comptage` 90 dagen.
 
 | Bestand onder `reports/benchmark/` | Inhoud |
 | --- | --- |
-| `run.json` | Per klasse resultaten, ruwe timings, versies, CPU, threads, commit, UTC tijd en data/weight hashes |
-| `comparison.json` | Veranderingen ten opzichte van een vergelijkbare eerdere commit en de bevroren baseline |
-| `history.json` | Historische punten gededupliceerd door commit en protocol |
-| `summary.md` | Voor de mens leesbare resultaten en regressies |
+| `run.json` | Resultaten per klasse, afzonderlijke tijdmetingen, versies, CPU, aantal threads, commit, UTC-tijd en hashes van gegevens en gewichten |
+| `comparison.json` | Verschillen ten opzichte van een vergelijkbare eerdere commit en de vastgelegde referentie |
+| `history.json` | Historische meetpunten, ontdubbeld per commit en protocol |
+| `summary.md` | Leesbaar overzicht van resultaten en regressies |
 
 ```sh
 uv run --locked python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
 ```
 
-Kwaliteitsvergelijkingen vereisen identieke beelden, gewichten, resolutie, tegeloverlap en drempels. Een verhoging van MAE of RMSE groter dan 0.125, een exacte daling van het aantal metingen hoger dan 0.125, of een precisie- of terugroepdaling groter dan 0.03, gaat de poort uit. Eerdere geschiedenis inzendingen dragen bij aan de statistieken die ze hebben geregistreerd. Het wijzigen van de verwijzing vereist doelbewust regenereren en herzien van het protocol. Voor tijdsvergelijkingen zijn vergelijkbare machines, besturingssystemen en draadtellingen nodig. Gedeelde-runner belasting kan van invloed zijn op de timings.
+De beelden, gewichten, resolutie, tegeloverlap en drempels moeten gelijk zijn voor een kwaliteitsvergelijking. De test faalt als MAE of RMSE meer dan 0,125 stijgt, het aandeel exacte tellingen meer dan 0,125 daalt of precision of recall meer dan 0,03 daalt. Voor oudere meetpunten tellen de destijds geregistreerde maatstaven mee. Genereer en beoordeel het protocol opnieuw als de referentie verandert. Vergelijk tijden op gelijkwaardige machines met hetzelfde besturingssysteem en aantal threads. De belasting van gedeelde runners kan de meting beïnvloeden.
 
 <a id="evaluate-a-private-dataset"></a>
 
 ## Een privédataset evalueren
 
-Annoteer zaken onafhankelijk van gevolgtrekkingen. Lijst klassen in de volgorde van checkpoint Elke doos is `[class, left, top, right, bottom]`. Een 2D-afbeelding heeft één vlak.
+Annoteer de casussen onafhankelijk van de modelvoorspellingen. Geef de klassen op in de volgorde van het checkpoint. Gebruik voor begrenzingskaders de oorspronkelijke beeldcoördinaten met een exclusieve rechter- en ondergrens. Elk kader heeft de vorm `[class, left, top, right, bottom]`. Een 2D-beeld heeft één beeldvlak.
 
 ```json
 {
@@ -127,13 +127,13 @@ Annoteer zaken onafhankelijk van gevolgtrekkingen. Lijst klassen in de volgorde 
 uv run --locked python -m benchmarks.count --weights /site/count.pt --manifest /site/evaluation/manifest.json --tile 640 --overlap 128 --output /site/reports/counting
 ```
 
-Houd privé-uitgangen ter plaatse. Gebruik een vorige `run.json` als basis voor hetzelfde protocol. Om verschillende controlepunten te vergelijken, evalueren zowel op dezelfde hold-out gevallen en de gewijzigde vingerafdruk registreren. Splitsing door patiënt en rapporteer ziekenhuisspecifieke resultaten om verschillen tussen locaties te onderzoeken. [Metrics herladen](https://doi.org/10.1038/s41592-023-02151-z)
+Bewaar de privéresultaten bij de instelling. Gebruik voor hetzelfde protocol de eerdere `run.json` als referentie. Vergelijkt u twee checkpoints, evalueer ze dan op dezelfde apart gehouden casussen en noteer de gewijzigde hash. Verdeel de gegevens per patiënt en rapporteer de resultaten per ziekenhuis om verschillen tussen instellingen te kunnen onderzoeken. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
 <a id="regenerate-the-synthetic-checkpoint"></a>
 
-## Het synthetische controlepunt regenereren
+## Het model voor de synthetische test opnieuw trainen
 
-Vanaf `imaging/`, lopen `uv run --locked python benchmarks/train_fixture.py`. Met zaad 274 creëert het 96 trainingsvelden en 24 validatievelden, traint de compacte detector voor 80 tijdperken en herschrijft het synthetische gewicht in `benchmarks/`. Start een nieuwe meetreeks wanneer de gewichten veranderen.
+Voer vanuit `imaging/` de opdracht `uv run --locked python benchmarks/train_fixture.py` uit. Met startwaarde 274 genereert het script 96 trainingsvelden en 24 validatievelden. Het traint de compacte detector gedurende 80 epochen en overschrijft de synthetische modelgewichten in `benchmarks/`. Begin na een wijziging van de gewichten een nieuwe meetreeks.
 
 <a id="three-hospital-poisoning-detection"></a>
 

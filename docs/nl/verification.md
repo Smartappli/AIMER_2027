@@ -4,7 +4,7 @@
 
 [English](../verification.md) · [Français](../fr/verification.md) · **Nederlands** · [Deutsch](../de/verification.md)
 
-Dit overzicht beschrijft de controles van de Europese onderzoeksworkshop op 8 en 9 december 2026. Alle benchmarks en proeven met drie ziekenhuizen gebruikten synthetische gegevens. De literatuuraantallen verwijzen naar de toen geïnstalleerde catalogus.
+De controles van de Europese onderzoekswerkplaats vonden plaats op 8 en 9 december 2026. De benchmarks en proeven met drie ziekenhuizen gebruikten synthetische gegevens. De literatuuraantallen geven de omvang van de toen geïnstalleerde catalogus weer. Op 10 december volgde een afzonderlijke meting in het portaal van North Hospital.
 
 | Onderdeel | Wat is gecontroleerd? |
 | --- | --- |
@@ -22,6 +22,8 @@ Dit overzicht beschrijft de controles van de Europese onderzoeksworkshop op 8 en
 De integratietests voor privékennisbanken controleren toegang voor personen en groepen in drie ziekenhuizen. Ze toetsen ook het intrekken van lidmaatschap, de toegangsfilters in PostgreSQL en Qdrant, de juistheid van citaten en het zoekgedrag bij uitval van Qdrant. [Privékennisbanken](knowledge.md#workspace-knowledge-bases)
 
 De [matrix met native platforms](native-platforms.md) vermeldt de controles per architectuur en de omvang van de beeldvormingstests op Intel-macOS. De uitvoering voor de commit van de PR toont de actuele resultaten.
+
+Op 10 december 2026 leverde de vraag over ulcera bij coloscopie bij een koude start op de CPU van North Hospital drie referenties op in 0,91 seconde. De Ollama-runner had 42,90 seconden nodig om op te starten. Het rangschikken duurde 7,8 seconden. Van vraag tot antwoord verstreken 64,97 seconden. Een eerdere volledige uitvoering duurde 170,73 seconden. Beide proeven leverden drie referenties op. Geen van beide vond voldoende onderbouwing om een model voor ulcera aan te bevelen. [Meetresultaten van North Hospital](https://github.com/Smartappli/AIMER_2027/pull/67#issuecomment-7601123387)
 
 <a id="dependency-snapshot"></a>
 

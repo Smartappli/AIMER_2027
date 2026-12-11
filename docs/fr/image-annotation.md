@@ -2,7 +2,7 @@
 
 [English](../image-annotation.md) · **Français** · [Nederlands](../nl/image-annotation.md) · [Deutsch](../de/image-annotation.md)
 
-Un masque répond à « Quels pixels appartiennent à ma zone ? » Un cadre de comptage répond à « Où se trouve un objet ? » Vous pouvez créer les deux pour la même image. Connectez-vous comme membre de l’espace concerné et ouvrez **Annoter une image** sur le tableau de bord. Le propriétaire y accède aussi depuis l’atelier d’imagerie.
+Un masque indique quels pixels appartiennent à la région qui vous intéresse. Un cadre de comptage situe un objet dans l’image. Vous pouvez dessiner les deux sur la même image. Connectez-vous à l’espace concerné et ouvrez **Annoter une image** sur le tableau de bord. Le propriétaire peut également y accéder depuis l’atelier d’imagerie.
 
 ```mermaid
 flowchart TD
@@ -41,5 +41,5 @@ La conversion conserve la grille de la coupe et produit un aperçu RVB 8 bits. P
 ## Comment interpréter une annotation
 
 - **Pinceau ou zone continue ?** Préférez le pinceau pour un contour irrégulier ou deux tissus voisins de luminosité semblable. L’outil assisté compare la luminosité de chaque pixel à celle du point choisi et suit les voisins de haut, bas, gauche et droite. Le résultat dépend du point, du réglage d’affichage et de la tolérance. Relisez le contour avant de l’utiliser comme annotation d’entraînement.
-- **Clavier** — donnez le focus à l’image avec Tab, avancez d’un pixel avec les flèches et appuyez sur Espace pour peindre, effacer ou choisir un point. Pour un cadre, marquez le premier coin puis le coin opposé avec Espace.
+- **Au clavier**, appuyez sur Tab jusqu’à sélectionner l’image. Déplacez-vous d’un pixel avec les flèches et appuyez sur Espace pour peindre, effacer ou choisir un point. Pour tracer un cadre, utilisez Espace sur le premier coin, puis sur le coin opposé.
 - **Format de comptage** — chaque ligne YOLO contient `class x_center y_center width height`, avec des coordonnées relatives aux dimensions de l’image. Tous les cadres utilisent la classe `0`. Un fichier vide correspond à zéro objet annoté. Déclarez cette classe dans le jeu de données et séparez images, masques et cadres. [Préparer un jeu d’entraînement](federation.md) · [Évaluer un résultat](model-validation.md)

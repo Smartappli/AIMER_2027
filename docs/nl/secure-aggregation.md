@@ -2,7 +2,7 @@
 
 [English](../secure-aggregation.md) · [Français](../fr/secure-aggregation.md) · **Nederlands** · [Deutsch](../de/secure-aggregation.md)
 
-Stel dat Alpha, Beta en Gamma van elkaars beelden willen leren. Elk ziekenhuis traint lokaal een kopie van hetzelfde beginmodel. Een model bevat getallen, gewichten genoemd. De coördinator kan versleutelde gewichten optellen en met openbare aantallen vermenigvuldigen. Pas na toestemming van alle drie de bevoegde beoordelaars wordt de som ontsleuteld. Bij gelijke aantallen en gewichten van 2, 4 en 6 wordt het gezamenlijke gewicht 4.
+Alpha, Beta en Gamma willen een model trainen met beelden uit de drie ziekenhuizen. Elk ziekenhuis traint ter plaatse een kopie van hetzelfde startmodel. De modelgewichten zijn getallen. De coördinator kan met de versleutelde gewichten rekenen, bijvoorbeeld ze optellen of vermenigvuldigen met openbare aantallen. De som kan pas worden ontsleuteld wanneer alle drie de bevoegde beoordelaars toestemming hebben gegeven. Als de ziekenhuizen evenveel voorbeelden aanleveren en hun gewichten voor één parameter 2, 4 en 6 zijn, wordt het gezamenlijke gewicht 4.
 
 ```mermaid
 sequenceDiagram

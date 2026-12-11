@@ -2,9 +2,9 @@
 
 **English** · [Français](fr/benchmark.md) · [Nederlands](nl/benchmark.md) · [Deutsch](de/benchmark.md)
 
-For the article library, the PDF extraction benchmark compares the recovery of published metrics from native and scanned pages. [PDFium and Docling evaluation](pdf-extraction.md)
+Use the imaging benchmarks to check whether a code change alters predictions on known images. For the separate evaluation of text and table extraction from research papers, see the [PDFium and Docling comparison](pdf-extraction.md).
 
-The imaging workflow measures three different predictions on synthetic data. Segmentation predicts a foreground mask, classification assigns one label to a whole image and counting locates individual objects. All three run on CPU with the locked imaging dependencies and work offline. The classification experiment runs from the command line and CI. The portal offers classification models in its scientific catalogue. [Workshop architecture](architecture.md#from-an-image-to-a-result)
+The imaging benchmarks run offline on CPU with the locked dependencies. Each checks a different aspect of a prediction. Classification assigns one label to an image. Segmentation identifies the foreground pixels. Counting measures how many objects the detector finds. Localization measures how closely their boxes match the annotations. Whole-image classification runs from the command line and in CI. The portal lists classification models in the scientific catalogue. [Workshop architecture](architecture.md#from-an-image-to-a-result)
 
 ## Segmentation and classification
 
@@ -43,11 +43,18 @@ Each `run.json` includes pooled pixel precision, sensitivity and specificity, an
 
 ## Low-contrast images and tiled object localization
 
-The imaging workflow runs two additional CPU benchmarks on synthetic images on every pull request. The stored references describe these fixtures. Clinical performance needs independent evaluation.
+Two reports in each pull request test different ways a prediction can go wrong. Low contrast can blur an object’s boundary or change its predicted class. A detector can return the right count and still put a box in the wrong place. Both reports use synthetic fields. Clinical performance requires a separate study.
 
-`benchmark-low-contrast` trains a ResNet-18 classifier and a U-Net segmenter on 24 fields. It reduces contrast to 60% around mid-grey on 18 separate evaluation fields, six per class. The report includes the confusion matrix, macro F1 and multiclass Brier score for classification, plus Dice, IoU and boundary F1 within one pixel for segmentation. CI fails if Brier increases or boundary F1 drops by more than 0.05, alongside the existing quality checks.
+`benchmark-low-contrast` trains a ResNet-18 classifier and a U-Net segmenter on 24 fields. It evaluates them on 18 other fields, six per class, with contrast reduced to 60% around mid-grey. For classification, read the confusion matrix and macro F1 to see which classes the model confuses. The multiclass Brier score also accounts for the probabilities it assigns. For segmentation, read Dice and IoU for mask overlap and boundary F1 for contours within one pixel. In addition to the usual checks, CI fails if Brier rises by more than 0.05 or boundary F1 falls by more than 0.05.
 
-`benchmark-localization` evaluates the fixed YOLO detector on eight fields containing 18 annotated objects, including one empty field. Tiles are 128 pixels wide with 64 pixels of overlap. Precision and recall use independent one-to-one matches of the same class at IoU 0.50 and 0.75. The report gives mean box IoU and centre distance in pixels for matches at 0.50, and count MAE for fields with zero, one to two, or at least three objects. CI allows a drop of 0.05 in strict precision or recall, a drop of 0.03 in mean IoU, an increase of 0.5 pixels in centre distance, or an increase of 0.5 in MAE for each density group.
+`benchmark-localization` runs a fixed YOLO detector on eight fields containing 18 annotated objects in total. One field is empty. The detector uses 128-pixel tiles with 64 pixels of overlap. Each detection can match one reference of the same class. The benchmark repeats the matching independently at IoU 0.50 and 0.75.
+
+| Measure | Regression that fails CI |
+| --- | --- |
+| Precision or recall at IoU 0.75 | Drop greater than 0.05 |
+| Mean box IoU for matches at 0.50 | Drop greater than 0.03 |
+| Mean distance between box centres for matches at 0.50 | Increase greater than 0.5 pixels |
+| Mean absolute count error within each group (0, 1–2 or 3+ objects) | Increase greater than 0.5 objects |
 
 For the low-contrast gate the default reference comes from GitHub’s AMD EPYC runner. The reference file also records the Intel workstation measurement. Historical comparisons use the same CPU configuration and library versions because retraining the U-Net can change the contours across processors.
 
@@ -81,7 +88,7 @@ The versioned counting baseline found all 18 objects and one false positive. Sev
 
 ## Read the history
 
-The imaging workflow runs on pushes and pull requests. It imports the latest available successful baseline-branch history, adds the tested commit and retains the `benchmark-comptage` artifact for 90 days. Each new artifact carries previous points forward. If prior artifacts have expired, the versioned reference supplies the baseline.
+The imaging workflow runs on pushes and pull requests. Among the 60 most recent successful workflow runs on the baseline branch, it checks up to six eligible push or manually triggered runs, newest first. For each benchmark, the first available artifact with a nonempty `history.json` supplies the previous measurements. Older runs fall outside this search. If none of the six provides usable history, the versioned reference still supplies the baseline. The new `benchmark-comptage` artifact includes the tested commit and is retained for 90 days.
 
 | File under `reports/benchmark/` | Contents |
 | --- | --- |

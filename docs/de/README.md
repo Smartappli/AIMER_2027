@@ -16,7 +16,7 @@
 - [Modellkandidaten in der Literatur finden](knowledge.md). Prüfen Sie Zitate, Studienpopulationen, private Wissensbasen und verblindete Vergleiche.
 - [Tabellen und gescannte Seiten lesen](pdf-extraction.md). Verfolgen Sie einen Messwert zu Seite, Zeile und Spalte zurück.
 - [Mit anderen Kliniken trainieren](federation.md) und [verschlüsselte Mittelung verstehen](secure-aggregation.md). Prüfen Sie, wer Einzelbeiträge lesen darf.
-- [Leistung im Zeitverlauf vergleichen](benchmark.md). Verfolgen Sie Segmentierung, Klassifikation, Zählung, Suche und Manipulationserkennung.
+- [Leistung im Zeitverlauf vergleichen](benchmark.md). Prüfen Sie Klassifikation, Segmentierung, Objektzählung und Lokalisierung, die Qualität der Suche und die Erkennung von Modellmanipulationen.
 - [Orthanc verwenden](orthanc.md). Binden Sie eine genehmigte lokale Bildquelle an.
 
 ## Den Dienst installieren und betreiben

@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/hospital-installation.md) · [Nederlands](nl/hospital-installation.md) · [Deutsch](de/hospital-installation.md)
 
-The hospital IT team runs the installer. If you have been invited to use an existing portal, open the institution address in your invitation instead. Windows users open `install-hospital.cmd`. On macOS or Linux, run `./install-hospital.command` from the repository. The assistant opens in your local browser. Leave its terminal open and use the language selector to choose English, French, Dutch or German.
+If your hospital has invited you to an existing portal, open the address in the invitation. To set up the service, hospital IT staff open `install-hospital.cmd` on Windows or run `./install-hospital.command` from the repository on macOS or Linux. The installer opens in a local browser. Leave the terminal open while you work. The installer is available in English, French, Dutch and German.
 
 The browser assistant can access the operator’s home directory by default. To use dedicated volumes, set `AIMER_INSTALLER_ROOTS` before starting the launcher. List existing absolute directories, separated by `;` on Windows or `:` on Linux and macOS. This list also limits manually entered paths.
 
@@ -71,9 +71,9 @@ Stopping retains volumes. Back up PostgreSQL, versioned objects, private configu
 
 ## Local generation and private semantic search
 
-The two features can be enabled independently on an institutional Ollama server. Set `OLLAMA_URL` on Knowledge for MedGemma and `WORKSPACE_EMBEDDING_URL` on the portal for BGE-M3. With the Compose Ollama service on the same network, both addresses can be `http://ollama:11434`. Allocate memory and disk for the models you install.
+MedGemma ranks catalogue evidence. BGE-M3 finds passages with a similar meaning in a private knowledge base. You can enable either feature on your institutional Ollama server. Set `OLLAMA_URL` for Knowledge and `WORKSPACE_EMBEDDING_URL` for the portal, according to which feature you need. If the services share a Compose network with Ollama, they can use `http://ollama:11434`. Allow disk space and memory for the models you install.
 
-For a workshop managed from the repository root, use the same Compose project and environment file throughout. Start the model server, install the desired models into its persistent volume, then recreate the affected services so their new settings take effect. Install only the models for the features you enable.
+**Workshop deployed from the repository root.** Use the same Compose project and environment file for all four commands. Pull the models you need into Ollama’s volume, then recreate the services to apply the settings.
 
 ```sh
 docker compose --profile local-generation up -d ollama
@@ -82,18 +82,18 @@ docker compose exec ollama ollama pull bge-m3:567m
 docker compose up -d --force-recreate knowledge portal
 ```
 
-For a standalone hospital that runs its own Ollama, set the desired URLs to `http://ollama:11434` in its `settings.env`. Run the following from the repository, using the hospital’s installation directory. The installer starts the profiled Ollama service and pulls the requested tags into that hospital’s volume. Pass either tag to enable just one feature.
+**Standalone hospital with its own Ollama.** Set the URL for each feature you need in the hospital’s `settings.env`. Run the following from the repository, replacing `/srv/aimer/north` with the installation directory. The installer starts Ollama in the hospital project and downloads the named models into its volume. You can pass just one model tag.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
 ```
 
-For a standalone hospital, keep its settings with its installation and use the hospital installer’s **up** action to apply portal and Knowledge changes. If a separate institutional project supplies Ollama, attach only the consuming services to its private inference network in the hospital’s `compose.local.yaml`. Keep the hospital’s catalogue database, Qdrant and Neo4j on its own network. Run model installation in the project that owns Ollama. With the host Knowledge override and project name `aimer`, the inference network is `aimer_inference`.
+**Hospital using a separate institutional Ollama server.** Install the models in the project that runs Ollama. In the hospital’s `compose.local.yaml`, attach the services that need Ollama to its private inference network. Keep the catalogue database, Qdrant and Neo4j on the hospital’s own network. With the host Knowledge override and the project name `aimer`, the inference network is `aimer_inference`. Use the hospital installer’s **up** action to apply the settings.
 
 ### Check startup and repeat a cold search
 
-An HTTP-ready catalogue can already serve papers while the model is loading. Inspect the generation status from the Knowledge container. Run the private backfill in the portal after migrations and after enabling embeddings.
+The catalogue can serve papers as soon as its API is ready, even while the model is loading. For a standalone hospital, the first command below reads the generation status from its Knowledge container. Run the second after migrations and after enabling embeddings to index existing private sources.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status

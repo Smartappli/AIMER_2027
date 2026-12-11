@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/scientific-avatars.md) · [Nederlands](nl/scientific-avatars.md) · [Deutsch](de/scientific-avatars.md)
 
-Open **Scientific catalogue** from the workspace dashboard. The seven fictional 3D presenters read the same answer and citations. Your choice is personal to your account and to the current workspace. You can also choose **Text only**.
+Open **Scientific catalogue** from the workspace dashboard. Choose a presenter if you want to hear the answer read aloud, or select **Text only**. All seven fictional presenters use the same answer and citations. The portal saves your preference for this workspace and account.
 
 ![The seven scientific presenters](images/scientific-presenters.jpg)
 
@@ -17,5 +17,5 @@ Open **Scientific catalogue** from the workspace dashboard. The seven fictional 
 | Salma | Hospital pharmacist |
 
 1. Select the presenter you prefer and save. Use the rotation slider to view the 3D bust from another angle. You can also try the [interactive preview](https://smartappli.github.io/AIMER_2027/avatars/?lang=en).
-2. Run a catalogue search. Select **Read aloud** to hear the result, or the introduction if you have not searched yet. **Stop** interrupts the local voice. The mouth follows the spoken text and available word timings. Reduced-motion mode keeps the portrait still.
-3. If playback is unavailable, install a local system voice matching the portal language or read the displayed text. A browser without WebGL shows a still portrait. Playback uses the local speech engine and needs no camera or microphone. Model rankings, cited passages and blinded research evaluations are independent of presenter selection. [Search and evidence](knowledge.md)
+2. Run a catalogue search, then select **Read aloud** to hear the result. Before your first search, the same control reads the introduction. Select **Stop** to interrupt playback. The portrait’s mouth follows the spoken text and uses word timings when the voice supplies them. In reduced-motion mode, the portrait stays still.
+3. If you cannot hear the voice, read the text on screen or install a local system voice for the portal language. Browsers without WebGL display a still portrait. Speech playback runs locally and needs no camera or microphone. Your choice of presenter has no effect on model rankings, citations or blinded evaluations. [Search and evidence](knowledge.md)

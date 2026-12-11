@@ -64,6 +64,23 @@ class CountingTests(unittest.TestCase):
         )
         self.assertEqual(progress, [(i, 4) for i in range(5)])
 
+    def test_private_report_associates_each_count_with_its_source_instance(self):
+        first_id = "-".join(["b" * 8] * 5)
+        second_id = "-".join(["a" * 8] * 5)
+        cases = [
+            {"image": self.path, "orthanc_instance_id": first_id},
+            {"image": self.path, "orthanc_instance_id": second_id},
+            {"image": self.path},
+        ]
+        model = Detector([[], [[1, 1, 6, 6, 0.9, 0]], []])
+        count(cases, model, self.result, lambda *_: None)
+        first, second, upload = json.loads(self.result.read_text())["cases"]
+        counts = {
+            case["orthanc_instance_id"]: case["planes"][0]["count"] for case in (first, second)
+        }
+        self.assertEqual(counts, {first_id: 0, second_id: 1})
+        self.assertNotIn("orthanc_instance_id", upload)
+
     def test_masks_keep_adjacent_cells_with_overlapping_boxes(self):
         model = Detector(
             [[[34, 5, 50, 21, 0.9, 0]], [[2, 5, 18, 21, 0.8, 0], [2, 5, 18, 21, 0.85, 0]]]
