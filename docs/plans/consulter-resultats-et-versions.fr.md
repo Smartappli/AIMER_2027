@@ -1,0 +1,17 @@
+# Retrouver un résultat et comprendre son historique
+
+Quatre situations observées sur la base de développement `175c536` orientent ce plan. Chaque étape a un scénario de recette reproductible et peut être livrée séparément.
+
+| Priorité | Situation de départ | Changement et critère de recette |
+| --- | --- | --- |
+| 1. Comprendre une quarantaine | Trois sites peuvent signaler une dégradation sur leur jeu de contrôle et bloquer la diffusion alors que leurs listes de motifs individuels sont vides. | Montrer les avertissements pris en compte et le quorum dans l’historique et la fiche exportée. Vérifier aussi le cas d’un seul avertissement et celui d’un veto individuel. |
+| 2. Retrouver un traitement | La file de l’atelier s’arrête aux 50 traitements récents. | Depuis l’atelier, retrouver par identifiant un traitement plus ancien, ou parcourir les résultats par tâche et état. Vérifier les accès depuis un autre espace et avec un compte membre. |
+| 3. Relire un tour fédéré | La fiche d’un site pointe sur son traitement du tour en cours. | Après le passage au tour suivant, identifier les contributions et l’agrégation du tour précédent. Vérifier les informations affichées à chaque participant. |
+| 4. Situer un PDF cité | Une ancienne notice reste joignable par son lien, même après l’ajout d’une édition ultérieure. | Depuis la notice citée, identifier son édition et naviguer vers les autres éditions accessibles. Tester une édition retirée et une série portant le même identifiant dans une autre base. |
+
+## Choix et références
+
+1. Le NIST propose de documenter et d’expliquer les résultats d’évaluation dans leur contexte. Pour AIMER, l’explication doit reprendre les signaux réellement utilisés par le calcul de diffusion. Le seuil de décision relève du projet. [NIST AI RMF Playbook, fonction Measure](https://airc.nist.gov/airmf-resources/playbook/measure/)
+2. MLflow permet de rechercher des exécutions par leurs attributs, notamment l’identifiant et l’état. Le portail dispose déjà de ces informations dans PostgreSQL. Une recherche locale et des liens de pagination permettent au propriétaire de retrouver un résultat sans serveur de suivi supplémentaire. [MLflow, Search Runs](https://mlflow.org/docs/latest/ml/search/search-runs/) · [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+3. McMahan et ses coauteurs décrivent l’agrégation itérative de mises à jour calculées localement. Le modèle de provenance du W3C distingue les activités et les entités qu’elles utilisent ou produisent. Ces deux références motivent la présentation par tour, avec des entrées distinctes pour le calcul local et l’agrégation. [McMahan et al., AISTATS 2017](https://proceedings.mlr.press/v54/mcmahan17a.html) · [W3C, PROV-DM](https://www.w3.org/TR/prov-dm/#core-structures)
+4. Les bonnes pratiques 7 et 8 du W3C recommandent un indicateur de version et un historique. Dans une base institutionnelle, les liens d’historique doivent respecter les mêmes droits que la consultation directe de chaque notice. [W3C, Data on the Web Best Practices, versionnement](https://www.w3.org/TR/dwbp/#Versioning)

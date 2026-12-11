@@ -13,6 +13,7 @@
 
 ## Préparer une étude
 
+- [Retrouver un résultat et comprendre son historique](../plans/consulter-resultats-et-versions.fr.md). Consultez les priorités et les critères de vérification des traitements, décisions de diffusion, tours fédérés et éditions de PDF.
 - [Relire les annotations d’images](../plans/relecture-annotations.fr.md). Retrouvez les critères de contrôle des contours, des cadres et de l’accord entre masques.
 - [Parcours de modélisation](../plans/parcours-modelisation.fr.md). Vérifiez la séparation des patients et les entrées attendues pour lancer un traitement.
 - [Plan fonctionnel du catalogue et de l’éditeur](../plans/parcours-fonctionnels.fr.md). Retrouvez les critères de comparaison des résultats publiés et de reprise des annotations.
