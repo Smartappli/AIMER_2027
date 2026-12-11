@@ -193,9 +193,55 @@ class WorkshopBrowserTests(TransactionTestCase):
             Path(await (await hidden.value).path()).read_bytes(),
         )
 
+    async def check_stroke_replay(self, page):
+        canvas = page.locator("#annotation canvas")
+        tool = page.locator("#annotation-tool")
+        diameter = page.locator("#annotation-width")
+
+        async def export_mask():
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-export").click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        async def drag(points):
+            await canvas.scroll_into_view_if_needed()
+            bounds = await canvas.bounding_box()
+            for index, (x, y) in enumerate(points):
+                await page.mouse.move(
+                    bounds["x"] + (x + 0.5) * bounds["width"] / 192,
+                    bounds["y"] + (y + 0.5) * bounds["height"] / 128,
+                )
+                if index == 0:
+                    await page.mouse.down()
+            await page.mouse.up()
+
+        await diameter.fill("2")
+        await drag([(4, 4), (12, 5), (4, 5)])
+        painted = await export_mask()
+        await tool.select_option("erase")
+        self.assertEqual(await export_mask(), painted)
+        # Erase an angled stroke inside a solid foreground disk.
+        await tool.select_option("brush")
+        await diameter.fill("30")
+        await drag([(51, 49)])
+        disk = await export_mask()
+        await tool.select_option("erase")
+        await diameter.fill("2")
+        await drag([(48, 48), (56, 49), (48, 49)])
+        erased = await export_mask()
+        self.assertNotEqual(erased, disk)
+        await tool.select_option("brush")
+        self.assertEqual(await export_mask(), erased)
+        await drag([(110, 75)])
+        self.assertNotEqual(await export_mask(), erased)
+        await page.locator("#annotation-undo").click()
+        self.assertEqual(await export_mask(), erased)
+
     async def check_annotation(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
         await self.check_mask_opacity(page)
+        await page.locator("#annotation-sample").click()
+        await self.check_stroke_replay(page)
         await page.locator("#annotation-sample").click()
         await expect(page.locator("#annotation-opacity")).to_have_value("52")
         canvas = page.locator("#annotation canvas")

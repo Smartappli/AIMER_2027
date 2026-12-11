@@ -35,21 +35,26 @@
     labelsGeneration = 0;
   const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
 
-  function drawStroke(entry) {
+  function drawStroke(entry, fromIndex = 0) {
     layer.save();
     layer.globalCompositeOperation = entry.kind === "erase" ? "destination-out" : "source-over";
     layer.fillStyle = layer.strokeStyle = "#00a69c";
     layer.lineWidth = entry.diameter;
     layer.lineJoin = layer.lineCap = "round";
-    layer.beginPath();
-    const [p, ...rest] = entry.points;
-    if (!rest.length) {
-      layer.arc(p.x + 0.5, p.y + 0.5, entry.diameter / 2, 0, 2 * Math.PI);
-      layer.fill();
-    } else {
-      layer.moveTo(p.x + 0.5, p.y + 0.5);
-      for (const q of rest) layer.lineTo(q.x + 0.5, q.y + 0.5);
-      layer.stroke();
+    // Replay the same dab and individual segments used during the gesture.
+    // A single joined path composites partially covered edge pixels differently.
+    for (let i = fromIndex; i < entry.points.length; i++) {
+      const p = entry.points[i];
+      layer.beginPath();
+      if (i === 0) {
+        layer.arc(p.x + 0.5, p.y + 0.5, entry.diameter / 2, 0, 2 * Math.PI);
+        layer.fill();
+      } else {
+        const previous = entry.points[i - 1];
+        layer.moveTo(previous.x + 0.5, previous.y + 0.5);
+        layer.lineTo(p.x + 0.5, p.y + 0.5);
+        layer.stroke();
+      }
     }
     layer.restore();
   }
@@ -390,9 +395,8 @@
     cursor = p;
     if (stroke.kind === "box") stroke.b = p;
     else {
-      const last = stroke.points.at(-1);
       stroke.points.push(p);
-      drawStroke({ ...stroke, points: [last, p] });
+      drawStroke(stroke, stroke.points.length - 1);
     }
     redraw();
   }

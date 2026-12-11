@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | 1. Examiner un contour | Le masque accepté est superposé à l’image avec une opacité fixe de 52 %. | Régler l’opacité au clavier, retrouver les pixels de l’image à 0 % et vérifier que les pixels du masque exporté restent identiques. |
 | 2. Corriger un cadre | Une importation YOLO remplace les cadres en un lot. Un objet mal délimité peut se trouver entre deux objets corrects. | Choisir le cadre par son numéro, le retirer puis annuler. Contrôler l’ordre et les coordonnées des lignes restantes, même lorsque deux cadres se superposent. |
+| Prérequis au calcul du recouvrement, identifié en recette | Le pinceau dessinait chaque déplacement séparément. La reconstruction après un changement d’outil retraçait la ligne en une seule fois. Sur un tracé fin avec un retour en arrière, le nombre de pixels dépassant le seuil d’export pouvait changer. | Exporter un tracé avant et après un changement d’outil, puis après l’annulation d’une autre modification. Vérifier l’égalité des PNG pour le pinceau et la gomme. |
 | 3. Comparer deux masques | Ouvrir un autre masque comme masque de travail remplace le premier. L’aire affichée par l’outil de région concerne seulement sa proposition courante. | Comparer deux masques sur la même grille, puis retrouver le masque et les cadres de départ à l’export. Deux masques de deux pixels avec un pixel commun doivent donner un Dice de 0,5. |
 
 ### Examiner le contour sur l’image source

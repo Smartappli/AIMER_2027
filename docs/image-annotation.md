@@ -42,7 +42,9 @@ Conversion preserves the pixel grid of the selected plane and produces an 8-bit 
 
 ## How to interpret an annotation
 
-- **Brush or connected region?** Use a brush for an irregular boundary or similarly coloured neighbouring tissue. The assisted tool compares the brightness of each pixel to the starting pixel and follows up/down/left/right neighbours. The result depends on the seed, display scaling and tolerance. Review each boundary before using it as a training label.
+The mask retains each stroke’s pixels when you switch tools or undo a later stroke. A brush or eraser can partly cover a pixel at its edge. The editor redraws the initial dab and each segment in the original order to reproduce that coverage. [W3C, pixel compositing](https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators)
+
+- **Brush or connected region?** Use a brush for an irregular boundary or similarly coloured neighbouring tissue. The assisted tool compares the brightness of each pixel to the starting pixel and follows up/down/left/right neighbours. The result depends on the seed, the brightness values in the source PNG and the tolerance. Review each boundary before using it as a training label.
 - **Keyboard** — focus the canvas with Tab, move one pixel using the arrows and press Space to paint, erase or pick a seed. In box mode, mark the first and opposite corners with Space.
 - **Counting format** — each YOLO row is `class x_center y_center width height`, normalized to the image dimensions. All boxes use class `0`; an empty file means zero annotated objects. Include this class in your dataset’s label list. Keep the image, mask and boxes in separate directories. [Prepare a training dataset](federation.md) · [Evaluate a result](model-validation.md)
 
