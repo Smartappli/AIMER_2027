@@ -603,8 +603,20 @@ msgstr "Validierungsverlauf"
 msgid "Reading the results"
 msgstr "Ergebnisse interpretieren"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Höhere Dice-Werte und Sensitivität sind besser. Ein niedrigerer mittlerer absoluter Fehler (MAE) ist besser. Änderungen beziehen sich auf dasselbe Modellprofil, Krankenhaus, Gerät und dieselbe Prüfrichtlinie."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy."
+msgstr "Höhere Dice-Werte und höherer Recall sowie ein niedrigerer mittlerer absoluter Fehler (MAE) sprechen für eine bessere Leistung. Der vorherige Lauf ist die letzte frühere Messung eines Kandidaten mit demselben Profil, Krankenhaus, Gerät, derselben Metrik und derselben Prüfrichtlinie."
+
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+msgid "Candidate minus reference"
+msgstr "Kandidat minus Referenz"
+
+msgid "Candidate minus previous candidate"
+msgstr "Kandidat minus vorheriger Kandidat"
+
+msgid "Previous run"
+msgstr "Vorheriger Lauf"
 
 msgid "Device"
 msgstr "Gerät"
@@ -1433,3 +1445,6 @@ msgstr "Die YOLO-Labeldatei darf höchstens 8 MiB groß sein."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Geprüfte Studienkarte herunterladen (JSON, Englisch)"

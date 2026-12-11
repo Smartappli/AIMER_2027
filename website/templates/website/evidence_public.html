@@ -44,7 +44,7 @@
                             {% with passage=item.focus.passages.0 %}<a href="{{ passage.url }}">{{ item.study.publication_id }}{{ item.study.version }} · p. {{ passage.page }}</a>{% endwith %}
                         {% endif %}
                         {% if item.study.fields.external_validation.status != "reported" %}<small data-presenter-speech>{% translate "External validation" %} · {% translate "Not documented in the reviewed passages." %}</small>{% endif %}
-                        {% include "website/study_evidence.html" with card=item.study only %}
+                        {% include "website/study_evidence.html" with card=item.study allow_export=True only %}
                     </li>
                 {% endfor %}</ol>{% endif %}
                 {% if answer.advice.status != "needs_annotations" %}<p>{{ answer.advice.follow_up }}</p>{% endif %}
@@ -57,7 +57,7 @@
             <li><div><strong>{{ item.model }}</strong>
             {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
             {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.also_found_by %}<small>{% blocktranslate with provider=ref.also_found_by %}Also found by {{ provider }} in this search.{% endblocktranslate %}</small>{% endif %}{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}
-                {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card only %}{% endfor %}
+                {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card allow_export=True only %}{% endfor %}
             {% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
             </div></li>
         {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>

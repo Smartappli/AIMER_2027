@@ -8,6 +8,8 @@ Après connexion, ouvrez **Atelier pratique** dans l’en-tête de l’établiss
 
 Dans l’atelier d’imagerie, **Historique de validation** donne au propriétaire accès aux examens de ses modèles, aux motifs de quarantaine et aux fiches JSON-LD. Une modification du profil, de l’hôpital, de l’appareil ou de l’empreinte de la politique ouvre une nouvelle série de comparaisons. En parallèle, la CI mesure les résultats et la durée du benchmark de comptage sur un jeu synthétique, un point de contrôle et un protocole dont les versions sont fixées. [Référence de comptage](benchmark.md).
 
+Chaque mesure renvoie à la fiche JSON-LD de son exécution. **Candidat moins référence** compare deux valeurs du même examen. **Candidat moins candidat précédent** utilise le dernier candidat mesuré dans la même série et renvoie à sa fiche. Une mesure manquante apparaît comme indisponible. Une empreinte de politique absente ou invalide exclut la mesure des comparaisons historiques. Les écarts sont exprimés dans l’unité de la métrique. Par exemple, un Dice qui passe de 0,80 à 0,85 augmente de 0,05.
+
 <a id="four-release-controls"></a>
 
 ## Quatre contrôles avant la diffusion

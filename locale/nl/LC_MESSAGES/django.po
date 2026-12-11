@@ -603,8 +603,20 @@ msgstr "Validatiegeschiedenis"
 msgid "Reading the results"
 msgstr "Resultaten interpreteren"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Hogere Dice en sensitiviteit zijn beter. Een lagere gemiddelde absolute fout (MAE) is beter. Verschillen gelden voor hetzelfde modelprofiel, ziekenhuis, apparaat en validatiebeleid."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy."
+msgstr "Hogere waarden voor Dice en recall en een lagere gemiddelde absolute fout (MAE) wijzen op betere prestaties. De vorige run is de laatste eerdere meting van een kandidaat met hetzelfde profiel, ziekenhuis, apparaat, dezelfde metriek en hetzelfde validatiebeleid."
+
+msgid "Not available"
+msgstr "Niet beschikbaar"
+
+msgid "Candidate minus reference"
+msgstr "Kandidaat min referentie"
+
+msgid "Candidate minus previous candidate"
+msgstr "Kandidaat min vorige kandidaat"
+
+msgid "Previous run"
+msgstr "Vorige run"
 
 msgid "Device"
 msgstr "Apparaat"
@@ -1433,3 +1445,6 @@ msgstr "Het YOLO-labelbestand mag maximaal 8 MiB groot zijn."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "De nog niet geëxporteerde telkaders vervangen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Gecontroleerde studiekaart downloaden (JSON, Engels)"
