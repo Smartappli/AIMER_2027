@@ -31,11 +31,17 @@ SECTION = re.compile(
 # Numbered references start with authors. Inline citations such as "[3] found"
 # or "reported in [3]." occur in scientific prose and are eligible.
 NAME = r"[A-ZÀ-Þ][\w’'\-]*"
+FULL_NAME = rf"{NAME}(?:\s+{NAME}){{1,3}}"
+INITIAL = r"[A-ZÀ-Þ]\."
+LIST_MARKER = r"(?:\[\d+\]|\(\d+\)|\d+\.)"
 AUTHORS = (
-    rf"(?:{NAME}\.\s*{NAME}|{NAME},\s*{NAME}\.|{NAME}(?:\s+{NAME}){{1,3}}(?:[,\.]|\s+and\b)"
-    rf"|{NAME}\s+et al\.)"
+    rf"(?:{INITIAL}\s*{NAME}|{NAME},\s*{INITIAL}|{NAME}(?:\s+{NAME}){{0,3}}\s+et al\."
+    rf"|{FULL_NAME}(?:,\s*(?:and\s+)?|\s+and\s+)(?:{INITIAL}\s*{NAME}|{FULL_NAME})(?=[,.]|\s+et al\.))"
 )
-NUMBERED_ENTRY = re.compile(rf"(?<!\w)(?:\[\d+\]|\(\d+\)|\d+\.)\s+{AUTHORS}")
+NUMBERED_ENTRY = re.compile(
+    rf"(?<!\w){LIST_MARKER}\s+(?:(?P<authors>{AUTHORS})|"
+    rf"(?:{FULL_NAME}|{NAME},\s*{NAME})(?=[,.]))"
+)
 AUTHOR_LINE = re.compile(
     rf"(?:{NAME},\s*[A-Z]\.|{NAME}\s+[A-Z]\.\s*[, ]|[A-Z]\.\s*{NAME},|"
     rf"{NAME}\s+{NAME},\s+(?:and\s+)?{NAME}\b|{NAME}\s+et al\.[,(])"
@@ -45,7 +51,7 @@ PUBLICATION = re.compile(
     r"in (?:the )?(?:european|international|ieee|acm) (?:conference|workshop|symposium)|"
     r"arxiv\s*[: ]\d|doi\s*:|"
     r"10\.\d{4,9}/|vol\.\s*\d|pp\.\s*\d|pages\s+\d+\s*[–-]\s*\d+)"
-    r"|(?:^|[,;(]\s*)(?:19|20)\d{2}[a-z]?\)?[.,;:]",
+    r"|(?:^|[,;(]\s*|(?<=\.)\s+)(?:19|20)\d{2}[a-z]?\)?[.,;:]",
     re.I,
 )
 SENTENCE_END = re.compile(r"""[.!?]["'»”)]*(?=\s|$)""")
@@ -74,15 +80,22 @@ def evidence_sentences(body, *, in_references=False):
 
 
 def _body_sentences(body):
-    found = NUMBERED_ENTRY.search(body)
-    if found:
-        body = body[: found.start()]
+    entries = list(NUMBERED_ENTRY.finditer(body))
+    for index, entry in enumerate(entries):
+        # A single full name looks just like a capitalized list label. Require
+        # publication details from that entry before treating it as a reference.
+        stop = entries[index + 1].start() if index + 1 < len(entries) else len(body)
+        if entry["authors"] or PUBLICATION.search(body, entry.end(), stop):
+            body = body[: entry.start()]
+            break
 
     start = 0
     sentences = []
     for end in SENTENCE_END.finditer(body):
         sentence = body[start : end.end()].strip()
-        if ABBREVIATION.search(sentence) and end.end() < len(body):
+        if (ABBREVIATION.search(sentence) or re.fullmatch(r"\d+\.", sentence)) and end.end() < len(
+            body
+        ):
             continue
         sentences.append(sentence)
         start = end.end()
@@ -101,7 +114,10 @@ def _body_sentences(body):
             continue
         if (
             len(sentence) >= 12
-            and (sentence[0].isupper() or re.match(r"\d+(?:[.,]\d+)?%", sentence))
+            and (
+                sentence[0].isupper()
+                or re.match(rf"\d+(?:[.,]\d+)?%|{LIST_MARKER}\s+[A-ZÀ-Þ]", sentence)
+            )
             and safe_text(sentence, 400)
             and not (
                 sentence.startswith("ARTICLE ")

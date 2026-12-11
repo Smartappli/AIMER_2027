@@ -21,8 +21,35 @@ PY = "python.exe" if os.name == "nt" else "python"
 
 
 def docker_service(stack, image, port, flags, env):
+    cached = subprocess.run(
+        ["docker", "image", "inspect", image],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        env=env,
+    )
+    if cached.returncode:
+        # A registry may return a temporary gateway error while serving a layer.
+        for delay in (0, 2, 4, 8):
+            if delay:
+                time.sleep(delay)
+            pull = subprocess.run(["docker", "pull", image], env=env)
+            if pull.returncode == 0:
+                break
+        else:
+            pull.check_returncode()
+
     cid = subprocess.check_output(
-        ["docker", "run", "--rm", "--detach", "--publish", f"127.0.0.1::{port}", *flags, image],
+        [
+            "docker",
+            "run",
+            "--pull=never",
+            "--rm",
+            "--detach",
+            "--publish",
+            f"127.0.0.1::{port}",
+            *flags,
+            image,
+        ],
         text=True,
         env=env,
     ).strip()
