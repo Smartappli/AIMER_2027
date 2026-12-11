@@ -12,29 +12,31 @@
         <button type="submit">{% translate "Filter jobs" %}</button>
     </form>
     {% if page != None %}
-        <table>
-            <thead><tr>
-                <th scope="col">{% translate "Job identifier (UUID)" %}</th>
-                <th scope="col">{% translate "Time" %}</th>
-                <th scope="col">{% translate "Traitement" %}</th>
-                <th scope="col">{% translate "Job status" %}</th>
-                <th scope="col">{% translate "Job outputs" %}</th>
-            </tr></thead>
-            <tbody>
-                {% for job in page %}
-                    <tr>
-                        <th scope="row">{{ job.pk }}</th>
-                        <td><time datetime="{{ job.created|date:'c' }}">{{ job.created|date:"SHORT_DATETIME_FORMAT" }}</time></td>
-                        <td>{% if job.aggregate %}{% translate "Agrégation" %}{% else %}{{ job.get_task_display }}{% endif %}</td>
-                        <td>{% if job.waiting %}{% translate "En attente" %}{% else %}{{ job.get_state_display }}{% endif %}</td>
-                        <td>
-                            {% if job.state == "done" %}<a href="{% url 'website:result' job.pk %}">{% translate "Télécharger le résultat" %}</a>{% endif %}
-                            {% if job.has_card %}<a href="{% url 'website:card' job.pk %}">{% translate "Validation card (JSON-LD)" %}</a>{% endif %}
-                        </td>
-                    </tr>
-                {% empty %}<tr><td colspan="5">{% translate "No matching jobs." %}</td></tr>{% endfor %}
-            </tbody>
-        </table>
+        <section class="history-measurements" tabindex="0" aria-label="{% translate 'Job outputs' %}">
+            <table>
+                <thead><tr>
+                    <th scope="col">{% translate "Job identifier (UUID)" %}</th>
+                    <th scope="col">{% translate "Time" %}</th>
+                    <th scope="col">{% translate "Traitement" %}</th>
+                    <th scope="col">{% translate "Job status" %}</th>
+                    <th scope="col">{% translate "Job outputs" %}</th>
+                </tr></thead>
+                <tbody>
+                    {% for job in page %}
+                        <tr>
+                            <th scope="row">{{ job.pk }}</th>
+                            <td><time datetime="{{ job.created|date:'c' }}">{{ job.created|date:"SHORT_DATETIME_FORMAT" }}</time></td>
+                            <td>{% if job.aggregate %}{% translate "Agrégation" %}{% else %}{{ job.get_task_display }}{% endif %}</td>
+                            <td>{% if job.waiting %}{% translate "En attente" %}{% else %}{{ job.get_state_display }}{% endif %}</td>
+                            <td>
+                                {% if job.state == "done" %}<a href="{% url 'website:result' job.pk %}">{% translate "Télécharger le résultat" %}</a>{% endif %}
+                                {% if job.has_card %}<a href="{% url 'website:card' job.pk %}">{% translate "Validation card (JSON-LD)" %}</a>{% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}<tr><td colspan="5">{% translate "No matching jobs." %}</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </section>
         {% if page.has_other_pages %}
             <nav aria-label="{% translate 'Job archive' %}">
                 {% if page.has_previous %}<a rel="prev" href="{% querystring page=page.previous_page_number %}">{% translate "Previous page" %}</a>{% endif %}

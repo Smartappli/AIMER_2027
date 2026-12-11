@@ -4,6 +4,7 @@ from uuid import uuid4
 from django.utils import timezone
 
 from .models import ImagingJob
+from .test_release import approved
 from .tests import HospitalFixtures
 
 
@@ -41,19 +42,24 @@ class JobArchiveTests(HospitalFixtures):
             state="running",
             expires=timezone.now() + timedelta(hours=1),
         )
+        report = approved(aggregate=True)
+        report["decision"] = "quarantine"
+        report["sites"]["alpha"]["reasons"] = ["update_norm"]
         aggregate = ImagingJob.objects.create(
             hospital=self.alpha,
             task="segment",
             aggregate=True,
             state="quarantine",
-            review={"sites": {}},
+            review=report,
         )
         for state, expected in (("queued", expired), ("running", running)):
             response = self.owner.get(self.url, {"task": "segment", "state": state})
             self.assertEqual([job.pk for job in response.context["page"]], [expected.pk])
         response = self.owner.get(self.url, {"task": "aggregate"})
         self.assertEqual([job.pk for job in response.context["page"]], [aggregate.pk])
-        self.assertContains(response, f"/workshop/validation/{aggregate.pk}/card/")
+        card = f"/workshop/validation/{aggregate.pk}/card/"
+        self.assertContains(response, card)
+        self.assertEqual(self.owner.get(card).json()["identifier"], str(aggregate.pk))
         self.assertNotContains(response, f"/workshop/result/{aggregate.pk}/")
 
     def test_scope_and_invalid_filters(self):
