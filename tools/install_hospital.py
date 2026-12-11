@@ -283,9 +283,16 @@ def compose(state, config):
             ("compose.storage.yaml", "compose.knowledge.yaml", "deploy/hospital/standalone.yaml")
         )
         local = local_domain(config)
+        key_directory = (state / "keys").stat()
+        portal_user = (
+            f"{key_directory.st_uid}:{key_directory.st_gid}"
+            if sys.platform == "linux" and key_directory.st_uid > 0
+            else "65532:65532"
+        )
         origin = "https://" + config["host"]
         env.update({k: credentials[k] for k in vault.SERVICE_KEYS})
         env.update(
+            SITE_PORTAL_USER=portal_user,
             AIMER_SITE_WORKER_MAP=json.dumps({env["SITE_SCHEMA"]: credentials["worker-token"]}),
             AIMER_SITE_ADMIN_PASSWORD=credentials["admin-password"],
             AIMER_SITE_OWNER_PASSWORD=credentials["owner-password"],

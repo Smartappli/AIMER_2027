@@ -65,6 +65,9 @@ class SecureDeploymentTests(unittest.TestCase):
             self.assertNotIn("workspace-index", central["knowledge"]["networks"])
             self.assertEqual(set(central["workspace-qdrant"]["networks"]), {"workspace-index"})
             demo_sites = {"alpha", "beta", "gamma"}
+            for service in ("portal", "object-gateway", "migrate"):
+                self.assertEqual(central[service]["user"], "65532:65532")
+                self.assertEqual(central[service]["cap_drop"], ["ALL"])
             parser = central["pdf-parser"]
             self.assertEqual(parser["network_mode"], "none")
             self.assertTrue(parser["read_only"])

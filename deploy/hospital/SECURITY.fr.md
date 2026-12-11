@@ -28,6 +28,12 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Identité du portail et de la passerelle
+
+L’image du portail utilise l’UID et le GID 65532. Compose retire les capacités Linux et interdit l’acquisition de nouveaux privilèges. Le groupe supplémentaire 65532 donne accès au socket PDF lorsque le portail utilise un autre UID. Sous Linux, l’installateur autonome utilise le propriétaire non privilégié du répertoire des clés si ce répertoire appartient déjà à un compte de service. [Docker, utilisateur du conteneur](https://docs.docker.com/build/building/best-practices/#user) · [Compose, groupes supplémentaires](https://docs.docker.com/reference/compose-file/services/#group_add)
+
+Avant de basculer une installation existante, tester la lecture du registre et des certificats avec le compte du portail. Pour Compose manuel, `PORTAL_RUN_AS` accepte l’UID et le GID d’un compte de service existant. Si les fichiers appartiennent à root ou si Docker utilise une correspondance d’UID, attribuer l’accès en lecture au compte mappé sur les seuls fichiers nécessaires, ainsi que le droit de parcours sur leurs répertoires. Le montage des clés reste en lecture seule.
+
 #### Tentatives de connexion
 
 Les connexions par mot de passe du portail et de l’administration partagent une fenêtre de dix vérifications par compte sur quinze minutes. Ces deux valeurs sont un choix du projet. PostgreSQL sérialise la réservation des essais avant le calcul du hachage, y compris si plusieurs processus ou établissements reçoivent des requêtes. Un succès remet le compteur à zéro si aucune tentative plus récente n’a été réservée. Les identifiants absents suivent la vérification simulée habituelle de Django et ne créent aucune ligne en base. [NIST SP 800-63B-4, limitation par compte](https://pages.nist.gov/800-63-4/sp800-63b.html#throttle)

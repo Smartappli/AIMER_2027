@@ -28,4 +28,6 @@ COPY docs/avatars/assets docs/avatars/assets
 COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/descriptors.py imaging/workshop_ml/review_evidence.py imaging/workshop_ml/profile_summary.py imaging/workshop_ml/pdf_text.py imaging/workshop_ml/synthesis_format.py imaging/workshop_ml/
 COPY locale locale
 RUN python manage.py collectstatic --noinput
+ENV HOME=/tmp
+USER 65532:65532
 CMD ["granian","--interface","asgi","--host","0.0.0.0","--port","8000","--static-path-route","/static","--static-path-mount","/app/staticfiles","AIMER2027.asgi:application"]

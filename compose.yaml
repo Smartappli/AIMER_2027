@@ -5,6 +5,10 @@ include:
 name: aimer
 x-portal: &portal
   build: .
+  user: "${PORTAL_RUN_AS:-65532:65532}"
+  group_add: ["65532"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
   environment: &portal-env
     PGHOST: postgres
     PGUSER: aimer_portal
