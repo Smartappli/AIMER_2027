@@ -19,6 +19,7 @@ from psycopg.types.json import Jsonb
 from . import evidence, retrieval, terminology, vectors
 from .article_sources import ARXIV, MAX_PDF, PMC, VERSION
 from .catalog import publication_url
+from .pdf_evidence import SECTION_KEYWORDS, section_changes
 from .request_budget import remaining_timeout
 
 
@@ -227,6 +228,22 @@ def version_label(pid, revision, source, pdf_url, digest):
     return f"sha256:{digest}" if digest else ""
 
 
+def reading_text(passage):
+    # PDFium can insert STX at a discretionary line break inside a word.
+    # Normalize at read time so editions already indexed use the same convention.
+    return re.sub(r"(?<=[^\W\d_])\x02(?=[^\W\d_])", "", passage)
+
+
+def starts_in_references(preceding_chunks):
+    # A title may itself be a complete sentence. Keep the section context even
+    # when retrieval starts in the middle of a reference list on a later page.
+    for body in preceding_chunks:  # nearest chunk first
+        boundaries = list(section_changes(body))
+        if boundaries:
+            return boundaries[-1][1]
+    return False
+
+
 def search(db, query):
     if not query or not db.execute("SELECT 1 FROM kb.pdf_passage LIMIT 1").fetchone():
         return []
@@ -249,13 +266,17 @@ def search(db, query):
     for hits in (lexical, dense):
         for i, uid in enumerate(hits):
             ranks[uid] += 1 / (61 + i)
+    ranked = sorted(ranks, key=lambda uid: (-ranks[uid], uid))[:5]
     rows = db.execute(
-        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,v.revision,p.page,p.passage,p.extractor,e.extractor,p.point::text
+        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,v.revision,p.page,p.passage,p.extractor,e.extractor,
+        ARRAY(SELECT s.passage FROM kb.pdf_passage s WHERE s.pid=p.pid
+              AND (s.page,s.chunk)<(p.page,p.chunk) AND s.passage ~* %s
+              ORDER BY s.page DESC,s.chunk DESC),p.point::text
         FROM kb.pdf_passage p JOIN kb.indexed_literature w USING(pid)
         LEFT JOIN kb.current_pdf_version v ON (v.pid,v.sha256)=(w.pid,w.sha256)
         LEFT JOIN kb.pdf_enrichment e ON (e.pid,e.page,e.sha256)=(p.pid,p.page,w.sha256) AND p.extractor='docling-ocr'
         WHERE p.point=ANY(%s::uuid[])""",
-        (list(ranks),),
+        (SECTION_KEYWORDS, ranked),
     )
     return [
         {
@@ -270,11 +291,12 @@ def search(db, query):
             "version": version_label(pid, revision, source, url, sha),
             "extractor": extractor,
             "extractor_version": release,
-            "passage": text[:1200],
+            "in_references": starts_in_references(prior),
+            "passage": reading_text(text[:1200]) if extractor == "pdfium" else text[:1200],
         }
-        for pid, title, sha, license_code, source, url, revision, page, text, extractor, release, _ in sorted(
-            rows, key=lambda row: (-ranks[row[-1]], row[-1])
-        )[:5]
+        for pid, title, sha, license_code, source, url, revision, page, text, extractor, release, prior, _ in sorted(
+            rows, key=lambda row: ranked.index(row[-1])
+        )
     ]
 
 
