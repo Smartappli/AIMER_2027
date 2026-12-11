@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.utils.translation import override
 
 from . import jobs, storage
-from .models import ImagingJob
+from .models import ImagingJob, TenantActivity
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
@@ -62,6 +62,102 @@ class StudyCellRenderingTests(SimpleTestCase):
 
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
+    def test_cold_public_synthesis_resumes_for_the_original_hospital_and_account(self):
+        response = httpx.Response(
+            200,
+            request=httpx.Request("POST", "http://knowledge/recommend"),
+            json={
+                "route": "rag",
+                "generation_status": "warming",
+                "catalog_status": "ok",
+                "guidance": "Retrieved bibliography",
+                "matches": [],
+            },
+        )
+        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+            client = AsyncMock()
+            client.post.return_value = response
+            factory.return_value.__aenter__.return_value = client
+            body = {"q": "ulcères en coloscopie", "annotations": "masks", "profile": ""}
+            first = self.owner.post("/modeles/", body)
+            self.assertNotIn("profile", client.post.await_args.kwargs["json"])
+            self.assertEqual(client.post.await_args.kwargs["headers"], {"Prefer": "respond-async"})
+            self.assertContains(first, "Retrieved bibliography")
+            self.assertContains(first, "generation-retry.js")
+            ticket = {"ticket": first.context["generation_ticket"]}
+            url = "/modeles/synthese/"
+            self.alpha.add_user(self.member)
+            other_reader = self.login(self.member, "alpha.localhost")
+            for browser, payload in (
+                (self.second, ticket),
+                (other_reader, ticket),
+                (self.owner, {"ticket": ticket["ticket"] + "x"}),
+            ):
+                self.assertEqual(browser.post(url, payload).status_code, 403)
+            client.get.assert_not_awaited()
+
+            def state(status):
+                return httpx.Response(
+                    200,
+                    request=httpx.Request("GET", "http://knowledge/generation/status"),
+                    json={"status": status},
+                )
+
+            client.get.return_value = state("warming")
+            pending = self.owner.post(url, ticket)
+            self.assertEqual(pending.status_code, 202)
+            self.assertEqual(pending["Retry-After"], "3")
+            client.post.assert_awaited_once()
+
+            client.get.return_value = state("ready")
+            client.post.return_value = httpx.Response(
+                200,
+                request=response.request,
+                json={**response.json(), "generation_status": "no_selection"},
+            )
+            final = self.owner.post(url, ticket)
+            self.assertContains(final, 'data-generation-status="no_selection"')
+            self.assertNotContains(final, 'id="generation-retry"')
+            self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])
+            journal = TenantActivity.objects.filter(tenant=self.alpha, action="resume-generation")
+            self.assertFalse(journal.filter(status=202).exists())
+            self.assertTrue(journal.filter(status=403).exists())
+            self.assertTrue(journal.filter(status=200).exists())
+
+    def test_cold_methods_guide_resumes_without_rankable_models(self):
+        question = "What is Dice?"
+        pending = {
+            "route": "rag",
+            "catalog_status": "ok",
+            "generation_status": "not_requested",
+            "cag_status": "warming",
+            "matches": [],
+        }
+        guide = {
+            "route": "cag",
+            "generation_status": "applied",
+            "guide": {"title": "Methods guide", "passages": [{"text": "Dice measures overlap."}]},
+        }
+        upstream = httpx.Request("POST", "http://knowledge/recommend")
+        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+            client = AsyncMock()
+            client.get.return_value = httpx.Response(
+                200, request=upstream, json={"status": "ready"}
+            )
+            client.post.side_effect = [
+                httpx.Response(200, request=upstream, json=data)
+                for data in (pending, pending, guide)
+            ]
+            factory.return_value.__aenter__.return_value = client
+            page = self.owner.post("/modeles/", {"q": question})
+            self.assertContains(page, 'id="generation-retry"')
+            ticket = {"ticket": page.context["generation_ticket"]}
+            self.assertEqual(self.owner.post("/modeles/synthese/", ticket).status_code, 202)
+            final = self.owner.post("/modeles/synthese/", ticket)
+            self.assertContains(final, question)
+            self.assertContains(final, "Dice measures overlap.")
+            self.assertNotContains(final, 'id="generation-retry"')
+
     def setUp(self):
         super().setUp()
         self.owner = self.login(self.alice, "alpha.localhost")
@@ -429,7 +525,9 @@ class WorkshopTests(HospitalFixtures):
             )
         self.assertEqual(reply.status_code, 200)
         post.assert_awaited_once_with(
-            f"{settings.KNOWLEDGE_URL}/recommend", json={"q": "What is Dice?", "lang": "en"}
+            f"{settings.KNOWLEDGE_URL}/recommend",
+            json={"q": "What is Dice?", "lang": "en"},
+            headers={"Prefer": "respond-async"},
         )
 
     def test_input_profile_stays_local_and_archived_pdf_requires_membership(self):

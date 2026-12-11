@@ -18,7 +18,7 @@ from django.db.models import Q
 from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 
-from . import envelope
+from . import envelope, workspace_embeddings
 from .models import KnowledgeBase, KnowledgeDocument, KnowledgePassage
 
 KEY_ERRORS = (
@@ -34,6 +34,9 @@ KEY_ERRORS = (
 
 class SourceUnavailable(Exception):
     """Institutional key or sealed research text could not be verified."""
+
+
+VECTOR_ERRORS = (httpx.HTTPError, httpx.InvalidURL, ValueError, TypeError, KeyError, OverflowError)
 
 
 def visible_bases(tenant, user):
@@ -140,6 +143,24 @@ def point_filter(base, document=None):
     return {"must": [{"key": k, "match": {"value": v}} for k, v in fields.items()]}
 
 
+def embedding_collection():
+    return settings.WORKSPACE_VECTOR_COLLECTION + "_bge_m3_v1"
+
+
+def upsert_points(api, collection, schema, points):
+    if not points:
+        return
+    path = "/collections/" + collection
+    reply = api.get(path)
+    if reply.status_code == 404:
+        reply = api.put(path, json=schema)
+        if reply.status_code != 409:
+            reply.raise_for_status()
+    else:
+        reply.raise_for_status()
+    api.put(path + "/points", params={"wait": "true"}, json={"points": points}).raise_for_status()
+
+
 @transaction.atomic
 def sync_document(pk, *, new_parts=None):
     """Serialize index and withdrawal for one immutable source. Safe to retry."""
@@ -149,56 +170,69 @@ def sync_document(pk, *, new_parts=None):
         .filter(pk=pk)
         .first()
     )
-    if doc is None or doc.indexed and not doc.withdrawn:
+    if doc is None:
+        return True
+    needs_embedding = bool(settings.WORKSPACE_EMBEDDING_URL) and not doc.embedding_indexed
+    if not doc.withdrawn and doc.indexed and not needs_embedding:
         return True
     if not settings.WORKSPACE_QDRANT_URL:
         return False
-    path = "/collections/" + settings.WORKSPACE_VECTOR_COLLECTION
     try:
         with vector_client() as api:
             if doc.withdrawn:
-                reply = api.post(
-                    path + "/points/delete",
-                    params={"wait": "true"},
-                    json={"filter": point_filter(doc.base, doc.pk)},
-                )
-                if reply.status_code != 404:
-                    reply.raise_for_status()
+                for collection in (settings.WORKSPACE_VECTOR_COLLECTION, embedding_collection()):
+                    reply = api.post(
+                        "/collections/" + collection + "/points/delete",
+                        params={"wait": "true"},
+                        json={"filter": point_filter(doc.base, doc.pk)},
+                    )
+                    if reply.status_code != 404:
+                        reply.raise_for_status()
                 doc.delete()
                 return True
             parts = read_document(doc) if new_parts is None else new_parts
-            points = []
-            for passage in doc.passages.all():
-                vector = features(
-                    doc.title + " " + parts[passage.ordinal - 1], bytes(doc.base.search_key)
-                )[1]
-                if vector["indices"]:
-                    points.append(
-                        {
-                            "id": str(passage.pk),
-                            "vector": {"subwords": vector},
-                            "payload": {
-                                "tenant": str(doc.base.tenant_id),
-                                "base": str(doc.base_id),
-                                "document": str(doc.pk),
-                            },
+            passages = list(doc.passages.order_by("ordinal"))
+            texts = [doc.title + " " + parts[p.ordinal - 1] for p in passages]
+            key = bytes(doc.base.search_key)
+            scope = {
+                "tenant": str(doc.base.tenant_id),
+                "base": str(doc.base_id),
+                "document": str(doc.pk),
+            }
+            points = [{"id": str(p.pk), "payload": scope} for p in passages]
+            if not doc.indexed:
+                sparse = [features(text, key)[1] for text in texts]
+                upsert_points(
+                    api,
+                    settings.WORKSPACE_VECTOR_COLLECTION,
+                    {"vectors": {}, "sparse_vectors": {"subwords": {}}},
+                    [
+                        {**p, "vector": {"subwords": v}}
+                        for p, v in zip(points, sparse, strict=True)
+                        if v["indices"]
+                    ],
+                )
+                doc.indexed = True
+                doc.save(update_fields=["indexed"])
+            if needs_embedding:
+                dense = workspace_embeddings.encode(texts, key) if texts else []
+                upsert_points(
+                    api,
+                    embedding_collection(),
+                    {
+                        "vectors": {
+                            "semantic": {
+                                "size": workspace_embeddings.DIMENSIONS,
+                                "distance": "Cosine",
+                            }
                         }
-                    )
-            if points:
-                reply = api.get(path)
-                if reply.status_code == 404:
-                    reply = api.put(path, json={"vectors": {}, "sparse_vectors": {"subwords": {}}})
-                    if reply.status_code != 409:
-                        reply.raise_for_status()
-                else:
-                    reply.raise_for_status()
-                api.put(
-                    path + "/points", params={"wait": "true"}, json={"points": points}
-                ).raise_for_status()
-            doc.indexed = True
-            doc.save(update_fields=["indexed"])
+                    },
+                    [{**p, "vector": {"semantic": v}} for p, v in zip(points, dense, strict=True)],
+                )
+                doc.embedding_indexed = True
+                doc.save(update_fields=["embedding_indexed"])
             return True
-    except httpx.HTTPError:
+    except VECTOR_ERRORS:
         return False
 
 
@@ -207,25 +241,24 @@ def withdraw(doc):
     locked = KnowledgeDocument.objects.select_for_update().get(pk=doc.pk)
     locked.withdrawn = True
     locked.indexed = False
+    locked.embedding_indexed = False
     locked.title = ""
     locked.sealed = b""
     locked.save()
     locked.passages.all().delete()
 
 
-def nearest(base, vector):
-    if not settings.WORKSPACE_QDRANT_URL or not vector["indices"]:
-        return [], False
+def ranked_points(base, collection, using, vector, threshold):
     try:
         with vector_client() as api:
             reply = api.post(
-                "/collections/" + settings.WORKSPACE_VECTOR_COLLECTION + "/points/query",
+                "/collections/" + collection + "/points/query",
                 json={
                     "query": vector,
-                    "using": "subwords",
+                    "using": using,
                     "filter": point_filter(base),
                     "limit": 24,
-                    "score_threshold": 0.18,
+                    "score_threshold": threshold,
                     "with_payload": False,
                 },
             )
@@ -233,8 +266,22 @@ def nearest(base, vector):
                 return [], False
             reply.raise_for_status()
             return [UUID(str(p["id"])) for p in reply.json()["result"]["points"]], True
-    except httpx.HTTPError, KeyError, ValueError, TypeError:
+    except VECTOR_ERRORS:
         return [], False
+
+
+def nearest(base, vector):
+    if not settings.WORKSPACE_QDRANT_URL or not vector["indices"]:
+        return [], False
+    return ranked_points(base, settings.WORKSPACE_VECTOR_COLLECTION, "subwords", vector, 0.18)
+
+
+def semantic_nearest(base, query):
+    try:
+        [vector] = workspace_embeddings.encode([query], bytes(base.search_key))
+    except VECTOR_ERRORS:
+        return [], False
+    return ranked_points(base, embedding_collection(), "semantic", vector, 0.50)
 
 
 def extract_answer(citations, query):
@@ -282,8 +329,14 @@ def retrieve(tenant, user, base_id, query):
         .values_list("pk", flat=True)[:24]
     )
     vectors, ready = nearest(base, vector)
+    semantic = []
+    embedding_ready = None
+    if settings.WORKSPACE_EMBEDDING_URL and settings.WORKSPACE_QDRANT_URL:
+        embedding_ready = False
+        if terms and passages.filter(document__embedding_indexed=True).exists():
+            semantic, embedding_ready = semantic_nearest(base, query)
     scores: dict[UUID, float] = {}
-    for ranking in (list(lexical), vectors):
+    for ranking in (list(lexical), vectors, semantic):
         for rank, point in enumerate(ranking, 1):
             scores[point] = scores.get(point, 0.0) + 1 / (60 + rank)
     rows = passages.filter(pk__in=scores).select_related("document__base").in_bulk()
@@ -309,5 +362,6 @@ def retrieve(tenant, user, base_id, query):
         "base": base,
         "statements": extract_answer(citations, query),
         "citations": citations,
-        "vectors_ready": ready,
+        "vectors_ready": ready or bool(embedding_ready),
+        "embedding_ready": embedding_ready,
     }

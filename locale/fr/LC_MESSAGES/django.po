@@ -1353,3 +1353,6 @@ msgstr "Un incident peut être à la fois discret et coordonné. Les performance
 
 msgid "Benchmark methods and full results"
 msgstr "Méthode et résultats détaillés du benchmark"
+
+msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
+msgstr "La bibliographie est disponible. La page s’actualisera dès que le modèle local aura terminé la synthèse."

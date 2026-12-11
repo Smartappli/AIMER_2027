@@ -10,6 +10,7 @@ import httpx
 import psycopg
 
 from . import terminology
+from .request_budget import remaining_timeout
 
 FORMAT = 1
 LOGGER = logging.getLogger(__name__)
@@ -63,7 +64,7 @@ def client(*, writer=False):
         base_url=os.environ["NEO4J_URL"].rstrip("/"),
         auth=(os.environ.get("NEO4J_USER", "neo4j"), os.environ["NEO4J_PASSWORD"]),
         trust_env=False,
-        timeout=60 if writer else 6,
+        timeout=60 if writer else remaining_timeout(6),
     )
 
 

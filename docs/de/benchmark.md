@@ -47,6 +47,25 @@ Jeder `run.json` enthält gepoolte Pixelpräzision, Empfindlichkeit und Spezifit
 
 `--explain-case 1` wählt das zweite Feld aus. Das `class-explanation/` Verzeichnis enthält das Feld, seine Okklusionskarte und die gemessenen Wahrscheinlichkeitsänderungen für die ursprüngliche vorhergesagte Klasse. [Wie man die Erklärung interpretiert](model-validation.md#explain-a-case-locally)
 
+<a id="low-contrast-images-and-tiled-object-localization"></a>
+
+## Kontrastarme Bilder und Objektlokalisierung mit überlappenden Kacheln
+
+Bei jedem Pull Request führt der Bildgebungsworkflow zwei zusätzliche CPU-Benchmarks mit synthetischen Bildern aus. Die gespeicherten Referenzwerte beschreiben diese Testdaten. Die klinische Leistung muss gesondert beurteilt werden.
+
+`benchmark-low-contrast` trainiert einen ResNet-18-Klassifikator und ein U-Net zur Segmentierung auf 24 Bildfeldern. Bei 18 separaten Testfeldern, sechs je Klasse, wird der Kontrast um den mittleren Grauwert auf 60 % reduziert. Der Bericht enthält die Konfusionsmatrix, den Makro-F1-Wert und den Mehrklassen-Brier-Score für die Klassifikation sowie Dice, IoU und den Kontur-F1-Wert mit einem Pixel Toleranz für die Segmentierung. Zusätzlich zu den bestehenden Prüfungen schlägt die CI fehl, wenn der Brier-Score um mehr als 0,05 steigt oder der Kontur-F1-Wert um mehr als 0,05 fällt.
+
+`benchmark-localization` prüft den festgelegten YOLO-Detektor anhand von acht Bildfeldern mit insgesamt 18 annotierten Objekten, darunter ein leeres Feld. Die 128 Pixel breiten Kacheln überlappen sich um 64 Pixel. Präzision und Recall werden bei IoU 0,50 und 0,75 unabhängig mit eindeutigen Zuordnungen innerhalb derselben Klasse berechnet. Der Bericht nennt die mittlere Box-IoU und den mittleren Abstand der Mittelpunkte für Treffer bei 0,50 sowie den mittleren absoluten Zählfehler für Felder mit null, ein bis zwei oder mindestens drei Objekten. Die CI toleriert einen Rückgang um 0,05 bei Präzision oder Recall am strengeren Schwellwert, um 0,03 bei der mittleren IoU, einen Anstieg um 0,5 Pixel beim Mittelpunktabstand und um 0,5 beim Zählfehler je Dichteklasse.
+
+Die Standardreferenz für kontrastarme Bilder stammt vom AMD-EPYC-Runner von GitHub. Die Referenzdatei enthält auch die Messung der Intel-Workstation. Historische Vergleiche verwenden dieselbe CPU-Konfiguration und dieselben Bibliotheksversionen, da sich die Konturen beim erneuten Training des U-Net auf einem anderen Prozessor verändern können.
+
+Führen Sie beide Befehle in `imaging/` aus. GitHub Actions bewahrt die Berichte samt Verlauf 90 Tage auf. Laufzeiten dienen der Information.
+
+```bash
+uv run --locked --extra rag python -m benchmarks.vision --low-contrast --baseline benchmarks/contrast_reference.json
+uv run --locked --extra rag python -m benchmarks.count --localization --overlap 64 --baseline benchmarks/localization_reference.json --output reports/imaging-challenges/localization
+```
+
 <a id="reproduce-the-public-baseline"></a>
 
 ## Reproduzieren Sie die öffentliche Baseline

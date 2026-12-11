@@ -146,11 +146,26 @@ async def answer(request):
         covered.update(passages[key]["topics"])
     if covered != topics or (request["intent"] == "define" and not topics.issubset(selected)):
         return None
-    return {
+    guide_result = {
         **guide["source"],
         "edition": edition,
         "cached_tokens": cached_tokens,
         "passages": [{"id": key, "text": passages[key][request["lang"]]} for key in selected],
+    }
+    return {
+        "route": "cag",
+        "guide": guide_result,
+        "guidance": " ".join(p["text"] for p in guide_result["passages"]),
+        "goal": request["goal"],
+        "format": request["format"],
+        "advice": None,
+        "matches": [],
+        "article_passages": [],
+        "literature": [],
+        "catalog_status": "not_requested",
+        "graph_status": "not_requested",
+        "vector_status": "not_requested",
+        "generation_status": "applied",
     }
 
 

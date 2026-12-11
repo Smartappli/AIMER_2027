@@ -27,6 +27,8 @@ La récupération locale fonctionne hors ligne. Le catalogue arXiv et les agents
 
 Ensemble `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` et `LANGFUSE_SECRET_KEY` pour le service de la connaissance. Recréez ce service et recherchez le catalogue scientifique **. En Langfuse, ouvrir une trace `literature-rag` pour une recommandation ou `literature-search` pour une demande de recherche seulement. La durée de l'étape de rapport, la disponibilité des sources, le nombre de correspondances et la citation publique IDs. Une recommandation indique également si la génération privée a contribué. Le callback omet le texte de requête, les invites, le texte généré et les images. [Observations concernant la languefruse](https://langfuse.com/docs/observability/overview)
 
+Une question de méthode traitée par le CAG produit une trace `cag-agent` avec `route=cag` et `generation_status=applied`. En cas d’échec, la trace `literature-rag` contient `cag_status`. L’appel CAG et les lectures optionnelles du graphe et des vecteurs partagent le même délai, y compris la recherche d’encodeurs et de passages PDF. Les métadonnées exportées se limitent aux statuts et compteurs prévus. Les prompts, le texte du guide et le contenu des KB privées en sont exclus.
+
 <a id="mlflow-experiments"></a>
 
 ## MLflow expériences

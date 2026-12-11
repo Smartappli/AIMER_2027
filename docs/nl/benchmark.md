@@ -47,6 +47,25 @@ Elke `run.json` omvat gepoolde precisie, gevoeligheid en specificiteit van de pi
 
 `--explain-case 1` selecteert het tweede uitgehouden veld. De `class-explanation/` directory bevat het veld, de occlusiekaart en de gemeten kansveranderingen voor de oorspronkelijke voorspelde klasse [Hoe de uitleg te interpreteren](model-validation.md#explain-a-case-locally)
 
+<a id="low-contrast-images-and-tiled-object-localization"></a>
+
+## Beelden met laag contrast en objectlokalisatie met overlappende tegels
+
+Bij elk pull request voert de imagingworkflow twee extra CPU-benchmarks met synthetische beelden uit. De opgeslagen referenties beschrijven deze testgegevens. Klinische prestaties vereisen een afzonderlijke evaluatie.
+
+`benchmark-low-contrast` traint een ResNet-18 voor classificatie en een U-Net voor segmentatie op 24 beeldvelden. Bij 18 aparte testvelden, zes per klasse, wordt het contrast rond middengrijs teruggebracht tot 60%. Het rapport bevat de verwarringsmatrix, macro-F1 en de multiklasse-Brierscore voor classificatie, en Dice, IoU en de F1-score voor contouren met één pixel tolerantie voor segmentatie. Naast de bestaande kwaliteitscontroles faalt de CI als de Brierscore meer dan 0,05 stijgt of de F1-score voor contouren meer dan 0,05 daalt.
+
+`benchmark-localization` evalueert de vastgelegde YOLO-detector op acht beeldvelden met in totaal 18 geannoteerde objecten, waaronder één leeg veld. Tegels van 128 pixels overlappen met 64 pixels. Precisie en recall worden bij IoU 0,50 en 0,75 afzonderlijk berekend met een-op-eenkoppelingen binnen dezelfde klasse. Het rapport toont de gemiddelde IoU en de gemiddelde afstand tussen middelpunten voor koppelingen bij 0,50, plus de gemiddelde absolute telfout voor velden met nul, één tot twee, of minstens drie objecten. De CI tolereert een daling van 0,05 in precisie of recall bij 0,75, een daling van 0,03 in gemiddelde IoU, een stijging van 0,5 pixel in afstand tussen middelpunten en een stijging van 0,5 in telfout per dichtheidsgroep.
+
+Voor beelden met laag contrast komt de standaardreferentie van de AMD EPYC-runner van GitHub. Het referentiebestand bevat ook de meting op het Intel-werkstation. Voor historische vergelijkingen moeten de CPU-configuratie en bibliotheekversies overeenkomen, omdat het opnieuw trainen van U-Net op een andere processor de contouren kan veranderen.
+
+Voer de opdrachten uit vanuit `imaging/`. GitHub Actions bewaart de rapporten en hun geschiedenis 90 dagen. De looptijden dienen ter informatie.
+
+```bash
+uv run --locked --extra rag python -m benchmarks.vision --low-contrast --baseline benchmarks/contrast_reference.json
+uv run --locked --extra rag python -m benchmarks.count --localization --overlap 64 --baseline benchmarks/localization_reference.json --output reports/imaging-challenges/localization
+```
+
 <a id="reproduce-the-public-baseline"></a>
 
 ## De publieke basislijn herproduceren

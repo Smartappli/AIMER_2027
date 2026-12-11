@@ -2,13 +2,13 @@ import asyncio
 import json
 import os
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 from kb_fixtures import start
 from starlette.testclient import TestClient
 
-from workshop_ml import catalog, knowledge, terminology
+from workshop_ml import adviser, catalog, knowledge, terminology
 from workshop_ml.retrieval import retrieve
 
 
@@ -129,15 +129,16 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(request.extensions["timeout"]["read"], 40)
             payload = json.loads(request.content)
             self.assertEqual(payload["options"]["num_batch"], 128)
-            evidence = json.loads(payload["prompt"])["evidence"]
-            candidate, paper = next(
-                (item, paper)
-                for item in reversed(evidence)
-                for paper in item["papers"]
-                if paper["reviewed_studies"]
+            prompt = json.loads(payload["prompt"])
+            self.assertEqual(prompt["public_subject"], "polyp segmentation")
+            self.assertNotIn("ulcers", payload["prompt"])
+            model_id, paper_id, subjects = next(
+                row
+                for row in reversed(prompt["evidence"])
+                if isinstance(row[2], list) and "polyp" in row[2]
             )
-            selected.append((candidate["model"], paper))
-            ranking = {"model_id": candidate["id"], "paper_ids": [paper["id"]]}
+            selected.append((paper_id, subjects))
+            ranking = {"model_id": model_id, "paper_ids": [paper_id]}
             return httpx.Response(
                 200, json={"response": json.dumps({"recommendations": [ranking]})}
             )
@@ -153,7 +154,12 @@ class CatalogueTests(unittest.TestCase):
         ):
             response = self.api.post(
                 "/recommend",
-                json={"q": "ulcers in colonoscopy images", "annotations": "masks", "lang": "en"},
+                json={
+                    "q": "ulcers in colonoscopy images",
+                    "annotations": "masks",
+                    "lang": "en",
+                    "public_query": "polyp segmentation",
+                },
             )
         self.assertEqual(response.status_code, 200)
         result = response.json()
@@ -161,24 +167,25 @@ class CatalogueTests(unittest.TestCase):
         first = result["matches"][0]
         self.assertEqual(len(first["citations"]), 1)
         citation = first["citations"][0]
-        [(model, paper)] = selected
-        self.assertEqual((model, paper["publication_id"]), (first["model"], citation["id"]))
-        self.assertIn(citation, first["references"])
+        [(paper_id, subjects)] = selected
+        self.assertEqual(citation, first["references"][paper_id])
         self.assertEqual(
-            paper["reviewed_studies"],
-            [
-                {
-                    "study": card["id"],
-                    "findings": {
-                        name: field.get("value", field["status"])
-                        for name, field in card["fields"].items()
-                    },
-                }
-                for card in citation["studies"]
-            ],
+            set(subjects),
+            set().union(
+                *(
+                    adviser.subjects(card["fields"]["population"]["value"])
+                    for card in citation["studies"]
+                )
+            ),
         )
         self.assertEqual(result["advice"]["status"], "insufficient_evidence")
         self.assertEqual(result["advice"]["candidates"], [])
+        detailed = next(
+            p
+            for p in knowledge.ranking_papers(first, False)
+            if p["publication_id"] == citation["id"]
+        )
+        self.assertIn("metrics", detailed["reviewed_studies"][0]["findings"])
 
     def test_expired_rag_budget_preserves_retrieved_bibliography(self):
         async def suspended_ranking(evidence):
@@ -202,3 +209,18 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(any(model["references"] for model in result["matches"]))
         self.assertEqual(result["advice"]["status"], "insufficient_evidence")
         self.assertEqual(result["advice"]["candidates"], [])
+
+    def test_first_cold_request_returns_the_bibliography_before_ollama_is_ready(self):
+        descriptors = knowledge.validate_descriptors(
+            {"q": "ulcers in colonoscopy images", "annotations": "masks"}
+        )
+        resident = Mock()
+        resident.status = AsyncMock(return_value="warming")
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "medgemma2:26b"}),
+            patch.object(knowledge.generator, "ainvoke", new_callable=AsyncMock) as rank,
+        ):
+            result = asyncio.run(knowledge.orchestrate(descriptors, resident))
+        rank.assert_not_awaited()
+        self.assertEqual((result["route"], result["generation_status"]), ("rag", "warming"))
+        self.assertTrue(result["matches"][0]["references"])

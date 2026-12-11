@@ -117,7 +117,23 @@ Trainingsbeelden en annotaties blijven op hun site mounts voor deze studies. Elk
 
 ## Wetenschappelijk onderzoek en bewijs
 
-Het portaal biedt binnen elke huurder drie extra kennis-base scopes. Een privé-vraag wordt beantwoord uit passages die de beller kan lezen in de geselecteerde persoonlijke, groep of werkruimte basis. PostgreSQL heeft zijn toegangsregels, brontitels, gecodeerde tekst en sleutelwoordindex. Een aparte Qdrant verzameling bevat vectoren met een sleutel en een karakter-trigram en ondoorzichtige identificatiemiddelen. Het portaal combineert deze ranglijsten, controleert de toegang en controleert de broncodering alvorens een zin te citeren. De openbare catalogus ontvangt alleen de geselecteerde taak, afbeeldingsformaat, annotatietype, leesperspectief en taal tijdens een gecombineerde zoekopdracht. Privétekst en -vragen blijven buiten de publicatiegrafiek, externe agenten, generatoren, opsporings- en blind review pakketten. [Werkruimte-kennisbasis](knowledge.md#workspace-knowledge-bases)
+Het portaal biedt binnen elke huurder drie extra kennis-base scopes. Een privé-vraag wordt beantwoord uit passages die de beller kan lezen in de geselecteerde persoonlijke, groep of werkruimte basis. PostgreSQL heeft zijn toegangsregels, brontitels, gecodeerde tekst en sleutelwoordindex. Aparte Qdrant-collecties bevatten teken-trigrammen met een sleutel en, als semantisch zoeken is ingeschakeld, BGE-M3-vectoren met coördinaten per kennisbank. Beide gebruiken ondoorzichtige identificatoren en filters per tenant en kennisbank. Het portaal combineert deze ranglijsten, controleert de toegang en controleert de broncodering alvorens een zin te citeren. De openbare catalogus ontvangt alleen de geselecteerde taak, afbeeldingsformaat, annotatietype, leesperspectief en taal tijdens een gecombineerde zoekopdracht. Privétekst en -vragen blijven buiten de publicatiegrafiek, externe agenten, generatoren, opsporings- en blind review pakketten. [Werkruimte-kennisbasis](knowledge.md#workspace-knowledge-bases)
+
+### Routering van onderzoeksvragen
+
+De aanbevelingsdienst kiest een route op basis van de taakbeschrijving. KAG controleert gekoppelde bevindingen in één beoordeelde model-studiekaart. CAG selecteert citeerbare passages uit de geversioneerde openbare methodengids. Andere vragen gebruiken RAG, dat de catalogus doorzoekt vóór de optionele generatie. Het portaal kan de literatuurlijst tonen terwijl MedGemma laadt. Privékennisbanken toetsen afzonderlijk de huidige tenant en de rechten van de lezer. [Routeringsvoorbeelden en antwoordvelden](knowledge.md)
+
+```mermaid
+flowchart TD
+    Q{"Onderzoeksvraag"} -->|Gekoppelde studiebevindingen| KAG[KAG]
+    Q -->|Methodenvraag uit de gids| CAG[CAG]
+    Q -->|Overige vragen| RAG[RAG]
+    RAG --> B["Openbare catalogus en literatuurlijst"]
+    CAG -->|Geen bruikbare selectie| RAG
+    KAG --> B
+    B --> A["Antwoord met bronnen"]
+    CAG --> A
+```
 
 De kennisdienst draait op Granian en maakt gebruik van een aparte PostgreSQL database. De pijlen hieronder volgen het bewijs van de bron naar de reactie. Gestippelde paden vereisen een geconfigureerde externe of particuliere dienst. [Kennisverspreiding](../../compose.knowledge.yaml)
 

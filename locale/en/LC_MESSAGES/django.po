@@ -1353,3 +1353,6 @@ msgstr "Subtle and coordinated incidents can overlap. Performance on patient dat
 
 msgid "Benchmark methods and full results"
 msgstr "Benchmark methods and full results"
+
+msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
+msgstr "The bibliography is ready. This page will update when the local model finishes the synthesis."

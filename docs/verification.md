@@ -19,6 +19,8 @@ This record covers the EU research workshop on 8–9 December 2026. All benchmar
 
 Private knowledge-base integration tests exercise three hospitals, personal and group access, membership revocation, keyed PostgreSQL and Qdrant retrieval, exact citations and withdrawal during a vector outage. The scope of the public bibliography and the scope of each private research base are evaluated independently. [Private retrieval and source management](knowledge.md#workspace-knowledge-bases)
 
+The [native platform matrix](native-platforms.md) lists the checks per architecture, including the scope of CPU imaging on Intel macOS. See the run for the commit being reviewed for its current status.
+
 ## Dependency snapshot
 
 Prek checks both lockfiles, detects private keys and runs `uv audit --locked` for the portal and imaging whenever the corresponding manifest or lockfile changes. `prek run --all-files` runs both advisory checks. On 9 December 2026 they found no known vulnerability in 65 portal packages and 246 imaging packages. The imaging audit also flagged the archived LangChain Community package used for the arXiv and PubMed connectors.

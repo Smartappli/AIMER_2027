@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import os
 import secrets
 import socket
 from pathlib import Path
@@ -71,7 +72,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             try:
                 async with async_playwright() as playwright:
                     async with await playwright.chromium.launch(
-                        channel="chrome",
+                        channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome"),
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):
@@ -82,8 +83,44 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     if site == "alpha":
                                         await self.check_annotation(page, port)
                                         await self.check_presenters(page, port)
+                                        await self.check_generation_retry(page, port)
             finally:
                 server.stop()
+
+    async def check_generation_retry(self, page, port):
+        url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
+        form = '<section id="public-evidence"><form id="generation-retry" action="/modeles/synthese/" data-unavailable="Unavailable"><span role="status">Bibliography</span></form></section>'
+        await page.route(url, lambda route: route.fulfill(content_type="text/html", body=form))
+        statuses = iter([0, 503, 202, 200, 403])
+
+        async def respond(route):
+            status = next(statuses)
+            if status == 0:
+                await route.abort()
+            else:
+                await route.fulfill(
+                    status=status,
+                    content_type="text/html",
+                    body='<section id="public-evidence">Complete</section>',
+                )
+
+        await page.route("**/modeles/synthese/", respond)
+        for expected, delays in (("Complete", [3000, 3000, 6000, 3000]), ("Unavailable", [3000])):
+            await page.goto(url)
+            await page.evaluate("""() => {
+                const original = window.setTimeout.bind(window);
+                window.retryDelays = [];
+                window.setTimeout = (fn, delay, ...args) => {
+                    if (fn.name !== "resumeGeneration") return original(fn, delay, ...args);
+                    window.retryDelays.push(delay);
+                    return original(fn, 0);
+                };
+            }""")
+            await page.add_script_tag(
+                path=settings.BASE_DIR / "website/static/website/generation-retry.js"
+            )
+            await expect(page.locator("#public-evidence")).to_have_text(expected)
+            self.assertEqual(await page.evaluate("window.retryDelays"), delays)
 
     async def check_annotation(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")

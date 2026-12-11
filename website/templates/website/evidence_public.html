@@ -1,0 +1,64 @@
+{% load i18n %}
+<div id="public-evidence" data-route="{{ answer.route }}" data-generation-status="{{ answer.generation_status }}">
+    {% if generation_ticket %}
+        <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
+            {% csrf_token %}
+            <input type="hidden" name="ticket" value="{{ generation_ticket }}">
+            <p role="status">{% translate "The bibliography is ready. This page will update when the local model finishes the synthesis." %}</p>
+        </form>
+    {% endif %}
+    {% if answer.guide %}
+        <h2>{{ submitted.q }}</h2>
+        {% for passage in answer.guide.passages %}<p data-presenter-speech>{{ passage.text }}</p>{% endfor %}
+        <p><a href="{{ answer.guide.url }}">{{ answer.guide.title }}</a></p>
+    {% elif answer %}
+        <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
+        {% if answer.catalog_status == "unavailable" %}<p role="status" data-presenter-speech>{% translate "The local catalogue is unavailable." %}</p>{% else %}<p data-presenter-speech>{{ answer.guidance }}</p>{% endif %}
+        {% if answer.catalog_status == "ok" %}
+            {% if answer.advice %}
+                <h3>{% translate "Models to compare" %}</h3>
+                {% if answer.advice.status == "insufficient_evidence" %}<p data-presenter-speech>{% translate "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate." %}</p>
+                {% elif answer.advice.status == "needs_annotations" %}<p data-presenter-speech>{% translate "The selected annotations do not directly support training for this task in the workshop." %}</p>
+                {% elif answer.advice.status == "provisional" %}<p data-presenter-speech>{% translate "Confirm the available annotations before training these candidates." %}</p>{% endif %}
+                {% if answer.advice.candidates %}<ol>{% for item in answer.advice.candidates %}
+                    <li><span data-presenter-speech><strong>{{ item.model }}</strong> · {{ item.library }} · {% translate item.study.title %}</span>
+                        {% if item.study.fields.population.status == "reported" %}<p>{% translate item.study.fields.population.value %}</p>{% endif %}
+                        {% if item.focus.status == "reported" %}
+                            {% if answer.advice.focus_field != "population" %}<p>{% translate item.focus.value %}</p>{% endif %}
+                            {% with passage=item.focus.passages.0 %}<a href="{{ passage.url }}">{{ item.study.publication_id }}{{ item.study.version }} · p. {{ passage.page }}</a>{% endwith %}
+                        {% endif %}
+                        {% if item.study.fields.external_validation.status != "reported" %}<small data-presenter-speech>{% translate "External validation" %} · {% translate "Not documented in the reviewed passages." %}</small>{% endif %}
+                        {% include "website/study_evidence.html" with card=item.study only %}
+                    </li>
+                {% endfor %}</ol>{% endif %}
+                {% if answer.advice.status != "needs_annotations" %}<p>{{ answer.advice.follow_up }}</p>{% endif %}
+            {% endif %}
+            {% if answer.graph_status == "pending" or answer.graph_status == "unavailable" %}<p role="status">{% translate "Ontology paths are temporarily unavailable." %}</p>{% endif %}
+            {% if answer.vector_status == "unavailable" %}<p role="status">{% translate "Vector search is unavailable. Results use the remaining catalogue sources." %}</p>{% endif %}
+            {% if answer.generation_status == "unavailable" %}<p role="status">{% translate "The private generator is unavailable. Catalogue rankings are shown." %}</p>{% endif %}
+        {% endif %}
+        <ul class="roster">{% for item in answer.matches %}
+            <li><div><strong>{{ item.model }}</strong>
+            {% if item.rationale %}<p>{{ item.rationale }} {% for ref in item.citations %}<a href="{{ ref.url }}">[{{ forloop.counter }}]</a>{% endfor %}</p>{% endif %}
+            {% for ref in item.references %}<a href="{{ ref.url }}">{{ ref.title }}</a><small>{{ ref.relation }}</small>{% if ref.also_found_by %}<small>{% blocktranslate with provider=ref.also_found_by %}Also found by {{ provider }} in this search.{% endblocktranslate %}</small>{% endif %}{% if ref.concept_path %}<small>{{ ref.concept_path.source_vocabulary }} {{ ref.concept_path.source_code }} → {{ ref.concept_path.relation }} → SNOMED CT {{ ref.concept_path.snomed_code }} · {{ ref.concept_path.concept }} ({{ ref.concept_path.version }})</small>{% endif %}
+                {% for card in ref.studies %}{% include "website/study_evidence.html" with card=card only %}{% endfor %}
+            {% empty %}<small>{% translate "Aucune référence arXiv vérifiée." %}</small>{% endfor %}
+            </div></li>
+        {% empty %}<li>{% translate "Aucun modèle correspondant." %}</li>{% endfor %}</ul>
+        {% if answer.article_passages %}
+            <h2>{% translate "Passages from the research PDF library" %}</h2>
+            <ul>{% for article in answer.article_passages %}<li>
+                <a href="{{ article.url }}">{{ article.title }}</a>
+                <blockquote>{{ article.passage }}</blockquote>
+                <a href="{{ article.pdf_url }}">p. {{ article.page }}</a>{% if article.extractor == "docling-ocr" %} · {% translate "Text recovered by OCR" %}{% endif %} · <a href="{{ article.license_source }}">{{ article.license }}</a> ·
+                <a href="{% url 'website:literature-pdf' article.sha256 %}#page={{ article.page }}">{% translate "Download the archived PDF" %}</a>
+            </li>{% endfor %}</ul>
+        {% endif %}
+        {% for source in answer.literature %}
+            <h2>{% if source.source == "arxiv" %}arXiv{% else %}PubMed{% endif %}</h2>
+            {% if source.status == "ok" %}<ul>{% for paper in source.publications %}<li><a href="{{ paper.url }}">{{ paper.title }}</a> · {{ paper.published }}</li>{% empty %}<li>{% translate "No publications found." %}</li>{% endfor %}</ul>
+            {% elif source.status == "local_only" %}<p>{% translate "These keywords were searched only in the local catalogue." %}</p>
+            {% else %}<p>{% translate "This literature source is temporarily unavailable." %}</p>{% endif %}
+        {% endfor %}
+    {% endif %}
+</div>

@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 
 from website.models import KnowledgeDocument
 from website.workspace_search import SourceUnavailable, sync_document
@@ -14,11 +16,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if options["rebuild"]:
-            KnowledgeDocument.objects.filter(withdrawn=False).update(indexed=False)
+            KnowledgeDocument.objects.filter(withdrawn=False).update(
+                indexed=False, embedding_indexed=False
+            )
         failed = 0
-        for pk in (
-            KnowledgeDocument.objects.filter(indexed=False).values_list("pk", flat=True).iterator()
-        ):
+        pending = Q(indexed=False) | Q(withdrawn=True)
+        if settings.WORKSPACE_EMBEDDING_URL:
+            pending |= Q(embedding_indexed=False)
+        for pk in KnowledgeDocument.objects.filter(pending).values_list("pk", flat=True).iterator():
             try:
                 if not sync_document(pk):
                     failed += 1

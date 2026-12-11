@@ -66,3 +66,40 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéconfiguratie en sleutelregister. Oefen herstel met de sleutelbeheerders van het ziekenhuis. Aanvullende Compose-instellingen horen in de private `compose.local.yaml`. De assistent installeert portaal of knooppunt. Versleutelde ziekenhuisstudies vereisen aparte inschrijving en beoordelaars. [Sleutelbeheer](medical-records.md) · [Federatie instellen](secure-aggregation.md) · [Beheer](exploitation.md)
+
+<a id="local-inference"></a>
+
+## Lokale generatie en privé semantisch zoeken
+
+De twee functies zijn onafhankelijk in te schakelen op een Ollama-server van de instelling. Stel `OLLAMA_URL` in op Knowledge voor MedGemma en `WORKSPACE_EMBEDDING_URL` op het portaal voor BGE-M3. Op hetzelfde Compose-netwerk kunnen beide adressen `http://ollama:11434` zijn. Reserveer geheugen en schijfruimte voor de gekozen modellen.
+
+Beheer je de workshop vanuit de hoofdmap van de repository, gebruik dan steeds hetzelfde Compose-project en omgevingsbestand. Start Ollama, installeer de gewenste modellen in het permanente volume en maak de betrokken services opnieuw aan om de instellingen toe te passen. Download alleen de modellen voor de ingeschakelde functies.
+
+```sh
+docker compose --profile local-generation up -d ollama
+docker compose exec ollama ollama pull medgemma2:26b
+docker compose exec ollama ollama pull bge-m3:567m
+docker compose up -d --force-recreate knowledge portal
+```
+
+Gebruikt een zelfstandig ziekenhuis een eigen Ollama, stel dan de gewenste URL’s in zijn `settings.env` in op `http://ollama:11434`. Voer de volgende opdrachten vanuit de repository uit met de installatiemap van het ziekenhuis. Het installatieprogramma start de Ollama-service uit het profiel en haalt de opgegeven modellen op in het eigen volume van het ziekenhuis. Geef één model op om één functie in te schakelen.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
+```
+
+Bewaar bij een zelfstandig ziekenhuis de instellingen in de installatiemap en pas wijzigingen aan het portaal en Knowledge toe met de actie **up** van het installatieprogramma. Levert een ander institutioneel project Ollama, koppel dan in het lokale `compose.local.yaml` van het ziekenhuis alleen de afnemende services aan het private inferentienetwerk. Houd de catalogusdatabase, Qdrant en Neo4j op het eigen ziekenhuisnetwerk. Installeer de modellen in het project dat Ollama beheert. Met de hostconfiguratie voor Knowledge en de projectnaam `aimer` heet dit netwerk `aimer_inference`.
+
+### Opstarten controleren en een koude zoekopdracht herhalen
+
+Zodra de HTTP-API bereikbaar is, kan de catalogus al publicaties tonen terwijl het model wordt geladen. Controleer de generatiestatus vanuit de Knowledge-container. Indexeer bestaande privébronnen in het portaal na de migraties en het inschakelen van embeddings.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference sync-embeddings
+```
+
+Meld je voor een koude test op een testinstantie of tijdens onderhoud aan, open de **Wetenschappelijke catalogus**, herstart de institutionele Ollama-service en controleer of `ollama ps` aanvankelijk geen geladen model toont. Zoek op *ulcera bij coloscopie*, kies segmentatie, 2D en maskers en laat de openbare zoektermen leeg. Meet de tijd tot de literatuurlijst en die tot de uiteindelijke synthese afzonderlijk. Een studie uitsluitend over poliepen onderbouwt geen modelkeuze voor ulcera.
+
+Blijft `warming` zichtbaar, bekijk dan de logs van Knowledge en Ollama in hun eigen Compose-projecten. Controleer de geïnstalleerde modellen op de Ollama-server en de verbinding met de services die de server gebruiken. Bij beperkt geheugen op CPU kan `OLLAMA_CPU_REPACK=0` de opstartkosten verminderen. Maak de Ollama-service opnieuw aan om deze instelling toe te passen. Met `OLLAMA_PRELOAD=0` wordt het model op aanvraag geladen. Voor elke HTTP-aanvraag van het portaal geldt een time-out van 45 seconden. Met een geladen model kan de rangschikking tot 90 seconden op de achtergrond doorgaan, terwijl het portaal de status kort opvraagt. Synchrone clients hebben 40 seconden voor de rangschikking. De tijd sinds de klik omvat ook het laden van het model. [Routering en antwoordvelden](knowledge.md)

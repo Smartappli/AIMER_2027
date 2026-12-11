@@ -11,6 +11,7 @@ from benchmarks.reporting import append_record, previous
 from benchmarks.vision import (
     TOLERANCES,
     augmentation_effect,
+    boundary_f1,
     classification_scores,
     fit_classifier,
     measure,
@@ -178,3 +179,51 @@ class VisionBenchmarkTests(unittest.TestCase):
         model = torch.nn.Identity()
         with self.assertRaisesRegex(ValueError, "Non-finite"):
             measure(model, torch.tensor([float("nan")]), 1)
+
+    def test_boundary_f1_allows_one_pixel_including_diagonals_and_image_edges(self):
+        reference = torch.zeros(1, 1, 7, 7)
+        reference[0, 0, 0, 0] = 1
+        nearby, distant, empty = (torch.zeros_like(reference) for _ in range(3))
+        nearby[0, 0, 1, 1] = 1
+        distant[0, 0, 2, 0] = 1
+        self.assertEqual(boundary_f1(reference, reference), 1)
+        self.assertEqual(boundary_f1(nearby, reference), 1)
+        self.assertEqual(boundary_f1(distant, reference), 0)
+        self.assertEqual(boundary_f1(empty, empty), 1)
+        self.assertEqual(boundary_f1(reference, empty), 0)
+
+    def test_low_contrast_gate_detects_calibration_and_boundary_regressions(self):
+        quality = dict.fromkeys(TOLERANCES, 0.8) | {
+            "multiclass_brier": 0.25,
+            "boundary_f1_px1": 0.7,
+        }
+        reference = {"protocol": {"evaluation_contrast": {"factor": 0.6}}, "quality": quality}
+        worse = {
+            **reference,
+            "quality": {**quality, "multiclass_brier": 0.31, "boundary_f1_px1": 0.64},
+        }
+        self.assertCountEqual(
+            regressions(worse, reference), ["boundary_f1_px1", "multiclass_brier"]
+        )
+
+    def test_low_contrast_uses_the_measured_reference_for_the_same_cpu_and_libraries(self):
+        quality = dict.fromkeys(TOLERANCES, 0.8) | {
+            "multiclass_brier": 0.25,
+            "boundary_f1_px1": 0.14,
+        }
+        protocol = {"evaluation_contrast": {"factor": 0.6}}
+        local = {
+            "hardware": {"cpu": "local"},
+            "versions": {"torch": "1"},
+            "quality": {**quality, "boundary_f1_px1": 0.23},
+        }
+        reference = {"protocol": protocol, "quality": quality, "runtime_references": [local]}
+        current = {
+            "protocol": protocol,
+            "hardware": local["hardware"],
+            "versions": local["versions"],
+            "quality": quality,
+        }
+        self.assertEqual(regressions(current, reference), ["boundary_f1_px1"])
+        self.assertEqual(regressions({**current, "hardware": {"cpu": "hosted"}}, reference), [])
+        self.assertEqual(regressions({**current, "versions": {"torch": "2"}}, reference), [])

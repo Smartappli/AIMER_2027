@@ -1,6 +1,7 @@
 """Use the real local installer in Chrome, substituting only the long-running Docker operation."""
 
 import json
+import os
 import secrets
 import tempfile
 import threading
@@ -35,7 +36,9 @@ class InstallerBrowserTests(TestCase):
         self.addCleanup(self.server.shutdown)
         self.addCleanup(self.unblock.set)
         playwright = self.enterContext(sync_playwright())
-        browser = playwright.chromium.launch(channel="chrome")
+        browser = playwright.chromium.launch(
+            channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome")
+        )
         self.addCleanup(browser.close)
         self.page = browser.new_page(locale="fr", viewport={"width": 390, "height": 844})
         self.errors = []

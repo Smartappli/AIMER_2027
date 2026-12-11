@@ -28,11 +28,13 @@ class BaseForm(forms.Form):
             self.fields["scope"].disabled = True
         elif request.user.pk != request.tenant.owner_id:
             self.fields["scope"] = forms.ChoiceField(
-                choices=[("personal", KnowledgeBase.Scope.PERSONAL.label)], label=_("Visibility")
+                choices=[
+                    (scope.value, scope.label)
+                    for scope in (KnowledgeBase.Scope.PERSONAL, KnowledgeBase.Scope.GROUP)
+                ],
+                label=_("Visibility"),
             )
-        if (base is None and request.user.pk == request.tenant.owner_id) or (
-            base is not None and base.scope == "group"
-        ):
+        if base is None or base.scope == KnowledgeBase.Scope.GROUP:
             self.fields["members"] = forms.ModelMultipleChoiceField(
                 queryset=request.tenant.user_set.filter(is_active=True)
                 .exclude(pk=request.user.pk)

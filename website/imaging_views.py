@@ -10,6 +10,7 @@ from asgiref.sync import sync_to_async
 from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
@@ -359,6 +360,11 @@ async def presenter_preference(request):
     return redirect("website:evidence")
 
 
+def generation_pending(answer):
+    # A methods guide can still be loading when the fallback has no models to rank.
+    return answer.get("generation_status") == "warming" or answer.get("cag_status") == "warming"
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -425,7 +431,9 @@ async def evidence(request):
             try:
                 async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
-                        f"{settings.KNOWLEDGE_URL}/recommend", json=params
+                        f"{settings.KNOWLEDGE_URL}/recommend",
+                        json=params,
+                        headers={"Prefer": "respond-async"},
                     )
                     response.raise_for_status()
                     result = response.json()
@@ -453,6 +461,13 @@ async def evidence(request):
         "website/evidence.html",
         {
             "answer": answer,
+            "generation_ticket": signing.dumps(
+                [str(request.tenant.pk), str(user.pk), params],
+                salt="research-generation",
+                compress=True,
+            )
+            if answer and generation_pending(answer)
+            else "",
             "error": error,
             "bases": bases,
             "workspace_answer": workspace_answer,
@@ -469,4 +484,44 @@ async def evidence(request):
             "language_next": request.path,
         },
         status=status,
+    )
+
+
+@login_required
+@never_cache
+@require_POST
+@sensitive_post_parameters("ticket")
+async def resume_generation(request):
+    try:
+        tenant_id, user_id, params = signing.loads(
+            request.POST.get("ticket", ""), salt="research-generation", max_age=300
+        )
+    except signing.BadSignature:
+        raise PermissionDenied from None
+    if tenant_id != str(request.tenant.pk) or user_id != str((await request.auser()).pk):
+        raise PermissionDenied
+    try:
+        async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
+            state = await session.get(f"{settings.KNOWLEDGE_URL}/generation/status", timeout=3)
+            state.raise_for_status()
+            status = state.json()["status"]
+            if status == "warming":
+                return HttpResponse(status=202, headers={"Retry-After": "3"})
+            if status != "ready":
+                return HttpResponse(status=503)
+            reply = await session.post(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json=params,
+                headers={"Prefer": "respond-async"},
+            )
+            reply.raise_for_status()
+            answer = reply.json()
+            if not isinstance(answer, dict) or "generation_status" not in answer:
+                return HttpResponse(status=503)
+            if generation_pending(answer):
+                return HttpResponse(status=202, headers={"Retry-After": "3"})
+    except httpx.HTTPError, KeyError, TypeError, ValueError, RecursionError:
+        return HttpResponse(status=503)
+    return await sync_to_async(render)(
+        request, "website/evidence_public.html", {"answer": answer, "submitted": params}
     )

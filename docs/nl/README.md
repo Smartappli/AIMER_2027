@@ -26,3 +26,5 @@
 - [Medische dossiers en sleutels beschermen](medical-records.md). Registreer sleutels, test herstel en plan sleutelrotatie.
 - [Experimenten en middelen volgen](observabilite.md). Bekijk MLflow-experimenten, Langfuse-tracering en verbruiksmetingen.
 - Bekijk de [beveiligingscontrole](security-review.md), [governanceverplichtingen](governance.md) en [verificatiestatus](verification.md) vóór u instellingsgegevens gebruikt.
+
+- De gids voor [native platforms en PR-controles](native-platforms.md) beschrijft de zeven runners, browser- en beeldvormingstests en de stappen om een resultaat te reproduceren.

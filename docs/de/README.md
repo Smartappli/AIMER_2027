@@ -26,3 +26,5 @@
 - [Medizinische Daten und Schlüssel schützen](medical-records.md). Registrieren Sie Schlüssel, testen Sie die Wiederherstellung und planen Sie Schlüsselwechsel.
 - [Experimente und Ressourcen überwachen](observabilite.md). Lesen Sie MLflow-Experimente, Langfuse-Traces und Verbrauchswerte.
 - Prüfen Sie [Sicherheit](security-review.md), [Governance-Pflichten](governance.md) und den [Verifikationsstand](verification.md), bevor Sie Daten der Einrichtung verwenden.
+
+- Der Leitfaden zu [nativen Plattformen und PR-Prüfungen](native-platforms.md) beschreibt die sieben Runner, Browser- und Bildverarbeitungstests sowie die Schritte zur Reproduktion.

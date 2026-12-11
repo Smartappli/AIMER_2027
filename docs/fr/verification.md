@@ -21,6 +21,8 @@ Ce bilan couvre les vérifications des 8 et 9 décembre 2026 pour l’atelier de
 
 Les tests des bases de connaissances privées vérifient les accès personnels et de groupe dans trois hôpitaux. Ils contrôlent aussi le retrait d’un membre, le filtrage des résultats dans PostgreSQL et Qdrant, l’exactitude des citations et le comportement de la recherche lorsque Qdrant est indisponible. [Bases de connaissances privées](knowledge.md#workspace-knowledge-bases)
 
+La [matrice des plateformes natives](native-platforms.md) indique les contrôles par architecture et la couverture de l’imagerie sur macOS Intel. L’exécution associée au commit de la PR donne les résultats actuels.
+
 <a id="dependency-snapshot"></a>
 
 ## Versions et dépendances vérifiées
