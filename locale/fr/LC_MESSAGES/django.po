@@ -1656,3 +1656,39 @@ msgstr "Version affichée"
 
 msgid "Version details"
 msgstr "Détails de la version"
+
+msgid "Publications displayed"
+msgstr "Publications affichées"
+
+msgid "Limit per source"
+msgstr "Limite par source"
+
+msgid "There are no publications to show in this selection."
+msgstr "Aucune publication à afficher dans cette sélection."
+
+msgid "Another search is using this source. Try again shortly."
+msgstr "Une autre recherche utilise cette source. Réessayez dans un instant."
+
+msgid "Search strategy"
+msgstr "Stratégie de recherche"
+
+msgid "Initial search"
+msgstr "Recherche initiale"
+
+msgid "Broadened search"
+msgstr "Recherche élargie"
+
+msgid "Provider filters"
+msgstr "Filtres de la source"
+
+msgid "Publications retained"
+msgstr "Publications retenues"
+
+msgid "Continue this search in PubMed"
+msgstr "Poursuivre cette recherche dans PubMed"
+
+msgid "Skipped because the source was busy."
+msgstr "Recherche ignorée car la source était occupée."
+
+msgid "No response was available for this search."
+msgstr "Aucune réponse disponible pour cette recherche."

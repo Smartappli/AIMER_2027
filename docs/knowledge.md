@@ -20,6 +20,12 @@ The reading perspective changes the follow-up question and highlights one field 
 
 The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. The registry contains eight reviewed model–study pairs across four models and five papers. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
 
+### Read the public search results
+
+Open **Search strategy** beneath a provider to see the initial expression, any broader attempt, the provider’s filters and the outcome of each attempt. A successful response may come from the cache. An empty selection means the portal has no records to display from that attempt. A busy source or an unavailable response has no result count. For a successful PubMed search, **Continue this search in PubMed** opens the recorded public expression using PubMed’s documented search URL. [PubMed Help, Get a permalink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Each search attempt requests up to four records from a provider and may display fewer after metadata checks and deduplication. Use the displayed count to describe the portal selection. Showing each provider’s exact search expression follows PRISMA-S item 8. To report a systematic search, obtain the total number of records identified for each source as recommended in PRISMA-S item 15. The arXiv API distinguishes its total matches from the number of records on the returned page. [PRISMA-S, items 8 and 15](https://doi.org/10.1186/s13643-020-01542-z) · [arXiv API User’s Manual, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Compare results from the same study
 
 Search for `unet` in the segmentation catalogue. When two models have reviewed values in the same column of a published table for the same study, the results include a comparison. The table keeps the authors’ metric and model variants. Use the link in the table caption to open the source page, then open the study card for population and validation details. ASU–Mayo reports IoU as a percentage. CVC-ColonDB reports mean Dice and mean IoU separately. [ASU–Mayo, Table 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)

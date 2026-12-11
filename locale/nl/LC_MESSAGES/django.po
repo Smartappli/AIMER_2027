@@ -1656,3 +1656,39 @@ msgstr "Weergegeven versie"
 
 msgid "Version details"
 msgstr "Versiegegevens"
+
+msgid "Publications displayed"
+msgstr "Getoonde publicaties"
+
+msgid "Limit per source"
+msgstr "Limiet per bron"
+
+msgid "There are no publications to show in this selection."
+msgstr "Deze selectie bevat geen publicaties om te tonen."
+
+msgid "Another search is using this source. Try again shortly."
+msgstr "Een andere zoekopdracht gebruikt deze bron. Probeer het zo opnieuw."
+
+msgid "Search strategy"
+msgstr "Zoekstrategie"
+
+msgid "Initial search"
+msgstr "Eerste zoekopdracht"
+
+msgid "Broadened search"
+msgstr "Verbrede zoekopdracht"
+
+msgid "Provider filters"
+msgstr "Filters van de bron"
+
+msgid "Publications retained"
+msgstr "Geselecteerde publicaties"
+
+msgid "Continue this search in PubMed"
+msgstr "Deze zoekopdracht voortzetten in PubMed"
+
+msgid "Skipped because the source was busy."
+msgstr "Overgeslagen omdat de bron bezet was."
+
+msgid "No response was available for this search."
+msgstr "Voor deze zoekopdracht was geen antwoord beschikbaar."
