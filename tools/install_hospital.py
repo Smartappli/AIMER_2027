@@ -258,6 +258,8 @@ def workshop_url(config):
 def compose(state, config):
     files: list[str] = []
     credentials = vault.credentials(state, config)
+    if vault.split_environment(state / "settings.env")[1]:
+        raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
     if config["mode"] == "standalone" and not set(vault.RUNTIME_KEYS).issubset(credentials):
         with exclusive_change(state, "credentials-upgrade.lock"):
             credentials = vault.credentials(state, config)
@@ -265,8 +267,6 @@ def compose(state, config):
                 if name not in credentials:
                     credentials[name] = secrets.token_hex(32)
             vault.seal(state, config, credentials)
-    if vault.split_environment(state / "settings.env")[1]:
-        raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
     env = {
         **{k: v for k, v in credentials.items() if k in vault.OPTIONAL_SETTINGS},
         "AIMER_SITE_WORKER_TOKEN": credentials["worker-token"],
