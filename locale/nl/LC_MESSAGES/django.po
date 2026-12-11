@@ -1433,3 +1433,6 @@ msgstr "Het YOLO-labelbestand mag maximaal 8 MiB groot zijn."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "De nog niet geëxporteerde telkaders vervangen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Gecontroleerde studiekaart downloaden (JSON, Engels)"

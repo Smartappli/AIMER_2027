@@ -1433,3 +1433,6 @@ msgstr "Le fichier de libellés YOLO est limité à 8 Mio."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Remplacer les cadres de comptage non exportés ?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Télécharger la fiche d’étude vérifiée (JSON, anglais)"

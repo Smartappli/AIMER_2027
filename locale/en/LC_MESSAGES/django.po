@@ -1433,3 +1433,6 @@ msgstr "The YOLO label file must be 8 MiB or smaller."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Replace the unexported counting boxes?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Download the reviewed study card (JSON, English)"
