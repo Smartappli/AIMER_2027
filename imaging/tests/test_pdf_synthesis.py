@@ -167,6 +167,19 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(await pdf_synthesis.entailed(row, "fr"))
                 judge.assert_not_awaited()
 
+    async def test_synthesis_cannot_claim_authorship_or_refer_to_missing_context(self):
+        source = {"quote": "To address these differences, we propose a hierarchical Transformer."}
+        for claim in (
+            "Nous proposons un Transformer hiérarchique.",
+            "Les auteurs proposent un Transformer pour traiter ces différences.",
+            "We propose a hierarchical Transformer.",
+        ):
+            with patch.object(ollama, "generate") as judge:
+                self.assertFalse(
+                    await pdf_synthesis.entailed({"text": claim, "citations": [source]}, "fr")
+                )
+                judge.assert_not_awaited()
+
     async def test_reference_only_page_has_no_evidence_in_any_generation_mode(self):
         for settings in ({}, {"runner_status": "warming"}, {"cag_status": "unavailable"}):
             context = self.context(
