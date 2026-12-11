@@ -2,6 +2,7 @@
 {
   const root = document.querySelector("#annotation");
   const element = (id) => document.getElementById("annotation-" + id);
+  const editor = element("editor");
   const region = (id) => document.getElementById("region-" + id);
   const frame = root.querySelector("canvas");
   const overlay = document.createElement("canvas");
@@ -147,11 +148,18 @@
     });
     redraw();
   }
+  function setImageLoading(loading) {
+    editor.inert = loading;
+    editor.disabled = loading || frame.hidden;
+  }
+  function releasePen() {
+    if (pen !== undefined && frame.hasPointerCapture(pen)) frame.releasePointerCapture(pen);
+    pen = undefined;
+  }
   function reset(source, name, demo) {
     generation++;
     labelsGeneration++;
-    if (pen !== undefined && frame.hasPointerCapture(pen)) frame.releasePointerCapture(pen);
-    pen = undefined;
+    releasePen();
     stroke = null;
     clearProposal();
     for (const canvas of [frame, original, overlay]) {
@@ -171,15 +179,15 @@
     marks = [];
     unsavedMask = unsavedBoxes = false;
     cursor = { x: Math.floor(frame.width / 2), y: Math.floor(frame.height / 2) };
-    element("editor").disabled = false;
     frame.hidden = false;
+    setImageLoading(false);
     element("image").hidden = !demo;
     element("size").textContent = frame.width + " × " + frame.height + " px";
     error.textContent = "";
     rebuild();
   }
   function replaceable() {
-    return !(unsavedMask || unsavedBoxes || pending) || window.confirm(root.dataset.discard);
+    return !(unsavedMask || unsavedBoxes || pending || stroke) || window.confirm(root.dataset.discard);
   }
   async function readPNG(file) {
     if (file.size < 33 || file.size > 80 * 1024 * 1024) throw Error(root.dataset.bad);
@@ -204,8 +212,16 @@
   async function openFile(input, mask) {
     const file = input.files[0];
     input.value = "";
-    if (!file || (!mask && !replaceable())) return;
+    if (!file || (mask ? editor.disabled : !replaceable())) return;
     const ticket = ++generation;
+    if (!mask) {
+      labelsGeneration++;
+      if (pen !== undefined) {
+        finish();
+        releasePen();
+      }
+      setImageLoading(true);
+    }
     let bmp;
     try {
       bmp = await readPNG(file);
@@ -236,8 +252,10 @@
       error.textContent = "";
       rebuild();
     } catch (e) {
-      error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
+      if (ticket === generation)
+        error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
     } finally {
+      if (!mask && ticket === generation) setImageLoading(false);
       bmp?.close();
     }
   }
@@ -270,7 +288,7 @@
   element("labels").onchange = async ({ target }) => {
     const file = target.files[0];
     target.value = "";
-    if (!file) return;
+    if (!file || editor.disabled) return;
     const ticket = ++labelsGeneration;
     try {
       if (file.size > 8 * 1024 * 1024) throw Error(root.dataset.largeLabels);
@@ -381,7 +399,8 @@
       pen = undefined;
     }
   };
-  frame.onpointercancel = () => {
+  frame.onpointercancel = (e) => {
+    if (e.pointerId !== pen) return;
     stroke = null;
     pen = undefined;
     rebuild();
