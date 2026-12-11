@@ -3,6 +3,7 @@ import os
 import unittest
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from langchain_core.documents import Document
 
 from workshop_ml import agents, knowledge, literature
@@ -22,7 +23,16 @@ class JournalDiscoveryTests(unittest.TestCase):
             result = asyncio.run(knowledge.retrieve_public({"goal": "segmentation"}))
             self.assertEqual(
                 result["literature"],
-                [doaj, {"source": "openalex", "status": "unavailable", "publications": []}],
+                [
+                    doaj,
+                    {
+                        "source": "openalex",
+                        "status": "unavailable",
+                        "publications": [],
+                        "limit": 4,
+                        "attempts": [],
+                    },
+                ],
             )
             search.assert_awaited_once_with("medical image segmentation")
             with patch.dict(os.environ, {"LITERATURE_LIVE": "0"}):
@@ -37,7 +47,59 @@ class JournalDiscoveryTests(unittest.TestCase):
                     agents.SEARCH_AGENTS[name].ainvoke("private cohort identifier")
                 )
                 self.assertEqual(result["status"], "local_only")
+                self.assertEqual(result["attempts"], [])
             fetch.assert_not_awaited()
+
+    def test_reported_strategies_match_journal_requests_and_cached_results(self):
+        requests = []
+        client = httpx.Client
+
+        def respond(request):
+            requests.append(request)
+            return httpx.Response(200, json={"resultList": {"result": []}, "results": []})
+
+        def transport(**kwargs):
+            return client(transport=httpx.MockTransport(respond), **kwargs)
+
+        literature.citations.cache_clear()
+        self.addCleanup(literature.citations.cache_clear)
+        with (
+            patch.object(httpx, "Client", side_effect=transport),
+            patch.object(literature.time, "time", return_value=3600),
+            patch.dict(os.environ, {"OPENALEX_API_KEY": "private-credential"}),
+        ):
+            for name in ("doaj", "europepmc", "openalex"):
+                with self.subTest(source=name):
+                    requests.clear()
+                    agent = agents.SEARCH_AGENTS[name]
+                    result = asyncio.run(agent.ainvoke("polyp segmentation"))
+                    self.assertEqual(len(result["attempts"]), 2)
+                    self.assertEqual(len(requests), 2)
+                    for attempt, request in zip(result["attempts"], requests, strict=True):
+                        params = request.url.params
+                        expected_filters = []
+                        if name == "europepmc":
+                            self.assertEqual(attempt["query"], params["query"])
+                            self.assertIn('PUB_TYPE:"Journal Article"', attempt["query"])
+                        elif name == "doaj":
+                            self.assertEqual(attempt["query"], request.url.path.rsplit("/", 1)[1])
+                        else:
+                            self.assertEqual(attempt["query"], params["search"])
+                            expected_filters = params["filter"].split(",")
+                        self.assertEqual(attempt["filters"], expected_filters)
+                        self.assertEqual(attempt["count"], 0)
+                    self.assertNotIn("private-credential", str(result))
+                    self.assertEqual(asyncio.run(agent.ainvoke("polyp segmentation")), result)
+                    self.assertEqual(len(requests), 2)
+
+    def test_busy_provider_records_one_attempt_without_a_count(self):
+        with literature.LOCKS["pubmed"], patch.object(literature, "citations") as fetch:
+            result = asyncio.run(agents.pubmed_agent.ainvoke("polyp segmentation"))
+        self.assertEqual(result["status"], "busy")
+        (attempt,) = result["attempts"]
+        self.assertEqual((attempt["strategy"], attempt["status"]), ("precise", "busy"))
+        self.assertNotIn("count", attempt)
+        fetch.assert_not_called()
 
     def test_citations_preserve_provenance_and_stable_ids(self):
         metadata = {

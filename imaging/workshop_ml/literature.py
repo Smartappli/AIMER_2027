@@ -16,6 +16,8 @@ from requests.adapters import HTTPAdapter
 
 from langchain_scientific_literature import DOAJRetriever, EuropePMCRetriever, OpenAlexRetriever
 from langchain_scientific_literature.base import normalize_doi
+from langchain_scientific_literature.europepmc import journal_query
+from langchain_scientific_literature.openalex import JOURNAL_FILTERS
 
 from .catalog import publication_url
 from .guardrails import append_bounded, safe_title
@@ -40,6 +42,13 @@ LABELS = {
 LOCKS = {source: threading.Lock() for source in LABELS}
 MAX_RESULTS = 4
 MAX_FEED_BYTES = 2 * 1024 * 1024
+
+
+def search_criteria(source, query):
+    return {
+        "query": journal_query(query) if source == "europepmc" else query,
+        "filters": list(JOURNAL_FILTERS) if source == "openalex" else [],
+    }
 
 
 def bounded_body(chunks, limit):
