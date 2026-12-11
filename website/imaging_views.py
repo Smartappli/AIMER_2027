@@ -126,6 +126,10 @@ async def workshop(request):
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
     tasks = available_tasks(request.tenant)
+    selected_task = (request.POST if request.method == "POST" else request.GET).get("task")
+    if selected_task not in dict(tasks):
+        selected_task = ImagingJob.Task.SEGMENT
+    uses_uploads = selected_task in (ImagingJob.Task.COUNT, ImagingJob.Task.SEGMENT)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
@@ -134,6 +138,9 @@ async def workshop(request):
             "capacity": await sync_to_async(compute.capacity)(request.tenant),
             "compute_choices": ImagingJob.Compute.choices,
             "tasks": tasks,
+            "selected_task": selected_task,
+            "submitted": request.POST,
+            "reselect_files": uses_uploads and bool(request.FILES),
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
@@ -372,6 +379,25 @@ def generation_pending(answer):
     )
 
 
+def partition_display(profile):
+    if not profile or "partitions" not in profile:
+        return None
+    labels = {"train": _("Training"), "validation": _("Validation"), "test": _("Test")}
+    partitions, overlaps = profile["partitions"], profile["overlaps"]
+    pairs = []
+    for a, b in profile_summary.partition_pairs(partitions):
+        comparable = partitions[a]["patients"] and partitions[b]["patients"]
+        count = overlaps[f"{a}_{b}"] if comparable else None
+        pairs.append((labels[a], labels[b], count))
+    return {
+        "rows": [(label, partitions[name]) for name, label in labels.items() if name in partitions],
+        "pairs": pairs,
+        "has_comparable_pairs": any(count is not None for _, _, count in pairs),
+        "has_missing": any(row["missing"] for row in partitions.values()),
+        "has_overlap": any(overlaps.values()),
+    }
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -487,6 +513,7 @@ async def evidence(request):
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,
+            "partition_audit": partition_display(profile),
             "profile_state": profile_state,
             "language_next": request.path,
         },

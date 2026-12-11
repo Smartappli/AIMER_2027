@@ -81,11 +81,54 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     page = await context.new_page()
                                     await self.check_queue(page, site, port, language)
                                     if site == "alpha":
+                                        await self.check_task_forms(browser, context, port)
                                         await self.check_annotation(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
             finally:
                 server.stop()
+
+    async def check_task_forms(self, browser, authenticated_context, port):
+        async with await browser.new_context(
+            storage_state=await authenticated_context.storage_state(),
+            locale="fr",
+            java_script_enabled=False,
+        ) as context:
+            page = await context.new_page()
+            await page.goto(f"http://alpha.localhost:{port}/workshop/")
+            launch = page.locator("#launch")
+            fields = {
+                "segment": {
+                    "images",
+                    "masks",
+                    "encoder",
+                    "decoder",
+                    "compute_preference",
+                    "epochs",
+                },
+                "count": {"images"},
+                "federated": {"compute_preference", "epochs"},
+                "train_counter": {"dataset", "compute_preference", "epochs"},
+            }
+            if "alpha" in settings.ORTHANC_TENANTS:
+                fields["count"].update({"orthanc_id", "orthanc_resource"})
+            for task, expected in fields.items():
+                if task != "segment":
+                    link = launch.locator(f'a[href="?task={task}#launch"]')
+                    await link.focus()
+                    await link.press("Enter")
+                await expect(launch.locator('input[name="task"]')).to_have_value(task)
+                await expect(launch.locator('[aria-current="page"]')).to_be_visible()
+                controls = launch.locator('input:not([type="hidden"]), select')
+                self.assertEqual(
+                    {await field.get_attribute("name") for field in await controls.all()}, expected
+                )
+            await launch.locator('[name="dataset"]').fill("synthetic-demo")
+            await launch.locator('[name="epochs"]').fill("3")
+            await launch.locator('button[type="submit"]').click()
+            await expect(launch.locator('input[name="task"]')).to_have_value("segment")
+            job = await ImagingJob.objects.aget(hospital__schema_name="alpha", task="train_counter")
+            self.assertEqual((job.dataset, job.epochs), ("synthetic-demo", 3))
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"

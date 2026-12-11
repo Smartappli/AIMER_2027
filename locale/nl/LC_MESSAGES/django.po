@@ -1437,6 +1437,24 @@ msgstr "Tabel %(table)s, pagina %(page)s"
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-telkaders openen"
 
+msgid "Select the files again before submitting."
+msgstr "Selecteer de bestanden opnieuw voordat u ze verstuurt."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Kies voor elk beeld één binair masker. Gebruik dezelfde bestandsnaam vóór de extensie, bijvoorbeeld scan.dcm en scan.png. U kunt maximaal 64 paren uploaden."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Upload maximaal 64 beelden. Het tellen gebruikt de detectiegewichten van de instelling en wordt op de CPU uitgevoerd."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "Upload voor segmentatie 1 tot 64 beelden met één bijpassend masker per beeld."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "Upload voor het tellen 1 tot 64 beelden zonder maskers."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "De federatieve training gebruikt de encoder resnet18 en de decoder unet. De beelden en maskers van de studie blijven op de rekennode van de instelling."
+
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Ongeldig YOLO-kader voor klasse 0 op regel"
 
@@ -1448,3 +1466,42 @@ msgstr "De nog niet geëxporteerde telkaders vervangen?"
 
 msgid "Download the reviewed study card (JSON, English)"
 msgstr "Gecontroleerde studiekaart downloaden (JSON, Engels)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patiënten in meerdere partities"
+
+msgid "Data partition"
+msgstr "Datapartitie"
+
+msgid "Cases"
+msgstr "Gevallen"
+
+msgid "Distinct pseudonyms"
+msgstr "Unieke pseudoniemen"
+
+msgid "Cases without a pseudonym"
+msgstr "Gevallen zonder pseudoniem"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validatie"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudoniemen in beide partities"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Controleer de gedeelde pseudoniemen lokaal voordat u de modelprestaties interpreteert."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Onder de opgegeven waarden is geen gedeeld pseudoniem gevonden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Sommige gevallen hebben geen pseudoniem. Hun overlap kan niet worden beoordeeld."
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."

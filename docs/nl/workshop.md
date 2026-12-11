@@ -33,6 +33,8 @@ Bij het decoderen van DICOM worden de intensiteiten volgens de modaliteit gescha
 
 ## Een segmentatiemodel trainen
 
+Kies eerst de taak in het atelier. Elke link opent het bijbehorende formulier en werkt met het toetsenbord en met uitgeschakeld JavaScript. Voor segmentatie kiest u beeld-maskerparen. Voor het tellen kiest u beelden of een ingeschakelde Orthanc-bron. Voor het trainen van de lokale detector geeft u de naam van de geregistreerde dataset op. Federatieve training gebruikt de lokale studiegegevens. Lees bij een afgewezen inzending de melding boven de velden, corrigeer de getoonde instellingen en selecteer de benodigde bestanden opnieuw. De instructies bij de velden en de aanwijzingen voor het herstellen van fouten volgen de aanbevelingen van de W3C WAI. [Formulierinstructies](https://www.w3.org/WAI/tutorials/forms/instructions/) · [Terugkoppeling](https://www.w3.org/WAI/tutorials/forms/notifications/)
+
 Kies in het beeldvormingsatelier voor segmentatietraining. Selecteer de beelden, maskers, encoder, decoder en het aantal trainingsepochen. Albumentations past dezelfde ruimtelijke transformatie toe op het beeld en het masker en normaliseert het beeld. SMP bouwt het netwerk met een timm-encoder. De training gebruikt AdamW en binaire kruisentropie met logits. U kunt de getrainde modelgewichten als safetensors-bestand downloaden. Het formulier biedt de geteste trainingsarchitecturen. In de catalogus vindt u ook andere modellen. [timm-encoders](https://huggingface.co/docs/timm/main/reference/models) · [SMP-modellen](https://smp.readthedocs.io/en/latest/models.html) · [Gezamenlijke transformaties](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 <a id="train-and-use-an-instance-counter"></a>

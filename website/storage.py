@@ -56,7 +56,9 @@ def pair_uploads(images, masks, training):
         or (not training and labels)
     ):
         raise ValidationError(
-            _("Associez chaque image à un masque de même nom pour la segmentation.")
+            _("For segmentation, upload 1 to 64 images and one matching mask per image.")
+            if training
+            else _("For counting, upload 1 to 64 images without masks.")
         )
     return [(inputs[key], labels.get(key)) for key in sorted(inputs)]
 

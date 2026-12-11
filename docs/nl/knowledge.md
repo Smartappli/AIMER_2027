@@ -42,6 +42,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 
 De profiler meet lokaal het aantal beelden, het formaat, de spreiding van breedte, hoogte en aantal coupes, de annotatiedekking en de uitlijning van beeld en masker. Hij gebruikt dezelfde beeldlezers en uitlijningscontrole als de segmentatietraining. Alleen het vastgelegde schema en numerieke totalen worden geaccepteerd. Het portaal stuurt de uit het profiel afgeleide annotatiecategorie en de beoordelingsstatus naar de catalogus. Als het profiel precies één formaat bevat, stuurt het portaal dat formaat mee. Bij meerdere formaten behoudt het de formaatkeuze uit het formulier. Bij gemengde formaten, ontbrekende referentielabels of verkeerd uitgelijnde maskers vraagt het systeem eerst om de gegevens te controleren. Klassenamen, paden, pixels en DICOM-identificatiecodes blijven lokaal. De juistheid van labels en de onafhankelijkheid van cohorten vragen een afzonderlijke beoordeling.
 
+#### Patiëntgroepen vergelijken vóór de modellering
+
+Gebruik voor elke partitie een afzonderlijk manifest. Geef per geval in het veld `patient` een lokaal pseudoniem als tekst op. Gebruik in alle vergeleken bestanden hetzelfde pseudoniem voor dezelfde persoon. Geef een van beide optionele manifesten op of beide.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+De formaten en annotaties in het profiel hebben betrekking op de trainingsbeelden. Het rapport van versie 2 vermeldt per opgegeven partitie het aantal gevallen, het aantal unieke opgegeven pseudoniemen en het aantal gevallen zonder pseudoniem. Voor elk paar partities telt het rapport de gedeelde pseudoniemen. De catalogus toont deze totalen lokaal. Profielen van versie 1 blijven leesbaar.
+
+Twee trainingsbeelden en één testbeeld van patiënt `A` leveren bijvoorbeeld één gedeeld pseudoniem op. Bij een leeg of ontbrekend pseudoniem kan de overlap voor dat geval niet worden beoordeeld. De vergelijking is hoofdlettergevoelig en negeert witruimte aan het begin en het einde. Verschillende pseudoniemen voor dezelfde persoon kunnen overlap verhullen. De controle vergelijkt de opgegeven gegevens. Het studieprotocol bepaalt de indeling en hoe de onafhankelijkheid van de cohorten wordt beoordeeld. CLAIM vraagt te beschrijven op welk niveau de partities gescheiden zijn. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Nieuwe publicaties volgen en pdf’s ophalen en indexeren
