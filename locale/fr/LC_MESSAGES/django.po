@@ -1617,3 +1617,27 @@ msgstr "La baisse de performance sur cet appareil a dépassé la limite autoris�
 
 msgid "The evaluator recorded a corroborated holdout warning."
 msgstr "L’évaluateur a enregistré une alerte corroborée sur le jeu de validation indépendant."
+
+msgid "Contribution history"
+msgstr "Historique des contributions"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Étape"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Local training"
+msgstr "Entraînement local"
+
+msgid "Validation card"
+msgstr "Fiche de validation"
+
+msgid "No contributions recorded yet."
+msgstr "Aucune contribution enregistrée pour le moment."

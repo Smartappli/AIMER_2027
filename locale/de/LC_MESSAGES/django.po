@@ -1617,3 +1617,27 @@ msgstr "Der Leistungsabfall auf diesem Gerät überschritt den zulässigen Grenz
 
 msgid "The evaluator recorded a corroborated holdout warning."
 msgstr "Die Prüfstelle hat eine bestätigte Warnung auf dem unabhängigen Validierungsdatensatz erfasst."
+
+msgid "Contribution history"
+msgstr "Beitragsverlauf"
+
+msgid "Round"
+msgstr "Runde"
+
+msgid "Step"
+msgstr "Schritt"
+
+msgid "Activity"
+msgstr "Aktivität"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Lokales Training"
+
+msgid "Validation card"
+msgstr "Validierungskarte"
+
+msgid "No contributions recorded yet."
+msgstr "Es wurden noch keine Beiträge erfasst."

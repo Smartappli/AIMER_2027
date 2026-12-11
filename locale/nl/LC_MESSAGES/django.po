@@ -1617,3 +1617,27 @@ msgstr "De prestatiedaling op dit apparaat overschreed de toegestane grens."
 
 msgid "The evaluator recorded a corroborated holdout warning."
 msgstr "De beoordelaar registreerde een bevestigde waarschuwing op de onafhankelijke validatieset."
+
+msgid "Contribution history"
+msgstr "Bijdragegeschiedenis"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Stap"
+
+msgid "Activity"
+msgstr "Activiteit"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Lokale training"
+
+msgid "Validation card"
+msgstr "Validatiekaart"
+
+msgid "No contributions recorded yet."
+msgstr "Er zijn nog geen bijdragen geregistreerd."

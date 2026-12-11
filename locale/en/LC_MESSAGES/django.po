@@ -1617,3 +1617,27 @@ msgstr "Performance on this device exceeded the permitted loss."
 
 msgid "The evaluator recorded a corroborated holdout warning."
 msgstr "The evaluator recorded a corroborated holdout warning."
+
+msgid "Contribution history"
+msgstr "Contribution history"
+
+msgid "Round"
+msgstr "Round"
+
+msgid "Step"
+msgstr "Step"
+
+msgid "Activity"
+msgstr "Activity"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Local training"
+
+msgid "Validation card"
+msgstr "Validation card"
+
+msgid "No contributions recorded yet."
+msgstr "No contributions recorded yet."
