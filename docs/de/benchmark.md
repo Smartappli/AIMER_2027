@@ -93,7 +93,7 @@ Im Referenzlauf fand der Detektor alle 18 Objekte und meldete zusätzlich ein Ob
 
 ## Messverlauf auswerten
 
-Der Bildgebungsworkflow startet bei Pushes und Pull Requests. Er übernimmt den Verlauf aus dem letzten verfügbaren erfolgreichen Lauf auf dem Referenzbranch und ergänzt den getesteten Commit. Das Artefakt `benchmark-comptage` bleibt 90 Tage verfügbar. Jedes neue Artefakt enthält auch die bisherigen Messwerte. Sind ältere Artefakte abgelaufen, dient die versionierte Referenz als Ausgangspunkt.
+Der Bildgebungsworkflow startet bei Pushes und Pull Requests. Für jeden Benchmark durchsucht er die sechs jüngsten berücksichtigten erfolgreichen Läufe des Referenzbranches (Push oder manueller Start). Er übernimmt das erste Artefakt mit einer nicht leeren `history.json` und ergänzt die Messwerte für den getesteten Commit. Das Artefakt `benchmark-comptage` bleibt 90 Tage verfügbar. Liefert keiner dieser sechs Läufe einen Verlauf, dient die versionierte Referenz als Ausgangspunkt, auch wenn ein älteres Artefakt noch verfügbar ist.
 
 | Datei unter `reports/benchmark/` | Inhalt |
 | --- | --- |

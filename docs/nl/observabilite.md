@@ -19,7 +19,7 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
-De lokale zoekdienst werkt offline. Bij een live zoekopdracht doorzoeken de catalogus-, arXiv- en PubMed-agents hun bronnen tegelijkertijd. De agent die de bronnen controleert, koppelt de gevonden publicatie-ID’s aan citaten in de catalogus. Stel `OLLAMA_URL` in om modellen op basis van de gevonden literatuur te laten rangschikken. De lokale generator gebruikt standaard `medgemma2:26b`. Met `OLLAMA_MODEL` kunt u een ander model kiezen. In het antwoord ziet u of een gevalideerde selectie is toegepast. De klinische prestaties vereisen een afzonderlijke evaluatie bij de beoogde patiëntenpopulatie. [Zoekresultaten en OMOP controleren](knowledge.md#verify-a-running-search)
+De lokale zoekdienst werkt offline. Bij een live zoekopdracht doorzoeken de catalogus-, arXiv- en PubMed-agents hun bronnen tegelijkertijd. De agent koppelt de publicatie-ID’s uit arXiv en PubMed aan citaten uit dezelfde bron in de catalogus. Hij vergelijkt opgeslagen studiekaarten met de goedgekeurde versies. Een nieuw artikel in de leeslijst heeft daarmee nog geen studiebeoordeling. Stel `OLLAMA_URL` in om modellen op basis van de gevonden literatuur te laten rangschikken. De lokale generator gebruikt standaard `medgemma2:26b`. Met `OLLAMA_MODEL` kunt u een ander model kiezen. `generation_status=applied` betekent dat voor minstens één geselecteerd model een geciteerde ID bij de meegegeven publicaties van dat model hoort. De adviseur beoordeelt apart of een studie de modelkeuze voor de gevraagde populatie onderbouwt. De klinische prestaties vereisen een afzonderlijke evaluatie bij de beoogde patiëntenpopulatie. [Zoekresultaten en OMOP controleren](knowledge.md#verify-a-running-search)
 
 <a id="langfuse-traces"></a>
 
@@ -39,7 +39,7 @@ Stel in de lokale Compose-werkplaats `MLFLOW_TRACKING_URI=http://mlflow:5000` in
 docker compose --profile tracking up -d --build mlflow portal alpha-worker beta-worker gamma-worker
 ```
 
-Open de [lokale MLflow-interface](http://localhost:5000). Elk experiment `aimer/tenant-<id>` groepeert de uitvoerpogingen van die tenant. De worker krijgt de tenant-ID van de taak, ook wanneer een ziekenhuis een upload van zijn team verwerkt. Elke poging vermeldt de taak, PyTorch-versie, duur en eindstatus. Bij segmentatie vindt u ook de encoder, decoder, het aantal trainingsepochen en het trainingsverlies. Flower registreert het lokale evaluatieverlies per ronde. Bij tellingen ziet u het aantal beelden en beeldvlakken.
+Open de [lokale MLflow-interface](http://localhost:5000). Elk experiment `aimer/tenant-<id>` groepeert de uitvoerpogingen van die tenant. De worker krijgt de tenant-ID van de taak, ook wanneer een ziekenhuis een upload van zijn team verwerkt. Als MLflow bij de start van een poging onbereikbaar is, schrijft de worker een waarschuwing en gaat de taak verder zonder MLflow-run. Die poging ontbreekt dan in het experiment. Een geregistreerde run vermeldt de taak, PyTorch-versie, duur en eindstatus. Bij segmentatie vindt u ook de encoder, decoder, het aantal trainingsepochen en het trainingsverlies. Flower registreert het lokale evaluatieverlies per ronde. Bij tellingen ziet u het aantal beelden en beeldvlakken.
 
 De lokale MLflow-interface is bedoeld voor beheerders. Stel authenticatie en autorisatie in voor MLflow of gebruik een privéserver per instelling voordat u ziekenhuisgebruikers rechtstreeks toegang geeft. Het volume `mlflow-data` bevat de metadata van de uitvoeringen. Beelden, modelcheckpoints en resultaten per casus blijven op hun eigen opslaglocaties. [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
 
@@ -51,7 +51,7 @@ Bij het opnieuw doorlopen van de proef met drie ziekenhuizen komt elke geslaagde
 
 ## Systeemgebruik en netwerkverkeer per taak
 
-Als eigenaar ziet u in de werkplaats voor beeldvorming naast elke taak de recentste meting. De worker levert metingen aan met de huidige taaklease, bij een voortgangsbericht, hartslagbericht of eindstatus. Als tracking is ingesteld, registreert MLflow elke dertig seconden het resourcegebruik en bij afloop de laatste meting, ook als de poging mislukt. De stap geeft aan hoeveel seconden sinds de start van die poging zijn verstreken. De benchmarkresultaten bevatten een lokale meting van het resourcegebruik en het aantal verwerkte velden per seconde. [Metingen door de worker](../../imaging/workshop_ml/resources.py) · [Taakupdates in het portaal](../../website/jobs.py)
+Als eigenaar ziet u in de werkplaats voor beeldvorming naast elke taak de recentste meting. De worker levert metingen aan met de huidige taaklease, bij een voortgangsbericht, hartslagbericht of eindstatus. Als de worker een MLflow-run heeft kunnen starten, stuurt hij elke dertig seconden het resourcegebruik en bij afloop de laatste meting, ook als de poging mislukt. De stap geeft aan hoeveel seconden sinds de start van die poging zijn verstreken. De benchmarkresultaten bevatten een lokale meting van het resourcegebruik en het aantal verwerkte velden per seconde. [Metingen door de worker](../../imaging/workshop_ml/resources.py) · [Taakupdates in het portaal](../../website/jobs.py)
 
 | Meting | Toepassingsgebied en interpretatie |
 | --- | --- |

@@ -18,7 +18,7 @@ class OrthancTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.uid = "-".join(["a" * 8] * 5)
         self.two = "-".join(["b" * 8] * 5)
-        self.series = {"ID": self.uid, "Instances": [self.uid, self.two]}
+        self.series = {"ID": self.uid, "Instances": [self.two, self.uid]}
         self.content = b"synthetic-dicom"
         self.override = {}
         self.requests = []
@@ -42,7 +42,7 @@ class OrthancTests(unittest.TestCase):
             cases = orthanc.retrieve(
                 "alpha", {"resource": "series", "id": self.uid}, self.root, on_receive=sizes.append
             )
-        self.assertEqual(len(cases), 2)
+        self.assertEqual([case["orthanc_instance_id"] for case in cases], [self.two, self.uid])
         self.assertEqual(
             sizes,
             [
@@ -56,13 +56,19 @@ class OrthancTests(unittest.TestCase):
             self.requests,
             [
                 "/series/" + self.uid,
-                "/instances/" + self.uid + "/file",
                 "/instances/" + self.two + "/file",
+                "/instances/" + self.uid + "/file",
             ],
         )
         for bad in ({"resource": "other", "id": self.uid}, {"resource": "series", "id": "invalid"}):
             with self.assertRaises(ValueError):
                 orthanc.retrieve("alpha", bad, self.root)
+
+    def test_single_instance_retains_its_orthanc_id(self):
+        with patch.object(orthanc, "connection", return_value=self.client):
+            cases = orthanc.retrieve("alpha", {"resource": "instance", "id": self.two}, self.root)
+        self.assertEqual([case["orthanc_instance_id"] for case in cases], [self.two])
+        self.assertEqual(self.requests, ["/instances/" + self.two + "/file"])
 
     def test_incomplete_or_unexpected_replies(self):
         for series in (

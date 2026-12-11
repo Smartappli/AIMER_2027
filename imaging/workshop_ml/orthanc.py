@@ -122,5 +122,5 @@ def retrieve(tenant, descriptor, directory, *, on_receive=None):
                     target,
                     on_receive,
                 )
-            cases.append({"image": path})
+            cases.append({"image": path, "orthanc_instance_id": uid})
         return cases

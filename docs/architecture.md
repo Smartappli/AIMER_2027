@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/architecture.md) · [Nederlands](nl/architecture.md) · [Deutsch](de/architecture.md)
 
-Where the data goes depends on what you do. Upload an image for a job and the portal puts it in encrypted object storage. Run federated training or read an Orthanc slice and the worker reads the image at the hospital. Ask for a model recommendation and the portal searches the scientific catalogue. Only the research terms you approve go to the public literature services. [Workshop guide](workshop.md)
+Where the data goes depends on what you do. Upload an image for a job and the portal puts it in encrypted object storage. Run federated training or read an Orthanc slice and the worker reads the image at the hospital. Ask for a model recommendation and the portal searches the scientific catalogue. With live literature search enabled, public searches use terms from a fixed scientific vocabulary. An empty public-keyword field uses the predefined topic for the selected task without a separate approval step. The private question stays in the workspace. [Workshop guide](workshop.md)
 
 ## Service map
 
@@ -46,7 +46,7 @@ flowchart LR
     portal -->|research query| search
 ```
 
-The storage box represents two entry points to the same encryption code. The portal handles browser uploads and downloads in process. Workers and the release service use the separately served `object-gateway` with a signed, expiring grant for one object and HTTP method. The portal and gateway record access outcomes in PostgreSQL. [Storage adapter and gateway](../website/medical_storage.py) · [Key custody and recovery](medical-records.md)
+The storage box represents two entry points to the same encryption code. The portal handles browser uploads and downloads in process. Workers and the release service use the separately served `object-gateway` with a signed, expiring grant for one object and HTTP method. The portal and gateway log object-access outcomes in PostgreSQL when they have an identifiable object and actor. A signed grant used with the wrong HTTP method creates a denied `RecordAccess` entry. A missing or invalid grant returns HTTP 403 before an audit row is created. [Storage adapter and gateway](../website/medical_storage.py) · [Key custody and recovery](medical-records.md)
 
 ## How medical records are encrypted and signed
 
@@ -101,7 +101,7 @@ Training images and annotations remain on their site mounts for these studies. E
 
 ## Scientific search and evidence
 
-The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. Separate Qdrant collections hold keyed character trigrams and, when enabled, BGE-M3 passage embeddings in base-specific coordinates. Both use opaque identifiers and tenant and base filters. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. The public catalogue receives only the selected task, image format, annotation type, reading perspective and language during a combined search. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
+The portal offers three additional knowledge-base scopes within each tenant. A private question is answered from passages the caller may read in the selected personal, group or workspace base. PostgreSQL holds its access rules, source titles, encrypted text and keyed word index. Separate Qdrant collections hold keyed character trigrams and, when enabled, BGE-M3 passage embeddings in base-specific coordinates. Both use opaque identifiers and tenant and base filters. The portal combines these rankings, rechecks access and verifies the source envelope before quoting a sentence. For a combined search, the portal sends the selected task, image format, annotation type, reading perspective and language to the scientific catalogue. If the user includes a site profile, the portal also sends its derived `data_status`, which can report missing annotations or misaligned masks. Private text and questions stay outside the publication graph, external agents, generators, tracing and blinded review packets. [Workspace knowledge bases](knowledge.md#workspace-knowledge-bases)
 
 ### Request routing
 

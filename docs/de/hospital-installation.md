@@ -93,7 +93,7 @@ Bewahren Sie bei einem eigenständigen Krankenhaus die Einstellungen im Installa
 
 ### Modellstart prüfen und Suche nach einem Kaltstart wiederholen
 
-Sobald die HTTP-API erreichbar ist, kann der Katalog bereits während des Modellstarts Publikationen liefern. Prüfen Sie den Generierungsstatus im Knowledge-Container. Indexieren Sie vorhandene private Quellen nach den Migrationen und der Aktivierung der Embeddings im Portal.
+Sobald die HTTP-API erreichbar ist, kann der Katalog bereits während des Modellstarts Publikationen liefern. Der erste Befehl für eine eigenständige Klinik liest den Generierungsstatus über `/generation/status` im Knowledge-Dienst. Er kann `disabled` melden, auch wenn Embeddings im Portal aktiviert sind. Indexieren Sie vorhandene private Quellen nach den Migrationen und der Aktivierung der Embeddings im Portal.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status

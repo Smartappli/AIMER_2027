@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/verification.md) · [Nederlands](nl/verification.md) · [Deutsch](de/verification.md)
 
-The table records what the team verified on 8–9 December 2026 using synthetic data, including the three-hospital tests. The corpus counts describe the catalogue installed at the time.
+The table records the 8–9 December 2026 checks, including the synthetic three-hospital tests. The 10 December entry below reports a separate cold-start trial on the North Hospital portal. The corpus counts describe the catalogue installed at the time.
 
 | Area | Evidence and scope |
 | --- | --- |

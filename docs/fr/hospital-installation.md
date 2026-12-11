@@ -93,7 +93,7 @@ Pour un hôpital autonome, conservez les réglages dans le dossier d’installat
 
 ### Vérifier le démarrage et reproduire une recherche à froid
 
-Dès que son API HTTP répond, le catalogue peut fournir les références pendant le chargement du modèle. Pour un hôpital autonome, les commandes de l’installateur ci-dessous permettent de consulter l’état d’Ollama dans le projet de l’hôpital, puis d’indexer les sources privées déjà présentes après les migrations et l’activation de la recherche sémantique.
+Dès que son API HTTP répond, le catalogue peut fournir les références pendant le chargement du modèle. Pour un hôpital autonome, les commandes de l’installateur ci-dessous consultent d’abord l’état de la génération via le point d’accès `/generation/status` du service Knowledge, puis indexent les sources privées existantes après les migrations et l’activation de la recherche sémantique. Le premier contrôle peut indiquer `disabled` même si les embeddings sont activés sur le portail.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference status

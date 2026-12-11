@@ -93,7 +93,7 @@ De vastgelegde referentiemeting vond alle 18 objecten en gaf één fout-positiev
 
 ## De meetgeschiedenis interpreteren
 
-De workflow voor beeldvorming draait bij pushes en pull requests. Hij neemt de recentste beschikbare meetreeks van een geslaagde uitvoering op de referentiebranch over en voegt de geteste commit toe. GitHub bewaart het artefact `benchmark-comptage` 90 dagen. Nieuwe artefacten nemen de eerdere meetpunten over. Als de vorige artefacten zijn verlopen, dient de vastgelegde referentie als uitgangspunt.
+De workflow voor beeldvorming draait bij pushes en pull requests. Per benchmark zoekt hij op de referentiebranch naar een `history.json` met eerdere meetpunten. Hij controleert maximaal de zes recentste geslaagde uitvoeringen die door een push of handmatig zijn gestart en gebruikt het eerste bruikbare bestand. Ontbreekt het bij al deze uitvoeringen, dan begint de meetreeks opnieuw met de geteste commit en blijft de vastgelegde referentie beschikbaar voor vergelijking. Dit kan ook gebeuren als een oudere uitvoering nog een bruikbaar artefact heeft. GitHub bewaart `benchmark-comptage` 90 dagen.
 
 | Bestand onder `reports/benchmark/` | Inhoud |
 | --- | --- |

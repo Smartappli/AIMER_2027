@@ -191,9 +191,10 @@ def count(
                 planes.append(
                     {"plane": z, "by_class": by_class, "count": len(retained), "instances": audit}
                 )
-            results.append(
-                {"case": case_id, "width": src.width, "height": src.height, "planes": planes}
-            )
+            result = {"case": case_id, "width": src.width, "height": src.height, "planes": planes}
+            if "orthanc_instance_id" in case:
+                result["orthanc_instance_id"] = case["orthanc_instance_id"]
+            results.append(result)
     payload = {
         "unit": "instances-per-plane",
         "confidence": confidence,

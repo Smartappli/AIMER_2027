@@ -4,7 +4,7 @@
 
 [English](../verification.md) · [Français](../fr/verification.md) · [Nederlands](../nl/verification.md) · **Deutsch**
 
-Dieser Bericht dokumentiert die Prüfungen des europäischen Forschungsworkshops am 8. und 9. Dezember 2026. Alle Benchmarks und Versuche mit drei Kliniken verwendeten synthetische Daten. Die Bestandszahlen beziehen sich auf den damals installierten Katalog.
+Dieser Bericht dokumentiert die Prüfungen des europäischen Forschungsworkshops am 8. und 9. Dezember 2026 sowie den Kaltstartversuch am 10. Dezember. Alle Benchmarks und Versuche mit drei Kliniken verwendeten synthetische Daten. Die Bestandszahlen beziehen sich auf den damals installierten Katalog.
 
 | Bereich | Was wurde geprüft? |
 | --- | --- |

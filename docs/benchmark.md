@@ -88,7 +88,7 @@ The versioned counting baseline found all 18 objects and one false positive. Sev
 
 ## Read the history
 
-The imaging workflow runs on pushes and pull requests. It imports the latest available successful baseline-branch history, adds the tested commit and retains the `benchmark-comptage` artifact for 90 days. Each new artifact carries previous points forward. If prior artifacts have expired, the versioned reference supplies the baseline.
+The imaging workflow runs on pushes and pull requests. Among the 60 most recent successful workflow runs on the baseline branch, it checks up to six eligible push or manually triggered runs, newest first. For each benchmark, the first available artifact with a nonempty `history.json` supplies the previous measurements. Older runs fall outside this search. If none of the six provides usable history, the versioned reference still supplies the baseline. The new `benchmark-comptage` artifact includes the tested commit and is retained for 90 days.
 
 | File under `reports/benchmark/` | Contents |
 | --- | --- |

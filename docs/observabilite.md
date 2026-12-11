@@ -15,7 +15,7 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
-Catalogue search works offline. With live discovery enabled, the catalogue, arXiv and PubMed agents search in parallel. The evidence agent checks study findings and matches publication IDs across sources. Set `OLLAMA_URL` to enable local ranking with the default `medgemma2:26b` model. Set `OLLAMA_MODEL` to use another installed model. The response records whether the generator selected candidates with valid citations. Assess their performance on the intended population in a separate study. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
+Catalogue search works offline. With live discovery enabled, the catalogue, arXiv and PubMed agents search in parallel. The evidence agent matches publication IDs across sources and checks stored study cards against their approved copies. A newly discovered paper enters the reading list. Its findings require a reviewed study card before they can support a recommendation. Set `OLLAMA_URL` to enable local ranking with the default `medgemma2:26b` model. Set `OLLAMA_MODEL` to use another installed model. For RAG, `generation_status=applied` means the selected model cited a matching publication ID. The adviser separately assesses whether reviewed evidence supports the requested population. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
 
 ## Langfuse traces
 
@@ -31,7 +31,7 @@ Set `MLFLOW_TRACKING_URI=http://mlflow:5000` in `.env` and start the tracking pr
 docker compose --profile tracking up -d --build mlflow portal alpha-worker beta-worker gamma-worker
 ```
 
-Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experiment groups that tenant’s attempts. The worker receives the job’s tenant ID even when a hospital processes its team’s upload. Each attempt records task, PyTorch version, duration and final status. Segmentation records encoder, decoder, epochs and training loss. Flower records local evaluation loss by round. Counting records image and plane totals.
+Open [localhost:5000](http://localhost:5000). Each `aimer/tenant-<id>` experiment groups that tenant’s attempts. The worker receives the job’s tenant ID even when a hospital processes its team’s upload. When tracking starts successfully, the run records the task, PyTorch version, duration and final status. If MLflow is unavailable at startup, the worker logs a warning and continues the attempt without an MLflow run. Segmentation records encoder, decoder, epochs and training loss. Flower records local evaluation loss by round. Counting records image and plane totals.
 
 The local MLflow UI is for operators. Configure MLflow authentication and authorization or run a private server per institution before granting hospital users direct access. The `mlflow-data` volume holds tracking metadata. Images, checkpoints and case-level results stay in their designated storage. [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
 
