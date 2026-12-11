@@ -5,15 +5,11 @@ include:
 name: aimer
 x-portal: &portal
   build: .
-  user: "${PORTAL_RUN_AS:-65532:65532}"
-  group_add: ["65532"]
-  cap_drop: [ALL]
-  security_opt: ["no-new-privileges:true"]
   environment: &portal-env
     PGHOST: postgres
-    PGUSER: aimer_portal
+    PGUSER: postgres
     PGDATABASE: postgres
-    PGPASSWORD: ${PORTAL_DB_PASSWORD:?}
+    PGPASSWORD: ${POSTGRES_PASSWORD:?}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
     DJANGO_DEBUG: "0"
     OBJECT_ENDPOINT: http://rustfs:9000
@@ -32,7 +28,8 @@ x-portal: &portal
     MEDICAL_KEYRING: /keys/registry.json
     HOSPITAL_WORKER_TOKENS: '${HOSPITAL_WORKER_TOKENS:-{"alpha":"${ALPHA_TOKEN:?}","beta":"${BETA_TOKEN:?}","gamma":"${GAMMA_TOKEN:?}"}}'
     KNOWLEDGE_URL: http://knowledge:8010
-    WORKSPACE_OLLAMA_NETWORKS: ${WORKSPACE_OLLAMA_NETWORKS:-}
+    QDRANT_URL: http://qdrant:6333
+    QDRANT_API_KEY: ${QDRANT_API_KEY:?}
     WORKSPACE_EMBEDDING_URL: ${WORKSPACE_EMBEDDING_URL:-}
     WORKSPACE_SYNTHESIS_URL: ${WORKSPACE_SYNTHESIS_URL:-}
     WORKSPACE_SYNTHESIS_MODEL: ${WORKSPACE_SYNTHESIS_MODEL:-}
@@ -87,24 +84,11 @@ x-review-central: &review-central
 services:
   migrate:
     <<: *portal
-    environment:
-      <<: *portal-env
-      PGUSER: postgres
-      PGPASSWORD: ${POSTGRES_PASSWORD:?}
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
     depends_on:
-      pdf-parser: {condition: service_healthy}
-      workspace-qdrant: {condition: service_healthy}
-      portal-db-roles: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
   portal:
     <<: *portal
-    volumes: ["${MEDICAL_KEY_REGISTRY_DIR:-./key-registry}:/keys:ro", "pdf-socket:/run/aimer-pdf:ro"]
-    networks: [default, workspace-index]
-    environment:
-      <<: *portal-env
-      WORKSPACE_PDF_SOCKET: /run/aimer-pdf/parser.sock
-      WORKSPACE_QDRANT_URL: http://workspace-qdrant:6333
-      WORKSPACE_QDRANT_API_KEY: ${WORKSPACE_QDRANT_API_KEY:?}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: {condition: service_completed_successfully}

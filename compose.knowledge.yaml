@@ -19,19 +19,6 @@ services:
       QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?}
       QDRANT__TELEMETRY_DISABLED: "true"
     volumes: [knowledge-vectors:/qdrant/storage]
-    healthcheck:
-      test:
-        - CMD
-        - bash
-        - -ec
-        - |
-          exec 3<>/dev/tcp/127.0.0.1/6333
-          printf 'GET /readyz HTTP/1.0\r\n\r\n' >&3
-          read -r proto status rest <&3
-          test "$$status" = 200
-      interval: 3s
-      timeout: 3s
-      retries: 40
   neo4j:
     image: neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f
     restart: unless-stopped
@@ -58,51 +45,20 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-  knowledge-db-roles:
-    image: postgres:19
-    depends_on:
-      knowledge-postgres: {condition: service_healthy}
-    environment:
-      PGHOST: knowledge-postgres
-      PGDATABASE: aimer_knowledge
-      PGUSER: aimer_knowledge
-      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
-      KNOWLEDGE_READER_PASSWORD: ${KNOWLEDGE_READER_PASSWORD:?}
-      KNOWLEDGE_WRITER_PASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
-    volumes: ["./deploy/postgres/knowledge.sql:/roles.sql:ro"]
-    command: ["psql", "-X", "-f", "/roles.sql"]
-  catalog-publish:
-    image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
-    pull_policy: never
-    user: "65532:65532"
-    depends_on:
-      knowledge-db-roles: {condition: service_completed_successfully}
-      qdrant: {condition: service_healthy}
-    environment:
-      HOME: /tmp
-      PGHOST: knowledge-postgres
-      PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_writer
-      PGPASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
-      QDRANT_URL: http://qdrant:6333
-      QDRANT_API_KEY: ${QDRANT_API_KEY:?}
-    command: ["python", "-m", "workshop_ml.catalog"]
   knowledge:
-    user: "65532:65532"
     image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
     build:
       context: ./imaging
       args: {WITH_RAG: "1"}
     restart: unless-stopped
     depends_on:
-      catalog-publish: {condition: service_completed_successfully}
-      qdrant: {condition: service_healthy}
+      knowledge-postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
     environment:
       PGHOST: knowledge-postgres
-      HOME: /tmp
       PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_reader
-      PGPASSWORD: ${KNOWLEDGE_READER_PASSWORD:?}
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:?}
       NEO4J_URL: http://neo4j:7474
@@ -120,7 +76,7 @@ services:
       LITERATURE_OBJECT_ACCESS_KEY: ${LITERATURE_OBJECT_ACCESS_KEY:-}
       LITERATURE_OBJECT_SECRET_KEY: ${LITERATURE_OBJECT_SECRET_KEY:-}
       LITERATURE_OBJECT_BUCKET: ${LITERATURE_OBJECT_BUCKET:-aimer-literature}
-    command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8010", "workshop_ml.knowledge:app"]
+    command: ["sh", "-ec", "python -m workshop_ml.catalog && exec granian --interface asgi --host 0.0.0.0 --port 8010 workshop_ml.knowledge:app"]
   knowledge-rustfs:
     image: rustfs/rustfs:1.0.7
     profiles: [literature-watch]
@@ -139,8 +95,8 @@ services:
     environment:
       PGHOST: knowledge-postgres
       PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_writer
-      PGPASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:?}
       LITERATURE_OBJECT_ENDPOINT: ${LITERATURE_OBJECT_ENDPOINT:-http://knowledge-rustfs:9000}
@@ -171,8 +127,8 @@ services:
     environment:
       PGHOST: knowledge-postgres
       PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_writer
-      PGPASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:?}
       LITERATURE_OBJECT_ENDPOINT: ${LITERATURE_OBJECT_ENDPOINT:-http://knowledge-rustfs:9000}
@@ -189,8 +145,8 @@ services:
     environment:
       PGHOST: knowledge-postgres
       PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_writer
-      PGPASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
       NEO4J_URL: http://neo4j:7474
       NEO4J_PASSWORD: ${NEO4J_PASSWORD:?}
     command: ["python", "-m", "workshop_ml.graph", "--watch"]
@@ -202,8 +158,8 @@ services:
     environment:
       PGHOST: knowledge-postgres
       PGDATABASE: aimer_knowledge
-      PGUSER: aimer_kb_writer
-      PGPASSWORD: ${KNOWLEDGE_WRITER_PASSWORD:?}
+      PGUSER: aimer_knowledge
+      PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}
     volumes:
       - type: bind
         source: ${ATHENA_EXPORT_DIR:-./athena}

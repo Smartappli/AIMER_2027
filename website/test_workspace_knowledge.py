@@ -1,7 +1,7 @@
+import asyncio
 import hashlib
 import json
 import os
-import socket
 import tempfile
 from contextlib import closing
 from pathlib import Path
@@ -53,56 +53,8 @@ def two_page_pdf(statement):
     return bytes(data)
 
 
-def mock_embedding_api(test):
-    client = test.enterContext(patch.object(workspace_embeddings, "Client"))
-    api = client.return_value.__enter__.return_value
-    api.get.return_value.json.return_value = {
-        "models": [{"name": workspace_embeddings.MODEL, "size": 20}]
-    }
-    return client, api
-
-
-@override_settings(WORKSPACE_EMBEDDING_URL="http://127.0.0.1:11434")
+@override_settings(WORKSPACE_EMBEDDING_URL="http://local-embedder")
 class EmbeddingTests(SimpleTestCase):
-    def setUp(self):
-        self.factory, self.api = mock_embedding_api(self)
-
-    @override_settings(
-        WORKSPACE_EMBEDDING_URL="https://models.intranet.example:11434",
-        WORKSPACE_OLLAMA_NETWORKS="10.24.0.0/24",
-    )
-    def test_only_a_pinned_local_origin_and_installed_model_receive_text(self):
-        private = (0, 0, 0, "", ("10.24.0.7", 11434))
-        for forbidden in ("192.0.2.1", "10.25.0.7", "169.254.1.1", "::ffff:192.0.2.1"):
-            with (
-                self.subTest(address=forbidden),
-                patch.object(
-                    socket, "getaddrinfo", return_value=[private, (0, 0, 0, "", (forbidden, 11434))]
-                ),
-                self.assertRaises(ValueError),
-            ):
-                workspace_embeddings.encode(["passage"], b"test")
-        self.api.get.assert_not_called()
-        self.api.post.assert_not_called()
-        with patch.object(socket, "getaddrinfo", return_value=[private]) as dns:
-            self.api.get.return_value.json.return_value = {
-                "models": [
-                    {"name": workspace_embeddings.MODEL, "size": 20, "remote_host": "example.org"}
-                ]
-            }
-            with self.assertRaises(ValueError):
-                workspace_embeddings.encode(["passage"], b"test")
-            dns.assert_called_once()
-            options = self.factory.call_args.kwargs
-            self.assertEqual(str(options["base_url"]), "https://10.24.0.7:11434")
-            self.assertEqual(options["headers"]["Host"], "models.intranet.example:11434")
-            self.assertFalse(options["trust_env"])
-            self.assertFalse(options["follow_redirects"])
-            self.api.get.assert_called_once_with(
-                "/api/tags", extensions={"sni_hostname": "models.intranet.example"}
-            )
-            self.api.post.assert_not_called()
-
     def test_long_documents_keep_passage_order_across_batches(self):
         batches = []
 
@@ -121,7 +73,7 @@ class EmbeddingTests(SimpleTestCase):
             )
 
         texts = [str(n) for n in range(10)]
-        with patch.object(self.api, "post", side_effect=embed):
+        with patch.object(httpx, "post", side_effect=embed):
             result = workspace_embeddings.encode(texts, b"key")
             self.assertEqual(batches, [texts[:8], texts[8:]])
             self.assertEqual(result[-1], workspace_embeddings.encode([texts[-1]], b"key")[0])
@@ -130,15 +82,15 @@ class EmbeddingTests(SimpleTestCase):
     def test_scoped_coordinates_preserve_similarity_and_reject_invalid_responses(self):
         size = workspace_embeddings.DIMENSIONS
         vector = [0.0] * (size - 1) + [1.0]
-        request = httpx.Request("POST", "http://127.0.0.1:11434/api/embed")
+        request = httpx.Request("POST", "http://local-embedder/api/embed")
         payload = {"model": workspace_embeddings.MODEL, "embeddings": [vector, vector]}
-        with patch.object(self.api, "post") as post:
+        with patch.object(httpx, "post") as post:
             post.return_value = httpx.Response(200, json=payload, request=request)
             first = workspace_embeddings.encode(["Dog", "chien"], b"first")
             second = workspace_embeddings.encode(["Dog", "chien"], b"second")
             self.assertEqual(sum(a * b for a, b in zip(*first, strict=True)), 1.0)
             self.assertNotEqual(first, second)
-            self.assertEqual(post.call_args.args, ("/api/embed",))
+            self.assertEqual(post.call_args.args, (str(request.url),))
             self.assertEqual(
                 post.call_args.kwargs["json"],
                 {
@@ -160,29 +112,12 @@ class EmbeddingTests(SimpleTestCase):
 
 
 class CitationSelectionTests(SimpleTestCase):
-    @override_settings(WORKSPACE_PDF_SOCKET="isolated-parser")
-    def test_isolated_pdf_service_failure_never_decodes_in_the_portal(self):
-        from imaging.workshop_ml import private_pdf
-
-        with (
-            patch.object(private_pdf, "request", side_effect=OSError),
-            patch.object(private_pdf, "extract") as native,
-        ):
-            with self.assertRaises(search.SourceUnavailable):
-                search.pdf_passages(b"%PDF-1.7")
-            native.assert_not_called()
-
-    @override_settings(WORKSPACE_PDF_SOCKET="")
-    def test_native_pdf_extraction_retains_page_numbers(self):
-        rows = search.pdf_passages(two_page_pdf("Synthetic calibration statement."))
-        self.assertEqual({page for page, _ in rows}, {1, 2})
-        self.assertTrue(any("Synthetic calibration" in text for _, text in rows))
-
-    def test_private_generator_pins_institutional_hostname_and_rejects_mixed_dns(self):
+    async def test_private_generator_pins_institutional_hostname_and_rejects_mixed_dns(self):
         url = "https://research.intranet.example:11434"
         resolved = [(0, 0, 0, "", ("10.0.0.27", 11434))]
-        with patch.object(socket, "getaddrinfo", return_value=resolved):
-            target, host, hostname = workspace_synthesis.local_endpoint(url)
+        loop = asyncio.get_running_loop()
+        with patch.object(loop, "getaddrinfo", new=AsyncMock(return_value=resolved)):
+            target, host, hostname = await workspace_synthesis.local_endpoint(url)
             self.assertEqual(str(target), "https://10.0.0.27:11434")
             self.assertEqual(
                 (host, hostname), ("research.intranet.example:11434", "research.intranet.example")
@@ -194,10 +129,10 @@ class CitationSelectionTests(SimpleTestCase):
                 "https://user@server",
             ):
                 with self.subTest(invalid=invalid), self.assertRaises(ValueError):
-                    workspace_synthesis.local_endpoint(invalid)
+                    await workspace_synthesis.local_endpoint(invalid)
             resolved.append((0, 0, 0, "", ("8.8.8.8", 11434)))
             with self.assertRaises(ValueError):
-                workspace_synthesis.local_endpoint(url)
+                await workspace_synthesis.local_endpoint(url)
 
     @override_settings(
         WORKSPACE_SYNTHESIS_URL="http://127.0.0.1:11434", WORKSPACE_SYNTHESIS_MODEL="tiny"
@@ -728,7 +663,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
         with (
             override_settings(
                 WORKSPACE_QDRANT_URL="http://qdrant",
-                WORKSPACE_EMBEDDING_URL="http://127.0.0.1:11434",
+                WORKSPACE_EMBEDDING_URL="http://local-embedder",
             ),
             patch.object(search, "nearest", return_value=([passages[3], passages[2]], True)),
             patch.object(
@@ -886,19 +821,18 @@ class PrivateKnowledgeTests(HospitalFixtures):
         self.assertEqual(lookup("chien")["citations"], [])
         local_url = os.getenv("WORKSPACE_TEST_EMBEDDING_URL")
         self.enterContext(
-            override_settings(WORKSPACE_EMBEDDING_URL=local_url or "http://127.0.0.1:11434")
+            override_settings(WORKSPACE_EMBEDDING_URL=local_url or "http://local-embedder")
         )
         if not local_url:
             response = httpx.Response(
                 200,
-                request=httpx.Request("POST", "http://127.0.0.1:11434/api/embed"),
+                request=httpx.Request("POST", "http://local-embedder/api/embed"),
                 json={
                     "model": workspace_embeddings.MODEL,
                     "embeddings": [[1.0] + [0.0] * (workspace_embeddings.DIMENSIONS - 1)],
                 },
             )
-            _, embed_api = mock_embedding_api(self)
-            embed_api.post.return_value = response
+            self.enterContext(patch.object(httpx, "post", return_value=response))
         with patch.object(
             workspace_embeddings, "encode", side_effect=httpx.ConnectError("offline")
         ):

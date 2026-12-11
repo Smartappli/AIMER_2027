@@ -305,31 +305,11 @@ class InstallerTests(SimpleTestCase):
             self.cli("stop")
             self.assertEqual(run.call_args.args[0][-1], "stop")
 
-    def test_existing_encrypted_vault_gains_independent_stable_runtime_credentials(self):
-        vault = install_hospital.vault
-        self.standalone()
-        config = json.loads((self.state / "hospital.json").read_text())
-        legacy = vault.credentials(self.state, config)
-        for key in vault.RUNTIME_KEYS:
-            legacy.pop(key)
-        vault.seal(self.state, config, legacy)
-        install_hospital.compose(self.state, config)
-        upgraded = vault.credentials(self.state, config)
-        self.assertEqual({k: upgraded[k] for k in legacy}, legacy)
-        additions = {upgraded[k] for k in vault.RUNTIME_KEYS}
-        self.assertEqual(len(additions), len(vault.RUNTIME_KEYS))
-        self.assertTrue(additions.isdisjoint(legacy.values()))
-        install_hospital.compose(self.state, config)
-        self.assertEqual(vault.credentials(self.state, config), upgraded)
-
     def test_migration_authenticates_the_copy_before_retiring_legacy_secrets(self):
         vault = install_hospital.vault
         self.standalone()
         config = json.loads((self.state / "hospital.json").read_text())
         original = vault.credentials(self.state, config)
-        # A legacy installation predates the dedicated runtime credentials.
-        for name in vault.RUNTIME_KEYS:
-            original.pop(name)
         (self.state / vault.VAULT).unlink()
         for name, filename in vault.LEGACY_FILES.items():
             (self.state / filename).write_text(original[name] + "\n")

@@ -117,7 +117,7 @@
       "polyps": [
         5,
         "Table 1, colon polyp row",
-        "colon polyp 7,379 224×224 RGB video ASU-Mayo"
+        "7,379 224×224 RGB video ASU-Mayo"
       ],
       "nuclei": [
         5,
@@ -161,7 +161,7 @@
             ]
           ],
           "population": [
-            "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
+            "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
             [
               "polyps"
             ]
@@ -208,7 +208,7 @@
             ]
           ],
           "population": [
-            "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
+            "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
             [
               "polyps"
             ]
@@ -341,11 +341,6 @@
         7,
         "Table 2, ColonDB, U-Net++, mean Dice / mean IoU",
         "0.483 0.410"
-      ],
-      "polyp_task": [
-        5,
-        "§3.1, Datasets and Baselines",
-        "five polyp segmentation datasets"
       ]
     },
     "studies": [
@@ -364,10 +359,9 @@
             ]
           ],
           "population": [
-            "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages.",
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages.",
             [
-              "cohort",
-              "polyp_task"
+              "cohort"
             ]
           ],
           "metrics": [
@@ -446,10 +440,9 @@
             ]
           ],
           "population": [
-            "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages.",
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages.",
             [
-              "cohort",
-              "polyp_task"
+              "cohort"
             ]
           ],
           "metrics": [

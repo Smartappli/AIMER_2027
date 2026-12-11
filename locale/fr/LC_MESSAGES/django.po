@@ -820,8 +820,8 @@ msgstr "Étude ASU–Mayo sur les polypes du côlon"
 msgid "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages."
 msgstr "Segmentation des polypes dans des vidéos de coloscopie. Les passages examinés ne précisent ni les qualifications des annotateurs ni la procédure de vérification des masques."
 
-msgid "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
-msgstr "Jeu ASU–Mayo de segmentation des polypes du côlon comportant 7 379 images RVB de coloscopie, avec une entrée du modèle de 224 × 224. Les passages examinés ne précisent ni le nombre de patients, ni leurs caractéristiques, ni la répartition des images par patient entre les sous-ensembles."
+msgid "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
+msgstr "Jeu ASU–Mayo de 7 379 images RVB de coloscopie, avec une entrée du modèle de 224 × 224. Les passages examinés ne précisent ni le nombre de patients, ni leurs caractéristiques, ni la répartition des images par patient entre les sous-ensembles."
 
 msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12%% IoU with deep supervision and 33.45%% without it."
 msgstr "Sur les polypes du jeu ASU–Mayo, UNet++ a obtenu une IoU de 32,12 %% avec supervision profonde et de 33,45 %% sans supervision profonde."
@@ -841,8 +841,8 @@ msgstr "CVC-ColonDB • résultat de référence publié"
 msgid "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages."
 msgstr "Masques de référence pour la segmentation des polypes. Les passages examinés ne précisent ni les qualifications des annotateurs ni la procédure de vérification des masques."
 
-msgid "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages."
-msgstr "380 images de coloscopie issues de 15 séquences dans CVC-ColonDB. Ce jeu sert à la segmentation des polypes. Les passages examinés ne précisent ni le nombre de patients ni leurs caractéristiques."
+msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages."
+msgstr "380 images de coloscopie issues de 15 séquences dans CVC-ColonDB. Les passages examinés ne précisent ni le nombre de patients ni leurs caractéristiques."
 
 msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
 msgstr "Dice moyen de 0,512 et IoU moyenne de 0,444 sur CVC-ColonDB."
