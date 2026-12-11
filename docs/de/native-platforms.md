@@ -11,7 +11,7 @@ Der Workflow **Native platforms** startet bei jedem Push und Pull Request für j
 | `macos-15` | ARM64 | Chrome und sieben ausgewählte CPU-Testmodule |
 | `macos-15-intel` | x86-64 | Chrome und native Erfassung der Worker-Ressourcen |
 | `macos-26` | ARM64 | Chrome und sieben ausgewählte CPU-Testmodule |
-| `macos-26-intel` | x86-64 | Chrome und native Erfassung der Worker-Ressourcen |
+| `macos-26-intel` | x86-64 | Playwright-Chromium und native Erfassung der Worker-Ressourcen |
 | `windows-2025` | x86-64 | Chrome und sieben ausgewählte CPU-Testmodule |
 
 ## Was jeder Runner prüft
@@ -20,13 +20,13 @@ Jeder Job startet PostgreSQL 19, baut liboqs, prüft die Kryptografie für Patie
 
 ## Unterschiede zwischen den Plattformen
 
-- Ubuntu ARM installiert Chromium mit Playwright und den benötigten Systempaketen. Die übrigen Runner verwenden Chrome.
+- Ubuntu ARM und macOS 26 auf Intel verwenden die Chromium-Version von Playwright. Unter Ubuntu installiert Playwright auch die benötigten Systempakete. Die übrigen Runner verwenden Chrome.
 - Beide Intel-macOS-Runner prüfen die festgelegte SHA-256-Prüfsumme der universellen Postgres.app-Distribution und starten daraus PostgreSQL 19. Der Server lauscht auf der Loopback-Schnittstelle an Port `55432`. Apple Silicon verwendet den regulären Installationsschritt für PostgreSQL.
 - Die festgelegte PyTorch-Version bietet macOS-Wheels für Apple Silicon. Auf Intel-Macs prüft der Worker-Test die Ressourcenerfassung mit der festgelegten `psutil`-Version. Die übrigen fünf Runner führen sieben ausgewählte CPU-Testmodule aus. Die vollständige Testsuite für die Bildverarbeitung läuft im Workflow **Imagerie**.
 
 ## Ergebnisse nachvollziehen
 
-Führen Sie die Django- und Browsertests aus dem Stammverzeichnis mit einer konfigurierten PostgreSQL-Instanz und installiertem liboqs aus. Verwenden Sie in `imaging` die Lockdatei für die Bildverarbeitung. Setzen Sie unter Ubuntu ARM `WORKSHOP_BROWSER_CHANNEL=chromium` und führen Sie den Playwright-Installationsschritt aus dem Workflow aus.
+Führen Sie die Django- und Browsertests aus dem Stammverzeichnis mit einer konfigurierten PostgreSQL-Instanz und installiertem liboqs aus. Verwenden Sie in `imaging` die Lockdatei für die Bildverarbeitung. Setzen Sie unter Ubuntu ARM und macOS 26 auf Intel `WORKSHOP_BROWSER_CHANNEL=chromium` und führen Sie den Playwright-Installationsschritt aus dem Workflow aus.
 
 ```sh
 uv run --locked python manage.py test --noinput

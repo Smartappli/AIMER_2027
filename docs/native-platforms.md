@@ -11,7 +11,7 @@ The **Native platforms** workflow runs a separate **Workshop on …** job on eac
 | `macos-15` | ARM64 | Chrome and selected CPU imaging tests |
 | `macos-15-intel` | x86-64 | Chrome and native worker resource accounting |
 | `macos-26` | ARM64 | Chrome and selected CPU imaging tests |
-| `macos-26-intel` | x86-64 | Chrome and native worker resource accounting |
+| `macos-26-intel` | x86-64 | Playwright Chromium and native worker resource accounting |
 | `windows-2025` | x86-64 | Chrome and selected CPU imaging tests |
 
 ## What every runner verifies
@@ -20,13 +20,13 @@ Each job starts PostgreSQL 19, builds liboqs, checks the medical-record cryptogr
 
 ## Platform differences
 
-- Ubuntu ARM installs Playwright Chromium with its system dependencies. The other runners select Chrome.
+- Ubuntu ARM and Intel macOS 26 use the Chromium build pinned by Playwright. Ubuntu also installs its system dependencies. The other runners select Chrome.
 - Both Intel macOS runners start PostgreSQL 19 from the universal Postgres.app distribution after checking its pinned SHA-256. It listens on the loopback interface on port `55432`. Apple Silicon uses the standard PostgreSQL setup step.
 - The pinned PyTorch release supplies macOS wheels for Apple Silicon. On Intel macOS, the worker test uses the locked `psutil` dependency to check resource accounting. The other five runners run seven CPU test modules covering images, training, counting, vision benchmarks, hardware, scheduling and resources. The separate **Imagerie** workflow runs the complete imaging suite. [Imaging workflow](../.github/workflows/imaging.yml)
 
 ## Reproduce and interpret a result
 
-From the repository root, use a configured PostgreSQL instance and a working liboqs installation for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
+From the repository root, use a configured PostgreSQL instance and a working liboqs installation for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM and Intel macOS 26, set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
 
 ```sh
 uv run --locked python manage.py test --noinput

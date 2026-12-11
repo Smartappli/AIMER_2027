@@ -57,9 +57,13 @@ jobs:
       - name: Install Chromium for Linux Arm
         if: matrix.os == 'ubuntu-26.04-arm'
         run: uv run --locked --group browser playwright install --with-deps chromium
+      - name: Install Playwright Chromium for Intel macOS 26
+        if: matrix.os == 'macos-26-intel'
+        run: uv run --locked --group browser playwright install --no-shell chromium
       - name: Test three hospital queues and the graphical installer in the browser
         env:
-          WORKSHOP_BROWSER_CHANNEL: ${{ matrix.os == 'ubuntu-26.04-arm' && 'chromium' || 'chrome' }}
+          WORKSHOP_BROWSER_CHANNEL: ${{ (matrix.os == 'ubuntu-26.04-arm' || matrix.os == 'macos-26-intel') && 'chromium' || 'chrome' }}
+          DEBUG: ${{ matrix.os == 'macos-26-intel' && 'pw:browser' || '' }}
         run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
       - name: Test native CPU imaging and worker scheduling
         if: ${{ !endsWith(matrix.os, '-intel') }}

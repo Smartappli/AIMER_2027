@@ -11,7 +11,7 @@ Le workflow **Native platforms** lance un job **Workshop on …** pour chacun de
 | `macos-15` | ARM64 | Chrome et sept modules de test d’imagerie sur CPU |
 | `macos-15-intel` | x86-64 | Chrome et mesure des ressources du processus de calcul |
 | `macos-26` | ARM64 | Chrome et sept modules de test d’imagerie sur CPU |
-| `macos-26-intel` | x86-64 | Chrome et mesure des ressources du processus de calcul |
+| `macos-26-intel` | x86-64 | Chromium de Playwright et mesure des ressources du processus de calcul |
 | `windows-2025` | x86-64 | Chrome et sept modules de test d’imagerie sur CPU |
 
 ## Ce que vérifie chaque runner
@@ -20,13 +20,13 @@ Chaque job démarre PostgreSQL 19, compile liboqs, vérifie la cryptographie des
 
 ## Particularités des plateformes
 
-- Ubuntu ARM installe Chromium avec Playwright et ses dépendances système. Les autres runners utilisent Chrome.
+- Ubuntu ARM et macOS 26 Intel utilisent la version de Chromium fournie par Playwright. Ubuntu installe aussi ses dépendances système. Les autres runners utilisent Chrome.
 - Les deux runners macOS Intel démarrent PostgreSQL 19 depuis la distribution universelle Postgres.app après vérification de son empreinte SHA-256. Le serveur écoute sur l’interface de bouclage, au port `55432`. Les runners Apple Silicon utilisent l’étape standard d’installation de PostgreSQL.
 - Les paquets macOS de la version de PyTorch retenue sont disponibles pour Apple Silicon. Sur les deux machines Intel, la CI installe la version de `psutil` du fichier de verrouillage et vérifie la mesure des ressources du processus de calcul. Les cinq autres machines exécutent sept modules sur CPU qui couvrent la lecture d’images, l’entraînement, le comptage, les benchmarks, le matériel et la planification. Le workflow [Imagerie](../../.github/workflows/imaging.yml) exécute la suite complète.
 
 ## Reproduire et interpréter un résultat
 
-Depuis la racine du dépôt, utilisez une instance PostgreSQL configurée et une installation de liboqs pour les tests Django et navigateur. Dans `imaging`, utilisez le fichier de verrouillage de l’imagerie. Sur Ubuntu ARM, définissez `WORKSHOP_BROWSER_CHANNEL=chromium` et exécutez l’étape d’installation de Playwright du workflow.
+Depuis la racine du dépôt, utilisez une instance PostgreSQL configurée et une installation de liboqs pour les tests Django et navigateur. Dans `imaging`, utilisez le fichier de verrouillage de l’imagerie. Sur Ubuntu ARM et macOS 26 Intel, définissez `WORKSHOP_BROWSER_CHANNEL=chromium` et exécutez l’étape d’installation de Playwright du workflow.
 
 ```sh
 uv run --locked python manage.py test --noinput
