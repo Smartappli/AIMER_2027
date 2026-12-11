@@ -38,7 +38,10 @@ AUTHORS = (
     rf"(?:{INITIAL}\s*{NAME}|{NAME},\s*{INITIAL}|{NAME}(?:\s+{NAME}){{0,3}}\s+et al\."
     rf"|{FULL_NAME}(?:,\s*(?:and\s+)?|\s+and\s+)(?:{INITIAL}\s*{NAME}|{FULL_NAME})(?=[,.]|\s+et al\.))"
 )
-NUMBERED_ENTRY = re.compile(rf"(?<!\w){LIST_MARKER}\s+(?:(?P<authors>{AUTHORS})|{FULL_NAME}[,.])")
+NUMBERED_ENTRY = re.compile(
+    rf"(?<!\w){LIST_MARKER}\s+(?:(?P<authors>{AUTHORS})|"
+    rf"(?:{FULL_NAME}|{NAME},\s*{NAME})(?=[,.]))"
+)
 AUTHOR_LINE = re.compile(
     rf"(?:{NAME},\s*[A-Z]\.|{NAME}\s+[A-Z]\.\s*[, ]|[A-Z]\.\s*{NAME},|"
     rf"{NAME}\s+{NAME},\s+(?:and\s+)?{NAME}\b|{NAME}\s+et al\.[,(])"
@@ -48,7 +51,7 @@ PUBLICATION = re.compile(
     r"in (?:the )?(?:european|international|ieee|acm) (?:conference|workshop|symposium)|"
     r"arxiv\s*[: ]\d|doi\s*:|"
     r"10\.\d{4,9}/|vol\.\s*\d|pp\.\s*\d|pages\s+\d+\s*[–-]\s*\d+)"
-    r"|(?:^|[,;(]\s*)(?:19|20)\d{2}[a-z]?\)?[.,;:]",
+    r"|(?:^|[,;(]\s*|(?<=\.)\s+)(?:19|20)\d{2}[a-z]?\)?[.,;:]",
     re.I,
 )
 SENTENCE_END = re.compile(r"""[.!?]["'»”)]*(?=\s|$)""")
