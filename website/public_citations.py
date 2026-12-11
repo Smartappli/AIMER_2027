@@ -44,6 +44,8 @@ def citation_download(source):
             "URL": paper["url"],
             "source": provider,
         }
+        if provider == "arxiv" and paper.get("revision_url") and paper.get("revision"):
+            item.update(URL=paper["revision_url"], version=paper["revision"])
         if doi := paper.get("doi"):
             item["DOI"] = doi
         if pmid := re.fullmatch(r"pmid:([0-9]{1,9})", paper["id"]):

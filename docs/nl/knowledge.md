@@ -197,6 +197,8 @@ Een geblindeerde vergelijking en een benchmark vereisen alle gevraagde zoekmetho
 
 Met **Deze referenties downloaden (CSL-JSON)** slaat u de getoonde records van één openbare bron op. Importeer het bestand in een referentiebeheerder zoals Zotero. Het behoudt de precisie van datums, aangeleverde DOI’s, PubMed-identificaties en gemelde intrekkingen. Ontbrekende auteurs en datums worden weggelaten. Het bestand gebruikt het al getoonde antwoord en werkt ook zonder JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
 
+arXiv vermeldt de eerste indiening en de datum van de opgehaalde versie afzonderlijk. Als de bron een versie noemt, verwijzen het portaal en de export naar die versie. De export gebruikt de datum van de eerste indiening. Bij oudere antwoorden met een onduidelijke datum laat de export die datum weg. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Beveiliging van invoer en uitvoer

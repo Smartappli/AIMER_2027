@@ -197,6 +197,8 @@ Blinded comparisons and benchmark runs require the requested retrieval methods. 
 
 Under a public source, **Download these references (CSL-JSON)** saves the records currently displayed for that source. Import the file into a reference manager such as Zotero. The export keeps date precision, supplied DOIs, PubMed identifiers and recorded retractions. Missing authors and dates are omitted. The file is generated from the response already on screen and works with JavaScript disabled. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
 
+arXiv reports the first submission and the date of the retrieved revision separately. Where the source identifies a version, the portal and export link to that version. The export uses the first submission as the issue date. It leaves out the date for older responses with an ambiguous publication field. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.

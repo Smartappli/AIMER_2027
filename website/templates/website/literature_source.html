@@ -5,7 +5,12 @@
         <p>{% translate "Publications displayed" %} · {{ source.publications|length }}{% if source.limit %} · {% translate "Limit per source" %} · {{ source.limit }}{% endif %}</p>
         {% if source.publications %}
             <ul>{% for paper in source.publications %}<li>
-                <a href="{{ paper.url }}">{{ paper.title }}</a>{% if paper.published %} · {{ paper.published }}{% endif %}
+                {% if source.source == "arxiv" and paper.first_submitted %}
+                    <a href="{{ paper.revision_url|default:paper.url }}">{{ paper.title }}{% if paper.revision %} · {{ paper.revision }}{% endif %}</a>
+                    · {% translate "First submitted" %} {{ paper.first_submitted }}{% if paper.updated and paper.updated != paper.first_submitted %} · {% translate "Last revision" %} {{ paper.updated }}{% endif %}
+                {% else %}
+                    <a href="{{ paper.url }}">{{ paper.title }}</a>{% if paper.published %} · {{ paper.published }}{% endif %}
+                {% endif %}
                 {% if paper.editorial_status == "journal_article" %} · {% translate "Journal article" %}
                 {% elif paper.editorial_status == "doaj_indexed" %} · {% translate "Article indexed in DOAJ" %}
                 {% elif paper.editorial_status == "retracted" %} · <strong>{% translate "Retracted publication" %}</strong>{% endif %}

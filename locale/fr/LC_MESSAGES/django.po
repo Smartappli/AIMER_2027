@@ -181,6 +181,12 @@ msgstr "Aucun traitement ne correspond à la recherche."
 msgid "Page %(number)s of %(total)s"
 msgstr "Page %(number)s sur %(total)s"
 
+msgid "First submitted"
+msgstr "Premier dépôt"
+
+msgid "Last revision"
+msgstr "Dernière révision"
+
 msgid "Download these references (CSL-JSON)"
 msgstr "Télécharger ces références (CSL-JSON)"
 

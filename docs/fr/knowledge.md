@@ -199,6 +199,8 @@ Les comparaisons en aveugle et les benchmarks exigent que toutes les méthodes p
 
 Sous une source publique, **Télécharger ces références (CSL-JSON)** enregistre les notices affichées pour cette source. Le fichier est importable dans un gestionnaire bibliographique comme Zotero. Il conserve la précision des dates, les DOI fournis, les identifiants PubMed et les rétractations signalées. Les auteurs et les dates manquants sont omis. Le fichier provient de la réponse déjà affichée, même avec JavaScript désactivé. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
 
+arXiv distingue le premier dépôt de la date de la révision consultée. Lorsque la source identifie une version, le portail et le fichier exporté renvoient à cette version. L’export utilise la date du premier dépôt. Pour une ancienne réponse dont la date est ambiguë, il omet cette date. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Contrôle des requêtes et des réponses

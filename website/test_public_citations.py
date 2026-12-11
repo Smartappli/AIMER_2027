@@ -92,10 +92,18 @@ class PublicCitationExportTests(SimpleTestCase):
         self.assertEqual(old["type"], "article")
         self.assertNotIn("issued", old)
         entry["first_submitted"] = "2020-06-18"
+        entry.update(revision="v2", revision_url=entry["url"] + "v2", updated="2024-12-01")
         encoded = citation_download({**base, "publications": [entry]}).split(",", 1)[1]
-        self.assertEqual(
-            json.loads(base64.b64decode(encoded))[0]["issued"], {"date-parts": [[2020, 6, 18]]}
-        )
+        item = json.loads(base64.b64decode(encoded))[0]
+        self.assertEqual(item["issued"], {"date-parts": [[2020, 6, 18]]})
+        self.assertEqual((item["version"], item["URL"]), ("v2", entry["revision_url"]))
+        with override("fr"):
+            html = render_to_string(
+                "website/literature_source.html", {"source": {**base, "publications": [entry]}}
+            )
+        self.assertIn("Premier dépôt 2020-06-18", html)
+        self.assertIn("Dernière révision 2024-12-01", html)
+        self.assertIn(f'href="{entry["revision_url"]}"', html)
         incomplete: tuple[dict[str, object], ...] = (
             {"publications": []},
             {"publications": [entry, {"title": "Incomplete"}]},

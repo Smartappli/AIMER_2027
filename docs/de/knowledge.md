@@ -197,6 +197,8 @@ Verblindete Vergleiche und Benchmarks benötigen alle für die jeweilige Methode
 
 Mit **Diese Literaturangaben herunterladen (CSL-JSON)** speichern Sie die angezeigten Einträge einer öffentlichen Quelle. Die Datei lässt sich in eine Literaturverwaltung wie Zotero importieren. Sie enthält Datumsangaben in der vorliegenden Genauigkeit, gelieferte DOIs, PubMed-Kennungen und gemeldete Rücknahmen. Fehlende Autoren und Datumsangaben entfallen. Der Download verwendet die bereits angezeigte Antwort und funktioniert auch ohne JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
 
+arXiv unterscheidet die Ersteinreichung vom Datum der abgerufenen Fassung. Wenn die Quelle eine Version angibt, verweisen das Portal und der Export auf diese Fassung. Der Export verwendet das Datum der Ersteinreichung. Bei älteren Antworten mit mehrdeutigem Datum entfällt diese Angabe. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Schutz von Eingaben und Ausgaben

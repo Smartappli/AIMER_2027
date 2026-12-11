@@ -199,6 +199,37 @@ class ResearchGuardTests(unittest.TestCase):
         ):
             list(literature.PublicPubMed().lazy_load("microscopy"))
 
+    def test_arxiv_atom_first_submission_and_revision_dates_stay_distinct(self):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"""<feed xmlns="http://www.w3.org/2005/Atom"
+            xmlns:arxiv="http://arxiv.org/schemas/atom">
+            <entry><id>https://arxiv.org/abs/2401.12345v3</id>
+            <published>2024-01-03T11:00:00Z</published><updated>2025-02-04T15:00:00Z</updated>
+            <title>Segmentation study</title><summary>Test abstract.</summary>
+            <author><name>Example author</name></author><arxiv:doi>10.1234/example</arxiv:doi>
+            </entry></feed>"""
+        client = literature.arxiv.Client(delay_seconds=0, num_retries=0)
+        literature.citations.cache_clear()
+        self.addCleanup(literature.citations.cache_clear)
+        with (
+            patch.object(literature, "arxiv_client", return_value=client),
+            patch.object(client._session, "get", return_value=response) as get,
+        ):
+            for recent in (False, True):
+                (paper,) = literature.citations("arxiv", 'abs:"segmentation"', 1, recent=recent)
+                self.assertEqual(paper["id"], "2401.12345")
+                self.assertEqual(paper["published"], "2024-01-03")
+                self.assertEqual(paper["first_submitted"], "2024-01-03")
+                self.assertEqual(paper["updated"], "2025-02-04")
+                self.assertEqual(paper["revision"], "v3")
+                self.assertEqual(paper["revision_url"], "https://arxiv.org/abs/2401.12345v3")
+                if recent:
+                    self.assertEqual(paper["doi"], "10.1234/example")
+                    self.assertIn("sortBy=lastUpdatedDate", get.call_args.args[0])
+                else:
+                    self.assertIn("sortBy=relevance", get.call_args.args[0])
+
     def test_output_is_bound_to_the_exact_model_study_and_versioned_passages(self):
         key = ("smp", "unet", "2006.11392", "colondb")
         card = evidence.approved_cards()[key]

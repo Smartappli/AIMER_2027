@@ -181,6 +181,12 @@ msgstr "Geen taken voldoen aan de zoekcriteria."
 msgid "Page %(number)s of %(total)s"
 msgstr "Pagina %(number)s van %(total)s"
 
+msgid "First submitted"
+msgstr "Eerste indiening"
+
+msgid "Last revision"
+msgstr "Laatste herziening"
+
 msgid "Download these references (CSL-JSON)"
 msgstr "Deze referenties downloaden (CSL-JSON)"
 

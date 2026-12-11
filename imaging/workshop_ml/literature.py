@@ -12,6 +12,7 @@ from urllib.parse import quote
 import arxiv
 import httpx
 from langchain_community.retrievers import ArxivRetriever, PubMedRetriever
+from langchain_core.documents import Document
 from requests.adapters import HTTPAdapter
 
 from langchain_scientific_literature import DOAJRetriever, EuropePMCRetriever, OpenAlexRetriever
@@ -85,6 +86,23 @@ class PublicArxiv(ArxivRetriever):
         return arxiv_client().results(
             arxiv.Search(query=query, max_results=self.top_k_results, sort_by=order)
         )
+
+    def get_summaries_as_docs(self, query):
+        # Atom published is the first submission. The upstream summary maps updated to Published.
+        return [
+            Document(
+                page_content=result.summary,
+                metadata={
+                    "Entry ID": result.entry_id,
+                    "Published": result.published.date(),
+                    "Updated": result.updated.date(),
+                    "Title": result.title,
+                    "Authors": ", ".join(author.name for author in result.authors),
+                    **({"doi": result.doi} if self.load_all_available_meta and result.doi else {}),
+                },
+            )
+            for result in self._fetch_results(query)
+        ]
 
 
 class PublicPubMed(PubMedRetriever):
@@ -191,6 +209,8 @@ def citations(source, query, hour, *, recent=False):
     found = {}
     for doc in retriever.invoke(query, config={"callbacks": []}):
         meta = doc.metadata
+        published = published_date(meta.get("Published", ""))
+        version = {}
         if source == "arxiv":
             match = re.fullmatch(
                 r"https?://arxiv\.org/abs/([a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5})(v\d+)?",
@@ -201,6 +221,15 @@ def citations(source, query, hour, *, recent=False):
                     raise RuntimeError("arXiv unavailable")
                 continue
             pid = match[1]
+            version = {
+                "first_submitted": published,
+                "updated": published_date(meta.get("Updated", "")),
+                "revision": match[2] or "",
+            }
+            if match[2]:
+                version["revision_url"] = publication_url(pid + match[2])
+            if recent:
+                version["doi"] = meta.get("doi") or ""
         else:
             uid = str(meta.get("uid", ""))
             if not re.fullmatch(r"[0-9]{1,9}", uid):
@@ -213,12 +242,8 @@ def citations(source, query, hour, *, recent=False):
                 "title": " ".join(title.split())[:600],
                 "url": publication_url(pid),
                 "source": source,
-                "published": published_date(meta.get("Published", "")),
-                **(
-                    {"revision": match[2] or "", "doi": meta.get("doi") or ""}
-                    if recent and source == "arxiv"
-                    else {}
-                ),
+                "published": published,
+                **version,
             }
     return list(found.values())
 
