@@ -65,7 +65,7 @@ services:
       WORKSPACE_QDRANT_API_KEY: ${WORKSPACE_QDRANT_API_KEY:?}
     depends_on:
       pdf-parser: {condition: service_healthy}
-      workspace-qdrant: {condition: service_started}
+      workspace-qdrant: {condition: service_healthy}
       portal-db-roles: {condition: service_completed_successfully}
     build: .
     restart: unless-stopped

@@ -48,11 +48,15 @@ Le conteneur utilise l’UID 65532, un système de fichiers racine en lecture se
 
 #### Migration des index vectoriels
 
+Le service de publication attend que la sonde `/readyz` du Qdrant public réponde avec le statut HTTP 200. Le portail attend de même l’instance privée. Le service de publication utilise l’image construite pour `knowledge` afin que le code et les fiches chargés correspondent à l’API. Pour le catalogue seul, construire d’abord l’image avec `docker compose -f compose.knowledge.yaml build knowledge`. Ce déploiement ne charge pas la configuration du stockage privé. [Qdrant, sonde de disponibilité](https://api.qdrant.tech/api-reference/service/readyz)
+
 Compose affecte au portail une instance `workspace-qdrant`, un volume et une clé dédiés. Seuls le portail et cette instance rejoignent le réseau interne `workspace-index`. La bibliographie conserve son instance et ses collections versionnées. L’indexation privée crée au besoin les collections lexicales et sémantiques. Qdrant réserve la création de collections au droit de gestion, ce qui motive la séparation des instances. [Qdrant, droits de gestion des collections](https://qdrant.tech/documentation/security/#table-of-access)
 
 Pour migrer un site existant, suspendre les ajouts de documents privés, sauvegarder PostgreSQL, les clés médicales et l’ancien volume Qdrant, puis démarrer les nouveaux services. En Compose manuel, fournir une valeur aléatoire distincte pour `WORKSPACE_QDRANT_API_KEY`. Exécuter `docker compose exec -T portal python manage.py sync_workspace_knowledge --rebuild` avec le service de clés disponible. Une erreur laisse des sources en attente. Relancer la commande sans `--rebuild` pour reprendre. Vérifier la recherche et les citations avec un compte habilité avant de rouvrir les écritures. L’ancienne instance conserve les anciens index privés jusqu’à leur retrait par l’administrateur après validation de la migration et de la sauvegarde.
 
 #### Comptes PostgreSQL
+
+Avec l’installateur hospitalier, les commandes de maintenance dans un conteneur déjà lancé peuvent aussi utiliser `docker exec`. Retrouver son nom avec `docker ps --filter label=com.docker.compose.service=portal`, vérifier le projet de l’établissement, puis exécuter `docker exec NOM_DU_CONTENEUR python manage.py sync_workspace_knowledge --rebuild` lors de la migration de l’index privé.
 
 Le portail et la passerelle se connectent avec `aimer_portal`. Le portail peut créer un schéma dans sa base pour ouvrir un établissement et migrer ses nouvelles tables. Les migrations générales et l’initialisation hospitalière utilisent une tâche distincte. Le rôle applicatif conserve un accès métier à plusieurs schémas de cette base. Les autorisations entre utilisateurs continuent donc à dépendre des contrôles du portail. [PostgreSQL, privilèges sur les bases, schémas et tables](https://www.postgresql.org/docs/19/ddl-priv.html)
 

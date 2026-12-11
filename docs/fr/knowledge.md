@@ -201,7 +201,7 @@ Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en av
 
 Utilisez un export institutionnel Athena contenant SNOMED CT. Un administrateur habilité dépose le ZIP dans un stockage privé. L’importateur accepte l’archive d’origine ou un répertoire de fichiers TSV extraits. Il lit en flux cinq tables de vocabulaire OMOP CDM 5.4 (`VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` et `CONCEPT_ANCESTOR`). Il vérifie les en-têtes et la présence d’une version datée et active de SNOMED, enregistre la version et les empreintes SHA-256, puis reconstruit les mentions des articles publics dans une transaction PostgreSQL. En cas d’erreur, la version précédente reste en place. Les autres tables de l’export ne sont pas importées. Les identifiants de langue restent dans `omop.concept_synonym`. La couverture linguistique dépend de l’export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [Licences SNOMED](https://www.snomed.org/get-snomed)
 
-Configurez des secrets distincts pour `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` et `NEO4J_PASSWORD` dans l’environnement de déploiement. Vous pouvez démarrer les services du catalogue indépendamment du portail. Reprenez le même nom de projet Compose pour démarrer ensuite l’atelier complet.
+Configurez des secrets distincts pour `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_READER_PASSWORD`, `KNOWLEDGE_WRITER_PASSWORD`, `QDRANT_API_KEY` et `NEO4J_PASSWORD` dans l’environnement de déploiement. Vous pouvez démarrer les services du catalogue indépendamment du portail. Reprenez le même nom de projet Compose pour démarrer ensuite l’atelier complet.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

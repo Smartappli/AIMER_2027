@@ -201,7 +201,7 @@ Sie benötigen einen institutionellen Athena-Export mit SNOMED CT. Eine berechti
 
 Der Import prüft die Spaltenüberschriften und das Vorhandensein eines datierten, aktiven SNOMED-Vokabulars. In einer PostgreSQL-Transaktion protokolliert er Version und SHA-256-Fingerabdruck und baut die Verweise auf Begriffe in öffentlichen Publikationen neu auf. Bei einem Fehler bleibt der bisherige Stand erhalten. Andere klinische Tabellen und Vokabulartabellen aus dem Export gehören nicht zum Suchschema. Die Sprachkennungen bleiben in `omop.concept_synonym` erhalten. Welche Sprachen abgedeckt sind, hängt vom Export ab. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED-Lizenz](https://www.snomed.org/get-snomed)
 
-Hinterlegen Sie für `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` jeweils ein eigenes Geheimnis in der Bereitstellungsumgebung. Die Wissensdienste können ohne das Portal starten. Verwenden Sie beim späteren Start des gesamten Workshops denselben Compose-Projektnamen.
+Hinterlegen Sie für `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_READER_PASSWORD`, `KNOWLEDGE_WRITER_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` jeweils ein eigenes Geheimnis in der Bereitstellungsumgebung. Die Wissensdienste können ohne das Portal starten. Verwenden Sie beim späteren Start des gesamten Workshops denselben Compose-Projektnamen.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

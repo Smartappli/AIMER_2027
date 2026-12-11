@@ -94,7 +94,7 @@ services:
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
     depends_on:
       pdf-parser: {condition: service_healthy}
-      workspace-qdrant: {condition: service_started}
+      workspace-qdrant: {condition: service_healthy}
       portal-db-roles: {condition: service_completed_successfully}
   portal:
     <<: *portal
