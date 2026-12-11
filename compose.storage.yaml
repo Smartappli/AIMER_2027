@@ -9,6 +9,24 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  pdf-parser:
+    build: {context: ., target: pdf-parser}
+    user: "65532:65532"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777,noexec,nosuid,nodev"]
+    mem_limit: 512m
+    pids_limit: 24
+    cpus: 1
+    restart: unless-stopped
+    volumes: [pdf-socket:/run/aimer-pdf]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/aimer-pdf/parser.sock'); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
   portal-db-roles:
     image: postgres:19
     depends_on:
@@ -28,5 +46,6 @@ services:
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}
     volumes: [rustfs-data:/data]
 volumes:
+  pdf-socket:
   postgres-data:
   rustfs-data:

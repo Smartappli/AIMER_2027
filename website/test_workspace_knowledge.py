@@ -160,6 +160,24 @@ class EmbeddingTests(SimpleTestCase):
 
 
 class CitationSelectionTests(SimpleTestCase):
+    @override_settings(WORKSPACE_PDF_SOCKET="isolated-parser")
+    def test_isolated_pdf_service_failure_never_decodes_in_the_portal(self):
+        from imaging.workshop_ml import private_pdf
+
+        with (
+            patch.object(private_pdf, "request", side_effect=OSError),
+            patch.object(private_pdf, "extract") as native,
+        ):
+            with self.assertRaises(search.SourceUnavailable):
+                search.pdf_passages(b"%PDF-1.7")
+            native.assert_not_called()
+
+    @override_settings(WORKSPACE_PDF_SOCKET="")
+    def test_native_pdf_extraction_retains_page_numbers(self):
+        rows = search.pdf_passages(two_page_pdf("Synthetic calibration statement."))
+        self.assertEqual({page for page, _ in rows}, {1, 2})
+        self.assertTrue(any("Synthetic calibration" in text for _, text in rows))
+
     def test_private_generator_pins_institutional_hostname_and_rejects_mixed_dns(self):
         url = "https://research.intranet.example:11434"
         resolved = [(0, 0, 0, "", ("10.0.0.27", 11434))]

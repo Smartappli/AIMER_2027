@@ -65,6 +65,14 @@ class SecureDeploymentTests(unittest.TestCase):
             self.assertNotIn("workspace-index", central["knowledge"]["networks"])
             self.assertEqual(set(central["workspace-qdrant"]["networks"]), {"workspace-index"})
             demo_sites = {"alpha", "beta", "gamma"}
+            parser = central["pdf-parser"]
+            self.assertEqual(parser["network_mode"], "none")
+            self.assertTrue(parser["read_only"])
+            self.assertEqual(parser["user"], "65532:65532")
+            self.assertEqual(parser["cap_drop"], ["ALL"])
+            self.assertFalse(parser.get("environment"))
+            self.assertFalse(parser.get("secrets"))
+            self.assertEqual([v["target"] for v in parser["volumes"]], ["/run/aimer-pdf"])
             self.assertEqual(central["portal"]["environment"]["PGUSER"], "aimer_portal")
             self.assertEqual(central["object-gateway"]["environment"]["PGUSER"], "aimer_portal")
             self.assertEqual(central["migrate"]["environment"]["PGUSER"], "postgres")

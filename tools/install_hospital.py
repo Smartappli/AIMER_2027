@@ -404,7 +404,7 @@ def run_operation(state, action, medical, progress):
         if engine.stdout.strip() != "linux":
             raise ValueError("Select a Docker engine running Linux containers")
         progress("build")
-        run("build", *(["portal", "knowledge"] if standalone else []), "worker")
+        run("build", *(["portal", "knowledge", "pdf-parser"] if standalone else []), "worker")
         if standalone:
             progress("storage")
             run("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "rustfs")

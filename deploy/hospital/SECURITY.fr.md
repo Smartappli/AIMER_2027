@@ -28,6 +28,12 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Extraction des PDF privés
+
+Dans Compose, le portail envoie les octets au service `pdf-parser` par un socket Unix. Le service vérifie la taille avant de lire le document. Il exécute PDFium dans un processus enfant et borne la taille de la réponse. Le portail vérifie les passages et leurs numéros de page. Si le service est indisponible, le dépôt du PDF échoue avant son indexation. [OWASP, isolation du traitement des dépôts](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+
+Le conteneur utilise l’UID 65532, un système de fichiers racine en lecture seule, un répertoire temporaire en mémoire, une limite de 512 Mio et un délai de 45 secondes par requête. Le volume du socket est son seul volume persistant. Le pilote réseau `none` laisse uniquement le bouclage. Les déploiements natifs peuvent renseigner `WORKSPACE_PDF_SOCKET`. Avec la valeur vide, le processus local utilise un environnement réduit mais conserve les droits du compte du portail sur le système de fichiers. [Docker, réseau sans interface externe](https://docs.docker.com/engine/network/drivers/none/)
+
 #### Migration des index vectoriels
 
 Compose affecte au portail une instance `workspace-qdrant`, un volume et une clé dédiés. Seuls le portail et cette instance rejoignent le réseau interne `workspace-index`. La bibliographie conserve son instance et ses collections versionnées. L’indexation privée crée au besoin les collections lexicales et sémantiques. Qdrant réserve la création de collections au droit de gestion, ce qui motive la séparation des instances. [Qdrant, droits de gestion des collections](https://qdrant.tech/documentation/security/#table-of-access)

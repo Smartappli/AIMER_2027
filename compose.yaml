@@ -89,13 +89,16 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?}
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
     depends_on:
+      pdf-parser: {condition: service_healthy}
       workspace-qdrant: {condition: service_started}
       portal-db-roles: {condition: service_completed_successfully}
   portal:
     <<: *portal
+    volumes: ["${MEDICAL_KEY_REGISTRY_DIR:-./key-registry}:/keys:ro", "pdf-socket:/run/aimer-pdf:ro"]
     networks: [default, workspace-index]
     environment:
       <<: *portal-env
+      WORKSPACE_PDF_SOCKET: /run/aimer-pdf/parser.sock
       WORKSPACE_QDRANT_URL: http://workspace-qdrant:6333
       WORKSPACE_QDRANT_API_KEY: ${WORKSPACE_QDRANT_API_KEY:?}
     ports: ["127.0.0.1:8000:8000"]
