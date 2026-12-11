@@ -72,7 +72,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             try:
                 async with async_playwright() as playwright:
                     async with await playwright.chromium.launch(
-                        channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome"),
+                        channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome") or None,
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):

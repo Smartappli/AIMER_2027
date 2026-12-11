@@ -37,7 +37,7 @@ class InstallerBrowserTests(TestCase):
         self.addCleanup(self.unblock.set)
         playwright = self.enterContext(sync_playwright())
         browser = playwright.chromium.launch(
-            channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome")
+            channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome") or None
         )
         self.addCleanup(browser.close)
         self.page = browser.new_page(locale="fr", viewport={"width": 390, "height": 844})
