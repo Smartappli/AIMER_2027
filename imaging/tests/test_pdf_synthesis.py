@@ -407,6 +407,43 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             model.assert_awaited_once()
             self.assertEqual(judge.await_count, 2)
 
+    async def test_pdf_only_polls_follow_preload_retries_and_stop_on_terminal_failure(self):
+        question = knowledge.validate_descriptors(
+            {"q": "Que contient la cohorte externe ?", "lang": "fr"}
+        )
+        finding = "The external cohort included 85 images."
+        diagnostics = {
+            "article_passages": [hit(passage=finding)],
+            "graph_status": "ready",
+            "vector_status": "ready",
+        }
+        statement = {
+            "text": "La cohorte externe comprenait 85 images.",
+            "sources": [{"id": 0, "support": finding}],
+        }
+        for attempts, statuses in (
+            ([None, True], ["warming", "generated"]),
+            ([None, None, None], ["warming", "warming", "extractive"]),
+        ):
+            with (
+                self.subTest(attempts=attempts),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "preload", side_effect=attempts) as preload,
+                patch.object(knowledge.agents, "discovery_providers", return_value=[]),
+                patch.object(knowledge.catalogue_agent, "ainvoke", return_value=([], diagnostics)),
+                patch.object(ollama, "generate", return_value=({"statements": [statement]}, 0)),
+                patch.object(pdf_synthesis, "entailed", return_value=True),
+            ):
+                resident = ollama.ResidentModel("http://local", "model")
+                self.addAsyncCleanup(resident.close)
+                await resident.task
+                for expected in statuses:
+                    result = await knowledge.orchestrate(question, resident, respond_async=True)
+                    self.assertEqual(result["generation_status"], "not_requested")
+                    self.assertEqual(result["pdf_synthesis"]["status"], expected)
+                    resident.next_check = 0  # Elapse the backoff before the next portal poll.
+                self.assertEqual(preload.await_count, len(attempts))
+
     async def test_stalled_preload_is_bounded_and_can_later_recover(self):
         release = asyncio.Event()
 
@@ -425,6 +462,10 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             cold = self.context(runner_status="warming")
             first = await asyncio.wait_for(pdf_synthesis.summarize(cold, resident), 1)
             self.assertEqual(first["status"], "extractive")
+            pending = await asyncio.wait_for(
+                pdf_synthesis.summarize(cold, resident, respond_async=True), 1
+            )
+            self.assertEqual(pending["status"], "warming")
             self.assertFalse(resident.task.done())
             model.assert_not_awaited()
             release.set()

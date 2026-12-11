@@ -292,5 +292,11 @@ async def summarize(context, resident=None, *, respond_async=False):
             async with asyncio.timeout_at(context["rag_deadline"]):
                 return await generate(evidence)
         return await generate(evidence)
-    except TimeoutError, ConnectionError:
+    except ConnectionError:
+        # A failed preload may be retried by the next portal poll. Keep the
+        # continuation alive until the resident declares the model unavailable.
+        if respond_async and resident and await resident.status() != "unavailable":
+            return extractive("warming", citations)
+        return extractive("extractive", citations)
+    except TimeoutError:
         return extractive("extractive", citations)
