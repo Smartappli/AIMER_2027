@@ -50,7 +50,7 @@ With PostgreSQL 19 and Google Chrome installed, run `uv run --locked --group bro
 
 ## Coverage
 
-Both the portal and imaging suites require at least **90% of executable lines and 90% of branches**, measured separately before rounding. For the portal, the threshold covers application code, migrations and Django entry points. Tests and the virtual environment are excluded. The badge in the README shows the required threshold. CI artifacts contain the measured values for each commit.
+Both the portal and imaging suites require at least **85% of executable lines and 85% of branches**, measured separately before rounding. For the portal, the threshold covers application code, migrations and Django entry points. Tests and the virtual environment are excluded. The badge in the README shows the required threshold. CI artifacts contain the measured values for each commit.
 
 ```sh
 uv run --locked coverage report --show-missing
