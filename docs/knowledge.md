@@ -20,6 +20,12 @@ The reading perspective changes the follow-up question and highlights one field 
 
 The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. The registry contains eight reviewed model–study pairs across four models and five papers. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
 
+### Read the public search results
+
+Open **Search strategy** beneath a provider to see the initial expression, any broader attempt, the provider’s filters and the outcome of each attempt. A successful response may come from the cache. An empty selection means the portal has no records to display from that attempt. A busy source or an unavailable response has no result count. For a successful PubMed search, **Continue this search in PubMed** opens the recorded public expression using PubMed’s documented search URL. [PubMed Help, Get a permalink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Each search attempt requests up to four records from a provider and may display fewer after metadata checks and deduplication. Use the displayed count to describe the portal selection. Showing each provider’s exact search expression follows PRISMA-S item 8. To report a systematic search, obtain the total number of records identified for each source as recommended in PRISMA-S item 15. The arXiv API distinguishes its total matches from the number of records on the returned page. [PRISMA-S, items 8 and 15](https://doi.org/10.1186/s13643-020-01542-z) · [arXiv API User’s Manual, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Compare results from the same study
 
 Search for `unet` in the segmentation catalogue. When two models have reviewed values in the same column of a published table for the same study, the results include a comparison. The table keeps the authors’ metric and model variants. Use the link in the table caption to open the source page, then open the study card for population and validation details. ASU–Mayo reports IoU as a percentage. CVC-ColonDB reports mean Dice and mean IoU separately. [ASU–Mayo, Table 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -187,6 +193,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
 
+### Export the displayed references
+
+Under a public source, **Download these references (CSL-JSON)** saves the records currently displayed for that source. Import the file into a reference manager such as Zotero. The export keeps date precision, supplied DOIs, PubMed identifiers and recorded retractions. Missing authors and dates are omitted. The file is generated from the response already on screen and works with JavaScript disabled. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv reports the first submission and the date of the retrieved revision separately. Where the source identifies a version, the portal and export link to that version. The export uses the first submission as the issue date. It leaves out the date for older responses with an ambiguous publication field. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.
@@ -206,6 +218,8 @@ To curate another study, add its publication version, page locators, short excer
 In the central Django administration open **Blinded recommendation evaluations**, choose **Add**, enter research keywords and a task, and select three distinct hospitals. A panel freezes up to three candidates per method in one PostgreSQL snapshot. The comparison uses local lexical and vector retrieval for one list, and graph-assisted retrieval with study evidence review for the other. The panel stores the source edition and both candidate lists. Live discoveries and optional generated rankings are excluded from this comparison.
 
 Hospital members open **Scientific catalogue → Blinded recommendation evaluations** on their own subdomain. Each hospital sees A and B in a stable, randomized order. The three assignments include both possible orders. Reviewers see model names, studies and passages. They score relevance and evidence support from 1 to 5. Each hospital and each reviewer can submit once per panel. After the third submission, each participating hospital sees the methods and their mean scores. These scores measure the reviewers’ assessment of the recommendations.
+
+Filter your hospital’s invitations by status and goal. **Open for scoring** shows evaluations awaiting your hospital’s vote. After you submit, **Waiting for other hospitals** identifies evaluations that still need votes. When the status is **Results available**, open the question to see the mean scores, the goal, the date the evaluation was created and the source edition captured at opening. These three statuses make the next action visible from the invitation list. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 ## Import a licensed Athena dump
 

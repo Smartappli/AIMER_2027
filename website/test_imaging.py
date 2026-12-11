@@ -25,6 +25,58 @@ from .tests import HospitalFixtures
 make_object_client = storage.client
 
 
+class LiteratureRenderingTests(SimpleTestCase):
+    def render_source(self, **fields):
+        source = {"source": "pubmed", "status": "ok", "publications": [], **fields}
+        with override("en"):
+            return render_to_string(
+                "website/evidence_public.html", {"answer": {"literature": [source]}}
+            )
+
+    def test_preview_counts_only_displayed_publications_and_preserves_legacy_results(self):
+        paper = {"title": "Polyp study", "url": "https://pubmed.ncbi.nlm.nih.gov/123/"}
+        for count in (0, 1, 4):
+            with self.subTest(count=count):
+                html = self.render_source(limit=4, publications=[paper] * count)
+                self.assertIn(f"Publications displayed · {count} · Limit per source · 4", html)
+                self.assertEqual(html.count(paper["url"]), count)
+                self.assertEqual("no publications to show in this selection" in html, count == 0)
+        legacy = self.render_source(publications=[paper])
+        self.assertIn(paper["url"], legacy)
+        self.assertNotIn("Limit per source", legacy)
+        self.assertNotIn("Search strategy", legacy)
+        self.assertNotIn("?term=", legacy)
+
+    def test_search_attempts_retain_order_filters_and_report_failures_without_a_count(self):
+        initial = {"strategy": "precise", "query": "polyp AND colon", "status": "ok", "count": 0}
+        broadened = {"strategy": "broadened", "query": "polyp OR colon", "status": "unavailable"}
+        html = self.render_source(
+            source="openalex",
+            status="unavailable",
+            limit=4,
+            attempts=[{**initial, "filters": ["type:article"]}, broadened],
+        )
+        self.assertLess(html.index("Initial search"), html.index("Broadened search"))
+        for text in (
+            "polyp AND colon",
+            "type:article",
+            "polyp OR colon",
+            "Publications retained · 0",
+            "No response was available for this search.",
+        ):
+            self.assertIn(text, html)
+        self.assertNotIn("Publications displayed", html)
+        self.assertNotIn("?term=", html)
+        busy = self.render_source(status="busy", attempts=[{**broadened, "status": "busy"}])
+        self.assertIn("Skipped because the source was busy.", busy)
+        self.assertNotIn("Publications retained", busy)
+        self.assertNotIn("?term=", busy)
+        local = self.render_source(status="local_only")
+        self.assertIn("only in the local catalogue", local)
+        self.assertNotIn("Search strategy", local)
+        self.assertNotIn("Publications displayed", local)
+
+
 class StudyCellRenderingTests(SimpleTestCase):
     def test_real_percentage_sentences_use_the_same_keys_in_gettext_and_the_portal(self):
         evidence = json.loads(
@@ -117,6 +169,7 @@ class StudyCellRenderingTests(SimpleTestCase):
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
     def test_cold_public_synthesis_resumes_for_the_original_hospital_and_account(self):
+        pubmed_url = 'https://pubmed.ncbi.nlm.nih.gov/?term=%22polyp%22%5BTitle%2FAbstract%5D'
         response = httpx.Response(
             200,
             request=httpx.Request("POST", "http://knowledge/recommend"),
@@ -125,6 +178,23 @@ class WorkshopTests(HospitalFixtures):
                 "generation_status": "warming",
                 "catalog_status": "ok",
                 "guidance": "Retrieved bibliography",
+                "literature": [
+                    {
+                        "source": "pubmed",
+                        "status": "ok",
+                        "limit": 4,
+                        "publications": [],
+                        "attempts": [
+                            {
+                                "strategy": "precise",
+                                "query": '"polyp"[Title/Abstract]',
+                                "filters": [],
+                                "status": "ok",
+                                "count": 0,
+                            }
+                        ],
+                    }
+                ],
                 "metric_comparisons": [
                     {
                         "title": "Study",
@@ -161,6 +231,7 @@ class WorkshopTests(HospitalFixtures):
             self.assertNotIn("profile", client.post.await_args.kwargs["json"])
             self.assertEqual(client.post.await_args.kwargs["headers"], {"Prefer": "respond-async"})
             self.assertContains(first, "Retrieved bibliography")
+            self.assertContains(first, f'href="{pubmed_url}" rel="noreferrer"')
             self.assertContains(first, 'id="metric-comparisons-title"')
             self.assertContains(first, "generation-retry.js")
             ticket = {"ticket": first.context["generation_ticket"]}
@@ -196,6 +267,8 @@ class WorkshopTests(HospitalFixtures):
             )
             final = self.owner.post(url, ticket)
             self.assertContains(final, 'data-generation-status="no_selection"')
+            self.assertContains(final, f'href="{pubmed_url}" rel="noreferrer"')
+            self.assertNotContains(final, body["q"])
             self.assertContains(final, 'id="metric-comparisons-title"')
             self.assertNotContains(final, 'id="generation-retry"')
             self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])

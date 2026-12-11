@@ -24,6 +24,12 @@ Die gewählte Perspektive bestimmt die Anschlussfrage und hebt ein Feld derselbe
 
 Für alle Ansichten gelten dieselben Anforderungen an die Belege. Treffer einer Live-Recherche erscheinen in der Antwort zur jeweiligen Anfrage. Die gemeinsame Literaturbibliothek wird separat über die konfigurierten Themen der Literaturüberwachung gepflegt. Erst wenn die Zuordnung zwischen Studie und Modell geprüft ist, können die Ergebnisse einen Modellvorschlag stützen. Das Register enthält acht geprüfte Modell-Studien-Paare für vier Modelle aus fünf Publikationen. Die Reihenfolge kennzeichnet Kandidaten für einen Vergleich in der Forschung. Welches Modell bei einer neuen Kohorte besser abschneidet, muss die Studie zeigen.
 
+### Ergebnisse der öffentlichen Literatursuche lesen
+
+Öffnen Sie unter einer Quelle die **Suchstrategie**. Dort sehen Sie den ersten Suchausdruck, eine eventuelle Erweiterung, die Filter der Quelle und das Ergebnis jedes Versuchs. Eine erfolgreiche Antwort kann aus dem Cache stammen. Bei einer leeren Auswahl liegen dem Portal für diesen Versuch keine anzeigbaren Datensätze vor. War die Quelle belegt oder die Antwort nicht verfügbar, ist die Trefferzahl unbekannt. Nach einer erfolgreichen PubMed-Suche öffnet **Diese Suche in PubMed fortsetzen** den erfassten öffentlichen Suchausdruck über die von PubMed dokumentierte Such-URL. [PubMed-Hilfe, permanenter Suchlink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Jeder Suchversuch fordert bis zu vier Datensätze von der Quelle an. Metadatenprüfung und Dublettenbereinigung können die Auswahl verkleinern. Die angezeigte Zahl beschreibt die Auswahl des Portals. Die Anzeige des genauen Suchausdrucks jeder Quelle folgt Punkt 8 von PRISMA-S. Für eine systematische Suche empfiehlt PRISMA-S unter Punkt 15, die Gesamtzahl der gefundenen Datensätze für jede Quelle zu erfassen. Die arXiv-API unterscheidet die Gesamtzahl der Treffer von der Zahl der Datensätze auf der zurückgegebenen Seite. [PRISMA-S, Punkte 8 und 15](https://doi.org/10.1186/s13643-020-01542-z) · [Handbuch zur arXiv-API, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Ergebnisse derselben Studie vergleichen
 
 Suchen Sie im Segmentierungskatalog nach `unet`. Wenn für zwei Modelle geprüfte Werte in derselben Spalte einer veröffentlichten Tabelle zur selben Studie vorliegen, erscheint ein Vergleich. Die Tabelle übernimmt das Maß und die Modellvarianten der Autoren. Folgen Sie dem Link in der Tabellenüberschrift zur Quellseite und öffnen Sie die Studienkarte für Angaben zur Population und zu den Grenzen der Validierung. ASU–Mayo gibt die IoU in Prozent an. CVC-ColonDB weist den mittleren Dice-Wert und die mittlere IoU getrennt aus. [ASU–Mayo, Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -187,6 +193,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Verblindete Vergleiche und Benchmarks benötigen alle für die jeweilige Methode vorgesehenen Suchverfahren. Fällt Qdrant bei einer thematischen Suche aus, erstellt der Dienst keinen Vergleich mit eingeschränkter Suche unter dem Namen der vollständigen Methode. Die zugehörigen Traces können Sie getrennt davon in Ihrem Langfuse-Projekt prüfen. [Langfuse konfigurieren](observabilite.md#langfuse-traces)
 
+### Angezeigte Literaturangaben exportieren
+
+Mit **Diese Literaturangaben herunterladen (CSL-JSON)** speichern Sie die angezeigten Einträge einer öffentlichen Quelle. Die Datei lässt sich in eine Literaturverwaltung wie Zotero importieren. Sie enthält Datumsangaben in der vorliegenden Genauigkeit, gelieferte DOIs, PubMed-Kennungen und gemeldete Rücknahmen. Fehlende Autoren und Datumsangaben entfallen. Der Download verwendet die bereits angezeigte Antwort und funktioniert auch ohne JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv unterscheidet die Ersteinreichung vom Datum der abgerufenen Fassung. Wenn die Quelle eine Version angibt, verweisen das Portal und der Export auf diese Fassung. Der Export verwendet das Datum der Ersteinreichung. Bei älteren Antworten mit mehrdeutigem Datum entfällt diese Angabe. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Schutz von Eingaben und Ausgaben
@@ -214,6 +226,8 @@ Wenn Sie eine Studie aufnehmen, ergänzen Sie in `imaging/evidence/study-cards.j
 Öffnen Sie in der zentralen Django-Verwaltung **Verblindete Bewertungen von Empfehlungen** und wählen Sie **Hinzufügen**. Geben Sie Forschungsbegriffe und eine Aufgabe ein und wählen Sie drei verschiedene Kliniken. Für jeden Vergleich hält ein PostgreSQL-Snapshot bis zu drei Kandidaten je Methode fest. Eine Liste beruht auf lokaler Wort- und Vektorsuche, die andere auf graphengestützter Suche mit Prüfung der Studienbelege. Gespeichert werden die Quellversion und beide Listen. Ergebnisse der Live-Suche und optional erzeugte Rangfolgen gehen nicht in diesen Vergleich ein.
 
 Öffnen Sie auf der Subdomain Ihrer Klinik im wissenschaftlichen Katalog **Verblindete Bewertungen von Empfehlungen**. Die Listen A und B erscheinen für jede Klinik in einer zufällig zugewiesenen, dann festen Reihenfolge. Über die drei Kliniken hinweg kommen beide Reihenfolgen vor. Die Prüfenden sehen Modellnamen, Studien und Textpassagen. Sie bewerten auf einer Skala von 1 bis 5, wie relevant und wie gut belegt die Empfehlungen sind. Pro Vergleich ist nur eine Abgabe je Klinik und je prüfender Person möglich. Nach der dritten Abgabe können alle drei Kliniken die Methoden und deren mittlere Bewertungen einsehen.
+
+Filtern Sie die Einladungen Ihrer Klinik nach Status und Ziel. **Zur Bewertung freigegeben** zeigt an, dass die Stimme Ihrer Klinik noch aussteht. Nach der Abgabe kennzeichnet **Warten auf die anderen Kliniken** eine noch laufende Abstimmung. Bei **Ergebnisse verfügbar** öffnen Sie die Frage, um die Mittelwerte, das Ziel, das Eröffnungsdatum und den zu diesem Zeitpunkt festgehaltenen Quellenstand einzusehen. So erkennen Sie bereits in der Einladungsliste den nächsten möglichen Schritt. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 <a id="import-a-licensed-athena-dump"></a>
 

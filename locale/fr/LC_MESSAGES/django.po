@@ -181,6 +181,15 @@ msgstr "Aucun traitement ne correspond à la recherche."
 msgid "Page %(number)s of %(total)s"
 msgstr "Page %(number)s sur %(total)s"
 
+msgid "First submitted"
+msgstr "Premier dépôt"
+
+msgid "Last revision"
+msgstr "Dernière révision"
+
+msgid "Download these references (CSL-JSON)"
+msgstr "Télécharger ces références (CSL-JSON)"
+
 msgid "Traitement"
 msgstr "Traitement"
 
@@ -1656,3 +1665,63 @@ msgstr "Version affichée"
 
 msgid "Version details"
 msgstr "Détails de la version"
+
+msgid "Publications displayed"
+msgstr "Publications affichées"
+
+msgid "Limit per source"
+msgstr "Limite par source"
+
+msgid "There are no publications to show in this selection."
+msgstr "Aucune publication à afficher dans cette sélection."
+
+msgid "Another search is using this source. Try again shortly."
+msgstr "Une autre recherche utilise cette source. Réessayez dans un instant."
+
+msgid "Search strategy"
+msgstr "Stratégie de recherche"
+
+msgid "Initial search"
+msgstr "Recherche initiale"
+
+msgid "Broadened search"
+msgstr "Recherche élargie"
+
+msgid "Provider filters"
+msgstr "Filtres de la source"
+
+msgid "Publications retained"
+msgstr "Publications retenues"
+
+msgid "Continue this search in PubMed"
+msgstr "Poursuivre cette recherche dans PubMed"
+
+msgid "Skipped because the source was busy."
+msgstr "Recherche ignorée car la source était occupée."
+
+msgid "No response was available for this search."
+msgstr "Aucune réponse disponible pour cette recherche."
+
+msgid "Waiting for other hospitals"
+msgstr "En attente des autres hôpitaux"
+
+msgid "Results available"
+msgstr "Résultats disponibles"
+
+msgid "All goals"
+msgstr "Tous les objectifs"
+
+msgid "Filter evaluations"
+msgstr "Filtrer les évaluations"
+
+msgid "Clear filters"
+msgstr "Effacer les filtres"
+
+msgid "No evaluations match these filters."
+msgstr "Aucune évaluation ne correspond à ces filtres."
+
+msgid "Evaluation opened"
+msgstr "Date d’ouverture de l’évaluation"
+
+msgid "Source edition at opening"
+msgstr "Édition des sources à l’ouverture"

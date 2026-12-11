@@ -24,6 +24,12 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 
 Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Le registre contient huit couples modèle–étude vérifiés pour quatre modèles et cinq publications. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
 
+### Lire les résultats des recherches publiques
+
+Sous le nom d’une source, ouvrez **Stratégie de recherche** pour consulter l’expression initiale, son éventuel élargissement, les filtres de la source et le résultat de chaque tentative. Une réponse peut provenir du cache. Une sélection vide indique que le portail n’a aucune notice à afficher pour cette tentative. Si la source était occupée ou la réponse indisponible, le nombre de résultats est inconnu. Après une réponse de PubMed, **Poursuivre cette recherche dans PubMed** ouvre l’expression publique enregistrée avec le format d’URL documenté par PubMed. [Aide PubMed, lien permanent](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Chaque tentative demande jusqu’à quatre notices à la source. La vérification des métadonnées et le dédoublonnage peuvent réduire le nombre affiché. Ce nombre décrit la sélection du portail. L’affichage de l’expression propre à chaque source reprend la recommandation de l’item 8 de PRISMA-S. Pour documenter une recherche systématique, relevez le total des notices identifiées pour chaque source, comme le recommande l’item 15 de PRISMA-S. L’API arXiv distingue le total des correspondances et le nombre de notices de la page renvoyée. [PRISMA-S, items 8 et 15](https://doi.org/10.1186/s13643-020-01542-z) · [Manuel de l’API arXiv, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Comparer les résultats d’une même étude
 
 Recherchez `unet` dans le catalogue de segmentation. Lorsque deux modèles disposent de valeurs vérifiées dans la même colonne d’un tableau publié pour la même étude, un comparatif apparaît. Il conserve la métrique et les variantes des auteurs. Suivez le lien de la légende du tableau pour lire la page source, puis ouvrez la fiche pour vérifier la population et les limites de validation. ASU–Mayo rapporte l’IoU en pourcentage. CVC-ColonDB distingue le Dice moyen et l’IoU moyenne. [ASU–Mayo, tableau 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tableau 2](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -189,6 +195,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Les comparaisons en aveugle et les benchmarks exigent que toutes les méthodes prévues soient disponibles. Si Qdrant tombe en panne pendant une recherche thématique, le service suspend la comparaison pour ne pas attribuer un résultat partiel à la méthode complète. Pour la télémétrie, consultez séparément la trace dans votre projet Langfuse. [Configuration des traces](observabilite.md#langfuse-traces)
 
+### Exporter les références affichées
+
+Sous une source publique, **Télécharger ces références (CSL-JSON)** enregistre les notices affichées pour cette source. Le fichier est importable dans un gestionnaire bibliographique comme Zotero. Il conserve la précision des dates, les DOI fournis, les identifiants PubMed et les rétractations signalées. Les auteurs et les dates manquants sont omis. Le fichier provient de la réponse déjà affichée, même avec JavaScript désactivé. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv distingue le premier dépôt de la date de la révision consultée. Lorsque la source identifie une version, le portail et le fichier exporté renvoient à cette version. L’export utilise la date du premier dépôt. Pour une ancienne réponse dont la date est ambiguë, il omet cette date. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Contrôle des requêtes et des réponses
@@ -216,6 +228,8 @@ Pour documenter une autre étude, ajoutez dans `imaging/evidence/study-cards.jso
 Dans l’administration centrale de Django, ouvrez les évaluations en aveugle, ajoutez une évaluation, saisissez les mots-clés et la tâche, puis sélectionnez trois hôpitaux distincts. Un même instantané PostgreSQL fixe jusqu’à trois candidats par méthode. Une liste combine recherche lexicale et vectorielle, l’autre ajoute le graphe et l’examen des fiches d’étude. Le panel conserve l’édition des sources et les deux listes. La comparaison exclut les découvertes en ligne et le classement par le générateur.
 
 Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en aveugle dans le **Catalogue scientifique**. Chaque hôpital voit les listes A et B dans un ordre aléatoire qui reste fixe. Les deux ordres possibles sont représentés parmi les trois hôpitaux. Les évaluateurs voient les modèles, les études et les extraits. Ils notent de 1 à 5 la pertinence et la solidité des sources. Chaque hôpital et chaque évaluateur votent au plus une fois par panel. Après le troisième vote, les établissements participants découvrent les méthodes et leurs moyennes. Ces notes reflètent l’avis des évaluateurs sur les recommandations.
+
+Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert à l’évaluation** regroupe les dossiers qui attendent votre vote. Après son enregistrement, **En attente des autres hôpitaux** indique que le vote se poursuit. Lorsque le statut indique **Résultats disponibles**, ouvrez la question pour consulter les moyennes, l’objectif, la date d’ouverture de l’évaluation et l’édition des sources figée à cette date. Ces trois statuts permettent de repérer l’action à entreprendre dès la liste des invitations. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 <a id="import-a-licensed-athena-dump"></a>
 

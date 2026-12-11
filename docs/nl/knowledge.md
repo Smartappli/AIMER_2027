@@ -24,6 +24,12 @@ Het gekozen leesperspectief bepaalt de vervolgvraag en welk veld uit de studie w
 
 Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingeschakelde zoekdienst tijdens uw zoekopdracht vindt, verschijnt in het antwoord. De afzonderlijke literatuurmonitor bouwt de gedeelde leeslijst op aan de hand van zijn ingestelde onderwerpen. Het kan een aanbeveling pas onderbouwen nadat de koppeling tussen studie en model is beoordeeld. Het register bevat acht beoordeelde model-studiecombinaties voor vier modellen uit vijf publicaties. De selectie helpt onderzoekers modellen te kiezen voor een vergelijking. De volgorde voorspelt de prestaties in een nieuw cohort niet.
 
+### Resultaten van openbare zoekopdrachten lezen
+
+Open **Zoekstrategie** onder een bron om de eerste zoekexpressie, een eventuele verbreding, de filters van de bron en de uitkomst per poging te bekijken. Een antwoord kan uit de cache komen. Bij een lege selectie heeft het portaal voor die poging geen records om te tonen. Als de bron bezet was of er geen antwoord beschikbaar was, is het aantal resultaten onbekend. Na een geslaagde PubMed-zoekopdracht opent **Deze zoekopdracht voortzetten in PubMed** de vastgelegde openbare expressie via de door PubMed beschreven zoek-URL. [PubMed Help, permanente zoeklink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Elke zoekpoging vraagt maximaal vier records bij de bron op. Controle van metadata en verwijdering van duplicaten kunnen de selectie verkleinen. Het getoonde aantal beschrijft de selectie van het portaal. De exacte zoekexpressie per bron tonen sluit aan bij PRISMA-S-item 8. Voor een systematische zoekactie adviseert PRISMA-S-item 15 het totale aantal gevonden records per bron te verzamelen. De arXiv-API onderscheidt het totale aantal treffers van het aantal records op de geretourneerde pagina. [PRISMA-S, items 8 en 15](https://doi.org/10.1186/s13643-020-01542-z) · [arXiv API User’s Manual, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Resultaten uit dezelfde studie vergelijken
 
 Zoek naar `unet` in de segmentatiecatalogus. Als twee modellen gecontroleerde waarden hebben in dezelfde kolom van een gepubliceerde tabel voor dezelfde studie, verschijnt er een vergelijking. De tabel behoudt de uitkomstmaat en de modelvarianten van de auteurs. Volg de link in het tabelbijschrift naar de bronpagina en open de studiekaart voor de populatie en de beperkingen van de validatie. ASU–Mayo rapporteert IoU als percentage. CVC-ColonDB vermeldt de gemiddelde Dice-score en de gemiddelde IoU afzonderlijk. [ASU–Mayo, tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tabel 2](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -187,6 +193,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Een geblindeerde vergelijking en een benchmark vereisen alle gevraagde zoekmethoden. Bij uitval van Qdrant tijdens een thematische zoekopdracht maakt de dienst geen onvolledige vergelijking onder de naam van de volledige methode aan. Controleer de trace afzonderlijk in het geconfigureerde Langfuse-project. [Sporenconfiguratie](observabilite.md#langfuse-traces)
 
+### De getoonde referenties exporteren
+
+Met **Deze referenties downloaden (CSL-JSON)** slaat u de getoonde records van één openbare bron op. Importeer het bestand in een referentiebeheerder zoals Zotero. Het behoudt de precisie van datums, aangeleverde DOI’s, PubMed-identificaties en gemelde intrekkingen. Ontbrekende auteurs en datums worden weggelaten. Het bestand gebruikt het al getoonde antwoord en werkt ook zonder JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv vermeldt de eerste indiening en de datum van de opgehaalde versie afzonderlijk. Als de bron een versie noemt, verwijzen het portaal en de export naar die versie. De export gebruikt de datum van de eerste indiening. Bij oudere antwoorden met een onduidelijke datum laat de export die datum weg. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Beveiliging van invoer en uitvoer
@@ -212,6 +224,8 @@ Voeg voor een nieuwe studie de publicatieversie, paginaverwijzingen, korte bronp
 Open als beheerder **Geblindeerde beoordelingen van aanbevelingen** in Django, kies **Toevoegen**, vul onderzoekstermen en een taak in en selecteer drie verschillende ziekenhuizen. Het panel legt in één PostgreSQL-momentopname per methode maximaal drie kandidaten vast. De ene lijst gebruikt lokaal tekst- en vectorzoeken, de andere combineert zoeken in de graaf met de beoordeling van studieonderbouwing. Het panel bewaart de broneditie en beide lijsten. Live gevonden artikelen en rangschikkingen van de optionele generator blijven buiten deze vergelijking.
 
 Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblindeerde beoordelingen van aanbevelingen**. Elk ziekenhuis ziet A en B in een vaste, willekeurig gekozen volgorde. Over de drie toewijzingen komen beide volgorden voor. Beoordelaars zien modelnamen, studies en passages. Ze geven de relevantie en onderbouwing elk een score van 1 tot 5. Per panel mag elk ziekenhuis en elke beoordelaar één keer indienen. Na de derde inzending zien de deelnemende ziekenhuizen de methoden en de gemiddelde scores. Die scores geven het oordeel van de beoordelaars over de aanbevelingen weer.
+
+Filter de uitnodigingen van uw ziekenhuis op status en doel. **Open voor beoordeling** toont de dossiers waarvoor uw ziekenhuis nog moet stemmen. Na indiening geeft **In afwachting van de andere ziekenhuizen** aan dat de stemming nog loopt. Bij de status **Resultaten beschikbaar** kunt u de vraag openen voor de gemiddelden, het doel, de openingsdatum van de beoordeling en de bronversie die toen is vastgelegd. Zo ziet u al in de uitnodigingenlijst welke actie mogelijk is. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 <a id="import-a-licensed-athena-dump"></a>
 

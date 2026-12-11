@@ -2,11 +2,14 @@
 
 import asyncio
 import base64
+import json
 import os
 import secrets
 import socket
 from pathlib import Path
+from unittest.mock import patch
 
+import httpx
 from django.conf import settings
 from django.db import connection
 from django.test import TransactionTestCase
@@ -149,6 +152,47 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
+            await self.check_citation_download(page, port)
+
+    async def check_citation_download(self, page, port):
+        source = {
+            "source": "pubmed",
+            "status": "ok",
+            "limit": 4,
+            "attempts": [
+                {
+                    "strategy": "precise",
+                    "query": '"polyp"[Title/Abstract]',
+                    "status": "ok",
+                    "count": 1,
+                }
+            ],
+            "publications": [
+                {
+                    "id": "pmid:123",
+                    "title": "Synthetic citation",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/123/",
+                }
+            ],
+        }
+        response = httpx.Response(
+            200,
+            json={"literature": [source]},
+            request=httpx.Request("POST", "http://knowledge/recommend"),
+        )
+        with patch(
+            "website.imaging_views.httpx.AsyncClient.post", return_value=response
+        ) as recommend:
+            await page.goto(f"http://alpha.localhost:{port}/modeles/?public_query=polyp")
+            await page.get_by_text("Stratégie de recherche", exact=True).click()
+            await expect(page.get_by_text('"polyp"[Title/Abstract]', exact=True)).to_be_visible()
+            async with page.expect_download() as downloading:
+                await page.get_by_role("link", name="Télécharger ces références (CSL-JSON)").click()
+            file = await downloading.value
+            self.assertEqual(file.suggested_filename, "aimer-pubmed.json")
+            records = json.loads((await file.path()).read_bytes())
+            self.assertEqual([record["id"] for record in records], ["pmid:123"])
+            recommend.assert_awaited_once()
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
