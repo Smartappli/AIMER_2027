@@ -41,6 +41,8 @@ L’adresse sert les fiches présentes dans le registre du déploiement. Après 
 
 Le propriétaire de l’établissement peut comparer un candidat à la référence du même examen ou au candidat d’une exécution antérieure. Le premier calcul demande les deux mesures de l’examen. Le second demande un précédent pour le même profil, le même site, le même appareil, la même métrique et la même politique de validation. Ces deux définitions sont des choix du projet. Les items 28 et 37 de CLAIM 2024 demandent de préciser les métriques et les résultats par partition des données. Le tableau nomme donc les quantités soustraites et identifie leurs en-têtes pour rendre le calcul lisible. [CLAIM 2024](https://rsna.github.io/claim/checklist.html) · [W3C WAI, tableaux avec en-têtes de lignes et de colonnes](https://www.w3.org/WAI/tutorials/tables/two-headers/)
 
+Le tableau ordonne les exécutions par date de création de la tâche et les départage par identifiant si deux dates coïncident. Lorsque des tâches tournent en parallèle, leur ordre de fin peut différer de cet ordre de création.
+
 ## Rejouer la recette
 
 1. Dans le [catalogue](../fr/knowledge.md), sélectionner la segmentation et rechercher `unet`. Repérer les trois tableaux de comparaison, suivre leur légende vers la page 7 des publications et rapprocher les valeurs des lignes des auteurs. Les [tests du catalogue](../../imaging/tests/test_metric_comparisons.py) vérifient aussi les fiches anciennes et les situations où les résultats doivent rester séparés.
