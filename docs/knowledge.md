@@ -189,7 +189,7 @@ Hospital members open **Scientific catalogue → Blinded recommendation evaluati
 
 Use an institutional Athena export that includes SNOMED CT. An administrator with the applicable rights downloads the ZIP to private storage. The import accepts the ZIP as delivered or a directory of extracted TSV files. It streams five OMOP CDM 5.4 vocabulary tables: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` and `CONCEPT_ANCESTOR`. It reads headers, validates the presence of a dated, active SNOMED vocabulary, records its release and SHA-256 fingerprint, and rebuilds the public-paper mentions in one PostgreSQL transaction. An error rolls back the replacement. Additional clinical and vocabulary tables in the export are outside this search schema. Source language identifiers remain in `omop.concept_synonym`. Language coverage depends on the export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED licensing](https://www.snomed.org/get-snomed)
 
-Supply independent `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_READER_PASSWORD`, `KNOWLEDGE_WRITER_PASSWORD`, `QDRANT_API_KEY` and `NEO4J_PASSWORD` values via the deployment environment. The knowledge services can start independently of the portal. Use the same Compose project name when starting the full workshop.
+Supply independent `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` and `NEO4J_PASSWORD` values via the deployment environment. The knowledge services can start independently of the portal. Use the same Compose project name when starting the full workshop.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

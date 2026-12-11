@@ -197,7 +197,7 @@ Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblind
 
 Gebruik een gelicentieerde Athena-export van de instelling die SNOMED CT bevat. Een bevoegde beheerder downloadt het ZIP-bestand naar afgeschermde opslag. De importeur leest het oorspronkelijke ZIP-bestand of een map met uitgepakte TSV-bestanden. Hij verwerkt vijf OMOP CDM 5.4-tabellen tijdens het inlezen: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` en `CONCEPT_ANCESTOR`. Hij leest de kolomkoppen, controleert of een gedateerde, actieve SNOMED-editie aanwezig is, legt de versie en SHA-256-hash vast en bouwt in één PostgreSQL-transactie de verwijzingen in publieke artikelen opnieuw op. Bij een fout wordt de transactie teruggedraaid. Andere klinische of terminologietabellen vallen buiten dit zoekschema. De oorspronkelijke taal-ID’s blijven in `omop.concept_synonym`. De beschikbare talen hangen af van de export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED-licentie](https://www.snomed.org/get-snomed)
 
-Stel afzonderlijke waarden in voor `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_READER_PASSWORD`, `KNOWLEDGE_WRITER_PASSWORD`, `QDRANT_API_KEY` en `NEO4J_PASSWORD` in de implementatieomgeving. De kennisdiensten kunnen onafhankelijk van het portaal starten. Gebruik dezelfde Compose-projectnaam als u de volledige werkplaats start.
+Stel afzonderlijke waarden in voor `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` en `NEO4J_PASSWORD` in de implementatieomgeving. De kennisdiensten kunnen onafhankelijk van het portaal starten. Gebruik dezelfde Compose-projectnaam als u de volledige werkplaats start.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index
