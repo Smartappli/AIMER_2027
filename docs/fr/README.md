@@ -16,7 +16,7 @@
 - [Trouver un modèle dans la littérature](knowledge.md). Vérifiez citations, populations étudiées, bases privées et comparaisons à l’aveugle.
 - [Lire les tableaux et les pages numérisées](pdf-extraction.md). Retrouvez la page, la ligne et la colonne d’une mesure publiée.
 - [Entraîner entre établissements](federation.md) et [comprendre la moyenne chiffrée](secure-aggregation.md). Déterminez qui peut lire les contributions individuelles.
-- [Comparer les performances dans le temps](benchmark.md). Suivez la segmentation, la classification, le dénombrement, la recherche et la détection d’empoisonnement.
+- [Comparer les performances dans le temps](benchmark.md). Suivez les résultats de classification, de comptage, de segmentation et de localisation, ainsi que ceux de la recherche documentaire et de la détection d’empoisonnement.
 - [Utiliser Orthanc](orthanc.md). Raccordez une source locale d’images médicales autorisée.
 
 ## Installer et exploiter le service

@@ -71,9 +71,9 @@ Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, 
 
 ## Lokale Generierung und private semantische Suche
 
-Beide Funktionen lassen sich unabhängig voneinander auf einem institutionellen Ollama-Server aktivieren. Setzen Sie `OLLAMA_URL` in Knowledge für MedGemma und `WORKSPACE_EMBEDDING_URL` im Portal für BGE-M3. Im selben Compose-Netzwerk können beide Adressen `http://ollama:11434` lauten. Planen Sie Speicherplatz und Arbeitsspeicher für die installierten Modelle ein.
+Lokale Textgenerierung und private semantische Suche lassen sich unabhängig voneinander auf einem institutionellen Ollama-Server aktivieren. Setzen Sie für die Textgenerierung `OLLAMA_URL` im Wissensdienst. Dieser verwendet standardmäßig `medgemma2:26b`. Für Embeddings mit BGE-M3 setzen Sie `WORKSPACE_EMBEDDING_URL` im Portal. Im selben Compose-Netzwerk können beide Adressen `http://ollama:11434` lauten. Planen Sie genügend Festplatten- und Arbeitsspeicher für die gewählten Modelle ein.
 
-Verwalten Sie den Workshop aus dem Stammverzeichnis des Repositorys, verwenden Sie durchgängig dasselbe Compose-Projekt und dieselbe Umgebungsdatei. Starten Sie Ollama, installieren Sie die gewünschten Modelle in dessen persistentem Volume und erstellen Sie die betroffenen Dienste für die geänderten Einstellungen neu. Laden Sie nur die Modelle für die aktivierten Funktionen herunter.
+Für den **Workshop aus dem Repository** führen Sie die folgenden Compose-Befehle im Projektstamm aus. Verwenden Sie durchgängig dasselbe Compose-Projekt und dieselbe Umgebungsdatei. Starten Sie Ollama, laden Sie die für Ihre aktivierten Funktionen benötigten Modelle in dessen persistentes Volume und erstellen Sie die betroffenen Dienste mit den geänderten Einstellungen neu.
 
 ```sh
 docker compose --profile local-generation up -d ollama
@@ -82,7 +82,7 @@ docker compose exec ollama ollama pull bge-m3:567m
 docker compose up -d --force-recreate knowledge portal
 ```
 
-Betreibt ein eigenständiges Krankenhaus Ollama selbst, setzen Sie die benötigten URLs in seiner `settings.env` auf `http://ollama:11434`. Führen Sie die folgenden Befehle im Repository mit dem Installationsverzeichnis des Krankenhauses aus. Das Installationsprogramm startet den Ollama-Dienst aus dem Profil und lädt die angegebenen Modelle in das Volume dieses Krankenhauses. Geben Sie für eine einzelne Funktion nur das zugehörige Modell an.
+Für ein **mit dem Installationsassistenten eingerichtetes Krankenhaus** mit eigenem Ollama-Dienst setzen Sie die benötigten URLs in der `settings.env` des Krankenhauses auf `http://ollama:11434`. Führen Sie die folgenden Befehle im Repository aus und geben Sie das Installationsverzeichnis des Krankenhauses an. Der Assistent startet den Ollama-Dienst aus dem Profil und lädt die angegebenen Modelle in das Volume des Krankenhauses. Bei nur einer aktivierten Funktion genügt das zugehörige Modell.
 
 ```sh
 uv run --locked python -m tools.install_hospital --directory /srv/aimer/north inference install medgemma2:26b bge-m3:567m
@@ -91,7 +91,7 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north up
 
 Bewahren Sie bei einem eigenständigen Krankenhaus die Einstellungen im Installationsverzeichnis auf. Wenden Sie Änderungen an Portal und Knowledge mit der Aktion **up** des Installationsprogramms an. Stellt ein anderes institutionelles Projekt Ollama bereit, verbinden Sie in der krankenhauseigenen `compose.local.yaml` nur die nutzenden Dienste mit dessen privatem Inferenznetzwerk. Belassen Sie Katalogdatenbank, Qdrant und Neo4j im eigenen Krankenhausnetzwerk. Installieren Sie die Modelle im Projekt, das Ollama betreibt. Bei der Host-Konfiguration für Knowledge und dem Projektnamen `aimer` heißt das Inferenznetzwerk `aimer_inference`.
 
-### Start prüfen und eine kalte Suche wiederholen
+### Modellstart prüfen und Suche nach einem Kaltstart wiederholen
 
 Sobald die HTTP-API erreichbar ist, kann der Katalog bereits während des Modellstarts Publikationen liefern. Prüfen Sie den Generierungsstatus im Knowledge-Container. Indexieren Sie vorhandene private Quellen nach den Migrationen und der Aktivierung der Embeddings im Portal.
 

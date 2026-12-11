@@ -6,13 +6,13 @@ Le workflow **Native platforms** lance un job **Workshop on …** pour chacun de
 
 | Runner | Architecture | Couverture du navigateur et de l’imagerie |
 | --- | --- | --- |
-| `ubuntu-26.04` | x86-64 | Chrome et suite complète d’imagerie sur CPU |
-| `ubuntu-26.04-arm` | ARM64 | Chromium de Playwright et suite complète d’imagerie sur CPU |
-| `macos-15` | ARM64 | Chrome et suite complète d’imagerie sur CPU |
-| `macos-15-intel` | x86-64 | Chrome et mesure native des ressources du worker |
-| `macos-26` | ARM64 | Chrome et suite complète d’imagerie sur CPU |
-| `macos-26-intel` | x86-64 | Chrome et mesure native des ressources du worker |
-| `windows-2025` | x86-64 | Chrome et suite complète d’imagerie sur CPU |
+| `ubuntu-26.04` | x86-64 | Chrome et sept modules de test d’imagerie sur CPU |
+| `ubuntu-26.04-arm` | ARM64 | Chromium de Playwright et sept modules de test d’imagerie sur CPU |
+| `macos-15` | ARM64 | Chrome et sept modules de test d’imagerie sur CPU |
+| `macos-15-intel` | x86-64 | Chrome et mesure des ressources du processus de calcul |
+| `macos-26` | ARM64 | Chrome et sept modules de test d’imagerie sur CPU |
+| `macos-26-intel` | x86-64 | Chrome et mesure des ressources du processus de calcul |
+| `windows-2025` | x86-64 | Chrome et sept modules de test d’imagerie sur CPU |
 
 ## Ce que vérifie chaque runner
 
@@ -22,7 +22,7 @@ Chaque job démarre PostgreSQL 19, compile liboqs, vérifie la cryptographie des
 
 - Ubuntu ARM installe Chromium avec Playwright et ses dépendances système. Les autres runners utilisent Chrome.
 - Les deux runners macOS Intel démarrent PostgreSQL 19 depuis la distribution universelle Postgres.app après vérification de son empreinte SHA-256. Le serveur écoute sur l’interface de bouclage, au port `55432`. Les runners Apple Silicon utilisent l’étape standard d’installation de PostgreSQL.
-- La version verrouillée de PyTorch fournit des paquets macOS pour Apple Silicon. Sur macOS Intel, le test installe la version verrouillée de `psutil` et vérifie la mesure des ressources du worker. Les cinq autres runners testent aussi la lecture d’images, l’entraînement, le comptage, les benchmarks, le matériel et la planification.
+- Les paquets macOS de la version de PyTorch retenue sont disponibles pour Apple Silicon. Sur les deux machines Intel, la CI installe la version de `psutil` du fichier de verrouillage et vérifie la mesure des ressources du processus de calcul. Les cinq autres machines exécutent sept modules sur CPU qui couvrent la lecture d’images, l’entraînement, le comptage, les benchmarks, le matériel et la planification. Le workflow [Imagerie](../../.github/workflows/imaging.yml) exécute la suite complète.
 
 ## Reproduire et interpréter un résultat
 

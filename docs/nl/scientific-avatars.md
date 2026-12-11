@@ -17,5 +17,5 @@ Open de **Wetenschappelijke catalogus** op uw dashboard. De zeven fictieve 3D-pr
 | Salma | Ziekenhuisapotheker |
 
 1. Kies een presentator en sla de keuze op. Gebruik de schuifregelaar om het 3D-borstbeeld te draaien. Probeer ook het [interactieve voorbeeld](https://smartappli.github.io/AIMER_2027/avatars/?lang=nl).
-2. Zoek in de catalogus en kies **Voorlezen**. Voor de eerste zoekopdracht hoort u een korte inleiding. **Stoppen** onderbreekt de lokale stem. De mond volgt de tekst en beschikbare woordtijdstippen. Bij verminderde beweging blijft het portret stil.
+2. Zoek in de catalogus en kies **Voorlezen**. Vóór de eerste zoekopdracht hoort u een korte inleiding. Kies **Stoppen** om het voorlezen te onderbreken. De mondbewegingen volgen de tekst en, als de spraakmotor die doorgeeft, de timing van de woorden. Bij de instelling voor minder beweging blijft het portret stil.
 3. Is voorlezen niet beschikbaar, installeer dan een lokale systeemstem voor de portaaltaal of lees de tekst op het scherm. Zonder WebGL verschijnt een stil portret. Voorlezen gebeurt op het apparaat zonder camera of microfoon. De keuze heeft geen invloed op rangschikking, citaten of geblindeerde evaluaties. [Zoeken en bewijs](knowledge.md)

@@ -4,7 +4,7 @@
 
 [English](../verification.md) · **Français** · [Nederlands](../nl/verification.md) · [Deutsch](../de/verification.md)
 
-Ce bilan couvre les vérifications des 8 et 9 décembre 2026 pour l’atelier de recherche européen. Tous les benchmarks et les essais sur trois hôpitaux ont utilisé des données synthétiques. Les chiffres bibliographiques correspondent au catalogue installé à cette date.
+Ce bilan couvre les vérifications des 8 et 9 décembre 2026 et l’essai de recherche à froid du 10 décembre. Les benchmarks et les essais sur trois hôpitaux ont utilisé des données synthétiques. Les chiffres bibliographiques correspondent au catalogue installé lors de la vérification.
 
 | Domaine | Ce qui a été vérifié |
 | --- | --- |
@@ -20,6 +20,8 @@ Ce bilan couvre les vérifications des 8 et 9 décembre 2026 pour l’atelier de
 | Suivi et garde des clés | Les propriétaires voient les ressources utilisées par leurs traitements et les actions enregistrées dans leur espace. Les tests couvrent le suivi MLflow et les traces Langfuse. Lors de l’essai local de recherche documentaire, Langfuse et la génération de texte étaient désactivés. Les dossiers médicaux utilisent AES-256-GCM, ML-KEM-768, HKDF-SHA-384 et ML-DSA-65. Un service de clés de test permet de vérifier la détection des modifications, l’isolement des équipes, la rotation, la révocation et la restauration des clés. [Suivi](observabilite.md) · [Chiffrement et signatures](architecture.md#how-medical-records-are-encrypted-and-signed) |
 
 Les tests des bases de connaissances privées vérifient les accès personnels et de groupe dans trois hôpitaux. Ils contrôlent aussi le retrait d’un membre, le filtrage des résultats dans PostgreSQL et Qdrant, l’exactitude des citations et le comportement de la recherche lorsque Qdrant est indisponible. [Bases de connaissances privées](knowledge.md#workspace-knowledge-bases)
+
+Le 10 décembre 2026, sur le portail actif de North Hospital, le dernier essai à froid sur CPU a affiché trois références en 0,91 s pour la question sur les ulcères en coloscopie. Aucune des études examinées ne permettait de recommander un modèle pour les ulcères. Le chargement du modèle a pris 42,90 s et le classement 7,8 s. La réponse complète est arrivée après 64,97 s, contre 170,73 s lors d’un essai précédent. Si le ticket de classement expire après 300 secondes, relancez la recherche pour en obtenir un nouveau. [Mesures du portail dans la PR nº 67](https://github.com/Smartappli/AIMER_2027/pull/67#issuecomment-7601123387)
 
 La [matrice des plateformes natives](native-platforms.md) indique les contrôles par architecture et la couverture de l’imagerie sur macOS Intel. L’exécution associée au commit de la PR donne les résultats actuels.
 

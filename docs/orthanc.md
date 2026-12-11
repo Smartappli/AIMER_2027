@@ -2,7 +2,11 @@
 
 **English** · [Français](fr/orthanc.md) · [Nederlands](nl/orthanc.md) · [Deutsch](de/orthanc.md)
 
-An institution owner can request an instance count from one DICOM instance or series in the hospital's Orthanc. Enable its exact tenant schema in ORTHANC_TENANTS (a comma-separated list). Set the corresponding worker's ORTHANC_TENANT, ORTHANC_URL, ORTHANC_USER and ORTHANC_PASSWORD_FILE. The Compose variables use prefixes such as ALPHA_ORTHANC_URL and ALPHA_ORTHANC_USER. Mount the service password read-only at /site/orthanc-password. Provide a trusted private CA with ORTHANC_CA_FILE where needed. Use a separate service identity and authorization boundary for each participating hospital or team.
+An institution owner can request an object count for one DICOM instance or a series in the hospital’s Orthanc server. Configure the connector on the hospital’s worker before submitting the first count.
+
+- Add its exact tenant schema to `ORTHANC_TENANTS`, a comma-separated list.
+- Set `ORTHANC_TENANT`, `ORTHANC_URL`, `ORTHANC_USER` and `ORTHANC_PASSWORD_FILE` on its worker. Compose uses a site prefix, for example `ALPHA_ORTHANC_URL` and `ALPHA_ORTHANC_USER`.
+- Mount the service password read-only at `/site/orthanc-password`. Use `ORTHANC_CA_FILE` if the server uses a private certificate authority. Give each hospital or team its own service identity and scope its access to the authorized resources.
 
 1. In the authenticated imaging workshop, select instance counting. Choose **DICOM instance** or **DICOM series** under **Orthanc**, then paste its 44-character Orthanc ID. Leave the file inputs empty.
 2. The portal stores the retrieval descriptor encrypted. The assigned hospital worker retrieves the authorized series metadata and DICOM instances over the Orthanc REST API. It names slices locally by index and removes its private temporary directory after the job. Raw PACS images stay on the hospital worker. The portal receives the encrypted counting result.

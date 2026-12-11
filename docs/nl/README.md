@@ -2,7 +2,7 @@
 
 [English](../README.md) · [Français](../fr/README.md) · **Nederlands** · [Deutsch](../de/README.md)
 
-**Nieuw in het atelier?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
+**Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
 ## Met beelden en modellen werken
 
@@ -16,7 +16,7 @@
 - [Een kandidaatmodel in de literatuur vinden](knowledge.md). Controleer citaten, populaties, privékennisbanken en geblindeerde vergelijkingen.
 - [Tabellen en gescande pagina’s lezen](pdf-extraction.md). Zoek een meting terug op pagina, rij en kolom.
 - [Samen trainen met andere instellingen](federation.md) en [versleutelde middeling begrijpen](secure-aggregation.md). Bekijk wie de afzonderlijke bijdragen kan lezen.
-- [Prestaties in de tijd vergelijken](benchmark.md). Volg segmentatie, classificatie, tellingen, zoekkwaliteit en detectie van modelvergiftiging.
+- [Prestaties in de tijd vergelijken](benchmark.md). Volg de kwaliteit van segmentatie, classificatie, tellingen, lokalisatie en zoekresultaten, en bekijk hoe goed het systeem modelvergiftiging herkent.
 - [Orthanc gebruiken](orthanc.md). Sluit een toegestane lokale bron van medische beelden aan.
 
 ## De dienst installeren en beheren

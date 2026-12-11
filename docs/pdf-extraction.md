@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/pdf-extraction.md) · [Nederlands](nl/pdf-extraction.md) · [Deutsch](de/pdf-extraction.md)
 
-The workshop uses PDFium for native passages and a separate Docling worker for scanned pages and reviewed evidence tables. The paired evaluation below informed this routing decision. [Article indexing](knowledge.md#watch-retrieve-and-index-research-pdfs)
+A searchable PDF and a scan of the same page can require different tools. The workshop uses PDFium to read the text layer and a separate Docling worker to process scans and check the tables cited in reviewed studies. The comparison below tests both tools on the same documents. [Article indexing](knowledge.md#watch-retrieve-and-index-research-pdfs)
 
 ## What was measured
 

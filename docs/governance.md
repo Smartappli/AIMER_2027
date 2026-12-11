@@ -2,11 +2,11 @@
 
 **English** · [Français](fr/governance.md) · [Nederlands](nl/governance.md) · [Deutsch](de/governance.md)
 
-**Intended use.** A hospital, research centre or university evaluates imaging models in a research study. The practice workshop uses deterministic geometric objects and invented scores. Release authorizes a research checkpoint to circulate within its study. A clinician must not use that decision to diagnose an individual or select treatment.
+Hospitals, research centres and universities use this workshop to evaluate imaging models in research studies. The practice exercises use deterministic geometric objects and invented scores. Releasing a checkpoint authorizes its use within the study. A clinician must not use that release decision to diagnose a patient or choose treatment.
 
 ## Applicability and evidence register
 
-Record the legal entity, Member State, role, intended use, applicable national rules, decision date and accountable signatory for each deployment. Retain the source revision, policy digests and evidence behind each decision. Reassess whenever an institution, supplier, dataset, intended purpose or delivery model changes.
+For each deployment, record who is legally responsible and who signed the decision. Include the legal entity, Member State, role, intended use, applicable national rules and decision date. Keep the source revision, policy digests and evidence with the decision. Reassess it when an institution, supplier, dataset, intended purpose or delivery model changes.
 
 | Framework | Applicability question | Evidence produced by the workshop | Accountable action outside the software |
 | --- | --- | --- | --- |

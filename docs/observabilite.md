@@ -15,7 +15,7 @@ uv run --locked --extra rag python tools/refresh_literature.py
 uv run --locked --extra rag python -m workshop_ml.catalog
 ```
 
-Local retrieval works offline. The catalogue, arXiv and PubMed agents run concurrently when live discovery is enabled. The evidence agent checks study findings and matches live publication IDs to catalogue citations. When both `OLLAMA_URL` and `OLLAMA_MODEL` are configured, the private generator can rank candidates from the retrieved evidence. The response reports whether it applied a validated selection. Clinical performance requires a separate evaluation on the intended population. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
+Catalogue search works offline. With live discovery enabled, the catalogue, arXiv and PubMed agents search in parallel. The evidence agent checks study findings and matches publication IDs across sources. Set `OLLAMA_URL` to enable local ranking with the default `medgemma2:26b` model. Set `OLLAMA_MODEL` to use another installed model. The response records whether the generator selected candidates with valid citations. Assess their performance on the intended population in a separate study. [Retrieval and OMOP vocabulary](knowledge.md#verify-a-running-search)
 
 ## Langfuse traces
 

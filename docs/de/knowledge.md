@@ -4,45 +4,45 @@
 
 [English](../knowledge.md) · [Français](../fr/knowledge.md) · [Nederlands](../nl/knowledge.md) · **Deutsch**
 
-Der Workshop beantwortet eine Frage zur Modellauswahl, indem er öffentliche Papiere findet und den zugeschriebenen Links zu installierten timm, SMP und Ultralytics Modellen folgt. Der Wissensdienst verfügt über eine eigene PostgreSQL 19 Datenbank. Es enthält Titel, Abstracts, Identifikatoren, Upstream-Attribution, verfügbare Wiederverwendungsinformationen, Modelle und Zitierbereiche. Qdrant enthält für jede Publikation einen UUID und einen dichten Vektor. Eine spezielle Neo4j Community-Datenbank speichert die Publikations- und Terminologiekanten, die für lokale GraphRAG verwendet werden. Die institutionellen Datenbanken und der medizinische Objektspeicher sind getrennt.
+Welche Modelle kommen für eine Studie infrage, und welche Publikation belegt den Einsatz? Der Katalog verknüpft öffentlich zugängliche Arbeiten mit den installierten Modellen von timm, SMP und Ultralytics. Der Wissensdienst verwaltet Titel, Abstracts, Kennungen, Quellen- und Lizenzangaben, Modelle und die Bedeutung jedes Literaturverweises in einer eigenen PostgreSQL-19-Datenbank. Qdrant speichert pro Publikation eine UUID und einen dichten Vektor. Eine eigene Neo4j-Community-Datenbank bildet die Beziehungen zwischen Publikationen und Fachbegriffen für lokales GraphRAG ab. Die Datenbanken der Einrichtungen und der Speicher für medizinische Objekte werden getrennt betrieben.
 
 <a id="choosing-models-for-a-study"></a>
 
-## Auswahl von Modellen für eine Studie
+## Modelle für eine Studie auswählen
 
-Öffnen Sie **Wissenschaftlichen Katalog** und beschreiben Sie, was Sie messen möchten. Wählen Sie die Aufgabe, das Bildformat und die verfügbaren Anmerkungen aus. Geben Sie zum Beispiel *Welche Modelle könnten kolorektale Polypen auf Koloskopiebildern segmentieren?*, Segmentierung, 2D- und Pixelmasken auswählen und optional `polyp segmentation colonoscopy` für die öffentliche Literaturentdeckung genehmigen. Eine Modellkennung ist optional.
+Öffnen Sie den **Wissenschaftlichen Katalog** und beschreiben Sie Ihr Studienziel. Für die Frage *Welche Modelle könnten kolorektale Polypen auf Koloskopiebildern segmentieren?* wählen Sie Segmentierung, 2D-Bilder und Pixelmasken. Für die öffentliche Literaturrecherche können Sie zusätzlich `polyp segmentation colonoscopy` freigeben. Eine Modellkennung ist optional.
 
-**Modelle zum Vergleich** zeigen bis zu drei Kandidaten mit einer überprüften Studie für das genaue Katalogmodell. Für das obige Beispiel haben sowohl U-Net als auch U-Net++ eine veröffentlichte CVC-ColonDB Bewertung. Seine 380 Bilder stammen aus 15 Sequenzen. Die Quelle dokumentiert einen ausgehaltenen Datensatz. Die Unabhängigkeit zwischen Krankenhäusern erfordert weitere Beweise. Öffnen Sie die verknüpfte Passage, um die Population und die eigenen Metriken jedes Modells zu überprüfen. [Bewertete Studie, PDF](https://arxiv.org/pdf/2006.11392v4#page=7)
+Unter **Modelle zum Vergleich** erscheinen bis zu drei Kandidaten, für deren konkretes Katalogmodell eine geprüfte Studie vorliegt. Im Beispiel wurden U-Net und U-Net++ auf CVC-ColonDB untersucht. Der Datensatz umfasst 380 Bilder aus 15 Sequenzen. Die Publikation dokumentiert einen für die Auswertung zurückgehaltenen Datensatz. Ob die Ergebnisse auf eine andere Klinik übertragbar sind, bedarf weiterer Belege. Öffnen Sie die verlinkte Textstelle, um Population und Kennzahlen beider Modelle zu prüfen. [Ausgewertete Studie, Seite 7](https://arxiv.org/pdf/2006.11392v4#page=7)
 
-Die Leseperspektive verändert die Folgefrage und hebt ein Feld aus derselben Studie hervor. Ärzte sehen die Bevölkerung, Forscher sehen die externe Validierung und Datenanalysten sehen die gemeldeten Metriken. Die Ansicht des Studienteams hebt Anmerkungen hervor. Die vollständige Beweiskarte bleibt in jeder Ansicht verfügbar. Klassifikationsstudien auf ImageNet und Nachweisstudien auf PASCAL VOC tragen ihre ursprünglichen Populationsetiketten.
+Die gewählte Perspektive bestimmt die Anschlussfrage und hebt ein Feld derselben Studie hervor. In der klinischen Perspektive steht die Studienpopulation im Vordergrund, in der Forschung die externe Validierung und in der Datenanalyse die berichteten Kennzahlen. Für Studienteams werden die Annotationen hervorgehoben. Die vollständige Studienkarte ist in jeder Ansicht verfügbar. Bei Klassifikationsstudien mit ImageNet und Detektionsstudien mit PASCAL VOC bleibt die ursprüngliche Datenbasis angegeben.
 
-| Phase | Was die Werkstatt liefert |
+| Schritt | Ergebnis im Workshop |
 | --- | --- |
-| Klärung der Aufgabe | Fragen in Englisch, Französisch, Niederländisch oder Deutsch prüfen, ob Pixelmasken, Bildbeschriftungen oder per-instance Boxen oder Polygone vorhanden sind. Ein unbekannter Annotationstyp ergibt eine vorläufige Shortlist. Ein inkompatibler Typ liefert eine Klärung. |
-| Abrufstudien | Die lokale Suche akzeptiert die vollständige Forschungsfrage. PubMed sucht genehmigte Begriffe in Titeln und Abstracts. arXiv sucht sie in Abstracts. Jeder Agent kann ein leeres Ergebnis einmal erweitern. Private Quellen verwenden ihre eigene zugriffsgesteuerte Passage-Suche. |
-| Vergleichen Sie Kandidaten | Der optionale lokale Generator verwendet eine aufgabenspezifische Vergleichsaufforderung mit bereitgestellten öffentlichen Aufzeichnungen. Der Server überprüft die angegebenen Identifikatoren. Ein Shortlist-Eintrag erfordert eine modellgebundene, überprüfte Studie. Anerkannte Fachbegriffe werden mit der überprüften Population und den Anmerkungen abgeglichen. Nicht anerkannte Themen und unübertroffene Populationen können immer noch Bibliographie für die Untersuchung zurückgeben. |
+| Aufgabe klären | Fragen auf Englisch, Französisch, Niederländisch oder Deutsch klären, ob Pixelmasken, Bildklassen, Objektbegrenzungsrahmen oder Polygone vorliegen. Bei unbekanntem Annotationstyp ist die Auswahlliste vorläufig. Passen die Annotationen nicht zur Aufgabe, bittet das Portal um Klärung. |
+| Studien finden | Die lokale Suche verarbeitet die vollständige Forschungsfrage. PubMed sucht freigegebene Begriffe in Titeln und Abstracts, arXiv in Abstracts. Bleibt die Suche eines Agenten ohne Treffer, darf er sie einmal erweitern. Für private Quellen gilt die separate Passagensuche mit Zugriffsprüfung. |
+| Modelle vergleichen | Der optionale lokale Generator vergleicht die bereitgestellten öffentlichen Nachweise passend zur Aufgabe. Der Server prüft die genannten Kennungen. Für einen Modellvorschlag ist eine geprüfte Studie zum konkreten Modell erforderlich. Bei erkannten Fachbegriffen werden Population und Annotationen abgeglichen. Auch bei unbekannten Themen oder abweichender Population kann das Portal Literatur für die weitere Recherche liefern. |
 
-Die Präsentationen teilen eine Evidenzpolitik. Ein Papier, das in Live-Entdeckungen gefunden wurde, tritt in die Leseliste ein. Ein überprüfter Link zwischen Modell und Studie ist erforderlich, bevor seine Ergebnisse einen Kandidaten unterstützen können. Sieben überprüfte Modell-Studienpaare decken derzeit vier Modelle ab. Die Shortlist drückt die Eignung für einen Forschungsvergleich aus. Seine Ordnung begründet keine Überlegenheit gegenüber einer neuen Kohorte.
+Für alle Ansichten gelten dieselben Anforderungen an die Belege. Ein Treffer aus der Live-Recherche erscheint zunächst auf der Leseliste. Erst wenn die Zuordnung zwischen Studie und Modell geprüft ist, können die Ergebnisse einen Modellvorschlag stützen. Sieben geprüfte Modell-Studien-Paare decken derzeit vier Modelle ab. Die Reihenfolge kennzeichnet Kandidaten für einen Vergleich in der Forschung. Welches Modell bei einer neuen Kohorte besser abschneidet, muss die Studie zeigen.
 
 <a id="profile-the-input-data-on-site"></a>
 
-### Profil der Eingabedaten vor Ort
+### Eingabedaten vor Ort beschreiben
 
-Bereiten Sie ein lokales Manifest mit einer `cases` Liste vor. Jeder Fall hat einen relativen `image` Pfad und optional eine `mask`, eine Bildebene `label` oder eine `planes` Liste von Referenzfeldern im [Vergleichs-Benchmarkformat](benchmark.md#evaluate-a-private-dataset). Führen Sie diesen Befehl in der Bildgebungsumgebung aus und fügen Sie das Ergebnis JSON dem wissenschaftlichen Katalogformular bei.
+Erstellen Sie ein lokales Manifest mit der Liste `cases`. Jeder Fall enthält einen relativen `image`-Pfad. Optional sind eine `mask`, eine Klasse für das gesamte Bild (`label`) oder Referenzrahmen je Ebene (`planes`) im [Format für den Zählbenchmark](benchmark.md#evaluate-a-private-dataset). Führen Sie den folgenden Befehl in der Bildgebungsumgebung aus und fügen Sie die erzeugte JSON-Datei dem Katalogformular bei.
 
 ```sh
 uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > input-profile.json
 ```
 
-Der Site-Profiler misst Bildzahlen, Format, Breitenbereiche, Höhe und Schichtzahl, Annotationsabdeckung und Bild-Maskenrasterausrichtung. Es verwendet die gleichen Bildleser und Ausrichtungsprüfung als Segmentierungstraining. Die hochgeladene Zusammenfassung akzeptiert nur das versionierte Schema und die numerischen Aggregate. Das Portal sendet das abgeleitete Bildformat, die Annotationskategorie und den Bewertungsstatus an den Katalog. Ein gemischtes Format, unvollständige Referenzetiketten oder falsch ausgerichtete Masken veranlassen zu einer Datenüberprüfung, bevor Schulungskandidaten vorgeschlagen werden. Klassennamen, Pfade, Pixel und DICOM Identifikatoren bleiben vor Ort. Die Richtigkeit der Etiketten und die Unabhängigkeit der Kohorte erfordern eine separate Bewertung.
+Das lokale Profiling erfasst Bildanzahl, Format, Spannweiten der Breite, Höhe und Schichtzahl sowie Abdeckung durch Annotationen und Ausrichtung von Bildern und Masken. Es nutzt dieselben Leser und Ausrichtungsprüfungen wie das Segmentierungstraining. Beim Upload akzeptiert das Portal nur das versionierte Schema mit numerischen Aggregaten. An den Katalog gehen das abgeleitete Bildformat, die Annotationskategorie und der Prüfstatus. Gemischte Formate, unvollständige Referenzannotation oder verschobene Masken lösen eine Aufforderung zur Datenprüfung aus. Klassennamen, Pfade, Pixel und DICOM-Kennungen bleiben vor Ort. Korrektheit der Annotationen und Unabhängigkeit der Kohorte müssen gesondert beurteilt werden.
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
-## Beobachten, Abrufen und Indexieren PDFs
+## Neue Publikationen verfolgen, PDFs abrufen und indexieren
 
-PDFium indexiert zuerst nativen Text. Docling behandelt verdächtige Scans und die Tabellen, die von Studienbeweiskarten zitiert werden. [PDF-Extraktionsbewertung](pdf-extraction.md)
+PDFium indexiert zuerst den eingebetteten Text. Docling verarbeitet Seiten, bei denen ein Scan vermutet wird, und Tabellen, auf die geprüfte Studienkarten verweisen. [Vergleich der PDF-Extraktion](pdf-extraction.md)
 
-Der optionale `literature-watch` Dienst unterhält eine gemeinsame Bibliothek wiederverwendbarer wissenschaftlicher PDFs. Es läuft einmal beim Start und dann standardmäßig täglich. Konfigurieren Sie `LITERATURE_OBJECT_ACCESS_KEY` und `LITERATURE_OBJECT_SECRET_KEY` für den dedizierten RustFS Dienst. Setzt `UNPAYWALL_EMAIL` auf einen institutionellen Kontakt, um DOI Fallback zu ermöglichen. Das Portal verwendet seinen eigenen Mitgliedschafts-Check, um archiviert zu dienen PDFs.
+Der optionale Dienst `literature-watch` pflegt eine gemeinsame Bibliothek wiederverwendbarer wissenschaftlicher PDFs. Er läuft beim Start und anschließend standardmäßig einmal täglich. Konfigurieren Sie `LITERATURE_OBJECT_ACCESS_KEY` und `LITERATURE_OBJECT_SECRET_KEY` für den eigenen RustFS-Dienst. Hinterlegen Sie als `UNPAYWALL_EMAIL` einen institutionellen Kontakt, um bei Bedarf über die DOI nach einer offenen Fassung zu suchen. Vor der Auslieferung eines archivierten PDFs prüft das Portal die Mitgliedschaft.
 
 ```sh
 docker compose --profile literature-watch up -d --build knowledge knowledge-rustfs literature-watch document-indexer
@@ -51,27 +51,27 @@ docker compose logs literature-watch document-indexer
 
 | Agent | Eingabe und Übergabe |
 | --- | --- |
-| Literaturuhr | Sucht die letzten arXiv und PubMed-Ergebnisse nach den konfigurierten öffentlichen Themen. Bis zu vier Ergebnisse pro Anbieter und Thema treten in eine PostgreSQL Warteschlange ein, die durch Veröffentlichung ID eingegeben wird. Die Standardthemen umfassen Segmentierung, Klassifizierung und Zählen. |
-| Artikelabruf | Prüft versionierte arXiv Lizenzmetadaten oder löst einen PMID zum offiziellen PMC Open Data-Datensatz auf. A DOI kann zusätzliche offene Kopien über Unpaywall finden. Der Agent holt PDF Bytes über HTTPS, speichert sie unter ihrem SHA-256 Digest in RustFS und zeichnet die Quelle URL und den Lizenznachweis auf. |
-| Artikelindexierung | Lesen Sie die gespeicherten Bytes, überprüfen Sie den Digest und extrahieren Sie Text in einem begrenzten Teilprozess. PostgreSQL speichert Passagen mit Seitenzahlen. Qdrant indexiert Passagevektoren unter der aktiven Katalogprojektion. Katalog-Rekonstruktionen machen zuvor indizierte Dokumente für eine Reindexierung geeignet. |
-| Docling Seitenverarbeitung | Wählt nur in der Warteschlange stehende Seiten aus dem nativen Index aus. Tesseract erholt Text auf Rasterseiten. Der Tabellenleser überprüft die gedruckte Tabellennummer, den metrischen Wert, die Modellzeile, die Spaltenüberschrift und ein beliebiges Kohortenetikett mit der überprüften Ausgabe. Eine fehlgeschlagene Seite kann unabhängig wiederholt werden. |
+| Literaturüberwachung | Sucht in den neuesten Ergebnissen von arXiv und PubMed nach den konfigurierten öffentlichen Themen. Bis zu vier Treffer je Dienst und Thema gelangen mit ihrer Publikationskennung in eine PostgreSQL-Warteschlange. Standardthemen sind Segmentierung, Klassifikation und Zählung. |
+| Artikelabruf | Prüft die Lizenzmetadaten der arXiv-Version oder ermittelt anhand der PMID den offiziellen Datensatz in PMC Open Data. Über DOI und Unpaywall lassen sich weitere offene Fassungen finden. Der Agent lädt das PDF über HTTPS, speichert es unter seiner SHA-256-Prüfsumme in RustFS und dokumentiert Quell-URL und Lizenznachweis. |
+| Artikelindexierung | Liest die gespeicherte Datei, prüft die Prüfsumme und extrahiert den Text in einem ressourcenbegrenzten Unterprozess. PostgreSQL speichert die Textstellen mit Seitenangabe, Qdrant die zugehörigen Vektoren für die aktive Katalogprojektion. Nach einem Neuaufbau des Katalogs können bereits erfasste Dokumente erneut indexiert werden. |
+| Seitenverarbeitung mit Docling | Verarbeitet einzelne Seiten aus der Warteschlange des nativen Indexers. Tesseract erkennt Text auf Rasterseiten. Der Tabellenleser gleicht Tabellennummer, Wert, Modellzeile, Spaltenüberschrift und gegebenenfalls Kohortenbezeichnung mit der geprüften Ausgabe ab. Bei einem Fehler kann die betroffene Seite einzeln erneut verarbeitet werden. |
 
-Öffnen Sie **Studiennachweise → Gemeldete Metriken**, um die physische Seite, gedruckte Tabellennummer, Zeile und Spalte für jede Metrik zu überprüfen. Koordinaten beginnen bei eins und enthalten Kopfzeilen. Die Zelle verlinkt auf die ursprüngliche Seite. Eine Docling Bestätigung erfordert eine exakte Übereinstimmung mit den SHA-256 und Tabellenkoordinaten der überprüften Ausgabe. Mehrdeutige Zellen behalten ihr überprüftes Zitat bei und erhalten ein Überprüfungsflag. Gewöhnliche OCR Passagen sind in den Forschungsergebnissen PDF markiert.
+Unter **Studiennachweise → Berichtete Kennzahlen** finden Sie zu jeder Kennzahl die PDF-Seite, die gedruckte Tabellennummer sowie Zeile und Spalte. Die Zählung beginnt bei eins und schließt Kopfzeilen ein. Über die Zelle gelangen Sie zur Originalseite. Für eine Bestätigung durch Docling müssen SHA-256-Prüfsumme und Tabellenkoordinaten exakt mit der geprüften Ausgabe übereinstimmen. Bei mehrdeutigen Zellen bleibt das geprüfte Zitat erhalten und die Zelle wird zur Nachprüfung markiert. Normale OCR-Textstellen sind in den PDF-Suchergebnissen gekennzeichnet.
 
-Die Uhr steht auch in der Warteschlange der überprüften Publikation IDs für den lizenzierten Erwerb. Für eine autorisierte lokale Kopie einer überprüften Ausgabe überprüft der folgende Befehl seine Tabellen und speichert nur die metrischen Beobachtungen in PostgreSQL. Das Local PDF bleibt außerhalb des gemeinsamen Volltextarchivs.
+Die Literaturüberwachung stellt auch die Kennungen bereits geprüfter Publikationen für den lizenzkonformen Abruf in die Warteschlange. Wenn eine autorisierte lokale Kopie der geprüften Ausgabe vorliegt, kontrolliert der folgende Befehl deren Tabellen. Er speichert nur die Beobachtungen zu den Kennzahlen in PostgreSQL. Die lokale PDF-Datei bleibt außerhalb des gemeinsamen Volltextarchivs.
 
 ```sh
 docker compose --profile literature-watch run --rm -v "/site/papers:/papers:ro" document-indexer \
   python -m workshop_ml.pdf_enrichment --evidence-pdf /papers/article.pdf
 ```
 
-Das Arbeiterbild enthält englische, französische, niederländische und deutsche OCR Daten. Setzt `DOCLING_OCR_LANGUAGES` auf eine kommagetrennte Untermenge von `eng,fra,nld,deu`. Vorhandene native und textlose Datensätze werden im nächsten Indexierungszyklus erneut besucht. `kb.pdf_enrichment` verfolgt jede ausstehende Seite und ihren letzten Fehler. `kb.metric_extraction` zeichnet jede Zellüberprüfung nach Dokumentenverdau und Koordinaten auf. [Überarbeitete metrische Definitionen](../../imaging/evidence/study-cards.json)
+Das Worker-Image enthält OCR-Daten für Deutsch, Englisch, Französisch und Niederländisch. Mit `DOCLING_OCR_LANGUAGES` wählen Sie eine kommagetrennte Teilmenge von `eng,fra,nld,deu`. Bereits erfasste Dokumente mit oder ohne eingebetteten Text werden im nächsten Indexierungslauf erneut betrachtet. `kb.pdf_enrichment` erfasst ausstehende Seiten und den jeweils letzten Fehler. `kb.metric_extraction` dokumentiert jede Zellprüfung anhand der Dokumentprüfsumme und der Koordinaten. [Geprüfte Kennzahlendefinitionen](../../imaging/evidence/study-cards.json)
 
-Setzen Sie `LITERATURE_WATCH_TOPICS` auf kommagetrennte öffentliche Keywords und `LITERATURE_WATCH_INTERVAL` auf Sekunden. Die suche ist begrenzt last-result monitoring. Führen Sie einen einzelnen Zyklus mit `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --topic "polyp segmentation" --limit 4`. `LITERATURE_LIVE=0` pauses acquisition. Bereits indexierte Passagen bleiben lokal durchsuchbar.
+Tragen Sie die öffentlichen Suchbegriffe kommagetrennt in `LITERATURE_WATCH_TOPICS` ein und das Prüfintervall in Sekunden in `LITERATURE_WATCH_INTERVAL`. Die Überwachung erfasst eine begrenzte Auswahl neuer Treffer. Mit `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --topic "polyp segmentation" --limit 4` starten Sie einen einzelnen Durchlauf. `LITERATURE_LIVE=0` pausiert den Abruf. Bereits indexierte Passagen bleiben lokal durchsuchbar.
 
-Die automatische Shared-Library-Richtlinie akzeptiert Kopien CC0 CC BY und CC BY-SA. Der Resolver validiert Ziele HTTPS und leitet sie gegen konfigurierte wissenschaftliche Hosts um. Fügen Sie bei Bedarf einen institutionellen Repository-Host durch `LITERATURE_PDF_HOSTS` hinzu. Eine Publisher-Anmeldeseite oder eine ungelöste DOI lässt den Artikel auf Zugriff warten. Der Dienst wiederholt fehlende Kopien nach sieben Tagen und vorübergehende Ausfälle nach einer Stunde, wenn der nächste Zyklus läuft. Jeder Mitarbeiter sperrt eine Warteschlangenreihe auf einmal. Die Warteschlange behält ihre Übergabe zwischen den Neustarts bei [arXiv Lizenzierung](https://info.arxiv.org/help/license/index.html) · [PMC-Vertrieb und Lizenzen](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/) · [Unpaywall DOI-Service](https://unpaywall.org/products/api)
+Für die automatische Aufnahme in die gemeinsame Bibliothek sind Kopien unter CC0, CC BY und CC BY-SA zugelassen. Der Abrufdienst prüft HTTPS-Ziele und Weiterleitungen gegen die konfigurierten wissenschaftlichen Hosts. Einen institutionellen Repository-Host können Sie bei Bedarf in `LITERATURE_PDF_HOSTS` ergänzen. Führt der Link zu einer Verlagsanmeldung oder lässt sich die DOI nicht auflösen, bleibt der Abruf offen. Für fehlende Kopien ist nach sieben Tagen, bei vorübergehenden Fehlern nach einer Stunde ein neuer Versuch im nächsten Zyklus möglich. Jeder Worker sperrt jeweils einen Warteschlangeneintrag. Der Bearbeitungsstand bleibt über Neustarts erhalten. [arXiv-Lizenzen](https://info.arxiv.org/help/license/index.html) · [Verteilung und Lizenzen bei PMC](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/) · [Unpaywall](https://unpaywall.org/products/api)
 
-Suchen Sie im Katalog nach einem Thema und öffnen Sie **Pässe aus der Forschungsbibliothek PDF**. Jeder Auszug zeigt seine Quellseite und einen Link zum archivierten PDF. Überprüfen Sie das Studiendesign, bevor Sie eine Modell-Studienkarte erstellen. PDF Keywords allein legen niemals eine Annotation-Methode, eine Performance-Metrik oder externe Validierung für ein Modell fest. Ein PDF ohne extrahierbaren Text ist gekennzeichnet `no_text`. Zurück nach oben RustFS Eimer, PostgreSQL und Qdrant gemeinsam. Betreiber können den Fortschritt in PostgreSQL überprüfen.
+Suchen Sie im Katalog nach einem Thema und öffnen Sie **Passagen aus der wissenschaftlichen PDF-Bibliothek**. Jeder Auszug nennt die Seite und verlinkt auf das archivierte PDF. Prüfen Sie vor dem Anlegen einer Studienkarte das Studiendesign. Aus Schlüsselwörtern allein lassen sich weder Annotationsverfahren noch Kennzahlen oder eine externe Validierung des Modells ableiten. PDFs ohne extrahierbaren Text tragen den Status `no_text`. Sichern Sie RustFS-Bucket, PostgreSQL und Qdrant gemeinsam. Den Bearbeitungsstand können Sie in PostgreSQL abfragen.
 
 ```sql
 SELECT status, count(*) FROM kb.literature_watch GROUP BY status ORDER BY status;
@@ -80,14 +80,14 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 <a id="workspace-knowledge-bases"></a>
 
-## Arbeitsbereich Wissensdatenbanken
+## Wissensbasen im Arbeitsbereich
 
 Melden Sie sich auf der Subdomain Ihres Krankenhauses oder Teams an und öffnen Sie **Wissenschaftlicher Katalog → Wissensbasen des Arbeitsbereichs**. Jedes Mitglied kann eine Wissensbasis mit der Sichtbarkeit **Persönlich** oder **Gruppe** erstellen. Nur der Ersteller hat Zugriff auf eine persönliche Wissensbasis. Für eine Gruppenbasis wählt der Ersteller die Leser aus den aktiven Mitgliedern des Arbeitsbereichs aus. Nur der aktuelle Eigentümer kann eine Wissensbasis mit der Sichtbarkeit **Gesamter Arbeitsbereich** erstellen und verwalten. Alle Mitglieder können sie lesen. Wer zwei Krankenhäusern angehört, hat in jedem eigene Wissensbasen und Zugriffsrechte.
 
 1. Legen Sie beim Erstellen den Namen und die Sichtbarkeit fest. Bei einer Gruppenbasis kann der Ersteller unter **Einstellungen der Wissensbasis → Lesezugriff für Gruppenmitglieder** jederzeit Leser hinzufügen oder entfernen. Nach dem Speichern gilt die Änderung beim nächsten Öffnen der Basis, beim Lesen einer Quelle oder bei einer Suche.
-2. Verwenden Sie ** Forschungsquelle hinzufügen **, um einen Titel und Forschungstext einzugeben, den Sie teilen dürfen. Jede Quelle akzeptiert bis zu 16,000 Zeichen und 64 Passagen. Verwenden Sie einen nicht identifizierenden Titel. Der institutionelle Umschlag bindet das unveränderliche Gremium an seinen Mieter, seine Wissensbasis und sein Dokument UUID. Das Verschieben des Ciphertexts in eine andere Basis ungültig macht die Verifizierung. PostgreSQL speichert den Geheimtext neben Quellmetadaten. Geben Sie die gleichen institutionellen Schlüssel an, die für medizinische Objekte verwendet werden, bevor Sie Quellen hinzufügen. [Verschlüsselung und Signaturverifizierung](architecture.md#how-medical-records-are-encrypted-and-signed)
+2. Wählen Sie **Forschungsquelle hinzufügen**. Geben Sie einen Titel ohne personenbezogene Angaben und Forschungstext ein, den Sie teilen dürfen. Pro Quelle sind bis zu 16.000 Zeichen und 64 Passagen möglich. Die institutionelle Verschlüsselung bindet den unveränderlichen Text an Mandant, Wissensbasis und Dokument-UUID. Beim Kopieren des verschlüsselten Texts in eine andere Basis schlägt die Prüfung fehl. PostgreSQL speichert den verschlüsselten Text mit den Quellenmetadaten. Richten Sie vor dem Hinzufügen von Quellen dieselben institutionellen Schlüssel ein wie für medizinische Objekte. [Verschlüsselung und Signaturprüfung](architecture.md#how-medical-records-are-encrypted-and-signed)
 3. Stellen Sie eine private Frage in der Wissensbasis oder wählen Sie die Basis im wissenschaftlichen Katalog aus. Das Portal führt die Ranglisten für Wörter, Zeichentrigramme und, sofern aktiviert, semantische Treffer mit BGE-M3 zusammen. Der lokale Embedding-Server erhält die Frage oder den Quelltitel und die zu indexierende Passage. Qdrant speichert Vektoren mit 1.024 Dimensionen, deren Koordinaten mit dem Schlüssel der Wissensbasis transformiert werden. Die Antwort zitiert bis zu drei Sätze aus Quellen, auf die der Leser Zugriff hat.
-4. Öffnen Sie ein Zitat, um den Text zu verifizieren. Quellen- und Suchanfragen überprüfen sowohl die aktuelle Mietermitgliedschaft als auch den Basiszugriff. Mit dem Entzug wird eine Quelle sofort aus Lesungen, Zitaten und der Wortsuche entfernt. Eine nicht verfügbare Qdrant lässt die Wortsuche verfügbar. Ausstehende Vektor-Schreiben und -Bereinigungen können durch Ausführen `python manage.py sync_workspace_knowledge` im Portal wiederholt werden. Verwendung `--rebuild` nach Wiederherstellung der privaten Vektorsammlung. Entfernen Sie eine leere Basis, nachdem ihre Auszahlungen verarbeitet wurden.
+4. Öffnen Sie ein Zitat und vergleichen Sie es mit dem Quelltext. Bei jedem Quellenabruf und jeder Suche prüft das Portal die aktuelle Mitgliedschaft im Mandanten und das Leserecht für die Wissensbasis. Eine zurückgezogene Quelle verschwindet sofort aus Leseansicht, Zitaten und Wortsuche. Bei einem Qdrant-Ausfall funktioniert die Wortsuche weiterhin. Führen Sie im Portal `python manage.py sync_workspace_knowledge` aus, um ausstehende Vektoren zu schreiben und zurückgezogene Einträge zu bereinigen. Verwenden Sie nach dem Wiederherstellen der privaten Vektorsammlung `--rebuild`. Eine leere Basis lässt sich entfernen, sobald alle zurückgezogenen Einträge bereinigt sind.
 
 Gruppenleser können die Wissensbasis durchsuchen und zitierte Quellen öffnen. Der Ersteller verwaltet die Leserliste, fügt Quellen hinzu oder zieht sie zurück und kann den Zugriff auch während einer Sitzung entziehen. Jede weitere Anfrage prüft die gespeicherten Rechte, auch beim Aufruf eines direkten Zitatlinks. Bearbeiten Sie die Leserliste auf der Subdomain des Krankenhauses oder Teams, dem die Wissensbasis gehört.
 
@@ -97,16 +97,16 @@ Qdrant speichert undurchsichtige Quellen- und Passagenkennungen, Zugriffsbereich
 
 <a id="how-retrieval-works"></a>
 
-## Wie Retrieval funktioniert
+## Wie der Katalog Quellen findet
 
-Das [Wissenschaftliches Suchfeld](architecture.md#scientific-search-and-evidence) zeigt, wie die lokalen Geschäfte, die beiden öffentlichen Agenten und der optionale private Generator zu einer Antwort beitragen.
+Die [Architektur der Literatursuche](architecture.md#scientific-search-and-evidence) zeigt, wie die lokalen Datenbanken, die beiden öffentlichen Suchdienste und der optionale lokale Generator zu einer Antwort beitragen.
 
-1. Ein Architekturname wird direkt auf den installierten Modellkatalog aufgelöst. Für ein Forschungsthema ordnet PostgreSQL Titel und Abstracts mit Volltextsuche. Qdrant sucht den gleichen Korpus mit Cosinusähnlichkeit. Latente semantische Indexierung lernt eine 64-dimensionale Basis (oder weniger Dimensionen für einen kleinen Korpus) aus diesen Papieren. Es läuft lokal und benötigt keine externen Einbettungsnachweise.
-2. Mit einem installierten Vokabular löst der Retriever normalisierte Phrasen, Synonyme und Codes auf OMOP. Neo4j führt einen parametrisierten Cypher-Traversal aus. Ein Pfad kann einer direkten Erwähnung, einem unmittelbaren SNOMED CT Nachkommen oder einer aktiven `Maps to` Beziehung folgen. Es folgt dann dem Zitat des Papiers zum Modell. Die Antwort zeigt die Veröffentlichung, den Quell- und Zielcode, die Beziehungs- und Vokabularfreigabe. Eine Erwähnung beschreibt den Text in einem Papier. Lesen Sie den Kontext, bevor Sie ihn als Beweis interpretieren.
-3. Reziprokale Rangfusion kombiniert lexikalische, Vektor- und Graphenergebnisse. Der Graph bietet einen lokalen, inspizierbaren Pfad für entitätszentrierte Fragen. Zusammenfassungen der globalen Gemeinschaft würden sich mit einer anderen Frage befassen, wie z. B. Themen in allen Papieren. Der aktuelle Benchmark bewertet die Abrufung für einzelne Forschungsfragen. [Microsoft GraphRAG Abfragemodi](https://microsoft.github.io/graphrag/query/overview/) · [Qdranten-Hybridsuche](https://qdrant.tech/documentation/search/hybrid-queries/)
+1. Bei einem Architekturnamen sucht das Portal direkt im installierten Modellkatalog. Bei einem Forschungsthema durchsucht PostgreSQL Titel und Abstracts per Volltextsuche. Qdrant ordnet dieselben Publikationen nach Kosinusähnlichkeit. Die latente semantische Indexierung bestimmt aus den Texten eine Basis mit 64 Dimensionen, bei kleineren Korpora auch weniger. Die Berechnung läuft lokal ohne Zugangsdaten für einen externen Embedding-Dienst.
+2. Ist ein Vokabular installiert, ordnet der Dienst normalisierte Ausdrücke, Synonyme und Codes den OMOP-Konzepten zu. Eine parametrisierte Cypher-Abfrage in Neo4j verfolgt direkte Erwähnungen, unmittelbare Unterbegriffe aus SNOMED CT oder aktive `Maps to`-Beziehungen und anschließend die Zitation vom Artikel zum Modell. Die Antwort nennt Publikation, Ausgangs- und Zielcode, Beziehung und Vokabularversion. Ob eine Erwähnung einen Studienbefund stützt, lässt sich erst im Zusammenhang beurteilen.
+3. Die reziproke Rangfusion führt Treffer aus Volltext-, Vektor- und Graphensuche zusammen. Bei einer Frage zu einem bestimmten Begriff lässt sich der lokale Pfad im Graphen nachvollziehen. Für eine Übersicht über gemeinsame Themen aller Publikationen wären übergreifende Zusammenfassungen nötig. Der Benchmark misst den Abruf für einzelne Forschungsfragen. [GraphRAG-Abfragemodi](https://microsoft.github.io/graphrag/query/overview/) · [Hybridsuche mit Qdrant](https://qdrant.tech/documentation/search/hybrid-queries/)
 4. Der Katalogagent läuft neben separaten LangChain Retrieval-Agenten für arXiv und PubMed. Jeder öffentliche Agent kann ein leeres erfolgreiches Ergebnis einmal erweitern, indem er arXiv abstrakte Syntax oder PubMed Title/Abstract Syntax verwendet. Jeder hat eine 16-Sekunden-Gesamtfrist. Der Evidenzagent überprüft die Studienergebnisse mit der versionierten Quelldatei. Wenn eine aktuelle Suche keine überprüften Ergebnisse enthält, sucht der Katalog nach kuratierten Studien und priorisiert verifizierte Karten. Öffentliche Entdeckungen erscheinen unter ihrem Anbieter mit kanonischen Links.
 
-Der Evidenzagent kennzeichnet ein Katalog-Zitat, wenn die Live-Suche dasselbe arXiv ID oder PMID von seinem Anbieter zurückgibt. Dies zeigt, wie die Publikation gefunden wurde. Validierungsnachweise stammen aus der Bevölkerung und die Ergebnisse sind in der Studienkarte dokumentiert. Ein neu entdecktes Papier erfordert einen kuratierten Modelllink, bevor es eine Empfehlung unterstützen kann.
+Findet die Live-Suche dieselbe arXiv-ID oder PMID wie der Katalog, kennzeichnet der Evidenzagent die Fundstelle. Die Kennung belegt den Suchweg. Für die Eignung des Modells zählen die untersuchte Population und die in der Studienkarte belegten Ergebnisse. Neu entdeckte Arbeiten benötigen eine geprüfte Modellzuordnung, bevor sie eine Empfehlung stützen.
 
 ### Automatische Agentenauswahl
 
@@ -122,9 +122,9 @@ Das Zeitlimit gilt pro Kataloganfrage. Bei `warming` erscheint die verfügbare L
 
 <a id="verify-a-running-search"></a>
 
-## Überprüfen Sie eine laufende Suche
+## Eine Suche im laufenden System prüfen
 
-Melden Sie sich in einer Krankenhaus-Subdomain an und öffnen Sie **Wissenschaftlichen Katalog **. Wählen Sie **Segmentation** und geben Sie `polyp segmentation` in **Public research keywords** ein. Um die gleiche Antwort zu überprüfen, öffnen Sie eine Python-Shell im laufenden Dienst mit `docker compose -p aimer -f compose.knowledge.yaml exec knowledge python` und geben Sie dieses Beispiel ein.
+Melden Sie sich auf der Subdomain Ihrer Klinik an und öffnen Sie den wissenschaftlichen Katalog. Wählen Sie **Segmentierung** und geben Sie unter **Öffentliche Suchbegriffe für die Forschung** `polyp segmentation` ein. Für einen direkten Vergleich mit der API öffnen Sie mit `docker compose -p aimer -f compose.knowledge.yaml exec knowledge python` eine Python-Shell im laufenden Dienst und führen das folgende Beispiel aus.
 
 ```python
 import httpx
@@ -142,76 +142,82 @@ print([(source["source"], source["status"], len(source["publications"])) for sou
 print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"]["candidates"]])
 ```
 
-| Antwortfeld | Auslegung |
+| Antwortfeld | Bedeutung |
 | --- | --- |
-| `advice` | `candidates` `provisional`, `needs_annotations` oder `insufficient_evidence` sowie die Folgefrage und zitierte Studien. |
-| `catalog_status` | `ok` bedeutet PostgreSQL beantwortet. Das Ergebnis kann Null-Matching-Modelle enthalten. |
-| `vector_status` | `ready` bedeutet den dichten Zweig abgeschlossen. `not_requested` ist normal für direkte Modell-Lookups. Wenn Qdrant nicht verfügbar ist, behält der Dienst PostgreSQL Ergebnisse und verfügbare Ontologiepfade. |
-| `graph_status` | `ready` bezeichnet eine veröffentlichte Ontologie-Traversal. `no_match` bedeutet, dass das Vokabular keinen übereinstimmenden aktiven Begriff enthielt. `pending`, `no_vocabulary` und `unavailable` bezeichnen separate Betriebsbedingungen. |
-| `literature` | Jeder Live-Anbieter meldet `ok`, `busy`, `unavailable` oder `local_only`. Eine leere Liste wird erwartet, wenn die Live-Suche deaktiviert ist oder kein öffentliches Thema angefordert wurde. |
+| `advice` | Meldet `candidates`, `provisional`, `needs_annotations` oder `insufficient_evidence` und enthält die Rückfrage und die zitierten Studien. |
+| `catalog_status` | Bei `ok` hat PostgreSQL geantwortet. Auch dann kann die Suche ohne passenden Modelltreffer enden. |
+| `vector_status` | Bei `ready` ist die Vektorsuche abgeschlossen. Direkte Modellabfragen benötigen sie nicht und melden `not_requested`. Fällt Qdrant aus, bleiben die Ergebnisse aus PostgreSQL und die verfügbaren Ontologiepfade erhalten. |
+| `graph_status` | Bei `ready` konnte die Suche den veröffentlichten Ontologiegraphen durchlaufen. Bei `no_match` enthält das Vokabular keinen passenden aktiven Begriff. `pending`, `no_vocabulary` und `unavailable` unterscheiden einen ausstehenden Aufbau, ein fehlendes Vokabular und einen nicht verfügbaren Graphen. |
+| `literature` | Jeder abgefragte Literaturdienst meldet `ok`, `busy`, `unavailable` oder `local_only`. Ohne Live-Suche oder öffentliches Suchthema ist eine leere Liste zu erwarten. |
 | `generation_status` | `warming` bedeutet, dass das Modell startet oder eine Rangfolge im Hintergrund berechnet wird. Bei `applied` hat der Server die Auswahl validiert. `no_selection` behält die Literaturliste nach einer leeren Auswahl bei. `disabled` bezeichnet die deaktivierte Generierung und `unavailable` einen fehlgeschlagenen Versuch. `not_requested` gilt für KAG und Anfragen ohne einzuordnende Kandidaten. |
 
-Verblendete Vergleiche und Benchmark-Läufe erfordern die angeforderten Abrufmethoden. Ein Qdrant Ausfall während einer aktuellen Abfrage verhindert, dass der Dienst einen reduzierten Vergleich unter dem Namen der vollständigen Methode erstellt. Überprüfen Sie für die Telemetrie die Trace unabhängig in Ihrem konfigurierten Langfuse Projekt. [Spurkonfiguration](observabilite.md#langfuse-traces)
+Verblindete Vergleiche und Benchmarks benötigen alle für die jeweilige Methode vorgesehenen Suchverfahren. Fällt Qdrant bei einer thematischen Suche aus, erstellt der Dienst keinen Vergleich mit eingeschränkter Suche unter dem Namen der vollständigen Methode. Die zugehörigen Traces können Sie getrennt davon in Ihrem Langfuse-Projekt prüfen. [Langfuse konfigurieren](observabilite.md#langfuse-traces)
 
 <a id="input-and-output-safeguards"></a>
 
-## Input- und Output-Schutzmaßnahmen
+## Schutz von Eingaben und Ausgaben
 
-Das Portal sendet eine CSRF-protected POST zur Suche. Der Wissensdienst validiert Feldnamen, Typen, Längen, normalisierten Text und aufgezählte Auswahlmöglichkeiten, bevor er Tools aufruft oder mit dem Tracing beginnt. Es lehnt doppelte Schlüssel, übergroße Anfragen und erkennbare Identifikatoren wie E-Mail-Adressen ab. Benutzer sollten nur Forschungsdeskriptoren eingeben. Pattern matching kann nicht feststellen, dass der klinische freie text anonymisiert wurde.
+Das Portal sendet Suchanfragen per CSRF-geschütztem POST. Bevor der Wissensdienst Werkzeuge aufruft oder die Ablaufverfolgung startet, prüft er Feldnamen, Datentypen, Längen, normalisierten Text und zulässige Auswahlwerte. Doppelte Schlüssel, zu große Anfragen und erkennbare personenbezogene Angaben wie E-Mail-Adressen führen zur Ablehnung. Geben Sie nur Forschungsbegriffe ein. Anhand von Textmustern lässt sich keine Anonymisierung klinischer Freitexte nachweisen.
 
-Nur Phrasen, die vollständig aus anerkannten wissenschaftlichen Begriffen bestehen, können die öffentlichen Literaturdienste erreichen. Eine Phrase, die einen unbekannten Begriff enthält, bleibt im lokalen Abruf. Modellnamen und lokale `q` Werte bleiben lokal. Eine Empfehlung ohne öffentliche Keywords kann ein vordefiniertes öffentliches Thema für ihre Aufgabe verwenden. Set `LITERATURE_LIVE=0` für den Offline-Betrieb. Bei RAG wählt der lokale Generator Modell- und Publikationskennungen aus den gefundenen Belegen, bei CAG Passagenkennungen aus dem öffentlichen Leitfaden. Der Server liefert die angezeigte Anleitung und löst Links auf. Langfuse zeichnet Bühnenzeiten, Zählungen, Quellstatus und öffentliche Identifikatoren auf.
+Nur Suchausdrücke, die vollständig aus freigegebenen wissenschaftlichen Begriffen bestehen, können die öffentlichen Literaturdienste erreichen. Enthält ein Ausdruck einen unbekannten Begriff, wird er ausschließlich lokal gesucht. Modellnamen und der Inhalt des lokalen Felds `q` bleiben im Haus. Ohne öffentliche Suchbegriffe kann der Dienst ein vordefiniertes öffentliches Thema für die gewählte Aufgabe verwenden. Für den Offlinebetrieb setzen Sie `LITERATURE_LIVE=0`.
+
+Bei RAG wählt der optionale Generator Modell- und Publikationskennungen aus den gefundenen Belegen, bei CAG Passagenkennungen aus dem öffentlichen Leitfaden. Der Server stellt den angezeigten Text bereit und löst die Verweise auf. Langfuse protokolliert die Dauer der einzelnen Schritte, Anzahlen, den Status der Quellen und öffentliche Kennungen.
 
 <a id="study-evidence"></a>
 
 ## Studiennachweise
 
-Erweitern Sie **Studienergebnisse** unter einer Publikation, um Anmerkungen, Population, berichtete Metriken und externe Validierung für genau dieses Modell und diese Studie zu sehen. Jeder gemeldete Fund verlinkt auf eine kurze Quellenpassage, Publikationsversion und PDF Seite. Die erste Veröffentlichung enthält sieben überprüfte Modell-Studienpaare aus fünf Papieren. Es enthält separate Datensätze in demselben Papier und separate Modellergebnisse für den gleichen Datensatz. Eine nicht überprüfte Beziehung oder ein undokumentiertes Feld wird explizit markiert. Ein Benchmark für einen unsichtbaren Datensatz legt nur den in seiner Quelle beschriebenen Umfang fest.
+Öffnen Sie unter einer Publikation **Studienbelege**. Für genau dieses Modell und diese Studie finden Sie dort die Annotationen, die untersuchte Population, die berichteten Kennzahlen und Angaben zur externen Validierung. Jede belegte Angabe verweist auf einen kurzen Textauszug, die Publikationsversion und die PDF-Seite. Die erste Version enthält sieben geprüfte Modell-Studien-Paare aus fünf Publikationen. Sie unterscheidet mehrere Datensätze innerhalb einer Publikation ebenso wie die Ergebnisse verschiedener Modelle auf demselben Datensatz. Ungeprüfte Zusammenhänge und undokumentierte Angaben sind gekennzeichnet. Bei einem bislang ungesehenen Datensatz gilt die Aussage nur in dem Umfang, den die Quelle belegt.
 
-Um eine weitere Studie zu kuratieren, fügen Sie die Publikationsversion, Seitenlokatoren, kurze Auszüge, genaues Katalogmodell, Studienkennung und vier Felder zu `imaging/evidence/study-cards.json` hinzu. Verwenden Sie `null` für ein Feld, das in den überprüften Passagen fehlt. Bauen Sie den Katalog mit `python -m workshop_ml.catalog` in der Wissensumgebung neu auf. PostgreSQL bindet jede Karte an ihr Modell und ihre Veröffentlichung und nimmt sie in den Katalog-Fingerabdruck auf. Zum Beispiel identifizieren die CVC-ColonDB Karten die separaten U-Net und U-Net++ Baseline Zeilen. [PraNet, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+Wenn Sie eine Studie aufnehmen, ergänzen Sie in `imaging/evidence/study-cards.json` die Publikationsversion, Seitenangaben, kurzen Auszüge, das genaue Katalogmodell, die Studienkennung und die vier Nachweisfelder. Tragen Sie `null` ein, wenn die geprüften Passagen keine Angabe enthalten. Bauen Sie den Katalog anschließend in der Knowledge-Umgebung mit `python -m workshop_ml.catalog` neu auf. PostgreSQL verknüpft jede Studienkarte mit Modell und Publikation und bezieht sie in den Katalogfingerabdruck ein. Die Karten zu CVC-ColonDB verweisen beispielsweise auf unterschiedliche Tabellenzeilen für die Referenzergebnisse von U-Net und U-Net++. [PraNet, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
 <a id="three-hospital-blinded-evaluation"></a>
 
-## Drei-Krankenhaus verblindet Auswertung
+## Verblindeter Vergleich in drei Kliniken
 
-In der zentralen Django-Administration öffnen Sie **Blinded Recommendation Evaluations**, wählen Sie **Add** aus, geben Sie Forschungsschlüsselwörter und eine Aufgabe ein und wählen Sie drei verschiedene Krankenhäuser aus. Ein Panel friert bis zu drei Kandidaten pro Methode in einem PostgreSQL Snapshot ein. Der Vergleich verwendet lokale lexikalische und vektorielle Abrufung für eine Liste und graphengestützte Abrufung mit Evidenzüberprüfung der Studie für die andere. Das Panel speichert die Source Edition und beide Kandidatenlisten. Live-Entdeckungen und optional generierte Rankings sind von diesem Vergleich ausgeschlossen.
+Öffnen Sie in der zentralen Django-Verwaltung **Verblindete Bewertungen von Empfehlungen** und wählen Sie **Hinzufügen**. Geben Sie Forschungsbegriffe und eine Aufgabe ein und wählen Sie drei verschiedene Kliniken. Für jeden Vergleich hält ein PostgreSQL-Snapshot bis zu drei Kandidaten je Methode fest. Eine Liste beruht auf lokaler Wort- und Vektorsuche, die andere auf graphengestützter Suche mit Prüfung der Studienbelege. Gespeichert werden die Quellversion und beide Listen. Ergebnisse der Live-Suche und optional erzeugte Rangfolgen gehen nicht in diesen Vergleich ein.
 
-Krankenhausmitglieder öffnen **Wissenschaftlicher Katalog → Verblendete Empfehlungsbewertungen** auf ihrer eigenen Subdomain. Jedes Krankenhaus sieht A und B in einer stabilen, randomisierten Reihenfolge. Die drei Zuweisungen beinhalten beide möglichen Aufträge. Reviewer sehen Modellnamen, Studien und Passagen. Sie bewerten Relevanz und Evidenzunterstützung von 1 bis 5. Jedes Krankenhaus und jeder Rezensent kann einmal pro Panel einreichen. Nach der dritten Einreichung sieht jedes teilnehmende Krankenhaus die Methoden und ihre Durchschnittswerte. Diese Werte messen die Bewertung der Empfehlungen durch die Gutachter.
+Öffnen Sie auf der Subdomain Ihrer Klinik im wissenschaftlichen Katalog **Verblindete Bewertungen von Empfehlungen**. Die Listen A und B erscheinen für jede Klinik in einer zufällig zugewiesenen, dann festen Reihenfolge. Über die drei Kliniken hinweg kommen beide Reihenfolgen vor. Die Prüfenden sehen Modellnamen, Studien und Textpassagen. Sie bewerten auf einer Skala von 1 bis 5, wie relevant und wie gut belegt die Empfehlungen sind. Pro Vergleich ist nur eine Abgabe je Klinik und je prüfender Person möglich. Nach der dritten Abgabe können alle drei Kliniken die Methoden und deren mittlere Bewertungen einsehen.
 
 <a id="import-a-licensed-athena-dump"></a>
 
-## Importieren Sie eine lizenzierte Athena Dump
+## Einen lizenzierten Athena-Datenexport importieren
 
-Verwenden Sie einen institutionellen Athena-Export, der SNOMED CT umfasst. Ein Administrator mit den entsprechenden Rechten lädt das ZIP zur privaten Speicherung herunter. Der Import akzeptiert die ZIP als geliefert oder ein Verzeichnis der extrahierten TSV Dateien. Es werden fünf OMOP CDM 5.4 Vokabulartabellen zusammengestellt: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` und `CONCEPT_ANCESTOR`. Es liest Header, validiert das Vorhandensein eines datierten, aktiven SNOMED Vokabulars, zeichnet seine Veröffentlichung und SHA-256 Fingerabdruck auf und baut die Erwähnungen in einer PostgreSQL Transaktion wieder auf. Ein Fehler rollt den Ersatz zurück. Zusätzliche klinische und Vokabulartabellen im Export befinden sich außerhalb dieses Suchschemas. Sprachidentifikatoren bleiben in `omop.concept_synonym`. Die Sprachabdeckung hängt vom Export ab. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [Lizenzierung SNOMED](https://www.snomed.org/get-snomed)
+Sie benötigen einen institutionellen Athena-Export mit SNOMED CT. Eine berechtigte Person lädt das ZIP-Archiv in einen geschützten Speicher. Der Import verarbeitet das Originalarchiv oder ein Verzeichnis mit entpackten TSV-Dateien. Er liest fünf Vokabulartabellen aus OMOP CDM 5.4 ein: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` und `CONCEPT_ANCESTOR`.
 
-Liefern Sie unabhängige `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` Werte über die Bereitstellungsumgebung. Die Wissensdienste können unabhängig vom Portal starten. Verwenden Sie den gleichen Compose-Projektnamen, wenn Sie den vollständigen Workshop starten.
+Der Import prüft die Spaltenüberschriften und das Vorhandensein eines datierten, aktiven SNOMED-Vokabulars. In einer PostgreSQL-Transaktion protokolliert er Version und SHA-256-Fingerabdruck und baut die Verweise auf Begriffe in öffentlichen Publikationen neu auf. Bei einem Fehler bleibt der bisherige Stand erhalten. Andere klinische Tabellen und Vokabulartabellen aus dem Export gehören nicht zum Suchschema. Die Sprachkennungen bleiben in `omop.concept_synonym` erhalten. Welche Sprachen abgedeckt sind, hängt vom Export ab. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED-Lizenz](https://www.snomed.org/get-snomed)
+
+Hinterlegen Sie für `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` jeweils ein eigenes Geheimnis in der Bereitstellungsumgebung. Die Wissensdienste können ohne das Portal starten. Verwenden Sie beim späteren Start des gesamten Workshops denselben Compose-Projektnamen.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index
 ```
 
-Der Knowledge API, Graph Indexer, PostgreSQL, Qdrant und Neo4j verwenden die Restart Policy `unless-stopped`. Verwenden Sie nach einem Docker-Neustart `docker compose -p aimer -f compose.knowledge.yaml ps`, um ihren Status zu überprüfen und wiederholen Sie den [Laufende Suchüberprüfung](#verify-a-running-search), um zu bestätigen, dass der veröffentlichte Katalog und die Ontologie verfügbar sind.
+Für die Knowledge-API, den Graph-Indexer, PostgreSQL, Qdrant und Neo4j gilt die Neustartrichtlinie `unless-stopped`. Prüfen Sie nach einem Docker-Neustart mit `docker compose -p aimer -f compose.knowledge.yaml ps` den Zustand der Dienste. Wiederholen Sie anschließend die [Testsuche](#verify-a-running-search), um sicherzugehen, dass Katalog und Ontologie wieder erreichbar sind.
 
-Für ein einzelnes eingehendes Archiv ist `ATHENA_EXPORT_DIR` auf ein vorhandenes Verzeichnis zu setzen (z. B. `D:/OMOP` unter Windows). Der Importeur führt es schreibgeschützt ein, wartet auf einen Stable ZIP mit einem lesbaren Zentralverzeichnis, validiert die Eingabe während des Streamings und verlässt sie nach dem Import. Bewahren Sie nur das beabsichtigte ZIP in diesem Posteingang auf. Führen Sie den gleichen Befehl mit `--force-recreate athena-import` für eine nachfolgende Freigabe aus.
+Setzen Sie `ATHENA_EXPORT_DIR` auf ein vorhandenes Verzeichnis, etwa `D:/OMOP` unter Windows. Legen Sie dort nur das zu importierende ZIP-Archiv ab. Der Importdienst bindet das Verzeichnis schreibgeschützt ein. Er wartet, bis sich die Datei nicht mehr ändert und ihr ZIP-Zentralverzeichnis lesbar ist. Beim Einlesen prüft er das Archiv. Nach erfolgreichem Import beendet sich der Dienst. Führen Sie für die nächste Vokabularversion denselben Befehl mit `--force-recreate athena-import` aus.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml --profile vocabulary up -d athena-import
 docker compose -p aimer -f compose.knowledge.yaml logs -f athena-import
 ```
 
-Um eine explizite Datei oder ein extrahiertes Verzeichnis im Mount auszuwählen, führen Sie den Importer direkt aus.
+Sie können den Importdienst auch direkt mit dem Pfad zu einer bestimmten Datei oder zu einem entpackten Verzeichnis im eingebundenen Volume starten.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml run --rm athena-import python -m workshop_ml.terminology /athena/vocabulary.zip
 docker compose -p aimer -f compose.knowledge.yaml exec knowledge-postgres psql -U aimer_knowledge -c 'SELECT version, imported_at, fingerprint FROM kb.vocabulary_release'
 ```
 
-Bewahren Sie die Archiv- und Datenbank-Backups im lizenzierten Speicher auf. Größe des PostgreSQL Datenvolumens für die unkomprimierten Tabellen, Indizes WAL und den temporären Speicherplatz. Container-Häfen sind intern. Verwenden Sie ein geschütztes Netzwerk und verschlüsselte Verbindungen für die Bereitstellung von Cross-Hosts. Für einen Katalogumbau führen Sie `python -m workshop_ml.catalog` im Wissenscontainer aus. Die Veröffentlichung wechselt nach Vektor-Upload und Metadatenvalidierung zur neuen Qdrant Sammlung. Die vorherige Sammlung bleibt durch bereits laufende Anfragen lesbar. Sowohl PostgreSQL als auch Qdrant zusammen. Betreiber können ersetzte oder unterbrochene `aimer_papers_*` Sammlungen entfernen, nachdem sie den aktiven Namen in `kb.catalog` bestätigt, die Leser entleert und ein Backup verifiziert haben.
+Bewahren Sie Archiv und Datenbanksicherungen in einem für diese Lizenz zugelassenen Speicher auf. Planen Sie für das PostgreSQL-Datenvolume Platz für unkomprimierte Tabellen, Indizes, Write-Ahead-Log (WAL) und temporäre Dateien ein. Die Containerports sind intern. Für den Betrieb auf mehreren Rechnern benötigen Sie ein geschütztes Netz und verschlüsselte Verbindungen.
+
+Bauen Sie den Katalog bei Bedarf im Knowledge-Container mit `python -m workshop_ml.catalog` neu auf. Erst nach dem Hochladen der Vektoren und dem Prüfen der Metadaten schaltet der Dienst auf die neue Qdrant-Sammlung um. Bereits laufende Anfragen können die bisherige Sammlung zu Ende lesen. Sichern Sie PostgreSQL und Qdrant gemeinsam. Bevor Sie abgelöste oder unvollständige `aimer_papers_*`-Sammlungen entfernen, prüfen Sie den aktiven Namen in `kb.catalog`, warten Sie das Ende laufender Lesezugriffe ab und prüfen Sie die Sicherung.
 
 <a id="neo4j-projection-and-recovery"></a>
 
-## Neo4j Projektion und Erholung
+## Neo4j-Projektion und Wiederherstellung
 
-Der `knowledge-graph-index` Service versöhnt den Katalog und die Vokabular-Fingerabdrücke einmal pro Minute. Es veröffentlicht nur den Graphen, der vom Artikelkorpus benötigt wird. Modell-, Papier- und Konzeptknoten verfügen über editionsspezifische Identifikatoren. `CITES` und `MENTIONS` verbinden die Beweise und `HAS_CHILD` und `MAPS_TO` unterstützen eine One-Hop-Erweiterung. Mapping-Gültigkeitsdaten und aktive Konzeptprüfungen gelten zum Abfragezeitpunkt. PostgreSQL liefert Namen, Zitierumfang und Freigabeinformationen.
+Der Dienst `knowledge-graph-index` gleicht einmal pro Minute die Fingerabdrücke von Katalog und Vokabular ab. Er veröffentlicht nur den Teil des Graphen, den der Artikelbestand benötigt. Modell-, Publikations- und Begriffsknoten haben je Edition eigene Kennungen. `CITES` und `MENTIONS` verknüpfen die Nachweise. Mit `HAS_CHILD` und `MAPS_TO` kann die Suche einer Beziehung zum nächsten Knoten folgen. Die Abfrage prüft die Gültigkeitsdaten der Zuordnungen und ob die Begriffe aktiv sind. PostgreSQL liefert Namen, Art der Literaturverweise und Versionsangaben.
 
 ```mermaid
 flowchart LR
@@ -221,13 +227,13 @@ flowchart LR
     Source["Quelle"] -->|MAPS_TO| Concept
 ```
 
-Der Dienst schreibt eine neue Neo4j Edition, überprüft jede Charge und veröffentlicht dann seine ID in `kb.graph_release`. Ein unterbrochener Build lässt die letzte veröffentlichte Ausgabe intakt. Der Retriever verwendet eine Edition nur, wenn beide Fingerabdrücke übereinstimmen. Wenn es anhängig oder nicht verfügbar ist, wird der API Bericht `graph_status` und mit PostgreSQL und Qdrant fortgesetzt. Direkte Modell-Lookups benötigen das Diagramm nicht. Benutze `docker compose exec knowledge python -m workshop_ml.graph`, um dich sofort zu versöhnen. Halten Sie das Datenvolumen von Neo4j privat. Ein fehlender Neo4j Band kann aus einem wiederhergestellten PostgreSQL Katalog und Vokabular regeneriert werden. Alte Ausgaben können nach dem Auslaugen der Leser und dem Überprüfen ausgemustert werden `kb.graph_release`. [Neo4j Query API](https://neo4j.com/docs/query-api/current/query/)
+Der Dienst schreibt eine neue Edition in Neo4j, prüft jeden Datenblock und veröffentlicht anschließend die Editionskennung in `kb.graph_release`. Bei einem unterbrochenen Aufbau bleibt die zuletzt veröffentlichte Edition verfügbar. Die Suche verwendet sie nur, wenn beide Fingerabdrücke übereinstimmen. Ist die passende Edition noch im Aufbau oder nicht verfügbar, meldet die API dies in `graph_status` und sucht mit PostgreSQL und Qdrant weiter. Direkte Modellabfragen kommen ohne den Graphen aus. Mit `docker compose exec knowledge python -m workshop_ml.graph` starten Sie den Abgleich sofort. Schützen Sie das Neo4j-Datenvolume. Es lässt sich aus einem wiederhergestellten PostgreSQL-Katalog samt Vokabular neu aufbauen. Entfernen Sie ältere Editionen erst, wenn alle laufenden Lesezugriffe beendet sind und Sie `kb.graph_release` geprüft haben. [Neo4j Query API](https://neo4j.com/docs/query-api/current/query/)
 
 <a id="compare-retrieval-over-time"></a>
 
-## Vergleichen Sie Retrieval im Laufe der Zeit
+## Suchqualität im Zeitverlauf vergleichen
 
-Die Bildgebung CI veröffentlicht `benchmark-recherche/run.json` per Commit. Es enthält Recall@5, Reziproker Rang, Per-Query IDs und Latenz, den Corpus-Fingerabdruck und die Vokabularfreigabe. Die Integrations-Suite verwendet fünf öffentliche bibliographische Urteile und drei fabrizierte Terminologiefälle für Synonym, Hierarchie und Mapping Traversal. Verwenden Sie genehmigte, unabhängige Urteile von jeder Institution, um die Verwendung klinischer Forschung zu bewerten. Führen Sie für einen installierten Katalog einen Benchmark mit Ihren eigenen JSON Fällen aus dem Imaging-Verzeichnis aus.
+Die Bildgebungs-CI veröffentlicht je Commit `benchmark-recherche/run.json`. Die Datei enthält Recall@5, reziproken Rang, Trefferkennungen und Laufzeit je Anfrage, den Fingerabdruck des Korpus und die Vokabularversion. Die Integrationstests nutzen fünf öffentliche bibliografische Relevanzurteile und drei synthetische Terminologiefälle für Synonyme, Hierarchien und Zuordnungen. Für eine Bewertung der klinischen Forschungspraxis benötigen Sie von jeder Einrichtung unabhängige, genehmigte Relevanzurteile. Für einen installierten Katalog können Sie den Benchmark im Verzeichnis `imaging/` mit eigenen JSON-Testfällen ausführen.
 
 ```sh
 uv run --locked --extra rag python -m benchmarks.retrieval --cases benchmarks/retrieval_reference.json
@@ -236,9 +242,9 @@ Das Artefakt `benchmark-knowledge-routing` umfasst zwölf Szenarien auf Englisch
 
 <a id="updating-the-timm-bibliography"></a>
 
-## Aktualisierung der timm Bibliographie
+## Literaturangaben für timm aktualisieren
 
-Wenn eine Abhängigkeits-Pull-Anfrage die timm Version ändert, führen Sie Folgendes in `imaging/` aus. Vergeben Sie die aktualisierten Beweisdateien auf dem gleichen Zweig wie Pin und Lockfile. Die Aktualisierung liest die verschlagwortete Upstream-Dokumentation, löst neu zitierte arXiv Papiere und behält den verifizierten Publisher DOIs für Architekturen wie TinyNeXt bei. CI baut den Katalog offline und prüft, ob jedes installierte Modell ein Zitat hat.
+Ändert ein Pull Request die timm-Version, führen Sie die folgenden Befehle in `imaging/` aus. Übernehmen Sie die aktualisierten Nachweisdateien in denselben Branch wie Versionsvorgabe und Lockdatei. Die Aktualisierung liest die Dokumentation der jeweiligen Upstream-Version, ermittelt neu zitierte arXiv-Artikel und übernimmt verifizierte Verlags-DOIs für Architekturen wie TinyNeXt. Die CI baut den Katalog offline und prüft, ob jedes installierte Modell einen Literaturverweis hat.
 
 ```sh
 uv sync --locked --extra rag --python 3.15.2

@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/federation.md) · [Nederlands](nl/federation.md) · [Deutsch](de/federation.md)
 
-The workshop offers independent fine-tuning, successive training and Flower federated averaging. Each owner authorizes local training. The site worker reads annotations from its own mounted directory.
+Hospitals can fine-tune separate copies of the same model, pass one checkpoint from site to site, or average local updates with Flower. In all three modes, each owner authorizes training at their site and the worker reads annotations from its local mount.
 
 The [architecture guide](architecture.md#cross-institution-training-and-release) maps the roles of the portal, the site workers and the three independent model evaluators.
 
@@ -10,7 +10,7 @@ The [architecture guide](architecture.md#cross-institution-training-and-release)
 
 1. Train a segmentation or counting model in the imaging workshop. A completed federated segmentation run can also be the starting model. A counting report contains detections and cannot serve as a checkpoint.
 2. Open **Cross-institution studies → Share a trained model**. Choose the starting checkpoint, training mode and poisoning-detection profile. List participating hospitals, research centres, universities or teams by domain, in order. The portal copies the selected weights into a private, read-only checkpoint.
-3. Each participant signs in on the invited subdomain and opens the study. Its owner enters the name of a prepared local dataset and the number of epochs. The study page shows each site’s progress. A failed stage can be retried by that site's owner.
+3. At each participating site, the owner signs in on the invited subdomain, opens the study and enters the name of the prepared local dataset and the number of epochs. Follow each site’s progress on the study page. If a stage fails, the owner of the affected site can retry it.
 
 Expand the benchmark comparison to see how V2 and V3 performed on the same 20 synthetic panels. V2 detected 719 of 960 incidents and raised 118 false alarms in 960 clean rounds. V3 detected 700 and raised 84 false alarms. The choice applies to every participant and round. The organizer can change it until the first training job is created. Existing studies retain their enrolled policy unless the organizer selects a profile before training. Each hospital must approve the chosen rules before the starting checkpoint is validated. [Enroll the profiles](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 

@@ -23,6 +23,8 @@ Die Integrationstests für private Wissensdatenbanken prüfen den Zugriff einzel
 
 Die [Matrix der nativen Plattformen](native-platforms.md) nennt die Prüfungen pro Architektur und den Umfang der Bildverarbeitungstests auf Intel-macOS. Der Lauf für den geprüften PR-Commit zeigt die aktuellen Ergebnisse.
 
+Am 10. Dezember 2026 wurde im Portal von North Hospital nach einem Neustart von Ollama auf einem CPU-System nach „Ulzera bei der Koloskopie“ gesucht. Die drei Literaturangaben erschienen nach 0,91 Sekunden. Der Modellstart dauerte 42,90 Sekunden, das anschließende Ranking 7,8 Sekunden. Vom Absenden bis zum vollständigen Ergebnis vergingen 64,97 Sekunden, bei einem früheren abgeschlossenen Lauf 170,73 Sekunden. Keine der geprüften Studien belegte die Eignung eines Modells für diese Fragestellung. [Messprotokoll der beiden Kaltstarts](https://github.com/Smartappli/AIMER_2027/pull/67#issuecomment-7601123387)
+
 <a id="dependency-snapshot"></a>
 
 ## Geprüfte Versionen und Abhängigkeiten

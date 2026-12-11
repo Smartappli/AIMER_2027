@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/verification.md) · [Nederlands](nl/verification.md) · [Deutsch](de/verification.md)
 
-This record covers the EU research workshop on 8–9 December 2026. All benchmarks and three-hospital test cases used synthetic data. Corpus counts refer to the installed catalogue at verification time.
+The table records what the team verified on 8–9 December 2026 using synthetic data, including the three-hospital tests. The corpus counts describe the catalogue installed at the time.
 
 | Area | Evidence and scope |
 | --- | --- |
@@ -20,6 +20,8 @@ This record covers the EU research workshop on 8–9 December 2026. All benchmar
 Private knowledge-base integration tests exercise three hospitals, personal and group access, membership revocation, keyed PostgreSQL and Qdrant retrieval, exact citations and withdrawal during a vector outage. The scope of the public bibliography and the scope of each private research base are evaluated independently. [Private retrieval and source management](knowledge.md#workspace-knowledge-bases)
 
 The [native platform matrix](native-platforms.md) lists the checks per architecture, including the scope of CPU imaging on Intel macOS. See the run for the commit being reviewed for its current status.
+
+**Cold start on 10 December 2026.** On the North Hospital CPU installation, a user asked about ulcers on colonoscopy after restarting Ollama. The portal showed three references in 0.91 seconds and kept them visible while MedGemma loaded. The runner took 42.90 seconds to start and the ranking call took 7.8 seconds. The complete search took 64.97 seconds. An earlier run took 170.73 seconds. Neither run found a reviewed study that supported a model for ulcers. These measurements explain why the 40-second request budget cannot predict when a cold search will finish. [Portal test and timings](https://github.com/Smartappli/AIMER_2027/pull/67#issuecomment-7601123387)
 
 ## Dependency snapshot
 

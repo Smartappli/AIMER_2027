@@ -2,7 +2,7 @@
 
 [English](../first-visit.md) · **Français** · [Nederlands](../nl/first-visit.md) · [Deutsch](../de/first-visit.md)
 
-Imaginez que vous comptez des cellules sur une image de microscope. Avec un compte membre, l’exercice intégré vous permet d’essayer sur des données fictives. Un navigateur suffit. Vous pouvez laisser de côté l’installation, la ligne de commande et les dossiers de patients.
+Pour découvrir l’atelier, essayez de compter des cellules sur une image de microscope fictive. L’exercice se déroule dans le navigateur avec votre compte membre. Vous pouvez le suivre sans installer de logiciel ni ouvrir un dossier de patient.
 
 ## 1. Trouver votre espace
 
@@ -21,7 +21,7 @@ flowchart TD
     L --> K["La classification attribue une étiquette"]
 ```
 
-Un **modèle** est un programme entraîné à partir d’exemples. Une **annotation** est un repère fourni avec un exemple, comme un cadre autour d’une cellule. Un **masque** est une image de même taille dont les pixels marqués délimitent une zone. Le portail propose la segmentation et le dénombrement. La classification d’images entières est disponible dans le banc d’essai de recherche.
+Un **modèle** est un programme entraîné à partir d’exemples. Une **annotation** indique ce qu’il faut reconnaître, par exemple un cadre autour d’une cellule. Un **masque** est une image de mêmes dimensions dont les pixels marqués délimitent la région d’intérêt. Dans le portail, vous pouvez segmenter une région et compter des objets. Le benchmark de recherche permet aussi d’évaluer la classification d’une image entière.
 
 ## 3. Faire un essai de comptage
 

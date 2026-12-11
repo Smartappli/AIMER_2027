@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/model-validation.md) · [Nederlands](nl/model-validation.md) · [Deutsch](de/model-validation.md)
 
-Open **Practice workshop** from the authenticated institution header. Any institution member can change a synthetic detector threshold, count missed objects, judge a model on Alpha, Beta and Gamma, and compare longitudinal counting error. The exercises use session progress and create no training jobs. The language selector covers English, French, Dutch and German.
+Sign in and open **Practice workshop** from the institution header. Any member can adjust a detector threshold, count missed objects, compare a model’s results at Alpha, Beta and Gamma, and track counting errors over time. Progress is saved in the session. These exercises use synthetic data and do not start a training job. Choose English, French, Dutch or German in the language selector.
 
 **Validation history** in the imaging workshop shows a model owner's reviews, quarantine reasons and JSON-LD cards. A change in model profile, hospital, device or policy digest starts a different comparison series. The counting benchmark separately measures a pinned synthetic dataset, checkpoint and protocol in CI, with stored historical metrics and execution times. [Counting benchmark](benchmark.md)
 
@@ -15,7 +15,9 @@ Open **Practice workshop** from the authenticated institution header. Any instit
 | Independent performance | Each hospital evaluates the frozen candidate and its reference on a separately enrolled holdout. Check for overlap with local training patients or image hashes. Measure Dice for segmentation or matched recall and count MAE for detection, split by device. |
 | Aggregate reconstruction and attribution | Reconstruct the aggregate from approved contributions and sample counts. Compare tensor values, retained buffers and model metadata. On a suspect three-hospital aggregate, evaluate alternatives with each contribution omitted. Missing diagnostics do not release the checkpoint. |
 
-Each evaluator accepts review requests using its own credential. Training workers cannot promote their own uploads. The release service freezes the attempt, gathers all three reports and reports the decision to the portal. A pending or quarantined model cannot advance a study or be downloaded as a released artifact. Each quarantine is persisted in the local SQLite journal before publication and replayed to the MLflow experiment `aimer/model-quality`. Run the Compose tracking profile or set MLFLOW_TRACKING_URI to an authorized server. Keep the quality-audit volume and monitor the pending queue. A service outage leaves the release pending until the lease can be claimed again.
+Each evaluator uses its own credential. Training workers cannot promote their own uploads. The release service freezes the attempt, gathers reports from all three sites and sends its decision to the portal. Only a released model can advance the study or be downloaded as a released artifact.
+
+The service records each quarantine in a local SQLite journal before sending it to the `aimer/model-quality` experiment. Keep the quality-audit volume, run the Compose tracking profile or set `MLFLOW_TRACKING_URI` to an authorized server, and monitor the pending queue. If service is interrupted, the release stays pending until the lease can be claimed again.
 
 ## Poisoning detection tests
 

@@ -2,7 +2,7 @@
 
 [English](../first-visit.md) · [Français](../fr/first-visit.md) · [Nederlands](../nl/first-visit.md) · **Deutsch**
 
-Stellen Sie sich vor, Sie möchten Zellen auf einem Mikroskopbild zählen. Mit einem Mitgliedskonto können Sie diese Entscheidungen in der integrierten Übung mit künstlichen Daten ausprobieren. Sie brauchen nur einen Browser. Installation, Befehlszeile und Patientenakten können Sie vorerst überspringen.
+Angenommen, Sie möchten Zellen auf einem Mikroskopbild zählen. In der integrierten Übung können Sie mit künstlichen Daten ausprobieren, wie der Schwellenwert das Ergebnis verändert. Dafür genügen ein Mitgliedskonto und ein Browser.
 
 ## 1. Den eigenen Arbeitsbereich finden
 
@@ -26,7 +26,7 @@ Ein **Modell** ist ein Programm, das anhand von Beispielen trainiert wurde. Eine
 ## 3. Eine Zählung ausprobieren
 
 1. Öffnen Sie in der Kopfzeile Ihrer Einrichtung den Übungsbereich und wählen Sie die Zählübung. Notieren Sie die Referenzanzahl.
-2. Ändern Sie den Schwellenwert. Das ist die Mindestbewertung, ab der ein Treffer gezählt wird. Sehen Sie nach, welche Objekte bei einem höheren Wert wegfallen.
+2. Ändern Sie die Konfidenzschwelle. Sie legt fest, wie sicher der Detektor sein muss, damit ein Treffer mitzählt. Welche Objekte fallen weg, wenn Sie den Wert erhöhen?
 3. Zählen Sie übersehene Objekte und zusätzliche Treffer getrennt. Angenommen, es gibt **10** Referenzzellen und das System meldet **9** Objekte, darunter ein Staubkorn. Es hat **8** echte Zellen erkannt, **2** übersehen und **1** Objekt zu viel gezählt. Eine Gesamtzahl nahe zehn kann Fehler verdecken.
 
 ## 4. Den Katalog befragen und Belege prüfen

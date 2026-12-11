@@ -2,11 +2,11 @@
 
 **English** · [Français](fr/first-visit.md) · [Nederlands](nl/first-visit.md) · [Deutsch](de/first-visit.md)
 
-Imagine you are counting cells in a microscope image. You can practise the decisions in this guide with a member account and the built-in synthetic exercise. You need a browser. You can leave the installation, command line and patient records aside.
+With a workspace member account and a browser, you can practise counting cells without installing anything or uploading patient images. Start with the workshop’s built-in example.
 
 ## 1. Find your workspace
 
-Open the address in your invitation. Sign in, choose your language and check the institution or team name at the top. A workspace (also called a *tenant*) groups its members, permissions and jobs. If you have no account yet, the [pictured tour](index.html) shows an owner’s and a member’s views.
+Open the address in your invitation, sign in and choose your language. Check the institution or team name at the top of the page before you start. Each workspace (also called a *tenant*) has its own members, permissions and jobs. If you are waiting for an account, you can still explore the owner and member views in the [illustrated tour](index.html).
 
 ## 2. Choose what you want to measure
 
@@ -21,7 +21,7 @@ flowchart TD
     L --> K["Classification gives one label"]
 ```
 
-A **model** is a program trained on examples. An **annotation** is a reference supplied with an example, such as a box around a cell. A **mask** is an image of the same size where marked pixels trace a region. The portal offers segmentation and counting. Whole-image classification is available in the research benchmark.
+A **model** learns from examples. An **annotation** records a reference answer, such as a box drawn around a cell. A **mask** marks a region pixel by pixel on an image of the same size as the original. You can try segmentation and counting in the portal. The research benchmark also tests whole-image classification.
 
 ## 3. Try a counting decision
 

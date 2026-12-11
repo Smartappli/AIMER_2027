@@ -1,12 +1,12 @@
 <a id="longitudinal-imaging-benchmarks"></a>
 
-# Referenzwerte für die Längsbildgebung
+# Bildgebungsmodelle im Zeitverlauf vergleichen
 
 [English](../benchmark.md) · [Français](../fr/benchmark.md) · [Nederlands](../nl/benchmark.md) · **Deutsch**
 
-Für die Artikelbibliothek vergleicht der PDF Extraktions-Benchmark die Wiederherstellung veröffentlichter Metriken von nativen und gescannten Seiten. [PDFium und Docling Auswertung](pdf-extraction.md)
+Für die Artikelbibliothek prüft ein eigener Benchmark, wie zuverlässig sich veröffentlichte Kennzahlen aus digitalen und gescannten PDF-Seiten auslesen lassen. [Auswertung für PDFium und Docling](pdf-extraction.md)
 
-Der Imaging-Workflow misst drei verschiedene Vorhersagen zu synthetischen Daten. Die Segmentierung prognostiziert eine Vordergrundmaske, die Klassifizierung weist einem ganzen Bild ein Label zu und das Zählen lokalisiert einzelne Objekte. Alle drei laufen auf CPU mit den gesperrten Abbildungsabhängigkeiten und arbeiten offline. Das Klassifikationsexperiment läuft von der Kommandozeile und CI. Das Portal bietet Klassifikationsmodelle in seinem wissenschaftlichen Katalog an. [Workshop-Architektur](architecture.md#from-an-image-to-a-result)
+Der Bildgebungsworkflow prüft an synthetischen Daten, ob Modelle Vordergrundmasken erzeugen, ganzen Bildern eine Klasse zuweisen und einzelne Objekte lokalisieren und zählen können. Die Tests laufen offline auf der CPU mit den im Projekt festgelegten Paketversionen. Die Klassifikation lässt sich über die Kommandozeile und in der CI testen. Klassifikationsmodelle finden Sie auch im wissenschaftlichen Katalog des Portals. [Workshop-Architektur](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>
 
@@ -18,30 +18,30 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json
 ```
 
-Jeder Lauf führt Züge auf 24 erzeugten Feldern und wertet 18 getrennte Felder aus, jeweils sechs für leeren Hintergrund, eine Zelle und einen Marker. Getrennte Samen erzeugen die beiden Sätze. Die Masken stammen aus den Shape Annotations. Beide Aufgaben nutzen die Albumentations image/mask Vorverarbeitung des Workshops. Der Segmentierungs-Benchmark schult das SMP U-Net des Workshops mit einem timm ResNet18-Encoder. Der Ganzbildklassifikator trainiert ein timm ResNet18 mit Gruppennormalisierung und drei Ausgängen. Beide beginnen mit ausgesäten Gewichten, laufen fünf Epochen auf einem CPU Faden und verwenden die ausgehaltenen Felder nur zur Auswertung.
+Jeder Lauf trainiert auf 24 synthetischen Bildfeldern. Für die Auswertung erzeugt ein anderer Zufallsstartwert 18 weitere Felder, je sechs mit leerem Hintergrund, einer Zelle oder einem Marker. Die Masken stammen aus den Formannotationen. Beide Aufgaben nutzen die Vorverarbeitung für Bilder und Masken mit Albumentations. Für die Segmentierung kommt das SMP U-Net des Workshops mit einem ResNet18-Encoder aus timm zum Einsatz. Der Klassifikator nutzt ein ResNet18 aus timm mit Gruppennormalisierung und drei Ausgängen. Beide Modelle starten mit reproduzierbar initialisierten Gewichten und trainieren fünf Epochen auf einem CPU-Thread. Die 18 Testfelder bleiben der Auswertung vorbehalten.
 
-| Was der Score einfängt | Gefrorene synthetische Referenz | Gate gegen die Referenz und den vorherigen vergleichbaren Commit |
+| Kennzahl | Festgelegter Referenzwert für die synthetischen Daten | Grenze gegenüber der Referenz und dem vorherigen vergleichbaren Commit |
 | --- | ---: | --- |
-| Mittelwert Vordergrund Würfel / IoU über nicht leere Referenzmasken | 0.9494 / 0.9040 | Maximaler absoluter Abfall von 0.04 / 0.05 |
-| Anteil leerer Referenzbilder mit einem vorhergesagten Vordergrund | 0 / 6 | Jede Erhöhung schlägt fehl |
-| Ganzbildgenauigkeit / ausgewogene Genauigkeit / Makro-F1 | 1.0 / 1.0 / 1.0 | Maximaler absoluter Abfall von 0.04 für jeden |
+| Mittlerer Dice-Koeffizient / IoU des Vordergrunds bei nicht leeren Referenzmasken | 0.9494 / 0.9040 | Maximaler absoluter Rückgang um 0.04 / 0.05 |
+| Leere Referenzbilder mit vorhergesagtem Vordergrund | 0 / 6 | Jeder Anstieg lässt die Prüfung fehlschlagen |
+| Genauigkeit / ausgewogene Genauigkeit / Makro-F1 für die Bildklassifikation | 1.0 / 1.0 / 1.0 | Maximaler absoluter Rückgang um jeweils 0.04 |
 
-Ausgewogene Genauigkeitsdurchschnitte pro Klasse Rückruf. Makro-F1 gibt jeder Klasse das gleiche Gewicht und bestraft eine unvorhergesehene Klasse. Die Verwechslungsmatrix listet tatsächliche Klassen nach Zeilen und vorhergesagte Klassen nach Spalten in der Reihenfolge `empty` `cell`, `marker` auf. Diese kleinen synthetischen Aufgaben machen Softwareänderungen messbar. Beurteilen Sie die medizinische Leistung separat an einer unabhängigen Zielpopulation.
+Die ausgewogene Genauigkeit ist der Mittelwert des Recalls aller Klassen. Beim Makro-F1 zählt jede Klasse gleich viel. Wird eine Klasse nie vorhergesagt, sinkt der Wert. In der Konfusionsmatrix stehen die tatsächlichen Klassen in den Zeilen, die vorhergesagten in den Spalten. Die Reihenfolge lautet jeweils `empty`, `cell`, `marker`. Mit diesen kleinen synthetischen Aufgaben lassen sich Änderungen an der Software prüfen. Für eine medizinische Bewertung brauchen Sie eine unabhängige Zielpopulation.
 
-Das `benchmark-segmentation-classification` Aktionen Artefakt enthält `run.json`, `comparison.json`, `history.json` und `summary.md` aus `reports/segmentation-classification/`. Es zeichnet den Commit, Softwareversionen, Hardware, geteilte Fingerabdrücke und Trainingsrezept auf. Die Zeitpunkte decken die Vollchargen-Inferenz nach dem Aufwärmen mit Median, p95 und Einzelproben ab. Vergleichen Sie Timings auf passender Hardware. Ein anderer Bewertungsfingerabdruck oder ein anderes Rezept erfordert eine überprüfte Referenz. Pass `--history path/to/history.json` um einen Längsschnittvergleich zu reproduzieren. [gefrorene Referenz](../../imaging/benchmarks/vision_reference.json)
+Das GitHub-Actions-Artefakt `benchmark-segmentation-classification` enthält `run.json`, `comparison.json`, `history.json` und `summary.md` aus `reports/segmentation-classification/`. Es dokumentiert Commit, Softwareversionen, Hardware, Prüfsummen der Datenaufteilung und Trainingskonfiguration. Nach dem Aufwärmen misst der Benchmark die Inferenzzeit für den ganzen Batch und protokolliert Einzelmessungen, Median und 95. Perzentil. Vergleichen Sie Laufzeiten auf vergleichbarer Hardware. Bei geänderten Auswertungsdaten oder Trainingsparametern muss die Referenz erneut geprüft werden. Einen früheren Verlauf können Sie mit `--history path/to/history.json` einlesen. [Versionierte Referenz](../../imaging/benchmarks/vision_reference.json)
 
 <a id="compare-training-augmentation-and-explain-a-prediction"></a>
 
-### Vergleichen Sie die Trainingserweiterung und erklären Sie eine Vorhersage
+### Datenaugmentation vergleichen und eine Vorhersage erklären
 
-Führen Sie beide Befehle aus `imaging/` auf dem gleichen Commit aus. Die erste ist die Kontrolle. Die zweite verwendet eine separat versionierte Referenz und schreibt ihre Ergebnisse unter `augmentation/`.
+Führen Sie beide Befehle in `imaging/` mit demselben Commit aus. Der erste startet den Kontrolllauf. Der zweite verwendet eine eigene versionierte Referenz und speichert die Ergebnisse unter `augmentation/`.
 
 ```sh
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json --explain-case 1
 uv run --locked python -m benchmarks.vision --augmentation --control reports/segmentation-classification/run.json --baseline benchmarks/augmentation_reference.json --explain-case 1
 ```
 
-Die Behandlung wendet eine gesäte Trainingsansicht pro Feld an, wobei eine Übersetzung von bis zu 8% plus optionale Helligkeits- und Kontraständerungen verwendet wird. Das Bild und seine Maske teilen die gleiche räumliche Transformation. Masken verwenden Interpolation nach dem nächstgelegenen Nachbarn. Die Original-Fälle, ausgehaltene Bilder, Klassenetiketten, Initialisierung und Epochenzahl sind zwischen den Armen identisch. CI behält sowohl die Historie als auch die gepaarte Änderung der Qualitätswerte bei. Bei der synthetischen Referenz bewegte sich Dice von 0.9494 nach 0.9510 und IoU von 0.9040 nach 0.9067. Beide Klassifikatoren sind mit Feldern 18 von 18 korrekt gekennzeichnet. Die Leistung bei einer Patientenpopulation erfordert eine separate Bewertung mit klinisch geeigneten Transformationen [Erweiterte Referenznummer](../../imaging/benchmarks/augmentation_reference.json) · [Ausbildungstransformationen](../../imaging/workshop_ml/training.py)
+Für den Lauf mit Augmentation wird aus jedem Trainingsfeld mit festem Zufallsstartwert eine Variante erzeugt. Das Bild kann dabei um bis zu 8 % verschoben werden. Helligkeit und Kontrast können ebenfalls variieren. Die Maske wird genauso verschoben wie das Bild, mit Nearest-Neighbor-Interpolation. Ausgangsfälle, Testbilder, Klassen, Initialisierung und Epochenzahl sind in beiden Läufen identisch. Die CI speichert den Verlauf beider Varianten und die paarweisen Qualitätsunterschiede. Auf den synthetischen Daten stieg Dice von 0.9494 auf 0.9510 und IoU von 0.9040 auf 0.9067. Beide Klassifikatoren erkannten alle 18 Testfelder richtig. Die Bewertung an Patientendaten erfordert eine gesonderte Prüfung mit klinisch geeigneten Transformationen. [Referenz mit Augmentation](../../imaging/benchmarks/augmentation_reference.json) · [Transformationen für das Training](../../imaging/workshop_ml/training.py)
 
 Jeder `run.json` enthält gepoolte Pixelpräzision, Empfindlichkeit und Spezifität sowie Präzision, Empfindlichkeit, Spezifität, F1 und Unterstützung für jede Klassifikatorklasse. Präzision wird als Null aufgezeichnet, wenn eine Klasse keine Vorhersagen hat. Die pro-Klasse Spezifität verwendet alle anderen Klassen als Negative. Untersuchen Sie die Verwirrungsmatrix neben diesen Werten. Die erwärmte mittlere Batchzeit ergibt Durchsatz in Feldern pro Sekunde. CPU RAM und temporäre Dateisystemmessungen werden neben der Modellqualität aufgezeichnet. [Ressourcendefinitionen](observabilite.md#worker-resources-and-network-traffic)
 
@@ -68,7 +68,7 @@ uv run --locked --extra rag python -m benchmarks.count --localization --overlap 
 
 <a id="reproduce-the-public-baseline"></a>
 
-## Reproduzieren Sie die öffentliche Baseline
+## Öffentlichen Referenzlauf wiederholen
 
 ```sh
 cd imaging
@@ -76,43 +76,43 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.count --baseline benchmarks/reference.json
 ```
 
-Acht Felder enthalten 18 kommentierte Formen in zwei Klassen, einschließlich eines leeren Feldes, benachbarter Objekte und überlappender Kacheln. Ein kleiner Ultralytics Detektor wurde auf separaten synthetischen Bildern trainiert. Die Armaturen, Anmerkungen, Architektur, gefrorene safetensors Gewichte und Baseline sind versioniert. Der CPU Lauf verwendet ein Warm-up, gefolgt von fünf gemessenen Durchläufen standardmäßig. Änderung `--repeats` und `--threads` je nach Bedarf.
+Die acht Bildfelder enthalten insgesamt 18 annotierte Formen aus zwei Klassen. Sie decken unter anderem ein leeres Feld, benachbarte Objekte und überlappende Kacheln ab. Der kleine Ultralytics-Detektor wurde auf separaten synthetischen Bildern trainiert. Testdaten, Annotationen, Architektur, Modellgewichte im safetensors-Format und Referenzergebnisse sind versioniert. Standardmäßig folgen auf die Aufwärmphase fünf Messläufe auf der CPU. Mit `--repeats` und `--threads` können Sie die Zahl der Wiederholungen und Threads ändern.
 
-| Metrisch | Definition |
+| Kennzahl | Definition |
 | --- | --- |
-| MAE | Mittlere absolute Differenz zwischen vorhergesagten und kommentierten Zählungen pro Feld |
-| Pro Klasse MAE und Makro-MAE | Fehler für jede Klasse über Felder, dann der Mittelwert über Klassen |
-| RMSE und exakte Zählrate | Root mittlerer quadrierter Zählfehler und Bruchteil von Feldern mit genau korrekter Gesamtsumme, einschließlich leerer Felder |
-| Bias pro Klasse | Mittlere signierte Differenz zwischen vorhergesagten und Referenzzählungen |
-| Präzision, Rückruf FP und FN | Eins-zu-eins-Matching der gleichen Klasse in absteigender Konfidenzordnung mit Feld IoU von mindestens 0.5 |
-| Median und p95-Latenz | Vollständiger Batch-Lesevorgang, Inferenz, Deduplizierung und Ausgabezeit nach dem Laden des Modells und Aufwärmen |
+| MAE | Mittlerer absoluter Unterschied zwischen vorhergesagter und annotierter Objektzahl pro Feld |
+| MAE je Klasse und Makro-MAE | Fehler je Klasse über alle Felder sowie Mittelwert über die Klassen |
+| RMSE und Anteil exakt gezählter Felder | Wurzel des mittleren quadrierten Zählfehlers sowie Anteil der Felder mit korrekter Gesamtzahl, einschließlich leerer Felder |
+| Bias je Klasse | Mittlere Differenz zwischen vorhergesagter Objektzahl und Referenzwert unter Berücksichtigung des Vorzeichens |
+| Präzision, Recall, FP und FN | Eindeutige Zuordnung innerhalb derselben Klasse nach absteigender Konfidenz bei einer IoU der Begrenzungsrahmen von mindestens 0.5 |
+| Median und p95 der Laufzeit | Zeit für Einlesen, Inferenz, Entfernen doppelter Vorhersagen und Ausgabe des gesamten Batches nach Laden und Aufwärmen des Modells |
 
-Die versionierte Zählbasis hat alle 18 Objekte und eines falsch positiv gefunden. Sieben von acht Feldern haben die genaue Anzahl, das MAE ist **0.125 Objekte pro Feld** und das RMSE ist **0.354**. Korrekte Gesamtzählungen können ein verpasstes Objekt und ein falsch positives verbergen, also inspizieren Sie beide. [Referenz für die gefrorene Zählung](../../imaging/benchmarks/reference.json)
+Im Referenzlauf fand der Detektor alle 18 Objekte und meldete zusätzlich ein Objekt fälschlich. In sieben der acht Felder stimmte die Gesamtzahl. Der MAE betrug **0.125 Objekte pro Feld**, der RMSE **0.354**. Sehen Sie sich auch falsch positive und übersehene Objekte einzeln an. Beide Fehler können sich in der Gesamtzahl ausgleichen. [Referenz für die Objektzählung](../../imaging/benchmarks/reference.json)
 
 <a id="read-the-history"></a>
 
-## Lesen Sie die Geschichte
+## Messverlauf auswerten
 
-Der Imaging-Workflow läuft auf Pushes und Pull Requests. Es importiert die neueste verfügbare erfolgreiche Baseline-Verzweigungshistorie, fügt den getesteten Commit hinzu und behält das `benchmark-comptage` Artefakt für 90 Tage. Jedes neue Artefakt trägt vorherige Punkte voran. Wenn frühere Artefakte abgelaufen sind, liefert die versionierte Referenz die Baseline.
+Der Bildgebungsworkflow startet bei Pushes und Pull Requests. Er übernimmt den Verlauf aus dem letzten verfügbaren erfolgreichen Lauf auf dem Referenzbranch und ergänzt den getesteten Commit. Das Artefakt `benchmark-comptage` bleibt 90 Tage verfügbar. Jedes neue Artefakt enthält auch die bisherigen Messwerte. Sind ältere Artefakte abgelaufen, dient die versionierte Referenz als Ausgangspunkt.
 
 | Datei unter `reports/benchmark/` | Inhalt |
 | --- | --- |
-| `run.json` | Ergebnisse pro Klasse, Roh-Timings, Versionen, CPU, Threads, Commit, UTC Time und data/weight Hashes |
-| `comparison.json` | Änderungen gegenüber einem vergleichbaren früheren Commit und der eingefrorenen Baseline |
-| `history.json` | Historische Punkte dedupliziert durch Commit und Protokoll |
+| `run.json` | Ergebnisse je Klasse, einzelne Laufzeitmessungen, Versionen, CPU, Threads, Commit, UTC-Zeit und Prüfsummen von Daten und Modellgewichten |
+| `comparison.json` | Änderungen gegenüber einem vergleichbaren früheren Commit und der festgelegten Referenz |
+| `history.json` | Bisherige Messwerte, mit einem Eintrag je Kombination aus Commit und Protokoll |
 | `summary.md` | Menschenlesbare Ergebnisse und Regressionen |
 
 ```sh
 uv run --locked python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
 ```
 
-Qualitätsvergleiche erfordern identische Bilder, Gewichte, Auflösung, Kachelüberlappung und Schwellenwerte. Eine MAE oder RMSE Erhöhung größer als 0.125, eine exakte Zählrate sinkt größer als 0.125, oder eine Präzisions- oder Rückrufabnahme größer als 0.03 versagt das Tor. Frühere Geschichtseinträge tragen die von ihnen aufgezeichneten Metriken bei. Das Ändern der Referenz erfordert eine bewusste Regeneration und Überprüfung des Protokolls. Timing-Vergleiche erfordern vergleichbare Maschinen, Betriebssysteme und Thread Counts. Shared-Runner-Load kann Timings beeinflussen.
+Für einen Qualitätsvergleich müssen Bilder, Gewichte, Auflösung, Kachelüberlappung und Schwellenwerte identisch sein. Die Prüfung schlägt fehl, wenn MAE oder RMSE um mehr als 0.125 steigen, der Anteil exakt gezählter Felder um mehr als 0.125 sinkt oder Präzision oder Recall um mehr als 0.03 zurückgehen. Aus älteren Läufen fließen die jeweils erfassten Kennzahlen ein. Ändert sich die Referenz, müssen das Testprotokoll bewusst neu erzeugt und die Änderungen geprüft werden. Vergleichen Sie Laufzeiten auf vergleichbaren Rechnern mit vergleichbarem Betriebssystem und gleicher Threadzahl. Auch die Auslastung gemeinsam genutzter Runner kann die Laufzeiten beeinflussen.
 
 <a id="evaluate-a-private-dataset"></a>
 
-## Auswerten eines privaten Datensatzes
+## Einen privaten Datensatz auswerten
 
-Annotate Fälle unabhängig von Inferenz. Listen Sie Klassen in der Reihenfolge des Checkpoints und Boxen im Originalbild mit exklusiven rechten und unteren Grenzen auf. Jede Box ist `[class, left, top, right, bottom]`. Ein 2D-Bild hat eine Ebene.
+Annotieren Sie die Fälle unabhängig von den Modellvorhersagen. Listen Sie die Klassen in der Reihenfolge des Checkpoints auf. Geben Sie die Rahmen in Koordinaten des Originalbilds als `[class, left, top, right, bottom]` an. Die rechte und die untere Grenze sind ausgeschlossen. Ein 2D-Bild hat eine Ebene.
 
 ```json
 {
@@ -127,13 +127,13 @@ Annotate Fälle unabhängig von Inferenz. Listen Sie Klassen in der Reihenfolge 
 uv run --locked python -m benchmarks.count --weights /site/count.pt --manifest /site/evaluation/manifest.json --tile 640 --overlap 128 --output /site/reports/counting
 ```
 
-Halten Sie private Outputs vor Ort. Verwenden Sie eine vorherige `run.json` als Basis für dasselbe Protokoll. Um verschiedene Checkpoints zu vergleichen, bewerten Sie beide auf den gleichen ausgehaltenen Fällen und notieren Sie den geänderten Fingerabdruck. Split nach Patienten und berichten Krankenhaus-spezifische Ergebnisse, um Unterschiede zwischen den Standorten zu untersuchen. [Metriken Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+Bewahren Sie private Ergebnisse am Standort auf. Verwenden Sie für dasselbe Protokoll eine frühere `run.json` als Referenz. Für den Vergleich verschiedener Checkpoints werten Sie beide auf denselben unabhängigen Prüffällen aus und dokumentieren den geänderten Fingerabdruck. Trennen Sie Trainings- und Prüfdaten nach Patienten und berichten Sie die Ergebnisse je Klinik, um Standortunterschiede untersuchen zu können. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
 <a id="regenerate-the-synthetic-checkpoint"></a>
 
-## Regenerieren Sie den synthetischen Checkpoint
+## Synthetischen Checkpoint neu erzeugen
 
-Ab `imaging/` laufen `uv run --locked python benchmarks/train_fixture.py`. Mit Seed 274 erstellt es 96 Trainingsfelder und 24 Validierungsfelder, trainiert den Kompaktdetektor für 80 Epochen und schreibt die synthetischen Gewichte in `benchmarks/` um. Starten Sie eine neue Messreihe, wenn sich die Gewichte ändern.
+Führen Sie in `imaging/` den Befehl `uv run --locked python benchmarks/train_fixture.py` aus. Mit dem Zufallsstartwert 274 erzeugt er 96 Trainings- und 24 Validierungsfelder, trainiert den kompakten Detektor für 80 Epochen und schreibt die synthetischen Modellgewichte in `benchmarks/` neu. Beginnen Sie bei geänderten Gewichten eine neue Messreihe.
 
 <a id="three-hospital-poisoning-detection"></a>
 

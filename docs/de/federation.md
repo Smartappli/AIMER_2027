@@ -1,52 +1,52 @@
 <a id="train-across-hospitals"></a>
 
-# Zug quer durch Krankenhäuser
+# Bildgebungsmodelle gemeinsam an mehreren Kliniken trainieren
 
 [English](../federation.md) · [Français](../fr/federation.md) · [Nederlands](../nl/federation.md) · **Deutsch**
 
-Der Workshop bietet unabhängige Feinabstimmung, sukzessive Schulungen und Flower föderierte Mittelwertbildung. Jeder Eigentümer genehmigt lokale Schulungen. Der Site Worker liest Anmerkungen aus seinem eigenen Mounted Directory.
+Der Workshop unterstützt die unabhängige Feinabstimmung, das sequenzielle Training und die föderierte Mittelung mit Flower. Der Eigentümer jedes Standorts gibt das lokale Training frei. Der Worker liest die Annotationen aus dem am Standort eingebundenen Verzeichnis.
 
-Das [Architekturführer](architecture.md#cross-institution-training-and-release) bildet die Rollen des Portals, der Site-Mitarbeiter und der drei unabhängigen Modellbewerter ab.
+Wie Portal, lokale Worker und drei unabhängige Prüfstellen zusammenarbeiten, erläutert die Architekturübersicht. [Standortübergreifendes Training und Freigabe](architecture.md#cross-institution-training-and-release)
 
 <a id="start-a-cross-hospital-study"></a>
 
-## Starten Sie eine Cross-Hospital-Studie
+## Standortübergreifende Studie starten
 
-1. Trainieren Sie ein Segmentierungs- oder Zählmodell im Imaging Workshop. Ein abgeschlossener föderierter Segmentierungslauf kann auch das Startmodell sein. Ein Zählbericht enthält Erkennungen und kann nicht als Kontrollpunkt dienen.
+1. Trainieren Sie im Workshop für Bildgebung ein Segmentierungs- oder Zählmodell. Auch das Ergebnis eines abgeschlossenen föderierten Segmentierungstrainings kann als Ausgangsmodell dienen. Ein Zählbericht enthält die erkannten Objekte. Für das Training benötigen Sie den Modell-Checkpoint.
 2. Öffnen Sie unter **Einrichtungsübergreifende Studien** das Formular zum Teilen eines trainierten Modells. Wählen Sie Ausgangsmodell, Trainingsmodus und Schutzprofil. Geben Sie die Domains der teilnehmenden Kliniken, Forschungszentren, Universitäten oder Teams in der vorgesehenen Reihenfolge ein. Das Portal legt eine private, schreibgeschützte Kopie der Modellgewichte an.
-3. Jeder Teilnehmer meldet sich in der eingeladenen Subdomain an und öffnet die Studie. Sein Besitzer gibt den Namen eines vorbereiteten lokalen Datensatzes und die Anzahl der Epochen ein. Die Studienseite zeigt den Fortschritt jeder Site. Eine fehlgeschlagene phase kann vom besitzer dieser website erneut versucht werden.
+3. Die Teilnehmenden melden sich auf der eingeladenen Subdomain an und öffnen die Studie. Der Eigentümer des jeweiligen Arbeitsbereichs trägt den Namen des vorbereiteten lokalen Datensatzes und die Zahl der Epochen ein. Die Studienseite zeigt den Fortschritt aller Standorte. Schlägt eine Phase fehl, kann der zuständige Standorteigentümer sie erneut starten.
 
 Klappen Sie den Vergleich auf, um die Ergebnisse für dieselben 20 synthetischen Testreihen zu sehen. V2 erkannte 719 von 960 Vorfällen und löste in 960 unbelasteten Runden 118 Fehlalarme aus. V3 erkannte 700 Vorfälle bei 84 Fehlalarmen. Das Profil gilt für alle Teilnehmenden und Runden. Die Studienleitung kann es bis zum ersten Trainingsauftrag ändern. Bestehende Studien behalten ihre bisherigen Regeln, sofern die Studienleitung vor Trainingsbeginn kein Profil auswählt. Jede Klinik muss die ausgewählten Regeln vor der Validierung des Ausgangsmodells genehmigen. [Profile einrichten](model-validation.md#study-poisoning-profiles) · [Benchmark](benchmark.md#three-hospital-poisoning-detection)
 
-| Modus | Startgewichte an Stelle B | Startgewichte an Stelle C | Wer kann das Ergebnis herunterladen |
+| Modus | Startgewichte an Standort B | Startgewichte an Standort C | Wer kann das Ergebnis herunterladen? |
 | --- | --- | --- | --- |
-| Einzelversionen | A ursprünglicher Kontrollpunkt | Derselbe ursprüngliche Checkpoint | Jeder Besitzer lädt seine eigene Version herunter und kann diese explizit in einer neuen Studie teilen. |
-| Aufeinander folgendes gemeinsames Modell | A ursprünglicher Kontrollpunkt | Vollständige Version von B | Der Absender und die eingeladenen Seiten können den letzten gemeinsamen Checkpoint nach der letzten Phase herunterladen. |
-| Flower föderierte Mittelwertbildung | Der Seed in Runde eins, dann das vorherige Aggregat | Die Anfangsgewichte der gleichen Runde | Der Absender und die Teilnehmer laden das gemeinsame Modell nach den angeforderten Runden herunter. |
+| Unabhängige Anpassung | Ursprünglicher Checkpoint von A | Derselbe ursprüngliche Checkpoint | Jeder Eigentümer kann seine eigene Version herunterladen und ausdrücklich für eine neue Studie freigeben. |
+| Sequenzielles Training | Ursprünglicher Checkpoint von A | Fertige Version von B | Initiator und eingeladene Standorte erhalten nach Abschluss der letzten Phase den gemeinsamen Checkpoint. |
+| Föderierte Mittelung mit Flower | Ausgangsmodell in Runde eins, danach das Aggregat der Vorrunde | Dieselben Startgewichte wie an Standort B in dieser Runde | Initiator und Teilnehmende erhalten das gemeinsame Modell nach der festgelegten Anzahl von Runden. |
 
 Für eine lokale Demonstration kann das Portal den Mittelwert von Modelldateien berechnen. Der organisierende Rechenknoten kann dabei die einzelnen Beiträge lesen. Wählen Sie für eine vertrauliche Zusammenarbeit **Föderiertes Training** und registrieren Sie drei unabhängige Prüfstellen. [Verschlüsselte Aggregation](secure-aggregation.md)
 
-Der Organisator kann das Modell, den Modus, die Teilnehmer und die Reihenfolge vor Beginn des Trainings bearbeiten. Eingeladene können eine ausstehende Einladung ablehnen. Das Abbrechen einer Studie widerruft Warteschlangen und laufende Jobs und verhindert neue Schulungen. Die Studienseite aktualisiert den Fortschritt für jede Site. Mitarbeiter mit Erlaubnis können Studien durchsuchen, Teilnehmer inspizieren und ausgewählte Studien in der zentralen Django-Administration absagen.
+Vor dem ersten Training kann die Studienleitung Modell, Modus, Teilnehmende und Reihenfolge ändern. Eingeladene Standorte können eine offene Einladung ablehnen. Beim Abbruch einer Studie werden wartende und laufende Aufträge widerrufen und weitere Trainingsläufe gesperrt. Die Studienseite zeigt den Fortschritt pro Standort. Berechtigte Mitarbeitende können Studien in der zentralen Django-Verwaltung einsehen, Teilnehmende prüfen und ausgewählte Studien abbrechen.
 
-Ein Krankenhausangestellter kann Uploads verarbeiten, die von seinen Abteilungen eingereicht werden. Ein Team, das auf einem gemounteten Datensatz trainiert, benötigt einen eigenen Worker, ein eigenes Token und ein eigenes Mount. In diesen Studien werden nur Modelltensoren ausgetauscht. Die signierte Eingabe URL gewährt dem zugewiesenen Arbeiter Zugang zum ausgewählten Checkpoint. Die Bilder, Anmerkungen, das Fallmanifest und der private Job-Download des Quellkrankenhauses bleiben eingeschränkt.
+Der Worker einer Klinik kann Uploads ihrer Abteilungen verarbeiten. Für lokal eingebundene Trainingsdaten benötigt das Team einen eigenen Worker, ein eigenes Token und eine eigene Verzeichniseinbindung. Die Standorte tauschen in diesen Studien ausschließlich Modelltensoren aus. Über die signierte Eingabe-URL kann der zugewiesene Worker den ausgewählten Checkpoint abrufen. Für Bilder, Annotationen, Fallmanifest und privaten Auftragsdownload der Ursprungsklinik gelten weiterhin die jeweiligen Zugriffsbeschränkungen.
 
 <a id="prepare-a-dataset-at-each-participating-site"></a>
 
-## Bereiten Sie einen Datensatz an jedem teilnehmenden Standort vor
+## Datensätze an den teilnehmenden Standorten vorbereiten
 
 <a id="reserve-a-training-device"></a>
 
-### Reservieren Sie ein Trainingsgerät
+### Trainingsgerät reservieren
 
-Der Eigentümer wählt **Automatic **, **CPU**, **GPU** oder **NPU** in der Imaging-Werkstatt oder bei der Registrierung einer Website aus. Jedes Krankenhaus kann seine eigene Wahl für die gleiche Studie treffen. Spätere Flower Runden behalten die Wahl der Website. Öffnen Sie die **Rechenkapazität** in der Imaging-Werkstatt, um die lokale Warteschlange, die Ausführung von Aufträgen und die von autorisierten Mitarbeitern gemeldeten Geräte zu sehen. Eine Abteilung kann auch die gemeinsame Kapazität ihrer Mutterinstitution für Uploads sehen.
+Im Workshop für Bildgebung oder bei der Anmeldung eines Standorts zur Studie wählt der Eigentümer **Automatisch**, **CPU**, **GPU** oder **NPU**. Jede Klinik kann für dieselbe Studie ein anderes Gerät wählen. Die Wahl bleibt für spätere Flower-Runden erhalten. Unter **Rechenkapazität** sehen Sie die lokale Warteschlange, laufende Aufträge und die von berechtigten Workern gemeldeten Geräte. Abteilungen sehen auch gemeinsam nutzbare Kapazitäten ihrer Einrichtung für Uploads.
 
-Die automatische Auswahl bevorzugt einen kostenlosen Trainingsbeschleuniger mit dem am häufigsten gemeldeten freien Speicher. Ein CPU-only Knoten liefert automatisches Training für einen im Leerlauf beschleunigten Knoten am gleichen Standort. Ein Host, dessen Beschleuniger beschäftigt sind, hält das automatische Training in der Warteschlange. Explizite GPU oder NPU Anforderungen warten, bis diese Klasse von Trainingsgeräten verfügbar ist. Der Scheduler nimmt den ältesten förderfähigen Job an. Eine unbefriedigte Anfrage lässt kompatible Jobs hinter sich. Zählberichte und Checkpoint-Aggregation haben einen separaten CPU Slot.
+Die automatische Auswahl bevorzugt einen verfügbaren Beschleuniger mit möglichst viel gemeldetem freien Speicher. Ist am selben Standort ein Beschleuniger frei, überlässt ihm ein reiner CPU-Knoten das automatische Training. Sind die Beschleuniger eines Hosts belegt, bleibt das automatische Training dort in der Warteschlange. Explizite GPU- oder NPU-Anfragen warten auf ein passendes Gerät. Der Scheduler übernimmt den ältesten ausführbaren Auftrag. Aufträge für andere freie Geräte können also auch dann starten, wenn eine ältere Anfrage noch wartet. Für Zählberichte und Checkpoint-Aggregation steht ein eigener CPU-Platz zur Verfügung.
 
-Der Worker entdeckt CUDA und ROCm GPUs, Intel XPU GPUs, Apple Metal GPUs und Ascend NPUs über seine PyTorch-Laufzeiten. Intel OpenVINO NPUs sind für Inferenz aufgeführt. Unter Windows und Linux hat ein Gerät, das nur durch seinen Treiber sichtbar ist, einen separaten Status im Inventar. Der Worker startet einen isolierten Prozess pro Trainingsplatz, bis zum Prozess CPU zählen und `WORKER_MAX_JOBS` (Standard 8). `WORKER_MIN_FREE_MIB` ist standardmäßig 512 und gilt, wenn das Backend freien Speicher meldet. Tatsächliches Modell, Chargen- und Eingabeabmessungen bestimmen den erforderlichen Speicher [PyTorch CUDA](https://docs.pytorch.org/docs/stable/cuda.html) · [Intel XPU](https://docs.pytorch.org/docs/stable/notes/xpu.html) · [Apfelmetall](https://docs.pytorch.org/docs/stable/notes/mps.html) · [Ascend PyTorch](https://github.com/Ascend/pytorch) · [OpenVINO NPU](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
+Der Worker erkennt über PyTorch CUDA- und ROCm-GPUs, Intel-XPU-GPUs, Apple-Metal-GPUs und Ascend-NPUs. Intel-OpenVINO-NPUs werden für die Inferenz angezeigt. Geräte, die unter Windows oder Linux nur über den Treiber sichtbar sind, erhalten im Inventar einen eigenen Status. Der Worker startet einen isolierten Prozess je Trainingsplatz, begrenzt durch die für den Prozess verfügbare CPU-Anzahl und `WORKER_MAX_JOBS` (Standardwert 8). Meldet das Backend freien Speicher, gilt `WORKER_MIN_FREE_MIB` (Standardwert 512). Der tatsächliche Speicherbedarf hängt von Modell, Batchgröße und Eingabeabmessungen ab. [PyTorch CUDA](https://docs.pytorch.org/docs/stable/cuda.html) · [Intel XPU](https://docs.pytorch.org/docs/stable/notes/xpu.html) · [Apple Metal](https://docs.pytorch.org/docs/stable/notes/mps.html) · [Ascend PyTorch](https://github.com/Ascend/pytorch) · [OpenVINO NPU](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
 
-Die Standard-Linux- und Windows-Umgebungen verwenden die gesperrten CPU Räder. Um die Beschleunigung für einen Docker-Arbeiter zu ermöglichen, installieren Sie den passenden Hosttreiber, legen nur die Geräte dieses Krankenhauses frei und bauen Sie den Arbeiter mit seiner PyTorch-Verteilung auf. Zum Beispiel setzen `ALPHA_TORCH_ACCELERATOR=cu134` für NVIDIA CUDA oder `xpu` für Intel und rekonstruieren `alpha-worker`. Das Bild installiert die Beschleunigervarianten der PyTorch- und Fackelvision-Versionen des Projekts aus dem offiziellen Radindex. Bei nativen Installationen wird das passende Radpaar in der Arbeitsumgebung angewendet. Eine Ascend-Installation erfordert auch eine kompatible CANN Laufzeit und PyTorch-Erweiterung. [Radkennzahl des Abfackels](https://download.pytorch.org/whl/)
+Die Standardumgebungen für Linux und Windows enthalten die festgelegten CPU-Pakete. Für beschleunigtes Training mit Docker installieren Sie zunächst den passenden Hosttreiber und geben dem Worker nur die Geräte der jeweiligen Klinik frei. Bauen Sie ihn anschließend mit der passenden PyTorch-Variante neu. Setzen Sie beispielsweise `ALPHA_TORCH_ACCELERATOR=cu134` für NVIDIA CUDA oder `xpu` für Intel und bauen Sie `alpha-worker` neu. Das Image installiert die zum Projekt passenden PyTorch- und torchvision-Pakete aus dem offiziellen Wheel-Index. Bei einer nativen Installation wird das passende Paketpaar in der Worker-Umgebung installiert. Ascend benötigt zusätzlich eine kompatible CANN-Laufzeit und eine PyTorch-Erweiterung. [Offizieller PyTorch-Wheel-Index](https://download.pytorch.org/whl/)
 
-Ein Beispiel Compose override für einen NVIDIA Host ordnet GPU 0 Alpha zu.
+Das folgende Compose-Override weist auf einem NVIDIA-Host die GPU 0 dem Standort Alpha zu.
 
 ```yaml
 services:
@@ -62,13 +62,13 @@ services:
 
 Für Intel unter Linux, übergeben Sie den Render-Knoten der Site durch Compose `devices`, zum Beispiel `/dev/dri/renderD128:/dev/dri/renderD128`, mit der Erlaubnis, ihn zu öffnen. Verwenden Sie einen eindeutigen `WORKER_NODE_ID` für jeden physischen Knoten im Pool einer Site. Worker-Prozesse, die sich einen Gerätenamensraum teilen, verwenden denselben Knoten ID. Weisen Sie disjunkte physische Geräte zu, um Krankenhäuser zu trennen, und halten Sie die Ordnung des sichtbaren Geräts über Repliken hinweg stabil. Überprüfen Sie nach dem Start eines Mitarbeiters den Trainingsstatus des Geräts in **Rechenkapazität**. [GPU-Reservierungen zusammenstellen](https://docs.docker.com/compose/how-tos/gpu-support/) · [Ressourcenmetriken](observabilite.md#worker-resources-and-network-traffic)
 
-Um eine beschleunigte Installation mit einem synthetischen Bild zu überprüfen, das `AIMER_TEST_TRAIN_DEVICE` auf einen vom Arbeiter angezeigten Identifikator gesetzt wird, wie `xpu:0`. Ab `imaging/` laufen `python -m unittest discover -s tests -p test_worker.py` in dieser Umgebung. Der Segmentierungstest trainiert ein timm/SMP Modell und öffnet seinen gespeicherten Checkpoint.
+Für einen Funktionstest mit einem synthetischen Bild setzen Sie `AIMER_TEST_TRAIN_DEVICE` auf eine vom Worker angezeigte Gerätekennung, etwa `xpu:0`. Führen Sie in derselben Umgebung im Verzeichnis `imaging/` den Befehl `python -m unittest discover -s tests -p test_worker.py` aus. Der Segmentierungstest trainiert ein timm/SMP-Modell und öffnet anschließend den gespeicherten Checkpoint.
 
 Auf dem Windows-Verifizierungshost trainierte PyTorch 2.15.0+xpu ein SMP U-Net mit einem timm ResNet-18 Encoder für eine Epoche auf zwei synthetischen 128 × 128 Bildern. Der Intel Arc 140T meldete eine Spitzenzuweisung von 277.84 MiB. OpenVINO 2026.5 entdeckte auch den Intel AI Boost NPU und führte eine separate Prüfung der synthetischen Inferenz durch. Der Workshop präsentiert das NPU nur als Inferenz.
 
 <a id="mount-the-local-training-data"></a>
 
-### Montage der lokalen Trainingsdaten
+## Lokale Trainingsdaten einbinden
 
 Montieren Sie eine private Dataset-Root und setzen `SITE_DATASETS_DIR` auf diesen Worker. Compose verwendet `/site/datasets`. Ein Besitzer, der eintritt `histology` auswählt `/site/datasets/histology/`. Jedes Krankenhaus kann einen anderen lokalen Namen verwenden.
 
@@ -93,7 +93,7 @@ Legen Sie die Bilder in `images/train/` und ihre Beschriftungen in `labels/train
 
 Jede Klinik trainiert ein U-Net von SMP mit einem ResNet-18-Encoder von timm auf eigenen Bildern. In einer verschlüsselten Studie prüfen die befugten Stellen die drei vorgeschlagenen Modelle. Die Koordination erhält verschlüsselte Beiträge und die für die Mittelung erforderlichen Angaben. Alle drei Kliniken müssen das Ergebnis freigeben. Jeder Rechenknoten speichert dasselbe freigegebene Modell.
 
-Bereiten Sie einen privaten `manifest.json` in `FEDERATION_DATA_DIR` an jedem Standort vor. Zusammensetzen von Halterungen `sites/alpha/federation/`, `sites/beta/federation/` und `sites/gamma/federation/` an ihren jeweiligen Arbeitern. Geben Sie den gemeinsamen Studienbezeichner an.
+Legen Sie an jedem Standort eine private `manifest.json` in `FEDERATION_DATA_DIR` ab. Compose bindet `sites/alpha/federation/`, `sites/beta/federation/` und `sites/gamma/federation/` am jeweiligen Worker ein. Verwenden Sie an allen Standorten dieselbe Studienkennung.
 
 ```json
 {
@@ -112,4 +112,4 @@ Jede verantwortliche Person öffnet **Föderiertes Training**, wählt `resnet18 
 
 Ein Klinikbetrieb erfordert TLS und ein vertrauenswürdiges Teilnehmerregister. Für eine isolierte Demonstration mit synthetischen Daten kann die Administration Beiträge im Klartext mit `FLOWER_DEMO_INSECURE=1` ausdrücklich aktivieren. Setzen Sie `FLOWER_CA` bei den Workern sowie `FLOWER_CA`, `FLOWER_CERT`, `FLOWER_KEY` bei der Koordination. `FLOWER_ADDRESS` ist das Ziel der Worker und `FLOWER_LISTEN` die lokale Bindeadresse. [Verschlüsselte Aggregation und Schlüsselverwaltung durch drei Kliniken](secure-aggregation.md).
 
-Der Transporttest führt einen echten gRPC-Koordinator und drei Krankenhausprozesse im Loopback durch. Es überprüft, ob Alpha, Beta und Gamma jeweils ein lokales Training abschließen und identische Gesamtgewichte erhalten. Ab `imaging/` laufen `uv run --locked python -m unittest discover -s tests -p test_federation_transport.py`.
+Der Transporttest startet einen gRPC-Koordinator und drei Klinikprozesse über die Loopback-Schnittstelle. Er prüft, ob Alpha, Beta und Gamma jeweils lokal trainieren und anschließend dieselben aggregierten Gewichte erhalten. Starten Sie den Test in `imaging/` mit `uv run --locked python -m unittest discover -s tests -p test_federation_transport.py`.

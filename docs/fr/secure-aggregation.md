@@ -2,7 +2,7 @@
 
 [English](../secure-aggregation.md) · **Français** · [Nederlands](../nl/secure-aggregation.md) · [Deutsch](../de/secure-aggregation.md)
 
-Imaginons qu’Alpha, Beta et Gamma souhaitent apprendre à partir de leurs images respectives. Chaque hôpital entraîne chez lui une copie du même modèle initial. Un modèle contient des nombres appelés poids. Le coordinateur peut additionner les poids chiffrés et les multiplier par des effectifs publics. Les trois évaluateurs hospitaliers doivent donner leur accord pour ouvrir la somme. À effectifs égaux, si les hôpitaux proposent 2, 4 et 6 pour un poids, le poids commun vaut 4.
+Alpha, Beta et Gamma veulent entraîner un modèle commun tout en gardant leurs images sur place. Chaque hôpital part d’une copie du même modèle, dont les paramètres numériques sont appelés *poids*. Le coordinateur peut multiplier ces poids chiffrés par les effectifs publics et les additionner. Il faut l’accord des trois évaluateurs hospitaliers pour déchiffrer la somme. À effectifs égaux, si les hôpitaux proposent respectivement 2, 4 et 6 pour un poids, la valeur commune vaut 4.
 
 ```mermaid
 sequenceDiagram
@@ -86,4 +86,4 @@ Le circuit BGV de Lattigo traite des entrées en virgule fixe (valeur absolue ma
 
 TLS authentifie le coordinateur. Le test d’intégration chiffré emploie un certificat classique de test. Un hôpital qui souhaite aussi protéger le canal contre le déchiffrement quantique doit vérifier le protocole effectivement négocié et la protection du stockage réservé aux évaluateurs.
 
-[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Entraînement entre hôpitaux](federation.md) · [Modèle de sécurité de Lattigo](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

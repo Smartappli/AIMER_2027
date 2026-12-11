@@ -6,13 +6,13 @@ The **Native platforms** workflow runs a separate **Workshop on …** job on eac
 
 | Runner | Architecture | Browser and imaging coverage |
 | --- | --- | --- |
-| `ubuntu-26.04` | x86-64 | Chrome and the full CPU imaging suite |
-| `ubuntu-26.04-arm` | ARM64 | Playwright Chromium and the full CPU imaging suite |
-| `macos-15` | ARM64 | Chrome and the full CPU imaging suite |
+| `ubuntu-26.04` | x86-64 | Chrome and selected CPU imaging tests |
+| `ubuntu-26.04-arm` | ARM64 | Playwright Chromium and selected CPU imaging tests |
+| `macos-15` | ARM64 | Chrome and selected CPU imaging tests |
 | `macos-15-intel` | x86-64 | Chrome and native worker resource accounting |
-| `macos-26` | ARM64 | Chrome and the full CPU imaging suite |
+| `macos-26` | ARM64 | Chrome and selected CPU imaging tests |
 | `macos-26-intel` | x86-64 | Chrome and native worker resource accounting |
-| `windows-2025` | x86-64 | Chrome and the full CPU imaging suite |
+| `windows-2025` | x86-64 | Chrome and selected CPU imaging tests |
 
 ## What every runner verifies
 
@@ -22,7 +22,7 @@ Each job starts PostgreSQL 19, builds liboqs, checks the medical-record cryptogr
 
 - Ubuntu ARM installs Playwright Chromium with its system dependencies. The other runners select Chrome.
 - Both Intel macOS runners start PostgreSQL 19 from the universal Postgres.app distribution after checking its pinned SHA-256. It listens on the loopback interface on port `55432`. Apple Silicon uses the standard PostgreSQL setup step.
-- The pinned PyTorch release supplies macOS wheels for Apple Silicon. On Intel macOS, the worker test installs the locked `psutil` dependency and exercises resource accounting. The full suite on the other five runners also covers image decoding, training, counting, benchmarking, hardware and scheduling.
+- The pinned PyTorch release supplies macOS wheels for Apple Silicon. On Intel macOS, the worker test uses the locked `psutil` dependency to check resource accounting. The other five runners run seven CPU test modules covering images, training, counting, vision benchmarks, hardware, scheduling and resources. The separate **Imagerie** workflow runs the complete imaging suite. [Imaging workflow](../.github/workflows/imaging.yml)
 
 ## Reproduce and interpret a result
 

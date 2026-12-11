@@ -4,9 +4,9 @@
 
 ## Institutions, departments and teams
 
-On the public domain, create an active account in **Accounts**, then open **Website → Institutions → Add**. Choose **Hospital**, **Research center** or **University** and enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The central administrator can change the institution type later. Its teams inherit that change and keep their domains, members and studies. Existing institutions start as hospitals.
+As the central administrator, open the public administration site. Create an active account in **Accounts**, then open **Website → Institutions → Add**. Choose **Hospital**, **Research center** or **University** and enter its name, subdomain and owner. A slug such as `north-hospital` creates the host `north-hospital.localhost` and schema `north_hospital`. Use the schema name for the worker token. The central administrator can change the institution type later. Its teams inherit that change and keep their domains, members and studies. Existing institutions start as hospitals.
 
-Owners sign in on their institution’s subdomain. They can add existing accounts, send, resend and cancel invitations, or remove members. A person belonging to several institutions has separate permissions and sessions in each. Members can browse the scientific catalogue. Job submission, progress, downloads and study management require the current workspace’s owner account.
+Sign in on the subdomain of the institution you want to use. As its owner, you can add existing accounts, send or resend invitations, cancel them and remove members. As a member, you can browse the scientific catalogue. Only the current workspace owner can submit jobs, view their progress, download results and manage studies. If you belong to several institutions, each has its own permissions and session.
 
 1. Sign in as the owner of `alpha.localhost:8000`. Add the future team owner to the institution if needed.
 2. Select **Create a team** in the dashboard’s clinical departments, laboratories or faculties section. A slug of `radiology` produces `radiology.alpha.localhost:8000`. Another institution can use the same slug.
@@ -21,7 +21,9 @@ Owners sign in on their institution’s subdomain. They can add existing account
 | NIfTI `.nii` or `.nii.gz` | Native-grid slice along the z axis | Volume with matching shape and affine |
 | OpenSlide-compatible SVS or pyramidal TIFF | Level-zero tile | Mask aligned with the slide grid |
 
-DICOM decoding applies modality rescaling and honors MONOCHROME1. Convert multiframe files or unsupported compressed encodings before uploading. Intensities outside the 8-bit range are scaled per field. For studies that depend on a particular physical window, apply the study’s windowing protocol first. Match images and masks by filename stem, such as `scan.dcm` and `scan.png`. Positive mask values represent foreground. Each upload accepts up to 64 cases.
+Match each image to its mask by filename stem, for example `scan.dcm` and `scan.png`. Positive mask values mark the foreground. An upload accepts up to 64 cases.
+
+For DICOM, the decoder applies modality rescaling and honours MONOCHROME1. Convert multiframe files and unsupported compressed encodings before uploading. The decoder scales intensities outside the 8-bit range separately for each field. If your study depends on a specific physical window, apply its windowing protocol first.
 
 ## Train a segmentation model
 
@@ -51,7 +53,7 @@ In the scientific adviser, each member can choose a medical avatar for their own
 
 Select the task, image format and optional architecture. A hybrid PostgreSQL and Qdrant catalogue connects installed timm/SMP entries with official model cards, documentation and archived publications. Links identify architecture papers, weight cards, model families, module bibliographies and related methods. CSATv2 has a contextual reference to frequency methods. The verified original MA-Net paper is published by IEEE. [CSATv2](https://huggingface.co/docs/timm/main/models/csatv2) · [MA-Net](https://ieeexplore.ieee.org/document/9201310)
 
-For a first search, choose **Segmentation**, leave the architecture empty and enter `polyp segmentation` in **Public research keywords**. Open a study card and follow a passage to its cited PDF page. The arXiv and PubMed sections show current discoveries. A matching catalogue citation names the provider that also found it. When configured, a private Ollama server can rank candidates using citation IDs verified by the service. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Search status and Athena import](knowledge.md#verify-a-running-search) · [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
+For a first search, choose **Segmentation**, leave the architecture empty and enter `polyp segmentation` in **Public research keywords**. Open a study card and follow a passage to its cited PDF page. When live discovery is enabled, the arXiv and PubMed sections show what each service found for the approved keywords. A matching catalogue citation names the provider that also found it. When configured, a private Ollama server can rank candidates using citation IDs verified by the service. Evaluate shortlisted models on separate patients and, where possible, on another hospital’s data. [Search status and Athena import](knowledge.md#verify-a-running-search) · [Corpus and tracing](observabilite.md) · [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
 Refresh the public references from `imaging/`.
 

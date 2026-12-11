@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/security-review.md) · [Nederlands](nl/security-review.md) · [Deutsch](de/security-review.md)
 
-**Reviewed 8 December 2026.** The review followed an image from an institution or Orthanc through the worker, RustFS, the release coordinator, model delivery and audit. It covered the Django and imaging services, account and tenant boundaries, Flower, service credentials, research telemetry and GitHub Actions. Verification used synthetic records, disposable PostgreSQL 19, RustFS and Orthanc, and a KMS contract fixture performing real ML-KEM and ML-DSA operations.
+**Review of 8 December 2026.** Reviewers traced images from an institution or its Orthanc server through the worker, RustFS, the release coordinator, model delivery and the audit log. They checked the Django and imaging services, account and tenant boundaries, Flower, service credentials, research telemetry and GitHub Actions. The tests used synthetic records and disposable PostgreSQL 19, RustFS and Orthanc instances. The test key service performed real ML-KEM and ML-DSA operations.
 
 | Finding | Change and verification |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 ## Checks and boundaries
 
-- `uv audit --locked` found no known vulnerability in the 63 portal packages or the 185 imaging packages. GitHub reported zero open Dependabot alerts on 8 December. The audit flagged **langchain-community as archived**. The locked arXiv and PubMed integrations are exercised with recorded responses and bounded timeouts. Review their maintenance status when updating the lockfiles.
+- On 8 December, GitHub reported zero open Dependabot alerts. The `uv audit --locked` check found no known vulnerability in the 63 portal packages or the 185 imaging packages audited. It flagged **langchain-community as archived**. The project tests the locked arXiv and PubMed integrations with recorded responses and bounded timeouts. Review the integrations’ maintenance status when updating the lockfiles.
 - The catalogue uses a dedicated PostgreSQL database and authenticated Qdrant and Neo4j instances. Neo4j uses parameterized Cypher over a private, edition-scoped projection. The portal sends explicit public research keywords or a predefined research topic to the external literature services. A local architecture identifier and an OMOP traversal stay inside the workshop. Curated citations and external discoveries retain distinct scopes. [Knowledge service](knowledge.md)
 - Bandit scanned the Django and imaging runtime source. The archive-restoration finding was addressed by replacing bulk extraction with bounded, file-by-file restoration. The remaining low-severity signal identifies the explicit localhost development key. External deployment rejects that fallback.
 - Trivy’s source scan reported no matching secret. The Dependabot policy runs from the default branch after CI. It verifies the open PR, same-repository head, signed bot commit, update types and all three required results. It merges the exact tested revision and dispatches CI for the resulting merge commit. A major, ambiguous or unsigned update needs manual review. A real bot merge can be observed after the workflow is on the default branch and an eligible update arrives. [GitHub event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).

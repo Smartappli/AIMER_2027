@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/secure-aggregation.md) · [Nederlands](nl/secure-aggregation.md) · [Deutsch](de/secure-aggregation.md)
 
-Suppose Alpha, Beta and Gamma want to learn from each other’s images. Each trains a copy of the same starting model locally. A model consists of numbers called weights. The coordinator can add encrypted weights and multiply them by public sample counts. The three authorized hospital evaluators must agree before the sum is opened. For example, with equal sample counts and one weight per hospital of 2, 4 and 6, the output weight is 4.
+Alpha, Beta and Gamma each train a local copy of the same model. The coordinator can multiply the encrypted weights by each hospital’s public sample count and add the contributions. All three authorized evaluators must agree before the sum can be decrypted. Take a single weight as an example. If the hospitals produce values of 2, 4 and 6 from equal numbers of samples, the shared model gets a weight of 4.
 
 ```mermaid
 sequenceDiagram
@@ -21,7 +21,7 @@ sequenceDiagram
 
 Use **Federated training** for native Flower segmentation with a timm ResNet-18 encoder and an SMP U-Net decoder. The two other study goals, keeping a private adapted copy or passing a checkpoint to the next site, explicitly share an approved starting model. The portal’s traditional checkpoint averaging gives the organizing worker individual checkpoints. External portals default to requiring encrypted averaging. Set `FEDERATION_REQUIRE_FHE=1` on a local portal to enforce the same restriction.
 
-**Who sees what?** Training images and validation cases remain at their hospitals. The authorized independent evaluators can inspect all three clear candidate models to detect poisoning. The coordinator gets encrypted contributions, sample counts, commitments, aggregate assessment metrics and the released global model. Anyone possessing two inputs and their exact sum can derive the third. Study governance must address participation, collusion, access to the released model and retention.
+**Who can see the contributions?** Training images and validation cases stay at each hospital. The authorized independent evaluators can inspect all three candidate models in the clear to detect poisoning. The coordinator receives encrypted contributions, sample counts, commitments, aggregate assessment metrics and the released global model. Anyone with two inputs and their exact sum can derive the third. The study therefore needs rules on participation, collusion, access to the released model and retention.
 
 ## Operator setup
 

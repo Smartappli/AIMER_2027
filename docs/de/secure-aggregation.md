@@ -86,4 +86,4 @@ Das BGV-Verfahren in Lattigo verarbeitet begrenzte Festkommazahlen (Betrag höch
 
 TLS authentifiziert den Koordinator. Der verschlüsselte Integrationstest verwendet ein herkömmliches Testzertifikat. Wer auch für die Verbindung einen Schutz vor Quantenentschlüsselung benötigt, muss das ausgehandelte Transportverfahren und den Speicher der Prüfstellen separat prüfen.
 
-[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Standortübergreifendes Training](federation.md) · [Sicherheitsmodell von Lattigo](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

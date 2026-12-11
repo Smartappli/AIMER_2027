@@ -1,16 +1,16 @@
 <a id="longitudinal-imaging-benchmarks"></a>
 
-# Points de référence pour l'imagerie longitudinale
+# Suivre les performances des modèles d’imagerie
 
 [English](../benchmark.md) · **Français** · [Nederlands](../nl/benchmark.md) · [Deutsch](../de/benchmark.md)
 
-Pour la bibliothèque d'articles, le PDF repère d'extraction compare la récupération des données publiées à partir de pages natives et numérisées [Évaluation PDFium et Docling](pdf-extraction.md).
+Un essai distinct mesure la capacité de PDFium et de Docling à retrouver les résultats publiés, aussi bien dans les PDF natifs que dans les pages numérisées. [Évaluation de l’extraction PDF](pdf-extraction.md)
 
-Le flux de travail d'imagerie mesure trois prédictions différentes sur les données synthétiques. La segmentation prédit un masque de premier plan, la classification attribue une étiquette à l'ensemble d'une image et le comptage localise les objets individuels. Tous les trois fonctionnent sur CPU avec les dépendances d'imagerie verrouillées et travaillent hors ligne. L'expérience de classification s'effectue à partir de la ligne de commande et CI. Le portail propose des modèles de classification dans son catalogue scientifique [Architecture des ateliers](architecture.md#from-an-image-to-a-result).
+Les benchmarks s’exécutent hors ligne sur CPU, avec des images synthétiques et les versions de bibliothèques du projet. La classification attribue une classe à l’image entière. La segmentation délimite le premier plan pixel par pixel. Le comptage vérifie le nombre d’objets détectés. La localisation mesure l’écart entre les cadres prédits et les annotations. L’essai de classification se lance en ligne de commande ou dans la CI. Les modèles de classification sont consultables dans le catalogue scientifique du portail. [De l’image au résultat](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>
 
-## Segmentation et classement
+## Segmentation et classification
 
 ```sh
 cd imaging
@@ -18,34 +18,34 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json
 ```
 
-Chaque train sur 24 a généré des champs et évalue 18 des champs séparés, six pour le fond vide, une cellule et un marqueur. Des graines séparées génèrent les deux ensembles. Les masques proviennent des annotations de forme. Les deux tâches utilisent le prétraitement Albumentations image/mask de l'atelier. Le référentiel de segmentation forme l'U-Net SMP de l'atelier avec un timm encodeur ResNet18. Le classificateur d'image entière forme un timm ResNet18 avec une normalisation de groupe et trois sorties. Les deux commencent à partir de poids ensemencés, lancent cinq époques sur un filet CPU et utilisent les champs retenus uniquement pour l'évaluation.
+Chaque modèle s’entraîne sur 24 champs et en évalue 18 autres, six par classe (champ vide, cellule ou marqueur). Deux graines aléatoires distinctes déterminent les jeux d’entraînement et de test. Les annotations géométriques fournissent les masques. Les deux modèles utilisent le prétraitement des images et des masques de l’atelier avec Albumentations. Pour la segmentation, l’essai entraîne un U-Net de SMP avec un encodeur ResNet18 de timm. Pour la classification, il entraîne un ResNet18 de timm, avec normalisation par groupes et trois sorties. Dans les deux cas, une graine fixe l’initialisation des poids. L’entraînement dure cinq époques sur un seul thread CPU. Les champs de test servent exclusivement à l’évaluation.
 
-| Ce que le score capture | Référence synthétique surgelée | Porte contre la référence et le précédent commit comparable |
+| Mesure | Référence sur images synthétiques | Écart admis par rapport à la référence et au dernier commit comparable |
 | --- | ---: | --- |
-| Moyenne des dés avant-plan / IoU sur les masques de référence non vides | 0.9494 / 0.9040 | Baisse maximale absolue de 0.04 / 0.05 |
-| Fraction d'images de référence vides avec n'importe quel premier plan prévu | 0 / 6 | Toute augmentation échoue |
-| Précision de l'image entière / précision équilibrée / macro-F1 | 1.0 / 1.0 / 1.0 | Baisse maximale absolue de 0.04 pour chaque |
+| Dice et IoU moyens du premier plan sur les masques de référence non vides | 0,9494 / 0,9040 | Baisse maximale de 0,04 / 0,05 |
+| Images vides contenant au moins un pixel prédit au premier plan | 0 sur 6 | Aucune augmentation admise |
+| Exactitude en classification, exactitude équilibrée et F1 macro | 1,0 pour les trois mesures | Baisse maximale de 0,04 par mesure |
 
-Moyennes de précision équilibrées par catégorie de rappel. Macro-F1 donne à chaque classe un poids égal et pénalise une classe non prédictive. La matrice de confusion énumère les classes réelles par rangée et les classes prévues par colonne dans l'ordre `empty`, `cell`, `marker`. Ces petites tâches synthétiques rendent les changements logiciels mesurables. Évaluer séparément le rendement médical d'une population cible indépendante.
+L’exactitude équilibrée est la moyenne des rappels par classe. Le F1 macro accorde le même poids à chaque classe et pénalise le classifieur s’il en ignore une. Dans la matrice de confusion, les lignes représentent les classes réelles et les colonnes les classes prédites, dans l’ordre `empty`, `cell`, `marker`. Ces essais mesurent l’effet des changements logiciels. L’évaluation médicale nécessite une population cible indépendante.
 
-L'artefact d'action `benchmark-segmentation-classification` contient `run.json`, `comparison.json`, `history.json` et `summary.md` de `reports/segmentation-classification/`. Il enregistre le commit, les versions logicielles, le matériel, les empreintes digitales fractionnées et la recette de formation. Les délais couvrent l'inférence complète après échauffement, avec des échantillons médians, p95 et individuels. Comparer les chronométrages sur le matériel correspondant. Une autre empreinte digitale ou recette d'évaluation nécessite une référence revue. Pass `--history path/to/history.json` pour reproduire une comparaison longitudinale. [Référence surgelée](../../imaging/benchmarks/vision_reference.json)
+L’artefact GitHub Actions `benchmark-segmentation-classification` regroupe les fichiers `run.json`, `comparison.json`, `history.json` et `summary.md` du répertoire `reports/segmentation-classification/`. Il précise le commit, les versions logicielles, le matériel, les empreintes des jeux de données et le protocole d’entraînement. Les durées portent sur une passe complète d’inférence après préchauffage. Le rapport donne les mesures individuelles, la médiane et le 95e percentile. Comparez les durées sur des machines équivalentes. Si les données ou le protocole changent, vérifiez la nouvelle référence. Utilisez `--history path/to/history.json` pour reproduire une comparaison dans le temps. [Référence versionnée](../../imaging/benchmarks/vision_reference.json)
 
 <a id="compare-training-augmentation-and-explain-a-prediction"></a>
 
-### Comparer l'augmentation de la formation et expliquer une prédiction
+### Mesurer l’effet de l’augmentation des données et expliquer une prédiction
 
-Exécutez les deux commandes à partir de `imaging/` sur le même commit. Le premier est le contrôle. La deuxième utilise une référence en version séparée et écrit ses résultats sous `augmentation/`.
+Lancez les deux commandes depuis `imaging/` sur le même commit. La première fournit le résultat témoin. La seconde utilise la référence propre à l’augmentation des données et écrit les résultats dans `augmentation/`.
 
 ```sh
 uv run --locked python -m benchmarks.vision --baseline benchmarks/vision_reference.json --explain-case 1
 uv run --locked python -m benchmarks.vision --augmentation --control reports/segmentation-classification/run.json --baseline benchmarks/augmentation_reference.json --explain-case 1
 ```
 
-Le traitement applique une vue d'entraînement ensemencée par champ à l'aide d'une traduction allant jusqu'à 8% plus des changements de luminosité et de contraste optionnels. L'image et son masque partagent la même transformation spatiale. Les masques utilisent l'interpolation du voisinage le plus proche. Les cas originaux, les images cachées, les étiquettes de classe, l'initialisation et le nombre d'époques sont identiques entre les bras. CI conserve à la fois les antécédents et le changement apparié des scores de qualité. Sur la référence synthétique, Dice passe de 0.9494 à 0.9510 et IoU de 0.9040 à 0.9067. Les deux classificateurs étiquetés 18 de 18 champs correctement. La performance d'une population de patients nécessite une évaluation séparée avec des transformations cliniquement appropriées [Référence augmentée](../../imaging/benchmarks/augmentation_reference.json) · [La formation se transforme](../../imaging/workshop_ml/training.py)
+Pour chaque champ d’entraînement, une graine fixe la transformation appliquée. Il peut s’agir d’une translation allant jusqu’à 8 %, avec éventuellement un changement de luminosité ou de contraste. L’image et son masque subissent la même transformation spatiale, avec interpolation au plus proche voisin pour le masque. Les deux essais partagent les mêmes cas d’origine, champs de test, classes, poids initiaux et nombre d’époques. La CI conserve leurs historiques et l’écart entre les scores appariés. Sur ces images synthétiques, le Dice passe de 0,9494 à 0,9510 et l’IoU de 0,9040 à 0,9067. Les deux classifieurs reconnaissent les 18 champs. Sur une population de patients, il faut évaluer séparément l’effet de transformations adaptées au contexte clinique. [Référence avec augmentation](../../imaging/benchmarks/augmentation_reference.json) · [Transformations utilisées à l’entraînement](../../imaging/workshop_ml/training.py)
 
-Chaque `run.json` comprend la précision, la sensibilité et la spécificité des pixels communs, ainsi que la précision, la sensibilité, la spécificité, la F1 et le support de chaque classe de classificateur. La précision est enregistrée comme zéro lorsqu'une classe n'a pas de prédictions. La spécificité par classe utilise toutes les autres classes comme négatifs. Inspectez la matrice de confusion à côté de ces scores. Le temps de traitement médian chaud donne un débit dans les champs par seconde. CPU RAM et les mesures du système de fichiers temporaires sont enregistrées en même temps que la qualité du modèle. [Définitions des ressources](observabilite.md#worker-resources-and-network-traffic)
+Le fichier `run.json` donne la précision, la sensibilité et la spécificité calculées sur l’ensemble des pixels. Pour chaque classe d’image, il fournit aussi le F1 et l’effectif. Si le classifieur ne prédit jamais une classe, sa précision vaut zéro. Pour calculer la spécificité d’une classe, les autres classes constituent les négatifs. Lisez ces scores avec la matrice de confusion. Le débit en champs par seconde est calculé à partir du temps médian après préchauffage. Le rapport indique aussi l’utilisation du CPU, de la mémoire et du système de fichiers temporaire. [Définition des mesures](observabilite.md#worker-resources-and-network-traffic)
 
-`--explain-case 1` sélectionne le deuxième champ retenu. Le répertoire `class-explanation/` contient le champ, sa carte d'occlusion et les changements de probabilité mesurés pour la classe originale prédite [Comment interpréter l'explication](model-validation.md#explain-a-case-locally).
+L’option `--explain-case 1` sélectionne le deuxième champ du jeu de test. Le répertoire `class-explanation/` contient le champ, sa carte d’occlusion et les variations de probabilité de la classe initialement prédite. [Interpréter l’explication](model-validation.md#explain-a-case-locally)
 
 <a id="low-contrast-images-and-tiled-object-localization"></a>
 
@@ -68,7 +68,7 @@ uv run --locked --extra rag python -m benchmarks.count --localization --overlap 
 
 <a id="reproduce-the-public-baseline"></a>
 
-## Reproduisez le niveau de référence public
+## Reproduire le benchmark public de comptage
 
 ```sh
 cd imaging
@@ -76,43 +76,43 @@ uv sync --locked --python 3.15.2
 uv run --locked python -m benchmarks.count --baseline benchmarks/reference.json
 ```
 
-Huit champs contiennent 18 des formes annotées en deux classes, y compris un champ vide, des objets adjacents et des tuiles recoupantes. Un petit détecteur Ultralytics a été formé sur des images synthétiques séparées. Les accessoires, annotations, architecture, poids congelés safetensors et base de référence sont en version. La course CPU utilise un échauffement suivi de cinq passes mesurées par défaut. Changement `--repeats` et `--threads` selon les besoins.
+Le jeu comporte huit champs et 18 formes annotées réparties en deux classes. Il comprend un champ vide, des objets adjacents et des tuiles qui se chevauchent. Le détecteur compact d’Ultralytics a été entraîné sur d’autres images synthétiques. Le dépôt conserve les données de test, les annotations, l’architecture, les poids figés au format safetensors et la référence. Par défaut, le CPU effectue une passe de préchauffage puis cinq passes chronométrées. Les options `--repeats` et `--threads` règlent le nombre de répétitions et de threads.
 
 | Métrique | Définition |
 | --- | --- |
 | MAE | Différence absolue moyenne entre les nombres prévus et annotés par champ |
-| Par classe MAE et macroMAE | Erreur pour chaque classe à travers les champs, puis la moyenne à travers les classes |
-| RMSE et taux de comptage exact | Erreur de nombre carré moyen racine et fraction de champs avec un total exactement correct, y compris les champs vides |
-| Préjugé par classe | Différence moyenne signée entre les nombres prévus et de référence |
-| Précision, rappel FP et FN | Correspondance de même classe en ordre de confiance décroissant avec la boîte IoU d'au moins 0.5 |
-| Médiane et latence p95 | Temps complet de lecture, d'inférence, de dédoublement et de sortie après le chargement et l'échauffement du modèle |
+| MAE par classe et MAE macro | Erreur absolue moyenne par classe sur tous les champs, puis moyenne de ces erreurs entre classes |
+| RMSE et taux de comptage exact | Racine de l’erreur quadratique moyenne et proportion de champs dont le total est exact, champs vides compris |
+| Biais par classe | Moyenne des différences signées entre les nombres prédits et annotés |
+| Précision, rappel, faux positifs et faux négatifs | Appariement de boîtes de même classe par confiance décroissante, avec un seuil d’IoU de 0,5 |
+| Latence médiane et 95e percentile | Durée de la lecture, de l’inférence, de l’élimination des doublons et de l’écriture des résultats après chargement et préchauffage du modèle |
 
-La version de référence de comptage a trouvé tous les 18 objets et un faux positif. Sept des huit champs ont le nombre exact, le MAE est **0.125 objets par champ** et le RMSE est **0.354**. Des dénombrements totaux corrects peuvent cacher un objet manqué et un faux positif, donc inspectez les deux. [Référence de comptage surgelée](../../imaging/benchmarks/reference.json)
+Lors de l’essai de référence, le détecteur a retrouvé les 18 objets et ajouté un faux positif. Le comptage est exact sur sept champs sur huit. La MAE vaut **0,125 objet par champ** et la RMSE **0,354**. Un objet manqué et une fausse détection peuvent se compenser dans le total. Examinez aussi les erreurs de détection. [Référence de comptage](../../imaging/benchmarks/reference.json)
 
 <a id="read-the-history"></a>
 
-## Lire l'histoire
+## Lire l’historique
 
-Le flux de travail d'imagerie s'exécute sur les requêtes poussées et tirées. Il importe les plus récents antécédents de branches de base, ajoute le commit testé et conserve l'artefact `benchmark-comptage` pendant 90 jours. Chaque nouvel artefact porte des points précédents en avant. Si les artefacts précédents ont expiré, la référence en version fournit le niveau de référence.
+À chaque push et à chaque pull request, le workflow d’imagerie reprend le dernier historique disponible sur la branche de base et y ajoute le commit testé. GitHub Actions conserve l’artefact `benchmark-comptage` pendant 90 jours. Chaque nouvelle version reprend les mesures antérieures. Si les artefacts ont expiré, utilisez la référence conservée dans le dépôt.
 
-| Fichier sous `reports/benchmark/` | Table des matières |
+| Fichier dans `reports/benchmark/` | Contenu |
 | --- | --- |
-| `run.json` | Résultats par classe, timings bruts, versions, CPU, threads, commit, UTC time et data/weight hashes |
-| `comparison.json` | Changements par rapport à un engagement antérieur comparable et au niveau de référence gelé |
-| `history.json` | Points historiques dupliqués par commit et protocole |
-| `summary.md` | Résultats et régressions lisibles par l'homme |
+| `run.json` | Résultats par classe, durées individuelles, versions, processeur, threads, commit, date UTC et empreintes des données et des poids |
+| `comparison.json` | Écarts par rapport au commit comparable précédent et à la référence versionnée |
+| `history.json` | Historique des mesures, sans doublons pour un même commit et un même protocole |
+| `summary.md` | Synthèse des mesures et des régressions |
 
 ```sh
 uv run --locked python -m benchmarks.count --history reports/benchmark/history.json --baseline benchmarks/reference.json
 ```
 
-Les comparaisons de qualité exigent des images, des poids, une résolution identiques, un chevauchement des tuiles et des seuils. Une augmentation MAE ou RMSE supérieure à 0.125, une diminution exacte du taux de comptage supérieure à 0.125, ou une diminution de précision ou de rappel supérieure à 0.03 échoue la porte. Les entrées antérieures de l'historique contribuent aux mesures qu'elles ont enregistrées. Changer la référence nécessite de régénérer et d'examiner délibérément le protocole. Les comparaisons de temps nécessitent des machines comparables, des systèmes d'exploitation et des comptages de fils. La charge partagée-runner peut affecter les chronométrages.
+Pour comparer les scores, conservez les mêmes images, poids, résolution, chevauchement des tuiles et seuils. La CI échoue si la MAE ou la RMSE augmente de plus de 0,125, si le taux de comptage exact baisse de plus de 0,125 ou si la précision ou le rappel baisse de plus de 0,03. Pour les anciens résultats, la comparaison porte sur les mesures disponibles. Si vous modifiez la référence, régénérez et révisez le protocole. Pour comparer les durées, vérifiez aussi le matériel, le système d’exploitation, le nombre de threads et la charge des machines partagées.
 
 <a id="evaluate-a-private-dataset"></a>
 
 ## Évaluer un ensemble de données privé
 
-Annoter les cas indépendamment de l'inférence. Lister les classes dans l'ordre de checkpoints et les boîtes dans les coordonnées d'image originales avec des limites droite et inférieure exclusives. Chaque boîte est `[class, left, top, right, bottom]`. Une image 2D a un plan.
+Annotez les cas indépendamment des prédictions. Énumérez les classes dans l’ordre utilisé par les poids du modèle et donnez les boîtes dans les coordonnées de l’image d’origine. Les limites droite et inférieure sont exclues. Une boîte s’écrit `[class, left, top, right, bottom]`. Une image 2D correspond à un seul plan.
 
 ```json
 {
@@ -127,13 +127,13 @@ Annoter les cas indépendamment de l'inférence. Lister les classes dans l'ordre
 uv run --locked python -m benchmarks.count --weights /site/count.pt --manifest /site/evaluation/manifest.json --tile 640 --overlap 128 --output /site/reports/counting
 ```
 
-Gardez des sorties privées sur place. Réutiliser un précédent `run.json` comme référence pour le même protocole. Pour comparer les différents points de contrôle, évaluer à la fois sur les mêmes cas retenus et enregistrer les empreintes digitales modifiées. Diviser par patient et rapporter les résultats spécifiques à l'hôpital pour examiner les différences entre les sites [Métriques rechargés](https://doi.org/10.1038/s41592-023-02151-z).
+Conservez les résultats privés à l’hôpital. Vous pouvez réutiliser un `run.json` antérieur comme référence si le protocole est identique. Pour comparer deux jeux de poids, évaluez-les sur les mêmes cas réservés au test et enregistrez leurs empreintes respectives. Répartissez les cas par patient et présentez les résultats par établissement pour examiner les écarts entre sites. [Metrics Reloaded](https://doi.org/10.1038/s41592-023-02151-z)
 
 <a id="regenerate-the-synthetic-checkpoint"></a>
 
-## Régénérer le point de contrôle synthétique
+## Régénérer les poids du détecteur synthétique
 
-De `imaging/`, run `uv run --locked python benchmarks/train_fixture.py`. Avec les semences 274 il crée 96 champs de formation et 24 champs de validation, forme le détecteur compact pour 80 époques et réécrit les poids synthétiques dans `benchmarks/`. Commencez une nouvelle série de mesures lorsque les poids changent.
+Depuis `imaging/`, lancez `uv run --locked python benchmarks/train_fixture.py`. Avec la graine 274, le script génère 96 champs d’entraînement et 24 champs de validation. Il entraîne le détecteur compact pendant 80 époques puis réécrit les poids dans `benchmarks/`. Un changement de poids marque le début d’une nouvelle série de mesures.
 
 <a id="three-hospital-poisoning-detection"></a>
 
