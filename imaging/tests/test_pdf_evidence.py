@@ -59,6 +59,23 @@ class EvidenceSentencesTests(unittest.TestCase):
         ):
             self.assertEqual(list(section_changes(text)), [])
 
+    def test_running_headers_with_page_numbers_and_lowercase_packages(self):
+        for body in (
+            "TinyViT 15 References 1. fvcore library. The title appears to report a result.",
+            "References [1] cc2dataset. The title appears to report a result.",
+            "The paper was accepted; References 1. Litjens, G. A short review.",
+            "Published at ICLR 2025 REFERENCES William Avery. A short review.",
+        ):
+            with self.subTest(body=body):
+                self.assertEqual([state for _, state in section_changes(body)], [True])
+                self.assertEqual(list(evidence_sentences(body)), [])
+        prose = "We used 3 references from the trial. References [1] and [2] report the settings."
+        self.assertEqual(list(section_changes(prose)), [])
+        self.assertEqual(
+            list(evidence_sentences(prose)),
+            ["We used 3 references from the trial.", "References [1] and [2] report the settings."],
+        )
+
     def test_unnumbered_and_isolated_metadata(self):
         for body in (
             "Video swin transformer, 2021.",

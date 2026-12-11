@@ -147,6 +147,26 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
+        with patch.object(
+            ollama,
+            "generate",
+            side_effect=[({"language": "fr", "verdict": "entailed"}, 0), TimeoutError],
+        ):
+            partial = await pdf_synthesis.review(
+                {"statements": rows}, {"citations": sources, "language": "fr"}
+            )
+        self.assertEqual(partial, result)
+
+    async def test_negated_or_tentative_gain_cannot_become_a_positive_finding(self):
+        for quote in (
+            "The new method did not improve accuracy.",
+            "The method may improve accuracy.",
+        ):
+            row = {"text": "La méthode améliore la précision.", "citations": [{"quote": quote}]}
+            with patch.object(ollama, "generate") as judge:
+                self.assertFalse(await pdf_synthesis.entailed(row, "fr"))
+                judge.assert_not_awaited()
+
     async def test_reference_only_page_has_no_evidence_in_any_generation_mode(self):
         for settings in ({}, {"runner_status": "warming"}, {"cag_status": "unavailable"}):
             context = self.context(

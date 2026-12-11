@@ -31,6 +31,18 @@ STRONG_CLAIMS = tuple(
         r"noodzak\w*|essentie\w*|notwendig\w*|unerlässlich\w*)\b",
     )
 )
+QUALIFICATIONS = (
+    re.compile(
+        r"\b(?:may|might|possibly|potentially|pourrait\w*|peut-être|"
+        r"möglicherweise|könnte\w*|mogelijk\w*|zou(?:den)?)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:not|never|no|neither|pas|jamais|aucun\w*|"
+        r"nicht|kein\w*|niet|geen)\b",
+        re.I,
+    ),
+)
 
 
 def excerpts(passages, query):
@@ -112,6 +124,7 @@ async def entailed(row, language):
         or not re.search(r"""[.!?][»”"'\s)]*$""", text)
         or text.endswith(("...", "…"))
         or any(pattern.search(text) and not pattern.search(quote) for pattern in STRONG_CLAIMS)
+        or any(pattern.search(quote) and not pattern.search(text) for pattern in QUALIFICATIONS)
     ):
         return False
     answer, _ = await ollama.generate(
@@ -145,11 +158,15 @@ async def entailed(row, language):
     return answer["language"] == language and answer["verdict"] == "entailed"
 
 
-async def review(summary, evidence):
+async def review(summary, evidence, *, deadline=None):
     accepted = []
     for row in summary["statements"]:
-        if await entailed(row, evidence["language"]):
-            accepted.append(row)
+        try:
+            async with asyncio.timeout_at(deadline):
+                if await entailed(row, evidence["language"]):
+                    accepted.append(row)
+        except TimeoutError, httpx.HTTPError:
+            break  # Keep any findings already verified within the shared budget.
     if accepted:
         return {"status": "generated", "statements": accepted}
     return extractive("extractive", evidence["citations"])
@@ -205,9 +222,10 @@ async def generate(evidence):
     try:
         # A deferred task must complete with a usable result even if the request has
         # already returned. Otherwise every browser poll can restart the same failure.
-        async with asyncio.timeout(GENERATION_TIMEOUT):
+        deadline = asyncio.get_running_loop().time() + GENERATION_TIMEOUT
+        async with asyncio.timeout_at(deadline):
             answer, _ = await ollama.generate(payload, read_timeout=GENERATION_TIMEOUT)
-            return await review(resolve(answer, evidence["citations"]), evidence)
+        return await review(resolve(answer, evidence["citations"]), evidence, deadline=deadline)
     except (
         httpx.HTTPError,
         httpx.InvalidURL,

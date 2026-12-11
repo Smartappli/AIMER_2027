@@ -17,11 +17,12 @@ APPENDIX_TITLES = (
 SECTION_KEYWORDS = f"{REFERENCE_TITLES}|{APPENDIX_TITLES}"
 
 # PDFium flattens lines, so a heading and the first reference can share a sentence.
-SECTION_START = r"(?:^|(?<=[.!?\n])\s*)(?:(?:\d+(?:\.\d+)*|[IVX]+)\.?\s+)?"
+SECTION_START = r"(?:^|(?<=[.!?;\n])\s*|(?<=\d)\s+)(?:(?:\d+(?:\.\d+)*|[IVX]+)\.?\s+)?"
 SECTION = re.compile(
     SECTION_START + r"(?:"
     rf"(?P<references>(?i:{REFERENCE_TITLES}))\b"
-    r"(?=\s*(?:$|[:.\n]|\[\d+\]\s+[A-ZÀ-Þ]|\d+\.?\s+[A-ZÀ-Þ]|[A-ZÀ-Þ]))"
+    r"(?=\s*(?:$|[:.\n]|(?:\[1\]|1\.)\s+(?!and\b|or\b)\w|"
+    r"\[\d+\]\s+[A-ZÀ-Þ]|\d+\.?\s+[A-ZÀ-Þ]|[A-ZÀ-Þ]))"
     rf"|(?i:{APPENDIX_TITLES})\b(?:\s+(?:[A-Z]|\d+)\b)?"
     r"(?=\s*(?:$|[:.\n–-]|[A-ZÀ-Þ][a-zà-ÿA-ZÀ-Þ]+))"
     r"\s*[:.]?\s*)"
