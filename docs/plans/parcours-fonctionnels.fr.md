@@ -1,4 +1,4 @@
-# Comparer deux modèles et reprendre une annotation
+# Parcours de recherche dans le catalogue et l’atelier
 
 ## Plan de livraison
 
@@ -8,6 +8,8 @@ La revue du 11 décembre 2026 part de deux opérations observables dans le porta
 | --- | --- | --- |
 | 1 | Lire côte à côte les mesures publiées pour plusieurs modèles dans le même contexte expérimental. | La recherche des U-Net conserve les trois lignes ASU–Mayo et distingue le Dice moyen de l’IoU moyenne sur CVC-ColonDB. Chaque valeur renvoie à sa page source. |
 | 2 | Rouvrir dans l’éditeur les cadres de comptage exportés au format YOLO. | L’aller-retour sur une image synthétique conserve les cadres. Le lecteur peut annuler le remplacement. Une erreur sur la dernière ligne préserve aussi les cadres précédents et le masque. |
+| 3 | Emporter la fiche publique revue pour un modèle et une étude. | Depuis le catalogue français, ouvrir deux fiches du même modèle et obtenir deux fichiers JSON distincts, avec valeurs, passages, pages et champs non documentés. Vérifier l’empreinte sur les octets téléchargés. |
+| 4 | Interpréter les écarts dans l’historique de validation d’un établissement. | Sur deux exécutions, distinguer la différence avec la référence courante de la différence avec le candidat précédent. Une quarantaine sans empreinte de politique doit rester consultable. |
 
 ### Comparaison des résultats publiés
 
@@ -26,6 +28,16 @@ Ultralytics documente une ligne par objet avec la classe, le centre et les dimen
 Pendant le décodage d’un PNG de remplacement, l’éditeur désactive les contrôles et rend le canevas inerte au pointeur et au clavier. Chaque lecture porte un identifiant local qui permet d’écarter un ancien résultat si l’utilisateur change de fichier entre-temps. Ce choix évite d’appliquer des cadres à l’image précédente. [HTML Living Standard, sous-arbres inertes](https://html.spec.whatwg.org/multipage/interaction.html#inert-subtrees)
 
 Les critères ci-dessus vérifient des comportements du logiciel. Mesurer un gain de temps pour les annotateurs ou un effet sur la qualité des décisions nécessiterait une étude d’usage.
+
+### Transmettre une fiche avec sa provenance
+
+Le registre examiné pour cette étape contient huit fiches pour quatre modèles et cinq publications. Le lecteur doit pouvoir joindre une fiche à un protocole tout en conservant le lien entre le modèle, l’étude et l’édition de la publication. Le W3C recommande d’indiquer la provenance et la version des données. Sa recommandation Web Annotation décrit comment associer un extrait exact à une source. Le suffixe de version arXiv permet d’identifier le document cité. [Registre du catalogue](../../imaging/evidence/study-cards.json) · [W3C, bonnes pratiques 5 et 7](https://www.w3.org/TR/dwbp/) · [W3C, Text Quote Selector](https://www.w3.org/TR/annotation-model/#text-quote-selector) · [Identifiants arXiv](https://info.arxiv.org/help/arxiv_identifier.html)
+
+Le format retenu est un fichier JSON UTF-8. La version du format indique comment lire la fiche. L’empreinte SHA-256 du PDF identifie les octets du document source. Celle du téléchargement identifie les octets de la fiche, qui peuvent changer après une correction éditoriale. Le fichier reprend les formulations anglaises du registre pour rester identique quelle que soit la langue du portail. La recherche de l’utilisateur, les documents de l’établissement et les observations automatiques produites depuis la revue restent hors de ce périmètre. [RFC 8259, encodage et type de média](https://www.rfc-editor.org/rfc/rfc8259#section-8.1)
+
+### Lire deux différences de performance
+
+Le propriétaire de l’établissement peut comparer un candidat à la référence du même examen ou au candidat d’une exécution antérieure. Le premier calcul demande les deux mesures de l’examen. Le second demande un précédent pour le même profil, le même site, le même appareil, la même métrique et la même politique de validation. Ces deux définitions sont des choix du projet. Les items 28 et 37 de CLAIM 2024 demandent de préciser les métriques et les résultats par partition des données. Le tableau nomme donc les quantités soustraites et identifie leurs en-têtes pour rendre le calcul lisible. [CLAIM 2024](https://rsna.github.io/claim/checklist.html) · [W3C WAI, tableaux avec en-têtes de lignes et de colonnes](https://www.w3.org/WAI/tutorials/tables/two-headers/)
 
 ## Rejouer la recette
 
