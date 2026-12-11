@@ -73,6 +73,7 @@ button:hover { background: #0c3937; }
 .work-area progress { display: block; width: min(20rem, 100%); accent-color: var(--ink); margin-block: .5rem; }
 .work-area .roster a { display: block; overflow-wrap: anywhere; }
 .history-measurements { overflow-x: auto; }
+.evaluation-metadata dd { margin-inline-start: 0; margin-block-end: .5rem; overflow-wrap: anywhere; }
 .metric-comparisons table { width: 100%; margin-block: 1rem; border-collapse: collapse; }
 .metric-comparisons caption { text-align: start; padding-block-end: .5rem; }
 .metric-comparisons th, .metric-comparisons td { padding: .35rem; border-bottom: 1px solid var(--line); text-align: start; overflow-wrap: anywhere; }

@@ -225,6 +225,8 @@ Wenn Sie eine Studie aufnehmen, ergänzen Sie in `imaging/evidence/study-cards.j
 
 Öffnen Sie auf der Subdomain Ihrer Klinik im wissenschaftlichen Katalog **Verblindete Bewertungen von Empfehlungen**. Die Listen A und B erscheinen für jede Klinik in einer zufällig zugewiesenen, dann festen Reihenfolge. Über die drei Kliniken hinweg kommen beide Reihenfolgen vor. Die Prüfenden sehen Modellnamen, Studien und Textpassagen. Sie bewerten auf einer Skala von 1 bis 5, wie relevant und wie gut belegt die Empfehlungen sind. Pro Vergleich ist nur eine Abgabe je Klinik und je prüfender Person möglich. Nach der dritten Abgabe können alle drei Kliniken die Methoden und deren mittlere Bewertungen einsehen.
 
+Filtern Sie die Einladungen Ihrer Klinik nach Status und Ziel. **Zur Bewertung freigegeben** zeigt an, dass die Stimme Ihrer Klinik noch aussteht. Nach der Abgabe kennzeichnet **Warten auf die anderen Kliniken** eine noch laufende Abstimmung. Bei **Ergebnisse verfügbar** öffnen Sie die Frage, um die Mittelwerte, das Ziel, das Eröffnungsdatum und den zu diesem Zeitpunkt festgehaltenen Quellenstand einzusehen. So erkennen Sie bereits in der Einladungsliste den nächsten möglichen Schritt. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Einen lizenzierten Athena-Datenexport importieren

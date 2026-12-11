@@ -1695,3 +1695,27 @@ msgstr "Recherche ignorée car la source était occupée."
 
 msgid "No response was available for this search."
 msgstr "Aucune réponse disponible pour cette recherche."
+
+msgid "Waiting for other hospitals"
+msgstr "En attente des autres hôpitaux"
+
+msgid "Results available"
+msgstr "Résultats disponibles"
+
+msgid "All goals"
+msgstr "Tous les objectifs"
+
+msgid "Filter evaluations"
+msgstr "Filtrer les évaluations"
+
+msgid "Clear filters"
+msgstr "Effacer les filtres"
+
+msgid "No evaluations match these filters."
+msgstr "Aucune évaluation ne correspond à ces filtres."
+
+msgid "Evaluation opened"
+msgstr "Date d’ouverture de l’évaluation"
+
+msgid "Source edition at opening"
+msgstr "Édition des sources à l’ouverture"

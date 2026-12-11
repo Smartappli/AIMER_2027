@@ -223,6 +223,8 @@ Open als beheerder **Geblindeerde beoordelingen van aanbevelingen** in Django, k
 
 Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblindeerde beoordelingen van aanbevelingen**. Elk ziekenhuis ziet A en B in een vaste, willekeurig gekozen volgorde. Over de drie toewijzingen komen beide volgorden voor. Beoordelaars zien modelnamen, studies en passages. Ze geven de relevantie en onderbouwing elk een score van 1 tot 5. Per panel mag elk ziekenhuis en elke beoordelaar één keer indienen. Na de derde inzending zien de deelnemende ziekenhuizen de methoden en de gemiddelde scores. Die scores geven het oordeel van de beoordelaars over de aanbevelingen weer.
 
+Filter de uitnodigingen van uw ziekenhuis op status en doel. **Open voor beoordeling** toont de dossiers waarvoor uw ziekenhuis nog moet stemmen. Na indiening geeft **In afwachting van de andere ziekenhuizen** aan dat de stemming nog loopt. Bij de status **Resultaten beschikbaar** kunt u de vraag openen voor de gemiddelden, het doel, de openingsdatum van de beoordeling en de bronversie die toen is vastgelegd. Zo ziet u al in de uitnodigingenlijst welke actie mogelijk is. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Een Athena-export onder licentie importeren

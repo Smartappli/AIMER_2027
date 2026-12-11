@@ -1695,3 +1695,27 @@ msgstr "Skipped because the source was busy."
 
 msgid "No response was available for this search."
 msgstr "No response was available for this search."
+
+msgid "Waiting for other hospitals"
+msgstr "Waiting for other hospitals"
+
+msgid "Results available"
+msgstr "Results available"
+
+msgid "All goals"
+msgstr "All goals"
+
+msgid "Filter evaluations"
+msgstr "Filter evaluations"
+
+msgid "Clear filters"
+msgstr "Clear filters"
+
+msgid "No evaluations match these filters."
+msgstr "No evaluations match these filters."
+
+msgid "Evaluation opened"
+msgstr "Evaluation opened"
+
+msgid "Source edition at opening"
+msgstr "Source edition at opening"

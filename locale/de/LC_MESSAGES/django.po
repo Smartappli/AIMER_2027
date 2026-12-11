@@ -1695,3 +1695,27 @@ msgstr "Übersprungen, da die Quelle belegt war."
 
 msgid "No response was available for this search."
 msgstr "Für diese Suche lag keine Antwort vor."
+
+msgid "Waiting for other hospitals"
+msgstr "Warten auf die anderen Kliniken"
+
+msgid "Results available"
+msgstr "Ergebnisse verfügbar"
+
+msgid "All goals"
+msgstr "Alle Ziele"
+
+msgid "Filter evaluations"
+msgstr "Bewertungen filtern"
+
+msgid "Clear filters"
+msgstr "Filter zurücksetzen"
+
+msgid "No evaluations match these filters."
+msgstr "Keine Bewertung entspricht diesen Filtern."
+
+msgid "Evaluation opened"
+msgstr "Bewertung eröffnet am"
+
+msgid "Source edition at opening"
+msgstr "Quellenstand bei Eröffnung"

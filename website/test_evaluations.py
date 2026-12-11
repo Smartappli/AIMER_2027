@@ -1,8 +1,11 @@
 from unittest.mock import patch
 
 import httpx
+from django.db import connection
 from django.test import Client as Browser
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from tenant_users.tenants.tasks import provision_tenant
 
 from .models import Client, HospitalBallot, RecommendationPanel
 from .tests import HospitalFixtures
@@ -53,15 +56,17 @@ class BlindEvaluationTests(HospitalFixtures):
         }
         self.scores = {"a_relevance": 1, "a_evidence": 2, "b_relevance": 3, "b_evidence": 4}
 
-    def create_panel(self):
+    def create_panel(self, **overrides):
+        invitation = self.invitation | overrides
         with patch("website.evaluations.httpx.post") as fetch:
             fetch.return_value.json.return_value = self.packet
-            result = self.admin.post(self.admin_url, self.invitation)
+            result = self.admin.post(self.admin_url, invitation)
             self.assertEqual(result.status_code, 302)
             self.assertEqual(
-                fetch.call_args.kwargs["json"], {"q": "polyp segmentation", "goal": "segmentation"}
+                fetch.call_args.kwargs["json"],
+                {"q": invitation["question"], "goal": invitation["goal"]},
             )
-        return RecommendationPanel.objects.get()
+        return RecommendationPanel.objects.get(question=invitation["question"])
 
     def test_sites_vote_in_isolation_and_only_three_votes_reveal_the_methods(self):
         panel = self.create_panel()
@@ -86,7 +91,9 @@ class BlindEvaluationTests(HospitalFixtures):
         for i, (browser, path) in enumerate(zip(browsers, paths, strict=True)):
             index = browser.get("/modeles/evaluations/", **lang)
             self.assertContains(index, path)
+            self.assertContains(index, "<small>Segmentation · Open for scoring</small>", html=True)
             self.assertNotContains(index, paths[(i + 1) % 3])
+            self.assertNotContains(index, panel.edition)
             self.assertEqual(browser.get(paths[(i + 1) % 3]).status_code, 404)
             response = browser.get(path, **lang)
             self.assertContains(response, "Recommendation A")
@@ -109,6 +116,10 @@ class BlindEvaluationTests(HospitalFixtures):
             alpha.post(paths[0], self.scores | {"a_evidence": ["2", "4"]}).status_code, 400
         )
         self.assertEqual(alpha.post(paths[0], self.scores).status_code, 302)
+        index_url = reverse("website:evaluations")
+        for browser, state in ((alpha, "Waiting for other hospitals"), (beta, "Open for scoring")):
+            page = browser.get(index_url, **lang)
+            self.assertContains(page, f"<small>Segmentation · {state}</small>", html=True)
         self.assertEqual(alpha.post(paths[0], self.scores).status_code, 302)
         self.assertEqual(alpha.post(paths[0], self.scores | {"a_evidence": 5}).status_code, 409)
         self.beta.add_user(self.alice)
@@ -116,18 +127,71 @@ class BlindEvaluationTests(HospitalFixtures):
         self.assertEqual(shared.post(paths[1], self.scores).status_code, 409)
         self.assertEqual(beta.post(paths[1], self.scores).status_code, 302)
         for browser, path in zip(browsers, paths, strict=True):
-            self.assertNotContains(browser.get(path, **lang), "Mean scores from three hospitals")
+            hidden = browser.get(path, **lang)
+            self.assertNotContains(hidden, "Mean scores from three hospitals")
+            self.assertNotContains(hidden, panel.edition)
+            self.assertNotContains(hidden, "Hybrid retrieval")
+            self.assertNotContains(browser.get(index_url, {"status": "ready"}, **lang), path)
         self.assertEqual(gamma.post(paths[2], self.scores).status_code, 302)
         for browser, path, ballot in zip(browsers, paths, ballots, strict=True):
+            index = browser.get(index_url, {"status": "ready", "goal": "segmentation"}, **lang)
+            self.assertContains(index, path)
+            self.assertContains(index, "<small>Segmentation · Results available</small>", html=True)
             result = browser.get(path, **lang)
             self.assertContains(result, "Mean scores from three hospitals")
             self.assertContains(result, "Hybrid retrieval")
             self.assertContains(result, "Graph retrieval with evidence review")
+            self.assertContains(result, panel.edition)
+            self.assertContains(result, "<dd>Segmentation</dd>", html=True)
+            self.assertContains(result, "Evaluation opened")
+            self.assertNotContains(result, "Score each recommendation from 1")
             self.assertNotContains(result, "Submit hospital scores")
             for row, arm in zip(result.context["results"], ballot.arm_order, strict=True):
                 expected = sum(1 if b.arm_order[0] == arm else 3 for b in ballots) / 3
                 self.assertAlmostEqual(row["relevance"], expected)
                 self.assertAlmostEqual(row["evidence"], expected + 1)
+
+    def test_invitation_filters_are_cumulative_and_scoped_to_the_hospital(self):
+        panel = self.create_panel()
+        alpha = self.login(self.alice, self.alpha_domain.domain)
+        index = reverse("website:evaluations")
+        lang = {"HTTP_ACCEPT_LANGUAGE": "en"}
+        path = reverse("website:ballot", args=[panel.ballots.get(hospital=self.alpha).pk])
+        self.assertEqual(alpha.post(path, self.scores).status_code, 302)
+        other = self.create_panel(question="tissue classification", goal="classification")
+        delta, _ = provision_tenant("Clinic Delta", "delta", self.member, schema_name="delta")
+        foreign = self.create_panel(
+            question="private panel title", hospitals=[self.beta.pk, self.gamma.pk, delta.pk]
+        )
+        with CaptureQueriesContext(connection) as queries:
+            all_panels = alpha.get(index, **lang)
+        self.assertContains(all_panels, other.question)
+        self.assertContains(all_panels, panel.question)
+        self.assertNotContains(all_panels, foreign.question)
+        self.assertEqual(
+            sum('FROM "website_hospitalballot"' in query["sql"] for query in queries), 1
+        )
+        for ballot, _ in all_panels.context["rows"]:
+            self.assertIn("ratings", ballot.get_deferred_fields())
+            self.assertIn("snapshots", ballot.panel.get_deferred_fields())
+        for query, visible, hidden in (
+            ({"status": "waiting"}, panel, other),
+            ({"goal": "classification"}, other, panel),
+            ({"goal": "segmentation", "status": "waiting"}, panel, other),
+            ({"goal": "classification", "status": "open"}, other, panel),
+        ):
+            with self.subTest(query=query):
+                page = alpha.get(index, query, **lang)
+                self.assertContains(page, visible.question)
+                self.assertNotContains(page, hidden.question)
+                self.assertNotContains(page, foreign.question)
+                self.assertNotContains(page, self.bob.email)
+        empty = alpha.get(index, {"status": "waiting", "goal": "classification"}, **lang)
+        self.assertContains(empty, "No evaluations match these filters.")
+        for query in ({"goal": "unknown"}, {"status": "invalid"}):
+            invalid = alpha.get(index, query, **lang)
+            self.assertEqual(invalid.status_code, 400)
+            self.assertNotContains(invalid, panel.question, status_code=400)
 
     def test_invalid_or_ineligible_invitations_leave_no_partial_panel(self):
         with patch("website.evaluations.httpx.post") as fetch:

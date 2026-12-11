@@ -227,6 +227,8 @@ Dans l’administration centrale de Django, ouvrez les évaluations en aveugle, 
 
 Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en aveugle dans le **Catalogue scientifique**. Chaque hôpital voit les listes A et B dans un ordre aléatoire qui reste fixe. Les deux ordres possibles sont représentés parmi les trois hôpitaux. Les évaluateurs voient les modèles, les études et les extraits. Ils notent de 1 à 5 la pertinence et la solidité des sources. Chaque hôpital et chaque évaluateur votent au plus une fois par panel. Après le troisième vote, les établissements participants découvrent les méthodes et leurs moyennes. Ces notes reflètent l’avis des évaluateurs sur les recommandations.
 
+Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert à l’évaluation** regroupe les dossiers qui attendent votre vote. Après son enregistrement, **En attente des autres hôpitaux** indique que le vote se poursuit. Lorsque le statut indique **Résultats disponibles**, ouvrez la question pour consulter les moyennes, l’objectif, la date d’ouverture de l’évaluation et l’édition des sources figée à cette date. Ces trois statuts permettent de repérer l’action à entreprendre dès la liste des invitations. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Importer un export Athena sous licence
