@@ -34,6 +34,7 @@ class EvidenceSentencesTests(unittest.TestCase):
         ]
         for notice in (
             "[3] Jane Doe. A title that looks like a finding. Medical Imaging, 2021.",
+            "[3] Jane Doe, A robust method for segmentation. Medical Imaging, 2021.",
             "3. Jane Doe and John Smith. A title that looks like a finding.",
             "[3] J. Doe. A title that looks like a finding.",
         ):

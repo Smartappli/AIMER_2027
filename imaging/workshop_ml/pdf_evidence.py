@@ -38,7 +38,7 @@ AUTHORS = (
     rf"(?:{INITIAL}\s*{NAME}|{NAME},\s*{INITIAL}|{NAME}(?:\s+{NAME}){{0,3}}\s+et al\."
     rf"|{FULL_NAME}(?:,\s*(?:and\s+)?|\s+and\s+)(?:{INITIAL}\s*{NAME}|{FULL_NAME})(?=[,.]|\s+et al\.))"
 )
-NUMBERED_ENTRY = re.compile(rf"(?<!\w){LIST_MARKER}\s+(?:(?P<authors>{AUTHORS})|{FULL_NAME}\.)")
+NUMBERED_ENTRY = re.compile(rf"(?<!\w){LIST_MARKER}\s+(?:(?P<authors>{AUTHORS})|{FULL_NAME}[,.])")
 AUTHOR_LINE = re.compile(
     rf"(?:{NAME},\s*[A-Z]\.|{NAME}\s+[A-Z]\.\s*[, ]|[A-Z]\.\s*{NAME},|"
     rf"{NAME}\s+{NAME},\s+(?:and\s+)?{NAME}\b|{NAME}\s+et al\.[,(])"
