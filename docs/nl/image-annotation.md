@@ -19,6 +19,14 @@ flowchart TD
     C --> Y["Telkaders als YOLO-tekst exporteren"]
 ```
 
+## Twee maskers op dezelfde afbeelding vergelijken
+
+Open de afbeelding en het werkmasker, klap **Twee maskers vergelijken** open en kies een tweede ondoorzichtig PNG-masker in grijstinten met dezelfde afmetingen. Controleer of beide maskers bij dezelfde afbeelding en oriëntatie horen. De vergelijking gebruikt de voorgrond van het werkmasker zoals die geëxporteerd zou worden en alle positieve grijswaarden van het tweede masker. U ziet het aantal voorgrondpixels per masker, de gemeenschappelijke pixels en de pixels die alleen in een van beide maskers voorkomen. Kies na een bewerking **Vergelijking opnieuw berekenen**. Een nieuwe afbeelding openen wist de vergelijking.
+
+Pas bij een 16-bits masker de voorgrondregel toe op de oorspronkelijke bitdiepte en sla vóór het openen of vergelijken een 8-bits PNG op met de waarden 0 en 255. Omzetten naar 8 bits vóór het binariseren kan kleine positieve waarden afronden naar nul.
+
+De Dice-coëfficiënt is tweemaal het aantal gemeenschappelijke pixels gedeeld door de som van beide aantallen voorgrondpixels. Bij twee maskers van elk twee pixels met één gemeenschappelijke pixel bedraagt de Dice-coëfficiënt 0,5. Bij twee lege maskers is de noemer nul en wordt de uitkomst als ongedefinieerd weergegeven. Dice meet de overlap op dit raster. Bekijk voor de interpretatie van een verschil de bronafbeelding en de annotatie-instructies. De Dice-score wordt met maximaal drie decimalen weergegeven. De tekens < en > onderscheiden een kleine positieve overlap van nul en een bijna volledige overlap van één. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
+
 ## Oefening met drie kunstmatige objecten
 
 1. Kies **Voorbeeld proberen**. U ziet drie lichte schijven met een donkerder midden op een donkere achtergrond. Het beeld is 192 × 128 pixels. Beslis vooraf of het midden bij het object hoort en pas die regel op alle drie toe.

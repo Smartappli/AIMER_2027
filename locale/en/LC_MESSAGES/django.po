@@ -1512,5 +1512,44 @@ msgstr "No shared pseudonym was found among the values supplied."
 msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
 msgstr "Some cases lack a pseudonym. Their overlap cannot be assessed."
 
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "The mask must contain only opaque grayscale pixels."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Undefined (both masks are empty)"
+
+msgid "Compare two masks"
+msgstr "Compare two masks"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Comparison mask for the same image (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "The working mask has changed. Recalculate to update the comparison."
+
+msgid "Working mask (pixels)"
+msgstr "Working mask (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Comparison mask (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "In both masks (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Only in the working mask (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Only in the comparison mask (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Dice coefficient"
+
+msgid "Recalculate comparison"
+msgstr "Recalculate comparison"
+
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "This profile does not compare patient pseudonyms across partitions."

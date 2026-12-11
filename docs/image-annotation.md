@@ -19,6 +19,14 @@ flowchart TD
     C --> Y["Export counting boxes as YOLO text"]
 ```
 
+## Compare two masks on the same image
+
+With your image and working mask open, expand **Compare two masks** and select a second opaque grayscale PNG of the same dimensions. Check that both masks belong to the same image and orientation. The comparison uses the working mask as it would be exported and each positive grayscale pixel in the second mask. It counts foreground pixels in each mask, in both masks and in just one mask. After editing the working mask, choose **Recalculate comparison**. Opening a new image clears the comparison.
+
+For a 16-bit mask, apply the foreground rule at the original depth and save a PNG with 8-bit values 0 and 255 before opening or comparing it. Conversion to 8 bits before binarization can round small positive labels to zero.
+
+Dice equals twice the number of shared foreground pixels divided by the sum of the two foreground counts. For two masks of two pixels each with one shared pixel, Dice is 0.5. If both masks are empty, the denominator is zero and the editor shows the result as undefined. Dice measures overlap on this grid. Interpreting a disagreement requires reviewing the source image and the annotation instructions. The displayed Dice uses up to three decimals. The signs < and > distinguish a small positive overlap from zero and a near-perfect overlap from one. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
+
 ## Exercise with three artificial objects
 
 1. Choose **Try a sample**. You should see three light discs with darker centres on a dark background. The sample is 192 × 128 pixels. Decide whether the centre belongs to the object before drawing. Use the same rule for all three discs.

@@ -19,6 +19,14 @@ flowchart TD
     C --> Y["Zählrahmen als YOLO-Text exportieren"]
 ```
 
+## Zwei Masken desselben Bildes vergleichen
+
+Öffnen Sie das Bild und die Arbeitsmaske. Klappen Sie **Zwei Masken vergleichen** auf und wählen Sie eine zweite deckende PNG-Graustufenmaske mit denselben Abmessungen. Prüfen Sie, ob beide Masken dasselbe Bild und dieselbe Orientierung verwenden. Der Vergleich berücksichtigt den Vordergrund der Arbeitsmaske beim Export und alle positiven Grauwerte der zweiten Maske. Er zählt die Vordergrundpixel jeder Maske, die gemeinsamen Pixel und die Pixel, die nur in einer der beiden Masken liegen. Wählen Sie nach einer Bearbeitung **Vergleich neu berechnen**. Beim Öffnen eines neuen Bildes wird der Vergleich entfernt.
+
+Wenden Sie bei einer 16-Bit-Maske die Vordergrundregel in der ursprünglichen Farbtiefe an und speichern Sie vor dem Öffnen oder Vergleichen ein 8-Bit-PNG mit den Werten 0 und 255. Eine Reduzierung auf 8 Bit vor der Binarisierung kann kleine positive Werte auf null abrunden.
+
+Der Dice-Koeffizient ist das Doppelte der gemeinsamen Pixelzahl geteilt durch die Summe der beiden Vordergrundpixelzahlen. Bei zwei Masken mit jeweils zwei Pixeln und einem gemeinsamen Pixel beträgt er 0,5. Sind beide Masken leer, ist der Nenner null und das Ergebnis wird als undefiniert angezeigt. Dice misst die Überlappung auf diesem Raster. Für die Beurteilung einer Abweichung sind das Ausgangsbild und die Annotationsvorgaben maßgeblich. Der Dice-Wert erscheint mit höchstens drei Nachkommastellen. Die Zeichen < und > unterscheiden eine kleine positive Überlappung von null und eine fast vollständige Überlappung von eins. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
+
 ## Übung mit drei künstlichen Objekten
 
 1. Wählen Sie **Beispiel ausprobieren**. Sie sehen drei helle Scheiben mit dunklerem Zentrum auf dunklem Hintergrund. Das Bild ist 192 × 128 Pixel groß. Legen Sie vorher fest, ob das Zentrum zum Objekt gehört, und wenden Sie die Regel auf alle drei Scheiben an.

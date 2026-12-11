@@ -32,8 +32,11 @@
     unsavedMask = false,
     unsavedBoxes = false;
   let generation = 0,
-    labelsGeneration = 0;
+    labelsGeneration = 0,
+    comparisonGeneration = 0,
+    comparisonMask;
   const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
+  const exportedForeground = (alpha) => alpha >= 128;
 
   function drawStroke(entry, fromIndex = 0) {
     layer.save();
@@ -110,6 +113,7 @@
     }
     element("count").value = String(boxes.length);
     undo.disabled = !marks.length;
+    element("compare").disabled = !comparisonMask || (stroke && stroke.kind !== "box");
   }
   function isBoxEdit(mark) {
     return mark.kind === "box" || mark.kind === "boxes" || mark.kind === "remove-box";
@@ -187,6 +191,7 @@
   function reset(source, name, demo) {
     generation++;
     labelsGeneration++;
+    clearComparison();
     releasePen();
     stroke = null;
     clearProposal();
@@ -221,7 +226,7 @@
   function replaceable() {
     return !(unsavedMask || unsavedBoxes || pending || stroke) || window.confirm(root.dataset.discard);
   }
-  async function readPNG(file) {
+  async function readPNG(file, mask = false) {
     if (file.size < 33 || file.size > 80 * 1024 * 1024) throw Error(root.dataset.bad);
     const view = new DataView(await file.arrayBuffer());
     if (
@@ -233,6 +238,7 @@
     const w = view.getUint32(16),
       h = view.getUint32(20);
     if (!w || !h || w > 4096 || h > 4096) throw Error(root.dataset.bad);
+    if (mask && view.getUint8(24) === 16) throw Error(root.dataset.maskDepth);
     for (let i = 8; i + 12 <= view.byteLength; ) {
       const length = view.getUint32(i);
       if (i + 12 + length > view.byteLength || view.getUint32(i + 4) === 0x6163544c)
@@ -241,6 +247,92 @@
     }
     return createImageBitmap(file, { imageOrientation: "none" });
   }
+  function readMaskPixels(bmp) {
+    if (bmp.width !== frame.width || bmp.height !== frame.height) throw Error(root.dataset.grid);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bmp, 0, 0);
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const bits = new Uint8Array(canvas.width * canvas.height);
+    for (let i = 0; i < bits.length; i++) {
+      const j = 4 * i;
+      if (rgba[j] !== rgba[j + 1] || rgba[j] !== rgba[j + 2] || rgba[j + 3] !== 255)
+        throw Error(root.dataset.maskPixels);
+      bits[i] = Number(rgba[j] > 0);
+    }
+    return bits;
+  }
+  function fileError(e) {
+    return [root.dataset.grid, root.dataset.maskPixels, root.dataset.maskDepth].includes(e.message)
+      ? e.message
+      : root.dataset.bad;
+  }
+  function clearComparison() {
+    comparisonGeneration++;
+    comparisonMask = null;
+    element("comparison-name").textContent = "";
+    element("comparison-results").hidden = element("comparison-stale").hidden = true;
+    element("compare").disabled = true;
+  }
+  function maskChanged() {
+    if (comparisonMask) {
+      element("comparison-results").hidden = true;
+      element("comparison-stale").hidden = false;
+    }
+  }
+  function compareMasks() {
+    if (!comparisonMask || (stroke && stroke.kind !== "box")) return;
+    const rgba = layer.getImageData(0, 0, frame.width, frame.height).data;
+    let active = 0, other = 0, both = 0;
+    for (let i = 0; i < comparisonMask.length; i++) {
+      const marked = exportedForeground(rgba[4 * i + 3]);
+      if (marked) active++;
+      if (comparisonMask[i]) {
+        other++;
+        if (marked) both++;
+      }
+    }
+    const locale = document.documentElement.lang;
+    const counts = { active, other, both, activeOnly: active - both, otherOnly: other - both };
+    for (const [field, value] of Object.entries(counts)) {
+      element("comparison-" + field).textContent = value.toLocaleString(locale);
+    }
+    let score = root.dataset.emptyDice;
+    if (active + other) {
+      const dice = 2 * both / (active + other);
+      const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+      score = format.format(dice);
+      if (dice < 1 && score === format.format(1)) score = ">" + format.format(0.999);
+      if (dice > 0 && score === format.format(0)) score = "<" + format.format(0.001);
+    }
+    element("dice").textContent = score;
+    element("comparison-results").hidden = false;
+    element("comparison-stale").hidden = true;
+  }
+  element("compare").onclick = compareMasks;
+  element("comparison").onchange = async ({ target }) => {
+    const file = target.files[0];
+    target.value = "";
+    if (!file || editor.disabled) return;
+    const ticket = ++comparisonGeneration;
+    let bmp;
+    try {
+      bmp = await readPNG(file, true);
+      if (ticket !== comparisonGeneration) return;
+      comparisonMask = readMaskPixels(bmp);
+      element("comparison-name").textContent = file.name;
+      error.textContent = "";
+      maskChanged();
+      redraw();
+      compareMasks();
+    } catch (e) {
+      if (ticket === comparisonGeneration) error.textContent = fileError(e);
+    } finally {
+      bmp?.close();
+    }
+  };
   async function openFile(input, mask) {
     const file = input.files[0];
     input.value = "";
@@ -248,6 +340,7 @@
     const ticket = ++generation;
     if (!mask) {
       labelsGeneration++;
+      comparisonGeneration++;
       if (pen !== undefined) {
         finish();
         releasePen();
@@ -256,36 +349,23 @@
     }
     let bmp;
     try {
-      bmp = await readPNG(file);
+      bmp = await readPNG(file, mask);
       if (ticket !== generation) return;
       if (!mask) {
         reset(bmp, file.name.replace(/\.png$/i, ""), false);
         return;
       }
-      if (bmp.width !== frame.width || bmp.height !== frame.height) throw Error(root.dataset.grid);
-      const canvas = document.createElement("canvas");
-      canvas.width = bmp.width;
-      canvas.height = bmp.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(bmp, 0, 0);
-      const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const bits = new Uint8Array(canvas.width * canvas.height);
-      for (let i = 0; i < bits.length; i++) {
-        const j = 4 * i;
-        if (rgba[j] !== rgba[j + 1] || rgba[j] !== rgba[j + 2] || rgba[j + 3] !== 255)
-          throw Error(root.dataset.grid);
-        bits[i] = Number(rgba[j] > 0);
-      }
+      const bits = readMaskPixels(bmp);
       if (unsavedMask && !window.confirm(root.dataset.discard)) return;
       clearProposal();
       initialMask = coloredMask(bits, [0, 166, 156, 255]);
+      maskChanged();
       marks = marks.filter(isBoxEdit);
       unsavedMask = false;
       error.textContent = "";
       rebuild();
     } catch (e) {
-      if (ticket === generation)
-        error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
+      if (ticket === generation) error.textContent = fileError(e);
     } finally {
       if (!mask && ticket === generation) setImageLoading(false);
       bmp?.close();
@@ -387,7 +467,10 @@
             diameter: bounded(Number(element("width").value) || 1, 1, 200),
             points: [p],
           };
-    if (stroke.kind !== "box") drawStroke(stroke);
+    if (stroke.kind !== "box") {
+      maskChanged();
+      drawStroke(stroke);
+    }
     redraw();
   }
   function extend(p) {
@@ -503,6 +586,7 @@
       redraw();
     } else {
       unsavedMask = true;
+      maskChanged();
       rebuild();
     }
   };
@@ -518,6 +602,7 @@
     const bits = new Uint8Array(Math.ceil(pending.length / 8));
     for (let i = 0; i < pending.length; i++) if (pending[i]) bits[i >> 3] |= 1 << (i & 7);
     marks.push({ kind: "region", bits });
+    maskChanged();
     layer.drawImage(coloredMask(pending, [0, 166, 156, 255]), 0, 0);
     unsavedMask = true;
     clearProposal();
@@ -536,7 +621,7 @@
     mask.height = frame.height;
     const data = layer.getImageData(0, 0, frame.width, frame.height);
     for (let i = 0; i < data.data.length; i += 4) {
-      const v = data.data[i + 3] >= 128 ? 255 : 0;
+      const v = exportedForeground(data.data[i + 3]) ? 255 : 0;
       data.data.set([v, v, v, 255], i);
     }
     mask.getContext("2d").putImageData(data, 0, 0);

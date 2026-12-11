@@ -1512,5 +1512,44 @@ msgstr "Unter den angegebenen Werten wurde kein gemeinsames Pseudonym gefunden."
 msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
 msgstr "Für einige Fälle fehlt ein Pseudonym. Ihre Überschneidung lässt sich nicht prüfen."
 
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarisieren Sie die 16-Bit-Maske in ihrer ursprünglichen Farbtiefe und speichern Sie sie als 8-Bit-PNG mit den Werten 0 und 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Die Maske darf nur deckende Graustufenpixel enthalten."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Undefiniert (beide Masken sind leer)"
+
+msgid "Compare two masks"
+msgstr "Zwei Masken vergleichen"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Vergleichsmaske für dasselbe Bild (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Die Arbeitsmaske hat sich geändert. Berechnen Sie den Vergleich erneut."
+
+msgid "Working mask (pixels)"
+msgstr "Arbeitsmaske (Pixel)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Vergleichsmaske (Pixel)"
+
+msgid "In both masks (pixels)"
+msgstr "In beiden Masken (Pixel)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Nur in der Arbeitsmaske (Pixel)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Nur in der Vergleichsmaske (Pixel)"
+
+msgid "Dice coefficient"
+msgstr "Dice-Koeffizient"
+
+msgid "Recalculate comparison"
+msgstr "Vergleich neu berechnen"
+
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Dieses Profil vergleicht keine Patientenpseudonyme zwischen Partitionen."

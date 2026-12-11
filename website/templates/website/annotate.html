@@ -6,6 +6,9 @@
     <section id="annotation" data-bad="{% translate 'Choose a single PNG image up to 4096 × 4096 pixels.' %}"
              data-region-error="{% translate 'Region selection failed. Try a smaller image or use the brush.' %}"
              data-grid="{% translate 'The mask must match the image dimensions.' %}"
+             data-mask-pixels="{% translate 'The mask must contain only opaque grayscale pixels.' %}"
+             data-mask-depth="{% translate 'Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255.' %}"
+             data-empty-dice="{% translate 'Undefined (both masks are empty)' %}"
              data-bad-box="{% translate 'Invalid class-0 YOLO box on line' %}"
              data-large-labels="{% translate 'The YOLO label file must be 8 MiB or smaller.' %}"
              data-replace-boxes="{% translate 'Replace the unexported counting boxes?' %}"
@@ -41,6 +44,23 @@
                 <label>{% translate "Box number in export order" %}<input type="number" id="annotation-box-number" min="1" step="1" disabled></label>
                 <button type="button" class="quiet" id="annotation-remove-box" disabled>{% translate "Remove selected box" %}</button>
             </div>
+            <details>
+                <summary>{% translate "Compare two masks" %}</summary>
+                <label>{% translate "Comparison mask for the same image (PNG)" %}<input id="annotation-comparison" type="file" accept="image/png,.png"></label>
+                <div aria-live="polite">
+                    <span id="annotation-comparison-name"></span>
+                    <p id="annotation-comparison-stale" hidden>{% translate "The working mask has changed. Recalculate to update the comparison." %}</p>
+                    <dl id="annotation-comparison-results" hidden>
+                        <dt>{% translate "Working mask (pixels)" %}</dt><dd id="annotation-comparison-active"></dd>
+                        <dt>{% translate "Comparison mask (pixels)" %}</dt><dd id="annotation-comparison-other"></dd>
+                        <dt>{% translate "In both masks (pixels)" %}</dt><dd id="annotation-comparison-both"></dd>
+                        <dt>{% translate "Only in the working mask (pixels)" %}</dt><dd id="annotation-comparison-activeOnly"></dd>
+                        <dt>{% translate "Only in the comparison mask (pixels)" %}</dt><dd id="annotation-comparison-otherOnly"></dd>
+                        <dt>{% translate "Dice coefficient" %}</dt><dd id="annotation-dice"></dd>
+                    </dl>
+                </div>
+                <button type="button" class="quiet" id="annotation-compare" disabled>{% translate "Recalculate comparison" %}</button>
+            </details>
             <p>{% translate "Export a binary mask for segmentation or a YOLO text file of boxes for counting. Boxes use class 0. Keep exports in a separate folder with the same base filename as the image." %}</p>
             <div class="annotation-tools"><button type="button" id="annotation-export">{% translate "Export PNG mask" %}</button>
                 <button type="button" class="quiet" id="annotation-boxes">{% translate "Export counting boxes" %}</button>

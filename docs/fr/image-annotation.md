@@ -19,6 +19,14 @@ flowchart TD
     C --> Y["Exporter les cadres au format texte YOLO"]
 ```
 
+## Comparer deux masques sur la même image
+
+Ouvrez l’image et le masque de travail, dépliez **Comparer deux masques**, puis sélectionnez un second PNG opaque en niveaux de gris aux mêmes dimensions. Vérifiez que les masques proviennent de la même image et suivent la même orientation. La comparaison reprend le premier plan du masque tel qu’il serait exporté et les pixels de gris strictement positif du second masque. Elle compte les pixels de chaque premier plan, ceux qui sont communs et ceux qui appartiennent à un seul masque. Après une retouche, choisissez **Recalculer la comparaison**. Ouvrir une nouvelle image efface la comparaison.
+
+Pour un masque 16 bits, appliquez la règle de premier plan dans sa profondeur d’origine et enregistrez un PNG 8 bits de valeurs 0 et 255 avant de l’ouvrir ou de le comparer. Une réduction à 8 bits avant binarisation peut arrondir de petites valeurs positives à zéro.
+
+Le coefficient de Dice vaut deux fois le nombre de pixels communs divisé par la somme des effectifs des deux premiers plans. Pour deux masques de deux pixels chacun partageant un pixel, le Dice vaut 0,5. Si les deux masques sont vides, le dénominateur est nul et le résultat est affiché comme indéfini. Le Dice mesure le recouvrement sur cette grille. Pour interpréter un désaccord, examinez l’image source et la consigne d’annotation. L’affichage à trois décimales au maximum utilise <0,001 et >0,999 lorsque l’arrondi masquerait la différence avec zéro ou un. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
+
 ## Exercice avec trois objets fictifs
 
 1. Choisissez **Essayer un exemple**. Vous voyez trois disques clairs au centre plus sombre sur un fond foncé. L’image mesure 192 × 128 pixels. Décidez avant de tracer si le centre fait partie de l’objet et appliquez la même règle aux trois disques.
