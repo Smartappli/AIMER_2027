@@ -28,4 +28,10 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Transport des passages privés
+
+Les clients de synthèse et d’embeddings résolvent une fois le nom configuré par l’opérateur. Ils vérifient toutes les réponses avant de contacter une adresse, conservent le nom dans l’en-tête HTTP et dans la vérification TLS, et désactivent redirections et proxys d’environnement. Par défaut, ils acceptent le bouclage, les réseaux IPv4 privés et les adresses IPv6 locales uniques. `WORKSPACE_OLLAMA_NETWORKS` permet de limiter ces plages au sous-réseau de l’établissement ou à une adresse précise. Pour un trajet entre machines, configurer une origine HTTPS dont le certificat est approuvé par le portail. [OWASP, validation DNS](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) · [HTTPX, extension SNI](https://www.python-httpx.org/advanced/extensions/#sni_hostname)
+
+Avant le premier envoi de texte, le client consulte `/api/tags` et exige le modèle attendu, de taille positive et sans marqueur de modèle distant. Cette vérification repose sur les métadonnées déclarées par le serveur institutionnel. Si elle échoue, l’indexation sémantique reste en attente et la recherche conserve son parcours lexical. [Ollama, inventaire des modèles](https://docs.ollama.com/api/tags)
+
 La mise en service nécessite de relever l’identifiant de l’image réellement démarrée, de vérifier les sauvegardes avant migration et de faire tester les parcours privés par un compte autorisé. L’équipe de l’établissement peut vérifier séparément son frontal HTTPS, ses alertes et l’authentification multifacteur des administrateurs avec son fournisseur d’identité. Les essais du dépôt ne mesurent pas ces contrôles d’exploitation.
