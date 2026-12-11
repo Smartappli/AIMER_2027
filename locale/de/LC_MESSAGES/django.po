@@ -733,8 +733,17 @@ msgstr "Geben Sie für jedes Kriterium eine Bewertung ab."
 msgid "This evaluation already has a submission from this hospital or reviewer."
 msgstr "Dieses Krankenhaus oder diese Person hat bereits eine Bewertung abgegeben."
 
-msgid "Only approved research keywords can be sent to arXiv and PubMed."
-msgstr "Nur freigegebene Forschungsbegriffe können an arXiv und PubMed übermittelt werden."
+msgid "Only approved research keywords can be sent to the configured literature services."
+msgstr "Nur freigegebene Forschungsbegriffe können an die konfigurierten Literaturdienste übermittelt werden."
+
+msgid "Journal article"
+msgstr "Zeitschriftenartikel"
+
+msgid "Article indexed in DOAJ"
+msgstr "Im DOAJ indexierter Artikel"
+
+msgid "Retracted publication"
+msgstr "Zurückgezogene Publikation"
 
 msgid "These keywords were searched only in the local catalogue."
 msgstr "Diese Suchbegriffe wurden ausschließlich im lokalen Katalog gesucht."

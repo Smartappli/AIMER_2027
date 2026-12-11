@@ -120,10 +120,10 @@ async def retrieve_public(descriptors):
     topic = literature.public_query(descriptors)
     deadline = descriptors.get("rag_deadline")
     remaining = None if deadline is None else deadline - asyncio.get_running_loop().time()
+    providers = agents.discovery_providers() if topic else []
     searches = [
-        asyncio.wait_for(agent.ainvoke(topic), remaining)
-        for agent in (agents.arxiv_agent, agents.pubmed_agent)
-        if topic
+        asyncio.wait_for(agents.SEARCH_AGENTS[provider.source].ainvoke(topic), remaining)
+        for provider in providers
     ]
     local, *external = await asyncio.gather(
         catalogue_agent.ainvoke(descriptors), *searches, return_exceptions=True
@@ -133,7 +133,7 @@ async def retrieve_public(descriptors):
             raise result
         if isinstance(result, Exception):
             external[index] = {
-                "source": ("arxiv", "pubmed")[index],
+                "source": providers[index].source,
                 "status": "unavailable",
                 "publications": [],
             }

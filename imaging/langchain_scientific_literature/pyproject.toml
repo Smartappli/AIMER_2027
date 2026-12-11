@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-scientific-literature"
+version = "0.1.0"
+description = "LangChain retrievers for journal articles and post-publication notices"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+dependencies = [
+    "httpx>=0.28.1,<1",
+    "langchain-core>=1.9.3,<2",
+    "pydantic>=2.7.4,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/Smartappli/AIMER_2027"
+Documentation = "https://pypi.org/project/langchain-scientific-literature/#description"
+Issues = "https://github.com/Smartappli/AIMER_2027/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["/*.py", "/LICENSE", "/README.md", "/pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+include = ["/*.py"]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "langchain_scientific_literature"

@@ -55,8 +55,13 @@
             </li>{% endfor %}</ul>
         {% endif %}
         {% for source in answer.literature %}
-            <h2>{% if source.source == "arxiv" %}arXiv{% else %}PubMed{% endif %}</h2>
-            {% if source.status == "ok" %}<ul>{% for paper in source.publications %}<li><a href="{{ paper.url }}">{{ paper.title }}</a> · {{ paper.published }}</li>{% empty %}<li>{% translate "No publications found." %}</li>{% endfor %}</ul>
+            <h2>{% if source.source == "arxiv" %}arXiv{% elif source.source == "pubmed" %}PubMed{% elif source.source == "europepmc" %}Europe PMC{% elif source.source == "doaj" %}DOAJ{% elif source.source == "openalex" %}OpenAlex{% else %}{{ source.source }}{% endif %}</h2>
+            {% if source.status == "ok" %}<ul>{% for paper in source.publications %}<li>
+                <a href="{{ paper.url }}">{{ paper.title }}</a>{% if paper.published %} · {{ paper.published }}{% endif %}
+                {% if paper.editorial_status == "journal_article" %} · {% translate "Journal article" %}
+                {% elif paper.editorial_status == "doaj_indexed" %} · {% translate "Article indexed in DOAJ" %}
+                {% elif paper.editorial_status == "retracted" %} · <strong>{% translate "Retracted publication" %}</strong>{% endif %}
+            </li>{% empty %}<li>{% translate "No publications found." %}</li>{% endfor %}</ul>
             {% elif source.status == "local_only" %}<p>{% translate "These keywords were searched only in the local catalogue." %}</p>
             {% else %}<p>{% translate "This literature source is temporarily unavailable." %}</p>{% endif %}
         {% endfor %}

@@ -19,6 +19,29 @@ CREATE TABLE IF NOT EXISTS kb.literature_watch (
     indexed_at timestamptz, last_error text
 );
 CREATE INDEX IF NOT EXISTS literature_watch_due ON kb.literature_watch(status,next_attempt);
+ALTER TABLE kb.literature_watch ADD COLUMN IF NOT EXISTS arxiv_next_check timestamptz NOT NULL DEFAULT now();
+CREATE TABLE IF NOT EXISTS kb.literature_doi_check (
+    doi text PRIMARY KEY, next_check timestamptz NOT NULL DEFAULT now(), last_error text
+);
+CREATE INDEX IF NOT EXISTS literature_doi_due ON kb.literature_doi_check(next_check,doi);
+CREATE TABLE IF NOT EXISTS kb.literature_notice (
+    doi text REFERENCES kb.literature_doi_check ON DELETE CASCADE,
+    notice_doi text NOT NULL, update_type text NOT NULL, metadata jsonb NOT NULL,
+    PRIMARY KEY (doi,notice_doi,update_type)
+);
+CREATE TABLE IF NOT EXISTS kb.openalex_retraction (pid text PRIMARY KEY, doi text NOT NULL);
+CREATE INDEX IF NOT EXISTS openalex_retraction_doi ON kb.openalex_retraction(doi) WHERE doi<>'';
+CREATE OR REPLACE VIEW kb.retracted_literature AS
+SELECT w.pid FROM kb.literature_watch w WHERE EXISTS (
+    SELECT 1 FROM kb.literature_notice n WHERE n.doi=lower(w.doi) AND n.update_type='retraction'
+) OR EXISTS (
+    SELECT 1 FROM kb.openalex_retraction r WHERE r.pid=w.pid OR (r.doi<>'' AND r.doi=lower(w.doi))
+);
+CREATE OR REPLACE VIEW kb.indexed_literature AS
+SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url
+FROM kb.literature_watch w WHERE w.status='indexed' AND NOT EXISTS (
+    SELECT 1 FROM kb.retracted_literature r WHERE r.pid=w.pid
+);
 CREATE TABLE IF NOT EXISTS kb.pdf_passage (
     pid text REFERENCES kb.literature_watch ON DELETE CASCADE,
     page integer NOT NULL CHECK(page>0), chunk integer NOT NULL,
@@ -28,6 +51,25 @@ CREATE TABLE IF NOT EXISTS kb.pdf_passage (
 );
 CREATE INDEX IF NOT EXISTS pdf_passage_words ON kb.pdf_passage USING gin(terms);
 ALTER TABLE kb.literature_watch ADD COLUMN IF NOT EXISTS extraction_version integer NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS kb.literature_pdf_version (
+    pid text REFERENCES kb.literature_watch ON DELETE CASCADE,
+    revision text NOT NULL, sha256 text NOT NULL, pdf_url text, license text, license_source text,
+    PRIMARY KEY (pid,revision,sha256)
+);
+CREATE INDEX IF NOT EXISTS literature_pdf_digest ON kb.literature_pdf_version(sha256);
+CREATE OR REPLACE VIEW kb.current_pdf_version AS
+SELECT pid,CASE WHEN license_source='https://arxiv.org/abs/'||pid||revision THEN revision ELSE '' END AS revision,
+       sha256,pdf_url,license,license_source FROM kb.literature_watch
+WHERE status IN ('indexed','no_text') AND sha256 IS NOT NULL;
+INSERT INTO kb.literature_pdf_version(pid,revision,sha256,pdf_url,license,license_source)
+SELECT pid,revision,sha256,pdf_url,license,license_source FROM kb.current_pdf_version
+ON CONFLICT DO NOTHING;
+-- Older deployments could attach a publisher's DOI copy to a specific arXiv revision.
+-- Keep its digest accessible and reacquire an exact copy before indexing the revision again.
+UPDATE kb.literature_watch SET status='queued',next_attempt=now(),sha256=NULL,pdf_url=NULL,license=NULL,
+    license_source=NULL,collection=NULL,indexed_at=NULL,extraction_version=0,last_error=NULL
+WHERE status IN ('stored','indexed','no_text') AND revision ~ '^v[1-9][0-9]*$'
+    AND license_source LIKE 'https://api.unpaywall.org/%';
 ALTER TABLE kb.pdf_passage ADD COLUMN IF NOT EXISTS extractor text NOT NULL DEFAULT 'pdfium';
 CREATE TABLE IF NOT EXISTS kb.pdf_enrichment (
     pid text REFERENCES kb.literature_watch ON DELETE CASCADE,
