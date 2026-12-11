@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n evidence_i18n %}
 <section>
     <h2>{% if source.source == "arxiv" %}arXiv{% elif source.source == "pubmed" %}PubMed{% elif source.source == "europepmc" %}Europe PMC{% elif source.source == "doaj" %}DOAJ{% elif source.source == "openalex" %}OpenAlex{% else %}{{ source.source }}{% endif %}</h2>
     {% if source.status == "ok" %}
@@ -10,6 +10,9 @@
                 {% elif paper.editorial_status == "doaj_indexed" %} · {% translate "Article indexed in DOAJ" %}
                 {% elif paper.editorial_status == "retracted" %} · <strong>{% translate "Retracted publication" %}</strong>{% endif %}
             </li>{% endfor %}</ul>
+            {% with download=source|citation_download %}
+                {% if download %}<p><a download="aimer-{{ source.source }}.json" href="{{ download }}">{% translate "Download these references (CSL-JSON)" %}</a></p>{% endif %}
+            {% endwith %}
         {% else %}<p>{% translate "There are no publications to show in this selection." %}</p>{% endif %}
     {% elif source.status == "local_only" %}<p>{% translate "These keywords were searched only in the local catalogue." %}</p>
     {% elif source.status == "busy" %}<p>{% translate "Another search is using this source. Try again shortly." %}</p>

@@ -193,6 +193,10 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
 
+### Export the displayed references
+
+Under a public source, **Download these references (CSL-JSON)** saves the records currently displayed for that source. Import the file into a reference manager such as Zotero. The export keeps date precision, supplied DOIs, PubMed identifiers and recorded retractions. Missing authors and dates are omitted. The file is generated from the response already on screen and works with JavaScript disabled. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.

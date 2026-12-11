@@ -193,6 +193,10 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Een geblindeerde vergelijking en een benchmark vereisen alle gevraagde zoekmethoden. Bij uitval van Qdrant tijdens een thematische zoekopdracht maakt de dienst geen onvolledige vergelijking onder de naam van de volledige methode aan. Controleer de trace afzonderlijk in het geconfigureerde Langfuse-project. [Sporenconfiguratie](observabilite.md#langfuse-traces)
 
+### De getoonde referenties exporteren
+
+Met **Deze referenties downloaden (CSL-JSON)** slaat u de getoonde records van één openbare bron op. Importeer het bestand in een referentiebeheerder zoals Zotero. Het behoudt de precisie van datums, aangeleverde DOI’s, PubMed-identificaties en gemelde intrekkingen. Ontbrekende auteurs en datums worden weggelaten. Het bestand gebruikt het al getoonde antwoord en werkt ook zonder JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Beveiliging van invoer en uitvoer

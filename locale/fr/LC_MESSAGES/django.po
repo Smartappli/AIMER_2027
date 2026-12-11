@@ -181,6 +181,9 @@ msgstr "Aucun traitement ne correspond à la recherche."
 msgid "Page %(number)s of %(total)s"
 msgstr "Page %(number)s sur %(total)s"
 
+msgid "Download these references (CSL-JSON)"
+msgstr "Télécharger ces références (CSL-JSON)"
+
 msgid "Traitement"
 msgstr "Traitement"
 

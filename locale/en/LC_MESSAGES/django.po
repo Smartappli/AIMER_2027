@@ -181,6 +181,9 @@ msgstr "No matching jobs."
 msgid "Page %(number)s of %(total)s"
 msgstr "Page %(number)s of %(total)s"
 
+msgid "Download these references (CSL-JSON)"
+msgstr "Download these references (CSL-JSON)"
+
 msgid "Traitement"
 msgstr "Task"
 

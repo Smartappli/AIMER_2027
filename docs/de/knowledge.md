@@ -193,6 +193,10 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Verblindete Vergleiche und Benchmarks benötigen alle für die jeweilige Methode vorgesehenen Suchverfahren. Fällt Qdrant bei einer thematischen Suche aus, erstellt der Dienst keinen Vergleich mit eingeschränkter Suche unter dem Namen der vollständigen Methode. Die zugehörigen Traces können Sie getrennt davon in Ihrem Langfuse-Projekt prüfen. [Langfuse konfigurieren](observabilite.md#langfuse-traces)
 
+### Angezeigte Literaturangaben exportieren
+
+Mit **Diese Literaturangaben herunterladen (CSL-JSON)** speichern Sie die angezeigten Einträge einer öffentlichen Quelle. Die Datei lässt sich in eine Literaturverwaltung wie Zotero importieren. Sie enthält Datumsangaben in der vorliegenden Genauigkeit, gelieferte DOIs, PubMed-Kennungen und gemeldete Rücknahmen. Fehlende Autoren und Datumsangaben entfallen. Der Download verwendet die bereits angezeigte Antwort und funktioniert auch ohne JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Schutz von Eingaben und Ausgaben

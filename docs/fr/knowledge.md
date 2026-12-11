@@ -195,6 +195,10 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Les comparaisons en aveugle et les benchmarks exigent que toutes les méthodes prévues soient disponibles. Si Qdrant tombe en panne pendant une recherche thématique, le service suspend la comparaison pour ne pas attribuer un résultat partiel à la méthode complète. Pour la télémétrie, consultez séparément la trace dans votre projet Langfuse. [Configuration des traces](observabilite.md#langfuse-traces)
 
+### Exporter les références affichées
+
+Sous une source publique, **Télécharger ces références (CSL-JSON)** enregistre les notices affichées pour cette source. Le fichier est importable dans un gestionnaire bibliographique comme Zotero. Il conserve la précision des dates, les DOI fournis, les identifiants PubMed et les rétractations signalées. Les auteurs et les dates manquants sont omis. Le fichier provient de la réponse déjà affichée, même avec JavaScript désactivé. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Contrôle des requêtes et des réponses

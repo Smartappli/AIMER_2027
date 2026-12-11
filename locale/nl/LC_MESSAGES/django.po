@@ -181,6 +181,9 @@ msgstr "Geen taken voldoen aan de zoekcriteria."
 msgid "Page %(number)s of %(total)s"
 msgstr "Pagina %(number)s van %(total)s"
 
+msgid "Download these references (CSL-JSON)"
+msgstr "Deze referenties downloaden (CSL-JSON)"
+
 msgid "Traitement"
 msgstr "Taak"
 

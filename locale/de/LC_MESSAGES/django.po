@@ -181,6 +181,9 @@ msgstr "Keine passenden Aufträge gefunden."
 msgid "Page %(number)s of %(total)s"
 msgstr "Seite %(number)s von %(total)s"
 
+msgid "Download these references (CSL-JSON)"
+msgstr "Diese Literaturangaben herunterladen (CSL-JSON)"
+
 msgid "Traitement"
 msgstr "Aufgabe"
 
