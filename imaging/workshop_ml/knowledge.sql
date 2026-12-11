@@ -57,13 +57,16 @@ CREATE TABLE IF NOT EXISTS kb.literature_pdf_version (
     PRIMARY KEY (pid,revision,sha256)
 );
 CREATE INDEX IF NOT EXISTS literature_pdf_digest ON kb.literature_pdf_version(sha256);
+-- Every history row written before this column was introduced had been published.
+ALTER TABLE kb.literature_pdf_version ADD COLUMN IF NOT EXISTS published boolean NOT NULL DEFAULT true;
+ALTER TABLE kb.literature_pdf_version ALTER COLUMN published SET DEFAULT false;
 CREATE OR REPLACE VIEW kb.current_pdf_version AS
 SELECT pid,CASE WHEN license_source='https://arxiv.org/abs/'||pid||revision THEN revision ELSE '' END AS revision,
-       sha256,pdf_url,license,license_source FROM kb.literature_watch
-WHERE status IN ('indexed','no_text') AND sha256 IS NOT NULL;
-INSERT INTO kb.literature_pdf_version(pid,revision,sha256,pdf_url,license,license_source)
-SELECT pid,revision,sha256,pdf_url,license,license_source FROM kb.current_pdf_version
-ON CONFLICT DO NOTHING;
+       sha256,pdf_url,license,license_source,status IN ('indexed','no_text') AS published
+FROM kb.literature_watch WHERE status IN ('stored','indexed','no_text') AND sha256 IS NOT NULL;
+INSERT INTO kb.literature_pdf_version AS v(pid,revision,sha256,pdf_url,license,license_source,published)
+SELECT pid,revision,sha256,pdf_url,license,license_source,published FROM kb.current_pdf_version
+ON CONFLICT (pid,revision,sha256) DO UPDATE SET published=true WHERE excluded.published AND NOT v.published;
 -- Older deployments could attach a publisher's DOI copy to a specific arXiv revision.
 -- Keep its digest accessible and reacquire an exact copy before indexing the revision again.
 UPDATE kb.literature_watch SET status='queued',next_attempt=now(),sha256=NULL,pdf_url=NULL,license=NULL,

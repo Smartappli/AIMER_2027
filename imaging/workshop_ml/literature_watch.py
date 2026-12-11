@@ -194,6 +194,7 @@ def fetch_one(db, client):
                 license_source=%s,doi=%s,next_attempt=now(),last_error=NULL WHERE pid=%s""",
                 (digest, url, license_code, source, doi, pid),
             )
+            pdf_library.record_version(db, pid)
     except Exception as error:
         retry(db, pid, error)
     return True

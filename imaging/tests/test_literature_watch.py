@@ -350,6 +350,34 @@ class PublicationUpdateTests(unittest.TestCase):
         db.execute("UPDATE kb.literature_watch SET status='indexed'")
         self.assertFalse(db.execute("SELECT pid FROM kb.indexed_literature").fetchall())
 
+    def test_superseded_stored_version_keeps_provenance_without_becoming_public(self):
+        db = self.db
+        pid = "1807.10165"
+        paper = {"id": pid, "title": "Imaging study", "revision": "v1"}
+        digest = hashlib.sha256(b"first").hexdigest()
+        url, source = f"https://arxiv.org/pdf/{pid}v1", f"https://arxiv.org/abs/{pid}v1"
+        watch.remember(db, "arxiv", paper)
+        with (
+            patch.object(sources, "acquire", return_value=(b"first", url, "cc-by", source, "")),
+            patch.object(pdf_library, "store_pdf", return_value=digest),
+        ):
+            self.assertTrue(watch.fetch_one(db, None))
+        watch.remember(db, "arxiv", {**paper, "revision": "v2"})
+        db.commit()
+        self.assertEqual(
+            db.execute(
+                "SELECT revision,sha256,pdf_url,license,license_source,published FROM kb.literature_pdf_version"
+            ).fetchone(),
+            ("v1", digest, url, "cc-by", source, False),
+        )
+        self.assertEqual(
+            db.execute("SELECT revision,status,sha256 FROM kb.literature_watch").fetchone(),
+            ("v2", "queued", None),
+        )
+        with patch.object(pdf_library, "load_pdf") as load:
+            self.assertIsNone(pdf_library.published_pdf(digest))
+            load.assert_not_called()
+
     def test_published_digest_survives_replacement_and_publisher_copies_have_no_arxiv_revision(
         self,
     ):

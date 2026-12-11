@@ -168,10 +168,15 @@ def index(db, pid, digest, collection):
         "UPDATE kb.literature_watch SET status=%s,collection=%s,extraction_version=%s,indexed_at=now(),last_error=NULL WHERE pid=%s",
         ("indexed" if rows else "no_text", collection, EXTRACTION_VERSION, pid),
     )
+    record_version(db, pid)
+
+
+def record_version(db, pid):
     db.execute(
-        """INSERT INTO kb.literature_pdf_version(pid,revision,sha256,pdf_url,license,license_source)
-           SELECT pid,revision,sha256,pdf_url,license,license_source FROM kb.current_pdf_version
-           WHERE pid=%s ON CONFLICT DO NOTHING""",
+        """INSERT INTO kb.literature_pdf_version AS v(pid,revision,sha256,pdf_url,license,license_source,published)
+           SELECT pid,revision,sha256,pdf_url,license,license_source,published FROM kb.current_pdf_version
+           WHERE pid=%s ON CONFLICT (pid,revision,sha256) DO UPDATE SET published=true
+           WHERE excluded.published AND NOT v.published""",
         (pid,),
     )
 
@@ -231,7 +236,7 @@ def search(db, query):
 def published_pdf(digest):
     with terminology.connect() as db:
         if not db.execute(
-            "SELECT 1 FROM kb.literature_pdf_version WHERE sha256=%s LIMIT 1",
+            "SELECT 1 FROM kb.literature_pdf_version WHERE sha256=%s AND published LIMIT 1",
             (digest,),
         ).fetchone():
             return None
