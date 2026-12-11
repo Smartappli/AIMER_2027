@@ -7,6 +7,17 @@ from collections import Counter
 DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference|candidate)")
 
 
+def training_fields(task, *, aggregate):
+    """Names of job settings used for local training in this operation."""
+    if aggregate:
+        return ()
+    if task in {"segment", "federated"}:
+        return ("epochs", "encoder", "decoder")
+    if task == "train_counter":
+        return ("epochs",)
+    return ()
+
+
 def valid_warnings(warnings, required_metrics):
     allowed = {*required_metrics, *(f"three_sites.{metric}" for metric in required_metrics)}
     return (

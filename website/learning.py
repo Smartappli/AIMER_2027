@@ -7,10 +7,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import aget_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from imaging.workshop_ml.review_evidence import DEVICE_SCORE, valid_policy_digest
+from imaging.workshop_ml.review_evidence import DEVICE_SCORE, training_fields, valid_policy_digest
 
 from .imaging_views import require_owner
 from .models import ImagingJob
@@ -164,11 +165,18 @@ async def card(request, pk):
             }
             | {"site": site}
         )
+    properties = {
+        "release decision": report["decision"],
+        "operation": "aggregation" if job.aggregate else job.task,
+    }
+    for field in training_fields(job.task, aggregate=job.aggregate):
+        properties["configured local epochs" if field == "epochs" else field] = getattr(job, field)
+    task_label = _("Agrégation") if job.aggregate else job.get_task_display()
     document = {
         "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
         "@type": "Dataset",
         "@id": "urn:sha256:" + report["digest"],
-        "name": f"{job.get_task_display()} · {job.pk}",
+        "name": f"{task_label} · {job.pk}",
         "identifier": str(job.pk),
         "dateCreated": job.created.isoformat(),
         "version": report["digest"],
@@ -182,7 +190,8 @@ async def card(request, pk):
             for name, value in entry["metrics"].items()
         ],
         "additionalProperty": [
-            {"@type": "PropertyValue", "name": "release decision", "value": report["decision"]}
+            {"@type": "PropertyValue", "name": name, "value": value}
+            for name, value in properties.items()
         ],
         "subjectOf": {
             "@type": "DigitalDocument",

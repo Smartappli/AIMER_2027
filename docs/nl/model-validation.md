@@ -10,6 +10,8 @@ Onder **Validatiegeschiedenis** ziet de modeleigenaar de beoordelingen, quaranta
 
 Elke meting verwijst naar de JSON-LD-kaart van de run. **Kandidaat min referentie** vergelijkt twee meetwaarden uit dezelfde beoordeling. **Kandidaat min vorige kandidaat** verwijst naar de voorafgaande run met een kandidaatwaarde in dezelfde reeks. De aanmaaktijd van de taak bepaalt de volgorde. Bij gelijke tijdstippen bepaalt de taak-ID de volgorde. Een ontbrekende meting verschijnt als niet beschikbaar. Een ontbrekende of ongeldige beleidshash sluit een meting uit van historische vergelijkingen. Verschillen staan in de oorspronkelijke eenheid. Een stijging van de Dice-score van 0,80 naar 0,85 bedraagt bijvoorbeeld 0,05.
 
+De JSON-LD-kaart toont de instellingen die bij de taak zijn opgeslagen. Voor lokale of gefedereerde segmentatie vermeldt de kaart de encoder, decoder en het ingestelde aantal lokale epochs. Voor detectortraining vermeldt ze het ingestelde aantal epochs. Aggregatie en het tellen van instanties via inferentie zijn afzonderlijke bewerkingen zonder lokale training. Bij ingeschakelde MLflow-tracking volgen het veld `operation` en de trainingsparameters hetzelfde onderscheid. Om te bepalen hoeveel van de aangevraagde epochs zijn voltooid, zijn gegevens over de uitvoering nodig. CLAIM-item 25 vraagt om een beschrijving van de trainingsprocedure en de hyperparameters. [CLAIM 2024, item 25](https://rsna.github.io/claim/item-25.html)
+
 <a id="four-release-controls"></a>
 
 ## Vier controles vóór vrijgave

@@ -217,6 +217,41 @@ class ReleaseTests(HospitalFixtures):
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
 
+    def test_card_exports_only_the_training_settings_used_by_each_operation(self):
+        architecture = {"encoder": "resnet34", "decoder": "fpn"}
+        epochs = {"configured local epochs": 7}
+        for task, aggregate, expected in (
+            ("segment", False, {**epochs, **architecture}),
+            ("federated", False, {**epochs, **architecture}),
+            ("train_counter", False, epochs),
+            ("count", False, {}),
+            ("segment", True, {}),
+            ("train_counter", True, {}),
+        ):
+            with self.subTest(task=task, aggregate=aggregate):
+                job = ImagingJob.objects.create(
+                    hospital=self.alpha,
+                    task=task,
+                    state="done",
+                    aggregate=aggregate,
+                    epochs=7,
+                    **architecture,
+                    review=approved(count=task == "train_counter"),
+                    dataset="private-dataset",
+                    inputs=[{"image": {"key": "private-image"}}],
+                )
+                card = self.owner.get(
+                    f"/workshop/validation/{job.pk}/card/", HTTP_ACCEPT_LANGUAGE="en"
+                ).json()
+                properties = {p["name"]: p["value"] for p in card["additionalProperty"]}
+                operation = "aggregation" if aggregate else task
+                self.assertEqual(
+                    properties, {"operation": operation, "release decision": "approved", **expected}
+                )
+                self.assertNotIn("private-", str(card))
+                if aggregate:
+                    self.assertEqual(card["name"], f"Aggregation · {job.pk}")
+
     def test_partial_quarantine_renders_missing_values_and_keeps_comparable_runs_separate(self):
         self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], approved()), 200)
         partial = ImagingJob.objects.create(
