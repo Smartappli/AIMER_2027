@@ -44,7 +44,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             patch.object(
                 ollama,
                 "generate",
-                side_effect=[(answer, 0), ({"language": "fr", "accepted": [0]}, 0)],
+                side_effect=[(answer, 0), ({"language": "fr", "verdict": "entailed"}, 0)],
             ) as model,
         ):
             result = await pdf_synthesis.summarize(self.context())
@@ -54,6 +54,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((prompt["language"], prompt["topic"]), ("fr", "external validation"))
         schema = payload["format"]["properties"]["statements"]
         self.assertLessEqual(schema["maxItems"], 2)
+        self.assertEqual(schema["items"]["properties"]["sources"]["maxItems"], 1)
         allowed = schema["items"]["properties"]["sources"]["items"]["oneOf"]
         for variant, excerpt in zip(allowed, prompt["excerpts"], strict=True):
             self.assertEqual(variant["properties"]["id"]["const"], excerpt["id"])
@@ -84,7 +85,11 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 }
             ]
         }
-        for checked in ({"language": "en", "accepted": [0]}, {"language": "fr", "accepted": []}):
+        for checked in (
+            {"language": "en", "verdict": "entailed"},
+            {"language": "fr", "verdict": "insufficient"},
+            {"language": "fr", "verdict": "contradicted"},
+        ):
             with (
                 self.subTest(checked=checked),
                 patch.object(ollama, "configuration", return_value=("http://local", "model")),
@@ -92,9 +97,86 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             ):
                 result = await pdf_synthesis.summarize(context)
                 self.assertEqual(result["status"], "extractive")
-                verify = json.loads(model.await_args.args[0]["prompt"])["claims"]
-                self.assertEqual(verify[0]["evidence"], [refs[0]["quote"]])
+                verify = json.loads(model.await_args.args[0]["prompt"])
+                self.assertEqual(verify["evidence"], refs[0]["quote"])
                 self.assertNotIn("zephyr", str(verify))
+
+    async def test_swin_description_cannot_be_published_as_a_gain_even_if_judge_would_accept(self):
+        quote = "We propose a hierarchical Transformer whose representation is computed with shifted windows."
+        source = {"quote": quote}
+        claim = "Un Transformer à fenêtres décalées améliore la représentation visuelle."
+        with patch.object(
+            ollama, "generate", return_value=({"language": "fr", "verdict": "entailed"}, 0)
+        ) as judge:
+            for citations in ([source], [source, {"quote": "Video swin transformer, 2021."}]):
+                row = {"text": claim, "citations": citations}
+                result = await pdf_synthesis.review(
+                    {"statements": [row]}, {"citations": [source], "language": "fr"}
+                )
+                self.assertEqual(result["status"], "extractive")
+                self.assertEqual(result["statements"][0]["text"], quote)
+            judge.assert_not_awaited()
+
+    async def test_judge_sees_only_one_pair_and_cannot_transfer_evidence(self):
+        sources = [
+            {"quote": "The windows connect across layers."},
+            {"quote": "The model was tested on images."},
+        ]
+        rows = [
+            {"text": "Les fenêtres communiquent entre les couches.", "citations": sources[:1]},
+            {"text": "Les fenêtres communiquent sur des images.", "citations": sources[1:]},
+        ]
+        with patch.object(
+            ollama,
+            "generate",
+            side_effect=[
+                ({"language": "fr", "verdict": "entailed"}, 0),
+                ({"language": "fr", "verdict": "insufficient"}, 0),
+            ],
+        ) as judge:
+            result = await pdf_synthesis.review(
+                {"statements": rows}, {"citations": sources, "language": "fr"}
+            )
+        self.assertEqual(result, {"status": "generated", "statements": rows[:1]})
+        prompts = [json.loads(call.args[0]["prompt"]) for call in judge.await_args_list]
+        self.assertEqual(
+            prompts,
+            [
+                {"claim": row["text"], "evidence": source["quote"]}
+                for row, source in zip(rows, sources, strict=True)
+            ],
+        )
+
+    async def test_reference_only_page_has_no_evidence_in_any_generation_mode(self):
+        for settings in ({}, {"runner_status": "warming"}, {"cag_status": "unavailable"}):
+            context = self.context(
+                article_passages=[
+                    hit(passage="Shifted windows improve performance.", in_references=True)
+                ],
+                **settings,
+            )
+            with patch.object(ollama, "generate") as model:
+                self.assertEqual(
+                    await pdf_synthesis.summarize(context),
+                    {"status": "no_evidence", "statements": []},
+                )
+                model.assert_not_awaited()
+
+    def test_preceding_sections_and_pdfium_discretionary_break(self):
+        self.assertTrue(
+            pdf_library.starts_in_references(
+                ["We provide references to other trials.", "References [1] A. Smith."]
+            )
+        )
+        self.assertFalse(
+            pdf_library.starts_in_references(
+                ["Appendix A. Additional results.", "References [1] A. Smith."]
+            )
+        )
+        self.assertFalse(pdf_library.starts_in_references([]))
+        self.assertEqual(
+            pdf_library.reading_text("lim\x02iting; 1\x022, X\x01Z"), "limiting; 1\x022, X\x01Z"
+        )
 
     async def test_truncated_french_statement_and_its_continuation_do_not_reach_the_reader(self):
         source = {"quote": "The number of published methods makes choosing a baseline difficult."}

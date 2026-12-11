@@ -28,7 +28,7 @@ from workshop_ml import (
 )
 
 
-def example_pdf():
+def example_pdf(*pages):
     writer = PdfWriter()
     font = DictionaryObject(
         {
@@ -37,7 +37,10 @@ def example_pdf():
             NameObject("/BaseFont"): NameObject("/Helvetica"),
         }
     )
-    for words in ("Research imaging protocol", "Independent polyp segmentation validation cohort"):
+    for words in pages or (
+        "Research imaging protocol",
+        "Independent polyp segmentation validation cohort",
+    ):
         page = writer.add_blank_page(400, 100)
         page[NameObject("/Resources")] = DictionaryObject(
             {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
@@ -626,7 +629,9 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
         pid = "pmid:999999991"
         bucket = "test-literature-" + uuid4().hex
         self.enterContext(patch.dict(os.environ, {"LITERATURE_OBJECT_BUCKET": bucket}))
-        raw = example_pdf()
+        finding = "The study validated polyp segmentation in an independent cohort."
+        reference_title = "The model reduced errors in polyp segmentation."
+        raw = example_pdf("Research imaging protocol", finding + " References", reference_title)
         sha = hashlib.sha256(raw).hexdigest()
 
         def cleanup():
@@ -681,26 +686,22 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
                 db.execute("SELECT count(*) FROM kb.pdf_passage WHERE pid=%s", (pid,)).fetchone()[
                     0
                 ],
-                2,
+                3,
             )
 
         async def generate(payload, *, read_timeout):
-            if "accepted" in payload["format"]["properties"]:
-                return {"language": "fr", "accepted": [0]}, 0
+            if "verdict" in payload["format"]["properties"]:
+                return {"language": "fr", "verdict": "entailed"}, 0
             if "statements" not in payload["format"]["properties"]:
                 return {"recommendations": []}, 0
             sources = json.loads(payload["prompt"])["excerpts"]
-            ref = next(row["id"] for row in sources if "Independent polyp" in row["text"])
+            self.assertNotIn(reference_title, [row["text"] for row in sources])
+            ref = next(row["id"] for row in sources if row["text"] == finding)
             return {
                 "statements": [
                     {
-                        "text": "L’étude rapporte une validation indépendante.",
-                        "sources": [
-                            {
-                                "id": ref,
-                                "support": "Independent polyp segmentation validation cohort",
-                            }
-                        ],
+                        "text": "L’étude a validé la segmentation des polypes dans une cohorte indépendante.",
+                        "sources": [{"id": ref, "support": finding}],
                     }
                 ]
             }, 0
@@ -716,13 +717,17 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
             result = api.post(
                 "/recommend",
                 json={
+                    "lang": "fr",
                     "q": "Independent polyp segmentation validation cohort",
                     "annotations": "masks",
                 },
             ).json()
             page = next(hit for hit in result["article_passages"] if hit["page"] == 2)
             self.assertEqual(page["sha256"], sha)
-            self.assertIn("Independent polyp", page["passage"])
+            self.assertIn(finding, page["passage"])
+            reference = next(hit for hit in result["article_passages"] if hit["page"] == 3)
+            self.assertEqual(reference["passage"], reference_title)
+            self.assertTrue(reference["in_references"])
             self.assertEqual(result["pdf_synthesis"]["status"], "generated")
             (statement,) = result["pdf_synthesis"]["statements"]
             (citation,) = statement["citations"]
@@ -730,7 +735,7 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
                 (citation["title"], citation["page"], citation["version"]),
                 (page["title"], 2, f"sha256:{sha}"),
             )
-            self.assertIn(citation["quote"], page["passage"])
+            self.assertEqual(citation["quote"], finding)
             self.assertNotIn(pid, str(result["advice"]["candidates"]))
             self.assertEqual(api.get(f"/articles/{citation['sha256']}.pdf").content, raw)
             for digest in ("x", "0" * 64):
