@@ -6,6 +6,9 @@
     <section id="annotation" data-bad="{% translate 'Choose a single PNG image up to 4096 × 4096 pixels.' %}"
              data-region-error="{% translate 'Region selection failed. Try a smaller image or use the brush.' %}"
              data-grid="{% translate 'The mask must match the image dimensions.' %}"
+             data-bad-box="{% translate 'Invalid class-0 YOLO box on line' %}"
+             data-large-labels="{% translate 'The YOLO label file must be 8 MiB or smaller.' %}"
+             data-replace-boxes="{% translate 'Replace the unexported counting boxes?' %}"
              data-discard="{% translate 'Replace this image and discard unexported edits?' %}">
         <p>{% translate "Open an image from this device or try the sample. Edits stay in this tab until you export them." %}</p>
         <div class="annotation-tools"><label>{% translate "Open PNG image" %}<input type="file" id="annotation-source" accept="image/png,.png"></label>
@@ -21,6 +24,7 @@
             <div class="annotation-tools">
                 <label>{% translate "Brush diameter in image pixels" %}<input id="annotation-width" type="number" value="8" min="1" max="200"></label>
                 <label>{% translate "Open an existing binary PNG mask" %}<input id="annotation-mask" type="file" accept="image/png,.png"></label>
+                <label>{% translate "Open YOLO counting boxes" %}<input id="annotation-labels" type="file" accept=".txt,text/plain"></label>
                 <button type="button" class="quiet" id="annotation-undo" disabled>{% translate "Undo last edit" %}</button>
             </div>
             <div class="annotation-tools" id="region-tools" hidden>

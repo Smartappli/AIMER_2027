@@ -1421,3 +1421,15 @@ msgstr "Modèle dans la publication"
 #, python-format
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tableau %(table)s, page %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "Ouvrir des cadres de comptage YOLO"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Cadre YOLO de classe 0 invalide à la ligne"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "Le fichier de libellés YOLO est limité à 8 Mio."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "Remplacer les cadres de comptage non exportés ?"

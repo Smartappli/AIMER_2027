@@ -1421,3 +1421,15 @@ msgstr "Modellbezeichnung in der Publikation"
 #, python-format
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tabelle %(table)s, Seite %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "YOLO-Zählrahmen öffnen"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Ungültiger YOLO-Rahmen der Klasse 0 in Zeile"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "Die YOLO-Labeldatei darf höchstens 8 MiB groß sein."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"

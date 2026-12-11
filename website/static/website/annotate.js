@@ -26,7 +26,8 @@
     brightness,
     unsavedMask = false,
     unsavedBoxes = false;
-  let generation = 0;
+  let generation = 0,
+    labelsGeneration = 0;
   const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
 
   function drawStroke(entry) {
@@ -47,15 +48,23 @@
     }
     layer.restore();
   }
-  function rectangle(box) {
-    const { a, b } = box;
+  function drawnBox({ a, b }) {
+    return [
+      (a.x + b.x + 1) / (2 * frame.width),
+      (a.y + b.y + 1) / (2 * frame.height),
+      (Math.abs(b.x - a.x) + 1) / frame.width,
+      (Math.abs(b.y - a.y) + 1) / frame.height,
+    ].map((value) => value.toFixed(8));
+  }
+  function rectangle(row) {
+    const [x, y, width, height] = row.map(Number);
     display.strokeStyle = "#ffca2c";
     display.lineWidth = Math.max(1, frame.width / 550);
     display.strokeRect(
-      Math.min(a.x, b.x),
-      Math.min(a.y, b.y),
-      Math.abs(b.x - a.x) + 1,
-      Math.abs(b.y - a.y) + 1,
+      (x - width / 2) * frame.width,
+      (y - height / 2) * frame.height,
+      width * frame.width,
+      height * frame.height,
     );
   }
   function redraw() {
@@ -65,7 +74,7 @@
     if (regionImage) display.drawImage(regionImage, 0, 0);
     display.globalAlpha = 1;
     boxes.forEach(rectangle);
-    if (stroke?.kind === "box") rectangle(stroke);
+    if (stroke?.kind === "box") rectangle(drawnBox(stroke));
     if (cursor && document.activeElement === frame) {
       display.strokeStyle = "#fff";
       display.lineWidth = 1;
@@ -79,7 +88,8 @@
     if (initialMask) layer.drawImage(initialMask, 0, 0);
     boxes = [];
     for (const mark of marks) {
-      if (mark.kind === "box") boxes.push(mark);
+      if (mark.kind === "box") boxes.push(mark.row);
+      else if (mark.kind === "boxes") boxes = mark.rows.slice();
       else if (mark.kind === "region")
         layer.drawImage(coloredMask(mark.bits, [0, 166, 156, 255], true), 0, 0);
       else drawStroke(mark);
@@ -139,6 +149,7 @@
   }
   function reset(source, name, demo) {
     generation++;
+    labelsGeneration++;
     if (pen !== undefined && frame.hasPointerCapture(pen)) frame.releasePointerCapture(pen);
     pen = undefined;
     stroke = null;
@@ -220,7 +231,7 @@
       if (unsavedMask && !window.confirm(root.dataset.discard)) return;
       clearProposal();
       initialMask = coloredMask(bits, [0, 166, 156, 255]);
-      marks = marks.filter((m) => m.kind === "box");
+      marks = marks.filter((m) => m.kind === "box" || m.kind === "boxes");
       unsavedMask = false;
       error.textContent = "";
       rebuild();
@@ -230,6 +241,54 @@
       bmp?.close();
     }
   }
+  function parseBoxes(text) {
+    const rows = [];
+    // The local exporter rounds to eight decimal places, including at the image edges.
+    const edgeTolerance = 1e-8;
+    const decimal = /^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    for (const [i, line] of text.split(/\r\n|[\r\n]/).entries()) {
+      if (!line.trim()) continue;
+      const [classId, ...row] = line.trim().split(/\s+/);
+      const [x, y, w, h] = row.map(Number);
+      if (
+        classId !== "0" ||
+        row.length !== 4 ||
+        row.some((value) => !decimal.test(value) || Number(value) > 1) ||
+        w <= 0 ||
+        h <= 0 ||
+        x - w / 2 < -edgeTolerance ||
+        x + w / 2 > 1 + edgeTolerance ||
+        y - h / 2 < -edgeTolerance ||
+        y + h / 2 > 1 + edgeTolerance
+      ) {
+        throw Error(root.dataset.badBox + " " + (i + 1));
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  element("labels").onchange = async ({ target }) => {
+    const file = target.files[0];
+    target.value = "";
+    if (!file) return;
+    const ticket = ++labelsGeneration;
+    try {
+      if (file.size > 8 * 1024 * 1024) throw Error(root.dataset.largeLabels);
+      const text = await file.text();
+      if (ticket !== labelsGeneration) return;
+      const rows = parseBoxes(text);
+      if (unsavedBoxes && !window.confirm(root.dataset.replaceBoxes)) return;
+      if (stroke?.kind === "box") stroke = null;
+      marks.push({ kind: "boxes", rows });
+      boxes = rows.slice();
+      unsavedBoxes = false;
+      error.textContent = "";
+      redraw();
+    } catch (e) {
+      if (ticket === labelsGeneration)
+        error.textContent = e instanceof Error ? e.message : root.dataset.badBox;
+    }
+  };
   element("source").onchange = (e) => openFile(e.target, false);
   element("mask").onchange = (e) => openFile(e.target, true);
   element("sample").onclick = () => {
@@ -293,11 +352,15 @@
   }
   function finish() {
     if (!stroke) return;
-    marks.push(stroke);
     if (stroke.kind === "box") {
-      boxes.push(stroke);
+      const row = drawnBox(stroke);
+      marks.push({ kind: "box", row });
+      boxes.push(row);
       unsavedBoxes = true;
-    } else unsavedMask = true;
+    } else {
+      marks.push(stroke);
+      unsavedMask = true;
+    }
     stroke = null;
     redraw();
   }
@@ -355,7 +418,7 @@
   };
   undo.onclick = () => {
     const last = marks.pop();
-    if (last?.kind === "box") unsavedBoxes = true;
+    if (last?.kind === "box" || last?.kind === "boxes") unsavedBoxes = true;
     else unsavedMask = true;
     rebuild();
   };
@@ -404,15 +467,7 @@
       if (b) download(b, "sample.png");
     });
   element("boxes").onclick = () => {
-    const rows = boxes.map(({ a, b }) => {
-      const coords = [
-        (a.x + b.x + 1) / (2 * frame.width),
-        (a.y + b.y + 1) / (2 * frame.height),
-        (Math.abs(b.x - a.x) + 1) / frame.width,
-        (Math.abs(b.y - a.y) + 1) / frame.height,
-      ];
-      return "0 " + coords.map((v) => v.toFixed(8)).join(" ") + "\n";
-    });
+    const rows = boxes.map((row) => "0 " + row.join(" ") + "\n");
     download(new Blob(rows, { type: "text/plain" }), filename + ".txt");
     unsavedBoxes = false;
   };
