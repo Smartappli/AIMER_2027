@@ -8,6 +8,10 @@ from functools import lru_cache
 from langchain_core.callbacks import BaseCallbackHandler
 from langfuse import Langfuse
 
+from .literature import LABELS
+
+PROVIDER_STAGES = {f"{source}-retrieval-agent" for source in LABELS}
+
 STAGES = {
     "literature-rag": "chain",
     "literature-search": "chain",
@@ -15,8 +19,7 @@ STAGES = {
     "literature-synthesis": "chain",
     "local-generation": "generation",
     "catalogue-agent": "retriever",
-    "arxiv-retrieval-agent": "retriever",
-    "pubmed-retrieval-agent": "retriever",
+    **dict.fromkeys(PROVIDER_STAGES, "retriever"),
     "evidence-audit-agent": "chain",
     "kag-agent": "chain",
     "cag-agent": "generation",
@@ -70,12 +73,12 @@ class LiteratureTrace(BaseCallbackHandler):
                 }
             )
             sources = output.get("literature", [])
-            if stage in {"arxiv-retrieval-agent", "pubmed-retrieval-agent"}:
+            if stage in PROVIDER_STAGES:
                 sources = [output]
             discovery = {
                 s["source"]: {"status": s["status"], "count": len(s["publications"])}
                 for s in sources
-                if s.get("source") in {"arxiv", "pubmed"}
+                if s.get("source") in LABELS
                 and s.get("status") in {"ok", "busy", "local_only", "unavailable"}
             }
             span.update(

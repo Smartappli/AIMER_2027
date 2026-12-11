@@ -6,7 +6,8 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import httpx
-from kb_fixtures import start
+from kb_fixtures import database, start
+from langchain_core.documents import Document
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from starlette.testclient import TestClient
@@ -48,6 +49,32 @@ def example_pdf():
 
 
 class ArticleSourceTests(unittest.TestCase):
+    def test_doi_only_papers_require_matching_metadata_and_a_reusable_location(self):
+        doi = "10.1234/paper#1"
+        requested = []
+
+        def publisher(req):
+            requested.append(req.url.host)
+            return httpx.Response(
+                200,
+                json={
+                    "doi": doi,
+                    "oa_locations": [
+                        {"license": "cc-by", "url_for_pdf": "https://zenodo.org/copy.pdf"}
+                    ],
+                },
+            )
+
+        with (
+            patch.dict(os.environ, {"UNPAYWALL_EMAIL": "library@example.test"}),
+            httpx.Client(transport=httpx.MockTransport(publisher)) as api,
+        ):
+            result = list(sources.locations(api, "https://doi.org/10.1234/paper%231", "", doi))
+            self.assertEqual(result[0][:2], ("https://zenodo.org/copy.pdf", "cc-by"))
+            with self.assertRaises(ValueError):
+                list(sources.locations(api, "https://doi.org/10.1234/other", "", doi))
+            self.assertEqual(requested, ["api.unpaywall.org"])
+
     def test_acquisition_retries_the_next_verified_copy_and_bounds_egress(self):
         copies = [
             ("https://arxiv.org/closed", "cc-by", "https://arxiv.org/", "10.1234/one"),
@@ -203,7 +230,9 @@ class ArticleSourceTests(unittest.TestCase):
             rec = sources.acquire(api, "1807.10165", "v1", "")
             self.assertEqual(rec[1], "https://arxiv.org/pdf/1807.10165v1")
             license_url = "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
-            rec = sources.acquire(api, "1807.10165", "v1", "")
+            self.assertIsNone(sources.acquire(api, "1807.10165", "v1", "10.1234/study"))
+            self.assertNotIn("api.unpaywall.org", hosts)
+            rec = sources.acquire(api, "https://doi.org/10.1234/study", "", "10.1234/study")
             self.assertEqual(rec[1], "https://zenodo.org/paper.pdf")
             self.assertNotIn("127.0.0.1", hosts)
             self.assertEqual(list(sources.doi_locations(api, "invalid")), [])
@@ -214,6 +243,203 @@ class ArticleSourceTests(unittest.TestCase):
         ) as api:
             self.assertIsNone(sources.download(api, "https://arxiv.org/pdf/test"))
             self.assertIsNone(sources.download(api, "https://user@arxiv.org/test"))
+
+
+@unittest.skipUnless(
+    os.getenv("PGHOST") or os.getenv("KNOWLEDGE_DATABASE_URL"), "requires PostgreSQL"
+)
+class PublicationUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(database())
+        self.db = self.enterContext(terminology.connect())
+        terminology.begin_update(self.db)
+
+    def test_crossref_rotation_archives_notices_and_filters_both_search_paths(self):
+        db = self.db
+        dois = ["10.1234/error", "10.1234/fixed", "10.1234/withdrawn"]
+        points = []
+        for doi in dois:
+            pid = "https://doi.org/" + doi
+            paper = {"id": pid, "title": "Imaging study", "doi": doi, "published": "2026"}
+            self.assertTrue(watch.remember(db, "doaj", paper))
+            db.execute("UPDATE kb.literature_watch SET status='indexed' WHERE pid=%s", (pid,))
+            db.execute("INSERT INTO kb.literature_doi_check(doi) VALUES (%s)", (doi,))
+            point = uuid4()
+            points.append(str(point))
+            db.execute(
+                "INSERT INTO kb.pdf_passage(pid,page,chunk,point,passage) VALUES (%s,1,0,%s,'study')",
+                (pid, point),
+            )
+        db.execute(
+            "INSERT INTO kb.catalog(fingerprint,collection,projection) VALUES ('f','test','')"
+        )
+        db.execute("UPDATE kb.literature_watch SET pdf_url='https://zenodo.org/paper.pdf'")
+
+        def notices(doi):
+            if doi == dois[0]:
+                raise TimeoutError
+            kind = "correction" if doi == dois[1] else "retraction"
+            return [
+                Document(
+                    page_content=kind,
+                    metadata={"original_doi": doi, "doi": doi + ".notice", "update_type": kind},
+                )
+            ]
+
+        with patch.object(watch.CrossrefUpdatesRetriever, "invoke", side_effect=notices) as lookup:
+            self.assertTrue(all(watch.check_doi(db) for _ in dois))
+            self.assertFalse(watch.check_doi(db))
+            self.assertEqual([call.args[0] for call in lookup.call_args_list], dois)
+        self.assertEqual(
+            db.execute(
+                "SELECT last_error FROM kb.literature_doi_check WHERE doi=%s", (dois[0],)
+            ).fetchone(),
+            ("TimeoutError",),
+        )
+        db.execute("UPDATE kb.literature_doi_check SET next_check=now()")
+        with patch.object(watch.CrossrefUpdatesRetriever, "invoke", return_value=[]):
+            self.assertTrue(all(watch.check_doi(db) for _ in dois))
+        self.assertEqual(db.execute("SELECT count(*) FROM kb.literature_notice").fetchone()[0], 2)
+        with (
+            patch.object(vectors, "client"),
+            patch.object(vectors, "nearest", return_value=points[::-1]),
+            patch.object(pdf_library.retrieval, "projection"),
+        ):
+            hits = pdf_library.search(db, "study")
+        self.assertCountEqual(
+            [row["id"] for row in hits], ["https://doi.org/" + doi for doi in dois[:2]]
+        )
+
+    def test_exact_arxiv_lookup_advances_versions_and_discovery_cannot_regress_them(self):
+        db = self.db
+        paper = {"id": "1807.10165", "title": "Imaging study", "revision": "v2"}
+        self.assertTrue(watch.remember(db, "arxiv", paper))
+        db.execute(
+            "UPDATE kb.literature_watch SET status='indexed',sha256='v2-digest',pdf_url='v2.pdf'"
+        )
+        record = {"version": [{"@version": "v10"}, {"@version": "v2"}]}
+        with patch.object(sources, "arxiv_record", return_value=record):
+            self.assertTrue(watch.check_arxiv(db, None))
+            self.assertFalse(watch.check_arxiv(db, None))
+        watch.remember(db, "arxiv", paper)
+        self.assertEqual(
+            db.execute(
+                "SELECT revision,status,doi,sha256,pdf_url FROM kb.literature_watch"
+            ).fetchone(),
+            ("v10", "queued", "", None, None),
+        )
+        for pid, doi in [
+            ("https://openalex.org/W123", ""),
+            ("https://doi.org/10.1234/one", "10.1234/two"),
+        ]:
+            self.assertFalse(
+                watch.remember(db, "openalex", {"id": pid, "doi": doi, "title": "Imaging study"})
+            )
+
+    def test_openalex_retraction_excludes_an_existing_pmid_with_the_same_doi(self):
+        db = self.db
+        doi = "10.1234/withdrawn"
+        paper = {"id": "pmid:27", "doi": doi, "title": "Imaging study"}
+        self.assertTrue(watch.remember(db, "europepmc", paper))
+        notice = {**paper, "id": "https://doi.org/" + doi, "editorial_status": "retracted"}
+        self.assertFalse(watch.remember(db, "openalex", notice))
+        self.assertFalse(watch.fetch_one(db, None))
+        self.assertEqual(
+            db.execute("SELECT pid FROM kb.literature_watch").fetchall(), [("pmid:27",)]
+        )
+        db.execute("UPDATE kb.literature_watch SET status='indexed'")
+        self.assertFalse(db.execute("SELECT pid FROM kb.indexed_literature").fetchall())
+
+    def test_superseded_stored_version_keeps_provenance_without_becoming_public(self):
+        db = self.db
+        pid = "1807.10165"
+        paper = {"id": pid, "title": "Imaging study", "revision": "v1"}
+        digest = hashlib.sha256(b"first").hexdigest()
+        url, source = f"https://arxiv.org/pdf/{pid}v1", f"https://arxiv.org/abs/{pid}v1"
+        watch.remember(db, "arxiv", paper)
+        with (
+            patch.object(sources, "acquire", return_value=(b"first", url, "cc-by", source, "")),
+            patch.object(pdf_library, "store_pdf", return_value=digest),
+        ):
+            self.assertTrue(watch.fetch_one(db, None))
+        watch.remember(db, "arxiv", {**paper, "revision": "v2"})
+        db.commit()
+        self.assertEqual(
+            db.execute(
+                "SELECT revision,sha256,pdf_url,license,license_source,published FROM kb.literature_pdf_version"
+            ).fetchone(),
+            ("v1", digest, url, "cc-by", source, False),
+        )
+        self.assertEqual(
+            db.execute("SELECT revision,status,sha256 FROM kb.literature_watch").fetchone(),
+            ("v2", "queued", None),
+        )
+        with patch.object(pdf_library, "load_pdf") as load:
+            self.assertIsNone(pdf_library.published_pdf(digest))
+            load.assert_not_called()
+
+    def test_published_digest_survives_replacement_and_publisher_copies_have_no_arxiv_revision(
+        self,
+    ):
+        db = self.db
+        pid, doi = "1807.10165", "10.1234/study"
+        paper = {"id": pid, "title": "Imaging study", "revision": "v2", "doi": doi}
+        prior = hashlib.sha256(b"version two").hexdigest()
+        newer = hashlib.sha256(b"publisher copy").hexdigest()
+        source = f"https://arxiv.org/abs/{pid}v2"
+        watch.remember(db, "arxiv", paper)
+        db.execute(
+            """UPDATE kb.literature_watch SET status='indexed',sha256=%s,pdf_url=%s,
+                      license_source=%s,license='cc-by'""",
+            (prior, f"https://arxiv.org/pdf/{pid}v2", source),
+        )
+        terminology.begin_update(db)  # Simulate upgrading an existing deployment.
+        watch.remember(db, "arxiv", {**paper, "revision": "v3"})
+        with patch.object(sources, "acquire", return_value=None):
+            self.assertTrue(watch.fetch_one(db, None))
+        self.assertEqual(
+            db.execute(
+                "SELECT status,sha256 FROM kb.literature_watch WHERE pid=%s", (pid,)
+            ).fetchone(),
+            ("unavailable", None),
+        )
+        self.assertFalse(db.execute("SELECT pid FROM kb.indexed_literature").fetchall())
+        doi_pid = "https://doi.org/" + doi
+        with (
+            patch.object(
+                sources,
+                "acquire",
+                return_value=(
+                    b"publisher copy",
+                    "https://zenodo.org/copy.pdf",
+                    "cc0",
+                    "https://api.unpaywall.org/v2/" + doi,
+                    doi,
+                ),
+            ),
+            patch.object(pdf_library, "store_pdf", return_value=newer),
+        ):
+            self.assertTrue(watch.fetch_one(db, None))
+        with (
+            patch.object(pdf_library, "load_pdf"),
+            patch.object(pdf_library.subprocess, "run") as parse,
+            patch.object(pdf_library, "store_passages"),
+        ):
+            parse.return_value.stdout = b'{"scans":[],"passages":[]}'
+            pdf_library.index(db, doi_pid, newer, "test")
+        db.commit()
+        with patch.object(
+            pdf_library,
+            "load_pdf",
+            side_effect=lambda digest: {prior: b"version two", newer: b"publisher copy"}[digest],
+        ):
+            self.assertEqual(pdf_library.published_pdf(prior), b"version two")
+            self.assertEqual(pdf_library.published_pdf(newer), b"publisher copy")
+            self.assertIsNone(pdf_library.published_pdf("0" * 64))
+        self.assertCountEqual(
+            db.execute("SELECT pid,revision,sha256 FROM kb.literature_pdf_version").fetchall(),
+            [(pid, "v2", prior), (doi_pid, "", newer)],
+        )
 
 
 @unittest.skipUnless(

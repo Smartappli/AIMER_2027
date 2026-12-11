@@ -733,8 +733,17 @@ msgstr "Geef één score per criterium."
 msgid "This evaluation already has a submission from this hospital or reviewer."
 msgstr "Dit ziekenhuis of deze beoordelaar heeft al een beoordeling ingediend."
 
-msgid "Only approved research keywords can be sent to arXiv and PubMed."
-msgstr "Alleen goedgekeurde onderzoekstrefwoorden kunnen naar arXiv en PubMed worden verzonden."
+msgid "Only approved research keywords can be sent to the configured literature services."
+msgstr "Alleen goedgekeurde onderzoekstrefwoorden kunnen naar de ingestelde literatuurdiensten worden verzonden."
+
+msgid "Journal article"
+msgstr "Tijdschriftartikel"
+
+msgid "Article indexed in DOAJ"
+msgstr "Artikel opgenomen in DOAJ"
+
+msgid "Retracted publication"
+msgstr "Ingetrokken publicatie"
 
 msgid "These keywords were searched only in the local catalogue."
 msgstr "Deze trefwoorden zijn alleen in de lokale catalogus opgezocht."

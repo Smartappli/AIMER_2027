@@ -9,6 +9,8 @@ from urllib.parse import quote, urljoin, urlsplit
 import httpx
 import xmltodict
 
+from langchain_scientific_literature.base import normalize_doi
+
 from .guardrails import append_bounded
 
 PMC = "https://pmc-oa-opendata.s3.amazonaws.com"
@@ -16,6 +18,8 @@ EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 MAX_PDF = 24 * 1024**2
 DOI = re.compile(r"10\.\d{4,9}/[^\s<>\x00-\x1f]{1,200}", re.I)
 ARXIV = re.compile(r"(?:[a-z]+(?:[.-][a-z]+)*/\d{7}|\d{4}\.\d{4,5})")
+PMID = re.compile(r"pmid:[1-9]\d{0,8}")
+VERSION = re.compile(r"v[1-9]\d{0,8}")
 PMC_ID = re.compile(r"PMC[1-9]\d*")
 HOSTS = {
     "arxiv.org",
@@ -138,8 +142,41 @@ def pmc_locations(client, pmcid, uid):
             yield PMC + obj.path, license_code, source
 
 
+def arxiv_record(client, pid):
+    data = xmltodict.parse(
+        body(
+            client,
+            "https://oaipmh.arxiv.org/oai",
+            params={
+                "verb": "GetRecord",
+                "metadataPrefix": "arXivRaw",
+                "identifier": "oai:arXiv.org:" + pid,
+            },
+        ),
+        force_list=("version",),
+    )
+    record = (
+        data["OAI-PMH"]
+        .get("GetRecord", {})
+        .get("record", {})
+        .get("metadata", {})
+        .get("arXivRaw", {})
+    )
+    return record if record.get("id") == pid else {}
+
+
+def arxiv_version(record):
+    versions = [
+        item["@version"]
+        for item in record.get("version", [])
+        if isinstance(item, dict) and VERSION.fullmatch(item.get("@version", ""))
+    ]
+    return max(versions, key=lambda version: int(version[1:]), default="")
+
+
 def locations(client, pid, revision, doi):
-    if pid.startswith("pmid:") and re.fullmatch(r"pmid:[1-9]\d{0,8}", pid):
+    doi = normalize_doi(doi)
+    if PMID.fullmatch(pid):
         uid = pid[5:]
         record = json.loads(
             body(
@@ -148,46 +185,30 @@ def locations(client, pid, revision, doi):
                 params={"db": "pubmed", "id": uid, "retmode": "json"},
             )
         )["result"].get(uid, {})
+        if not record or record.get("error"):
+            return
         ids = {i["idtype"]: str(i["value"]) for i in record.get("articleids", [])}
-        doi = ids.get("doi", doi)
+        doi = normalize_doi(ids.get("doi")) or doi
         try:
             for url, license_code, source in pmc_locations(client, ids.get("pmc", ""), uid):
                 yield url, license_code, source, doi
         except httpx.HTTPStatusError as error:
             if error.response.status_code not in {401, 403, 404, 410}:
                 raise
-    elif ARXIV.fullmatch(pid) and re.fullmatch(r"v[1-9]\d*", revision):
-        endpoint = "https://oaipmh.arxiv.org/oai"
-        data = xmltodict.parse(
-            body(
-                client,
-                endpoint,
-                params={
-                    "verb": "GetRecord",
-                    "metadataPrefix": "arXivRaw",
-                    "identifier": "oai:arXiv.org:" + pid,
-                },
-            ),
-            force_list=("version",),
-        )
-        record = (
-            data["OAI-PMH"]
-            .get("GetRecord", {})
-            .get("record", {})
-            .get("metadata", {})
-            .get("arXivRaw", {})
-        )
-        doi = record.get("doi") or doi or f"10.48550/arXiv.{pid}"
-        versions = record.get("version", [])
-        if record.get("id") == pid and versions and versions[-1].get("@version") == revision:
-            if license_code := allowed_license(record.get("license")):
-                yield (
-                    f"https://arxiv.org/pdf/{pid}{revision}",
-                    license_code,
-                    f"https://arxiv.org/abs/{pid}{revision}",
-                    doi,
-                )
-    else:
+    elif ARXIV.fullmatch(pid) and VERSION.fullmatch(revision):
+        record = arxiv_record(client, pid)
+        if arxiv_version(record) != revision:
+            return
+        doi = normalize_doi(record.get("doi")) or doi
+        if license_code := allowed_license(record.get("license")):
+            yield (
+                f"https://arxiv.org/pdf/{pid}{revision}",
+                license_code,
+                f"https://arxiv.org/abs/{pid}{revision}",
+                doi,
+            )
+        return
+    elif not (pid.startswith("https://doi.org/") and doi and normalize_doi(pid) == doi):
         raise ValueError("Invalid public article identifier or version")
     for url, license_code, source in doi_locations(client, doi):
         yield url, license_code, source, doi

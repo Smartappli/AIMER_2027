@@ -35,6 +35,7 @@ RUN uv sync --locked --no-dev --no-install-project --extra rag --extra document-
 
 FROM base AS code
 COPY workshop_ml workshop_ml
+COPY langchain_scientific_literature langchain_scientific_literature
 COPY evidence evidence
 COPY tools/refresh_literature.py tools/refresh_literature.py
 
@@ -49,6 +50,7 @@ ADD --chmod=0444 --checksum=sha256:984e122ceb8ccf84d84c9d2882f6f2302a44b4f1e577b
 RUN chmod -R a+X /opt/docling
 COPY --from=document-dependencies /app/.venv /app/.venv
 COPY --from=code /app/workshop_ml /app/workshop_ml
+COPY --from=code /app/langchain_scientific_literature /app/langchain_scientific_literature
 COPY --from=code /app/evidence /app/evidence
 USER 65532:65532
 CMD ["python","-m","workshop_ml.pdf_enrichment","--watch"]

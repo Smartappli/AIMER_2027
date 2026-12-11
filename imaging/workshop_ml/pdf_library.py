@@ -168,6 +168,17 @@ def index(db, pid, digest, collection):
         "UPDATE kb.literature_watch SET status=%s,collection=%s,extraction_version=%s,indexed_at=now(),last_error=NULL WHERE pid=%s",
         ("indexed" if rows else "no_text", collection, EXTRACTION_VERSION, pid),
     )
+    record_version(db, pid)
+
+
+def record_version(db, pid):
+    db.execute(
+        """INSERT INTO kb.literature_pdf_version AS v(pid,revision,sha256,pdf_url,license,license_source,published)
+           SELECT pid,revision,sha256,pdf_url,license,license_source,published FROM kb.current_pdf_version
+           WHERE pid=%s ON CONFLICT (pid,revision,sha256) DO UPDATE SET published=true
+           WHERE excluded.published AND NOT v.published""",
+        (pid,),
+    )
 
 
 def search(db, query):
@@ -176,8 +187,8 @@ def search(db, query):
     lexical = [
         r[0]
         for r in db.execute(
-            """SELECT p.point::text FROM kb.pdf_passage p JOIN kb.literature_watch w USING(pid),
-        websearch_to_tsquery('english',%s) q WHERE w.status='indexed' AND (p.terms @@ q OR to_tsvector('english',w.title) @@ q)
+            """SELECT p.point::text FROM kb.pdf_passage p JOIN kb.indexed_literature w USING(pid),
+        websearch_to_tsquery('english',%s) q WHERE p.terms @@ q OR to_tsvector('english',w.title) @@ q
         ORDER BY ts_rank_cd(p.terms,q) DESC,p.pid,p.page,p.chunk LIMIT 20""",
             (query,),
         )
@@ -197,9 +208,9 @@ def search(db, query):
             ranks[uid] += 1 / (61 + i)
     rows = db.execute(
         """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.extractor,e.extractor,p.point::text
-        FROM kb.pdf_passage p JOIN kb.literature_watch w USING(pid)
+        FROM kb.pdf_passage p JOIN kb.indexed_literature w USING(pid)
         LEFT JOIN kb.pdf_enrichment e ON (e.pid,e.page,e.sha256)=(p.pid,p.page,w.sha256) AND p.extractor='docling-ocr'
-        WHERE w.status='indexed' AND p.point=ANY(%s::uuid[])""",
+        WHERE p.point=ANY(%s::uuid[])""",
         (list(ranks),),
     )
     return [
@@ -225,7 +236,7 @@ def search(db, query):
 def published_pdf(digest):
     with terminology.connect() as db:
         if not db.execute(
-            "SELECT 1 FROM kb.literature_watch WHERE sha256=%s AND status IN ('indexed','no_text')",
+            "SELECT 1 FROM kb.literature_pdf_version WHERE sha256=%s AND published LIMIT 1",
             (digest,),
         ).fetchone():
             return None

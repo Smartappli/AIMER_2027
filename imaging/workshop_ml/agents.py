@@ -1,6 +1,7 @@
 """Bounded literature agents. Each source owns its search policy and tool."""
 
 import asyncio
+from functools import partial
 
 from langchain_core.runnables import RunnableLambda
 
@@ -25,6 +26,31 @@ class PubMedAgent:
 
     def broaden(self, words):
         return " OR ".join(f'"{word}"[Title/Abstract]' for word in words)
+
+
+class JournalAgent:
+    def __init__(self, source):
+        self.source = source
+
+    def precise(self, words):
+        return " ".join(words)
+
+    def broaden(self, words):
+        return " OR ".join(words)
+
+
+PROVIDERS = {
+    provider.source: provider
+    for provider in [
+        ArxivAgent(),
+        PubMedAgent(),
+        *(JournalAgent(s) for s in literature.JOURNAL_RETRIEVERS),
+    ]
+}
+
+
+def discovery_providers():
+    return [PROVIDERS[s] for s in literature.enabled_sources() if s in PROVIDERS]
 
 
 async def discover(agent, topic):
@@ -77,6 +103,16 @@ async def pubmed_search(topic):
 
 arxiv_agent = RunnableLambda(arxiv_search, name="arxiv-retrieval-agent")
 pubmed_agent = RunnableLambda(pubmed_search, name="pubmed-retrieval-agent")
+SEARCH_AGENTS = {
+    "arxiv": arxiv_agent,
+    "pubmed": pubmed_agent,
+    **{
+        source: RunnableLambda(
+            partial(discover, PROVIDERS[source]), name=f"{source}-retrieval-agent"
+        )
+        for source in literature.JOURNAL_RETRIEVERS
+    },
+}
 
 
 def review_candidates(db, descriptors, candidates, *, include_studies=False):
@@ -100,13 +136,18 @@ def audit(context):
         if result["status"] == "ok":
             for paper in result["publications"]:
                 pid = paper["id"]
+                source = result["source"]
+                if source in literature.JOURNAL_RETRIEVERS and paper.get("source") == source:
+                    if paper.get("editorial_status") != "retracted":
+                        live_papers.setdefault(pid.casefold(), literature.LABELS[source])
+                    continue
                 provider = "pubmed" if pid.startswith("pmid:") else "arxiv"
-                if provider == result["source"]:
-                    live_papers[pid] = "PubMed" if provider == "pubmed" else "arXiv"
+                if provider == source:
+                    live_papers.setdefault(pid.casefold(), literature.LABELS[provider])
     for candidate in matches:
         candidate["reviewed_studies"] = len(evidence.verified_cards(candidate))
         for reference in candidate["references"]:
-            if provider := live_papers.get(reference["id"]):
+            if provider := live_papers.get(reference["id"].casefold()):
                 reference["also_found_by"] = provider
     return {**context, "matches": matches}
 

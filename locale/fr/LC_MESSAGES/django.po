@@ -733,8 +733,17 @@ msgstr "Attribuez une seule note à chaque critère."
 msgid "This evaluation already has a submission from this hospital or reviewer."
 msgstr "Cet hôpital ou cet évaluateur a déjà soumis un vote pour cette évaluation."
 
-msgid "Only approved research keywords can be sent to arXiv and PubMed."
-msgstr "Seuls les mots-clés de recherche autorisés peuvent être envoyés à arXiv et à PubMed."
+msgid "Only approved research keywords can be sent to the configured literature services."
+msgstr "Seuls les mots-clés de recherche autorisés peuvent être envoyés aux services bibliographiques configurés."
+
+msgid "Journal article"
+msgstr "Article de revue"
+
+msgid "Article indexed in DOAJ"
+msgstr "Article indexé dans le DOAJ"
+
+msgid "Retracted publication"
+msgstr "Publication rétractée"
 
 msgid "These keywords were searched only in the local catalogue."
 msgstr "Ces mots-clés ont uniquement été recherchés dans le catalogue local."

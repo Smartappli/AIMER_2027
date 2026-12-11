@@ -3,23 +3,80 @@
 import argparse
 import logging
 import os
-import re
 import time
+from urllib.parse import quote
 
 import httpx
+from psycopg.types.json import Jsonb
+
+from langchain_scientific_literature.base import normalize_doi
+from langchain_scientific_literature.crossref import CrossrefUpdatesRetriever
 
 from . import agents, article_sources, evidence, guardrails, literature, pdf_library, terminology
 
 LOG = logging.getLogger(__name__)
 
 
+def queue_revision(db, pid, revision):
+    db.execute(
+        """UPDATE kb.literature_watch SET revision=%s,status='queued',next_attempt=now(),
+           sha256=NULL,pdf_url=NULL,license=NULL,license_source=NULL,collection=NULL,
+           indexed_at=NULL,extraction_version=0,last_error=NULL WHERE pid=%s""",
+        (revision, pid),
+    )
+
+
+def remember(db, source, paper):
+    pid = paper["id"]
+    doi = normalize_doi(paper.get("doi"))
+    revision = ""
+    if source == "arxiv":
+        revision = paper.get("revision") or ""
+        if not article_sources.ARXIV.fullmatch(pid) or not article_sources.VERSION.fullmatch(
+            revision
+        ):
+            return False
+    elif article_sources.PMID.fullmatch(pid):
+        if source == "pubmed":
+            revision = paper.get("published") or ""
+    elif not (pid.startswith("https://doi.org/") and doi and normalize_doi(pid) == doi):
+        return False
+
+    if not guardrails.safe_title(paper["title"]):
+        return False
+    if source == "openalex" and paper.get("editorial_status") == "retracted":
+        db.execute(
+            """INSERT INTO kb.openalex_retraction AS r(pid,doi) VALUES (%s,%s)
+               ON CONFLICT(pid) DO UPDATE SET doi=coalesce(nullif(excluded.doi,''),r.doi)""",
+            (pid, doi),
+        )
+        return False
+
+    # Among arXiv revisions, v10 follows v9. A stale discovery response must
+    # never roll back a version already confirmed by an exact identifier lookup.
+    row = db.execute(
+        """INSERT INTO kb.literature_watch AS w(pid,title,revision,doi) VALUES (%s,%s,%s,%s)
+           ON CONFLICT(pid) DO UPDATE SET seen_at=now(),title=excluded.title,
+             doi=coalesce(nullif(excluded.doi,''),w.doi)
+           WHERE excluded.revision NOT LIKE 'v%%'
+              OR w.revision !~ '^v[1-9][0-9]*$'
+              OR (length(excluded.revision),excluded.revision COLLATE "C") >= (length(w.revision),w.revision COLLATE "C")
+           RETURNING revision""",
+        (pid, paper["title"], revision, doi),
+    ).fetchone()
+    if row and revision and revision != row[0]:
+        queue_revision(db, pid, revision)
+    return row is not None
+
+
 def discover(topics):
     found = 0
+    providers = agents.discovery_providers()
     for topic in topics:
         approved = guardrails.public_topic(topic)
         if not approved:
             raise ValueError("Watch topics must use public scientific terms")
-        for provider in (agents.ArxivAgent(), agents.PubMedAgent()):
+        for provider in providers:
             query = provider.precise(approved.split())
             try:
                 results = literature.citations(
@@ -31,43 +88,99 @@ def discover(topics):
                 )
                 continue
             with terminology.connect() as db:
-                for paper in results:
-                    pid = paper["id"]
-                    revision = paper.get("revision") or paper.get("published", "")
-                    valid = (
-                        provider.source == "arxiv"
-                        and article_sources.ARXIV.fullmatch(pid)
-                        and re.fullmatch(r"v[1-9]\d*", revision)
-                    ) or (provider.source == "pubmed" and re.fullmatch(r"pmid:[1-9]\d{0,8}", pid))
-                    if not valid or not guardrails.safe_title(paper["title"]):
-                        continue
-                    doi = paper.get("doi") or ""
-                    db.execute(
-                        """INSERT INTO kb.literature_watch(pid,title,revision,doi) VALUES (%s,%s,%s,%s)
-                        ON CONFLICT(pid) DO UPDATE SET seen_at=now(),title=excluded.title,
-                        status=CASE WHEN kb.literature_watch.revision<>excluded.revision THEN 'queued' ELSE kb.literature_watch.status END,
-                        next_attempt=CASE WHEN kb.literature_watch.revision<>excluded.revision THEN now() ELSE kb.literature_watch.next_attempt END,
-                        revision=excluded.revision""",
-                        (
-                            pid,
-                            paper["title"],
-                            revision,
-                            doi if article_sources.DOI.fullmatch(doi) else "",
-                        ),
-                    )
-                    found += 1
+                found += sum(remember(db, provider.source, paper) for paper in results)
     return found
 
 
-def fetch_one(db, client):
-    row = db.execute("""SELECT pid,revision,doi FROM kb.literature_watch WHERE status IN ('queued','unavailable')
-                      AND next_attempt<=now() ORDER BY next_attempt,pid LIMIT 1 FOR UPDATE SKIP LOCKED""").fetchone()
+def check_doi(db):
+    row = db.execute(
+        """SELECT d.doi FROM kb.literature_doi_check d WHERE d.next_check<=now()
+           AND EXISTS (SELECT 1 FROM kb.literature_watch w WHERE lower(w.doi)=d.doi)
+           ORDER BY d.next_check,d.doi LIMIT 1 FOR UPDATE OF d SKIP LOCKED"""
+    ).fetchone()
     if not row:
         return False
-    pid, revision, doi = row
+    (doi,) = row
+    try:
+        if normalize_doi(doi) != doi:
+            raise ValueError("Invalid public DOI")
+        notices = CrossrefUpdatesRetriever(top_k=50).invoke(doi)
+    except Exception as exc:
+        LOG.warning("Crossref update lookup unavailable (%s)", type(exc).__name__)
+        db.execute(
+            """UPDATE kb.literature_doi_check SET next_check=now()+interval '1 day',last_error=%s
+               WHERE doi=%s""",
+            (type(exc).__name__, doi),
+        )
+        return True
+    with db.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO kb.literature_notice(doi,notice_doi,update_type,metadata) VALUES (%s,%s,%s,%s)
+               ON CONFLICT (doi,notice_doi,update_type) DO UPDATE SET metadata=excluded.metadata""",
+            [
+                (doi, meta["doi"], meta["update_type"], Jsonb(meta))
+                for notice in notices
+                if (meta := notice.metadata)["original_doi"] == doi
+            ],
+        )
+    db.execute(
+        "UPDATE kb.literature_doi_check SET next_check=now()+interval '7 days',last_error=NULL WHERE doi=%s",
+        (doi,),
+    )
+    return True
+
+
+def check_arxiv(db, client):
+    row = db.execute(
+        """SELECT pid,revision FROM kb.literature_watch WHERE arxiv_next_check<=now()
+           AND pid ~ %s ORDER BY arxiv_next_check,pid LIMIT 1 FOR UPDATE SKIP LOCKED""",
+        ("^" + article_sources.ARXIV.pattern + "$",),
+    ).fetchone()
+    if not row:
+        return False
+    pid, revision = row
+    try:
+        record = article_sources.arxiv_record(client, pid)
+        latest = article_sources.arxiv_version(record)
+    except Exception as exc:
+        LOG.warning("arXiv revision lookup unavailable (%s)", type(exc).__name__)
+        db.execute(
+            "UPDATE kb.literature_watch SET arxiv_next_check=now()+interval '1 day' WHERE pid=%s",
+            (pid,),
+        )
+        return True
+    if latest and (
+        not article_sources.VERSION.fullmatch(revision) or int(latest[1:]) > int(revision[1:])
+    ):
+        queue_revision(db, pid, latest)
+    db.execute(
+        """UPDATE kb.literature_watch SET arxiv_next_check=now()+interval '7 days',
+           doi=coalesce(nullif(%s,''),doi) WHERE pid=%s""",
+        (normalize_doi(record.get("doi")), pid),
+    )
+    return True
+
+
+def fetch_one(db, client):
+    row = db.execute("""SELECT w.pid,w.revision,w.doi,w.title FROM kb.literature_watch w WHERE status IN ('queued','unavailable')
+                      AND NOT EXISTS (SELECT 1 FROM kb.retracted_literature r WHERE r.pid=w.pid)
+                      AND next_attempt<=now() ORDER BY next_attempt,pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""").fetchone()
+    if not row:
+        return False
+    pid, revision, doi, title = row
     try:
         result = article_sources.acquire(client, pid, revision, doi)
         if result is None:
+            if article_sources.ARXIV.fullmatch(pid) and (journal_doi := normalize_doi(doi)):
+                remember(
+                    db,
+                    "doi",
+                    {
+                        "id": "https://doi.org/" + quote(journal_doi, safe="/"),
+                        "title": title,
+                        "doi": journal_doi,
+                    },
+                )
             db.execute(
                 """UPDATE kb.literature_watch SET status='unavailable',last_error='no_reusable_pdf',
                           next_attempt=now()+ interval '7 days' WHERE pid=%s""",
@@ -81,6 +194,7 @@ def fetch_one(db, client):
                 license_source=%s,doi=%s,next_attempt=now(),last_error=NULL WHERE pid=%s""",
                 (digest, url, license_code, source, doi, pid),
             )
+            pdf_library.record_version(db, pid)
     except Exception as error:
         retry(db, pid, error)
     return True
@@ -97,7 +211,8 @@ def retry(db, pid, error):
 def index_one(db):
     row = db.execute(
         """SELECT w.pid,w.sha256,c.collection FROM kb.literature_watch w CROSS JOIN kb.catalog c
-             WHERE w.next_attempt<=now() AND (w.status='stored' OR (w.status IN ('indexed','no_text')
+             WHERE NOT EXISTS (SELECT 1 FROM kb.retracted_literature r WHERE r.pid=w.pid)
+             AND w.next_attempt<=now() AND (w.status='stored' OR (w.status IN ('indexed','no_text')
              AND (w.collection IS DISTINCT FROM c.collection OR w.extraction_version<%s)))
              ORDER BY w.next_attempt,w.pid LIMIT 1 FOR UPDATE OF w SKIP LOCKED""",
         (pdf_library.EXTRACTION_VERSION,),
@@ -129,11 +244,24 @@ def cycle(topics, limit):
                 ),
             )
     discover(topics)
+    sources = literature.enabled_sources()
     with httpx.Client(
         timeout=httpx.Timeout(12, connect=5), trust_env=False, follow_redirects=False
     ) as client:
-        for process in (lambda db: fetch_one(db, client), index_one):
-            for _ in range(limit):
+        processes = []
+        if "arxiv" in sources:
+            processes.append((lambda db: check_arxiv(db, client), min(limit, 8)))
+        if "crossref" in sources:
+            with terminology.connect() as db:
+                db.execute(
+                    """INSERT INTO kb.literature_doi_check(doi)
+                       SELECT DISTINCT lower(doi) FROM kb.literature_watch WHERE doi<>''
+                       ON CONFLICT DO NOTHING"""
+                )
+            processes.append((check_doi, min(limit, 8)))
+        processes.extend([(lambda db: fetch_one(db, client), limit), (index_one, limit)])
+        for process, budget in processes:
+            for _ in range(budget):
                 with terminology.connect() as db:
                     if not process(db):
                         break

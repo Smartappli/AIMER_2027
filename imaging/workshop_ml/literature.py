@@ -7,11 +7,15 @@ import re
 import threading
 import time
 from functools import lru_cache
+from urllib.parse import quote
 
 import arxiv
 import httpx
 from langchain_community.retrievers import ArxivRetriever, PubMedRetriever
 from requests.adapters import HTTPAdapter
+
+from langchain_scientific_literature import DOAJRetriever, EuropePMCRetriever, OpenAlexRetriever
+from langchain_scientific_literature.base import normalize_doi
 
 from .catalog import publication_url
 from .guardrails import append_bounded, safe_title
@@ -21,7 +25,19 @@ TOPICS = {
     "classification": "medical image classification",
     "segmentation": "medical image segmentation",
 }
-LOCKS = {source: threading.Lock() for source in ("arxiv", "pubmed")}
+JOURNAL_RETRIEVERS = {
+    "europepmc": EuropePMCRetriever,
+    "doaj": DOAJRetriever,
+    "openalex": OpenAlexRetriever,
+}
+LABELS = {
+    "arxiv": "arXiv",
+    "pubmed": "PubMed",
+    "europepmc": "Europe PMC",
+    "doaj": "DOAJ",
+    "openalex": "OpenAlex",
+}
+LOCKS = {source: threading.Lock() for source in LABELS}
 MAX_RESULTS = 4
 MAX_FEED_BYTES = 2 * 1024 * 1024
 
@@ -108,8 +124,51 @@ def published_date(value):
     return value if re.fullmatch(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?", value) else ""
 
 
+def enabled_sources():
+    configured = os.getenv("LITERATURE_SOURCES", "arxiv,pubmed")
+    return tuple(
+        dict.fromkeys(
+            name
+            for raw in configured.split(",")
+            if (name := raw.strip().lower()) in LABELS or name == "crossref"
+        )
+    )
+
+
+def journal_citations(source, query, recent):
+    results = {}
+    retriever = JOURNAL_RETRIEVERS[source](top_k=MAX_RESULTS, recent=recent)
+    for doc in retriever.invoke(query, config={"callbacks": []}):
+        meta = doc.metadata
+        if not safe_title(meta.get("title")):
+            continue
+        doi = normalize_doi(meta.get("doi"))
+        pmid = meta.get("pmid") or ""
+        if re.fullmatch(r"[1-9][0-9]{0,8}", pmid):
+            pid = "pmid:" + pmid
+        elif doi:
+            pid = "https://doi.org/" + quote(doi, safe="/")
+        else:
+            pid = meta["url"]
+        results[pid] = {
+            "id": pid,
+            "source": source,
+            "source_id": meta["source_id"],
+            "title": meta["title"],
+            "url": meta["url"],
+            "published": published_date(meta.get("published", "")),
+            "doi": doi,
+            "editorial_status": meta["editorial_status"],
+        }
+    return list(results.values())
+
+
 @lru_cache(maxsize=128)
 def citations(source, query, hour, *, recent=False):
+    if source in JOURNAL_RETRIEVERS:
+        return journal_citations(source, query, recent)
+    if source not in ("arxiv", "pubmed"):
+        raise ValueError("Unknown topic search provider")
     retriever = (
         PublicArxiv(
             top_k_results=MAX_RESULTS,

@@ -22,7 +22,7 @@
             <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
             <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>
-            <small>{% translate "Only approved research keywords can be sent to arXiv and PubMed." %}</small>
+            <small>{% translate "Only approved research keywords can be sent to the configured literature services." %}</small>
             {% if bases %}
                 <fieldset class="stack"><legend>{% translate "Workspace knowledge bases" %}</legend>
                     <label>{% translate "Knowledge base" %}<select name="base"><option value="">{% translate "Public catalogue only" %}</option>{% for base in bases %}<option value="{{ base.pk }}" {% if submitted.base == base.pk|stringformat:"s" %}selected{% endif %}>{{ base.name }} · {{ base.get_scope_display }}</option>{% endfor %}</select></label>

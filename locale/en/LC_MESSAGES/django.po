@@ -733,8 +733,17 @@ msgstr "Submit one score for each criterion."
 msgid "This evaluation already has a submission from this hospital or reviewer."
 msgstr "This evaluation already has a submission from this hospital or reviewer."
 
-msgid "Only approved research keywords can be sent to arXiv and PubMed."
-msgstr "Only approved research keywords can be sent to arXiv and PubMed."
+msgid "Only approved research keywords can be sent to the configured literature services."
+msgstr "Only approved research keywords can be sent to the configured literature services."
+
+msgid "Journal article"
+msgstr "Journal article"
+
+msgid "Article indexed in DOAJ"
+msgstr "Article indexed in DOAJ"
+
+msgid "Retracted publication"
+msgstr "Retracted publication"
 
 msgid "These keywords were searched only in the local catalogue."
 msgstr "These keywords were searched only in the local catalogue."
