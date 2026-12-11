@@ -24,6 +24,10 @@ Die gewählte Perspektive bestimmt die Anschlussfrage und hebt ein Feld derselbe
 
 Für alle Ansichten gelten dieselben Anforderungen an die Belege. Treffer einer Live-Recherche erscheinen in der Antwort zur jeweiligen Anfrage. Die gemeinsame Literaturbibliothek wird separat über die konfigurierten Themen der Literaturüberwachung gepflegt. Erst wenn die Zuordnung zwischen Studie und Modell geprüft ist, können die Ergebnisse einen Modellvorschlag stützen. Sieben geprüfte Modell-Studien-Paare decken derzeit vier Modelle ab. Die Reihenfolge kennzeichnet Kandidaten für einen Vergleich in der Forschung. Welches Modell bei einer neuen Kohorte besser abschneidet, muss die Studie zeigen.
 
+### Ergebnisse derselben Studie vergleichen
+
+Suchen Sie im Segmentierungskatalog nach `unet`. Wenn für zwei Modelle geprüfte Werte in derselben Spalte einer veröffentlichten Tabelle zur selben Studie vorliegen, erscheint ein Vergleich. Die Tabelle übernimmt das Maß und die Modellvarianten der Autoren. Folgen Sie dem Link in der Tabellenüberschrift zur Quellseite und öffnen Sie die Studienkarte für Angaben zur Population und zu den Grenzen der Validierung. ASU–Mayo gibt die IoU in Prozent an. CVC-ColonDB weist den mittleren Dice-Wert und die mittlere IoU getrennt aus. [ASU–Mayo, Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Eingabedaten vor Ort beschreiben

@@ -28,7 +28,7 @@ from . import (
 )
 from .descriptors import EXPECTED_ANNOTATIONS
 from .descriptors import descriptors as validate_descriptors
-from .evidence import bound_studies, display_checks, metric_checks
+from .evidence import bound_studies, comparable_metrics, display_checks, metric_checks
 from .observability import trace_config
 from .request_budget import retrieval_deadline
 from .retrieval import CatalogUnavailable, retrieve
@@ -415,9 +415,11 @@ async def recommend_models(context):
     else:
         advice = adviser.shortlist(context, matches)
         route = "rag"
+    checks = context.get("metric_checks", {})
     return display_checks(
         {
             "guidance": guidance,
+            "metric_comparisons": comparable_metrics(matches, checks),
             "advice": advice,
             "route": route,
             **({"cag_status": context["cag_status"]} if "cag_status" in context else {}),
@@ -431,7 +433,7 @@ async def recommend_models(context):
             "vector_status": context["vector_status"],
             "generation_status": generation_status,
         },
-        context.get("metric_checks", {}),
+        checks,
     )
 
 

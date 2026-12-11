@@ -1408,3 +1408,16 @@ msgstr "Geselecteerde fragmenten"
 
 msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
 msgstr "IoU van 30,08% voor het U-Net-referentiemodel bij poliepsegmentatie op ASU–Mayo."
+
+msgid "Results by study"
+msgstr "Resultaten per studie"
+
+msgid "Catalogue model"
+msgstr "Catalogusmodel"
+
+msgid "Model as published"
+msgstr "Modelnaam in de publicatie"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Tabel %(table)s, pagina %(page)s"

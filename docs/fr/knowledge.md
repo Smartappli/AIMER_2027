@@ -24,6 +24,10 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 
 Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Les sept couples modèle–étude vérifiés couvrent quatre modèles. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
 
+### Comparer les résultats d’une même étude
+
+Recherchez `unet` dans le catalogue de segmentation. Lorsque deux modèles disposent de valeurs vérifiées dans la même colonne d’un tableau publié pour la même étude, un comparatif apparaît. Il conserve la métrique et les variantes des auteurs. Suivez le lien de la légende du tableau pour lire la page source, puis ouvrez la fiche pour vérifier la population et les limites de validation. ASU–Mayo rapporte l’IoU en pourcentage. CVC-ColonDB distingue le Dice moyen et l’IoU moyenne. [ASU–Mayo, tableau 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tableau 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Examiner les données d’entrée à l’hôpital

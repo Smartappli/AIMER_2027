@@ -20,6 +20,10 @@ The reading perspective changes the follow-up question and highlights one field 
 
 The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. Seven reviewed model–study pairs currently cover four models. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
 
+### Compare results from the same study
+
+Search for `unet` in the segmentation catalogue. When two models have reviewed values in the same column of a published table for the same study, the results include a comparison. The table keeps the authors’ metric and model variants. Use the link in the table caption to open the source page, then open the study card for population and validation details. ASU–Mayo reports IoU as a percentage. CVC-ColonDB reports mean Dice and mean IoU separately. [ASU–Mayo, Table 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
 ### Profile the input data on site
 
 Prepare a local manifest with a `cases` list. Each case has a relative `image` path and optionally a `mask`, an image-level `label`, or a `planes` list of reference boxes in the [counting benchmark format](benchmark.md#evaluate-a-private-dataset). Run this command in the imaging environment and attach the resulting JSON to the scientific catalogue form.

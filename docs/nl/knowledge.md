@@ -24,6 +24,10 @@ Het gekozen leesperspectief bepaalt de vervolgvraag en welk veld uit de studie w
 
 Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingeschakelde zoekdienst tijdens uw zoekopdracht vindt, verschijnt in het antwoord. De afzonderlijke literatuurmonitor bouwt de gedeelde leeslijst op aan de hand van zijn ingestelde onderwerpen. Het kan een aanbeveling pas onderbouwen nadat de koppeling tussen studie en model is beoordeeld. Zeven beoordeelde model-studiecombinaties omvatten vier modellen. De selectie helpt onderzoekers modellen te kiezen voor een vergelijking. De volgorde voorspelt de prestaties in een nieuw cohort niet.
 
+### Resultaten uit dezelfde studie vergelijken
+
+Zoek naar `unet` in de segmentatiecatalogus. Als twee modellen gecontroleerde waarden hebben in dezelfde kolom van een gepubliceerde tabel voor dezelfde studie, verschijnt er een vergelijking. De tabel behoudt de uitkomstmaat en de modelvarianten van de auteurs. Volg de link in het tabelbijschrift naar de bronpagina en open de studiekaart voor de populatie en de beperkingen van de validatie. ASU–Mayo rapporteert IoU als percentage. CVC-ColonDB vermeldt de gemiddelde Dice-score en de gemiddelde IoU afzonderlijk. [ASU–Mayo, tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tabel 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Beeldgegevens lokaal in kaart brengen

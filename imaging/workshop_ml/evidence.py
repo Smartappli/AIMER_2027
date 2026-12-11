@@ -155,6 +155,69 @@ def metric_checks(db, matches):
     }
 
 
+def checked_cell(cell, digest, checks):
+    entry = checks.get(cell_id(digest, cell))
+    if entry and entry[0] == cell:
+        return cell | {"extraction_status": entry[1], "extractor": entry[2]}
+    return cell
+
+
+def comparable_metrics(matches, checks):
+    """Compare published rows only inside one reviewed study and one source column."""
+    groups = {}
+    for match in matches:
+        for card in verified_cards(match):
+            for cell in card["fields"]["metrics"].get("cells", []):
+                key = (
+                    card["publication_id"],
+                    card["version"],
+                    card["pdf_sha256"],
+                    card["id"],
+                    cell["page"],
+                    cell["table"],
+                    cell["column"],
+                    cell["name"],
+                    tuple(cell["column_header"]),
+                    tuple(cell.get("group_header", ())),
+                    cell["row_header"][0],
+                )
+                rows = groups.setdefault(key, {})
+                row_key = (cell["row"], card["library"], card["model"])
+                rows[row_key] = (card, checked_cell(cell, card["pdf_sha256"], checks))
+
+    comparisons = []
+    for _, rows in sorted(groups.items()):
+        if len({(library, model) for _, library, model in rows}) < 2:
+            continue
+        ordered = [rows[row_key] for row_key in sorted(rows)]
+        first_card, first_cell = ordered[0]
+        comparisons.append(
+            {
+                "title": first_card["title"],
+                "publication": first_card["publication_id"] + first_card["version"],
+                "metric": first_cell["name"],
+                "column_label": first_cell["column_header"][1],
+                "group_label": first_cell["group_header"][2]
+                if first_cell.get("group_header")
+                else "",
+                "page": first_cell["page"],
+                "table": first_cell["table"],
+                "url": first_cell["url"],
+                "rows": [
+                    {
+                        "library": card["library"],
+                        "model": card["model"],
+                        "variant": cell["row_header"][1],
+                        "value": cell["value"],
+                        "extraction_status": cell.get("extraction_status", ""),
+                    }
+                    for card, cell in ordered
+                ],
+            }
+        )
+    return comparisons
+
+
 def display_checks(data, checks):
     """Attach machine observations after the catalogue's exact-card integrity check."""
     if not checks:
@@ -164,12 +227,7 @@ def display_checks(data, checks):
         metrics = card["fields"]["metrics"]
         if not metrics.get("cells"):
             return card
-        cells = []
-        for cell in metrics["cells"]:
-            entry = checks.get(cell_id(card["pdf_sha256"], cell))
-            if entry and entry[0] == cell:
-                cell = cell | {"extraction_status": entry[1], "extractor": entry[2]}
-            cells.append(cell)
+        cells = [checked_cell(cell, card["pdf_sha256"], checks) for cell in metrics["cells"]]
         return card | {"fields": card["fields"] | {"metrics": metrics | {"cells": cells}}}
 
     for candidate in data["matches"]:

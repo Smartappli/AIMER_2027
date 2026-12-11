@@ -30,6 +30,7 @@
             <p>{% translate "No indexed PDF passage matched this question." %}</p>
         {% endif %}
         {% if answer.catalog_status == "ok" %}
+            {% if answer.metric_comparisons %}{% include "website/metric_comparisons.html" with comparisons=answer.metric_comparisons only %}{% endif %}
             {% if answer.advice %}
                 <h3>{% translate "Models to compare" %}</h3>
                 {% if answer.advice.status == "insufficient_evidence" %}<p data-presenter-speech>{% translate "The catalogue has insufficient reviewed study evidence for this request. The bibliography below can help you investigate." %}</p>

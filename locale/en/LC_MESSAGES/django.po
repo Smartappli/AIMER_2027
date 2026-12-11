@@ -1408,3 +1408,16 @@ msgstr "Selected excerpts"
 
 msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
 msgstr "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+
+msgid "Results by study"
+msgstr "Results by study"
+
+msgid "Catalogue model"
+msgstr "Catalogue model"
+
+msgid "Model as published"
+msgstr "Model as published"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Table %(table)s, page %(page)s"

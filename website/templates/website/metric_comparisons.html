@@ -1,0 +1,27 @@
+{% load i18n evidence_i18n %}
+<section class="metric-comparisons" aria-labelledby="metric-comparisons-title">
+    <h3 id="metric-comparisons-title">{% translate "Results by study" %}</h3>
+    {% for group in comparisons %}
+        <table>
+            <caption>
+                {% translate group.title %} · {{ group.metric }}
+                {% if group.group_label %} · {{ group.group_label }}{% endif %}{% if group.column_label and group.column_label != group.metric %} · {{ group.column_label }}{% endif %} ·
+                <a href="{{ group.url }}">{{ group.publication }} · {% blocktranslate with table=group.table page=group.page %}Table {{ table }}, page {{ page }}{% endblocktranslate %}</a>
+            </caption>
+            <thead>
+                <tr><th scope="col">{% translate "Catalogue model" %}</th><th scope="col">{% translate "Model as published" %}</th><th scope="col">{{ group.metric }}</th></tr>
+            </thead>
+            <tbody>
+                {% for row in group.rows %}
+                    <tr>
+                        <th scope="row">{{ row.model }} · {{ row.library }}</th>
+                        <td>{{ row.variant }}</td>
+                        <td>{{ row.value|evidence_number }}
+                            {% if row.extraction_status == "confirmed" %}<small>{% translate "Cell confirmed by Docling" %}</small>{% elif row.extraction_status == "needs_review" %}<small>{% translate "Docling could not confirm this cell" %}</small>{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endfor %}
+</section>
