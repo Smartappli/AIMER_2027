@@ -117,7 +117,7 @@
       "polyps": [
         5,
         "Table 1, colon polyp row",
-        "colon polyp 7,379"
+        "7,379 224×224 RGB video ASU-Mayo"
       ],
       "nuclei": [
         5,
@@ -133,9 +133,66 @@
         7,
         "Table 3, UNet++ with deep supervision; columns nuclei / colon / liver / lung",
         "92.52 32.12 82.90 77.21"
+      ],
+      "polyps_unet": [
+        7,
+        "Table 3, U-Net, colon polyp IoU (%)",
+        "30.08"
+      ],
+      "polyps_plusplus_no_ds": [
+        7,
+        "Table 3, UNet++ without deep supervision, colon polyp IoU (%)",
+        "33.45"
       ]
     },
     "studies": [
+      {
+        "model": [
+          "smp",
+          "unet"
+        ],
+        "id": "asu-mayo-polyps",
+        "title": "ASU–Mayo colon polyp experiment",
+        "fields": {
+          "annotations": [
+            "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages.",
+            [
+              "targets"
+            ]
+          ],
+          "population": [
+            "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
+            [
+              "polyps"
+            ]
+          ],
+          "metrics": [
+            "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task.",
+            [
+              "polyps_unet"
+            ]
+          ],
+          "external_validation": null
+        },
+        "metric_cells": [
+          {
+            "name": "IoU (%)",
+            "value": "30.08",
+            "anchor": "polyps_unet",
+            "table": 3,
+            "row": 3,
+            "column": 4,
+            "row_header": [
+              1,
+              "U-Net [9]"
+            ],
+            "column_header": [
+              2,
+              "colon polyp"
+            ]
+          }
+        ]
+      },
       {
         "model": [
           "smp",
@@ -145,21 +202,22 @@
         "title": "ASU–Mayo colon polyp experiment",
         "fields": {
           "annotations": [
-            "Polyp segmentation target in colonoscopy video.",
+            "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages.",
             [
               "targets"
             ]
           ],
           "population": [
-            "7,379 colon polyp images in the reported dataset.",
+            "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages.",
             [
               "polyps"
             ]
           ],
           "metrics": [
-            "32.12% IoU for UNet++ with deep supervision on the colon polyp task.",
+            "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it.",
             [
-              "scores"
+              "scores",
+              "polyps_plusplus_no_ds"
             ]
           ],
           "external_validation": null
@@ -175,6 +233,22 @@
             "row_header": [
               1,
               "UNet++ w/ DS"
+            ],
+            "column_header": [
+              2,
+              "colon polyp"
+            ]
+          },
+          {
+            "name": "IoU (%)",
+            "value": "33.45",
+            "anchor": "polyps_plusplus_no_ds",
+            "table": 3,
+            "row": 5,
+            "column": 4,
+            "row_header": [
+              1,
+              "UNet++ w/o DS"
             ],
             "column_header": [
               2,
@@ -248,6 +322,16 @@
         "§3.1, Generalization Capability",
         "three unseen datasets"
       ],
+      "test_set": [
+        6,
+        "§3.1, Generalization Capability, CVC-ColonDB",
+        "All images are used as our testing set."
+      ],
+      "split": [
+        5,
+        "§3.1, Training Settings and Metrics, Kvasir and CVC-ClinicDB",
+        "80% for training, 10% for validation, and 10% for testing"
+      ],
       "unet": [
         7,
         "Table 2, ColonDB, U-Net, mean Dice / mean IoU",
@@ -269,13 +353,13 @@
         "title": "CVC-ColonDB • published baseline",
         "fields": {
           "annotations": [
-            "Reference polyp segmentation maps.",
+            "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages.",
             [
               "mask"
             ]
           ],
           "population": [
-            "380 colonoscopy images from 15 sequences in CVC-ColonDB.",
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages.",
             [
               "cohort"
             ]
@@ -287,10 +371,12 @@
             ]
           ],
           "external_validation": [
-            "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage.",
+            "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages.",
             [
               "held",
-              "cohort"
+              "cohort",
+              "test_set",
+              "split"
             ]
           ]
         },
@@ -348,13 +434,13 @@
         "title": "CVC-ColonDB • published baseline",
         "fields": {
           "annotations": [
-            "Reference polyp segmentation maps.",
+            "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages.",
             [
               "mask"
             ]
           ],
           "population": [
-            "380 colonoscopy images from 15 sequences in CVC-ColonDB.",
+            "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages.",
             [
               "cohort"
             ]
@@ -366,10 +452,12 @@
             ]
           ],
           "external_validation": [
-            "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage.",
+            "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages.",
             [
               "held",
-              "cohort"
+              "cohort",
+              "test_set",
+              "split"
             ]
           ]
         },

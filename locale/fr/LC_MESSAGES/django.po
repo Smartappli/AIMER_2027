@@ -817,14 +817,14 @@ msgstr "Erreur de déformation de 0,000353, erreur de Rand de 0,0382 et erreur p
 msgid "ASU–Mayo colon polyp experiment"
 msgstr "Étude ASU–Mayo sur les polypes du côlon"
 
-msgid "Polyp segmentation target in colonoscopy video."
-msgstr "Segmentation des polypes dans des vidéos de coloscopie."
+msgid "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Segmentation des polypes dans des vidéos de coloscopie. Les passages examinés ne précisent ni les qualifications des annotateurs ni la procédure de vérification des masques."
 
-msgid "7,379 colon polyp images in the reported dataset."
-msgstr "7 379 images de polypes du côlon dans le jeu de données décrit."
+msgid "ASU–Mayo dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
+msgstr "Jeu ASU–Mayo de 7 379 images RVB de coloscopie, avec une entrée du modèle de 224 × 224. Les passages examinés ne précisent ni le nombre de patients, ni leurs caractéristiques, ni la répartition des images par patient entre les sous-ensembles."
 
-msgid "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
-msgstr "IoU de 32,12 % pour UNet++ avec supervision profonde sur les polypes du côlon."
+msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12%% IoU with deep supervision and 33.45%% without it."
+msgstr "Sur les polypes du jeu ASU–Mayo, UNet++ a obtenu une IoU de 32,12 %% avec supervision profonde et de 33,45 %% sans supervision profonde."
 
 msgid "Data Science Bowl nuclei experiment"
 msgstr "Étude sur les noyaux du Data Science Bowl"
@@ -838,11 +838,11 @@ msgstr "IoU de 92,52 % pour UNet++ avec supervision profonde sur les noyaux cell
 msgid "CVC-ColonDB • published baseline"
 msgstr "CVC-ColonDB • résultat de référence publié"
 
-msgid "Reference polyp segmentation maps."
-msgstr "Masques de référence pour la segmentation des polypes."
+msgid "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Masques de référence pour la segmentation des polypes. Les passages examinés ne précisent ni les qualifications des annotateurs ni la procédure de vérification des masques."
 
-msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB."
-msgstr "380 images de coloscopie issues de 15 séquences dans CVC-ColonDB."
+msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB. Patient count and patient characteristics are not documented in the reviewed passages."
+msgstr "380 images de coloscopie issues de 15 séquences dans CVC-ColonDB. Les passages examinés ne précisent ni le nombre de patients ni leurs caractéristiques."
 
 msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
 msgstr "Dice moyen de 0,512 et IoU moyenne de 0,444 sur CVC-ColonDB."
@@ -850,8 +850,8 @@ msgstr "Dice moyen de 0,512 et IoU moyenne de 0,444 sur CVC-ColonDB."
 msgid "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
 msgstr "Dice moyen de 0,483 et IoU moyenne de 0,410 sur CVC-ColonDB."
 
-msgid "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
-msgstr "Évaluation sur un autre jeu de données, CVC-ColonDB, exclu de l’entraînement. Le passage ne précise pas si les hôpitaux étaient indépendants."
+msgid "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages."
+msgstr "Toutes les images de CVC-ColonDB ont servi à tester les modèles sur un autre jeu de données. L’article décrit une répartition par image pour Kvasir et CVC-ClinicDB. Les passages examinés ne précisent ni si des patients figurent dans plusieurs jeux ni si les hôpitaux sont indépendants."
 
 msgid "ImageNet 2012 • published 18-layer classifier"
 msgstr "ImageNet 2012 • classificateur publié à 18 couches"
@@ -1405,3 +1405,6 @@ msgstr "Synthèse des sources de cette base"
 
 msgid "Selected excerpts"
 msgstr "Extraits sélectionnés"
+
+msgid "30.08%% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgstr "IoU de 30,08 %% pour le modèle de référence U-Net sur les polypes du jeu ASU–Mayo."
