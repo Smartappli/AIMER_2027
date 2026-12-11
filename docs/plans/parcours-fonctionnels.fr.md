@@ -23,6 +23,8 @@ La recherche générale par nom de modèle présente les colonnes comparables de
 
 Ultralytics documente une ligne par objet avec la classe, le centre et les dimensions du cadre en coordonnées normalisées. Un fichier d’étiquettes est facultatif pour une image sans objet. L’éditeur d’AIMER exporte déjà la classe 0. Relire le même format permet de reprendre cette annotation sur l’image correspondante. Le format ne contient ni identifiant de l’image ni dimensions en pixels. Le choix de l’image reste donc à la charge de l’annotateur. La validation du fichier entier avant remplacement et la possibilité d’annuler sont des choix de l’éditeur. [Ultralytics, format YOLO de détection](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
 
+Pendant le décodage d’un PNG de remplacement, l’éditeur désactive les contrôles et rend le canevas inerte au pointeur et au clavier. Chaque lecture porte un identifiant local qui permet d’écarter un ancien résultat si l’utilisateur change de fichier entre-temps. Ce choix évite d’appliquer des cadres à l’image précédente. [HTML Living Standard, sous-arbres inertes](https://html.spec.whatwg.org/multipage/interaction.html#inert-subtrees)
+
 Les critères ci-dessus vérifient des comportements du logiciel. Mesurer un gain de temps pour les annotateurs ou un effet sur la qualité des décisions nécessiterait une étude d’usage.
 
 ## Rejouer la recette
