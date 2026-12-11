@@ -28,6 +28,8 @@ Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingesc
 
 Zoek naar `unet` in de segmentatiecatalogus. Als twee modellen gecontroleerde waarden hebben in dezelfde kolom van een gepubliceerde tabel voor dezelfde studie, verschijnt er een vergelijking. De tabel behoudt de uitkomstmaat en de modelvarianten van de auteurs. Volg de link in het tabelbijschrift naar de bronpagina en open de studiekaart voor de populatie en de beperkingen van de validatie. ASU–Mayo rapporteert IoU als percentage. CVC-ColonDB vermeldt de gemiddelde Dice-score en de gemiddelde IoU afzonderlijk. [ASU–Mayo, tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tabel 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
+Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de vergelijking alleen die maat voor de geselecteerde studies.
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Beeldgegevens lokaal in kaart brengen

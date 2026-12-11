@@ -17,6 +17,8 @@ Le tableau 3 de Zhou et al. donne, pour les polypes ASU–Mayo, une IoU de 30,08
 
 Le tableau du portail reprend l’ordre des lignes publiées. Sa légende identifie l’étude, la métrique et la page commune aux valeurs. Les en-têtes HTML associent chaque cellule à son modèle et à sa colonne lors de la lecture avec une technologie d’assistance. [W3C WAI, légendes de tableaux](https://www.w3.org/WAI/tutorials/tables/caption-summary/) · [W3C WAI, en-têtes de tableaux](https://www.w3.org/WAI/tutorials/tables/one-header/)
 
+La recherche générale par nom de modèle présente les colonnes comparables des résultats. Une question structurée sur le Dice et la validation externe limite le tableau aux études retenues pour ces critères et à la métrique demandée. Pour les deux U-Net, cette requête aboutit au Dice moyen sur CVC-ColonDB.
+
 ### Reprise des cadres de comptage
 
 Ultralytics documente une ligne par objet avec la classe, le centre et les dimensions du cadre en coordonnées normalisées. Un fichier d’étiquettes est facultatif pour une image sans objet. L’éditeur d’AIMER exporte déjà la classe 0. Relire le même format permet de reprendre cette annotation sur l’image correspondante. Le format ne contient ni identifiant de l’image ni dimensions en pixels. Le choix de l’image reste donc à la charge de l’annotateur. La validation du fichier entier avant remplacement et la possibilité d’annuler sont des choix de l’éditeur. [Ultralytics, format YOLO de détection](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)

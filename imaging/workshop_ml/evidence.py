@@ -162,28 +162,31 @@ def checked_cell(cell, digest, checks):
     return cell
 
 
-def comparable_metrics(matches, checks):
-    """Compare published rows only inside one reviewed study and one source column."""
+def comparable_metrics(matches, checks, *, studies=None, include_metric=None):
+    """Compare source columns across verified cards, optionally limited by a study query."""
+    if studies is None:
+        studies = (card for match in matches for card in verified_cards(match))
     groups = {}
-    for match in matches:
-        for card in verified_cards(match):
-            for cell in card["fields"]["metrics"].get("cells", []):
-                key = (
-                    card["publication_id"],
-                    card["version"],
-                    card["pdf_sha256"],
-                    card["id"],
-                    cell["page"],
-                    cell["table"],
-                    cell["column"],
-                    cell["name"],
-                    tuple(cell["column_header"]),
-                    tuple(cell.get("group_header", ())),
-                    cell["row_header"][0],
-                )
-                rows = groups.setdefault(key, {})
-                row_key = (cell["row"], card["library"], card["model"])
-                rows[row_key] = (card, checked_cell(cell, card["pdf_sha256"], checks))
+    for card in studies:
+        for cell in card["fields"]["metrics"].get("cells", []):
+            if include_metric and not include_metric(cell["name"]):
+                continue
+            key = (
+                card["publication_id"],
+                card["version"],
+                card["pdf_sha256"],
+                card["id"],
+                cell["page"],
+                cell["table"],
+                cell["column"],
+                cell["name"],
+                tuple(cell["column_header"]),
+                tuple(cell.get("group_header", ())),
+                cell["row_header"][0],
+            )
+            rows = groups.setdefault(key, {})
+            row_key = (cell["row"], card["library"], card["model"])
+            rows[row_key] = (card, checked_cell(cell, card["pdf_sha256"], checks))
 
     comparisons = []
     for _, rows in sorted(groups.items()):

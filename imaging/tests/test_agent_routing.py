@@ -36,6 +36,10 @@ class StudyRoutingTests(unittest.TestCase):
                     advice = result["advice"]
                     self.assertEqual(advice["required_fields"], ["external_validation", "metrics"])
                     self.assertEqual(
+                        [(g["publication"], g["metric"]) for g in result["metric_comparisons"]],
+                        [("2006.11392v4", "mean Dice")],
+                    )
+                    self.assertEqual(
                         {item["model"] for item in advice["candidates"]}, {"unet", "unetplusplus"}
                     )
                     for item in advice["candidates"]:
@@ -60,6 +64,7 @@ class StudyRoutingTests(unittest.TestCase):
                     result = api.post("/recommend", json={"q": question, "model": model}).json()
                     self.assertEqual(result["route"], "kag")
                     self.assertEqual(result["advice"]["status"], "insufficient_evidence")
+                    self.assertEqual(result["metric_comparisons"], [])
 
     def test_named_models_link_the_ontology_path_to_the_selected_publication(self):
         body = {

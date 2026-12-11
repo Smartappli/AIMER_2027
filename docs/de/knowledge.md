@@ -28,6 +28,8 @@ Für alle Ansichten gelten dieselben Anforderungen an die Belege. Treffer einer 
 
 Suchen Sie im Segmentierungskatalog nach `unet`. Wenn für zwei Modelle geprüfte Werte in derselben Spalte einer veröffentlichten Tabelle zur selben Studie vorliegen, erscheint ein Vergleich. Die Tabelle übernimmt das Maß und die Modellvarianten der Autoren. Folgen Sie dem Link in der Tabellenüberschrift zur Quellseite und öffnen Sie die Studienkarte für Angaben zur Population und zu den Grenzen der Validierung. ASU–Mayo gibt die IoU in Prozent an. CVC-ColonDB weist den mittleren Dice-Wert und die mittlere IoU getrennt aus. [ASU–Mayo, Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
+Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleich nur dieses Maß aus den dafür ausgewählten Studien.
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Eingabedaten vor Ort beschreiben
