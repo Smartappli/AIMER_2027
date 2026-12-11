@@ -685,6 +685,8 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
             )
 
         async def generate(payload, *, read_timeout):
+            if "accepted" in payload["format"]["properties"]:
+                return {"language": "fr", "accepted": [0]}, 0
             if "statements" not in payload["format"]["properties"]:
                 return {"recommendations": []}, 0
             sources = json.loads(payload["prompt"])["excerpts"]
@@ -692,7 +694,7 @@ class ThreeAgentIntegrationTests(unittest.TestCase):
             return {
                 "statements": [
                     {
-                        "text": "The study reports independent validation.",
+                        "text": "L’étude rapporte une validation indépendante.",
                         "sources": [
                             {
                                 "id": ref,

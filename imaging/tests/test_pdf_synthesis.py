@@ -41,10 +41,14 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
         }
         with (
             patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_MODEL": "tiny"}),
-            patch.object(ollama, "generate", return_value=(answer, 0)) as model,
+            patch.object(
+                ollama,
+                "generate",
+                side_effect=[(answer, 0), ({"language": "fr", "accepted": [0]}, 0)],
+            ) as model,
         ):
             result = await pdf_synthesis.summarize(self.context())
-        payload = model.await_args.args[0]
+        payload = model.await_args_list[0].args[0]
         self.assertNotIn("zephyr", str(payload))
         prompt = json.loads(payload["prompt"])
         self.assertEqual((prompt["language"], prompt["topic"]), ("fr", "external validation"))
@@ -68,6 +72,29 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 "quote": "The external cohort included 85 images.",
             },
         )
+
+    async def test_unrelated_evidence_or_wrong_output_language_recovers_exact_excerpts(self):
+        context = self.context()
+        refs = pdf_synthesis.excerpts(context["article_passages"], context["query"])
+        claim = {
+            "statements": [
+                {
+                    "text": "The authors reported the cohort size.",
+                    "sources": [{"id": 0, "support": refs[0]["quote"]}],
+                }
+            ]
+        }
+        for checked in ({"language": "en", "accepted": [0]}, {"language": "fr", "accepted": []}):
+            with (
+                self.subTest(checked=checked),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "generate", side_effect=[(claim, 0), (checked, 0)]) as model,
+            ):
+                result = await pdf_synthesis.summarize(context)
+                self.assertEqual(result["status"], "extractive")
+                verify = json.loads(model.await_args.args[0]["prompt"])["claims"]
+                self.assertEqual(verify[0]["evidence"], [refs[0]["quote"]])
+                self.assertNotIn("zephyr", str(verify))
 
     async def test_fabricated_sources_numbers_and_server_errors_recover_original_excerpts(self):
         source = {"id": 0, "support": "external cohort included 85 images"}
@@ -127,6 +154,11 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
         body += " remaining" * 100
         selected = pdf_synthesis.excerpts([hit(passage=body[:1200])], "challenge")
         self.assertEqual([c["quote"] for c in selected], ["A complete result."])
+        byline = "ARTICLE Clinical MRI Jane Doe 1,42, Kim Roe 2,42, Jo Poe 3,42. The challenge included six tasks."
+        self.assertEqual(
+            [c["quote"] for c in pdf_synthesis.excerpts([hit(passage=byline)], "MRI")],
+            ["The challenge included six tasks."],
+        )
 
     async def test_deferred_invalid_or_timed_out_generation_completes_for_subsequent_polls(self):
         for timed_out in (False, True):
@@ -181,7 +213,9 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertNotIn("zephyr", str(evidence))
             with patch.object(ollama, "generate", return_value=({"statements": []}, 0)):
-                self.assertEqual(await pdf_synthesis.generate(evidence), empty)
+                rejected = await pdf_synthesis.generate(evidence)
+                self.assertEqual(rejected["status"], "extractive")
+                self.assertTrue(rejected["statements"])
 
             async def block(*args, **kwargs):
                 await asyncio.Event().wait()
