@@ -24,6 +24,23 @@ class EvidenceSentencesTests(unittest.TestCase):
                 body = " ".join([*findings, boundary, "et al. A much stronger model."])
                 self.assertEqual(list(evidence_sentences(body)), findings)
 
+    def test_numbered_cohorts_preserve_list_markers_and_subsequent_findings(self):
+        findings = [
+            "The method was tested on two cohorts.",
+            "1. Internal Cohort, comprising 500 images.",
+            "(2) External Cohort.",
+            "[3] Internal Cohort and External Cohort were compared.",
+            "The model was validated externally.",
+        ]
+        for notice in (
+            "[3] Jane Doe. A title that looks like a finding. Medical Imaging, 2021.",
+            "3. Jane Doe and John Smith. A title that looks like a finding.",
+            "[3] J. Doe. A title that looks like a finding.",
+        ):
+            with self.subTest(notice=notice):
+                body = " ".join([*findings, notice])
+                self.assertEqual(list(evidence_sentences(body)), findings)
+
     def test_context_flows_across_pages_and_appendix_resumes_body(self):
         claim = "We retained the same settings for the second cohort."
         body = (
