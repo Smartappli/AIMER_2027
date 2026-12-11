@@ -96,6 +96,26 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(verify[0]["evidence"], [refs[0]["quote"]])
                 self.assertNotIn("zephyr", str(verify))
 
+    async def test_truncated_french_statement_and_its_continuation_do_not_reach_the_reader(self):
+        source = {"quote": "The number of published methods makes choosing a baseline difficult."}
+        summary = {
+            "statements": [
+                {
+                    "text": "Il est devenu difficile de choisir une architecture lors de la mise au",
+                    "citations": [source],
+                },
+                {
+                    "text": "problème, particulièrement pour un nouveau problème clinique.",
+                    "citations": [source],
+                },
+            ]
+        }
+        with patch.object(ollama, "generate") as judge:
+            result = await pdf_synthesis.review(summary, {"citations": [source], "language": "fr"})
+        self.assertEqual(result["status"], "extractive")
+        self.assertEqual(result["statements"][0]["text"], source["quote"])
+        judge.assert_not_awaited()
+
     async def test_fabricated_sources_numbers_and_server_errors_recover_original_excerpts(self):
         source = {"id": 0, "support": "external cohort included 85 images"}
         for reply in (
