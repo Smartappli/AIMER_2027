@@ -46,6 +46,7 @@ services:
       timeout: 5s
       retries: 5
   knowledge:
+    user: "65532:65532"
     image: ${AIMER_KNOWLEDGE_IMAGE:-aimer-knowledge:local}
     build:
       context: ./imaging
@@ -56,6 +57,7 @@ services:
       qdrant: {condition: service_started}
     environment:
       PGHOST: knowledge-postgres
+      HOME: /tmp
       PGDATABASE: aimer_knowledge
       PGUSER: aimer_knowledge
       PGPASSWORD: ${KNOWLEDGE_DB_PASSWORD:?}

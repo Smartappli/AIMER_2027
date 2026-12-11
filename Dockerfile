@@ -4,6 +4,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 COPY tools/build_liboqs.sh /build.sh
 RUN sh /build.sh /opt/liboqs
 FROM python:3.15.3-slim-trixie
+RUN --mount=type=bind,source=imaging/tools/check_debian_runtime.sh,target=/check-runtime.sh \
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
+    && sh /check-runtime.sh && rm -rf /var/lib/apt/lists/*
 COPY --from=pqc /opt/liboqs /opt/liboqs
 ENV OQS_INSTALL_PATH=/opt/liboqs LD_LIBRARY_PATH=/opt/liboqs/lib
 COPY --from=uv /uv /usr/local/bin/uv

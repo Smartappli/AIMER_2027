@@ -15,4 +15,17 @@ La revue du 11 décembre 2026 porte sur le catalogue public, les documents de tr
 
 ## Recette d’établissement
 
+### Images Debian Trixie
+
+Les étapes d’exécution du portail et de l’imagerie actualisent les paquets via APT. La construction compare ensuite les versions avec l’ordre de Debian. Les versions minimales du 11 décembre sont `2.41-12+deb13u6` pour glibc, `3.5.10-1~deb13u1` pour OpenSSL et `1.5.7+dfsg-1+deb13u1` pour libzstd. Une version ultérieure satisfait aussi le contrôle. Le catalogue Compose utilise l’UID 65532 et un répertoire temporaire accessible en écriture. [glibc](https://security-tracker.debian.org/tracker/source-package/glibc) · [OpenSSL](https://security-tracker.debian.org/tracker/source-package/openssl) · [libzstd](https://security-tracker.debian.org/tracker/source-package/libzstd)
+
+Pour une reconstruction de sécurité, utiliser `docker compose build --pull --no-cache portal knowledge`. Après redémarrage, la commande suivante vérifie les six paquets dans le conteneur effectivement servi, depuis la racine du dépôt sous un shell POSIX. Répéter avec le service `portal`. Ces seuils couvrent le constat daté. Un nouvel inventaire des avis Debian reste nécessaire lors des mises à jour suivantes.
+
+```sh
+docker compose images knowledge
+docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
+```
+
+### Passage en exploitation
+
 La mise en service nécessite de relever l’identifiant de l’image réellement démarrée, de vérifier les sauvegardes avant migration et de faire tester les parcours privés par un compte autorisé. L’équipe de l’établissement peut vérifier séparément son frontal HTTPS, ses alertes et l’authentification multifacteur des administrateurs avec son fournisseur d’identité. Les essais du dépôt ne mesurent pas ces contrôles d’exploitation.
