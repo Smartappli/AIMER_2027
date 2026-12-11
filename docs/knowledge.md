@@ -110,6 +110,8 @@ Sign in on the hospital or team subdomain that owns the base. Open **Scientific 
 
 You can also upload a PDF with searchable text (up to 24 MiB) to a workspace base. Replacing it creates a new version. Searches use the current version. Each quoted sentence links to its page in the encrypted original, and earlier citations still open their original version while the reader has access.
 
+Beside a PDF citation, open **Version details** to see whether the cited edition is current or superseded. The history links to the available editions of that PDF in the same knowledge base. Each edition keeps its own page link and SHA-256 digest. The history reads document metadata so browsing it never opens other PDF files. This adapts the W3C guidance on identifying versions and listing their history to private workspace sources. [W3C Best Practice 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C Best Practice 8](https://www.w3.org/TR/dwbp/#VersionHistory)
+
 To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` to the institution’s Ollama server and `WORKSPACE_SYNTHESIS_MODEL` to a model installed there. The portal uses passages the current reader can open. With the default settings or when the model is unavailable, the answer quotes the selected sentences and links each one to its source.
 
 1. Name the base and choose its visibility. To grant or revoke group access later, open **Knowledge base settings → Group readers**, change the list and save. The change applies on the reader’s next request, including searches and direct links to citations, even if they are already signed in.

@@ -255,7 +255,16 @@ def document(request, pk, doc_id):
         parts = search.read_document(doc)
     except search.SourceUnavailable:
         return unavailable(request)
-    return render(request, "website/library_document.html", {"doc": doc, "parts": parts})
+    versions = None
+    if doc.pdf_version and doc.pdf_series:
+        versions = (
+            doc.base.documents.filter(pdf_series=doc.pdf_series, pdf_version__gt=0, withdrawn=False)
+            .order_by("-pdf_version", "pk")
+            .values("pk", "pdf_version", "title", "superseded")
+        )
+    return render(
+        request, "website/library_document.html", {"doc": doc, "parts": parts, "versions": versions}
+    )
 
 
 @login_required

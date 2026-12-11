@@ -1641,3 +1641,18 @@ msgstr "Validatiekaart"
 
 msgid "No contributions recorded yet."
 msgstr "Er zijn nog geen bijdragen geregistreerd."
+
+msgid "Superseded version"
+msgstr "Vervangen versie"
+
+msgid "Current version"
+msgstr "Huidige versie"
+
+msgid "Version history"
+msgstr "Versiegeschiedenis"
+
+msgid "Displayed version"
+msgstr "Weergegeven versie"
+
+msgid "Version details"
+msgstr "Versiegegevens"

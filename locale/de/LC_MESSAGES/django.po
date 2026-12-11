@@ -1641,3 +1641,18 @@ msgstr "Validierungskarte"
 
 msgid "No contributions recorded yet."
 msgstr "Es wurden noch keine Beiträge erfasst."
+
+msgid "Superseded version"
+msgstr "Ersetzte Version"
+
+msgid "Current version"
+msgstr "Aktuelle Version"
+
+msgid "Version history"
+msgstr "Versionsverlauf"
+
+msgid "Displayed version"
+msgstr "Angezeigte Version"
+
+msgid "Version details"
+msgstr "Versionsdetails"

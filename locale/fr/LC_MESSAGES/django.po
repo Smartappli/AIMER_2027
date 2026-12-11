@@ -1641,3 +1641,18 @@ msgstr "Fiche de validation"
 
 msgid "No contributions recorded yet."
 msgstr "Aucune contribution enregistrée pour le moment."
+
+msgid "Superseded version"
+msgstr "Version remplacée"
+
+msgid "Current version"
+msgstr "Version actuelle"
+
+msgid "Version history"
+msgstr "Historique des versions"
+
+msgid "Displayed version"
+msgstr "Version affichée"
+
+msgid "Version details"
+msgstr "Détails de la version"

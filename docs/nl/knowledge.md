@@ -114,6 +114,8 @@ Meld u aan op het subdomein van uw ziekenhuis of team en open **Wetenschappelijk
 
 U kunt ook een PDF met doorzoekbare tekst (tot 24 MiB) uploaden naar een kennisbank van de werkruimte. Vervanging maakt een nieuwe versie aan. Zoekopdrachten gebruiken de huidige versie. Elke geciteerde zin verwijst naar de pagina in het versleutelde origineel. Eerdere citaten blijven hun oorspronkelijke versie openen zolang de lezer toegang heeft.
 
+Klik naast een PDF-citaat op **Versiegegevens** om te zien of de geciteerde versie actueel of vervangen is. De versiegeschiedenis verwijst naar de beschikbare versies van die PDF in dezelfde kennisbank. Elke versie behoudt haar eigen link naar de geciteerde pagina en haar SHA-256-hash. Het overzicht gebruikt documentmetadata en laadt geen andere PDF’s. Deze aanpak past de W3C-aanbevelingen voor versieaanduidingen en versiegeschiedenis toe op bronnen in besloten werkruimten. [W3C-aanbeveling 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C-aanbeveling 8](https://www.w3.org/TR/dwbp/#VersionHistory)
+
 Voor een gegenereerde synthese binnen een kennisbank stelt u `WORKSPACE_SYNTHESIS_URL` in op de Ollama-server van de instelling en `WORKSPACE_SYNTHESIS_MODEL` op een model dat daar is geïnstalleerd. Het portaal gebruikt passages die de lezer mag openen. Met de standaardinstellingen of als het model niet beschikbaar is, toont het de geselecteerde zinnen met hun bron.
 
 1. Leg bij het aanmaken de naam en de zichtbaarheid vast. In een groepskennisbank kan de maker op elk moment lezers toevoegen of verwijderen via **Instellingen van de kennisbank → Lezers van de groep**. Na het opslaan gelden de nieuwe rechten zodra iemand de kennisbank opent, een bron raadpleegt of een zoekopdracht uitvoert.

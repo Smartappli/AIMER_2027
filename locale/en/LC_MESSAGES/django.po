@@ -1641,3 +1641,18 @@ msgstr "Validation card"
 
 msgid "No contributions recorded yet."
 msgstr "No contributions recorded yet."
+
+msgid "Superseded version"
+msgstr "Superseded version"
+
+msgid "Current version"
+msgstr "Current version"
+
+msgid "Version history"
+msgstr "Version history"
+
+msgid "Displayed version"
+msgstr "Displayed version"
+
+msgid "Version details"
+msgstr "Version details"
