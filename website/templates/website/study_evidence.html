@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n evidence_i18n %}
 {% if card.reviewed %}
     <details>
         <summary>{% translate "Study evidence" %} · {% translate card.title %}</summary>
@@ -7,7 +7,7 @@
                 <dt>{% if key == "annotations" %}{% translate "Annotations" %}{% elif key == "population" %}{% translate "Study population" %}{% elif key == "metrics" %}{% translate "Reported metrics" %}{% else %}{% translate "External validation" %}{% endif %}</dt>
                 <dd>
                     {% if field.status == "reported" %}
-                        {% translate field.value %}
+                        {{ field.value|evidence_text }}
                         {% if field.cells %}
                             <ul>{% for cell in field.cells %}<li>
                                 <b>{{ cell.name }} {{ cell.value }}</b> · <a href="{{ cell.url }}">{% blocktranslate with page=cell.page table=cell.table row=cell.row column=cell.column %}Page {{ page }}, table {{ table }}, row {{ row }}, column {{ column }}{% endblocktranslate %}</a>

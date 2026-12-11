@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 from datetime import timedelta
+from gettext import GNUTranslations
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -25,6 +26,33 @@ make_object_client = storage.client
 
 
 class StudyCellRenderingTests(SimpleTestCase):
+    def test_real_percentage_sentences_use_the_same_keys_in_gettext_and_the_portal(self):
+        evidence = json.loads(
+            (settings.BASE_DIR / "imaging/evidence/study-cards.json").read_text(encoding="utf-8")
+        )
+        paper = next(item for item in evidence if item["id"] == "1807.10165")
+        metrics = [
+            study["fields"]["metrics"][0] for study in paper["studies"] if "ASU" in study["title"]
+        ]
+        self.assertEqual(len(metrics), 2)
+        for language in ("fr", "nl", "de", "en"):
+            with (settings.BASE_DIR / "locale" / language / "LC_MESSAGES/django.mo").open(
+                "rb"
+            ) as stream:
+                translations = GNUTranslations(stream)
+            for source in metrics:
+                expected = translations.gettext(source)
+                with self.subTest(language=language, source=source), override(language):
+                    if language != "en":
+                        self.assertNotEqual(expected, source)
+                    self.assertEqual(expected.count("%"), source.count("%"))
+                    card = {
+                        "reviewed": True,
+                        "fields": {"metrics": {"status": "reported", "value": source}},
+                    }
+                    html = render_to_string("website/study_evidence.html", {"card": card})
+                    self.assertIn(expected, html)
+
     def test_metric_links_and_check_status_are_rendered_in_each_portal_language(self):
         url = "https://arxiv.org/pdf/1807.10165v1#page=7"
         cell = {

@@ -823,8 +823,8 @@ msgstr "Polyp segmentation in colonoscopy videos. Annotator qualifications and t
 msgid "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
 msgstr "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
 
-msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12%% IoU with deep supervision and 33.45%% without it."
-msgstr "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12%% IoU with deep supervision and 33.45%% without it."
+msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
+msgstr "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
 
 msgid "Data Science Bowl nuclei experiment"
 msgstr "Data Science Bowl nuclei experiment"
@@ -1406,5 +1406,5 @@ msgstr "Synthesis from this knowledge base"
 msgid "Selected excerpts"
 msgstr "Selected excerpts"
 
-msgid "30.08%% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
-msgstr "30.08%% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgstr "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."

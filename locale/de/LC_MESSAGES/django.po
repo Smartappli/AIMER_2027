@@ -823,8 +823,8 @@ msgstr "Polypensegmentierung in Koloskopievideos. Die geprüften Passagen dokume
 msgid "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
 msgstr "ASU–Mayo-Datensatz zur Segmentierung von Dickdarmpolypen mit 7.379 RGB-Koloskopiebildern und einer Modelleingabe von 224 × 224. Die geprüften Passagen dokumentieren weder Anzahl und Merkmale der Patienten noch die Aufteilung nach Patienten."
 
-msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12%% IoU with deep supervision and 33.45%% without it."
-msgstr "Bei der Polypensegmentierung auf ASU–Mayo erreichte UNet++ eine IoU von 32,12 %% mit und 33,45 %% ohne tiefe Überwachung."
+msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
+msgstr "Bei der Polypensegmentierung auf ASU–Mayo erreichte UNet++ eine IoU von 32,12 % mit und 33,45 % ohne tiefe Überwachung."
 
 msgid "Data Science Bowl nuclei experiment"
 msgstr "Data-Science-Bowl-Studie zu Zellkernen"
@@ -1406,5 +1406,5 @@ msgstr "Zusammenfassung aus dieser Wissensbasis"
 msgid "Selected excerpts"
 msgstr "Ausgewählte Textstellen"
 
-msgid "30.08%% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
-msgstr "30,08 %% IoU für das U-Net-Referenzmodell bei der Polypensegmentierung auf ASU–Mayo."
+msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgstr "30,08 % IoU für das U-Net-Referenzmodell bei der Polypensegmentierung auf ASU–Mayo."
