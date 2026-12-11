@@ -124,7 +124,10 @@ async def review(summary, evidence):
     answer, _ = await ollama.generate(
         {
             "system": (
-                "Identify the actual language of the claims. Use other for mixed or unknown. "
+                "Identify the language of ONLY the claim strings. Ignore the language of the "
+                "evidence, bibliographic titles and model names. English=en, French=fr, Dutch=nl, "
+                "German=de. A French claim supported by English evidence has language fr. "
+                "Use other only for a different language or claims written in different languages. "
                 "For each claim, judge only the evidence listed for that same id. "
                 "Reject fragments, captions and continuations. Each accepted claim must make sense "
                 "as a complete sentence on its own. Accept only if all its facts and qualifications follow "
