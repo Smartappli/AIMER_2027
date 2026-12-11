@@ -103,7 +103,7 @@ def size(api, collection):
     return response.json()["result"]["count"]
 
 
-def nearest(api, collection, vector, limit):
+def nearest(api, collection, vector, limit, *, offset=0):
     if not vector:
         return []
     result = api.post(
@@ -111,6 +111,7 @@ def nearest(api, collection, vector, limit):
         json={
             "query": vector,
             "limit": limit,
+            **({"offset": offset} if offset else {}),
             "score_threshold": 0.28,
             "with_payload": False,
         },

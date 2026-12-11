@@ -4,5 +4,6 @@
 {% block content %}
     <p><a href="{% url 'website:library' doc.base_id %}">{{ doc.base.name }}</a></p>
     <h1>{{ doc.title }}</h1>
+    {% if doc.pdf_version %}<p><a href="{% url 'website:library-pdf' doc.base_id doc.pk doc.pdf_sha256 %}">{{ doc.title }} · v{{ doc.pdf_version }} · SHA-256 {{ doc.pdf_sha256 }}</a></p>{% endif %}
     {% for part in parts %}<p id="passage-{{ forloop.counter }}"><strong>§ {{ forloop.counter }}</strong> {{ part|linebreaksbr }}</p>{% endfor %}
 {% endblock %}

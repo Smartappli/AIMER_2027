@@ -42,6 +42,11 @@ urlpatterns = [
         name="library-document",
     ),
     path(
+        "modeles/bases/<uuid:pk>/sources/<uuid:doc_id>/<str:sha256>.pdf",
+        libraries.pdf,
+        name="library-pdf",
+    ),
+    path(
         "modeles/bases/<uuid:pk>/sources/<uuid:doc_id>/withdraw/",
         libraries.remove,
         name="withdraw-source",

@@ -1,11 +1,14 @@
 """Tenant-authenticated management and retrieval of private research references."""
 
+import hashlib
+import io
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import HttpResponseBadRequest
+from django.http import FileResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -69,6 +72,45 @@ class QueryForm(forms.Form):
     query = forms.CharField(max_length=160, label=gettext_lazy("Private research question"))
 
 
+class PDFForm(forms.Form):
+    title = forms.CharField(max_length=160, label=gettext_lazy("Source title"))
+    pdf = forms.FileField(
+        label=gettext_lazy("PDF with searchable text"),
+        widget=forms.ClearableFileInput(attrs={"accept": "application/pdf,.pdf"}),
+    )
+
+    def __init__(self, base, data=None, files=None):
+        super().__init__(data=data, files=files, auto_id="id_pdf_%s")
+        current = base.documents.filter(withdrawn=False, superseded=False, pdf_version__gt=0)
+        self.fields["previous"] = forms.UUIDField(
+            required=False,
+            label=_("Replace a PDF in this base"),
+            widget=forms.Select(
+                choices=[
+                    ("", _("New source")),
+                    *(
+                        (str(pk), f"{title} · v{version}")
+                        for pk, title, version in current.order_by("title", "id").values_list(
+                            "pk", "title", "pdf_version"
+                        )
+                    ),
+                ]
+            ),
+        )
+
+    def clean_pdf(self):
+        upload = self.cleaned_data["pdf"]
+        if upload.size > search.MAX_PDF_BYTES:
+            raise forms.ValidationError(_("The PDF must be 24 MiB or smaller."))
+        raw = upload.read(search.MAX_PDF_BYTES + 1)
+        try:
+            return raw, search.pdf_passages(raw)
+        except search.InvalidPDF as exc:
+            raise forms.ValidationError(
+                _("The PDF could not be indexed. Upload a PDF with searchable text.")
+            ) from exc
+
+
 def unavailable(request):
     return render(request, "website/library_unavailable.html", status=503)
 
@@ -104,6 +146,7 @@ def detail(request, pk):
     manager = search.can_manage(base, request.user, request.tenant)
     edit = BaseForm(request, base=base) if manager else None
     source = DocumentForm()
+    pdf_form = PDFForm(base) if manager else None
     query = QueryForm()
     answer = None
     status = 200
@@ -144,6 +187,20 @@ def detail(request, pk):
                     return unavailable(request)
                 return redirect("website:library", pk=pk)
             status = 400
+        elif action == "add-pdf":
+            pdf_form = PDFForm(base, request.POST, request.FILES)
+            if pdf_form.is_valid():
+                data = pdf_form.cleaned_data
+                raw, entries = data["pdf"]
+                try:
+                    doc = search.store_pdf(base, data["title"], raw, entries, data["previous"])
+                    if data["previous"] and doc.pk != data["previous"]:
+                        search.sync_document(data["previous"])
+                    search.sync_document(doc.pk)
+                except search.SourceUnavailable:
+                    return unavailable(request)
+                return redirect("website:library", pk=pk)
+            status = 400
         elif action == "delete-base":
             with transaction.atomic():
                 locked = KnowledgeBase.objects.select_for_update().get(pk=pk)
@@ -168,9 +225,12 @@ def detail(request, pk):
             "manager": manager,
             "edit": edit,
             "source": source,
+            "pdf_form": pdf_form,
             "query": query,
             "answer": answer,
-            "documents": base.documents.filter(withdrawn=False).order_by("title", "id"),
+            "documents": base.documents.filter(withdrawn=False, superseded=False)
+            .defer("sealed", "sealed_pdf")
+            .order_by("title", "id"),
         },
         status=status,
     )
@@ -181,7 +241,7 @@ def detail(request, pk):
 @require_GET
 def document(request, pk, doc_id):
     doc = get_object_or_404(
-        KnowledgeDocument.objects.select_related("base"),
+        KnowledgeDocument.objects.select_related("base").defer("sealed_pdf"),
         pk=doc_id,
         base_id=pk,
         base__in=search.visible_bases(request.tenant, request.user),
@@ -196,12 +256,43 @@ def document(request, pk, doc_id):
 
 @login_required
 @never_cache
+@require_GET
+def pdf(request, pk, doc_id, sha256):
+    doc = get_object_or_404(
+        KnowledgeDocument.objects.select_related("base").defer("sealed"),
+        base_id=pk,
+        pk=doc_id,
+        pdf_sha256=sha256,
+        pdf_version__gt=0,
+        withdrawn=False,
+        base__in=search.visible_bases(request.tenant, request.user),
+    )
+    try:
+        raw = search.unseal(doc, doc.sealed_pdf, "pdf")
+    except search.SourceUnavailable:
+        return unavailable(request)
+    if hashlib.sha256(raw).hexdigest() != sha256:
+        return unavailable(request)
+    response = FileResponse(
+        io.BytesIO(raw), content_type="application/pdf", filename=f"source-v{doc.pdf_version}.pdf"
+    )
+    response["Content-Security-Policy"] = "sandbox"
+    return response
+
+
+@login_required
+@never_cache
 @require_POST
 def remove(request, pk, doc_id):
     base = get_object_or_404(search.visible_bases(request.tenant, request.user), pk=pk)
     if not search.can_manage(base, request.user, request.tenant):
         raise PermissionDenied
-    doc = get_object_or_404(KnowledgeDocument, base=base, pk=doc_id, withdrawn=False)
-    search.withdraw(doc)
-    search.sync_document(doc.pk)
+    doc = get_object_or_404(
+        KnowledgeDocument.objects.defer("sealed", "sealed_pdf"),
+        base=base,
+        pk=doc_id,
+        withdrawn=False,
+    )
+    for pk_to_purge in search.withdraw(doc):
+        search.sync_document(pk_to_purge)
     return redirect("website:library", pk=pk)

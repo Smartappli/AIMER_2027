@@ -2,10 +2,14 @@
 
 import hashlib
 import io
+import json
 import math
 import re
+import subprocess
+import sys
 import unicodedata
 from collections import Counter
+from itertools import groupby
 from uuid import UUID
 
 import httpx
@@ -18,7 +22,7 @@ from django.db.models import Q
 from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
 
-from . import envelope, workspace_embeddings
+from . import envelope, workspace_embeddings, workspace_synthesis
 from .models import KnowledgeBase, KnowledgeDocument, KnowledgePassage
 
 KEY_ERRORS = (
@@ -90,40 +94,133 @@ def features(text, key):
     return sorted(term_ids), {"indices": indices, "values": [grams[i] / length for i in indices]}
 
 
-def object_key(doc):
-    return f"hospitals/{doc.base.tenant_id}/{doc.pk}/knowledge-{doc.base_id.hex}.txt"
+def object_key(doc, suffix="txt"):
+    return f"hospitals/{doc.base.tenant_id}/{doc.pk}/knowledge-{doc.base_id.hex}.{suffix}"
+
+
+def unseal(doc, sealed, suffix):
+    plain = io.BytesIO()
+    try:
+        envelope.unseal(object_key(doc, suffix), io.BytesIO(bytes(sealed)), plain)
+    except KEY_ERRORS as exc:
+        raise SourceUnavailable from exc
+    return plain.getvalue()
 
 
 def read_document(doc):
-    plain = io.BytesIO()
+    plain = unseal(doc, doc.sealed, "txt")
+    if doc.pdf_version:
+        return json.loads(plain)
+    return list(paragraphs(plain.decode("utf-8")))
+
+
+def seal(doc, raw, suffix):
+    target = io.BytesIO()
     try:
-        envelope.unseal(object_key(doc), io.BytesIO(bytes(doc.sealed)), plain)
+        envelope.seal(object_key(doc, suffix), io.BytesIO(raw), target)
     except KEY_ERRORS as exc:
         raise SourceUnavailable from exc
-    return list(paragraphs(plain.getvalue().decode("utf-8")))
+    return target.getvalue()
+
+
+def store_passages(doc, entries):
+    key = bytes(doc.base.search_key)
+    KnowledgePassage.objects.bulk_create(
+        [
+            KnowledgePassage(
+                document=doc, ordinal=i, page=page, terms=features(doc.title + " " + part, key)[0]
+            )
+            for i, (page, part) in enumerate(entries, 1)
+        ]
+    )
 
 
 @transaction.atomic
 def store_document(base, title, body):
     base = get_object_or_404(KnowledgeBase.objects.select_for_update(), pk=base.pk)
     doc = KnowledgeDocument(base=base, title=title)
-    target = io.BytesIO()
-    try:
-        envelope.seal(object_key(doc), io.BytesIO(body.encode("utf-8")), target)
-    except KEY_ERRORS as exc:
-        raise SourceUnavailable from exc
-    doc.sealed = target.getvalue()
+    doc.sealed = seal(doc, body.encode("utf-8"), "txt")
     doc.save()
-    KnowledgePassage.objects.bulk_create(
-        [
-            KnowledgePassage(
-                document=doc,
-                ordinal=i,
-                terms=features(title + " " + part, bytes(base.search_key))[0],
+    store_passages(doc, ((None, part) for part in paragraphs(body)))
+    return doc
+
+
+MAX_PDF_BYTES = 24 * 1024**2
+
+
+class InvalidPDF(ValueError):
+    """The supplied PDF has no usable text or exceeds the bounded extractor."""
+
+
+def pdf_passages(raw):
+    if not raw.startswith(b"%PDF-") or len(raw) > MAX_PDF_BYTES:
+        raise InvalidPDF
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "imaging.workshop_ml.pdf_text"],
+            input=raw,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=40,
+            check=True,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise InvalidPDF from exc
+    # PDFium splits each normalized page into fixed-length chunks. Rejoin it before
+    # applying the workspace's word boundaries, keeping each passage on one physical page.
+    entries = [
+        (page, part)
+        for page, chunks in groupby(json.loads(result.stdout)["passages"], key=lambda row: row[0])
+        for part in paragraphs("".join(row[2] for row in chunks))
+    ]
+    if not entries:
+        raise InvalidPDF
+    return entries
+
+
+@transaction.atomic
+def store_pdf(base, title, raw, entries, previous_id):
+    base = get_object_or_404(KnowledgeBase.objects.select_for_update(), pk=base.pk)
+    doc = KnowledgeDocument(base=base, title=title, pdf_version=1)
+    doc.pdf_sha256 = hashlib.sha256(raw).hexdigest()
+    doc.pdf_series = doc.pk
+    if previous_id:
+        previous = get_object_or_404(
+            base.documents.select_for_update().defer("sealed", "sealed_pdf"),
+            pk=previous_id,
+            withdrawn=False,
+            pdf_version__gt=0,
+        )
+        if previous.superseded:
+            return get_object_or_404(
+                base.documents,
+                pdf_series=previous.pdf_series,
+                superseded=False,
+                withdrawn=False,
+                pdf_sha256=doc.pdf_sha256,
             )
-            for i, part in enumerate(paragraphs(body), 1)
-        ]
-    )
+        if previous.pdf_sha256 == doc.pdf_sha256:
+            return previous
+        doc.pdf_series = previous.pdf_series
+        doc.pdf_version = previous.pdf_version + 1
+        previous.superseded = True
+        previous.indexed = False
+        previous.embedding_indexed = False
+        previous.save(update_fields=["superseded", "indexed", "embedding_indexed"])
+    else:
+        duplicate = (
+            base.documents.filter(
+                title=title, pdf_sha256=doc.pdf_sha256, superseded=False, withdrawn=False
+            )
+            .defer("sealed", "sealed_pdf")
+            .first()
+        )
+        if duplicate:
+            return duplicate
+    doc.sealed_pdf = seal(doc, raw, "pdf")
+    doc.sealed = seal(doc, json.dumps([text for _, text in entries]).encode("utf-8"), "txt")
+    doc.save()
+    store_passages(doc, entries)
     return doc
 
 
@@ -167,19 +264,22 @@ def sync_document(pk, *, new_parts=None):
     doc = (
         KnowledgeDocument.objects.select_for_update(of=("self",))
         .select_related("base")
+        .defer("sealed_pdf")
         .filter(pk=pk)
         .first()
     )
     if doc is None:
         return True
-    needs_embedding = bool(settings.WORKSPACE_EMBEDDING_URL) and not doc.embedding_indexed
+    needs_embedding = (
+        bool(settings.WORKSPACE_EMBEDDING_URL) and not doc.embedding_indexed and not doc.superseded
+    )
     if not doc.withdrawn and doc.indexed and not needs_embedding:
         return True
     if not settings.WORKSPACE_QDRANT_URL:
         return False
     try:
         with vector_client() as api:
-            if doc.withdrawn:
+            if doc.withdrawn or doc.superseded:
                 for collection in (settings.WORKSPACE_VECTOR_COLLECTION, embedding_collection()):
                     reply = api.post(
                         "/collections/" + collection + "/points/delete",
@@ -188,7 +288,11 @@ def sync_document(pk, *, new_parts=None):
                     )
                     if reply.status_code != 404:
                         reply.raise_for_status()
-                doc.delete()
+                if doc.withdrawn:
+                    doc.delete()
+                else:
+                    doc.indexed = True
+                    doc.save(update_fields=["indexed"])
                 return True
             parts = read_document(doc) if new_parts is None else new_parts
             passages = list(doc.passages.order_by("ordinal"))
@@ -215,7 +319,9 @@ def sync_document(pk, *, new_parts=None):
                 doc.indexed = True
                 doc.save(update_fields=["indexed"])
             if needs_embedding:
-                dense = workspace_embeddings.encode(texts, key) if texts else []
+                dense = workspace_embeddings.encode(
+                    texts, key, timeout=settings.WORKSPACE_EMBEDDING_INDEX_TIMEOUT
+                )
                 upsert_points(
                     api,
                     embedding_collection(),
@@ -238,14 +344,24 @@ def sync_document(pk, *, new_parts=None):
 
 @transaction.atomic
 def withdraw(doc):
-    locked = KnowledgeDocument.objects.select_for_update().get(pk=doc.pk)
-    locked.withdrawn = True
-    locked.indexed = False
-    locked.embedding_indexed = False
-    locked.title = ""
-    locked.sealed = b""
-    locked.save()
-    locked.passages.all().delete()
+    base = KnowledgeBase.objects.select_for_update().get(pk=doc.base_id)
+    sources = (
+        base.documents.filter(pdf_series=doc.pdf_series)
+        if doc.pdf_series
+        else base.documents.filter(pk=doc.pk)
+    )
+    ids = list(sources.values_list("pk", flat=True))
+    sources.update(
+        withdrawn=True,
+        indexed=False,
+        embedding_indexed=False,
+        title="",
+        sealed=b"",
+        sealed_pdf=None,
+        pdf_sha256="",
+    )
+    KnowledgePassage.objects.filter(document_id__in=ids).delete()
+    return ids
 
 
 def ranked_points(base, collection, using, vector, threshold):
@@ -278,7 +394,9 @@ def nearest(base, vector):
 
 def semantic_nearest(base, query):
     try:
-        [vector] = workspace_embeddings.encode([query], bytes(base.search_key))
+        [vector] = workspace_embeddings.encode(
+            [query], bytes(base.search_key), timeout=settings.WORKSPACE_EMBEDDING_QUERY_TIMEOUT
+        )
     except VECTOR_ERRORS:
         return [], False
     return ranked_points(base, embedding_collection(), "semantic", vector, 0.50)
@@ -314,7 +432,7 @@ def retrieve(tenant, user, base_id, query):
     base = get_object_or_404(allowed)
     terms, vector = features(query, bytes(base.search_key))
     passages = KnowledgePassage.objects.filter(
-        document__base__in=allowed, document__withdrawn=False
+        document__base__in=allowed, document__withdrawn=False, document__superseded=False
     )
     lexical = (
         passages.filter(terms__overlap=terms)
@@ -339,7 +457,12 @@ def retrieve(tenant, user, base_id, query):
     for ranking in (list(lexical), vectors, semantic):
         for rank, point in enumerate(ranking, 1):
             scores[point] = scores.get(point, 0.0) + 1 / (60 + rank)
-    rows = passages.filter(pk__in=scores).select_related("document__base").in_bulk()
+    rows = (
+        passages.filter(pk__in=scores)
+        .select_related("document__base")
+        .defer("document__sealed", "document__sealed_pdf")
+        .in_bulk()
+    )
     documents, citations = {}, []
     for point in sorted(scores, key=scores.__getitem__, reverse=True):
         if point not in rows:
@@ -353,14 +476,19 @@ def retrieve(tenant, user, base_id, query):
                 "document": doc.pk,
                 "title": doc.title,
                 "ordinal": passage.ordinal,
+                "page": passage.page,
+                "version": doc.pdf_version,
+                "sha256": doc.pdf_sha256,
                 "text": documents[doc.pk][passage.ordinal - 1],
             }
         )
         if len(citations) == 5:
             break
+    statements = extract_answer(citations, query)
     return {
         "base": base,
-        "statements": extract_answer(citations, query),
+        "statements": statements,
+        "synthesis": workspace_synthesis.summarize(statements),
         "citations": citations,
         "vectors_ready": ready or bool(embedding_ready),
         "embedding_ready": embedding_ready,

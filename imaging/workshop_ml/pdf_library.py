@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from uuid import NAMESPACE_URL, uuid5
 
@@ -16,8 +17,9 @@ from botocore.exceptions import ClientError
 from psycopg.types.json import Jsonb
 
 from . import evidence, retrieval, terminology, vectors
-from .article_sources import MAX_PDF
+from .article_sources import ARXIV, MAX_PDF, PMC, VERSION
 from .catalog import publication_url
+from .request_budget import remaining_timeout
 
 
 def storage():
@@ -181,6 +183,50 @@ def record_version(db, pid):
     )
 
 
+def dense_passages(db, collection, query):
+    """Skip obsolete points from replaced PDF versions or withdrawn publications."""
+    limit = 20
+    valid = []
+    offset = 0
+    deadline = time.monotonic() + 8
+    vector = retrieval.projection(db, collection).vector(query)
+    with vectors.client() as api:
+        while len(valid) < limit and (remaining := deadline - time.monotonic()) > 0:
+            try:
+                api.timeout = remaining_timeout(remaining)
+                batch = vectors.nearest(api, collection + "_pdfs", vector, limit, offset=offset)
+            except httpx.TimeoutException:
+                break
+            if not batch:
+                break
+            current = {
+                row[0]
+                for row in db.execute(
+                    """SELECT p.point::text FROM kb.pdf_passage p JOIN kb.indexed_literature USING(pid)
+                       WHERE p.point=ANY(%s::uuid[])""",
+                    (batch,),
+                )
+            }
+            valid.extend(uid for uid in batch if uid in current)
+            if len(batch) < limit:
+                break
+            offset += len(batch)
+    return valid[:limit]
+
+
+def version_label(pid, revision, source, pdf_url, digest):
+    match = re.fullmatch(re.escape(PMC) + r"/metadata/(PMC[1-9]\d*\.[1-9]\d*)\.json", source or "")
+    if match and pdf_url == f"{PMC}/{match[1]}/{match[1]}.pdf":
+        return match[1]
+    if (
+        ARXIV.fullmatch(pid)
+        and VERSION.fullmatch(revision or "")
+        and source == f"https://arxiv.org/abs/{pid}{revision}"
+    ):
+        return revision
+    return f"sha256:{digest}" if digest else ""
+
+
 def search(db, query):
     if not query or not db.execute("SELECT 1 FROM kb.pdf_passage LIMIT 1").fetchone():
         return []
@@ -196,10 +242,7 @@ def search(db, query):
     (collection,) = db.execute("SELECT collection FROM kb.catalog").fetchone()
     dense = []
     try:
-        with vectors.client() as api:
-            dense = vectors.nearest(
-                api, collection + "_pdfs", retrieval.projection(db, collection).vector(query), 20
-            )
+        dense = dense_passages(db, collection, query)
     except httpx.HTTPError:
         pass
     ranks = Counter()
@@ -207,8 +250,9 @@ def search(db, query):
         for i, uid in enumerate(hits):
             ranks[uid] += 1 / (61 + i)
     rows = db.execute(
-        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,p.page,p.passage,p.extractor,e.extractor,p.point::text
+        """SELECT w.pid,w.title,w.sha256,w.license,w.license_source,w.pdf_url,v.revision,p.page,p.passage,p.extractor,e.extractor,p.point::text
         FROM kb.pdf_passage p JOIN kb.indexed_literature w USING(pid)
+        LEFT JOIN kb.current_pdf_version v ON (v.pid,v.sha256)=(w.pid,w.sha256)
         LEFT JOIN kb.pdf_enrichment e ON (e.pid,e.page,e.sha256)=(p.pid,p.page,w.sha256) AND p.extractor='docling-ocr'
         WHERE p.point=ANY(%s::uuid[])""",
         (list(ranks),),
@@ -223,12 +267,13 @@ def search(db, query):
             "url": publication_url(pid),
             "pdf_url": f"{url}#page={page}",
             "page": page,
+            "version": version_label(pid, revision, source, url, sha),
             "extractor": extractor,
             "extractor_version": release,
-            "passage": text[:420],
+            "passage": text[:1200],
         }
-        for pid, title, sha, license_code, source, url, page, text, extractor, release, _ in sorted(
-            rows, key=lambda row: -ranks[row[-1]]
+        for pid, title, sha, license_code, source, url, revision, page, text, extractor, release, _ in sorted(
+            rows, key=lambda row: (-ranks[row[-1]], row[-1])
         )[:5]
     ]
 

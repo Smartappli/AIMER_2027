@@ -1365,3 +1365,43 @@ msgstr "Méthode et résultats détaillés du benchmark"
 
 msgid "The bibliography is ready. This page will update when the local model finishes the synthesis."
 msgstr "La bibliographie est disponible. La page s’actualisera dès que le modèle local aura terminé la synthèse."
+
+msgid "Synthesis from cited PDFs"
+msgstr "Synthèse des PDF cités"
+
+msgid "Selected PDF excerpts"
+msgstr "Extraits des PDF sélectionnés"
+
+#, python-format
+msgid "p. %(page)s · version %(version)s"
+msgstr "p. %(page)s · version %(version)s"
+
+msgid "Supporting passage"
+msgstr "Passage à l’appui"
+
+msgid "No indexed PDF passage matched this question."
+msgstr "Aucun passage des PDF indexés ne correspond à cette question."
+
+msgid "PDF with searchable text"
+msgstr "PDF avec texte consultable"
+
+msgid "Replace a PDF in this base"
+msgstr "Remplacer un PDF de cette base"
+
+msgid "New source"
+msgstr "Nouvelle source"
+
+msgid "The PDF must be 24 MiB or smaller."
+msgstr "La taille du PDF est limitée à 24 Mio."
+
+msgid "The PDF could not be indexed. Upload a PDF with searchable text."
+msgstr "L’indexation a échoué. Importez un PDF avec du texte consultable."
+
+msgid "Index PDF"
+msgstr "Indexer le PDF"
+
+msgid "Synthesis from this knowledge base"
+msgstr "Synthèse des sources de cette base"
+
+msgid "Selected excerpts"
+msgstr "Extraits sélectionnés"

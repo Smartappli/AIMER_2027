@@ -1,21 +1,56 @@
+import asyncio
+import hashlib
+import json
 import os
 import tempfile
+from contextlib import closing
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, override_settings
+from pypdfium2 import PdfDocument  # type: ignore[import-untyped]
 
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 
-from . import record_keys, workspace_embeddings
+from . import record_keys, workspace_embeddings, workspace_synthesis
 from . import workspace_search as search
 from .models import KnowledgeBase, KnowledgeDocument
 from .tests import HospitalFixtures
+
+
+def two_page_pdf(statement):
+    """Make a versioned two-page scientific fixture with a real text layer and xref."""
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Count 2 /Kids [4 0 R 6 0 R] >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    for content_id, text in ((5, "Reference introduction."), (7, statement)):
+        objects.append(
+            (
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] "
+                f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>"
+            ).encode()
+        )
+        stream = f"BT /F1 12 Tf 12 240 Td ({text}) Tj ET".encode()
+        objects.append(f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream")
+    data = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(data))
+        data.extend(f"{number} 0 obj\n".encode() + body + b"\nendobj\n")
+    start = len(data)
+    data.extend("xref\n0 8\n0000000000 65535 f \n".encode())
+    for offset in offsets:
+        data.extend(f"{offset:010d} 00000 n \n".encode())
+    data.extend(f"trailer << /Size 8 /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode())
+    return bytes(data)
 
 
 @override_settings(WORKSPACE_EMBEDDING_URL="http://local-embedder")
@@ -77,6 +112,104 @@ class EmbeddingTests(SimpleTestCase):
 
 
 class CitationSelectionTests(SimpleTestCase):
+    async def test_private_generator_pins_institutional_hostname_and_rejects_mixed_dns(self):
+        url = "https://research.intranet.example:11434"
+        resolved = [(0, 0, 0, "", ("10.0.0.27", 11434))]
+        loop = asyncio.get_running_loop()
+        with patch.object(loop, "getaddrinfo", new=AsyncMock(return_value=resolved)):
+            target, host, hostname = await workspace_synthesis.local_endpoint(url)
+            self.assertEqual(str(target), "https://10.0.0.27:11434")
+            self.assertEqual(
+                (host, hostname), ("research.intranet.example:11434", "research.intranet.example")
+            )
+            for invalid in (
+                "ftp://server",
+                url + "/api",
+                url + "?auth=token",
+                "https://user@server",
+            ):
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    await workspace_synthesis.local_endpoint(invalid)
+            resolved.append((0, 0, 0, "", ("8.8.8.8", 11434)))
+            with self.assertRaises(ValueError):
+                await workspace_synthesis.local_endpoint(url)
+
+    @override_settings(
+        WORKSPACE_SYNTHESIS_URL="http://127.0.0.1:11434", WORKSPACE_SYNTHESIS_MODEL="tiny"
+    )
+    def test_local_generation_failures_and_remote_models_preserve_verbatim_citations(self):
+        source = {"text": "Calibration uses six samples.", "page": 2, "version": 4}
+        client = httpx.AsyncClient
+        for scenario in (
+            "timeout",
+            "remote",
+            "redirect",
+            "invalid",
+            "incomplete",
+            "unsupported",
+            "empty",
+        ):
+            requests = []
+
+            def serve(request):
+                requests.append(request)
+                if request.url.path == "/api/tags":
+                    models = [{"name": "tiny:latest", "size": 20}]
+                    if scenario == "remote":
+                        models[0]["remote_host"] = "https://example.org"
+                    if scenario == "redirect":
+                        return httpx.Response(307, headers={"location": "https://example.org/"})
+                    return httpx.Response(200, json={"models": models})
+                if scenario == "timeout":
+                    raise httpx.ReadTimeout("offline")
+                if scenario == "incomplete":
+                    return httpx.Response(200, json={"done": False, "model": "tiny:latest"})
+                if scenario in {"unsupported", "empty"}:
+                    rows = (
+                        []
+                        if scenario == "empty"
+                        else [
+                            {
+                                "text": "Calibration uses 17 samples.",
+                                "sources": [{"id": 0, "support": source["text"]}],
+                            }
+                        ]
+                    )
+                    return httpx.Response(
+                        200,
+                        json={
+                            "done": True,
+                            "model": "tiny:latest",
+                            "response": json.dumps({"statements": rows}),
+                        },
+                    )
+                return httpx.Response(
+                    200, json={"done": True, "model": "tiny:latest", "response": "invalid"}
+                )
+
+            with (
+                self.subTest(scenario=scenario),
+                patch.object(
+                    workspace_synthesis.httpx,
+                    "AsyncClient",
+                    side_effect=lambda **kw: client(**kw, transport=httpx.MockTransport(serve)),
+                ),
+            ):
+                result = workspace_synthesis.summarize([source])
+                self.assertEqual(result["status"], "extractive")
+                citation = result["statements"][0]["citations"][0]
+                self.assertEqual(
+                    (citation["quote"], citation["page"], citation["version"]),
+                    (source["text"], 2, 4),
+                )
+                self.assertEqual(len(requests), 1 if scenario in {"remote", "redirect"} else 2)
+        with (
+            override_settings(WORKSPACE_SYNTHESIS_URL="https://8.8.8.8"),
+            patch.object(workspace_synthesis.httpx, "AsyncClient") as outbound,
+        ):
+            self.assertEqual(workspace_synthesis.summarize([source])["status"], "extractive")
+            outbound.assert_not_called()
+
     def test_selects_the_matching_sentence_and_keeps_its_original_spelling(self):
         for query, sentence in (
             ("résolution", "La re\u0301solution est mesurée sur la mire."),
@@ -125,6 +258,233 @@ class PrivateKnowledgeTests(HospitalFixtures):
             browser.post(url, {"action": "add", "title": title, "body": body}).status_code, 302
         )
         return KnowledgeDocument.objects.get(title=title)
+
+    def test_private_generation_cites_current_pdf_and_excludes_other_workspace_text(self):
+        url = self.make_base(self.owner, "Controlled protocols", "group", members=[self.member.pk])
+        other = self.make_base(self.owner, "Unrelated protocols", "personal")
+        self.add(self.owner, other, "Other source", "Calibration samples hidden marker.")
+        previous = ""
+        for sentence in ("Calibration samples were obsolete.", "Calibration uses six samples."):
+            raw = two_page_pdf(sentence)
+            reply = self.owner.post(
+                url,
+                {
+                    "action": "add-pdf",
+                    "title": "Calibration guide",
+                    "pdf": SimpleUploadedFile("guide.pdf", raw, "application/pdf"),
+                    "previous": previous,
+                },
+            )
+            self.assertEqual(reply.status_code, 302)
+            doc = KnowledgeDocument.objects.get(title="Calibration guide", superseded=False)
+            previous = str(doc.pk)
+        form = {"action": "search", "query": "samples private-query-marker"}
+        client = httpx.AsyncClient
+        data_sent = []
+
+        def generate(request):
+            self.assertEqual(request.url.host, "127.0.0.1")
+            if request.url.path == "/api/tags":
+                return httpx.Response(200, json={"models": [{"name": "tiny:latest", "size": 20}]})
+            data_sent.append(request.content)
+            body = json.loads(request.content)
+            self.assertEqual(json.loads(body["prompt"])["excerpts"], [{"id": 0, "text": sentence}])
+            return httpx.Response(
+                200,
+                json={
+                    "model": "tiny:latest",
+                    "done": True,
+                    "response": json.dumps(
+                        {
+                            "statements": [
+                                {
+                                    "text": "Six samples are used for calibration.",
+                                    "sources": [
+                                        {"id": 0, "support": "Calibration uses six samples."}
+                                    ],
+                                }
+                            ]
+                        }
+                    ),
+                },
+            )
+
+        with (
+            override_settings(
+                WORKSPACE_SYNTHESIS_URL="http://127.0.0.1:11434", WORKSPACE_SYNTHESIS_MODEL="tiny"
+            ),
+            patch.object(
+                workspace_synthesis.httpx,
+                "AsyncClient",
+                side_effect=lambda **kw: client(**kw, transport=httpx.MockTransport(generate)),
+            ),
+        ):
+            result = self.reader.post(url, form)
+            self.assertContains(result, "Six samples are used for calibration.")
+            self.assertEqual(self.other.post(url, form).status_code, 404)
+        self.assertEqual(len(data_sent), 1)
+        for forbidden in (
+            b"private-query-marker",
+            b"hidden marker",
+            b"obsolete",
+            b"Calibration guide",
+        ):
+            self.assertNotIn(forbidden, data_sent[0])
+
+        if live := os.getenv("KB_PDF_TEST_SYNTHESIS_URL"):
+            with override_settings(
+                WORKSPACE_SYNTHESIS_URL=live,
+                WORKSPACE_SYNTHESIS_MODEL=os.environ["KB_PDF_TEST_SYNTHESIS_MODEL"],
+            ):
+                result = self.reader.post(url, form)
+        summary = result.context["answer"]["synthesis"]
+        self.assertEqual(summary["status"], "generated")
+        citation = summary["statements"][0]["citations"][0]
+        self.assertEqual(
+            (citation["quote"], citation["page"], citation["version"]), (sentence, 2, 2)
+        )
+        link = url + f"sources/{doc.pk}/{doc.pdf_sha256}.pdf"
+        self.assertContains(result, link + "#page=2")
+        self.assertEqual(b"".join(self.reader.get(link).streaming_content), raw)
+
+    def test_pdf_revisions_keep_citations_on_the_exact_page_and_authorized_original(self):
+        url = self.make_base(self.owner, "Controlled protocols", "group", members=[self.member.pk])
+
+        def upload(browser, statement, previous="", *, target=url):
+            raw = two_page_pdf(statement)
+            reply = browser.post(
+                target,
+                {
+                    "action": "add-pdf",
+                    "title": "Calibration guide",
+                    "pdf": SimpleUploadedFile("guide.pdf", raw, "application/pdf"),
+                    "previous": previous,
+                },
+            )
+            return reply, raw
+
+        with override_settings(
+            WORKSPACE_QDRANT_URL=os.getenv("QDRANT_URL", ""),
+            WORKSPACE_QDRANT_KEY=os.getenv("QDRANT_API_KEY", ""),
+            WORKSPACE_VECTOR_COLLECTION="private_pdf_" + uuid4().hex,
+            WORKSPACE_EMBEDDING_URL=os.getenv("KB_PDF_TEST_EMBEDDING_URL", ""),
+        ):
+            if os.getenv("QDRANT_URL"):
+                name = search.settings.WORKSPACE_VECTOR_COLLECTION
+                api = self.enterContext(search.vector_client())
+                self.addCleanup(api.delete, f"/collections/{name}")
+                self.addCleanup(api.delete, f"/collections/{search.embedding_collection()}")
+            self.assertEqual(upload(self.reader, "No access.")[0].status_code, 403)
+            reply, original = upload(self.owner, "Calibration requires two samples.")
+            self.assertEqual(reply.status_code, 302)
+            self.assertEqual(
+                upload(self.owner, "Calibration requires two samples.")[0].status_code, 302
+            )
+            doc = KnowledgeDocument.objects.get(title="Calibration guide")
+            answer = self.reader.post(url, {"action": "search", "query": "Calibration samples"})
+            old_link = url + f"sources/{doc.pk}/{doc.pdf_sha256}.pdf"
+            self.assertContains(answer, old_link + "#page=2")
+            first = answer.context["answer"]["statements"][0]
+            self.assertEqual(
+                (first["page"], first["version"], first["sha256"], first["text"]),
+                (2, 1, hashlib.sha256(original).hexdigest(), "Calibration requires two samples."),
+            )
+            self.assertNotIn(b"Calibration requires", bytes(doc.sealed))
+            self.assertIsNotNone(doc.sealed_pdf)
+            self.assertFalse(bytes(doc.sealed_pdf or b"").startswith(b"%PDF-"))
+            second, updated = upload(self.owner, "Calibration requires six samples.", str(doc.pk))
+            self.assertEqual(second.status_code, 302)
+            latest = KnowledgeDocument.objects.get(pdf_version=2)
+            self.assertEqual(
+                upload(self.owner, "Calibration requires six samples.", str(doc.pk))[0].status_code,
+                302,
+            )
+            self.assertEqual(upload(self.owner, "Stale edit.", str(doc.pk))[0].status_code, 404)
+            new_link = url + f"sources/{latest.pk}/{latest.pdf_sha256}.pdf"
+            result = self.reader.post(url, {"action": "search", "query": "Calibration samples"})
+            self.assertContains(result, new_link + "#page=2")
+            self.assertContains(result, "Calibration guide · v2 · p. 2")
+            self.assertNotContains(result, "requires two samples")
+            self.assertEqual(
+                upload(self.owner, "Calibration requires six samples.", str(latest.pk))[
+                    0
+                ].status_code,
+                302,
+            )
+            self.assertEqual(KnowledgeDocument.objects.count(), 2)
+            if os.getenv("QDRANT_URL"):
+                self.assertTrue(result.context["answer"]["vectors_ready"])
+            if os.getenv("KB_PDF_TEST_EMBEDDING_URL"):
+                self.assertTrue(latest.embedding_indexed)
+                self.assertTrue(result.context["answer"]["embedding_ready"])
+            historical_pdf = b"".join(self.reader.get(old_link).streaming_content)
+            self.assertEqual(historical_pdf, original)
+            download = self.owner.get(new_link)
+            self.assertIn("no-store", download["Cache-Control"])
+            self.assertEqual(download["Content-Type"], "application/pdf")
+            self.assertEqual(download["Content-Disposition"], 'inline; filename="source-v2.pdf"')
+            current_pdf = b"".join(download.streaming_content)
+            self.assertEqual(current_pdf, updated)
+            current = result.context["answer"]["statements"][0]
+            for downloaded, citation in ((historical_pdf, first), (current_pdf, current)):
+                with (
+                    closing(PdfDocument(downloaded)) as pdf,
+                    closing(pdf[citation["page"] - 1]) as page,
+                    closing(page.get_textpage()) as text,
+                ):
+                    self.assertEqual(text.get_text_bounded(), citation["text"])
+            with patch.object(search, "unseal", return_value=original):
+                self.assertEqual(self.owner.get(new_link).status_code, 503)
+            with patch.object(search, "unseal", side_effect=search.SourceUnavailable):
+                self.assertEqual(self.owner.get(new_link).status_code, 503)
+            alternate = self.make_base(self.owner, "Other base", "tenant")
+            self.assertEqual(self.owner.get(old_link.replace(url, alternate)).status_code, 404)
+            self.assertEqual(
+                upload(self.owner, "Cross-base edit.", str(latest.pk), target=alternate)[
+                    0
+                ].status_code,
+                404,
+            )
+            self.assertEqual(self.other.get(old_link).status_code, 404)
+            self.assertEqual(
+                self.owner.post(
+                    url, {"action": "settings", "name": "Controlled protocols"}
+                ).status_code,
+                302,
+            )
+            self.assertEqual(self.reader.get(old_link).status_code, 404)
+            self.assertEqual(self.reader.get(new_link).status_code, 404)
+            self.assertEqual(
+                self.owner.post(url + f"sources/{latest.pk}/withdraw/").status_code, 302
+            )
+            self.assertEqual(self.owner.get(old_link).status_code, 404)
+            self.assertEqual(self.owner.get(new_link).status_code, 404)
+
+    def test_invalid_pdf_uploads_do_not_enter_the_index(self):
+        url = self.make_base(self.owner, "Validated uploads", "personal")
+        blank = two_page_pdf("").replace(b"Reference introduction.", b" " * 23)
+        for content in (b"<html>not a PDF</html>", b"%PDF-1.6\ninvalid", blank):
+            result = self.owner.post(
+                url,
+                {
+                    "action": "add-pdf",
+                    "title": "Invalid",
+                    "pdf": SimpleUploadedFile("bad.pdf", content),
+                },
+            )
+            self.assertEqual(result.status_code, 400)
+            self.assertIn("pdf", result.context["pdf_form"].errors)
+        with patch.object(search, "MAX_PDF_BYTES", 16):
+            oversized = self.owner.post(
+                url,
+                {
+                    "action": "add-pdf",
+                    "title": "Invalid",
+                    "pdf": SimpleUploadedFile("large.pdf", blank),
+                },
+            )
+        self.assertIn("pdf", oversized.context["pdf_form"].errors)
+        self.assertFalse(KnowledgeDocument.objects.exists())
 
     def test_group_creation_options_for_tenant_members(self):
         self.alpha.add_user(self.bob)

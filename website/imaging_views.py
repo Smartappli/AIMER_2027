@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import re
 import secrets
@@ -338,11 +339,13 @@ async def literature_pdf(request, digest):
                     body.extend(part)
         except httpx.HTTPError:
             return HttpResponse(status=503)
-    if not body.startswith(b"%PDF-"):
+    if not body.startswith(b"%PDF-") or hashlib.sha256(body).hexdigest() != digest:
         return HttpResponse(status=502)
     response = HttpResponse(bytes(body), content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="{digest}.pdf"'
+    disposition = "inline" if request.GET.get("view") == "1" else "attachment"
+    response["Content-Disposition"] = f'{disposition}; filename="{digest}.pdf"'
     response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "sandbox"
     return response
 
 
@@ -362,7 +365,11 @@ async def presenter_preference(request):
 
 def generation_pending(answer):
     # A methods guide can still be loading when the fallback has no models to rank.
-    return answer.get("generation_status") == "warming" or answer.get("cag_status") == "warming"
+    return (
+        answer.get("generation_status") == "warming"
+        or answer.get("cag_status") == "warming"
+        or answer.get("pdf_synthesis", {}).get("status") == "warming"
+    )
 
 
 @login_required

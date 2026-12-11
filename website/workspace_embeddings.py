@@ -11,7 +11,7 @@ MODEL = "bge-m3:567m"
 DIMENSIONS = 1024
 
 
-def encode(texts: list[str], key: bytes) -> list[list[float]]:
+def encode(texts: list[str], key: bytes, *, timeout: float = 20) -> list[list[float]]:
     # A signed permutation preserves cosine similarity inside each base. Qdrant
     # receives neither the original coordinates nor the key used to permute them.
     axes = sorted(
@@ -28,7 +28,7 @@ def encode(texts: list[str], key: bytes) -> list[list[float]]:
         response = httpx.post(
             settings.WORKSPACE_EMBEDDING_URL.rstrip("/") + "/api/embed",
             json={"model": MODEL, "input": list(batch), "truncate": False},
-            timeout=httpx.Timeout(20, connect=3),
+            timeout=httpx.Timeout(timeout, connect=3),
             trust_env=False,
         )
         response.raise_for_status()

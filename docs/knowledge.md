@@ -49,7 +49,7 @@ docker compose logs literature-watch document-indexer
 
 | Agent | Input and handoff |
 | --- | --- |
-| Literature watch | Searches recent results from enabled topic-search providers for the configured public topics. Up to four results per provider and topic enter a PostgreSQL queue keyed by publication ID. The default topics cover segmentation, classification and counting. |
+| Literature watch | Queues the catalogue’s arXiv, PubMed and DOI references by identifier. Topic searches add up to four recent results per enabled provider and public topic. The default topics cover segmentation, classification and counting. |
 | Article retrieval | Checks versioned arXiv license metadata or resolves a PMID to the official PMC Open Data dataset. A DOI can locate additional open copies through Unpaywall. The agent fetches PDF bytes over HTTPS, stores them under their SHA-256 digest in RustFS, and records the source URL and license evidence. |
 | Article indexing | Reads the stored bytes, verifies the digest and extracts text in a bounded subprocess. PostgreSQL stores passages with page numbers. Qdrant indexes passage vectors under the active catalogue projection. Catalogue rebuilds make previously indexed documents eligible for reindexing. |
 | Docling page processing | Chooses only queued pages from the native index. Tesseract recovers text on raster pages. The table reader checks the printed table number, metric value, model row, column heading and any cohort label against the reviewed edition. A failed page can retry independently. |
@@ -67,7 +67,11 @@ The worker image includes English, French, Dutch and German OCR data. Set `DOCLI
 
 Set `LITERATURE_WATCH_TOPICS` to comma-separated public keywords and `LITERATURE_WATCH_INTERVAL` to seconds. Search is bounded recent-result monitoring. Run a single cycle with `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --topic "polyp segmentation" --limit 4`. `LITERATURE_LIVE=0` pauses acquisition. Already indexed passages remain searchable locally.
 
+To index the existing public catalogue without a topic search, run `docker compose --profile literature-watch run --rm literature-watch python -m workshop_ml.literature_watch --catalog-only --limit 4`. Each run attempts up to four downloads and indexes up to four eligible PDFs. Subsequent runs resume the queue and reuse stored PDFs. The service checks the license of the latest numbered PMC edition before acquiring it.
+
 The automatic shared-library policy accepts CC0, CC BY and CC BY-SA copies. The resolver validates HTTPS destinations and redirects against configured scholarly hosts. Add an institutional repository host through `LITERATURE_PDF_HOSTS` when needed. A publisher login page or an unresolved DOI leaves the article awaiting access. The service retries missing copies after seven days and transient failures after one hour when the next cycle runs. Each worker locks one queue row at a time. The queue retains its handoff between restarts. [arXiv licensing](https://info.arxiv.org/help/license/index.html) · [PMC distribution and licenses](https://pmc.ncbi.nlm.nih.gov/tools/pmcaws/) · [Unpaywall DOI service](https://unpaywall.org/products/api)
+
+For a question with matching PDF passages, the catalogue can generate a synthesis. Each statement links to the physical page of the archived file and includes the supporting excerpt. The citation displays the publisher’s version when available, or the file’s SHA-256 digest. If generation is unavailable, the catalogue displays the retrieved excerpts.
 
 In the catalogue, search for a subject and open **Passages from the research PDF library**. Each excerpt shows its source page and a link to the archived PDF. Verify the study design before curating a model–study card. PDF keywords alone never establish an annotation method, a performance metric or external validation for a model. A PDF with no extractable text is marked `no_text`. Back up the RustFS bucket, PostgreSQL and Qdrant together. Operators can inspect progress in PostgreSQL.
 
@@ -85,6 +89,10 @@ Sign in on the hospital or team subdomain that owns the base. Open **Scientific 
 | **Personal** | Any member, for their own use | The creator |
 | **Group** | Any member, who then manages the sources and reader list | The creator and the active members they select |
 | **Entire workspace** | The current workspace owner | All members of that workspace |
+
+You can also upload a PDF with searchable text (up to 24 MiB) to a workspace base. Replacing it creates a new version. Searches use the current version. Each quoted sentence links to its page in the encrypted original, and earlier citations still open their original version while the reader has access.
+
+To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` to the institution’s Ollama server and `WORKSPACE_SYNTHESIS_MODEL` to a model installed there. The portal uses passages the current reader can open. With the default settings or when the model is unavailable, the answer quotes the selected sentences and links each one to its source.
 
 1. Name the base and choose its visibility. To grant or revoke group access later, open **Knowledge base settings → Group readers**, change the list and save. The change applies on the reader’s next request, including searches and direct links to citations, even if they are already signed in.
 2. Choose **Add research source**. Give the source a non-identifying title and enter up to 16,000 characters of research text you have permission to share. A source can contain up to 64 passages. Before adding the first source, provision the institutional keys used for medical objects. PostgreSQL stores the encrypted text alongside its metadata. The institutional envelope binds each immutable document to its tenant, base and UUID. Copying ciphertext to a different base causes verification to fail. [Encryption and signature verification](architecture.md#how-medical-records-are-encrypted-and-signed)
