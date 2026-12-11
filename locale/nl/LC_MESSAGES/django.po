@@ -1270,6 +1270,9 @@ msgstr "Een deel van het masker wissen"
 msgid "Box one object for counting"
 msgstr "Eén te tellen object omkaderen"
 
+msgid "Mask opacity"
+msgstr "Dekking van het masker"
+
 msgid "Brush diameter in image pixels"
 msgstr "Penseeldiameter in beeldpixels"
 

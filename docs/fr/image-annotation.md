@@ -4,6 +4,8 @@
 
 Un masque indique quels pixels appartiennent à la région qui vous intéresse. Un cadre de comptage situe un objet dans l’image. Vous pouvez dessiner les deux sur la même image. Connectez-vous à l’espace concerné et ouvrez **Annoter une image** sur le tableau de bord. Le propriétaire peut également y accéder depuis l’atelier d’imagerie.
 
+**Relire un contour.** Réglez l’**Opacité du masque** de 0 à 100 % pour examiner les pixels sous le masque accepté. La proposition jaune et les cadres de comptage gardent leur visibilité. Chaque nouvelle image s’ouvre à 52 %. L’export PNG utilise toujours les pixels du masque. [Réglages des calques de labels dans napari](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Ouvrir une image sur cet appareil"]

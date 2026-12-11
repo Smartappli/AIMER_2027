@@ -4,6 +4,8 @@
 
 Use a mask to mark the pixels that belong to a region. Use one box per object to record what should be counted. You can create both annotations for the same image. Sign in to the workspace that owns the study, then open **Annotate an image** from the dashboard. Workspace owners can also open the editor from **Imaging workshop**.
 
+**Review a mask edge.** Move **Mask opacity** between 0% and 100% to inspect the image beneath an accepted mask. The yellow region proposal and the counting boxes keep their own display settings. Each new image starts at 52%. The PNG export always uses the mask pixels. [napari label layer controls](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Open one image on this device"]

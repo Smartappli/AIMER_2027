@@ -165,9 +165,39 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(page.locator("#public-evidence")).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
 
+    async def check_mask_opacity(self, page):
+        source = await page.evaluate("""() => {
+            const image = document.createElement('canvas');
+            image.width = image.height = 16;
+            return image.toDataURL('image/png').split(',')[1];
+        }""")
+        await page.locator("#annotation-source").set_input_files(
+            {"name": "clear.png", "mimeType": "image/png", "buffer": base64.b64decode(source)}
+        )
+        canvas = page.locator("#annotation canvas")
+        await expect(canvas).to_be_visible()
+        await canvas.press("Space")
+        opacity = page.locator("#annotation-opacity")
+        pixel = "c => Array.from(c.getContext('2d').getImageData(8, 8, 1, 1).data)"
+        await opacity.press("End")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 166, 156, 255])
+        export = page.locator("#annotation-export")
+        async with page.expect_download() as solid:
+            await export.click()
+        await opacity.press("Home")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 0, 0, 0])
+        async with page.expect_download() as hidden:
+            await export.click()
+        self.assertEqual(
+            Path(await (await solid.value).path()).read_bytes(),
+            Path(await (await hidden.value).path()).read_bytes(),
+        )
+
     async def check_annotation(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+        await self.check_mask_opacity(page)
         await page.locator("#annotation-sample").click()
+        await expect(page.locator("#annotation-opacity")).to_have_value("52")
         canvas = page.locator("#annotation canvas")
         await page.locator("#annotation-tool").select_option("region")
         await canvas.click(position={"x": 61, "y": 42})

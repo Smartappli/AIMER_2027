@@ -23,6 +23,7 @@
             </select></label>
             <div class="annotation-tools">
                 <label>{% translate "Brush diameter in image pixels" %}<input id="annotation-width" type="number" value="8" min="1" max="200"></label>
+                <label><span>{% translate "Mask opacity" %} <span id="annotation-opacity-value" aria-hidden="true"></span></span><input id="annotation-opacity" type="range" min="0" max="100" value="52"></label>
                 <label>{% translate "Open an existing binary PNG mask" %}<input id="annotation-mask" type="file" accept="image/png,.png"></label>
                 <label>{% translate "Open YOLO counting boxes" %}<input id="annotation-labels" type="file" accept=".txt,text/plain"></label>
                 <button type="button" class="quiet" id="annotation-undo" disabled>{% translate "Undo last edit" %}</button>

@@ -1270,6 +1270,9 @@ msgstr "Einen Teil der Maske löschen"
 msgid "Box one object for counting"
 msgstr "Ein zu zählendes Objekt einrahmen"
 
+msgid "Mask opacity"
+msgstr "Deckkraft der Maske"
+
 msgid "Brush diameter in image pixels"
 msgstr "Pinseldurchmesser in Bildpixeln"
 

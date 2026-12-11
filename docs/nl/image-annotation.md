@@ -4,6 +4,8 @@
 
 Met een masker geeft u aan welke pixels bij een gebied horen. Met een kader markeert u waar één te tellen object ligt. U kunt beide annotaties op hetzelfde beeld maken. Meld u aan in de juiste werkruimte en kies **Een beeld annoteren** op het dashboard. Als eigenaar kunt u de editor ook vanuit de werkplaats voor beeldvorming openen.
 
+**Een maskerrand controleren.** Stel de **Dekking van het masker** in tussen 0 en 100% om de beeldpixels onder het aanvaarde masker te bekijken. Het gele voorstel en de telkaders blijven zichtbaar. Elk nieuw beeld begint op 52%. De PNG-export gebruikt steeds de maskerpixels. [Instellingen voor labellagen in napari](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Eén beeld op dit apparaat openen"]

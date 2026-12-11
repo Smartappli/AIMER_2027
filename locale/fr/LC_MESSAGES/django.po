@@ -1270,6 +1270,9 @@ msgstr "Effacer une partie du masque"
 msgid "Box one object for counting"
 msgstr "Encadrer un objet à compter"
 
+msgid "Mask opacity"
+msgstr "Opacité du masque"
+
 msgid "Brush diameter in image pixels"
 msgstr "Diamètre du pinceau en pixels de l’image"
 

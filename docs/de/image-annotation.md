@@ -4,6 +4,8 @@
 
 Eine Maske zeigt, welche Pixel zu einem Bereich gehören. Ein Zählrahmen markiert die Lage eines einzelnen Objekts. Sie können für dasselbe Bild beide Annotationen anlegen. Melden Sie sich im gewünschten Arbeitsbereich an und wählen Sie auf dem Dashboard **Ein Bild annotieren**. Eigentümer erreichen das Werkzeug auch über den Workshop für Bildgebung.
 
+**Maskenrand prüfen.** Stellen Sie die **Deckkraft der Maske** zwischen 0 und 100 % ein, um das Bild unter der übernommenen Maske zu prüfen. Der gelbe Regionsvorschlag und die Zählrahmen bleiben sichtbar. Jedes neue Bild startet mit 52 %. Der PNG-Export verwendet weiterhin die Maskenpixel. [Anzeige von Label-Ebenen in napari](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Ein Bild auf diesem Gerät öffnen"]

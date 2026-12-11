@@ -9,6 +9,8 @@
   const original = document.createElement("canvas");
   const layer = overlay.getContext("2d", { willReadFrequently: true });
   const display = frame.getContext("2d");
+  const opacity = element("opacity");
+  const percentage = new Intl.NumberFormat(document.documentElement.lang, { style: "percent" });
   const error = root.querySelector("[role=alert]");
   const undo = element("undo"),
     tool = element("tool");
@@ -69,10 +71,14 @@
     );
   }
   function redraw() {
+    display.clearRect(0, 0, frame.width, frame.height);
     display.drawImage(original, 0, 0);
-    display.globalAlpha = 0.52;
+    display.globalAlpha = opacity.valueAsNumber / 100;
     display.drawImage(overlay, 0, 0);
-    if (regionImage) display.drawImage(regionImage, 0, 0);
+    if (regionImage) {
+      display.globalAlpha = 0.52;
+      display.drawImage(regionImage, 0, 0);
+    }
     display.globalAlpha = 1;
     boxes.forEach(rectangle);
     if (stroke?.kind === "box") rectangle(drawnBox(stroke));
@@ -178,6 +184,8 @@
     initialMask = null;
     marks = [];
     unsavedMask = unsavedBoxes = false;
+    opacity.value = opacity.defaultValue;
+    updateOpacityLabel();
     cursor = { x: Math.floor(frame.width / 2), y: Math.floor(frame.height / 2) };
     frame.hidden = false;
     setImageLoading(false);
@@ -435,6 +443,16 @@
     element("width").disabled = !["brush", "erase"].includes(tool.value);
     rebuild();
   };
+  function updateOpacityLabel() {
+    const text = percentage.format(opacity.valueAsNumber / 100);
+    element("opacity-value").textContent = text;
+    opacity.setAttribute("aria-valuetext", text);
+  }
+  opacity.oninput = () => {
+    updateOpacityLabel();
+    redraw();
+  };
+  updateOpacityLabel();
   undo.onclick = () => {
     const last = marks.pop();
     if (last?.kind === "box" || last?.kind === "boxes") unsavedBoxes = true;
