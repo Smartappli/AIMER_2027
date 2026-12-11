@@ -210,7 +210,7 @@ def configure(state, args, *, supplied_token=None):
             (staging / "keys").mkdir(mode=0o700)
             for name in ("admin-password", "owner-password"):
                 credentials[name] = secrets.token_urlsafe(32)
-            for name in vault.SERVICE_KEYS:
+            for name in (*vault.SERVICE_KEYS, *vault.RUNTIME_KEYS):
                 credentials[name] = secrets.token_hex(10 if name == "RUSTFS_ACCESS_KEY" else 32)
             values["LITERATURE_LIVE"] = "0"
             if not local_domain(config):
@@ -260,8 +260,19 @@ def compose(state, config):
     credentials = vault.credentials(state, config)
     if vault.split_environment(state / "settings.env")[1]:
         raise ValueError("Run migrate-credentials to protect settings.env before starting Compose")
+    if config["mode"] == "standalone" and not set(vault.RUNTIME_KEYS).issubset(credentials):
+        with exclusive_change(state, "credentials-upgrade.lock"):
+            credentials = vault.credentials(state, config)
+            for name in vault.RUNTIME_KEYS:
+                if name not in credentials:
+                    credentials[name] = secrets.token_hex(32)
+            vault.seal(state, config, credentials)
     env = {
-        **{k: v for k, v in credentials.items() if k in vault.OPTIONAL_SETTINGS},
+        **{
+            k: v
+            for k, v in credentials.items()
+            if k in vault.OPTIONAL_SETTINGS and k not in vault.RETIRED_KEYS
+        },
         "AIMER_SITE_WORKER_TOKEN": credentials["worker-token"],
         "SITE_STATE": state.as_posix(),
         "SITE_PROJECT": config["project"],
@@ -276,9 +287,16 @@ def compose(state, config):
             ("compose.storage.yaml", "compose.knowledge.yaml", "deploy/hospital/standalone.yaml")
         )
         local = local_domain(config)
+        key_directory = (state / "keys").stat()
+        portal_user = (
+            f"{key_directory.st_uid}:{key_directory.st_gid}"
+            if sys.platform == "linux" and key_directory.st_uid > 0
+            else "65532:65532"
+        )
         origin = "https://" + config["host"]
         env.update({k: credentials[k] for k in vault.SERVICE_KEYS})
         env.update(
+            SITE_PORTAL_USER=portal_user,
             AIMER_SITE_WORKER_MAP=json.dumps({env["SITE_SCHEMA"]: credentials["worker-token"]}),
             AIMER_SITE_ADMIN_PASSWORD=credentials["admin-password"],
             AIMER_SITE_OWNER_PASSWORD=credentials["owner-password"],
@@ -325,9 +343,9 @@ def compose(state, config):
 
 
 @contextmanager
-def exclusive_change(state):
+def exclusive_change(state, filename="installer.lock"):
     # The OS releases the lock even if the installer is interrupted.
-    with open(state / "installer.lock", "a+b", opener=private_opener) as stream:
+    with open(state / filename, "a+b", opener=private_opener) as stream:
         try:
             if sys.platform == "win32":
                 import msvcrt
@@ -397,10 +415,11 @@ def run_operation(state, action, medical, progress):
         if engine.stdout.strip() != "linux":
             raise ValueError("Select a Docker engine running Linux containers")
         progress("build")
-        run("build", *(["portal", "knowledge"] if standalone else []), "worker")
+        run("build", *(["portal", "knowledge", "pdf-parser"] if standalone else []), "worker")
         if standalone:
             progress("storage")
             run("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "rustfs")
+            run("run", "--rm", "--no-deps", "-T", "portal-db-roles")
             bootstrap = ["run", "--rm", "--no-deps", "-T", "bootstrap", "python", "manage.py"]
             progress("migrate")
             run(*bootstrap, "migrate_schemas", "--noinput")
@@ -530,7 +549,7 @@ def main(argv=None):
         "credential-set",
         help="Set an optional Compose credential using a hidden prompt (empty clears it)",
     )
-    setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS))
+    setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS - vault.RETIRED_KEYS))
     commands.add_parser("up", help="Start, resume or upgrade this installation")
     commands.add_parser("status", help="Show the installation's Compose services")
     local = commands.add_parser(

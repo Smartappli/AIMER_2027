@@ -51,7 +51,12 @@ class Command(BaseCommand):
             raise CommandError("Choose a new destination in an existing private directory")
         key = f"hospitals/{opts['institution']}/{opts['asset']}/site-dataset.tar"
         envelope.identity(key)
-        actor = "operator:" + getuser()
+        try:
+            actor = "operator:" + getuser()
+        except OSError:
+            if not hasattr(os, "getuid"):
+                raise
+            actor = f"operator:uid={os.getuid()}"
         try:
             with TemporaryFile() as archive:
                 if action == "seal":

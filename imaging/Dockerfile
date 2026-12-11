@@ -33,13 +33,18 @@ RUN set -eu; set --; \
 FROM dependencies AS document-dependencies
 RUN uv sync --locked --no-dev --no-install-project --extra rag --extra document-indexing
 
-FROM base AS code
+FROM base AS runtime
+RUN --mount=type=bind,source=tools/check_debian_runtime.sh,target=/check-runtime.sh \
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
+    && sh /check-runtime.sh && rm -rf /var/lib/apt/lists/*
+
+FROM runtime AS code
 COPY workshop_ml workshop_ml
 COPY langchain_scientific_literature langchain_scientific_literature
 COPY evidence evidence
 COPY tools/refresh_literature.py tools/refresh_literature.py
 
-FROM base AS document-indexer
+FROM runtime AS document-indexer
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-nld tesseract-ocr-deu tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
 ENV DOCLING_ARTIFACTS_PATH=/opt/docling HF_HUB_OFFLINE=1 HF_HOME=/tmp/huggingface XDG_CACHE_HOME=/tmp/docling-cache OMP_THREAD_LIMIT=2 OPENBLAS_NUM_THREADS=1
 ADD --chmod=0444 --checksum=sha256:00333a43451945aaf89db8ca9c0a17e75d1537c17db60fdb91aa95f4c7929e0c https://huggingface.co/docling-project/docling-layout-heron/resolve/8f39ad3c0b4c58e9c2d2c84a38465abf757272d8/model.safetensors /opt/docling/docling-project--docling-layout-heron/model.safetensors
