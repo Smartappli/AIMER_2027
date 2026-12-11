@@ -19,6 +19,7 @@
             <ul id="compute-devices" data-empty="{% translate 'Waiting for a worker report.' %}">
                 {% for device in capacity.devices %}<li>{{ device }}</li>{% empty %}<li>{% translate "Waiting for a worker report." %}</li>{% endfor %}
             </ul>
+            <p><a href="{% url 'website:job-archive' %}">{% translate "Job archive" %}</a></p>
             {% translate "Aucun traitement lancé." as empty_jobs %}
             <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}?capacity=1" data-result="{% translate 'Télécharger le résultat' %}" data-empty="{{ empty_jobs }}">
                 {% for job in jobs %}

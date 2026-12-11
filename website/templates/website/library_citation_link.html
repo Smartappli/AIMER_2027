@@ -1,1 +1,7 @@
-{% if cite.page %}<a href="{% url 'website:library-pdf' base.pk cite.document cite.sha256 %}#page={{ cite.page }}" title="SHA-256 {{ cite.sha256 }}">{{ cite.title }} · v{{ cite.version }} · p. {{ cite.page }}</a>{% else %}<a href="{% url 'website:library-document' base.pk cite.document %}#passage-{{ cite.ordinal }}">{{ cite.title }} · § {{ cite.ordinal }}</a>{% endif %}
+{% load i18n %}
+{% if cite.page %}
+    <a href="{% url 'website:library-pdf' base.pk cite.document cite.sha256 %}#page={{ cite.page }}" title="SHA-256 {{ cite.sha256 }}">{{ cite.title }} · v{{ cite.version }} · p. {{ cite.page }}</a>
+    (<a href="{% url 'website:library-document' base.pk cite.document %}">{% translate "Version details" %}</a>)
+{% else %}
+    <a href="{% url 'website:library-document' base.pk cite.document %}#passage-{{ cite.ordinal }}">{{ cite.title }} · § {{ cite.ordinal }}</a>
+{% endif %}

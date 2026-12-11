@@ -45,6 +45,8 @@ For inference, choose **Instance counting** and upload images. The worker tiles 
 
 ## Follow a job
 
+Open **Job archive** to find earlier jobs, including those outside the 50 most recent. Filter by task and status or enter the full job UUID. Each row gives the submission time. Completed jobs link to their output. Completed or quarantined jobs with a review also link to the validation card.
+
 The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.
 
 The progress display includes elapsed time, CPU, peak RAM, scratch storage and measured network transfers when the worker reports them. Open **Workspace activity** on the dashboard for the paginated, owner-only history of user actions in this workspace. It includes successful sign-ins, sign-outs and permission denials for identified users. [Measurement definitions and journal scope](observabilite.md#worker-resources-and-network-traffic)

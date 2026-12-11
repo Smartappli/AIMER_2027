@@ -150,6 +150,37 @@ msgstr "Aucun traitement lancé."
 msgid "Lancer un traitement"
 msgstr "Lancer un traitement"
 
+msgid "Job archive"
+msgstr "Historique des traitements"
+
+msgid "Job status"
+msgstr "État du traitement"
+
+msgid "All statuses"
+msgstr "Tous les états"
+
+msgid "All tasks"
+msgstr "Tous les traitements"
+
+msgid "Job identifier (UUID)"
+msgstr "Identifiant du traitement (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filtrer les traitements"
+
+msgid "Job outputs"
+msgstr "Résultats du traitement"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Fiche de validation (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Aucun traitement ne correspond à la recherche."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s sur %(total)s"
+
 msgid "Traitement"
 msgstr "Traitement"
 
@@ -1553,3 +1584,75 @@ msgstr "Recalculer la comparaison"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Ce profil ne compare pas les pseudonymes des patients entre partitions."
+
+msgid "Approved for release"
+msgstr "Diffusion autorisée"
+
+msgid "Holdout warnings"
+msgstr "Alertes sur le jeu de validation indépendant"
+
+msgid "Quorum reached"
+msgstr "Quorum atteint"
+
+msgid "Below quorum"
+msgstr "Quorum insuffisant"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Votes des hôpitaux (enregistrés / requis)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Ce rapport ne répertorie aucun vote d’alerte sur le jeu de validation indépendant."
+
+msgid "The model update exceeded the site's limit."
+msgstr "La mise à jour du modèle a dépassé la limite fixée par le site."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Les données de référence étaient insuffisantes pour l’évaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "L’évaluateur n’a pas pu vérifier les éléments du rapport."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "La baisse de performance sur cet appareil a dépassé la limite autorisée."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "L’évaluateur a enregistré une alerte corroborée sur le jeu de validation indépendant."
+
+msgid "Contribution history"
+msgstr "Historique des contributions"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Étape"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Local training"
+msgstr "Entraînement local"
+
+msgid "Validation card"
+msgstr "Fiche de validation"
+
+msgid "No contributions recorded yet."
+msgstr "Aucune contribution enregistrée pour le moment."
+
+msgid "Superseded version"
+msgstr "Version remplacée"
+
+msgid "Current version"
+msgstr "Version actuelle"
+
+msgid "Version history"
+msgstr "Historique des versions"
+
+msgid "Displayed version"
+msgstr "Version affichée"
+
+msgid "Version details"
+msgstr "Détails de la version"

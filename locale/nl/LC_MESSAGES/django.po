@@ -150,6 +150,37 @@ msgstr "Geen taken gestart."
 msgid "Lancer un traitement"
 msgstr "Een taak starten"
 
+msgid "Job archive"
+msgstr "Taakgeschiedenis"
+
+msgid "Job status"
+msgstr "Taakstatus"
+
+msgid "All statuses"
+msgstr "Alle statussen"
+
+msgid "All tasks"
+msgstr "Alle taken"
+
+msgid "Job identifier (UUID)"
+msgstr "Taakidentificatie (UUID)"
+
+msgid "Filter jobs"
+msgstr "Taken filteren"
+
+msgid "Job outputs"
+msgstr "Taakresultaten"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validatiekaart (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Geen taken voldoen aan de zoekcriteria."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Pagina %(number)s van %(total)s"
+
 msgid "Traitement"
 msgstr "Taak"
 
@@ -1553,3 +1584,75 @@ msgstr "Vergelijking opnieuw berekenen"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."
+
+msgid "Approved for release"
+msgstr "Goedgekeurd voor vrijgave"
+
+msgid "Holdout warnings"
+msgstr "Waarschuwingen op de onafhankelijke validatieset"
+
+msgid "Quorum reached"
+msgstr "Quorum bereikt"
+
+msgid "Below quorum"
+msgstr "Quorum niet bereikt"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Stemmen van ziekenhuizen (geregistreerd / vereist)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Dit rapport vermeldt geen stemmen voor waarschuwingen op de onafhankelijke validatieset."
+
+msgid "The model update exceeded the site's limit."
+msgstr "De modelupdate overschreed de limiet van de locatie."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Er waren onvoldoende referentiegegevens voor de beoordeling."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "De beoordelaar kon de onderbouwing niet verifiëren."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "De prestatiedaling op dit apparaat overschreed de toegestane grens."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "De beoordelaar registreerde een bevestigde waarschuwing op de onafhankelijke validatieset."
+
+msgid "Contribution history"
+msgstr "Bijdragegeschiedenis"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Stap"
+
+msgid "Activity"
+msgstr "Activiteit"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Lokale training"
+
+msgid "Validation card"
+msgstr "Validatiekaart"
+
+msgid "No contributions recorded yet."
+msgstr "Er zijn nog geen bijdragen geregistreerd."
+
+msgid "Superseded version"
+msgstr "Vervangen versie"
+
+msgid "Current version"
+msgstr "Huidige versie"
+
+msgid "Version history"
+msgstr "Versiegeschiedenis"
+
+msgid "Displayed version"
+msgstr "Weergegeven versie"
+
+msgid "Version details"
+msgstr "Versiegegevens"

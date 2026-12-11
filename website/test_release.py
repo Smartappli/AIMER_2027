@@ -1,4 +1,5 @@
 import copy
+import json
 from datetime import timedelta
 from itertools import product
 from typing import Any
@@ -69,6 +70,62 @@ class ReleaseTests(HospitalFixtures):
         self.job.refresh_from_db()
         self.assertEqual(self.job.state, ImagingJob.State.QUARANTINE)
         self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(
+            history,
+            "<li><strong>Quorum reached</strong> · dice · "
+            "Hospital votes (recorded / required) 3 / 3 · alpha, beta, gamma</li>",
+            html=True,
+        )
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        properties = {item["name"]: item["value"] for item in card["additionalProperty"]}
+        self.assertEqual(properties["holdout.three_sites.dice.votes"], 3)
+        self.assertEqual(properties["holdout.three_sites.dice.quorum"], 3)
+        evidence = json.loads(card["subjectOf"]["text"])
+        self.assertEqual(
+            [(site["site"], site["holdout_warnings"], site["reasons"]) for site in evidence],
+            [(site, ["three_sites.dice"], []) for site in SITES],
+        )
+
+    def test_below_quorum_warnings_are_shown_separately_for_each_rule(self):
+        report = approved()
+        report["sites"]["alpha"]["holdout_warnings"] = ["dice", "three_sites.dice"]
+        report["sites"]["beta"]["holdout_warnings"] = ["three_sites.dice"]
+        report["sites"]["gamma"]["holdout_warnings"] = []
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "Approved for release")
+        for result in ("1 / 2 · alpha", "2 / 3 · alpha, beta"):
+            self.assertContains(
+                history,
+                "<li><strong>Below quorum</strong> · dice · "
+                f"Hospital votes (recorded / required) {result}</li>",
+                html=True,
+            )
+        self.assertNotContains(history, "Quorum reached")
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        for entry in json.loads(card["subjectOf"]["text"]):
+            self.assertEqual(
+                entry["holdout_warnings"], report["sites"][entry["site"]]["holdout_warnings"]
+            )
+
+    def test_legacy_partial_review_keeps_reason_codes_without_inferring_votes(self):
+        report = approved()
+        report["decision"] = "quarantine"
+        codes = ["insufficient_reference", "corroborated.three_sites.dice", "local_review"]
+        report["sites"]["alpha"] = {"metrics": {}, "reasons": codes, "notes": "private-note"}
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "This report lists no holdout warning votes.")
+        self.assertNotContains(history, "Quorum reached")
+        self.assertContains(history, "The reference data were insufficient for evaluation.")
+        for code in codes:
+            self.assertContains(history, f"<code>{code}</code>", html=True)
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        evidence = json.loads(card["subjectOf"]["text"])
+        self.assertEqual(evidence[0], {"site": "alpha", "metrics": {}, "reasons": codes})
+        self.assertTrue(all("holdout_warnings" not in entry for entry in evidence))
+        self.assertNotIn("private-note", str(card))
 
     @override_settings(MODEL_REVIEW_SITES=("north-hospital", "coastal", "university"))
     def test_release_uses_enrolled_hospital_slug_for_provenance(self):

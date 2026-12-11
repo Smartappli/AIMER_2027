@@ -20,6 +20,8 @@ Expand the benchmark comparison to see how V2 and V3 performed on the same 20 sy
 | Successive shared model | A’s original checkpoint | B’s completed version | The originator and invited sites can download the final shared checkpoint after the last stage. |
 | Flower federated averaging | The seed in round one, then the previous aggregate | The same round's initial weights | The originator and participants download the common model after the requested rounds. |
 
+Open **Contribution history** to see each recorded training or aggregation job, the responsible institution and its current status. In a successive study, steps follow invitation order. In a Flower study, each round lists local training followed by aggregation when that job has been created. This distinction follows the local updates and iterative averaging described by McMahan et al. A retry updates the same row. The owner of a job can open its validation card once a report is available for a completed or quarantined model. [McMahan et al., AISTATS 2017](https://proceedings.mlr.press/v54/mcmahan17a.html)
+
 The portal also supports checkpoint averaging for local demonstrations. With this mode the organizing worker can read individual updates. For confidential averaging across institutions, select **Federated training** and enroll three independent evaluators. [Encrypted averaging](secure-aggregation.md)
 
 The organizer can edit the model, mode, participants and order before training begins. Invitees can decline a pending invitation. Cancelling a study revokes queued and running jobs and prevents new training. The study page refreshes progress for each site. Staff with permission can search studies, inspect participants and cancel selected studies in the central Django administration.

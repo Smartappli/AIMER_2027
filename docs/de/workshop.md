@@ -55,6 +55,8 @@ Wählen Sie für die Inferenz die Objektzählung und laden Sie die Bilder hoch. 
 
 ## Fortschritt eines Auftrags verfolgen
 
+Öffnen Sie den **Auftragsverlauf**, um Aufträge jenseits der letzten 50 zu finden. Filtern Sie nach Aufgabe und Status oder geben Sie die vollständige UUID ein. Jede Zeile zeigt den Einreichungszeitpunkt. Abgeschlossene Aufträge verlinken auf das Ergebnis. Bei abgeschlossenen oder unter Quarantäne gestellten Aufträgen mit einer Bewertung können Sie auch die Validierungskarte öffnen.
+
 Auf der Subdomain, auf der ein Auftrag eingereicht wurde, kann der Eigentümer den Fortschritt im Workshop verfolgen und das fertige Ergebnis abrufen. Während der Berechnung verlängert der Worker die Reservierung für den Auftrag. Läuft sie ab, kann ein Worker den Auftrag mit neuer Versuchskennung und neuem Ausgabeschlüssel übernehmen. Bei einer gemeinsamen Studie sieht jeder Standorteigentümer auch den Fortschritt der anderen Standorte.
 
 Die Fortschrittsanzeige zeigt die verstrichene Zeit sowie die vom Worker gemeldete CPU-Auslastung, den höchsten RAM-Verbrauch, temporären Speicher und Datenübertragungen. Unter **Aktivitäten im Arbeitsbereich** finden Eigentümer im Dashboard das seitenweise abrufbare Aktionsprotokoll. Es enthält erfolgreiche An- und Abmeldungen sowie verweigerte Zugriffe identifizierter Nutzer. [Messgrößen und Umfang des Protokolls](observabilite.md#worker-resources-and-network-traffic)

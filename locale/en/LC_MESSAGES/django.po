@@ -150,6 +150,37 @@ msgstr "No jobs submitted."
 msgid "Lancer un traitement"
 msgstr "Start a job"
 
+msgid "Job archive"
+msgstr "Job archive"
+
+msgid "Job status"
+msgstr "Job status"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "All tasks"
+msgstr "All tasks"
+
+msgid "Job identifier (UUID)"
+msgstr "Job identifier (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filter jobs"
+
+msgid "Job outputs"
+msgstr "Job outputs"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validation card (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "No matching jobs."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
 msgid "Traitement"
 msgstr "Task"
 
@@ -1553,3 +1584,75 @@ msgstr "Recalculate comparison"
 
 msgid "This profile does not compare patient pseudonyms across partitions."
 msgstr "This profile does not compare patient pseudonyms across partitions."
+
+msgid "Approved for release"
+msgstr "Approved for release"
+
+msgid "Holdout warnings"
+msgstr "Holdout warnings"
+
+msgid "Quorum reached"
+msgstr "Quorum reached"
+
+msgid "Below quorum"
+msgstr "Below quorum"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Hospital votes (recorded / required)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "This report lists no holdout warning votes."
+
+msgid "The model update exceeded the site's limit."
+msgstr "The model update exceeded the site's limit."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "The reference data were insufficient for evaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "The evaluator could not verify the evidence."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "Performance on this device exceeded the permitted loss."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "The evaluator recorded a corroborated holdout warning."
+
+msgid "Contribution history"
+msgstr "Contribution history"
+
+msgid "Round"
+msgstr "Round"
+
+msgid "Step"
+msgstr "Step"
+
+msgid "Activity"
+msgstr "Activity"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Local training"
+
+msgid "Validation card"
+msgstr "Validation card"
+
+msgid "No contributions recorded yet."
+msgstr "No contributions recorded yet."
+
+msgid "Superseded version"
+msgstr "Superseded version"
+
+msgid "Current version"
+msgstr "Current version"
+
+msgid "Version history"
+msgstr "Version history"
+
+msgid "Displayed version"
+msgstr "Displayed version"
+
+msgid "Version details"
+msgstr "Version details"

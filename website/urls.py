@@ -19,6 +19,7 @@ from .forms import TenantAuthenticationForm
 app_name = "website"
 workshop_urls = [
     path("", imaging_views.workshop, name="workshop"),
+    path("jobs/", imaging_views.job_archive, name="job-archive"),
     path("demo/", learning.demo, name="demo"),
     path("annotate/", learning.annotate, name="annotate"),
     path("validation/", learning.history, name="history"),
