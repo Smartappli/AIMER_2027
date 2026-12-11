@@ -28,6 +28,12 @@ docker compose exec -T knowledge sh < imaging/tools/check_debian_runtime.sh
 
 ### Passage en exploitation
 
+#### Tentatives de connexion
+
+Les connexions par mot de passe du portail et de l’administration partagent une fenêtre de dix vérifications par compte sur quinze minutes. Ces deux valeurs sont un choix du projet. PostgreSQL sérialise la réservation des essais avant le calcul du hachage, y compris si plusieurs processus ou établissements reçoivent des requêtes. Un succès remet le compteur à zéro si aucune tentative plus récente n’a été réservée. Les identifiants absents suivent la vérification simulée habituelle de Django et ne créent aucune ligne en base. [NIST SP 800-63B-4, limitation par compte](https://pages.nist.gov/800-63-4/sp800-63b.html#throttle)
+
+Le journal `aimer.security.login` distingue les vérifications échouées (`password_login.failed`) des essais limités (`password_login.limited`). Il contient une empreinte calculée avec une clé du portail pour rapprocher les événements. L’établissement peut agréger ces événements, choisir un seuil d’alerte et fixer la conservation du journal. Les contrôles par adresse au frontal et l’authentification multifacteur restent des mesures complémentaires à valider sur le site.
+
 #### Extraction des PDF privés
 
 Dans Compose, le portail envoie les octets au service `pdf-parser` par un socket Unix. Le service vérifie la taille avant de lire le document. Il exécute PDFium dans un processus enfant et borne la taille de la réponse. Le portail vérifie les passages et leurs numéros de page. Si le service est indisponible, le dépôt du PDF échoue avant son indexation. [OWASP, isolation du traitement des dépôts](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)

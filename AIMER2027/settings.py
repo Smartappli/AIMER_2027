@@ -147,7 +147,10 @@ ASGI_APPLICATION = 'AIMER2027.asgi.application'
 TENANT_MODEL = "website.Client"  # app.Model
 TENANT_DOMAIN_MODEL = "website.Domain"  # app.Model
 AUTH_USER_MODEL = 'accounts.User'
-AUTHENTICATION_BACKENDS = ['tenant_users.permissions.backend.UserBackend']
+AUTHENTICATION_BACKENDS = [
+    'accounts.backend.PasswordBackend',
+    'tenant_users.permissions.backend.UserBackend',  # Sessions opened before the rate limiter.
+]
 CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'amqp://localhost//')
 
 
