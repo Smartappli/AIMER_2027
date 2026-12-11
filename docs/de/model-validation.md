@@ -8,6 +8,8 @@
 
 Im Workshop für Bildgebung finden Eigentümer unter **Validierungshistorie** die Bewertungen ihrer Modelle, Gründe für eine Quarantäne und JSON-LD-Modellkarten. Ändert sich Modellprofil, Klinik, Gerät oder Prüfrichtlinie, beginnt eine neue Vergleichsreihe. Der Zählbenchmark prüft in der CI einen festgelegten synthetischen Datensatz, Checkpoint und Ablauf und speichert Kennzahlen und Laufzeiten im Zeitverlauf. [Benchmark zur Objektzählung](benchmark.md)
 
+Jede Messung verweist auf die JSON-LD-Karte des Laufs. **Kandidat minus Referenz** vergleicht zwei Messwerte derselben Prüfung. **Kandidat minus vorheriger Kandidat** vergleicht mit dem zuletzt gemessenen Kandidaten derselben Reihe und verlinkt auf dessen Lauf. Fehlende Messwerte erscheinen als nicht verfügbar. Bei fehlendem oder ungültigem Hash der Prüfrichtlinie wird ein Messwert aus dem zeitlichen Vergleich ausgeschlossen. Differenzen haben die ursprüngliche Maßeinheit. Ein Anstieg des Dice-Werts von 0,80 auf 0,85 beträgt beispielsweise 0,05.
+
 <a id="four-release-controls"></a>
 
 ## Vier Freigabekontrollen

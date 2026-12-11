@@ -8,6 +8,8 @@ Open vanuit de kopbalk van uw instelling de **Oefenworkshop**. Elk lid kan de de
 
 Onder **Validatiegeschiedenis** ziet de modeleigenaar de beoordelingen, quarantaineredenen en JSON-LD-kaarten. Bij een ander modelprofiel, ziekenhuis, apparaat of andere beleidshash begint een nieuwe vergelijkingsreeks. In CI meet een afzonderlijke telbenchmark de prestaties op een vaste synthetische dataset, met een vast checkpoint en protocol. De historische meetwaarden en doorlooptijden blijven bewaard. [Telbenchmark](benchmark.md)
 
+Elke meting verwijst naar de JSON-LD-kaart van de run. **Kandidaat min referentie** vergelijkt twee meetwaarden uit dezelfde beoordeling. **Kandidaat min vorige kandidaat** vergelijkt met de laatste eerdere kandidaat in dezelfde reeks en verwijst naar die run. Een ontbrekende meting verschijnt als niet beschikbaar. Een ontbrekende of ongeldige beleidshash sluit een meting uit van historische vergelijkingen. Verschillen staan in de oorspronkelijke eenheid. Een stijging van de Dice-score van 0,80 naar 0,85 bedraagt bijvoorbeeld 0,05.
+
 <a id="four-release-controls"></a>
 
 ## Vier controles vóór vrijgave

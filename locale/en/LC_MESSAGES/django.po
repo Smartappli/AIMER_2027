@@ -603,8 +603,20 @@ msgstr "Validation history"
 msgid "Reading the results"
 msgstr "Reading the results"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy."
+msgstr "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. The previous run is the latest earlier candidate measured for the same profile, hospital, device, metric and validation policy."
+
+msgid "Not available"
+msgstr "Not available"
+
+msgid "Candidate minus reference"
+msgstr "Candidate minus reference"
+
+msgid "Candidate minus previous candidate"
+msgstr "Candidate minus previous candidate"
+
+msgid "Previous run"
+msgstr "Previous run"
 
 msgid "Device"
 msgstr "Device"
