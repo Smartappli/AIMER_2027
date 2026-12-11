@@ -10,7 +10,7 @@ import httpx
 from kb_fixtures import start, synthetic
 from starlette.testclient import TestClient
 
-from workshop_ml import cag, kag, knowledge, observability, ollama, request_budget
+from workshop_ml import cag, evidence, kag, knowledge, observability, ollama, request_budget
 from workshop_ml.descriptors import descriptors
 
 
@@ -39,10 +39,17 @@ class StudyRoutingTests(unittest.TestCase):
                         {item["model"] for item in advice["candidates"]}, {"unet", "unetplusplus"}
                     )
                     for item in advice["candidates"]:
-                        self.assertEqual(item["study"]["id"], "colondb")
-                        self.assertIn("independence was not established", item["focus"]["value"])
-                        self.assertTrue(
-                            item["focus"]["passages"][0]["url"].startswith("https://arxiv.org/pdf/")
+                        study = item["study"]
+                        self.assertEqual(
+                            (study["publication_id"], study["id"]), ("2006.11392", "colondb")
+                        )
+                        reviewed = evidence.approved_cards()[
+                            "smp", item["model"], "2006.11392", "colondb"
+                        ]
+                        self.assertEqual(item["focus"], reviewed["fields"]["external_validation"])
+                        self.assertEqual(
+                            study["fields"]["metrics"]["passages"],
+                            reviewed["fields"]["metrics"]["passages"],
                         )
             for question, model in (
                 ("cell nuclei with external validation", "unetplusplus"),
