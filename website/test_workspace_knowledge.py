@@ -1035,6 +1035,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
                     "goal": "segmentation",
                     "annotations": "masks",
                     "audience": "researcher",
+                    "literature_scope": "local",
                 },
             )
             http.post.side_effect = [
@@ -1156,7 +1157,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             self.assertFalse(corrected.context["field_errors"])
             http.return_value.__aenter__.return_value.post.assert_awaited_once_with(
                 f"{settings.KNOWLEDGE_URL}/recommend",
-                json={**choices, "lang": "en"},
+                json={**choices, "lang": "en", "literature_scope": "local"},
                 headers={"Prefer": "respond-async"},
             )
             retrieve.assert_called_once_with(self.alpha, self.member, base.pk, question)
