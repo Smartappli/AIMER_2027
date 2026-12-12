@@ -25,6 +25,8 @@ Use **Federated training** for native Flower segmentation with a timm ResNet-18 
 
 ## Operator setup
 
+Before enrollment, run `python -m workshop_ml.secure_round plan` in the imaging environment. It counts federated U-Net ResNet-18 parameters from their shapes and queries the installed helper. Standard output reports tensor, coordinate and block counts and the bytes per encrypted contribution, weighted sum and decryption share. A single contribution and the sum have the same size. For a known coordinate count, run `aimer-fhe profile 16385` directly. This offline estimate covers protocol files. Budget separately for temporary copies, keys and transport.
+
 1. Deploy the workshop imaging image, which includes `aimer-fhe`. For a native build, use Go 1.27.5 in `imaging/secureagg` and run the commands below. Set `AIMER_FHE_BIN` to the absolute binary path if it is outside the service PATH. Each hospital creates its own signing identity once on its reviewer machine. Protect the private directory and authenticate the public keys and policy digests outside the exchange.
 
 ```sh
@@ -86,4 +88,4 @@ The BGV circuit in Lattigo uses bounded fixed-point inputs (absolute value at mo
 
 TLS authenticates the coordinator. The encrypted integration test uses a conventional test certificate. A hospital seeking post-quantum protection for the channel must verify its negotiated transport and the storage used for the reviewer exchange separately.
 
-[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.3.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

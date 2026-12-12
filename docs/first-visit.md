@@ -6,6 +6,8 @@ With a workspace member account and a browser, you can practise counting cells w
 
 ## 1. Find your workspace
 
+In the workshop and catalogue, press Tab to reveal **Skip to main content**, then Enter to move past the header. The next Tab reaches a control in the main content. Each language appears under its own name in the language menu.
+
 Open the address in your invitation, sign in and choose your language. Check the institution or team name at the top of the page before you start. Each workspace (also called a *tenant*) has its own members, permissions and jobs. If you are waiting for an account, you can still explore the owner and member views in the [illustrated tour](index.html).
 
 ## 2. Choose what you want to measure

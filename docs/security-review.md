@@ -16,6 +16,24 @@
 | Internal catalogue and generator requests inherited proxy settings from the process environment. | Django now connects directly to the configured knowledge origin for searches and blinded panels. The Ollama client connects directly to its configured origin. A call to `generate()` with its default eight-second read timeout has a ten-second total deadline. RAG ranking supplies its own timeout. CAG requests a 25-second read timeout and the enclosing CAG step allows at most 25 seconds. |
 | A Qdrant interruption discarded usable local evidence and could make retrieval availability unclear. | Interactive searches expose vector availability and retain lexical and available graph results. Blinded panels reject a topical comparison when a vector branch failed. The retrieval benchmark propagates the failure. |
 
+## HTTP caching of private responses
+
+The hospital dashboard lists members and invitations. The portal adds `Cache-Control: no-store, private` among its cache directives on hospital and team responses, including sign-in redirects and error pages. On the central domain, the same policy covers requests carrying a session cookie or an `Authorization` header and responses setting a session cookie. Django applies these directives after session processing and preserves the `Vary` header. The anonymous central redirect and static files served by Granian keep their own cache policy. [Django 6.1 cache utilities](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+The separate object gateway applies Django’s `never_cache` decorator to signed uploads and streamed downloads. The directive instructs private and shared HTTP caches to forgo storage. Files a user deliberately saves are outside the scope of HTTP caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
+## Portal browser policy
+
+The administration interface, the 3D presenter and the annotation editor load their JavaScript from the portal origin. The editor also starts its worker there. The portal therefore sets `script-src`, `worker-src` and `form-action` to `'self'`. Inline scripts and scripts from other origins are blocked. `base-uri 'none'` prevents a page from redefining its base URL, `object-src 'none'` blocks embedded plug-in content and `frame-ancestors 'none'` prevents another page from framing the portal. This policy leaves styles, images and network connections outside its scope. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django applies this header centrally and preserves the `sandbox` header that the catalogue and private library already set on PDFs. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
+## Production exception reports
+
+With `DEBUG=False`, the portal’s Django exception report records the exception class, the resolved route name when available, and the module, function and line of each traceback frame. These fields help maintainers locate a failure without collecting private search terms, upload names, account details or tokens from the request. Exception messages and local variables can also contain those values. OWASP recommends excluding access tokens and sensitive personal data from logs. [Django 6.1 error reports](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django’s administrator email handler also uses the log message in the subject and body. The portal gives that handler a copy containing a summary. Run `python manage.py test website.test_diagnostics` to check the subject, plain text and optional HTML with synthetic inputs and an in-memory mailbox. Reverse proxies, application servers and external telemetry have separate logging configurations. [Django 6.1 administrator email handler](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 ## Checks and boundaries
 
 - On 8 December, GitHub reported zero open Dependabot alerts. The `uv audit --locked` check found no known vulnerability in the 63 portal packages or the 185 imaging packages audited. It flagged **langchain-community as archived**. The project tests the locked arXiv and PubMed integrations with recorded responses and bounded timeouts. Review the integrations’ maintenance status when updating the lockfiles.

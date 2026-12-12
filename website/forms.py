@@ -30,6 +30,20 @@ class MemberForm(forms.Form):
     )
 
 
+class JobArchiveForm(forms.Form):
+    task = forms.ChoiceField(
+        label=tr("Traitement"),
+        required=False,
+        choices=[("", tr("All tasks")), *ImagingJob.Task.choices, ("aggregate", tr("Agrégation"))],
+    )
+    state = forms.ChoiceField(
+        label=tr("Job status"),
+        required=False,
+        choices=[("", tr("All statuses")), *ImagingJob.State.choices],
+    )
+    job = forms.UUIDField(label=tr("Job identifier (UUID)"), required=False)
+
+
 class LocalTrainingForm(forms.Form):
     compute_preference = forms.ChoiceField(
         choices=ImagingJob.Compute.choices,

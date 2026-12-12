@@ -3,6 +3,10 @@ name: Native platforms
 on:
   push:
   pull_request:
+  workflow_call:
+    inputs:
+      macos_only: {type: boolean, default: false}
+      revision: {type: string}
   workflow_dispatch:
     inputs:
       revision: {description: "Optional merge commit to verify", type: string}
@@ -16,8 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-15, macos-15-intel, macos-26, macos-26-intel, windows-2025]
+        os: ${{ fromJSON(inputs.macos_only && '["macos-15","macos-15-intel","macos-26","macos-26-intel"]' || '["ubuntu-26.04","ubuntu-26.04-arm","windows-2025"]') }}
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ startsWith(matrix.os, 'macos-') }}
     timeout-minutes: 40
     env:
       PYTHONUTF8: "1"

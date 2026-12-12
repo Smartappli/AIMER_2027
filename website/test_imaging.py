@@ -19,10 +19,62 @@ from django.utils import timezone
 from django.utils.translation import gettext, override
 
 from . import jobs, storage
-from .models import ImagingJob, TenantActivity
+from .models import ImagingJob, KnowledgeBase, TenantActivity
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
+
+
+class LiteratureRenderingTests(SimpleTestCase):
+    def render_source(self, **fields):
+        source = {"source": "pubmed", "status": "ok", "publications": [], **fields}
+        with override("en"):
+            return render_to_string(
+                "website/evidence_public.html", {"answer": {"literature": [source]}}
+            )
+
+    def test_preview_counts_only_displayed_publications_and_preserves_legacy_results(self):
+        paper = {"title": "Polyp study", "url": "https://pubmed.ncbi.nlm.nih.gov/123/"}
+        for count in (0, 1, 4):
+            with self.subTest(count=count):
+                html = self.render_source(limit=4, publications=[paper] * count)
+                self.assertIn(f"Publications displayed · {count} · Limit per source · 4", html)
+                self.assertEqual(html.count(paper["url"]), count)
+                self.assertEqual("no publications to show in this selection" in html, count == 0)
+        legacy = self.render_source(publications=[paper])
+        self.assertIn(paper["url"], legacy)
+        self.assertNotIn("Limit per source", legacy)
+        self.assertNotIn("Search strategy", legacy)
+        self.assertNotIn("?term=", legacy)
+
+    def test_search_attempts_retain_order_filters_and_report_failures_without_a_count(self):
+        initial = {"strategy": "precise", "query": "polyp AND colon", "status": "ok", "count": 0}
+        broadened = {"strategy": "broadened", "query": "polyp OR colon", "status": "unavailable"}
+        html = self.render_source(
+            source="openalex",
+            status="unavailable",
+            limit=4,
+            attempts=[{**initial, "filters": ["type:article"]}, broadened],
+        )
+        self.assertLess(html.index("Initial search"), html.index("Broadened search"))
+        for text in (
+            "polyp AND colon",
+            "type:article",
+            "polyp OR colon",
+            "Publications retained · 0",
+            "No response was available for this search.",
+        ):
+            self.assertIn(text, html)
+        self.assertNotIn("Publications displayed", html)
+        self.assertNotIn("?term=", html)
+        busy = self.render_source(status="busy", attempts=[{**broadened, "status": "busy"}])
+        self.assertIn("Skipped because the source was busy.", busy)
+        self.assertNotIn("Publications retained", busy)
+        self.assertNotIn("?term=", busy)
+        local = self.render_source(status="local_only")
+        self.assertIn("only in the local catalogue", local)
+        self.assertNotIn("Search strategy", local)
+        self.assertNotIn("Publications displayed", local)
 
 
 class StudyCellRenderingTests(SimpleTestCase):
@@ -117,6 +169,7 @@ class StudyCellRenderingTests(SimpleTestCase):
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
     def test_cold_public_synthesis_resumes_for_the_original_hospital_and_account(self):
+        pubmed_url = 'https://pubmed.ncbi.nlm.nih.gov/?term=%22polyp%22%5BTitle%2FAbstract%5D'
         response = httpx.Response(
             200,
             request=httpx.Request("POST", "http://knowledge/recommend"),
@@ -125,6 +178,23 @@ class WorkshopTests(HospitalFixtures):
                 "generation_status": "warming",
                 "catalog_status": "ok",
                 "guidance": "Retrieved bibliography",
+                "literature": [
+                    {
+                        "source": "pubmed",
+                        "status": "ok",
+                        "limit": 4,
+                        "publications": [],
+                        "attempts": [
+                            {
+                                "strategy": "precise",
+                                "query": '"polyp"[Title/Abstract]',
+                                "filters": [],
+                                "status": "ok",
+                                "count": 0,
+                            }
+                        ],
+                    }
+                ],
                 "metric_comparisons": [
                     {
                         "title": "Study",
@@ -161,6 +231,7 @@ class WorkshopTests(HospitalFixtures):
             self.assertNotIn("profile", client.post.await_args.kwargs["json"])
             self.assertEqual(client.post.await_args.kwargs["headers"], {"Prefer": "respond-async"})
             self.assertContains(first, "Retrieved bibliography")
+            self.assertContains(first, f'href="{pubmed_url}" rel="noreferrer"')
             self.assertContains(first, 'id="metric-comparisons-title"')
             self.assertContains(first, "generation-retry.js")
             ticket = {"ticket": first.context["generation_ticket"]}
@@ -196,6 +267,8 @@ class WorkshopTests(HospitalFixtures):
             )
             final = self.owner.post(url, ticket)
             self.assertContains(final, 'data-generation-status="no_selection"')
+            self.assertContains(final, f'href="{pubmed_url}" rel="noreferrer"')
+            self.assertNotContains(final, body["q"])
             self.assertContains(final, 'id="metric-comparisons-title"')
             self.assertNotContains(final, 'id="generation-retry"')
             self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])
@@ -750,6 +823,10 @@ class WorkshopTests(HospitalFixtures):
                 "/modeles/", {"goal": "segmentation", "profile": upload}, HTTP_ACCEPT_LANGUAGE="en"
             )
             self.assertContains(result, "Width × height")
+            self.assertContains(result, "Profiled images · 3")
+            self.assertContains(
+                result, "Annotation coverage for the selected task · Pixel masks · 2 / 3"
+            )
             self.assertContains(result, "Identify the labelled subset")
             self.assertContains(result, "This profile does not compare patient pseudonyms")
             self.assertContains(result, path + "#page=2")
@@ -772,15 +849,175 @@ class WorkshopTests(HospitalFixtures):
             self.assertEqual(member.get(path).content, b"%PDF-example")
             inline = member.get(path + "?view=1")
             self.assertEqual(inline.content, pdf)
+            self.assertEqual(inline["Content-Security-Policy"], "sandbox")
             self.assertEqual(inline["Content-Disposition"], f'inline; filename="{digest}.pdf"')
             self.assertEqual(member.get("/modeles/articles/invalid.pdf").status_code, 404)
             self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(path).status_code, 302)
+            report.update(formats={"2d": 2, "volume": 1, "slide": 0}, misaligned_masks=1)
+            result = member.post(
+                "/modeles/",
+                {
+                    "goal": "segmentation",
+                    "profile": SimpleUploadedFile("mixed.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            for notice in (
+                "Split the dataset by image format",
+                "Check image and mask alignment",
+                "Identify the labelled subset",
+            ):
+                self.assertContains(result, notice)
+            self.assertEqual(
+                sent[-1],
+                {
+                    "goal": "segmentation",
+                    "lang": "en",
+                    "annotations": "masks",
+                    "data_status": "mixed_format",
+                },
+            )
             for raw in (b"{}", b"x" * 4097):
                 result = member.post(
                     "/modeles/", {"profile": SimpleUploadedFile("invalid.json", raw)}
                 )
                 self.assertEqual(result.status_code, 400)
-            self.assertEqual(len(sent), 1)
+            self.assertEqual(len(sent), 2)
+
+    def test_profile_inspection_does_not_start_a_public_or_private_search(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="My research"
+        )
+        report = {
+            "version": 1,
+            "images": 1,
+            "formats": {"2d": 1, "slide": 0, "volume": 0},
+            "dimensions": {"width": [8, 8], "height": [8, 8], "planes": [1, 1]},
+            "annotations": {"masks": 1, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+        }
+        fields = {
+            "base": str(base.pk),
+            "private_query": "unsubmitted private question",
+            "public_query": "unsubmitted public topic",
+            "intent": "inspect",
+        }
+        with (
+            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.imaging_views.workspace_search.retrieve") as retrieve,
+        ):
+            response = member.post(
+                "/modeles/",
+                {
+                    **fields,
+                    "profile": SimpleUploadedFile("local.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            self.assertContains(response, "Profile checked on this portal.")
+            self.assertContains(
+                response, "A private knowledge base also requires a private question."
+            )
+            self.assertEqual(response.context["input_profile"], report)
+            self.assertEqual(response.context["submitted"]["base"], str(base.pk))
+            self.assertNotContains(response, "unsubmitted")
+            self.assertFalse(response.context["generation_ticket"])
+            missing = member.post("/modeles/", fields, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertContains(
+                missing, "Choose an aggregate JSON profile to check.", status_code=400
+            )
+            self.assertEqual(member.get("/modeles/", {"intent": "inspect"}).status_code, 400)
+            self.assertEqual(
+                member.post("/modeles/", {**fields, "intent": "other"}).status_code, 400
+            )
+            http.assert_not_called()
+            retrieve.assert_not_called()
+
+        recommendation = httpx.Response(
+            200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+        )
+        with (
+            patch(
+                "website.imaging_views.httpx.AsyncClient.post", return_value=recommendation
+            ) as call,
+            patch("website.imaging_views.workspace_search.retrieve", return_value={}) as retrieve,
+        ):
+            search = member.post(
+                "/modeles/",
+                {
+                    "base": str(base.pk),
+                    "private_query": "re-entered question",
+                    "profile": SimpleUploadedFile("local.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            self.assertEqual(search.status_code, 200)
+            self.assertFalse(search.context["profile_inspected"])
+            call.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={"lang": "en", "annotations": "masks", "format": "2d", "data_status": "ready"},
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(self.alpha, self.alice, base.pk, "re-entered question")
+
+    def test_profile_errors_identify_the_file_and_keep_only_validated_selections(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="My research"
+        )
+        criteria = {
+            "goal": "classification",
+            "format": "slide",
+            "annotations": "image_labels",
+            "audience": "analyst",
+            "model": "DraftModel",
+            "q": "draft question",
+            "public_query": "draft keywords",
+        }
+        with (
+            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.imaging_views.workspace_search.retrieve") as retrieve,
+        ):
+            for content, extra, message in (
+                (b"x" * 4097, {}, "Choose a profile no larger than 4096 bytes."),
+                (
+                    b'{"unknown":"draft value"}',
+                    {"base": str(base.pk), "private_query": "private question"},
+                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                ),
+            ):
+                with self.subTest(message=message):
+                    response = member.post(
+                        "/modeles/",
+                        {**criteria, **extra, "profile": SimpleUploadedFile("draft.json", content)},
+                        HTTP_ACCEPT_LANGUAGE="en",
+                    )
+                    self.assertContains(response, message, status_code=400)
+                    self.assertContains(
+                        response,
+                        'aria-describedby="profile-error profile-help" aria-invalid="true" autofocus',
+                        status_code=400,
+                    )
+                    for key in ("goal", "format", "annotations", "audience"):
+                        self.assertContains(
+                            response, f'value="{criteria[key]}" selected', status_code=400
+                        )
+                    if extra:
+                        self.assertContains(
+                            response, f'value="{base.pk}" selected', status_code=400
+                        )
+                    for text in (
+                        "DraftModel",
+                        "draft.json",
+                        "draft question",
+                        "draft keywords",
+                        "draft value",
+                        "private question",
+                    ):
+                        self.assertNotContains(response, text, status_code=400)
+            http.assert_not_called()
+            retrieve.assert_not_called()
 
     def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
         member = self.login(self.alice, self.alpha_domain.domain)
@@ -821,6 +1058,13 @@ class WorkshopTests(HospitalFixtures):
             side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
         ):
             result = post_profile()
+            self.assertContains(result, "Training images · 3")
+            self.assertContains(
+                result, "Annotation coverage for the selected task · Pixel masks · 3 / 3"
+            )
+            self.assertNotContains(result, "Identify the labelled subset")
+            self.assertNotContains(result, "Check image and mask alignment")
+            self.assertNotContains(result, "Split the dataset by image format")
             self.assertContains(result, "Training / Test · 1")
             self.assertContains(result, "Review the shared pseudonyms locally")
             self.assertContains(result, "Some cases lack a pseudonym")
@@ -878,7 +1122,13 @@ class WorkshopTests(HospitalFixtures):
                     ]
                 },
             ):
-                self.assertEqual(member.post("/modeles/", payload).status_code, 400)
+                response = member.post("/modeles/", payload, HTTP_ACCEPT_LANGUAGE="en")
+                if "data_status" in payload:
+                    self.assertContains(response, "Use research descriptors", status_code=400)
+                else:
+                    self.assertContains(
+                        response, "Choose a single aggregate JSON profile file.", status_code=400
+                    )
             http.assert_not_called()
 
     def test_storage_and_idempotent_initialization(self):

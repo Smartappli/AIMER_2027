@@ -73,6 +73,59 @@ class HospitalFixtures(TestCase):
 
 
 class TenantInterfaceTests(HospitalFixtures):
+    def test_tenant_pages_redirects_and_errors_disallow_cache_storage(self):
+        guest = Browser(HTTP_HOST=self.alpha_domain.domain)
+        self.alpha.add_user(self.member)
+        member = self.login(self.member, self.alpha_domain.domain)
+        dashboard = member.get("/")
+        self.assertIn("Cookie", dashboard["Vary"].split(", "))
+        for response, status in (
+            (dashboard, 200),
+            (guest.get("/"), 302),
+            (member.get("/activity/"), 403),
+            (member.get("/missing/"), 404),
+        ):
+            with self.subTest(status=status):
+                self.assertEqual(response.status_code, status)
+                self.assertLessEqual(
+                    {"private", "no-store"}, set(response["Cache-Control"].split(", "))
+                )
+        with override_settings(SECURE_SSL_REDIRECT=True):
+            https_redirect = Browser(HTTP_HOST=self.alpha_domain.domain).get("/")
+        self.assertEqual(https_redirect.status_code, 301)
+        self.assertIn("no-store", https_redirect["Cache-Control"].split(", "))
+
+    def test_central_redirect_cache_depends_on_credentials(self):
+        public = Browser(HTTP_HOST="localhost")
+        anonymous = public.get("/")
+        self.assertRedirects(anonymous, "/admin/", fetch_redirect_response=False)
+        self.assertNotIn("no-store", anonymous.get("Cache-Control", ""))
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        for response in (public.get("/", HTTP_AUTHORIZATION="Bearer synthetic"), admin.get("/")):
+            self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
+            self.assertIn("no-store", response["Cache-Control"].split(", "))
+
+    def test_browser_policy_on_public_admin_and_tenant_editor(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        portal = self.login(self.alice, self.alpha_domain.domain)
+        expected = {
+            "base-uri 'none'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+            "object-src 'none'",
+            "script-src 'self'",
+            "worker-src 'self'",
+        }
+        for browser, path in (
+            (admin, "/admin/website/client/add/"),
+            (portal, "/workshop/annotate/"),
+        ):
+            with self.subTest(path=path):
+                response = browser.get(path)
+                self.assertEqual(response.status_code, 200)
+                directives = response.headers["Content-Security-Policy"].split(";")
+                self.assertEqual({value.strip() for value in directives}, expected)
+
     def test_public_admin_creates_an_account_and_a_routable_tenant(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         self.assertEqual(admin.get("/admin/website/client/add/").status_code, 200)

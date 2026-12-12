@@ -32,6 +32,44 @@
         </table>
     </div>
     <h2>{% translate "Model cards" %}</h2>
-    <ul class="roster">{% for job in jobs %}<li><div><a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a><small>{{ job.get_state_display }} · {{ job.review_policy }}</small>
-        {% for site, item in job.review.sites.items %}{% if item.reasons %}<p>{{ site }} · {{ item.reasons|join:", " }}</p>{% endif %}{% endfor %}</div></li>{% endfor %}</ul>
+    <ul class="roster">
+        {% for job, votes, reasons in cards %}
+            <li id="review-{{ job.pk }}"><div>
+                <a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a>
+                <small>{% if job.review.decision == 'approved' %}{% translate "Approved for release" %}{% else %}{{ job.get_state_display }}{% endif %} · {{ job.review_policy }}</small>
+                <dl>
+                    <dt>{% translate "Job created" %}</dt>
+                    <dd><time datetime="{{ job.created|date:'c' }}">{{ job.created|date:"SHORT_DATETIME_FORMAT" }} {{ job.created|date:"T" }}</time></dd>
+                    <dt>{% translate "Review decision recorded" %}</dt>
+                    <dd>
+                        {% if job.review_recorded_at %}
+                            <time datetime="{{ job.review_recorded_at|date:'c' }}">{{ job.review_recorded_at|date:"SHORT_DATETIME_FORMAT" }} {{ job.review_recorded_at|date:"T" }}</time>
+                        {% else %}{{ unavailable }}{% endif %}
+                    </dd>
+                </dl>
+                <p>{% translate "Holdout warnings" %}</p>
+                <ul>
+                    {% for vote in votes %}
+                        <li><strong>{% if vote.confirmed %}{% translate "Quorum reached" %}{% else %}{% translate "Below quorum" %}{% endif %}</strong>
+                            · {{ vote.metric }} · {% translate "Hospital votes (recorded / required)" %} {{ vote.sites|length }} / {{ vote.quorum }} ·
+                            {{ vote.sites|join:", " }}</li>
+                    {% empty %}<li>{% translate "This report lists no holdout warning votes." %}</li>{% endfor %}
+                </ul>
+                {% for site, code, label in reasons %}
+                    <p>{{ site }} · {% if label %}{% translate label %} {% endif %}<code>{{ code }}</code></p>
+                {% endfor %}
+                {% if job.state == "quarantine" %}
+                    <p>{% translate "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review." %}</p>
+                    {% if job.quarantine_acknowledged_at %}
+                        <p>{% blocktranslate with date=job.quarantine_acknowledged_at|date:"SHORT_DATETIME_FORMAT" %}Quarantine acknowledged on {{ date }}.{% endblocktranslate %}</p>
+                    {% else %}
+                        <form method="post" action="{% url 'website:acknowledge-quarantine' job.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">{% translate "Acknowledge quarantine" %}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div></li>
+        {% endfor %}
+    </ul>
 {% endblock %}

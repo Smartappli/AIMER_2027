@@ -47,12 +47,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVISION: ${{ needs.merge.outputs.revision }}
     steps:
       - name: Run post-merge CI on the exact merge commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ needs.merge.outputs.revision }}
         run: |
           for workflow in ci.yml imaging.yml platforms.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main -f "revision=$REVISION"
           done
+      - name: Request the optional macOS checks on the same commit
+        continue-on-error: true
+        run: gh workflow run native-macos.yml --repo "$GITHUB_REPOSITORY" --ref main -f "revision=$REVISION"

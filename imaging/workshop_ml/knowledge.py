@@ -146,11 +146,7 @@ async def retrieve_public(descriptors):
         if isinstance(result, asyncio.CancelledError):
             raise result
         if isinstance(result, Exception):
-            external[index] = {
-                "source": providers[index].source,
-                "status": "unavailable",
-                "publications": [],
-            }
+            external[index] = agents.empty_discovery(providers[index].source, "unavailable")
     if isinstance(local, (psycopg.Error, httpx.HTTPError, CatalogUnavailable)):
         local_status, matches = "unavailable", []
         diagnostics = {"graph_status": "unavailable", "vector_status": "unavailable"}

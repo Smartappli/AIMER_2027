@@ -4,6 +4,8 @@
 
 Un masque indique quels pixels appartiennent à la région qui vous intéresse. Un cadre de comptage situe un objet dans l’image. Vous pouvez dessiner les deux sur la même image. Connectez-vous à l’espace concerné et ouvrez **Annoter une image** sur le tableau de bord. Le propriétaire peut également y accéder depuis l’atelier d’imagerie.
 
+**Relire un contour.** Réglez l’**Opacité du masque** de 0 à 100 % pour examiner les pixels sous le masque accepté. La proposition jaune et les cadres de comptage gardent leur visibilité. Chaque nouvelle image s’ouvre à 52 %. L’export PNG utilise toujours les pixels du masque. [Réglages des calques de labels dans napari](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Ouvrir une image sur cet appareil"]
@@ -16,6 +18,14 @@ flowchart TD
     I --> C["Tracer un cadre par objet"]
     C --> Y["Exporter les cadres au format texte YOLO"]
 ```
+
+## Comparer deux masques sur la même image
+
+Ouvrez l’image et le masque de travail, dépliez **Comparer deux masques**, puis sélectionnez un second PNG opaque en niveaux de gris aux mêmes dimensions. Vérifiez que les masques proviennent de la même image et suivent la même orientation. La comparaison reprend le premier plan du masque tel qu’il serait exporté et les pixels de gris strictement positif du second masque. Elle compte les pixels de chaque premier plan, ceux qui sont communs et ceux qui appartiennent à un seul masque. Après une retouche, choisissez **Recalculer la comparaison**. Ouvrir une nouvelle image efface la comparaison.
+
+Pour un masque 16 bits, appliquez la règle de premier plan dans sa profondeur d’origine et enregistrez un PNG 8 bits de valeurs 0 et 255 avant de l’ouvrir ou de le comparer. Une réduction à 8 bits avant binarisation peut arrondir de petites valeurs positives à zéro.
+
+Le coefficient de Dice vaut deux fois le nombre de pixels communs divisé par la somme des effectifs des deux premiers plans. Pour deux masques de deux pixels chacun partageant un pixel, le Dice vaut 0,5. Si les deux masques sont vides, le dénominateur est nul et le résultat est affiché comme indéfini. Le Dice mesure le recouvrement sur cette grille. Pour interpréter un désaccord, examinez l’image source et la consigne d’annotation. L’affichage à trois décimales au maximum utilise <0,001 et >0,999 lorsque l’arrondi masquerait la différence avec zéro ou un. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
 ## Exercice avec trois objets fictifs
 
@@ -40,7 +50,9 @@ La conversion conserve la grille de la coupe et produit un aperçu RVB 8 bits. P
 
 ## Comment interpréter une annotation
 
-- **Pinceau ou zone continue ?** Préférez le pinceau pour un contour irrégulier ou deux tissus voisins de luminosité semblable. L’outil assisté compare la luminosité de chaque pixel à celle du point choisi et suit les voisins de haut, bas, gauche et droite. Le résultat dépend du point, du réglage d’affichage et de la tolérance. Relisez le contour avant de l’utiliser comme annotation d’entraînement.
+Le masque conserve les pixels de chaque trait quand vous changez d’outil ou annulez un trait ultérieur. Au bord du pinceau et de la gomme, un pixel peut être partiellement couvert. L’éditeur redessine le point initial puis chaque segment du geste dans le même ordre pour reproduire cette couverture. [W3C, composition des pixels](https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators)
+
+- **Pinceau ou zone continue ?** Préférez le pinceau pour un contour irrégulier ou deux tissus voisins de luminosité semblable. L’outil assisté compare la luminosité de chaque pixel à celle du point choisi et suit les voisins de haut, bas, gauche et droite. Le résultat dépend du point choisi, des intensités du PNG source et de la tolérance. Relisez le contour avant de l’utiliser comme annotation d’entraînement.
 - **Au clavier**, appuyez sur Tab jusqu’à sélectionner l’image. Déplacez-vous d’un pixel avec les flèches et appuyez sur Espace pour peindre, effacer ou choisir un point. Pour tracer un cadre, utilisez Espace sur le premier coin, puis sur le coin opposé.
 - **Format de comptage** — chaque ligne YOLO contient `class x_center y_center width height`, avec des coordonnées relatives aux dimensions de l’image. Tous les cadres utilisent la classe `0`. Un fichier vide correspond à zéro objet annoté. Déclarez cette classe dans le jeu de données et séparez images, masques et cadres. [Préparer un jeu d’entraînement](federation.md) · [Évaluer un résultat](model-validation.md)
 
@@ -49,3 +61,7 @@ La conversion conserve la grille de la coupe et produit un aperçu RVB 8 bits. P
 Ouvrez la même image PNG, puis choisissez **Ouvrir des cadres de comptage YOLO** et son fichier de libellés (8 Mio maximum). Chaque ligne valide correspond à un cadre sur l’image courante. Vérifiez ensemble l’image et le nom du fichier, car le texte ne contient aucun identifiant d’image. L’import remplace tous les cadres en une modification annulable et conserve le masque. Un fichier vide efface les cadres. Si une ligne est invalide, l’éditeur indique son numéro et conserve les cadres existants.
 
 Les coordonnées suivent le format de détection Ultralytics. L’éditeur utilise la classe de comptage unique `0` et conserve les coordonnées normalisées des cadres importés lors d’un nouvel export. [Format des jeux de détection Ultralytics](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Corriger un cadre de comptage
+
+Saisissez le numéro du cadre dans l’ordre d’export, à partir de 1. Le cadre sélectionné apparaît en pointillés noirs et blancs au-dessus des cadres qui le chevauchent. Choisissez **Supprimer le cadre sélectionné** pour retirer cette ligne. **Annuler la dernière modification** la rétablit à sa position initiale. Les autres cadres conservent leurs coordonnées et leur ordre. Le masque se corrige séparément. CVAT propose aussi de supprimer un objet depuis son panneau latéral. [Panneau des objets de CVAT](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)
