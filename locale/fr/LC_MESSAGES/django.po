@@ -572,11 +572,11 @@ msgstr "Examiner un comptage synthétique"
 msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 msgstr "Chaque disque est un objet annoté. La croix représente le fond. Un cadre signale une détection au seuil de confiance choisi."
 
-msgid "Synthetic field and detection scores (%)"
-msgstr "Champ synthétique et scores de détection (%)"
+msgid "Synthetic field and detection scores"
+msgstr "Champ synthétique et scores de détection"
 
-msgid "Confidence threshold (%)"
-msgstr "Seuil de confiance (%)"
+msgid "Confidence threshold"
+msgstr "Seuil de confiance"
 
 msgid "Update detections"
 msgstr "Actualiser les détections"
@@ -1875,3 +1875,27 @@ msgstr "Relancez la recherche plus tard pour consulter les résultats actualisé
 
 msgid "The displayed results are up to date."
 msgstr "Les résultats affichés sont à jour."
+
+msgid "Box an object by clicking or tapping two corners"
+msgstr "Encadrer un objet en cliquant ou en touchant deux coins"
+
+msgid "Choose the first corner."
+msgstr "Choisissez le premier coin."
+
+msgid "Choose the opposite corner or cancel the box."
+msgstr "Choisissez le coin opposé ou annulez le cadre."
+
+msgid "Cancel this box"
+msgstr "Annuler ce cadre"
+
+msgid "Annotated object"
+msgstr "Objet annoté"
+
+msgid "Background"
+msgstr "Arrière-plan"
+
+msgid "Detected"
+msgstr "Détecté"
+
+msgid "Not detected"
+msgstr "Non détecté"

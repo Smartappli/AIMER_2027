@@ -12,11 +12,16 @@
         {% if step == "count" %}
             <h2>{% translate "Inspect a synthetic count" %}</h2>
             <p>{% translate "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold." %}</p>
-            <table class="phantom"><caption>{% translate "Synthetic field and detection scores (%)" %}</caption>
-                <tbody>{% for row in field %}<tr>{% for cell in row %}<td {% if cell and cell.0 >= threshold %}class="detected"{% endif %}>{% if cell %}{% if cell.1 %}●{% else %}×{% endif %} {{ cell.0 }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            <table class="phantom"><caption>{% translate "Synthetic field and detection scores" %} (%)</caption>
+                <tbody>{% for row in field %}<tr>{% for cell in row %}
+                    <td {% if cell and cell.0 >= threshold %}class="detected"{% endif %}>{% if cell %}
+                        <span aria-hidden="true">{% if cell.1 %}●{% else %}×{% endif %}</span>
+                        <span class="visually-hidden">{% if cell.1 %}{% translate "Annotated object" %}{% else %}{% translate "Background" %}{% endif %} · {% if cell.0 >= threshold %}{% translate "Detected" %}{% else %}{% translate "Not detected" %}{% endif %}</span>
+                        {{ cell.0 }}
+                    {% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
             </table>
             <form method="post" class="stack">{% csrf_token %}
-                <label>{% translate "Confidence threshold (%)" %}<select name="threshold">{% for t in thresholds %}<option {% if t == threshold %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+                <label>{% translate "Confidence threshold" %} (%)<select name="threshold">{% for t in thresholds %}<option {% if t == threshold %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
                 <button type="submit">{% translate "Update detections" %}</button>
             </form>
             <p>{% translate "Annotated objects" %} {{ truth }} · {% translate "Detections" %} {{ detections }} · {% translate "False positives" %} {{ false }}</p>

@@ -4,6 +4,7 @@ import asyncio
 import base64
 import csv
 import json
+import math
 import os
 import re
 import secrets
@@ -847,6 +848,79 @@ class WorkshopBrowserTests(TransactionTestCase):
         dismiss = False
         await self.check_annotation_file_race(page, png)
         await self.check_single_box_removal(page, png)
+        async with await page.context.browser.new_context(
+            storage_state=await page.context.storage_state(), has_touch=True, locale="fr"
+        ) as touch_context:
+            touch_page = await touch_context.new_page()
+            await touch_page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+            await self.check_box_corners(touch_page)
+
+    async def check_box_corners(self, page):
+        tool = page.locator("#annotation-tool")
+        canvas = page.locator("#annotation canvas")
+        status = page.locator("#annotation-corner-status")
+        cancel = page.locator("#annotation-cancel-box")
+        count = page.locator("#annotation-count")
+        boxes = page.locator("#annotation-boxes")
+        first = {"x": 20, "y": 17}
+        opposite = {"x": 52, "y": 38}
+
+        async def screen_point(pixel):
+            await canvas.scroll_into_view_if_needed()
+            bounds = await canvas.bounding_box()
+            # Chrome reports integer click positions. Pick a screen pixel inside the
+            # same image pixel even after the corner controls move the canvas.
+            return (
+                math.ceil(bounds["x"] + pixel["x"] * bounds["width"] / 192),
+                math.ceil(bounds["y"] + pixel["y"] * bounds["height"] / 128),
+            )
+
+        async def export_box():
+            async with page.expect_download() as downloading:
+                await boxes.click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        page.on("dialog", lambda dialog: dialog.accept())
+        await page.locator("#annotation-sample").click()
+        await tool.select_option("box")
+        await page.mouse.move(*await screen_point(first))
+        await page.mouse.down()
+        await page.mouse.move(*await screen_point(opposite))
+        await page.mouse.up()
+        await expect(count).to_have_text("1")
+        dragged = await export_box()
+        await page.locator("#annotation-undo").click()
+
+        await tool.select_option("box-corners")
+        for action in (page.mouse.click, page.touchscreen.tap):
+            await action(*await screen_point(first))
+            await expect(count).to_have_text("0")
+            await expect(status).to_contain_text("coin opposé")
+            await expect(boxes).to_be_disabled()
+            await action(*await screen_point(opposite))
+            await expect(count).to_have_text("1")
+            self.assertEqual(await export_box(), dragged)
+            await page.locator("#annotation-undo").click()
+
+        # A partial box can be cancelled by touch, by Escape, or by changing image.
+        await canvas.tap(position=first)
+        await cancel.tap()
+        await expect(canvas).to_be_focused()
+        await canvas.tap(position=first)
+        await canvas.press("Escape")
+        await expect(cancel).to_be_disabled()
+        await canvas.click(position=first)
+        await page.locator("#annotation-sample").click()
+        await expect(count).to_have_text("0")
+        await expect(status).to_contain_text("premier coin")
+
+        # Finishing a pointer-started box with Space preserves a single image pixel.
+        await canvas.tap(position=first)
+        await canvas.press("Space")
+        await expect(count).to_have_text("1")
+        _, _, _, width, height = (await export_box()).split()
+        self.assertAlmostEqual(float(width), 1 / 192)
+        self.assertAlmostEqual(float(height), 1 / 128)
 
     async def check_single_box_removal(self, page, png):
         async def export(control):
