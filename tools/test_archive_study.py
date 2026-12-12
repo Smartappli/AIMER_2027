@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.archive_cohort import build_cohort
 from tools.archive_migration import run_study
@@ -54,6 +55,49 @@ class ArchiveStudyTests(unittest.TestCase):
         inconsistent["rows"][0]["recovery"]["baseline"]["outcome"] = "revoked"
         with self.assertRaises(ValueError):
             aggregate([report, inconsistent])
+
+    def test_exact_budget_preserves_each_named_record_across_both_withdrawals(self):
+        manifest = json.loads((self.corpus / "manifest.json").read_bytes())
+        largest_size = max(row["size"] for row in manifest["records"])
+        largest = [row for row in manifest["records"] if row["size"] == largest_size]
+        required = {row["key"] for row in largest}
+        cost = sum((self.corpus / row["file"]).stat().st_size for row in largest)
+        report = run_study(self.corpus, cost, required_ids=iter(required))
+        summary, _ = aggregate([report])
+        self.assertEqual(summary["required_ids"], sorted(required))
+        self.assertEqual(summary["required_rewrite_bytes"], cost)
+        self.assertEqual(
+            summary["single_revocation_frontier"][0],
+            {"guaranteed_objects": 4, "minimum_bytes": cost},
+        )
+        self.assertEqual(
+            summary["strategies"]["budgeted"]["migration"]["counts_per_run"]["bytes_written"],
+            cost,
+        )
+        budgeted = [row for row in report["rows"] if row["strategy"] == "budgeted"]
+        restored = [
+            {row["key"] for row in budgeted if row["recovery"][phase]["outcome"] == "exact"}
+            for phase in ("revoke_v1", "revoke_v2")
+        ]
+        self.assertEqual([len(keys) for keys in restored], [4, 4])
+        self.assertEqual(restored[0] & restored[1], required)
+
+        with patch("tools.archive_migration.migrate") as migrate:
+            with self.assertRaisesRegex(ValueError, "exceeding"):
+                run_study(self.corpus, cost - 1, required_ids=required)
+            migrate.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "Incompatible required"):
+            aggregate([report, {**report, "required_ids": []}])
+
+        # Preserve the totals while exchanging a required recovery for another record.
+        original = next(row for row in budgeted if row["key"] in required)
+        substitute = next(
+            row for row in budgeted if row["recovery"]["revoke_v1"]["outcome"] == "revoked"
+        )
+        original["recovery"]["revoke_v1"]["outcome"] = "revoked"
+        substitute["recovery"]["revoke_v1"]["outcome"] = "exact"
+        with self.assertRaisesRegex(ValueError, "Required object.*not restored"):
+            aggregate([report])
 
     def test_inventory_must_match_the_authenticated_key_version(self):
         path = self.corpus / "manifest.json"

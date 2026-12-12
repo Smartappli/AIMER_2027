@@ -8,6 +8,7 @@ import os
 import platform
 import subprocess
 import sys
+from collections.abc import Iterable
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
@@ -23,7 +24,7 @@ from django.core.management import call_command
 
 from website import envelope, record_keys
 
-from .archive_budget import plan_single_revocation
+from .archive_budget import normalize_required_ids, plan_single_revocation
 from .archive_cohort import study_keys
 
 # Four treatments: balance position and immediate predecessor in every block of four.
@@ -248,7 +249,9 @@ def reader_source_hashes():
     return hashes
 
 
-def run_study(corpus: Path, budget_bytes: int | None = None) -> dict:
+def run_study(
+    corpus: Path, budget_bytes: int | None = None, *, required_ids: Iterable[str] = ()
+) -> dict:
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "AIMER2027.settings")
     django.setup()
     root = corpus.resolve(strict=True)
@@ -262,6 +265,7 @@ def run_study(corpus: Path, budget_bytes: int | None = None) -> dict:
         raise ValueError("Invalid archive corpus manifest")
     if budget_bytes is not None and (type(budget_bytes) is not int or budget_bytes < 0):
         raise ValueError("The rewrite budget must be a nonnegative integer")
+    required = normalize_required_ids(required_ids)
     inventory, rows = [], []
     initial_objects, seen_files = {}, set()
     with TemporaryDirectory() as registry:
@@ -287,7 +291,7 @@ def run_study(corpus: Path, budget_bytes: int | None = None) -> dict:
         if budget_bytes is None:
             budget_bytes = selective_cost
         start = perf_counter_ns()
-        selected = plan_single_revocation(items, budget_bytes)
+        selected = plan_single_revocation(items, budget_bytes, required_ids=required)
         planning_elapsed = perf_counter_ns() - start
         if not selected.issubset(initial_objects):
             raise ValueError("The allocation references keys outside the inventory")
@@ -304,6 +308,12 @@ def run_study(corpus: Path, budget_bytes: int | None = None) -> dict:
                     scenario: recovery(store, record, final_version, registry, revoked)
                     for scenario, revoked in KEY_STATES.items()
                 }
+                if strategy == "budgeted" and key in required:
+                    for scenario in ("revoke_v1", "revoke_v2"):
+                        if results[scenario]["outcome"] != "exact":
+                            raise ValueError(
+                                f"Required object {key} was not restored in {scenario}"
+                            )
                 rows.append(
                     {
                         "key": key,
@@ -327,6 +337,7 @@ def run_study(corpus: Path, budget_bytes: int | None = None) -> dict:
         "writer": manifest["writer"],
         "manifest_sha256": digest(manifest_data),
         "budget_bytes": budget_bytes,
+        "required_ids": sorted(required),
         "selective_cost_bytes": selective_cost,
         "planning_elapsed_ns": planning_elapsed,
         "environment": {
@@ -354,10 +365,17 @@ def main():
     parser.add_argument(
         "--budget-bytes", type=int, help="Maximum object bytes rewritten by the budgeted strategy"
     )
+    parser.add_argument(
+        "--require-record",
+        action="append",
+        default=[],
+        metavar="ID",
+        help="Object key that must survive either single revocation (repeat for multiple records)",
+    )
     args = parser.parse_args()
     if args.output.exists() and args.output.resolve().is_relative_to(args.corpus.resolve()):
         parser.error("Choose an output path that does not overwrite a corpus file")
-    report = run_study(args.corpus, args.budget_bytes)
+    report = run_study(args.corpus, args.budget_bytes, required_ids=args.require_record)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

@@ -22,3 +22,20 @@ Le plafond est fixé à 8 728 296 octets réécrits, comme dans l’étude d
 Après réservation, si une génération compte encore `n` dossiers sans protection et qu’on tolère au plus `L` pertes, il suffit d’en resceller les `max(0, n − L)` moins coûteux. L’énumération de tous les sous-ensembles sur de petits inventaires permet de vérifier indépendamment le calcul. [Planificateur](../../tools/archive_budget.py) · [Tests par énumération](../../tools/test_archive_budget.py)
 
 Le critère principal est la restitution exacte des **quatre dossiers désignés** après le retrait de `v1` seule puis, dans un scénario distinct, de `v2` seule. Pour chaque objet relu par l’application, le banc d’essai vérifie la taille du contenu et son empreinte SHA-256. À corpus et plafond identiques, on compare les plans avec et sans dossiers imposés sur les octets effectivement écrits, le nombre de dossiers restitués dans chaque scénario et le nombre d’identifiants communs. Le modèle donne le même poids à chaque dossier dans le décompte et porte sur la version courante des objets.
+
+## Désigner des dossiers dans le banc d’essai
+
+Depuis la racine du dépôt, sur un corpus préparé, répéter `--require-record` pour chaque identifiant complet. Sous Bash, cette commande utilise la sélection de référence. [Liste des quatre identifiants](../../tools/fixtures/archive_required_records.txt)
+
+```bash
+options=()
+while IFS= read -r dossier; do
+    options+=(--require-record "$dossier")
+done < tools/fixtures/archive_required_records.txt
+python -m tools.archive_migration corpus --budget-bytes 8728296 \
+    "${options[@]}" --output passage-designe.json
+```
+
+Le rapport enregistre les identifiants retenus dans `required_ids`. Si leur coût dépasse le plafond, le calcul indique le nombre d’octets manquants et s’arrête avant la première rotation. Omettre l’option reproduit le calcul initial. L’analyse peut aussi relire les anciens rapports dépourvus de ce champ. Elle refuse de regrouper des répétitions qui imposent des dossiers différents.
+
+Dans le résumé, `required_rewrite_bytes` est le coût des seuls dossiers imposés. Le premier point de `single_revocation_frontier` commence à ce coût. Les lectures du bras sous budget sont contrôlées par identifiant après chaque retrait, de sorte qu’un autre dossier restitué ne peut compenser l’absence d’un dossier demandé. [Exécution](../../tools/archive_migration.py) · [Analyse](../../tools/archive_study_summary.py)

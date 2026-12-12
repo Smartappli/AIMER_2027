@@ -7,8 +7,14 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+if __package__:
+    from .archive_budget import normalize_required_ids
+else:
+    from archive_budget import normalize_required_ids
+
 STRATEGIES = ("retain", "selective", "budgeted", "full")
 SCENARIOS = ("baseline", "revoke_v1", "revoke_v2", "revoke_v1_v2")
+SINGLE_REVOCATIONS = ("revoke_v1", "revoke_v2")
 COUNTERS = (
     "get_public_key",
     "decapsulate",
@@ -21,19 +27,25 @@ COUNTERS = (
 )
 
 
-def single_loss_frontier(inventory):
+def single_loss_frontier(inventory, required_ids=()):
     """Reconstruct the minimum rewrite cost of each guarantee from the verified inventory."""
+    required = normalize_required_ids(required_ids)
+    if required.difference(record["key"] for record in inventory):
+        raise ValueError("A required object is missing from the verified inventory")
     generations = defaultdict(list)
+    cost = 0
     for record in inventory:
-        generations[record["version"]].append(record["bytes_read"])
-    highest_loss = max(map(len, generations.values()))
+        if record["key"] in required:
+            cost += record["bytes_read"]
+        else:
+            generations[record["version"]].append(record["bytes_read"])
+    highest_loss = max(map(len, generations.values()), default=0)
     marginal_bytes = [0] * highest_loss
     for sizes in generations.values():
         for rank, size in enumerate(sorted(sizes), start=1):
             # Buying the next cheapest member reduces this group's maximum loss by one.
             marginal_bytes[len(sizes) - rank] += size
-    frontier = [{"guaranteed_objects": len(inventory) - highest_loss, "minimum_bytes": 0}]
-    cost = 0
+    frontier = [{"guaranteed_objects": len(inventory) - highest_loss, "minimum_bytes": cost}]
     for losses in reversed(range(highest_loss)):
         cost += marginal_bytes[losses]
         frontier.append({"guaranteed_objects": len(inventory) - losses, "minimum_bytes": cost})
@@ -103,8 +115,11 @@ def observations(report):
 
 def aggregate(reports):
     reference = reports[0]
+    required = normalize_required_ids(reference.get("required_ids", ()))
     samples = []
     for repeat, report in enumerate(reports, start=1):
+        if normalize_required_ids(report.get("required_ids", ())) != required:
+            raise ValueError(f"Incompatible required object IDs in run {repeat}")
         if any(
             report[k] != reference[k]
             for k in ("writer", "manifest_sha256", "environment", "budget_bytes")
@@ -115,6 +130,8 @@ def aggregate(reports):
         hashes, rows = observations(report)
         discrete = {
             (r["key"], r["strategy"], r["phase"]): (
+                r["object_index"],
+                r["order"],
                 r["version"],
                 r["size"],
                 r["final_version"],
@@ -144,6 +161,10 @@ def aggregate(reports):
         }
 
     n = len(reference["inventory"])
+    frontier = single_loss_frontier(reference["inventory"], required)
+    feasible = [point for point in frontier if point["minimum_bytes"] <= reference["budget_bytes"]]
+    if not feasible:
+        raise ValueError("The budget cannot cover the required objects")
     strategies = {}
     for strategy in STRATEGIES:
         recoveries = {}
@@ -152,6 +173,12 @@ def aggregate(reports):
                 r for r in samples[0] if r["strategy"] == strategy and r["phase"] == scenario
             ]
             restored = [r for r in checked if r["outcome"] == "exact"]
+            if strategy == "budgeted" and scenario in SINGLE_REVOCATIONS:
+                missing = required.difference(r["key"] for r in restored)
+                if missing:
+                    raise ValueError(
+                        f"Required object {min(missing)} was not restored in {scenario}"
+                    )
             recoveries[scenario] = {
                 "exact": len(restored),
                 "n": len(checked),
@@ -163,10 +190,8 @@ def aggregate(reports):
             "recovery": recoveries,
         }
 
-    frontier = single_loss_frontier(reference["inventory"])
-    feasible = [point for point in frontier if point["minimum_bytes"] <= reference["budget_bytes"]]
     allocation = strategies["budgeted"]
-    guaranteed = min(allocation["recovery"][s]["exact"] for s in ("revoke_v1", "revoke_v2"))
+    guaranteed = min(allocation["recovery"][s]["exact"] for s in SINGLE_REVOCATIONS)
     rewritten = allocation["migration"]["counts_per_run"]["bytes_written"]
     if feasible[-1] != {"guaranteed_objects": guaranteed, "minimum_bytes": rewritten}:
         raise ValueError("Measured recovery and write volume differ from the inventory frontier")
@@ -185,6 +210,8 @@ def aggregate(reports):
         "schema": 1,
         "manifest_sha256": reference["manifest_sha256"],
         "budget_bytes": reference["budget_bytes"],
+        "required_ids": sorted(required),
+        "required_rewrite_bytes": frontier[0]["minimum_bytes"],
         "writer": reference["writer"],
         "environment": reference["environment"],
         "runs": len(samples),
