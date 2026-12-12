@@ -266,6 +266,14 @@ class ImagingJob(models.Model):
     )
     checkpoint_shared = models.BooleanField(default=False, editable=False)
     review = models.JSONField(default=dict, editable=False)
+    quarantine_acknowledged_at = models.DateTimeField(null=True, editable=False)
+    quarantine_acknowledged_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        editable=False,
+        related_name="+",
+    )
     review_policy = models.SlugField(default=current_review_policy, editable=False)
     review_lease = models.UUIDField(null=True, editable=False)
     review_expires = models.DateTimeField(null=True, editable=False)

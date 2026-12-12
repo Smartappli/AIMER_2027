@@ -190,6 +190,16 @@ msgstr "Laatste herziening"
 msgid "Download these references (CSL-JSON)"
 msgstr "Deze referenties downloaden (CSL-JSON)"
 
+msgid "Acknowledge quarantine"
+msgstr "Quarantaine in behandeling nemen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantaine in behandeling genomen op %(date)s."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Bespreek de vastgelegde redenen met de betrokken instellingen. Dien het gecorrigeerde model in voor een nieuwe onafhankelijke beoordeling."
+
 msgid "Traitement"
 msgstr "Taak"
 
@@ -1617,6 +1627,9 @@ msgstr "De modelupdate overschreed de limiet van de locatie."
 
 msgid "The reference data were insufficient for evaluation."
 msgstr "Er waren onvoldoende referentiegegevens voor de beoordeling."
+
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Hetzelfde afbeeldingsbestand komt meermaals voor in de validatieset van de instelling."
 
 msgid "The evaluator could not verify the evidence."
 msgstr "De beoordelaar kon de onderbouwing niet verifiëren."

@@ -153,6 +153,27 @@ class WorkshopBrowserTests(TransactionTestCase):
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
             await self.check_citation_download(page, port)
+            await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
+
+    async def check_quarantine_acknowledgement(self, page, port, hospital_id):
+        job = await ImagingJob.objects.acreate(
+            hospital_id=hospital_id,
+            task="segment",
+            state="quarantine",
+            review={
+                "decision": "quarantine",
+                "sites": {"alpha": {"metrics": {}, "reasons": ["insufficient_reference"]}},
+            },
+        )
+        await page.goto(f"http://alpha.localhost:{port}/workshop/validation/")
+        card = page.locator(f"#review-{job.pk}")
+        button = card.get_by_role("button", name="Prendre en charge la quarantaine")
+        await button.click()
+        await expect(card.get_by_text("Quarantaine prise en charge le")).to_be_visible()
+        await expect(button).to_have_count(0)
+        await job.arefresh_from_db()
+        self.assertEqual(job.state, ImagingJob.State.QUARANTINE)
+        self.assertIsNotNone(job.quarantine_acknowledged_at)
 
     async def check_citation_download(self, page, port):
         source = {

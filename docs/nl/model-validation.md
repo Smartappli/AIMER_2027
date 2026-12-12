@@ -14,6 +14,8 @@ De JSON-LD-kaart toont de instellingen die bij de taak zijn opgeslagen. Voor lok
 
 Voor elke kandidaat toont de validatiegeschiedenis welke ziekenhuizen een waarschuwing op de onafhankelijke validatieset meldden, voor welke metriek en hoeveel stemmen de regel vereist. Elk ziekenhuis telt één keer per metriek en regel, ook als meerdere apparaten de drempel overschrijden. Twee stemmen zijn dus onvoldoende voor een regel die er drie vereist. Een afzonderlijke reden die door één ziekenhuis is gemeld, kan de vrijgave ook blokkeren. De JSON-LD-kaart bewaart de redencodes per locatie en bevat `holdout_warnings` wanneer het rapport dat veld levert. Zonder dit veld in een ouder rapport kan de stem van elke locatie niet worden gereconstrueerd. De geschiedenis en de vrijgavebeslissing gebruiken dezelfde telfunctie zodat de eigenaar de beslissing kan controleren. MEASURE 2.8 in het AI RMF Playbook van NIST beveelt aan risico’s rond transparantie en verantwoording te documenteren. De stemdrempels komen uit het vrijgavebeleid van het project. [NIST AI RMF Playbook, MEASURE 2.8](https://airc.nist.gov/airmf-resources/playbook/measure/)
 
+In de validatiegeschiedenis kan de eigenaar na het lezen van de rapporten **Quarantaine in behandeling nemen** kiezen. Het portaal bewaart wie de quarantaine als eerste in behandeling nam en wanneer. Het model blijft geblokkeerd. Controleer de redenen en de gegevensversie met de betrokken instellingen voordat u een gecorrigeerd model opnieuw onafhankelijk laat beoordelen. Het vastleggen van deze stap volgt de NIST-aanbeveling voor het documenteren van een onderzoek. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
+
 <a id="four-release-controls"></a>
 
 ## Vier controles vóór vrijgave
@@ -61,6 +63,8 @@ Vul onderstaande beleidsvelden in voordat u een trainingstaak indient. Geef de t
 | `count_options` | Optionele vaste telparameters, waaronder `confidence`, `tile`, `overlap_px` en `iou`. Leg ze vast met het goedgekeurde protocol. |
 | `corroboration` | Optionele waarschuwingsdrempel voor een maat op de apart gehouden validatiegegevens. Bij `limits.dice` van 0,055 geeft `{"dice": 0.0275}` bijvoorbeeld een waarschuwing als de Dice-score met meer dan 0,0275 daalt. |
 
+Registreer elk beeldbestand één keer per lokale validatieset. De beoordelaar controleert de geregistreerde SHA-256 van het bestand en vervolgens de uniciteit van die hash voor alle apparaten in de set, voordat de twee modellen worden beoordeeld. Bij een herhaling gaat het kandidaatmodel in quarantaine met de reden `duplicate_holdout_image`. De bestandsnaam, het patiëntpseudoniem en de hash van de afbeelding blijven lokaal. De set mag meerdere verschillende beelden van één patiënt en meerdere vlakken van één volume bevatten en opnieuw worden gebruikt voor volgende modelvergelijkingen. De controle herkent bestanden die byte voor byte identiek zijn. Gröger en collega’s beschrijven hoe duplicaten bepaalde waarnemingen extra gewicht kunnen geven bij de evaluatie. [Gröger et al., NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/hash/a7ce9b6a4db012cdaac28dd48989a17d-Abstract-Datasets_and_Benchmarks_Track.html)
+
 Als twee verschillende ziekenhuizen voor dezelfde kandidaat een achteruitgang van dezelfde maat melden, gaat het model in quarantaine. Meerdere scanners in één ziekenhuis tellen als één stem. Eén ziekenhuis dat zijn harde grens overschrijdt, blokkeert de vrijgave. Laat de drempels vóór de training in het studieprotocol van elke locatie goedkeuren. Het synthetische profiel verhoogt ook de grenzen voor veranderingen in de klassefrequentie en voor de norm van de modelupdate. Een verandering die alleen de oude grens overschrijdt, kan daardoor onopgemerkt blijven. Toets deze grenzen op onafhankelijk beoordeelde lokale gevallen.
 
 Bij drie onafhankelijke ziekenhuizen aanvaardt het concordantieprofiel twee waarschuwingsdrempels voor dezelfde maat. Bij een harde Dice-grens van 0,06 blokkeert `{"dice": {"two_sites": 0.04, "three_sites": 0.02}}` het model als twee ziekenhuizen elk meer dan 0,04 verliezen of alle drie elk meer dan 0,02. Een verlies van meer dan 0,06 in één ziekenhuis blokkeert de vrijgave ook.
@@ -70,6 +74,12 @@ Gebruik dezelfde implementatie voor de trainingsinventaris als de trainer in `wo
 Keur de SHA-256-hash van elke vertrouwde Ultralytics-sjabloon goed voordat u ze laadt. Geef de gecontroleerde hash op via `COUNT_WEIGHTS_SHA256` of een alleen-lezen bestand `count.pt.sha256` naast `count.pt`. De lader controleert een privékopie voordat Ultralytics die opent. Alleen de modelbeheerder van de instelling mag de goedgekeurde hash wijzigen. Deelnemers wisselen modelgewichten uit in safetensors-formaat.
 
 <a id="investigate-a-change-in-category-labels"></a>
+
+### Een checkpoint controleren vóór hergebruik
+
+Het portaal geeft voor het bovenliggende checkpoint en elke bijdrage aan een onderzoeksronde de SHA-256 uit de eerdere goedkeuring mee. De trainingsworker en de onafhankelijke beoordelingsworker berekenen de hash tijdens het downloaden. Voor training, aggregatie of beoordeling moet elk bestand niet-leeg zijn en overeenkomen met de geregistreerde hash. Bij een afwijking mislukt de trainingstaak of blijft de onafhankelijke beoordeling in afwachting. Ook een overdrachtsfout voorkomt hergebruik en behoudt zijn eigen fouttype in het logboek.
+
+Ontbreekt bij een oudere goedkeuring een bruikbare hash, kies dan een checkpoint met een verifieerbare goedkeuring of laat het model opnieuw beoordelen. Rol het portaal en beide workers samen uit, zodat de taak en de lezers ervan de controle ondersteunen. De vergelijking koppelt het bestand aan de goedgekeurde versie en vereist een betrouwbaar opgeslagen goedkeuring. SLSA beschrijft deze vergelijking als één stap bij het verifiëren van de herkomst en behandelt de controles van de ondertekening en het vertrouwen afzonderlijk. [SLSA v1.2, artefactverificatie, stap 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
 
 <a id="study-poisoning-profiles"></a>
 

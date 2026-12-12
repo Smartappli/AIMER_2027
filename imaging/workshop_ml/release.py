@@ -11,7 +11,7 @@ import httpx
 
 from .quality_audit import flush, record
 from .quality_gate import assess
-from .worker import download
+from .worker import download, download_reviewed
 
 LOG = logging.getLogger(__name__)
 QUEUE = "/api/v1/model-reviews/"
@@ -45,13 +45,13 @@ def poll(portal, files):
         candidate = folder / "candidate"
         download(files, job["candidate"], candidate)
         parent = None
-        if job["parent_model"]:
+        if job["parent_model"] is not None:
             parent = folder / "parent"
-            download(files, job["parent_model"]["url"], parent)
+            download_reviewed(files, job["parent_model"], parent)
         contributions = []
         for i, item in enumerate(job["contributions"]):
             path = folder / str(i)
-            download(files, item["url"], path)
+            download_reviewed(files, item, path)
             contributions.append({"site": item["site"], "samples": item["samples"], "path": path})
         if job.get("task") == "federated" and os.environ.get("FHE_ROSTER"):
             from .secure_round import file_hash, release_receipt, roster

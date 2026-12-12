@@ -12,6 +12,8 @@ The JSON-LD card reports the settings stored for the job. For local or federated
 
 For each candidate, validation history lists the hospitals that reported a warning on the independent holdout, the metric, and the number of votes needed for that rule. A hospital counts once per metric and rule, even if several devices cross the threshold. For example, two votes on a three-hospital rule remain below quorum. A separate reason reported by one hospital can still block release. The JSON-LD card preserves each site's reason codes and includes `holdout_warnings` when the report supplies it. Older reports without this field cannot establish how each site voted. The history uses the same counting function as the release decision so the owner can check the evidence against the rule. NIST AI RMF Playbook MEASURE 2.8 recommends documenting transparency and accountability risks. The voting thresholds come from the project’s release policy. [NIST AI RMF Playbook, MEASURE 2.8](https://airc.nist.gov/airmf-resources/playbook/measure/)
 
+In **Validation history**, the institution owner can select **Acknowledge quarantine** after reading the site reports. The portal records who first acknowledged the case and when. The model stays blocked. Check the recorded reasons and dataset version with the affected sites before submitting a corrected candidate for independent review. This trace implements one aspect of the NIST guidance on recording investigation actions. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
+
 ## Four release controls
 
 | Control | Evidence and consequence |
@@ -55,6 +57,8 @@ The policy has these required fields. Provision it before submitting a training 
 | count_options | Optional fixed counting parameters, including confidence, tile, overlap_px and iou. Record these with the approved protocol. |
 | `corroboration` | Optional lower threshold for a change in a holdout metric. For example, with `limits.dice` set to 0.055, `{"dice": 0.0275}` gives a warning when the Dice score drops by more than 0.0275. |
 
+Enroll each image file once per site holdout. The evaluator checks the file against its enrolled SHA-256, then checks that digest across all devices in the holdout before scoring either model. A repeated file places the candidate in quarantine with the reason `duplicate_holdout_image`. The report omits the file name, patient alias and image digest. Distinct images of one patient, the planes of one volume and reuse of the holdout for later model comparisons remain valid. The check covers byte-identical copies. Duplicates can give certain observations extra weight in an evaluation set, as Gröger and colleagues describe. [Gröger et al., NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/hash/a7ce9b6a4db012cdaac28dd48989a17d-Abstract-Datasets_and_Benchmarks_Track.html)
+
 A candidate goes into quarantine when two different hospitals flag the same metric on that candidate. Several scanners at one hospital count as one vote. One hospital exceeding its hard limit still blocks release. Enroll the thresholds in each site’s signed-off study policy before training. The synthetic benchmark also raises its class-frequency and update-norm limits. A change that crosses only an old limit may therefore escape review. Check these limits on independently reviewed local cases.
 
 For a study with three independent reviewers, the concordance profile accepts two warning levels for the same metric. With a hard Dice limit of 0.06, `{"dice": {"two_sites": 0.04, "three_sites": 0.02}}` blocks a candidate when two hospitals each lose more than 0.04 or all three lose more than 0.02. A loss above 0.06 at one hospital still blocks release.
@@ -62,6 +66,12 @@ For a study with three independent reviewers, the concordance profile accepts tw
 Use the same canonical training inventory implementation as the trainer in `workshop_ml.quality_data`. Review the actual population, labels and data rights independently. Digests bind the reviewed inventory to the bytes seen by training. The smoke fixtures illustrate a complete synthetic enrollment for both model types. Holdouts, identities and raw images remain at the evaluating institution.
 
 Approve the SHA-256 of every trusted Ultralytics template before loading it. Supply the verified digest in COUNT_WEIGHTS_SHA256 or a read-only file named `count.pt.sha256` next to `count.pt`. The loader checks a private copy before passing it to Ultralytics. Only the institution's model custodian may change the approved digest. Federated participants exchange safetensors.
+
+### Verify a checkpoint before reuse
+
+The portal attaches the SHA-256 from the earlier approval to the parent checkpoint and to each contribution in a study round. The training worker and the independent release worker hash each downloaded file as they receive it. They require a nonempty file matching its recorded digest before training, aggregation or evaluation can use it. A mismatch fails the training job or leaves the independent review pending. A transport failure also prevents use and retains its own error type in the service log.
+
+When an older approval lacks a usable digest, select a checkpoint with an existing verifiable approval or have the model reviewed again. Deploy the portal and both workers together so the assignment and its readers support this check. Comparing the bytes with the digest binds reuse to a particular approved artifact and relies on the integrity of the stored approval. SLSA describes this comparison as one step in verifying provenance and separately specifies signature and trust checks. [SLSA v1.2, Verifying artifacts, step 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
 
 <a id="study-poisoning-profiles"></a>
 

@@ -190,6 +190,16 @@ msgstr "Letzte Überarbeitung"
 msgid "Download these references (CSL-JSON)"
 msgstr "Diese Literaturangaben herunterladen (CSL-JSON)"
 
+msgid "Acknowledge quarantine"
+msgstr "Quarantäne übernehmen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantäne am %(date)s übernommen."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Prüfen Sie die dokumentierten Gründe mit den beteiligten Einrichtungen. Lassen Sie das korrigierte Modell erneut unabhängig prüfen."
+
 msgid "Traitement"
 msgstr "Aufgabe"
 
@@ -1617,6 +1627,9 @@ msgstr "Die Modellaktualisierung überschritt den Grenzwert des Standorts."
 
 msgid "The reference data were insufficient for evaluation."
 msgstr "Für die Bewertung waren zu wenige Referenzdaten vorhanden."
+
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Dieselbe Bilddatei kommt im zurückgehaltenen Prüfdatensatz der Einrichtung mehrfach vor."
 
 msgid "The evaluator could not verify the evidence."
 msgstr "Die Prüfstelle konnte die Nachweise nicht verifizieren."

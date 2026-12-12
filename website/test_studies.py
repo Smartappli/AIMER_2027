@@ -58,7 +58,7 @@ class StudyTests(HospitalFixtures):
     def join(self, browser, url, data="private-cases"):
         return browser.post(url, {"dataset": data, "epochs": 1})
 
-    def finish(self, tenant, job, success=True, *, veto=None):
+    def finish(self, tenant, job, success=True, *, veto=None, digest="a" * 64):
         self.assertEqual(
             jobs.update(
                 tenant,
@@ -77,6 +77,7 @@ class StudyTests(HospitalFixtures):
             report = approved(
                 assignment["origin"], baseline="a" * 64, aggregate=assignment["aggregate"]
             )
+            report["digest"] = digest
             chosen = ModelStudy.objects.get(training_jobs__pk=job["id"]).poisoning_profile
             if chosen:
                 self.assertEqual(assignment["poisoning_profile"], chosen)
@@ -130,6 +131,7 @@ class StudyTests(HospitalFixtures):
             jobs.update(self.beta, work["id"], {"lease": work["lease"], "action": "done"})[0], 200
         )
         assignment = reviews.claim()
+        self.assertEqual(assignment["parent_model"]["sha256"], self.seed.review["digest"])
         self.assertEqual(assignment["poisoning_profile"], "v3")
         report = approved("beta", baseline="a" * 64)
         lease = assignment["lease"]
@@ -153,6 +155,25 @@ class StudyTests(HospitalFixtures):
         self.assertEqual(self.join(self.b, url).status_code, 302)
         self.finish(self.beta, jobs.claim(self.beta))
         self.assertEqual(study.training_jobs.get().state, ImagingJob.State.DONE)
+
+    def test_assignment_withholds_the_parent_url_without_a_reviewed_digest(self):
+        study, url = self.start("individual")
+        self.join(self.b, url)
+        job = study.training_jobs.get()
+        for record in (
+            {},
+            {"decision": "approved", "digest": 1},
+            {"decision": "quarantine", "digest": "a" * 64},
+        ):
+            with self.subTest(record=record):
+                self.seed.review = record
+                self.seed.save(update_fields=["review"])
+                self.s3.generate_presigned_url.reset_mock()
+                assignment = storage.assignment(ImagingJob.objects.get(pk=job.pk))
+                self.assertEqual(
+                    assignment["parent_model"], {"id": str(self.seed.pk), "sha256": None, "url": ""}
+                )
+                self.s3.generate_presigned_url.assert_not_called()
 
     def test_independent_models_authorization_retry_and_lineage(self):
         study, url = self.start("individual")
@@ -293,11 +314,16 @@ class StudyTests(HospitalFixtures):
         participants = ((self.a, self.alpha), (self.b, self.beta), (self.c, self.gamma))
         for browser, _ in participants:
             self.assertEqual(self.join(browser, url).status_code, 302)
+        digests = {
+            hospital.review_site: str(i) * 64 for i, (_, hospital) in enumerate(participants, 1)
+        }
         for _, hospital in participants:
-            self.finish(hospital, jobs.claim(hospital))
+            self.finish(hospital, jobs.claim(hospital), digest=digests[hospital.review_site])
 
         aggregate = jobs.claim(self.alpha)
-        self.assertEqual(len(aggregate["contributions"]), 3)
+        self.assertEqual(
+            {item["site"]: item["sha256"] for item in aggregate["contributions"]}, digests
+        )
         pk = aggregate["id"]
         self.finish(self.alpha, aggregate, veto=("beta", "aggregation_mismatch"))
         reviewed = study.training_jobs.get(pk=pk)
