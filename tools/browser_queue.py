@@ -16,6 +16,7 @@ from uuid import uuid4
 import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.contrib import admin
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
@@ -90,8 +91,9 @@ class WorkshopBrowserTests(TransactionTestCase):
             application,
             port=port,
             interface=Interfaces.ASGINL,
-            static_path_route=["/static/website/avatars", "/static"],
+            static_path_route=["/static/admin", "/static/website/avatars", "/static"],
             static_path_mount=[
+                Path(admin.__file__).parent / "static" / "admin",
                 settings.BASE_DIR / "docs" / "avatars" / "assets",
                 settings.BASE_DIR / "website" / "static",
             ],
@@ -104,6 +106,12 @@ class WorkshopBrowserTests(TransactionTestCase):
                         channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome") or None,
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
+                        async with await browser.new_page() as admin_login:
+                            await admin_login.goto(f"http://localhost:{port}/admin/login/")
+                            await expect(admin_login.locator("#login-form")).to_be_visible()
+                            await expect(admin_login.locator("html")).to_have_attribute(
+                                "data-theme", "auto"
+                            )
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):
                             with self.subTest(site=site, language=language):
                                 async with await browser.new_context(locale=language) as context:
@@ -308,9 +316,14 @@ class WorkshopBrowserTests(TransactionTestCase):
             recommend.assert_awaited_once()
 
     async def check_generation_retry(self, page, port):
+        response = await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        headers = {"Content-Security-Policy": response.headers["content-security-policy"]}
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
         form = '<section id="public-evidence"><form id="generation-retry" action="/modeles/synthese/" data-unavailable="Unavailable"><span role="status">Bibliography</span></form></section>'
-        await page.route(url, lambda route: route.fulfill(content_type="text/html", body=form))
+
+        await page.route(
+            url, lambda route: route.fulfill(content_type="text/html", headers=headers, body=form)
+        )
         statuses = iter([0, 503, 202, 200, 403])
 
         async def respond(route):
@@ -336,9 +349,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                     return original(fn, 0);
                 };
             }""")
-            await page.add_script_tag(
-                path=settings.BASE_DIR / "website/static/website/generation-retry.js"
-            )
+            await page.add_script_tag(url="/static/website/generation-retry.js")
             await expect(page.locator("#public-evidence")).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
 

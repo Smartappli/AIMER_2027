@@ -14,6 +14,9 @@ import json
 import os
 from pathlib import Path
 
+from django.utils.csp import CSP
+from django.utils.log import DEFAULT_LOGGING as django_logging
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -34,6 +37,19 @@ if not LOCAL_DOMAIN and (DEBUG or len(SECRET_KEY) < 50):
     raise RuntimeError(
         "External deployments require disabled debug and a strong Django signing key"
     )
+
+if not DEBUG:
+    DEFAULT_EXCEPTION_REPORTER = "AIMER2027.diagnostics.PrivateExceptionReporter"
+    LOGGING = {
+        **django_logging,
+        "handlers": {
+            **django_logging["handlers"],
+            "mail_admins": {
+                **django_logging["handlers"]["mail_admins"],
+                "class": "AIMER2027.diagnostics.PrivateAdminEmailHandler",
+            },
+        },
+    }
 
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not LOCAL_DOMAIN
 SECURE_HSTS_SECONDS = 0 if LOCAL_DOMAIN else 31536000
@@ -110,7 +126,9 @@ INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in S
 
 MIDDLEWARE = [
     'django_tenants.middleware.main.TenantMainMiddleware',
+    'website.http_cache.PrivateResponseCacheMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -121,6 +139,15 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+SECURE_CSP = {
+    "base-uri": [CSP.NONE],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+    "object-src": [CSP.NONE],
+    "script-src": [CSP.SELF],
+    "worker-src": [CSP.SELF],
+}
 
 ROOT_URLCONF = 'AIMER2027.urls'
 PUBLIC_SCHEMA_URLCONF = 'AIMER2027.public_urls'

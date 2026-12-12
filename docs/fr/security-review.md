@@ -20,6 +20,28 @@ Le suivi de décembre décrit les décisions, leurs références et les critère
 | Les requêtes internes au catalogue et au générateur héritaient des réglages de proxy du processus. | Django contacte directement l’origine configurée pour les recherches et les évaluations en aveugle. Le client du générateur contacte directement l’origine Ollama. Le délai de dix secondes vérifié le 8 décembre concerne l’appel `generate` avec son réglage de lecture par défaut (huit secondes, plus deux pour l’ensemble de l’appel). Le CAG demande un délai de lecture de 25 secondes. La requête qui l’encadre lui accorde au plus 25 secondes, dans le budget restant. |
 | Une interruption de Qdrant faisait perdre des résultats locaux encore utilisables et rendait l’état de la recherche ambigu. | La recherche interactive indique la disponibilité du moteur vectoriel et conserve les résultats lexicaux et ceux du graphe disponible. Une évaluation en aveugle rejette la comparaison thématique si une branche vectorielle échoue. Le benchmark de recherche signale également cet échec. |
 
+## Mise en cache HTTP des réponses privées
+
+Le tableau de bord de l’hôpital affiche les membres et les invitations. Le portail ajoute les directives `no-store` et `private` à l’en-tête `Cache-Control` des réponses des hôpitaux et des équipes, y compris les redirections vers la connexion et les pages d’erreur. Sur le domaine central, cette règle couvre les requêtes accompagnées d’un cookie de session ou d’un en-tête `Authorization`, ainsi que les réponses qui fixent le cookie de session. Django applique ces directives après le traitement de la session et conserve l’en-tête `Vary`. La redirection centrale anonyme et les fichiers statiques servis par Granian gardent leur propre politique de cache. [Utilitaires de cache de Django 6.1](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+La passerelle d’objets distincte utilise le décorateur Django `never_cache` pour les dépôts signés et les téléchargements en flux. La directive `no-store` demande aux caches HTTP privés et partagés de s’abstenir de stocker ces échanges. Les fichiers qu’un utilisateur enregistre volontairement sur son poste sortent du périmètre du cache HTTP. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [Gestion des sessions selon l’OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
+<a id="portal-browser-policy"></a>
+
+## Politique de sécurité du navigateur pour le portail
+
+L’administration, le présentateur 3D et l’éditeur d’annotations chargent leur JavaScript depuis l’origine du portail. L’éditeur y charge aussi son worker. Le portail fixe donc `script-src`, `worker-src` et `form-action` à `'self'`. Le navigateur bloque les scripts intégrés au HTML et ceux provenant d’autres origines. La directive `base-uri 'none'` empêche une page de redéfinir son URL de base, `object-src 'none'` bloque les contenus de plug-ins et `frame-ancestors 'none'` empêche une autre page d’afficher le portail dans un cadre. Les styles, les images et les connexions réseau restent hors du périmètre de cette politique. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django applique cet en-tête de façon centralisée et conserve l’en-tête `sandbox` que le catalogue et les bibliothèques privées définissent déjà sur leurs PDF. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
+<a id="production-exception-reports"></a>
+
+## Rapports d’exception en production
+
+Avec `DEBUG=False`, le rapport d’exception Django du portail contient la classe de l’exception, le nom de la route si elle a été identifiée, ainsi que le module, la fonction et la ligne de chaque appel dans la trace. Ces éléments permettent de localiser une erreur sans collecter les recherches privées, les noms de fichiers envoyés, les renseignements sur le compte ou les jetons présents dans la requête. Le message d’exception et les variables locales peuvent aussi contenir ces données. L’OWASP recommande d’exclure des journaux les jetons d’accès et les données personnelles sensibles. [Rapports d’erreur de Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [Recommandations de l’OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django reprend aussi le message du journal dans l’objet et le corps du courriel aux administrateurs. Le portail transmet au gestionnaire de courriels une copie qui contient un résumé. La commande `python manage.py test website.test_diagnostics` vérifie l’objet, le texte et la version HTML facultative avec des données synthétiques et une boîte de réception en mémoire. Les mandataires inverses, les serveurs d’application et les services de télémétrie externes ont leurs propres réglages de journalisation. [Gestionnaire de courriels de Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Contrôles et limites

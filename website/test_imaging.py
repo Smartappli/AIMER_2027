@@ -845,6 +845,7 @@ class WorkshopTests(HospitalFixtures):
             self.assertEqual(member.get(path).content, b"%PDF-example")
             inline = member.get(path + "?view=1")
             self.assertEqual(inline.content, pdf)
+            self.assertEqual(inline["Content-Security-Policy"], "sandbox")
             self.assertEqual(inline["Content-Disposition"], f'inline; filename="{digest}.pdf"')
             self.assertEqual(member.get("/modeles/articles/invalid.pdf").status_code, 404)
             self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(path).status_code, 302)

@@ -507,6 +507,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             download = self.owner.get(new_link)
             self.assertIn("no-store", download["Cache-Control"])
             self.assertEqual(download["Content-Type"], "application/pdf")
+            self.assertEqual(download["Content-Security-Policy"], "sandbox")
             self.assertEqual(download["Content-Disposition"], 'inline; filename="source-v2.pdf"')
             current_pdf = b"".join(download.streaming_content)
             self.assertEqual(current_pdf, updated)
