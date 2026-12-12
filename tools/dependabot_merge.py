@@ -17,10 +17,6 @@ REQUIRED = {
     "Docling OCR and evidence cells",
     "Workshop on ubuntu-26.04",
     "Workshop on ubuntu-26.04-arm",
-    "Workshop on macos-15",
-    "Workshop on macos-15-intel",
-    "Workshop on macos-26",
-    "Workshop on macos-26-intel",
     "Workshop on windows-2025",
 }
 
@@ -100,22 +96,24 @@ def api(path, *args):
     return json.loads(result.stdout)
 
 
+def pr_checks(repo, number, *filters):
+    result = gh("pr", "checks", number, "--repo", repo, *filters, "--json", "name,state,bucket")
+    if result.returncode not in (0, 1, 8) or not result.stdout.strip():
+        result.check_returncode()
+    return json.loads(result.stdout)
+
+
 def ready_to_merge(repo, number):
     for attempt in range(3):
-        result = gh(
-            "pr", "checks", number, "--repo", repo, "--required", "--json", "name,state,bucket"
-        )
-        if result.returncode not in (0, 1, 8) or not result.stdout.strip():
-            result.check_returncode()
-        rows = json.loads(result.stdout)
-        if not required_checks_pass(rows):
+        if not required_checks_pass(pr_checks(repo, number)):
             # CI, Imagerie and Native platforms each trigger a fresh evaluation on completion.
             return False
+        rows = pr_checks(repo, number, "--required")
         if any(row["bucket"] in {"fail", "cancel"} for row in rows):
             return False
         if not any(row["bucket"] == "pending" for row in rows):
             return True
-        # A separate required check can finish just after the seven workshop checks.
+        # An additional required check can finish just after the expected jobs.
         if attempt < 2:
             time.sleep(15)
     return False

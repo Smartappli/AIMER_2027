@@ -2,7 +2,7 @@
 
 [English](../native-platforms.md) · [Français](../fr/native-platforms.md) · **Nederlands** · [Deutsch](../de/native-platforms.md)
 
-Bij elke push en pull request voert de workflow **Native platforms** voor elke runner hieronder een eigen job **Workshop on …** uit. Wilt u een bepaalde commit testen? Open **Actions → Native platforms → Run workflow** en vul bij `revision` de commit in. Bekijk vóór het samenvoegen de resultaten van die commit.
+Bij elke push en pull request start **Native platforms** de twee Ubuntu-jobs en de Windows-job. **Native macOS (optional)** voert dezelfde stappen op de vier Macs uit in een aparte workflow. Een wachtrij of fout op macOS vertraagt de andere controles niet. Kies voor een nieuwe uitvoering de juiste workflow onder **Actions → Run workflow** en vul de commit in bij het optionele veld `revision`.
 
 | Runner | Architectuur | Browser- en beeldvormingstests |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ uv run --locked python manage.py test --noinput
 uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
 ```
 
-Open op het tabblad **Checks** van de PR de betreffende job **Workshop on …** en bekijk de eerste mislukte stap. Een job in de wachtrij wacht op een runner. Het samenvoegscript van Dependabot controleert de namen van alle zeven jobs. De instellingen voor branchbescherming staan afzonderlijk in GitHub. [Workflow](../../.github/workflows/platforms.yml) · [Controles voor Dependabot](../../tools/dependabot_merge.py) · [Verificatie- en implementatiestatus](verification.md)
+Open op het tabblad **Checks** van de PR de betreffende job **Workshop on …** en bekijk de eerste mislukte stap. Voor `main` vereist GitHub Ubuntu x86-64 en Windows plus de vier controles voor CI en beeldvorming. Dependabot vereist ook Ubuntu ARM64 en houdt rekening met alle extra controles die GitHub verplicht stelt. De vier macOS-resultaten zijn ter informatie. [Workflow](../../.github/workflows/platforms.yml) · [Optionele macOS-workflow](../../.github/workflows/native-macos.yml) · [Controles voor Dependabot](../../tools/dependabot_merge.py) · [Verificatie- en implementatiestatus](verification.md)
