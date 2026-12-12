@@ -35,6 +35,8 @@ Sur l’invitation, les deux champs de mot de passe exposaient `aria-describedby
 
 Dans le catalogue, les consignes de confidentialité de la question locale et des mots-clés destinés aux services bibliographiques étaient affichées sous les champs. Chacun possède désormais une description accessible distincte qui reprend sa propre consigne visible. Pour vérifier ce point, placer le focus sur chaque champ et examiner sa description dans l’arbre d’accessibilité. [Technique ARIA1 du W3C](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)
 
+Une recherche U-Net a aussi reproduit un décalage entre le service documentaire et le portail. Une description anglaise de la population CVC-ColonDB renvoyée par le service différait de la formulation enregistrée dans le catalogue de traduction. Elle héritait alors de la langue française de la page. Pour les titres et les textes des fiches dont la source est en anglais, le portail indique désormais `lang="en"` lorsque le texte source est affiché à l’identique sur une page dans une autre langue. Une traduction disponible conserve la langue de la page. La même règle s’applique au résumé, à la fiche dépliée et aux titres issus de la fiche dans les tableaux comparatifs. Elle préserve le texte scientifique et ses pourcentages. [WCAG 3.1.2, langue d’un passage](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) · [Test des quatre langues](../../website/test_imaging.py)
+
 ## Contraste, clavier et largeur de lecture
 
 | État contrôlé | Avant | Après |

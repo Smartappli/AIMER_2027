@@ -39,7 +39,7 @@
                 {% elif answer.advice.status == "needs_annotations" %}<p data-presenter-speech>{% translate "The selected annotations do not directly support training for this task in the workshop." %}</p>
                 {% elif answer.advice.status == "provisional" %}<p data-presenter-speech>{% translate "Confirm the available annotations before training these candidates." %}</p>{% endif %}
                 {% if answer.advice.candidates %}<ol>{% for item in answer.advice.candidates %}
-                    <li><span data-presenter-speech><strong>{{ item.model }}</strong> · {{ item.library }} · {% translate item.study.title %}</span>
+                    <li><span data-presenter-speech><strong>{{ item.model }}</strong> · {{ item.library }} · {{ item.study.title|evidence_text }}</span>
                         {% if item.study.fields.population.status == "reported" %}<p>{{ item.study.fields.population.value|evidence_text }}</p>{% endif %}
                         {% if item.focus.status == "reported" %}
                             {% if answer.advice.focus_field != "population" %}<p>{{ item.focus.value|evidence_text }}</p>{% endif %}
