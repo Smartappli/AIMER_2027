@@ -77,3 +77,14 @@ La nouvelle [Perspective](nejm-ai-perspective.md) mobilise trois articles de la 
 | Afshar M et al., *A Novel Playbook for Pragmatic Trial Operations to Monitor and Evaluate Ambient Artificial Intelligence in Clinical Practice*, NEJM AI, 2025. [DOI](https://doi.org/10.1056/AIdbp2401267) | Retour d’implémentation sur les mécanismes de gouvernance et le diagnostic d’un changement local de gabarit documentaire. |
 
 L’éditorial sur l’utilisation des modèles de langage est cité dans la [note de soumission](nejm-ai.fr.md) au titre de la politique éditoriale. [Koller et al., NEJM AI](https://doi.org/10.1056/AIe2300128)
+
+## De l’évaluation silencieuse à l’usage clinique
+
+Ces travaux précisent le [protocole proposé à l’atelier](validation-prospective.fr.md).
+
+| Publication | Décision qu’elle éclaire |
+| --- | --- |
+| Begg CB, Greenes RA. *Assessment of diagnostic tests when disease verification is subject to selection bias*. Biometrics, 1983. [DOI](https://doi.org/10.2307/2530820) | Enregistrer comment les cas ont été sélectionnés pour la relecture afin d’estimer une fréquence à l’échelle de l’ensemble des procédures. |
+| Cruz Rivera S et al. *Guidelines for clinical trial protocols for interventions involving artificial intelligence: the SPIRIT-AI extension*. BMJ, 2020. [DOI](https://doi.org/10.1136/bmj.m3210) | Définir à l’avance l’intervention, sa version, sa place dans les soins et les procédures en cas de problème. |
+| Vasey B et al. *Reporting guideline for the early-stage clinical evaluation of decision support systems driven by artificial intelligence: DECIDE-AI*. BMJ, 2022. [DOI](https://doi.org/10.1136/bmj-2022-070904) | Documenter l’interaction entre l’équipe et le dispositif lorsque les sorties sont visibles en situation de soins. |
+| Spada C et al. *Impact of Artificial Intelligence for Detection of Precancerous Colonic Lesions in a Fecal Immunochemical Blood Test-Based Organized Screening Program in Italy: A Randomized Control Trial*. United European Gastroenterology Journal, 2026. [DOI](https://doi.org/10.1002/ueg2.70176) | Exemple de distinction entre un critère principal portant sur les adénomes avancés et un critère secondaire portant sur tout adénome. |
