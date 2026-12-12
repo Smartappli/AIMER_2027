@@ -43,6 +43,9 @@ class ArchiveStudyTests(unittest.TestCase):
         self.assertEqual(written["selective"], report["budget_bytes"])
         self.assertLess(written["budgeted"], report["budget_bytes"])
         self.assertEqual(written["full"], 2 * report["budget_bytes"])
+        double_loss = results["budgeted"]["recovery"]["revoke_v1_v2"]
+        self.assertEqual(double_loss["plaintext_bytes_restored"], 2 * (4096 + 65536))
+        self.assertEqual(double_loss["plaintext_bytes_total"], 2 * (4096 + 65536 + 2097169))
         inconsistent = deepcopy(report)
         inconsistent["rows"][0]["recovery"]["baseline"]["outcome"] = "revoked"
         with self.assertRaises(ValueError):

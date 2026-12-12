@@ -129,12 +129,16 @@ def aggregate(reports):
     for strategy in STRATEGIES:
         recoveries = {}
         for scenario in SCENARIOS:
-            outcomes = [
-                r["outcome"]
-                for r in samples[0]
-                if r["strategy"] == strategy and r["phase"] == scenario
+            checked = [
+                r for r in samples[0] if r["strategy"] == strategy and r["phase"] == scenario
             ]
-            recoveries[scenario] = {"exact": outcomes.count("exact"), "n": len(outcomes)}
+            restored = [r for r in checked if r["outcome"] == "exact"]
+            recoveries[scenario] = {
+                "exact": len(restored),
+                "n": len(checked),
+                "plaintext_bytes_restored": sum(r["size"] for r in restored),
+                "plaintext_bytes_total": sum(r["size"] for r in checked),
+            }
         strategies[strategy] = {
             "migration": measured_phase(strategy, "migration"),
             "recovery": recoveries,

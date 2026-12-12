@@ -43,3 +43,14 @@ Le planificateur trie chaque groupe par taille puis par identifiant et recherche
 Le programme `python -m tools.archive_migration DOSSIER --output passage.json` mesure les quatre politiques sur le même corpus. Le paramètre facultatif `--budget-bytes` change le plafond du quatrième bras. Les lectures utilisent `MedicalStorage.get_object` et les rotations appellent la commande Django `seal_medical_record`. Le substitut du stockage conserve les versions et vérifie la condition `IfMatch` sur l’écriture. Les refus après révocation passent par le registre applicatif. Les mesures d’octets en lecture comptent uniquement les données lues par l’application, y compris le seul préfixe et l’en-tête si l’ouverture s’arrête à la sélection de clé. [Banc de mesure](../../tools/archive_migration.py)
 
 L’analyse `python -m tools.archive_study_summary passage1.json passage2.json passage3.json passage4.json passage5.json --csv observations.csv` produit le résumé JSON sur la sortie standard et les mesures brutes dans le CSV. Un écart de corpus, de budget, d’issue ou de compteurs entre processus interrompt l’agrégation. Les tableaux de récupération utilisent le nombre d’objets distincts. La somme des temps de transformation par passage exclut la préparation du KMS de test, le calcul du plan et les lectures indépendantes de contrôle. Le calcul du plan a sa propre mesure. [Agrégation et export](../../tools/archive_study_summary.py)
+
+### Rejouer l’expérience complète
+
+Sur un hôte Linux équipé de Git et Docker, partir de la racine du dépôt. Le second argument du script est un nouveau répertoire de résultats situé hors des deux copies du code.
+
+```sh
+git worktree add --detach ../aimer-archive-writer 1e3aca3e07d3e455aa513328e3d84ad28bd88024
+bash tools/run_archive_study.sh ../aimer-archive-writer ../aimer-archive-results
+```
+
+Le workflow construit le producteur historique et le lecteur de la révision testée. Les conteneurs de mesure ont une limite d’un CPU, le réseau désactivé et un système de fichiers racine en lecture seule. La CI dépose le corpus synthétique exact, son manifeste, les cinq rapports, les empreintes des images, le CSV et le résumé JSON dans un artefact conservé 90 jours. Le CSV fournit aussi les tailles de clair, pour distinguer la proportion de dossiers restaurés de la proportion de contenu restauré en octets. [Workflow de reproduction](../../.github/workflows/archive-recovery.yml) · [Script de reproduction](../../tools/run_archive_study.sh)
