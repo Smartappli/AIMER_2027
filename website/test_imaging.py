@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext, override
 
 from . import jobs, storage
-from .models import ImagingJob, TenantActivity
+from .models import ImagingJob, KnowledgeBase, TenantActivity
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
@@ -855,6 +855,64 @@ class WorkshopTests(HospitalFixtures):
                 self.assertEqual(result.status_code, 400)
             self.assertEqual(len(sent), 1)
 
+    def test_profile_errors_identify_the_file_and_keep_only_validated_selections(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="My research"
+        )
+        criteria = {
+            "goal": "classification",
+            "format": "slide",
+            "annotations": "image_labels",
+            "audience": "analyst",
+            "model": "DraftModel",
+            "q": "draft question",
+            "public_query": "draft keywords",
+        }
+        with (
+            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.imaging_views.workspace_search.retrieve") as retrieve,
+        ):
+            for content, extra, message in (
+                (b"x" * 4097, {}, "Choose a profile no larger than 4096 bytes."),
+                (
+                    b'{"unknown":"draft value"}',
+                    {"base": str(base.pk), "private_query": "private question"},
+                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                ),
+            ):
+                with self.subTest(message=message):
+                    response = member.post(
+                        "/modeles/",
+                        {**criteria, **extra, "profile": SimpleUploadedFile("draft.json", content)},
+                        HTTP_ACCEPT_LANGUAGE="en",
+                    )
+                    self.assertContains(response, message, status_code=400)
+                    self.assertContains(
+                        response,
+                        'aria-describedby="profile-error profile-help" aria-invalid="true" autofocus',
+                        status_code=400,
+                    )
+                    for key in ("goal", "format", "annotations", "audience"):
+                        self.assertContains(
+                            response, f'value="{criteria[key]}" selected', status_code=400
+                        )
+                    if extra:
+                        self.assertContains(
+                            response, f'value="{base.pk}" selected', status_code=400
+                        )
+                    for text in (
+                        "DraftModel",
+                        "draft.json",
+                        "draft question",
+                        "draft keywords",
+                        "draft value",
+                        "private question",
+                    ):
+                        self.assertNotContains(response, text, status_code=400)
+            http.assert_not_called()
+            retrieve.assert_not_called()
+
     def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
         member = self.login(self.alice, self.alpha_domain.domain)
         overlaps = {"train_test": 1}
@@ -951,7 +1009,13 @@ class WorkshopTests(HospitalFixtures):
                     ]
                 },
             ):
-                self.assertEqual(member.post("/modeles/", payload).status_code, 400)
+                response = member.post("/modeles/", payload, HTTP_ACCEPT_LANGUAGE="en")
+                if "data_status" in payload:
+                    self.assertContains(response, "Use research descriptors", status_code=400)
+                else:
+                    self.assertContains(
+                        response, "Choose a single aggregate JSON profile file.", status_code=400
+                    )
             http.assert_not_called()
 
     def test_storage_and_idempotent_initialization(self):

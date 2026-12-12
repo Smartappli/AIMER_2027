@@ -8,6 +8,7 @@ from .descriptors import EXPECTED_ANNOTATIONS, FORMATS
 LABELS = ("masks", "image_labels", "instances")
 DIMENSIONS = ("width", "height", "planes")
 PARTITIONS = ("train", "validation", "test")
+MAX_PROFILE_BYTES = 4096
 
 
 def partition_pairs(partitions):
@@ -65,7 +66,7 @@ def validate_partitions(partitions, overlaps, training_images):
 
 
 def decode(raw):
-    if len(raw) > 4096:
+    if len(raw) > MAX_PROFILE_BYTES:
         raise ValueError("Profile too large")
     report = json.loads(raw, object_pairs_hook=unique_fields)
     fields = {"version", "images", "formats", "annotations", "dimensions", "misaligned_masks"}
