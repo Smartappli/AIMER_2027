@@ -20,7 +20,7 @@ from tenant_users.tenants.utils import create_public_tenant
 from accounts.models import User
 from AIMER2027.asgi import application
 from website.jobs import claim
-from website.models import ImagingJob
+from website.models import Client, ImagingJob, ModelStudy
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -82,6 +82,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     await self.check_queue(page, site, port, language)
                                     if site == "alpha":
                                         await self.check_task_forms(browser, context, port)
+                                        await self.check_study_progress(page, port)
                                         await self.check_annotation(page, port)
                                         await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
@@ -149,6 +150,39 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
+
+    async def check_study_progress(self, page, port):
+        hospital = await Client.objects.aget(schema_name="alpha")
+        seed = await ImagingJob.objects.acreate(hospital=hospital, task="segment", state="done")
+        study = await ModelStudy.objects.acreate(seed=seed, mode="average", title="Study progress")
+        await study.training_jobs.acreate(
+            hospital=hospital, task="segment", aggregate=True, state="failed"
+        )
+        await page.goto(f"http://alpha.localhost:{port}/workshop/etudes/{study.pk}/")
+        progress = page.locator("#study-progress")
+        original = await progress.evaluate_handle("node => node")
+        csrf = progress.locator('input[name="csrfmiddlewaretoken"]')
+        initial_token = await csrf.input_value()
+        retry = progress.locator('button[value="retry-aggregate"]')
+        await retry.focus()
+
+        await page.evaluate("updateStudy()")
+        self.assertNotEqual(await csrf.input_value(), initial_token)
+        self.assertTrue(await original.evaluate("node => node.isConnected"))
+        await expect(retry).to_be_focused()
+
+        resumed = await retry.evaluate("""async button => {
+            const form = button.form;
+            const response = await fetch(form.action, {
+                method: form.method, body: new FormData(form, button),
+            });
+            return response.ok && response.redirected && response.url === location.href;
+        }""")
+        self.assertTrue(resumed)
+        await page.evaluate("updateStudy()")
+        await expect(progress.get_by_role("cell", name="En attente", exact=True)).to_be_visible()
+        await expect(retry).to_have_count(0)
+        await expect(progress).to_be_focused()
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
