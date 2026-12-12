@@ -40,6 +40,14 @@ Si la question précise une métrique et demande une validation externe, le tabl
 
 ### Examiner les données d’entrée à l’hôpital
 
+Pour un premier essai, choisissez **Télécharger un exemple fictif de profil (JSON)**. Joignez le fichier et vérifiez-le avec l’objectif **Segmentation**. Le rapport indique un masque pour deux images d’entraînement. Le cas de validation sans pseudonyme rend le recoupement entre les deux partitions non évaluable.
+
+La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
+
+Choisissez **Vérifier le profil sans rechercher** avant de saisir votre recherche. Le bilan apparaît sur le portail et vos sélections restent en place. Pour rechercher ensuite, sélectionnez à nouveau le profil et ressaisissez vos éventuels mots-clés ou votre modèle. Si une base privée est sélectionnée, saisissez sa question privée, puis choisissez **Rechercher**.
+
+Le formulaire accepte un seul profil JSON agrégé v1 ou v2, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.
+
 Préparez un manifeste local contenant une liste `cases`. Pour chaque cas, indiquez le chemin relatif `image` et, selon la tâche, un `mask`, une étiquette `label` pour l’image entière ou une liste `planes` de boîtes de référence. Lancez la commande dans l’environnement d’imagerie, puis joignez le fichier JSON obtenu au formulaire du catalogue. [Format des références de comptage](benchmark.md#evaluate-a-private-dataset)
 
 ```sh

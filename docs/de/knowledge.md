@@ -40,6 +40,14 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 ### Eingabedaten vor Ort beschreiben
 
+Wählen Sie für einen Probelauf **Fiktives Eingabeprofil herunterladen (JSON)**. Laden Sie die Datei hoch und prüfen Sie sie für die Segmentierung. Der Bericht weist eine Maske für zwei Trainingsbilder aus. Für den Validierungsfall fehlt ein Pseudonym, daher lässt sich seine Überschneidung mit der Trainingsgruppe nicht beurteilen.
+
+Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Version 2 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
+
+Wählen Sie **Profil ohne Suche prüfen**, bevor Sie Suchtext eingeben. Der Bericht erscheint im Portal und Ihre Auswahl bleibt erhalten. Wählen Sie für eine anschließende Suche das Profil erneut und geben Sie etwaige Suchbegriffe oder den Modellnamen noch einmal ein. Geben Sie bei ausgewählter privater Wissensbasis auch die private Frage ein und wählen Sie **Suchen**.
+
+Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.
+
 Erstellen Sie ein lokales Manifest mit der Liste `cases`. Jeder Fall enthält einen relativen `image`-Pfad. Optional sind eine `mask`, eine Klasse für das gesamte Bild (`label`) oder Referenzrahmen je Ebene (`planes`) im [Format für den Zählbenchmark](benchmark.md#evaluate-a-private-dataset). Führen Sie den folgenden Befehl in der Bildgebungsumgebung aus und fügen Sie die erzeugte JSON-Datei dem Katalogformular bei.
 
 ```sh

@@ -14,6 +14,7 @@
 
 ## Préparer une étude
 
+- [Vérifier le profil des images avant la recherche](../plans/profil-entree-catalogue.fr.md). Retrouvez le parcours d’import et d’interprétation du profil agrégé, ses références et ses critères de recette.
 - [Retrouver, citer et retirer une source privée](../plans/parcours-sources-privees.fr.md). Parcourez les priorités, les décisions techniques et les critères de vérification des bases documentaires.
 - [Consulter un compte rendu et réutiliser les résultats d’un vote](../plans/consulter-et-reutiliser-les-resultats.fr.md). Retrouvez les critères de vérification de la navigation, de la date des décisions et des moyennes exportées.
 - [Détecter et contenir un risque d’empoisonnement](../plans/detection-et-mitigation-empoisonnement.fr.md). Suivez les contrôles d’intégrité, la qualité du jeu de validation, les quarantaines et l’interprétation des mesures.

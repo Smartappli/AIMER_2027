@@ -34,6 +34,14 @@ When a question specifies a metric and external validation, the comparison inclu
 
 ### Profile the input data on site
 
+For a first run, choose **Download a fictional input profile (JSON)**. Attach the file and check it with **Segmentation** selected. The report shows one mask for two training images. The validation case has no pseudonym, so its overlap with the training set cannot be assessed.
+
+Coverage gives the number of images with the expected annotation out of all images profiled. For counting, it refers to images with instance annotations. For version 2 profiles, dimensions and coverage describe the training set. Mixed formats, misaligned segmentation masks and missing annotations can appear together.
+
+Choose **Check profile without searching** before entering your search text. The portal displays the report and keeps your selections. To search afterwards, select the profile again and re-enter any keywords or model name. If a private knowledge base is selected, enter its private question and choose **Search**.
+
+The form accepts one aggregate JSON profile, version 1 or 2, up to 4,096 bytes. If the file is rejected, the message beside the file picker explains how to correct it. Valid structured choices stay selected while you replace the file.
+
 Prepare a local manifest with a `cases` list. Each case has a relative `image` path and optionally a `mask`, an image-level `label`, or a `planes` list of reference boxes in the [counting benchmark format](benchmark.md#evaluate-a-private-dataset). Run this command in the imaging environment and attach the resulting JSON to the scientific catalogue form.
 
 ```sh

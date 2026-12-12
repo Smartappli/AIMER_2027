@@ -17,8 +17,11 @@
             </select></label>
             <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume" {% if submitted.format == "volume" %}selected{% endif %}>NIfTI</option><option value="slide" {% if submitted.format == "slide" %}selected{% endif %}>WSI</option></select></label>
             <label>{% translate "Available annotations" %}<select name="annotations">{% for value,label in annotation_choices %}<option value="{{ value }}" {% if submitted.annotations == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
-            <label>{% translate "Local input profile (optional JSON)" %}<input type="file" name="profile" accept=".json,application/json"></label>
-            <small>{% translate "Create the profile from your images on site. Attach the aggregate report to check the format, dimensions and annotations for this search." %}</small>
+            <label for="input-profile">{% translate "Local input profile (optional JSON)" %}</label>
+            <input id="input-profile" type="file" name="profile" accept=".json,application/json" aria-describedby="{% if profile_error %}profile-error {% endif %}profile-help"{% if profile_error %} aria-invalid="true" autofocus{% endif %}>
+            {% if profile_error %}<p id="profile-error" class="error">{{ profile_error }}</p>{% endif %}
+            <small id="profile-help">{% blocktranslate with limit=profile_limit %}Attach a version 1 or 2 aggregate JSON profile, up to {{ limit }} bytes, to check image dimensions and annotations.{% endblocktranslate %}</small>
+            <a href="{% static 'website/input-profile-example.json' %}" download="input-profile-example.json">{% translate "Download a fictional input profile (JSON)" %}</a>
             <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
             <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>
@@ -31,15 +34,25 @@
                 </fieldset>
             {% endif %}
             <button type="submit">{% translate "Rechercher" %}</button>
+            <button type="submit" name="intent" value="inspect" aria-describedby="inspect-help">{% translate "Check profile without searching" %}</button>
+            <small id="inspect-help">{% translate "Check the profile before entering search text. The check keeps your selections and clears text fields." %}</small>
         </form>
         <section aria-live="polite">
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
-                <p>{% translate "Images" %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
+                {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question." %}</p>{% endif %}
+                <p>{% if input_profile.version == 2 %}{% translate "Training images" %}{% else %}{% translate "Profiled images" %}{% endif %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
                 <p>{% translate "Pixel masks" %} · {{ input_profile.annotations.masks }}. {% translate "One label per image" %} · {{ input_profile.annotations.image_labels }}. {% translate "Boxes or polygons per object" %} · {{ input_profile.annotations.instances }}.</p>
-                {% if profile_state == "mask_grid" %}<p role="status">{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</p>
-                {% elif profile_state == "mixed_format" %}<p role="status">{% translate "Split the dataset by image format before choosing a pipeline." %}</p>
-                {% elif profile_state == "partial" or profile_state == "missing" %}<p role="status">{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</p>{% endif %}
+                <p>{% translate "Annotation coverage for the selected task" %} · {% translate profile_coverage.annotation_label %} · {{ profile_coverage.annotated }} / {{ input_profile.images }}</p>
+                {% if profile_coverage.limitations %}
+                    <ul>
+                        {% for limitation in profile_coverage.limitations %}
+                            {% if limitation == "mixed_format" %}<li>{% translate "Split the dataset by image format before choosing a pipeline." %}</li>
+                            {% elif limitation == "mask_grid" %}<li>{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</li>
+                            {% else %}<li>{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
                 {% if partition_audit %}
                     <h3>{% translate "Patient overlap between partitions" %}</h3>
                     <table>
