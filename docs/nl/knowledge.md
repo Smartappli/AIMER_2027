@@ -139,6 +139,8 @@ Schakel semantisch zoeken in privébronnen afzonderlijk in met `WORKSPACE_EMBEDD
 
 Qdrant bewaart ondoorzichtige bron- en passage-ID’s, toegangsbereiken, met een sleutel afgeleide sparse trigramvectoren en, indien ingeschakeld, dichte BGE-M3-vectoren met coördinaten die per kennisbank worden getransformeerd. Bescherm de indexen als vertrouwelijke afgeleide gegevens. Gebruik bij herstel bij elkaar horende back-ups van de database, het sleutelregister en de vectoren. [Zoeken met toegangscontrole](../../website/workspace_search.py) · [Isolatie- en hersteltests met drie ziekenhuizen](../../website/test_workspace_knowledge.py)
 
+In de bronnenlijst opent **Bron intrekken** een bevestigingspagina met de kennisbank en de titel. U trekt de geselecteerde tekstbron in of alle edities van de gekozen PDF-reeks in die kennisbank. Links naar de betrokken bronpagina’s, passages en PDF’s werken daarna niet meer. Kies **Annuleren** om met hetzelfde formaatfilter naar de vorige lijstpagina terug te keren of **Intrekking bevestigen** om door te gaan. Het portaal controleert de beheerrechten opnieuw bij de bevestiging. Deze stap volgt de W3C-richtlijn voor het verwijderen van opgeslagen gegevens. [WCAG 2.2, criterium 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
+
 <a id="how-retrieval-works"></a>
 
 ## Hoe de catalogus zoekt

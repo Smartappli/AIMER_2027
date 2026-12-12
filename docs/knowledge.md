@@ -129,6 +129,8 @@ To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` t
 3. Ask a question inside the base or select the base in the scientific catalogue. Search combines words, character trigrams and, when enabled, BGE-M3 semantic matches using reciprocal rank fusion. The answer quotes up to three sentences from sources you can open. Follow a citation to read the passage in context.
 4. Withdraw a source when it should no longer be shared. It disappears immediately from reading, citations and word search. Once pending withdrawals have been processed, you can remove an empty base.
 
+In the research sources list, **Withdraw source** opens a confirmation page showing the base and source title. A withdrawal removes the selected text source or every edition of the selected PDF series in that base. Links to the affected notices, passages and PDFs then stop working. Choose **Cancel** to return to the same inventory page and format or **Confirm withdrawal** to proceed. The portal checks management rights again when the form is submitted. The confirmation follows the W3C guidance for deleting stored records. [WCAG 2.2, criterion 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
+
 ### Private search and index recovery
 
 PostgreSQL finds word matches. Qdrant adds keyed character trigrams and, optionally, BGE-M3 embeddings. To enable embeddings, set the portal’s `WORKSPACE_EMBEDDING_URL` to an internal Ollama server with `bge-m3:567m` installed. That server receives the question or the source title and passage. Leave the URL empty to keep word and trigram search. If Qdrant is offline, PostgreSQL still returns word matches.

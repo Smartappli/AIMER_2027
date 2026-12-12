@@ -542,9 +542,13 @@ class PrivateKnowledgeTests(HospitalFixtures):
             self.assertEqual(self.reader.get(new_link).status_code, 404)
             self.assertEqual(self.reader.get(old_notice).status_code, 404)
             self.assertEqual(self.reader.get(new_notice).status_code, 404)
-            self.assertEqual(
-                self.owner.post(url + f"sources/{latest.pk}/withdraw/").status_code, 302
-            )
+            withdrawal = url + f"sources/{latest.pk}/withdraw/"
+            preview = self.owner.get(withdrawal, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertContains(preview, "All versions in this series will be withdrawn")
+            self.assertContains(preview, latest.title)
+            self.assertEqual(self.owner.get(old_notice).status_code, 200)
+            self.assertEqual(self.owner.get(new_notice).status_code, 200)
+            self.assertEqual(self.owner.post(withdrawal).status_code, 302)
             self.assertEqual(self.owner.get(old_link).status_code, 404)
             self.assertEqual(self.owner.get(new_link).status_code, 404)
             self.assertEqual(self.owner.get(old_notice).status_code, 404)
@@ -953,6 +957,38 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
             self.assertEqual(self.reader.get(url + f"sources/{doc.pk}/").status_code, 503)
             self.assertEqual(self.reader.post("/modeles/", params).status_code, 503)
+
+    def test_source_withdrawal_preview_is_read_only_and_rechecks_management(self):
+        url = self.make_base(self.owner, "Working library", "group", members=[self.member.pk])
+        doc = self.add(self.owner, url, "Research note", "Original research passage.")
+        withdrawal = url + f"sources/{doc.pk}/withdraw/"
+        lang = {"HTTP_ACCEPT_LANGUAGE": "en"}
+        self.assertContains(self.owner.get(url, **lang), f'href="{withdrawal}"')
+        self.assertNotContains(self.reader.get(url, **lang), withdrawal)
+        preview = self.owner.get(withdrawal, **lang)
+        self.assertContains(preview, "This source will be withdrawn")
+        self.assertContains(preview, doc.title)
+        self.assertContains(preview, f'<a href="{url}">Cancel</a>', html=True)
+        filtered = self.owner.get(
+            withdrawal, {"format": "text", "page": "2", "query": "private words"}
+        )
+        self.assertEqual(filtered.context["inventory_url"], f"{url}?format=text&page=2#sources")
+        malformed = self.owner.get(withdrawal, {"page": "unknown", "next": "/elsewhere/"})
+        self.assertEqual(malformed.context["inventory_url"], url)
+        self.assertContains(preview, "csrfmiddlewaretoken")
+        self.assertIn("no-store", preview["Cache-Control"])
+        self.assertContains(self.owner.get(url, **lang), doc.title)
+        self.assertEqual(self.reader.get(withdrawal).status_code, 403)
+        self.assertEqual(self.other.get(withdrawal).status_code, 404)
+        self.assertEqual(self.other.post(withdrawal).status_code, 404)
+        self.assertEqual(self.owner.put(withdrawal).status_code, 405)
+        # Ownership changes between the preview and the submission.
+        doc.base.members.add(self.alice)
+        KnowledgeBase.objects.filter(pk=doc.base_id).update(owner=self.member)
+        self.assertEqual(self.owner.post(withdrawal).status_code, 403)
+        self.assertContains(
+            self.reader.get(url + f"sources/{doc.pk}/"), "Original research passage."
+        )
 
     def test_source_withdrawal_outage_and_form_limits(self):
         base = self.make_base(self.owner, "Withdrawing", "tenant")

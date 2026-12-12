@@ -740,11 +740,28 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
         guide = page.get_by_role("link", name="Guide 20", exact=True)
         await expect(guide).to_be_visible()
+        inventory_page = page.url
         await guide.click()
         notice = page.url
         await page.get_by_role("link", name="Passage 2", exact=True).click()
         await expect(page).to_have_url(f"{notice}#passage-2")
         await expect(page.locator("p:target")).to_contain_text("Deuxième passage.")
+        await page.goto(inventory_page)
+        withdraw = (
+            page.get_by_role("listitem")
+            .filter(has=guide)
+            .get_by_role("link", name="Retirer la source")
+        )
+        await withdraw.click()
+        await expect(page.get_by_text("Guide 20", exact=True)).to_be_visible()
+        await page.get_by_role("link", name="Annuler").click()
+        await expect(page).to_have_url(inventory_page)
+        await expect(guide).to_be_visible()
+        await withdraw.click()
+        await page.get_by_role("button", name="Confirmer le retrait").click()
+        await expect(guide).to_have_count(0)
+        await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
+        await expect(page.get_by_label("Format de la source")).to_have_value("text")
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"

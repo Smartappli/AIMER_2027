@@ -18,7 +18,7 @@
         <ul class="roster">
             {% for doc in documents %}<li><a href="{% url 'website:library-document' base.pk doc.pk %}">{{ doc.title }}</a>
                 <small>{% if doc.pdf_version %}PDF · v{{ doc.pdf_version }}{% else %}{% translate "Text" %}{% endif %}</small>
-                {% if manager %}<form method="post" action="{% url 'website:withdraw-source' base.pk doc.pk %}">{% csrf_token %}<button type="submit" class="quiet">{% translate "Withdraw source" %}</button></form>{% endif %}</li>
+                {% if manager %}<a href="{% url 'website:withdraw-source' base.pk doc.pk %}{% if inventory_position %}{% querystring inventory_position %}{% endif %}">{% translate "Withdraw source" %}</a>{% endif %}</li>
             {% empty %}<li>{% if pagination_params %}{% translate "No sources match this format." %}{% else %}{% translate "No sources yet." %}{% endif %}</li>{% endfor %}
         </ul>
         {% if documents.has_other_pages %}

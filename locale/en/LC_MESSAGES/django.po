@@ -1061,6 +1061,15 @@ msgstr "Search this knowledge base"
 msgid "Research sources"
 msgstr "Research sources"
 
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+
+msgid "Confirm withdrawal"
+msgstr "Confirm withdrawal"
+
 msgid "Withdraw source"
 msgstr "Withdraw source"
 

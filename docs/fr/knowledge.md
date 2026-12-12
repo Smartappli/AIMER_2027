@@ -139,6 +139,8 @@ Pour activer la recherche sémantique privée, définissez séparément `WORKSPA
 
 Qdrant conserve des identifiants opaques de sources et de passages, le périmètre d’accès, les trigrammes sous forme de vecteurs creux protégés par clé et, si la fonction est activée, les vecteurs denses BGE-M3 transformés séparément pour chaque base. Protégez ces index comme des données dérivées confidentielles. Une restauration nécessite des sauvegardes cohérentes de PostgreSQL, du registre de clés et des vecteurs. [Extraction étendue](../../website/workspace_search.py) · [Essais d'isolement et de récupération à trois hôpitaux](../../website/test_workspace_knowledge.py)
 
+Dans la liste des sources, **Retirer la source** ouvre une page de confirmation qui affiche la base et le titre. Le retrait concerne la source texte sélectionnée ou toutes les éditions de la série PDF dans cette base. Les liens vers les notices, les passages et les PDF concernés cessent alors de fonctionner. Choisissez **Annuler** pour retrouver la même page et le même filtre de format ou **Confirmer le retrait** pour continuer. Le portail vérifie de nouveau le droit de gestion au moment de la confirmation. Cette étape applique la recommandation du W3C pour la suppression d’enregistrements. [WCAG 2.2, critère 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
+
 <a id="how-retrieval-works"></a>
 
 ## Comment le catalogue retrouve les publications

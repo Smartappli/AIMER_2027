@@ -139,6 +139,8 @@ Aktivieren Sie die private semantische Suche unabhängig von der Textgenerierung
 
 Qdrant speichert undurchsichtige Quellen- und Passagenkennungen, Zugriffsbereiche, schlüsselabhängige dünn besetzte Trigrammvektoren und optional dichte BGE-M3-Vektoren mit je Wissensbasis transformierten Koordinaten. Schützen Sie die Indizes als vertrauliche abgeleitete Daten. Zur Wiederherstellung benötigen Sie zusammengehörige Sicherungen von Datenbank, Schlüsselregister und Vektoren. [Eingeschränkter Abruf](../../website/workspace_search.py) · [Drei-Krankenhaus-Isolations- und Erholungstests](../../website/test_workspace_knowledge.py)
 
+In der Quellenliste öffnet **Quelle zurückziehen** eine Bestätigungsseite mit der Wissensbasis und dem Titel. Die Rücknahme betrifft die gewählte Textquelle oder sämtliche Ausgaben der PDF-Reihe in dieser Wissensbasis. Links zu den betroffenen Quelleneinträgen, Textstellen und PDFs funktionieren danach nicht mehr. Wählen Sie **Abbrechen**, um mit demselben Formatfilter zur vorherigen Listenseite zurückzukehren, oder **Rücknahme bestätigen**, um fortzufahren. Das Portal prüft die Verwaltungsrechte bei der Bestätigung erneut. Dieser Schritt folgt der W3C-Empfehlung zum Löschen gespeicherter Datensätze. [WCAG 2.2, Kriterium 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
+
 <a id="how-retrieval-works"></a>
 
 ## Wie der Katalog Quellen findet
