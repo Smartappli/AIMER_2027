@@ -1,0 +1,195 @@
+{
+  "implementation_reference": "12c704563a03712754183a9a54dea7406f51ac91",
+  "fixture": "three-site-half-step-float32-v1",
+  "checkpoint_dtype": "float32",
+  "scale": 1048576,
+  "helper_sha256": "5b076c2db7faca25e9ef03c23b0e97092ee204f939ab79e1a20343b78efe175c",
+  "runtime": {
+    "python": "3.15.2",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "architecture": "x86_64"
+  },
+  "cases": [
+    {
+      "coordinates": 16383,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_checkpoint_coordinates": 16383,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    },
+    {
+      "coordinates": 16383,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_checkpoint_coordinates": 16383,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "13/25165824",
+      "coordinates_changed_by_cast": 10913,
+      "coordinates_above_half_step_after_cast": 322,
+      "coordinates_different_from_float32_input_mean": 13715
+    },
+    {
+      "coordinates": 16383,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_checkpoint_coordinates": 16383,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    },
+    {
+      "coordinates": 16384,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_checkpoint_coordinates": 16384,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    },
+    {
+      "coordinates": 16384,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_checkpoint_coordinates": 16384,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "13/25165824",
+      "coordinates_changed_by_cast": 10914,
+      "coordinates_above_half_step_after_cast": 322,
+      "coordinates_different_from_float32_input_mean": 13715
+    },
+    {
+      "coordinates": 16384,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_checkpoint_coordinates": 16384,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    },
+    {
+      "coordinates": 16385,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_checkpoint_coordinates": 16385,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    },
+    {
+      "coordinates": 16385,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_checkpoint_coordinates": 16385,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "13/25165824",
+      "coordinates_changed_by_cast": 10915,
+      "coordinates_above_half_step_after_cast": 322,
+      "coordinates_different_from_float32_input_mean": 13715
+    },
+    {
+      "coordinates": 16385,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_checkpoint_coordinates": 16385,
+      "max_pre_cast_error": "1/2097152",
+      "max_cast_only_error": "1/25165824",
+      "max_post_cast_error": "1/2097152",
+      "coordinates_changed_by_cast": 8773,
+      "coordinates_above_half_step_after_cast": 0,
+      "coordinates_different_from_float32_input_mean": 9745
+    }
+  ]
+}

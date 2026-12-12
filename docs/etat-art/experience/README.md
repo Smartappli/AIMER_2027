@@ -15,6 +15,19 @@ Trois longueurs de vecteur (16 383, 16 384 et 16 385) sont croisées avec trois 
 
 Le maximum de déplacement lié aux poids dépend des vecteurs choisis. Il ne prédit ni une variation du Dice ni un désavantage clinique pour un établissement. Les durées brutes incluent les appels de processus et les fichiers temporaires sur un seul hôte. Aucun débit entre hôpitaux n’a été mesuré. Les résultats intègrent les entrées, la version des bibliothèques et l’empreinte du binaire. [Plan exécutable](factorial.py) · [Mesures des 27 tours](mesures.json)
 
+## Quelle précision retrouve-t-on dans le fichier du modèle ?
+
+La première expérience s’arrêtait à la moyenne après ouverture du numérateur. Dans le chemin de production, `check_sum` vérifie les entiers, divise en binaire64, convertit dans le type du paramètre, puis écrit le fichier safetensors. Le second essai reprend une fois chacune des neuf conditions avec de nouvelles clés. Il ouvre la somme, appelle cette fonction avec trois fichiers candidats synthétiques en binaire32 et relit le tenseur sur disque. Un calcul rationnel indépendant détermine, pour chaque coordonnée, la valeur en binaire32 la plus proche de la moyenne des entiers ouverts, avec départage des ex æquo au pair. Cette comparaison distingue la quantification des entrées de l’arrondi nécessaire pour enregistrer le résultat. [Chemin de production](https://github.com/Smartappli/AIMER_2027/blob/12c704563a03712754183a9a54dea7406f51ac91/imaging/workshop_ml/secure_round.py) · [Boldo et al., *Floating-point arithmetic*](https://doi.org/10.1017/S0962492922000101)
+
+| Mesure sur les neuf fichiers | Observation |
+| --- | --- |
+| Valeurs enregistrées conformes à l’arrondi de la moyenne des entiers ouverts | 147 456 sur 147 456. Pour 85 380 positions, l’arrondi en binaire32 modifie la valeur exacte de cette moyenne. |
+| Écart absolu maximal dû à la conversion seule | 1/25 165 824, pour chacun des neuf essais. |
+| Écart absolu maximal entre le fichier final et la moyenne plafonnée des entrées avant quantification | 1/2 097 152 dans les six essais équilibrés, 13/25 165 824 dans les trois essais où les poids effectifs valent (3, 1, 2). |
+| Nombre de positions dépassant le demi-pas après enregistrement | 966, soit 322 à chacune des trois longueurs dans le cas déséquilibré. Les mêmes motifs de coordonnées sont repris dans les trois longueurs. |
+
+La borne d’un demi-pas s’applique à la quantification avant conversion. Une valeur enregistrée peut donc dépasser cette borne tout en étant correctement arrondie. La portée du constat est celle du tenseur synthétique, du type binaire32 et des poids testés. Mesurer un effet sur les contours nécessite de faire prédire le modèle sur des images réservées. [Programme](checkpoint_cast.py) · [Résultats exacts par condition](checkpoint-cast.json)
+
 ## Reproduire sur Linux avec Docker
 
 Depuis la racine du dépôt contenant ce document, détacher la révision du moteur dans un second répertoire. Son image fournit les dépendances Python et le binaire Go. Le montage du répertoire d’imagerie rend le benchmark importable. Le répertoire de sortie doit être accessible en écriture au processus du conteneur.
@@ -31,5 +44,7 @@ docker run --rm --network none --entrypoint python \
   -v "$PWD/reproduction-bgv:/out" aimer-bgv:12c7045 \
   /protocol/factorial.py /out/mesures.json
 ```
+
+Pour reproduire le second essai, remplacer dans la dernière ligne de la commande Docker `/protocol/factorial.py /out/mesures.json` par `/protocol/checkpoint_cast.py /out/checkpoint-cast.json`. Le second rapport contient des fractions exactes par condition et ne consigne ni durées ni clés.
 
 Pour la mesure archivée, le moteur a été compilé depuis cette révision avec Go 1.27.5, CGO désactivé et `-trimpath`, puis monté dans un conteneur local de l’atelier avec ses dépendances d’imagerie. Le rapport enregistre les versions réellement chargées. Comparer les résultats numériques et les tailles par triplet d’effectifs et longueur de vecteur. Les clés et les durées changent à chaque exécution.
