@@ -176,6 +176,17 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(rates.first).to_be_visible()
             await expect(rates).to_have_text(["3/4 (75 %)", "3/4 (75 %)"])
             await expect(page.get_by_text("Les totaux coïncident.")).to_be_visible()
+            grid = page.locator(".practice .phantom")
+            self.assertTrue(
+                await grid.evaluate("""table => {
+                    const panel = table.parentElement;
+                    const style = getComputedStyle(panel);
+                    const available = panel.clientWidth - parseFloat(style.paddingLeft)
+                        - parseFloat(style.paddingRight);
+                    return table.offsetWidth <= Math.ceil(available)
+                        && [...table.querySelectorAll("td")].every(td => td.scrollWidth <= td.clientWidth);
+                }""")
+            )
             self.assertTrue(
                 await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             )

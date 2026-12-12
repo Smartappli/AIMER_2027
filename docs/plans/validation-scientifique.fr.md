@@ -65,6 +65,8 @@ Au seuil de 50 %, on compte quatre cadres et quatre cercles. Un cadre entoure po
 
 La [vérification du calcul](../../website/test_release.py) couvre les quatre seuils, les quatre langues et les dénominateurs nuls. Le [parcours dans Chrome](../../tools/browser_queue.py) permet de contrôler l’ouverture au clavier et la lecture sur un écran étroit. Les seuils de la grille sont des exemples pédagogiques. Ils ne servent pas à choisir le seuil d’un modèle de recherche.
 
+Sur un écran de 320 pixels CSS, la largeur minimale des huit colonnes et les marges intérieures pouvaient repousser le bord de la grille hors de la page. La [feuille de style](../../website/static/website/portal.css) conserve les huit positions et place le symbole au-dessus du score sur petit écran. Le test vérifie que la grille tient dans son panneau et que les cellules restent lisibles sans débordement horizontal. Le [critère 1.4.10 des WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) motive le choix de la largeur de test. Il prévoit une exception pour les éléments dont le sens exige deux dimensions. Dans cet exercice, on peut préserver les positions sans imposer de défilement horizontal. Cette vérification ciblée ne suffit pas à établir la conformité du portail.
+
 ## Étapes à évaluer avec les équipes concernées
 
 | Domaine et point d’appui | Prochaine épreuve | Décision attendue |
