@@ -4,19 +4,18 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import re
 from pathlib import Path
+from typing import Literal, overload
 
 import boto3
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
 from cryptography.hazmat.primitives.asymmetric.mlkem import MLKEM768PublicKey
 from cryptography.hazmat.primitives.serialization import load_der_public_key
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
-KEM = "ML-KEM-768"
-SIGN = "ML-DSA-65"
 SIG_BYTES = 3309
 KMS_KEM_ALGORITHM = "ML_KEM"
 KMS_SIGN_ALGORITHM = "ML_DSA_SHAKE_256"
@@ -26,18 +25,29 @@ class UnavailableKey(ValueError):
     pass
 
 
-def public_bytes(client, entry, role):
+@overload
+def pinned_public_key(client, entry, role: Literal["kem"]) -> MLKEM768PublicKey: ...
+
+
+@overload
+def pinned_public_key(client, entry, role: Literal["sign"]) -> MLDSA65PublicKey: ...
+
+
+def pinned_public_key(
+    client, entry, role: Literal["kem", "sign"]
+) -> MLKEM768PublicKey | MLDSA65PublicKey:
+    kind: type[MLKEM768PublicKey | MLDSA65PublicKey]
+    if role == "kem":
+        spec, kind, usage = "ML_KEM_768", MLKEM768PublicKey, "ENCAPSULATE_DECAPSULATE"
+        algorithms, expected = "EncapsulationAlgorithms", KMS_KEM_ALGORITHM
+    else:
+        spec, kind, usage = "ML_DSA_65", MLDSA65PublicKey, "SIGN_VERIFY"
+        algorithms, expected = "SigningAlgorithms", KMS_SIGN_ALGORITHM
     arn = entry[role]
     if not re.fullmatch(r"arn:[\w-]+:kms:[a-z0-9-]+:\d{12}:key/[\w-]+", arn):
         raise UnavailableKey("An immutable KMS key ARN is required")
     response = client.get_public_key(KeyId=arn)
-    kind: type[MLKEM768PublicKey | MLDSA65PublicKey]
-    if role == "kem":
-        spec, kind, usage = "ML_KEM_768", MLKEM768PublicKey, "ENCAPSULATE_DECAPSULATE"
-        supported, expected = response.get("EncapsulationAlgorithms"), KMS_KEM_ALGORITHM
-    else:
-        spec, kind, usage = "ML_DSA_65", MLDSA65PublicKey, "SIGN_VERIFY"
-        supported, expected = response.get("SigningAlgorithms"), KMS_SIGN_ALGORITHM
+    supported = response.get(algorithms)
     spki = response.get("PublicKey")
     if (
         response.get("KeyId") != arn
@@ -52,20 +62,17 @@ def public_bytes(client, entry, role):
     key = load_der_public_key(spki)
     if not isinstance(key, kind):
         raise UnavailableKey("Unexpected public key algorithm")
-    return key.public_bytes_raw()
+    return key
 
 
-def oqs_backend():
-    # liboqs-python can download native code on import. Require a preinstalled backend.
-    prefix = os.environ.get("OQS_INSTALL_PATH")
-    if not prefix or not any(
-        (Path(prefix) / name).is_file()
-        for name in ("lib/liboqs.so", "lib/liboqs.dylib", "bin/oqs.dll")
-    ):
-        raise ImproperlyConfigured("Install the pinned native liboqs and set OQS_INSTALL_PATH")
-    import oqs  # type: ignore[import-untyped]  # Upstream bindings have no type stubs.
-
-    return oqs
+def valid_signature(key: MLDSA65PublicKey, document: bytes, signature: bytes) -> bool:
+    if len(signature) != SIG_BYTES:
+        return False
+    try:
+        key.verify(signature, document)
+    except InvalidSignature:
+        return False
+    return True
 
 
 def kms_client(region):
@@ -85,13 +92,12 @@ class KeyService:
         self.kms = kms_client(self.entry["region"])
 
     def encapsulate(self):
-        oqs = oqs_backend()
-        key = public_bytes(self.kms, self.entry, "kem")
-        with oqs.KeyEncapsulation(KEM) as kem:
-            return kem.encap_secret(key)
+        key = pinned_public_key(self.kms, self.entry, "kem")
+        secret, ciphertext = key.encapsulate()
+        return ciphertext, secret
 
     def decapsulate(self, ciphertext):
-        public_bytes(self.kms, self.entry, "kem")
+        pinned_public_key(self.kms, self.entry, "kem")
         arn = self.entry["kem"]
         response = self.kms.decapsulate(
             KeyId=arn,
@@ -109,7 +115,7 @@ class KeyService:
         return secret
 
     def sign(self, document):
-        public_bytes(self.kms, self.entry, "sign")
+        key = pinned_public_key(self.kms, self.entry, "sign")
         response = self.kms.sign(
             KeyId=self.entry["sign"],
             Message=document,
@@ -121,16 +127,14 @@ class KeyService:
             response.get("KeyId") != self.entry["sign"]
             or response.get("SigningAlgorithm") != KMS_SIGN_ALGORITHM
             or not isinstance(signature, bytes)
-            or len(signature) != SIG_BYTES
+            or not valid_signature(key, document, signature)
         ):
             raise UnavailableKey("Unexpected KMS signing response")
         return signature
 
     def verify(self, document, signature):
-        oqs = oqs_backend()
-        key = public_bytes(self.kms, self.entry, "sign")
-        with oqs.Signature(SIGN) as algorithm:
-            return len(signature) == SIG_BYTES and algorithm.verify(document, signature, key)
+        key = pinned_public_key(self.kms, self.entry, "sign")
+        return valid_signature(key, document, signature)
 
 
 def b64(data):

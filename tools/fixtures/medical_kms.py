@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
 
@@ -85,38 +84,3 @@ class FixtureKMS:
             "SigningAlgorithm": SigningAlgorithm,
             "Signature": self.private(KeyId).sign(Message),
         }
-
-
-class PortablePublicOperations:
-    """Independent public-key implementation for Windows tests without the native library."""
-
-    class KeyEncapsulation:
-        def __init__(self, name):
-            assert name == "ML-KEM-768"
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            pass
-
-        def encap_secret(self, raw):
-            secret, ct = mlkem.MLKEM768PublicKey.from_public_bytes(raw).encapsulate()
-            return ct, secret
-
-    class Signature:
-        def __init__(self, name):
-            assert name == "ML-DSA-65"
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            pass
-
-        def verify(self, message, signature, raw):
-            try:
-                mldsa.MLDSA65PublicKey.from_public_bytes(raw).verify(signature, message)
-                return True
-            except InvalidSignature:
-                return False

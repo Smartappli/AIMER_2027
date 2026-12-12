@@ -31,7 +31,7 @@ from tenant_users.tenants.utils import create_public_tenant
 from accounts.models import User
 from AIMER2027.asgi import application
 from imaging.workshop_ml.study_cards import approved_cards
-from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from tools.fixtures.medical_kms import FixtureKMS, provision
 from website import record_keys, reviews, workspace_search
 from website.evaluations import record_vote
 from website.jobs import claim
@@ -1179,10 +1179,6 @@ class WorkshopBrowserTests(TransactionTestCase):
             )
         )
         self.enterContext(patch.object(record_keys, "kms_client", return_value=FixtureKMS(key_dir)))
-        if os.name == "nt" and not os.getenv("OQS_INSTALL_PATH"):
-            self.enterContext(
-                patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations)
-            )
         for i in range(21):
             await sync_to_async(workspace_search.store_document)(
                 base, f"Guide {i:02}", "Premier passage.\n\nDeuxième passage."

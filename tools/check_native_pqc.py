@@ -1,11 +1,27 @@
 """Exercise the medical-record algorithms across cryptography and the pinned liboqs."""
 
 import hmac
+import os
 import unittest
+from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
 
-from website.record_keys import KEM, SIGN, oqs_backend
+KEM = "ML-KEM-768"
+SIGN = "ML-DSA-65"
+
+
+def oqs_backend():
+    # The bindings can install liboqs on import. Use the prebuilt test reference.
+    prefix = os.environ.get("OQS_INSTALL_PATH")
+    if not prefix or not any(
+        (Path(prefix) / name).is_file()
+        for name in ("lib/liboqs.so", "lib/liboqs.dylib", "bin/oqs.dll")
+    ):
+        raise RuntimeError("Set OQS_INSTALL_PATH to the pinned liboqs interoperability build")
+    import oqs
+
+    return oqs
 
 
 class NativeMedicalCryptographyTests(unittest.TestCase):

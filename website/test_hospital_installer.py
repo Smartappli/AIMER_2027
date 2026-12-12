@@ -21,7 +21,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from tools import hospital_wizard, install_hospital
-from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from tools.fixtures.medical_kms import FixtureKMS, provision
 from website import record_keys
 from website.models import Client, Domain
 
@@ -653,6 +653,5 @@ class HospitalBootstrapTests(TestCase):
         with (
             override_settings(MEDICAL_KEYRING=str(registry)),
             patch.object(record_keys, "kms_client", return_value=FixtureKMS(registry.parent)),
-            patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations),
         ):
             call_command("check_hospital", "north-hospital", medical=True, stdout=io.StringIO())
