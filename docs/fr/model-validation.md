@@ -73,6 +73,12 @@ Avant de charger un modèle Ultralytics de confiance, approuvez son empreinte SH
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+### Vérifier un modèle avant sa réutilisation
+
+Le portail accompagne le modèle parent et chaque contribution d’un tour d’étude du SHA-256 de leur approbation précédente. Le worker d’entraînement et le service indépendant de validation calculent l’empreinte de chaque fichier pendant son téléchargement. L’entraînement, l’agrégation ou l’évaluation exigent un fichier non vide correspondant à son empreinte enregistrée. Un écart met la tâche d’entraînement en échec ou laisse l’examen indépendant en attente. Une panne de transfert interrompt aussi la réutilisation et conserve son propre type d’erreur dans le journal du service.
+
+Lorsqu’une ancienne approbation ne fournit aucune empreinte exploitable, choisissez un modèle dont l’approbation est vérifiable ou faites évaluer de nouveau le modèle. Déployez ensemble le portail et les deux workers pour que la tâche et ses lecteurs prennent en charge le contrôle. La comparaison rattache le fichier à une version approuvée et repose sur l’intégrité de l’approbation enregistrée. SLSA décrit cette comparaison comme une étape de vérification de la provenance et précise séparément les contrôles de signature et de confiance. [SLSA v1.2, vérification des artefacts, étape 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
+
 <a id="study-poisoning-profiles"></a>
 
 ### Enregistrer les profils proposés dans l’étude

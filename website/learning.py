@@ -16,7 +16,7 @@ from imaging.workshop_ml.review_evidence import (
     DEVICE_SCORE,
     holdout_votes,
     training_fields,
-    valid_policy_digest,
+    valid_sha256,
 )
 
 from .imaging_views import require_owner
@@ -112,7 +112,7 @@ def comparisons(jobs):
                 reference = measures.get(f"{device}.{metric}.reference")
                 value = measures.get(f"{device}.{metric}.candidate")
                 prior = None
-                if value is not None and valid_policy_digest(digest):
+                if value is not None and valid_sha256(digest):
                     protocol = (profile, job.review_policy, site, digest, device, metric)
                     prior = previous.get(protocol)
                     previous[protocol] = value, job

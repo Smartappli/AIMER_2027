@@ -1,6 +1,7 @@
 """One worker per hospital. Portal credentials never accompany a signed object URL."""
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -14,6 +15,7 @@ from tempfile import TemporaryDirectory
 import httpx
 
 from .resources import ProcessResources
+from .review_evidence import valid_sha256
 from .tracking import worker_experiment
 
 LOG = logging.getLogger(__name__)
@@ -24,7 +26,7 @@ def object_request(url):
     return location, ({"Authorization": "AIMER-Object " + capability} if marker else {})
 
 
-def download(files, url, target, on_receive=None):
+def download(files, url, target, on_receive=None, *, hasher=None):
     location, headers = object_request(url)
     with files.stream("GET", location, headers=headers) as response:
         response.raise_for_status()
@@ -32,7 +34,31 @@ def download(files, url, target, on_receive=None):
             for part in response.iter_bytes(1024 * 1024):
                 if on_receive:
                     on_receive(len(part))
+                if hasher is not None:
+                    hasher.update(part)
                 stream.write(part)
+
+
+class CheckpointDigestUnavailable(ValueError):
+    """The assignment has no valid SHA-256 from a prior release decision."""
+
+
+class CheckpointContentMismatch(ValueError):
+    """The checkpoint was empty or its bytes differed from the approved artifact."""
+
+
+def download_reviewed(files, item, target, on_receive=None):
+    if not isinstance(item, dict) or not valid_sha256(item.get("sha256")):
+        raise CheckpointDigestUnavailable("Missing or invalid approved checkpoint digest")
+    if not isinstance(item.get("url"), str) or not item["url"]:
+        raise ValueError("Missing checkpoint URL")
+    with TemporaryDirectory(dir=target.parent) as tmp:
+        pending = Path(tmp) / "checkpoint"
+        digest = hashlib.sha256()
+        download(files, item["url"], pending, on_receive, hasher=digest)
+        if pending.stat().st_size == 0 or digest.hexdigest() != item["sha256"]:
+            raise CheckpointContentMismatch("Checkpoint differs from the approved artifact")
+        pending.replace(target)
 
 
 def fetch_cases(files, inputs, directory, on_receive=None):
@@ -193,9 +219,9 @@ def process_attempt(portal, files, job, resources):
                 "counts.json" if job["task"] == "count" else "model.safetensors"
             )
             parent = None
-            if job.get("parent_model"):
+            if job.get("parent_model") is not None:
                 parent = directory / "parent.safetensors"
-                download(files, job["parent_model"]["url"], parent, resources.receive)
+                download_reviewed(files, job["parent_model"], parent, resources.receive)
             if job.get("contributions"):
                 from .averaging import average_checkpoints
                 from .counting import counter
@@ -205,7 +231,7 @@ def process_attempt(portal, files, job, resources):
                 samples = []
                 for index, contribution in enumerate(job["contributions"]):
                     target = directory / f"contribution-{index}.safetensors"
-                    download(files, contribution["url"], target, resources.receive)
+                    download_reviewed(files, contribution, target, resources.receive)
                     paths.append(target)
                     samples.append(contribution["samples"])
                 model = (

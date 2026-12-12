@@ -147,6 +147,11 @@ class ReleaseTests(HospitalFixtures):
         report = approved()
         self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 400)
         report.update(secure_round="4" * 64, baseline="5" * 64)
+        for field in ("secure_round", "baseline"):
+            self.assertEqual(
+                reviews.decide(self.job.pk, job["lease"], {**report, field: int(report[field])}),
+                400,
+            )
         self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 200)
 
     def setUp(self):
@@ -199,6 +204,7 @@ class ReleaseTests(HospitalFixtures):
             {"sites": {}},
             {"decision": "quarantine"},
             {"digest": "invalid"},
+            {"digest": int("1" * 64)},
             {"policy": "v2"},
             {"samples": 0},
             {"baseline": "other"},

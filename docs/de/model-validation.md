@@ -71,6 +71,12 @@ Lassen Sie vor dem Laden jeder vertrauenswürdigen Ultralytics-Vorlage deren SHA
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+### Einen Checkpoint vor der Wiederverwendung prüfen
+
+Für den übergeordneten Checkpoint und jeden Beitrag einer Studienrunde übermittelt das Portal den SHA-256-Wert aus der früheren Freigabe. Der Trainingsworker und der unabhängige Freigabedienst berechnen den Hash beim Herunterladen. Training, Aggregation oder Bewertung setzen eine nicht leere Datei voraus, die zum gespeicherten Hash passt. Bei einer Abweichung schlägt der Trainingsauftrag fehl oder die unabhängige Prüfung bleibt ausstehend. Ein Übertragungsfehler verhindert die Nutzung ebenfalls und behält seinen eigenen Fehlertyp im Dienstprotokoll.
+
+Fehlt einer älteren Freigabe ein verwendbarer Hash, wählen Sie einen Checkpoint mit überprüfbarer Freigabe oder lassen Sie das Modell erneut prüfen. Aktualisieren Sie das Portal und beide Worker gemeinsam, damit die Zuweisung und ihre Empfänger den Abgleich unterstützen. Der Abgleich bindet die Datei an eine bestimmte freigegebene Version und setzt die Integrität der gespeicherten Freigabe voraus. SLSA beschreibt diesen Abgleich als einen Schritt der Herkunftsprüfung und nennt gesonderte Signatur- und Vertrauensprüfungen. [SLSA v1.2, Artefakte überprüfen, Schritt 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
+
 <a id="study-poisoning-profiles"></a>
 
 ### Schutzprofile für eine Studie hinterlegen

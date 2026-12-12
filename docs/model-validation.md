@@ -63,6 +63,12 @@ Use the same canonical training inventory implementation as the trainer in `work
 
 Approve the SHA-256 of every trusted Ultralytics template before loading it. Supply the verified digest in COUNT_WEIGHTS_SHA256 or a read-only file named `count.pt.sha256` next to `count.pt`. The loader checks a private copy before passing it to Ultralytics. Only the institution's model custodian may change the approved digest. Federated participants exchange safetensors.
 
+### Verify a checkpoint before reuse
+
+The portal attaches the SHA-256 from the earlier approval to the parent checkpoint and to each contribution in a study round. The training worker and the independent release worker hash each downloaded file as they receive it. They require a nonempty file matching its recorded digest before training, aggregation or evaluation can use it. A mismatch fails the training job or leaves the independent review pending. A transport failure also prevents use and retains its own error type in the service log.
+
+When an older approval lacks a usable digest, select a checkpoint with an existing verifiable approval or have the model reviewed again. Deploy the portal and both workers together so the assignment and its readers support this check. Comparing the bytes with the digest binds reuse to a particular approved artifact and relies on the integrity of the stored approval. SLSA describes this comparison as one step in verifying provenance and separately specifies signature and trust checks. [SLSA v1.2, Verifying artifacts, step 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
+
 <a id="study-poisoning-profiles"></a>
 
 ### Enroll the profiles offered by a study

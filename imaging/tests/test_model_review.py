@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -330,12 +331,15 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
     def test_release_aggregate_transfer_and_service_recovery(self):
         ctx = {**self.ctx, "aggregate": True, "origin": "round"}
         approved = {"decision": "approved"}
+        digest = hashlib.sha256(b"fixture").hexdigest()
         job = {
             **ctx,
             "lease": "approved",
             "candidate": "http://objects/candidate",
-            "parent_model": {"url": "http://objects/parent"},
-            "contributions": [{"site": "alpha", "samples": 1, "url": "http://objects/site"}],
+            "parent_model": {"url": "http://objects/parent", "sha256": digest},
+            "contributions": [
+                {"site": "alpha", "samples": 1, "url": "http://objects/site", "sha256": digest}
+            ],
         }
         calls = []
 
@@ -356,6 +360,16 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
             self.assertTrue(release.poll(portal, files))
             self.assertEqual(check.call_args.args[3][0]["samples"], 1)
             record.assert_not_called()
+            check.reset_mock()
+            for item in (job["parent_model"], job["contributions"][0]):
+                calls.clear()
+                item["sha256"] = hashlib.sha256(b"other version").hexdigest()
+                with self.assertRaisesRegex(ValueError, "approved artifact"):
+                    release.poll(portal, files)
+                self.assertEqual(calls, [release.QUEUE + "claim/"])
+                check.assert_not_called()
+                record.assert_not_called()
+                item["sha256"] = digest
         with (
             patch.dict(os.environ, {"PORTAL_URL": "http://control", "MODEL_REVIEW_TOKEN": "test"}),
             patch.object(

@@ -1,7 +1,6 @@
 """Only the independent release worker can promote a frozen model."""
 
 import json
-import re
 import secrets
 from datetime import timedelta
 from uuid import uuid4
@@ -17,7 +16,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from imaging.workshop_ml.review_evidence import has_provenance, release_decision, valid_site
+from imaging.workshop_ml.review_evidence import (
+    has_provenance,
+    release_decision,
+    valid_sha256,
+    valid_site,
+)
 
 from . import storage
 from .jobs import advance_round, eligible_models
@@ -94,9 +98,12 @@ def decide(pk, lease, report):
         or job.review_expires <= timezone.now()
     ):
         return 409
-    if not isinstance(report, dict) or not re.fullmatch(
-        "[0-9a-f]{64}", str(report.get("digest", ""))
-    ):
+    if not isinstance(report, dict) or not valid_sha256(report.get("digest")):
+        return 400
+    if "secure_round" in report and not valid_sha256(report["secure_round"]):
+        return 400
+    baseline = report.get("baseline")
+    if "baseline" in report and baseline != "hospital-reference" and not valid_sha256(baseline):
         return 400
     sites = report.get("sites")
     expected = set(settings.MODEL_REVIEW_SITES)
@@ -136,7 +143,7 @@ def decide(pk, lease, report):
             return 400
         parent = job.parent_model
         if parent:
-            if report.get("baseline") != parent.review.get("digest"):
+            if not valid_sha256(baseline) or baseline != parent.review.get("digest"):
                 return 400
             if any(
                 s["policy_digest"] != parent.review["sites"][k]["policy_digest"]
@@ -144,11 +151,9 @@ def decide(pk, lease, report):
             ):
                 return 400
         elif job.task == job.Task.FEDERATED and "secure_round" in report:
-            if not re.fullmatch("[0-9a-f]{64}", str(report["secure_round"])) or not re.fullmatch(
-                "[0-9a-f]{64}", str(report.get("baseline", ""))
-            ):
+            if not valid_sha256(baseline):
                 return 400
-        elif report.get("baseline") != "hospital-reference":
+        elif baseline != "hospital-reference":
             return 400
         if job.task == job.Task.FEDERATED and "secure_round" in report:
             if study or job.aggregate or parent:

@@ -71,6 +71,12 @@ Keur de SHA-256-hash van elke vertrouwde Ultralytics-sjabloon goed voordat u ze 
 
 <a id="investigate-a-change-in-category-labels"></a>
 
+### Een checkpoint controleren vóór hergebruik
+
+Het portaal geeft voor het bovenliggende checkpoint en elke bijdrage aan een onderzoeksronde de SHA-256 uit de eerdere goedkeuring mee. De trainingsworker en de onafhankelijke beoordelingsworker berekenen de hash tijdens het downloaden. Voor training, aggregatie of beoordeling moet elk bestand niet-leeg zijn en overeenkomen met de geregistreerde hash. Bij een afwijking mislukt de trainingstaak of blijft de onafhankelijke beoordeling in afwachting. Ook een overdrachtsfout voorkomt hergebruik en behoudt zijn eigen fouttype in het logboek.
+
+Ontbreekt bij een oudere goedkeuring een bruikbare hash, kies dan een checkpoint met een verifieerbare goedkeuring of laat het model opnieuw beoordelen. Rol het portaal en beide workers samen uit, zodat de taak en de lezers ervan de controle ondersteunen. De vergelijking koppelt het bestand aan de goedgekeurde versie en vereist een betrouwbaar opgeslagen goedkeuring. SLSA beschrijft deze vergelijking als één stap bij het verifiëren van de herkomst en behandelt de controles van de ondertekening en het vertrouwen afzonderlijk. [SLSA v1.2, artefactverificatie, stap 1](https://slsa.dev/spec/v1.2/verifying-artifacts)
+
 <a id="study-poisoning-profiles"></a>
 
 ### De studieprofielen registreren

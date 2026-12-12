@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import tempfile
@@ -15,6 +16,67 @@ from workshop_ml import worker
 
 
 class WorkerTests(unittest.TestCase):
+    def test_reviewed_download_verifies_complete_bytes_before_replacing_the_target(self):
+        body = b"synthetic model data" * 100000
+        url = "https://objects.invalid/approved"
+        item = {"url": url, "sha256": hashlib.sha256(body).hexdigest()}
+        target = self.root / "download"
+        received = []
+        with httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body))
+        ) as files:
+            worker.download_reviewed(files, item, target, received.append)
+            self.assertEqual(target.read_bytes(), body)
+            self.assertEqual(sum(received), len(body))
+        target.write_bytes(b"previous")
+        with httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, content=b""))
+        ) as files:
+            for expected in (item["sha256"], hashlib.sha256(b"").hexdigest()):
+                with self.assertRaises(worker.CheckpointContentMismatch):
+                    worker.download_reviewed(files, {**item, "sha256": expected}, target)
+        with self.assertRaises(worker.CheckpointDigestUnavailable):
+            worker.download_reviewed(None, {"url": url}, target)
+
+        def disconnected(_):
+            raise httpx.ReadError("Connection closed")
+
+        with (
+            httpx.Client(transport=httpx.MockTransport(disconnected)) as files,
+            self.assertRaises(httpx.ReadError),
+        ):
+            worker.download_reviewed(files, item, target)
+        self.assertEqual(target.read_bytes(), b"previous")
+
+    def test_training_and_aggregation_do_not_publish_an_unverified_checkpoint(self):
+        parent = {
+            "url": "http://objects/parent",
+            "sha256": hashlib.sha256((self.root / "image.png").read_bytes()).hexdigest(),
+        }
+        wrong = {**parent, "sha256": hashlib.sha256(b"different fixture").hexdigest()}
+        for reusable in (
+            {"parent_model": {"url": parent["url"]}},
+            {
+                "parent_model": parent,
+                "contributions": [{**parent, "samples": 1}, {**wrong, "samples": 2}],
+            },
+        ):
+            with (
+                self.subTest(reusable=reusable),
+                patch.object(worker, "compute") as compute,
+                patch("workshop_ml.averaging.average_checkpoints") as average,
+            ):
+                self.actions.clear()
+                self.assertFalse(
+                    worker.process(
+                        self.portal, self.files, {**self.job, "task": "segment", **reusable}
+                    )
+                )
+                compute.assert_not_called()
+                average.assert_not_called()
+                self.assertEqual([msg["action"] for msg in self.actions], ["failed"])
+                self.assertIsNone(self.received)
+
     def test_authenticated_probe_and_heartbeat_never_claim_a_job(self):
         with tempfile.TemporaryDirectory() as tmp:
             token = Path(tmp) / "worker.token"
