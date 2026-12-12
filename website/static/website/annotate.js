@@ -2,6 +2,7 @@
 {
   const root = document.querySelector("#annotation");
   const element = (id) => document.getElementById("annotation-" + id);
+  const editor = element("editor");
   const region = (id) => document.getElementById("region-" + id);
   const frame = root.querySelector("canvas");
   const overlay = document.createElement("canvas");
@@ -26,7 +27,8 @@
     brightness,
     unsavedMask = false,
     unsavedBoxes = false;
-  let generation = 0;
+  let generation = 0,
+    labelsGeneration = 0;
   const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
 
   function drawStroke(entry) {
@@ -47,15 +49,23 @@
     }
     layer.restore();
   }
-  function rectangle(box) {
-    const { a, b } = box;
+  function drawnBox({ a, b }) {
+    return [
+      (a.x + b.x + 1) / (2 * frame.width),
+      (a.y + b.y + 1) / (2 * frame.height),
+      (Math.abs(b.x - a.x) + 1) / frame.width,
+      (Math.abs(b.y - a.y) + 1) / frame.height,
+    ].map((value) => value.toFixed(8));
+  }
+  function rectangle(row) {
+    const [x, y, width, height] = row.map(Number);
     display.strokeStyle = "#ffca2c";
     display.lineWidth = Math.max(1, frame.width / 550);
     display.strokeRect(
-      Math.min(a.x, b.x),
-      Math.min(a.y, b.y),
-      Math.abs(b.x - a.x) + 1,
-      Math.abs(b.y - a.y) + 1,
+      (x - width / 2) * frame.width,
+      (y - height / 2) * frame.height,
+      width * frame.width,
+      height * frame.height,
     );
   }
   function redraw() {
@@ -65,7 +75,7 @@
     if (regionImage) display.drawImage(regionImage, 0, 0);
     display.globalAlpha = 1;
     boxes.forEach(rectangle);
-    if (stroke?.kind === "box") rectangle(stroke);
+    if (stroke?.kind === "box") rectangle(drawnBox(stroke));
     if (cursor && document.activeElement === frame) {
       display.strokeStyle = "#fff";
       display.lineWidth = 1;
@@ -79,7 +89,8 @@
     if (initialMask) layer.drawImage(initialMask, 0, 0);
     boxes = [];
     for (const mark of marks) {
-      if (mark.kind === "box") boxes.push(mark);
+      if (mark.kind === "box") boxes.push(mark.row);
+      else if (mark.kind === "boxes") boxes = mark.rows.slice();
       else if (mark.kind === "region")
         layer.drawImage(coloredMask(mark.bits, [0, 166, 156, 255], true), 0, 0);
       else drawStroke(mark);
@@ -137,10 +148,18 @@
     });
     redraw();
   }
-  function reset(source, name, demo) {
-    generation++;
+  function setImageLoading(loading) {
+    editor.inert = loading;
+    editor.disabled = loading || frame.hidden;
+  }
+  function releasePen() {
     if (pen !== undefined && frame.hasPointerCapture(pen)) frame.releasePointerCapture(pen);
     pen = undefined;
+  }
+  function reset(source, name, demo) {
+    generation++;
+    labelsGeneration++;
+    releasePen();
     stroke = null;
     clearProposal();
     for (const canvas of [frame, original, overlay]) {
@@ -160,15 +179,15 @@
     marks = [];
     unsavedMask = unsavedBoxes = false;
     cursor = { x: Math.floor(frame.width / 2), y: Math.floor(frame.height / 2) };
-    element("editor").disabled = false;
     frame.hidden = false;
+    setImageLoading(false);
     element("image").hidden = !demo;
     element("size").textContent = frame.width + " × " + frame.height + " px";
     error.textContent = "";
     rebuild();
   }
   function replaceable() {
-    return !(unsavedMask || unsavedBoxes || pending) || window.confirm(root.dataset.discard);
+    return !(unsavedMask || unsavedBoxes || pending || stroke) || window.confirm(root.dataset.discard);
   }
   async function readPNG(file) {
     if (file.size < 33 || file.size > 80 * 1024 * 1024) throw Error(root.dataset.bad);
@@ -193,8 +212,16 @@
   async function openFile(input, mask) {
     const file = input.files[0];
     input.value = "";
-    if (!file || (!mask && !replaceable())) return;
+    if (!file || (mask ? editor.disabled : !replaceable())) return;
     const ticket = ++generation;
+    if (!mask) {
+      labelsGeneration++;
+      if (pen !== undefined) {
+        finish();
+        releasePen();
+      }
+      setImageLoading(true);
+    }
     let bmp;
     try {
       bmp = await readPNG(file);
@@ -220,16 +247,66 @@
       if (unsavedMask && !window.confirm(root.dataset.discard)) return;
       clearProposal();
       initialMask = coloredMask(bits, [0, 166, 156, 255]);
-      marks = marks.filter((m) => m.kind === "box");
+      marks = marks.filter((m) => m.kind === "box" || m.kind === "boxes");
       unsavedMask = false;
       error.textContent = "";
       rebuild();
     } catch (e) {
-      error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
+      if (ticket === generation)
+        error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
     } finally {
+      if (!mask && ticket === generation) setImageLoading(false);
       bmp?.close();
     }
   }
+  function parseBoxes(text) {
+    const rows = [];
+    // The local exporter rounds to eight decimal places, including at the image edges.
+    const edgeTolerance = 1e-8;
+    const decimal = /^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    for (const [i, line] of text.split(/\r\n|[\r\n]/).entries()) {
+      if (!line.trim()) continue;
+      const [classId, ...row] = line.trim().split(/\s+/);
+      const [x, y, w, h] = row.map(Number);
+      if (
+        classId !== "0" ||
+        row.length !== 4 ||
+        row.some((value) => !decimal.test(value) || Number(value) > 1) ||
+        w <= 0 ||
+        h <= 0 ||
+        x - w / 2 < -edgeTolerance ||
+        x + w / 2 > 1 + edgeTolerance ||
+        y - h / 2 < -edgeTolerance ||
+        y + h / 2 > 1 + edgeTolerance
+      ) {
+        throw Error(root.dataset.badBox + " " + (i + 1));
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  element("labels").onchange = async ({ target }) => {
+    const file = target.files[0];
+    target.value = "";
+    if (!file || editor.disabled) return;
+    const ticket = ++labelsGeneration;
+    try {
+      if (file.size > 8 * 1024 * 1024) throw Error(root.dataset.largeLabels);
+      const text = await file.text();
+      if (ticket !== labelsGeneration) return;
+      const rows = parseBoxes(text);
+      if (unsavedBoxes && !window.confirm(root.dataset.replaceBoxes)) return;
+      if (stroke?.kind === "box") stroke = null;
+      marks.push({ kind: "boxes", rows });
+      boxes = rows.slice();
+      unsavedBoxes = false;
+      error.textContent = "";
+      redraw();
+    } catch (e) {
+      if (ticket === labelsGeneration)
+        error.textContent = e instanceof Error ? e.message : root.dataset.badBox;
+    }
+  };
   element("source").onchange = (e) => openFile(e.target, false);
   element("mask").onchange = (e) => openFile(e.target, true);
   element("sample").onclick = () => {
@@ -293,11 +370,15 @@
   }
   function finish() {
     if (!stroke) return;
-    marks.push(stroke);
     if (stroke.kind === "box") {
-      boxes.push(stroke);
+      const row = drawnBox(stroke);
+      marks.push({ kind: "box", row });
+      boxes.push(row);
       unsavedBoxes = true;
-    } else unsavedMask = true;
+    } else {
+      marks.push(stroke);
+      unsavedMask = true;
+    }
     stroke = null;
     redraw();
   }
@@ -318,7 +399,8 @@
       pen = undefined;
     }
   };
-  frame.onpointercancel = () => {
+  frame.onpointercancel = (e) => {
+    if (e.pointerId !== pen) return;
     stroke = null;
     pen = undefined;
     rebuild();
@@ -355,7 +437,7 @@
   };
   undo.onclick = () => {
     const last = marks.pop();
-    if (last?.kind === "box") unsavedBoxes = true;
+    if (last?.kind === "box" || last?.kind === "boxes") unsavedBoxes = true;
     else unsavedMask = true;
     rebuild();
   };
@@ -404,15 +486,7 @@
       if (b) download(b, "sample.png");
     });
   element("boxes").onclick = () => {
-    const rows = boxes.map(({ a, b }) => {
-      const coords = [
-        (a.x + b.x + 1) / (2 * frame.width),
-        (a.y + b.y + 1) / (2 * frame.height),
-        (Math.abs(b.x - a.x) + 1) / frame.width,
-        (Math.abs(b.y - a.y) + 1) / frame.height,
-      ];
-      return "0 " + coords.map((v) => v.toFixed(8)).join(" ") + "\n";
-    });
+    const rows = boxes.map((row) => "0 " + row.join(" ") + "\n");
     download(new Blob(rows, { type: "text/plain" }), filename + ".txt");
     unsavedBoxes = false;
   };

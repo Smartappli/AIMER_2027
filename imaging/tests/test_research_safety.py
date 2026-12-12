@@ -267,7 +267,7 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
                         self.assertEqual(row["focus"], row["study"]["fields"][field])
                         self.assertIn("#page=", row["focus"]["passages"][0]["url"])
                         self.assertIn(
-                            "independence was not established",
+                            "Patient overlap and hospital-level independence are not documented",
                             row["study"]["fields"]["external_validation"]["value"],
                         )
                     self.assertNotIn(question, str(data))
@@ -387,7 +387,15 @@ class StudyEvidenceIntegrationTests(unittest.TestCase):
             }
             colon = cards["unetplusplus", "asu-mayo-polyps"]
             nuclei = cards["unetplusplus", "dsb-nuclei"]
-            self.assertIn("32.12", colon["fields"]["metrics"]["value"])
+            baseline = cards["unet", "asu-mayo-polyps"]
+            self.assertEqual(
+                [cell["value"] for cell in colon["fields"]["metrics"]["cells"]],
+                ["32.12", "33.45"],
+            )
+            self.assertEqual(baseline["fields"]["metrics"]["cells"][0]["value"], "30.08")
+            for card in (baseline, colon):
+                self.assertIn("patient-level split", card["fields"]["population"]["value"])
+                self.assertEqual(card["fields"]["external_validation"]["status"], "not_documented")
             self.assertIn("92.52", nuclei["fields"]["metrics"]["value"])
             self.assertEqual(nuclei["fields"]["external_validation"]["status"], "not_documented")
             for model, dice in (("unet", "0.512"), ("unetplusplus", "0.483")):

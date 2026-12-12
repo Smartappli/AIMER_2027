@@ -26,6 +26,12 @@ class SecureDeploymentTests(unittest.TestCase):
             )
             env = dict(os.environ)
             env.update({k: "synthetic" for k in names})
+            env.update(
+                QDRANT_API_KEY="test-catalog",
+                WORKSPACE_QDRANT_API_KEY="test-private",
+                KNOWLEDGE_DB_PASSWORD="test-admin",
+                KNOWLEDGE_APP_PASSWORD="test-common",
+            )
             overrides = ("MODEL_REVIEW_SITES", "HOSPITAL_WORKER_TOKENS", "REVIEW_ENDPOINTS")
             for variable in overrides:
                 env.pop(variable, None)
@@ -34,7 +40,7 @@ class SecureDeploymentTests(unittest.TestCase):
                     env[name] = (root / name).as_posix()
             env.update(FHE_BIND_ADDRESS="127.0.0.1", FLOWER_ADDRESS="study.test:8080")
 
-            def rendered(*configs):
+            def rendered(*configs, profile="federation"):
                 command = [
                     "docker",
                     "compose",
@@ -43,7 +49,7 @@ class SecureDeploymentTests(unittest.TestCase):
                     "--env-file",
                     str(empty_env),
                     "--profile",
-                    "federation",
+                    profile,
                 ]
                 for config in configs:
                     command.extend(["-f", str(config)])
@@ -56,7 +62,45 @@ class SecureDeploymentTests(unittest.TestCase):
                 return json.loads(result.stdout)["services"]
 
             central = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
+            self.assertEqual(
+                central["portal"]["environment"]["WORKSPACE_QDRANT_API_KEY"], "test-private"
+            )
+            self.assertNotIn("QDRANT_API_KEY", central["portal"]["environment"])
+            self.assertEqual(central["knowledge"]["environment"]["QDRANT_API_KEY"], "test-catalog")
+            self.assertNotIn("workspace-index", central["knowledge"]["networks"])
+            self.assertEqual(set(central["workspace-qdrant"]["networks"]), {"workspace-index"})
             demo_sites = {"alpha", "beta", "gamma"}
+            for service in ("portal", "object-gateway", "migrate"):
+                self.assertEqual(central[service]["user"], "65532:65532")
+                self.assertEqual(central[service]["cap_drop"], ["ALL"])
+            parser = central["pdf-parser"]
+            self.assertEqual(parser["network_mode"], "none")
+            self.assertTrue(parser["read_only"])
+            self.assertEqual(parser["user"], "65532:65532")
+            self.assertEqual(parser["cap_drop"], ["ALL"])
+            self.assertFalse(parser.get("environment"))
+            self.assertFalse(parser.get("secrets"))
+            self.assertEqual([v["target"] for v in parser["volumes"]], ["/run/aimer-pdf"])
+            self.assertEqual(central["portal"]["environment"]["PGUSER"], "aimer_portal")
+            self.assertEqual(central["object-gateway"]["environment"]["PGUSER"], "aimer_portal")
+            self.assertEqual(central["migrate"]["environment"]["PGUSER"], "postgres")
+            catalogue = rendered(ROOT / "compose.knowledge.yaml", profile="*")
+            for service in (
+                "knowledge",
+                "catalog-publish",
+                "literature-watch",
+                "document-indexer",
+                "athena-import",
+                "knowledge-graph-index",
+            ):
+                database_env = catalogue[service]["environment"]
+                self.assertEqual(database_env["PGUSER"], "aimer_kb_app")
+                self.assertEqual(database_env["PGPASSWORD"], "test-common")
+                self.assertEqual(database_env["KNOWLEDGE_SCHEMA_MANAGED"], "1")
+                self.assertNotIn("test-admin", database_env.values())
+            self.assertEqual(
+                catalogue["knowledge-db-roles"]["environment"]["PGPASSWORD"], "test-admin"
+            )
             self.assertEqual(
                 set(json.loads(central["portal"]["environment"]["HOSPITAL_WORKER_TOKENS"])),
                 demo_sites,

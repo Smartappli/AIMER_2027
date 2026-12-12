@@ -1,4 +1,5 @@
 tools/build_liboqs.sh text eol=lf
+imaging/tools/check_debian_runtime.sh text eol=lf
 install-hospital.command text eol=lf
 *.mesh binary
 *.webp binary

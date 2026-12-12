@@ -6,7 +6,6 @@ import json
 import math
 import re
 import subprocess
-import sys
 import unicodedata
 from collections import Counter
 from itertools import groupby
@@ -21,6 +20,8 @@ from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.expressions import RawSQL
 from django.shortcuts import get_object_or_404
+
+from imaging.workshop_ml import private_pdf
 
 from . import envelope, workspace_embeddings, workspace_synthesis
 from .models import KnowledgeBase, KnowledgeDocument, KnowledgePassage
@@ -145,7 +146,7 @@ def store_document(base, title, body):
     return doc
 
 
-MAX_PDF_BYTES = 24 * 1024**2
+MAX_PDF_BYTES = private_pdf.MAX_PDF_BYTES
 
 
 class InvalidPDF(ValueError):
@@ -156,21 +157,32 @@ def pdf_passages(raw):
     if not raw.startswith(b"%PDF-") or len(raw) > MAX_PDF_BYTES:
         raise InvalidPDF
     try:
-        result = subprocess.run(
-            [sys.executable, "-m", "imaging.workshop_ml.pdf_text"],
-            input=raw,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            timeout=40,
-            check=True,
-        )
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        if settings.WORKSPACE_PDF_SOCKET:
+            result = private_pdf.request(settings.WORKSPACE_PDF_SOCKET, raw)
+        else:
+            result = private_pdf.extract(raw)
+        rows = json.loads(result)["passages"]
+        if not isinstance(rows, list) or not all(
+            isinstance(row, list)
+            and len(row) == 3
+            and type(row[0]) is int
+            and 1 <= row[0] <= 400
+            and type(row[1]) is int
+            and row[1] >= 0
+            and isinstance(row[2], str)
+            and len(row[2]) <= 1200
+            for row in rows
+        ):
+            raise ValueError("Invalid PDF passages")
+    except OSError as exc:
+        raise SourceUnavailable from exc
+    except (ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         raise InvalidPDF from exc
     # PDFium splits each normalized page into fixed-length chunks. Rejoin it before
     # applying the workspace's word boundaries, keeping each passage on one physical page.
     entries = [
         (page, part)
-        for page, chunks in groupby(json.loads(result.stdout)["passages"], key=lambda row: row[0])
+        for page, chunks in groupby(rows, key=lambda row: row[0])
         for part in paragraphs("".join(row[2] for row in chunks))
     ]
     if not entries:

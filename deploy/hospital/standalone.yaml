@@ -1,10 +1,14 @@
 x-portal: &portal
   image: ${SITE_PROJECT:?}-portal
-  environment:
+  user: "${SITE_PORTAL_USER:-65532:65532}"
+  group_add: ["65532"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  environment: &portal-env
     PGHOST: postgres
-    PGUSER: postgres
+    PGUSER: aimer_portal
     PGDATABASE: postgres
-    PGPASSWORD: ${POSTGRES_PASSWORD:?}
+    PGPASSWORD: ${PORTAL_DB_PASSWORD:?}
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
     DJANGO_DEBUG: "0"
     DJANGO_TRUST_PROXY_HTTPS: ${SITE_TRUST_PROXY:?}
@@ -17,8 +21,7 @@ x-portal: &portal
     MEDICAL_KEYRING: /keys/registry.json
     HOSPITAL_WORKER_TOKENS_FILE: /run/secrets/worker_map
     KNOWLEDGE_URL: http://knowledge:8010
-    QDRANT_URL: http://qdrant:6333
-    QDRANT_API_KEY: ${QDRANT_API_KEY:?}
+    WORKSPACE_OLLAMA_NETWORKS: ${WORKSPACE_OLLAMA_NETWORKS:-}
     WORKSPACE_EMBEDDING_URL: ${WORKSPACE_EMBEDDING_URL:-}
     WORKSPACE_SYNTHESIS_URL: ${WORKSPACE_SYNTHESIS_URL:-}
     WORKSPACE_SYNTHESIS_MODEL: ${WORKSPACE_SYNTHESIS_MODEL:-}
@@ -51,16 +54,35 @@ services:
       retries: 12
   portal:
     <<: *portal
+    volumes:
+      - {type: bind, source: "${SITE_STATE:?}/keys", target: /keys, read_only: true, bind: {create_host_path: false}}
+      - pdf-socket:/run/aimer-pdf:ro
+    networks: [default, workspace-index]
+    environment:
+      <<: *portal-env
+      WORKSPACE_PDF_SOCKET: /run/aimer-pdf/parser.sock
+      WORKSPACE_QDRANT_URL: http://workspace-qdrant:6333
+      WORKSPACE_QDRANT_API_KEY: ${WORKSPACE_QDRANT_API_KEY:?}
+    depends_on:
+      pdf-parser: {condition: service_healthy}
+      workspace-qdrant: {condition: service_healthy}
+      portal-db-roles: {condition: service_completed_successfully}
     build: .
     restart: unless-stopped
     ports: ["127.0.0.1:${SITE_PORT:?}:8000"]
   object-gateway:
     <<: *portal
+    depends_on:
+      portal-db-roles: {condition: service_completed_successfully}
     restart: unless-stopped
     ports: ["127.0.0.1:${SITE_GATEWAY_PORT:?}:8000"]
     command: ["granian", "--interface", "asgi", "--host", "0.0.0.0", "--port", "8000", "AIMER2027.gateway:application"]
   bootstrap:
     <<: *portal
+    environment:
+      <<: *portal-env
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
     profiles: [setup]
     secrets: [worker_map, admin_password, owner_password]
 secrets:
