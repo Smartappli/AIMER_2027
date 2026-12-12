@@ -155,7 +155,8 @@ class WorkshopBrowserTests(TransactionTestCase):
         )
         self.assertEqual(metrics, [192, 128, [0, 255], 255, 0])
         await page.locator("#annotation-undo").click()
-        page.on("dialog", lambda dialog: dialog.accept())
+        dismiss = False
+        page.on("dialog", lambda dialog: dialog.dismiss() if dismiss else dialog.accept())
         await page.locator("#annotation-mask").set_input_files(await mask.path())
         await expect(page.locator("#annotation [role=alert]")).to_be_empty()
         await page.locator("#annotation-tool").select_option("box")
@@ -173,6 +174,126 @@ class WorkshopBrowserTests(TransactionTestCase):
         self.assertAlmostEqual(float(row[3]), 2 / 192)
         await page.locator("#annotation-undo").click()
         await expect(page.locator("#annotation-count")).to_have_text("0")
+
+        labels = page.locator("#annotation-labels")
+        count = page.locator("#annotation-count")
+        error = page.locator("#annotation [role=alert]")
+        exported = Path(await boxes.path()).read_bytes()
+
+        def label_file(content):
+            return {"name": "sample.txt", "mimeType": "text/plain", "buffer": content}
+
+        await labels.set_input_files(label_file(exported))
+        await expect(count).to_have_text("1")
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-boxes").click()
+        self.assertEqual(Path(await (await downloading.value).path()).read_bytes(), exported)
+
+        # A full-image box and a fractional box touching the upper-left edge.
+        edges = b"0 0.5 0.5 1 1\r\n0 0.00005 0.00005 0.0001 0.0001\r\n"
+        await labels.set_input_files(label_file(edges))
+        await expect(count).to_have_text("2")
+        for line, invalid in enumerate(
+            (b"1 .5 .5 .2 .2", b"0 .95 .5 .2 .2", b"0 NaN .5 .1 .1", b"0 .5 .5 0 .1"), 3
+        ):
+            await labels.set_input_files(label_file(edges + b"\n" * (line - 3) + invalid))
+            await expect(error).to_contain_text(f"ligne {line}")
+            await expect(count).to_have_text("2")
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-boxes").click()
+        after_error = Path(await (await downloading.value).path()).read_bytes()
+        self.assertEqual(after_error.splitlines(), edges.splitlines())
+        async with page.expect_download() as downloading:
+            await page.locator("#annotation-export").click()
+        self.assertEqual(
+            Path(await (await downloading.value).path()).read_bytes(),
+            Path(await mask.path()).read_bytes(),
+        )
+
+        await labels.set_input_files(label_file(b""))
+        await expect(count).to_have_text("0")
+        await expect(error).to_be_empty()
+        await page.locator("#annotation-undo").click()
+        await expect(count).to_have_text("2")
+        dismiss = True
+        async with page.expect_event("dialog"):
+            await labels.set_input_files(label_file(b""))
+        await expect(count).to_have_text("2")
+        # Refusing to replace an edited image leaves its label picker available.
+        source = page.locator("#annotation-source")
+        png = {
+            "name": "new.png",
+            "mimeType": "image/png",
+            "buffer": Path(await mask.path()).read_bytes(),
+        }
+        async with page.expect_event("dialog"):
+            await source.set_input_files(png)
+        await expect(labels).to_be_enabled()
+        await expect(count).to_have_text("2")
+        dismiss = False
+        await self.check_annotation_file_race(page, png)
+
+    async def check_annotation_file_race(self, page, png):
+        # Hold reads until explicitly released, regardless of filesystem speed.
+        await page.evaluate("""() => {
+            const readText = File.prototype.text;
+            File.prototype.text = function () {
+                if (this.name === "old.txt")
+                    return new Promise(resolve => window.finishLabels = () => resolve(""));
+                return readText.call(this);
+            };
+            const decode = window.createImageBitmap;
+            window.decodes = {};
+            window.createImageBitmap = (file, ...options) => file.name.startsWith("delayed-")
+                ? new Promise((resolve, reject) => {
+                    window.decodes[file.name] = () => reject(new Error("local decode failed"));
+                })
+                : decode(file, ...options);
+        }""")
+        labels = page.locator("#annotation-labels")
+        count = page.locator("#annotation-count")
+        source = page.locator("#annotation-source")
+        error = page.locator("#annotation [role=alert]")
+        await labels.set_input_files({"name": "old.txt", "mimeType": "text/plain", "buffer": b""})
+        await page.wait_for_function("() => typeof window.finishLabels === 'function'")
+        canvas = page.locator("#annotation canvas")
+        await canvas.scroll_into_view_if_needed()
+        bounds = await canvas.bounding_box()
+        x, y = bounds["x"] + 20, bounds["y"] + 20
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x + 4, y + 4)
+        await source.set_input_files(png | {"name": "delayed-first.png"})
+        await page.wait_for_function("() => 'delayed-first.png' in window.decodes")
+        await expect(labels).to_be_disabled()
+        # The in-flight drag ends at its last sampled point. Events during loading
+        # must neither extend that box nor start another one on the old canvas.
+        await page.mouse.move(x + 15, y + 15)
+        await page.mouse.up()
+        await page.mouse.click(x, y)
+        await canvas.evaluate("el => el.focus()")
+        await expect(canvas).not_to_be_focused()
+        await page.keyboard.press("Space")
+        await page.keyboard.press("Space")
+        await page.evaluate("window.finishLabels()")
+        await expect(count).to_have_text("3")
+
+        await source.set_input_files(png | {"name": "delayed-next.png"})
+        await page.wait_for_function("() => 'delayed-next.png' in window.decodes")
+        await page.evaluate("window.decodes['delayed-first.png']()")
+        await expect(labels).to_be_disabled()
+        await expect(error).to_be_empty()
+        await page.evaluate("window.decodes['delayed-next.png']()")
+        await expect(labels).to_be_enabled()
+        await expect(error).not_to_be_empty()
+        await expect(count).to_have_text("3")
+        await canvas.click(position={"x": 20, "y": 20})
+        await expect(count).to_have_text("4")
+
+        await source.set_input_files(png)
+        await expect(count).to_have_text("0")
+        await expect(labels).to_be_enabled()
+        await expect(error).to_be_empty()
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")

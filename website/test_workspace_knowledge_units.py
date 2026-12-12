@@ -52,13 +52,18 @@ class KnowledgeUnitTests(SimpleTestCase):
         self.assertTrue(set(words).isdisjoint(other_words))
         self.assertNotEqual(trigrams["indices"], other_trigrams["indices"])
 
-    @override_settings(WORKSPACE_EMBEDDING_URL="http://local-embedder")
+    @override_settings(WORKSPACE_EMBEDDING_URL="http://127.0.0.1:11434")
     def test_invalid_embedding_values_never_reach_vector_search(self):
         base = KnowledgeBase(search_key=b"base")
         with (
-            patch.object(workspace_embeddings.httpx, "post") as embed,
+            patch.object(workspace_embeddings, "Client") as client,
             patch.object(search, "ranked_points") as rank,
         ):
+            api = client.return_value.__enter__.return_value
+            api.get.return_value.json.return_value = {
+                "models": [{"name": workspace_embeddings.MODEL, "size": 20}]
+            }
+            embed = api.post
             for value in (True, "1", math.nan, math.inf):
                 with self.subTest(value=value):
                     embed.return_value.json.return_value = {

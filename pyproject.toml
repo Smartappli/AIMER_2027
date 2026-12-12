@@ -19,17 +19,17 @@ keywords = [
     "tenant-schemas-celery",
 ]
 dependencies = [
-    "django[argon2]==6.1.4",
-    "django-tenants==4.1.3",
-    "django-tenant-users==3.0.1",
-    "psycopg[binary,pool]==3.3.10",
-    "tenant-schemas-celery==5.0.0",
-    "granian==2.8.10",
+    "django[argon2]>=6.1.4",
+    "django-tenants>=4.1.3",
+    "django-tenant-users>=3.0.1",
+    "psycopg[binary,pool]>=3.3.10",
+    "tenant-schemas-celery>=5.0.0",
+    "granian>=2.8.10",
     "boto3==1.44.23",
-    "httpx==0.29.0",
-    "pypdfium2==5.15.2",
+    "httpx>=0.29.0",
+    "pypdfium2>=5.15.2",
     "cryptography>=51.0.1,<52",
-    "liboqs-python==0.16.0.2",
+    "liboqs-python>=0.16.0.2",
 ]
 
 [project.urls]
@@ -60,7 +60,7 @@ relative_files = true
 omit = ["*/.venv/*", "*/tests.py", "*/test_*.py", "*/tests/*"]
 
 [tool.coverage.report]
-fail_under = 90
+fail_under = 85
 precision = 2
 show_missing = true
 

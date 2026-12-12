@@ -229,7 +229,7 @@ class TableEvidenceTests(unittest.TestCase):
     def test_card_coordinates_are_versioned_and_machine_checks_cannot_rewrite_them(self):
         cards = evidence.approved_cards()
         cells = [cell for card in cards.values() for cell in card["fields"]["metrics"]["cells"]]
-        self.assertEqual(len(cells), 11)
+        self.assertEqual(len(cells), 13)
         card = cards["smp", "unetplusplus", "1807.10165", "asu-mayo-polyps"]
         cell = card["fields"]["metrics"]["cells"][0]
         self.assertEqual(
@@ -348,7 +348,7 @@ class EnrichmentIntegrationTests(unittest.TestCase):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         card["pdf_sha256"] = digest
         self.enterContext(patch.object(evidence, "approved_cards", return_value={"local": card}))
-        cell = card["fields"]["metrics"]["cells"][0]
+        cells = card["fields"]["metrics"]["cells"]
         result = {
             "text": "",
             "extractor": "docling-test",
@@ -360,13 +360,17 @@ class EnrichmentIntegrationTests(unittest.TestCase):
                     "status": "needs_review",
                     "observed": {"value": "different"},
                 }
+                for cell in cells
             ],
         }
         with patch.object(pdf_enrichment, "extract", return_value=result):
             pdf_enrichment.main(["--evidence-pdf", str(path)])
         with terminology.connect() as db:
             checks = evidence.metric_checks(db, [{"references": [{"id": card["publication_id"]}]}])
-            self.assertEqual(checks[evidence.cell_id(digest, cell)][1], "needs_review")
+            self.assertEqual(
+                {key: receipt[1] for key, receipt in checks.items()},
+                {evidence.cell_id(digest, cell): "needs_review" for cell in cells},
+            )
             self.assertEqual(evidence.metric_checks(db, []), {})
             self.assertFalse(
                 db.execute(

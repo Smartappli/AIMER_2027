@@ -24,6 +24,12 @@ Het gekozen leesperspectief bepaalt de vervolgvraag en welk veld uit de studie w
 
 Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingeschakelde zoekdienst tijdens uw zoekopdracht vindt, verschijnt in het antwoord. De afzonderlijke literatuurmonitor bouwt de gedeelde leeslijst op aan de hand van zijn ingestelde onderwerpen. Het kan een aanbeveling pas onderbouwen nadat de koppeling tussen studie en model is beoordeeld. Zeven beoordeelde model-studiecombinaties omvatten vier modellen. De selectie helpt onderzoekers modellen te kiezen voor een vergelijking. De volgorde voorspelt de prestaties in een nieuw cohort niet.
 
+### Resultaten uit dezelfde studie vergelijken
+
+Zoek naar `unet` in de segmentatiecatalogus. Als twee modellen gecontroleerde waarden hebben in dezelfde kolom van een gepubliceerde tabel voor dezelfde studie, verschijnt er een vergelijking. De tabel behoudt de uitkomstmaat en de modelvarianten van de auteurs. Volg de link in het tabelbijschrift naar de bronpagina en open de studiekaart voor de populatie en de beperkingen van de validatie. ASU–Mayo rapporteert IoU als percentage. CVC-ColonDB vermeldt de gemiddelde Dice-score en de gemiddelde IoU afzonderlijk. [ASU–Mayo, tabel 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tabel 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
+Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de vergelijking alleen die maat voor de geselecteerde studies.
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Beeldgegevens lokaal in kaart brengen
@@ -199,7 +205,7 @@ Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblind
 
 Gebruik een gelicentieerde Athena-export van de instelling die SNOMED CT bevat. Een bevoegde beheerder downloadt het ZIP-bestand naar afgeschermde opslag. De importeur leest het oorspronkelijke ZIP-bestand of een map met uitgepakte TSV-bestanden. Hij verwerkt vijf OMOP CDM 5.4-tabellen tijdens het inlezen: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` en `CONCEPT_ANCESTOR`. Hij leest de kolomkoppen, controleert of een gedateerde, actieve SNOMED-editie aanwezig is, legt de versie en SHA-256-hash vast en bouwt in één PostgreSQL-transactie de verwijzingen in publieke artikelen opnieuw op. Bij een fout wordt de transactie teruggedraaid. Andere klinische of terminologietabellen vallen buiten dit zoekschema. De oorspronkelijke taal-ID’s blijven in `omop.concept_synonym`. De beschikbare talen hangen af van de export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED-licentie](https://www.snomed.org/get-snomed)
 
-Stel afzonderlijke waarden in voor `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` en `NEO4J_PASSWORD` in de implementatieomgeving. De kennisdiensten kunnen onafhankelijk van het portaal starten. Gebruik dezelfde Compose-projectnaam als u de volledige werkplaats start.
+Stel afzonderlijke waarden in voor `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_APP_PASSWORD`, `QDRANT_API_KEY` en `NEO4J_PASSWORD` in de implementatieomgeving. De kennisdiensten kunnen onafhankelijk van het portaal starten. Gebruik dezelfde Compose-projectnaam als u de volledige werkplaats start.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

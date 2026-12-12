@@ -56,6 +56,11 @@ class StudyQuery:
     metrics: frozenset[str]
     models: tuple[str, ...]
 
+    def includes_metric(self, name):
+        return not self.metrics or not self.metrics.isdisjoint(
+            NAMED_METRIC.findall(name.casefold())
+        )
+
     def accepts(self, study):
         if self.models and study["model"].casefold() not in self.models:
             return False

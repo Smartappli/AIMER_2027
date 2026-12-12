@@ -23,8 +23,17 @@ SERVICE_KEYS = (
     "QDRANT_API_KEY",
     "NEO4J_PASSWORD",
 )
+RUNTIME_KEYS = (
+    "WORKSPACE_QDRANT_API_KEY",
+    "PORTAL_DB_PASSWORD",
+    "KNOWLEDGE_APP_PASSWORD",
+)
+# Older encrypted vaults may retain the two retired service credentials.
+RETIRED_KEYS = frozenset({"KNOWLEDGE_READER_PASSWORD", "KNOWLEDGE_WRITER_PASSWORD"})
 OPTIONAL_KEYS = frozenset(
     {
+        *RUNTIME_KEYS,
+        *RETIRED_KEYS,
         "SMTP_PASSWORD",
         "LANGFUSE_PUBLIC_KEY",
         "LANGFUSE_SECRET_KEY",

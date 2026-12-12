@@ -817,14 +817,14 @@ msgstr "Warping error 0.000353, Rand error 0.0382, pixel error 0.0611."
 msgid "ASU–Mayo colon polyp experiment"
 msgstr "ASU–Mayo colon polyp experiment"
 
-msgid "Polyp segmentation target in colonoscopy video."
-msgstr "Polyp segmentation target in colonoscopy video."
+msgid "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages."
 
-msgid "7,379 colon polyp images in the reported dataset."
-msgstr "7,379 colon polyp images in the reported dataset."
+msgid "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
+msgstr "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
 
-msgid "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
-msgstr "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
+msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
+msgstr "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
 
 msgid "Data Science Bowl nuclei experiment"
 msgstr "Data Science Bowl nuclei experiment"
@@ -838,11 +838,11 @@ msgstr "92.52% IoU for UNet++ with deep supervision on the nuclei task."
 msgid "CVC-ColonDB • published baseline"
 msgstr "CVC-ColonDB • published baseline"
 
-msgid "Reference polyp segmentation maps."
-msgstr "Reference polyp segmentation maps."
+msgid "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages."
 
-msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB."
-msgstr "380 colonoscopy images from 15 sequences in CVC-ColonDB."
+msgid "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages."
+msgstr "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages."
 
 msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
 msgstr "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
@@ -850,8 +850,8 @@ msgstr "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
 msgid "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
 msgstr "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
 
-msgid "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
-msgstr "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
+msgid "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages."
+msgstr "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages."
 
 msgid "ImageNet 2012 • published 18-layer classifier"
 msgstr "ImageNet 2012 • published 18-layer classifier"
@@ -1405,3 +1405,31 @@ msgstr "Synthesis from this knowledge base"
 
 msgid "Selected excerpts"
 msgstr "Selected excerpts"
+
+msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgstr "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+
+msgid "Results by study"
+msgstr "Results by study"
+
+msgid "Catalogue model"
+msgstr "Catalogue model"
+
+msgid "Model as published"
+msgstr "Model as published"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Table %(table)s, page %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "Open YOLO counting boxes"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Invalid class-0 YOLO box on line"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "The YOLO label file must be 8 MiB or smaller."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "Replace the unexported counting boxes?"

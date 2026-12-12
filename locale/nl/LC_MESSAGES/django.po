@@ -817,14 +817,14 @@ msgstr "Vervormingsfout 0,000353, Rand-fout 0,0382 en pixelfout 0,0611."
 msgid "ASU–Mayo colon polyp experiment"
 msgstr "ASU–Mayo-onderzoek naar colonpoliepen"
 
-msgid "Polyp segmentation target in colonoscopy video."
-msgstr "Segmentatie van poliepen in colonoscopievideo’s."
+msgid "Polyp segmentation in colonoscopy videos. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Poliepsegmentatie in colonoscopievideo’s. De beoordeelde passages vermelden de kwalificaties van de annotatoren en de controleprocedure voor de maskers niet."
 
-msgid "7,379 colon polyp images in the reported dataset."
-msgstr "7.379 beelden van colonpoliepen in de beschreven dataset."
+msgid "ASU–Mayo colon polyp segmentation dataset of 7,379 RGB colonoscopy images with a 224 × 224 model input. Patient count, patient characteristics and the patient-level split are not documented in the reviewed passages."
+msgstr "ASU–Mayo-dataset voor segmentatie van darmpoliepen met 7.379 RGB-colonoscopiebeelden en een modelinvoer van 224 × 224. De beoordeelde passages vermelden het aantal patiënten, hun kenmerken en de verdeling op patiëntniveau niet."
 
-msgid "32.12% IoU for UNet++ with deep supervision on the colon polyp task."
-msgstr "IoU van 32,12% voor UNet++ met diepe supervisie bij colonpoliepen."
+msgid "On the ASU–Mayo colon polyp task, UNet++ achieved 32.12% IoU with deep supervision and 33.45% without it."
+msgstr "Voor poliepsegmentatie op ASU–Mayo behaalde UNet++ een IoU van 32,12% met diepe supervisie en 33,45% zonder diepe supervisie."
 
 msgid "Data Science Bowl nuclei experiment"
 msgstr "Data Science Bowl-onderzoek naar celkernen"
@@ -838,11 +838,11 @@ msgstr "IoU van 92,52% voor UNet++ met diepe supervisie bij celkernen."
 msgid "CVC-ColonDB • published baseline"
 msgstr "CVC-ColonDB • gepubliceerde referentiewaarde"
 
-msgid "Reference polyp segmentation maps."
-msgstr "Referentiemaskers voor poliepsegmentatie."
+msgid "Reference polyp segmentation maps. Annotator qualifications and the mask review process are not documented in the reviewed passages."
+msgstr "Referentiemaskers voor poliepsegmentatie. De beoordeelde passages vermelden de kwalificaties van de annotatoren en de controleprocedure voor de maskers niet."
 
-msgid "380 colonoscopy images from 15 sequences in CVC-ColonDB."
-msgstr "380 colonoscopiebeelden uit 15 sequenties in CVC-ColonDB."
+msgid "CVC-ColonDB polyp segmentation dataset of 380 colonoscopy images from 15 sequences. Patient count and patient characteristics are not documented in the reviewed passages."
+msgstr "380 colonoscopiebeelden uit 15 sequenties in CVC-ColonDB. Deze dataset dient voor de segmentatie van poliepen. De beoordeelde passages vermelden het aantal patiënten en hun kenmerken niet."
 
 msgid "Mean Dice 0.512 and mean IoU 0.444 on CVC-ColonDB."
 msgstr "Gemiddelde Dice-score 0,512 en gemiddelde IoU 0,444 op CVC-ColonDB."
@@ -850,8 +850,8 @@ msgstr "Gemiddelde Dice-score 0,512 en gemiddelde IoU 0,444 op CVC-ColonDB."
 msgid "Mean Dice 0.483 and mean IoU 0.410 on CVC-ColonDB."
 msgstr "Gemiddelde Dice-score 0,483 en gemiddelde IoU 0,410 op CVC-ColonDB."
 
-msgid "Cross-dataset evaluation on CVC-ColonDB, held out from training. Hospital-level independence was not established in this passage."
-msgstr "Evaluatie op een andere dataset, CVC-ColonDB, die buiten de training bleef. Uit deze passage blijkt niet of de ziekenhuizen onafhankelijk waren."
+msgid "All CVC-ColonDB images were used for cross-dataset testing. The paper describes image-level splits for Kvasir and CVC-ClinicDB. Patient overlap and hospital-level independence are not documented in the reviewed passages."
+msgstr "Alle CVC-ColonDB-beelden werden gebruikt om op een andere dataset te testen. Het artikel beschrijft een verdeling per beeld voor Kvasir en CVC-ClinicDB. De beoordeelde passages vermelden geen informatie over overlap tussen patiënten of onafhankelijkheid van ziekenhuizen."
 
 msgid "ImageNet 2012 • published 18-layer classifier"
 msgstr "ImageNet 2012 • gepubliceerde classificator met 18 lagen"
@@ -1405,3 +1405,31 @@ msgstr "Synthese uit deze kennisbank"
 
 msgid "Selected excerpts"
 msgstr "Geselecteerde fragmenten"
+
+msgid "30.08% IoU for the U-Net baseline on the ASU–Mayo colon polyp task."
+msgstr "IoU van 30,08% voor het U-Net-referentiemodel bij poliepsegmentatie op ASU–Mayo."
+
+msgid "Results by study"
+msgstr "Resultaten per studie"
+
+msgid "Catalogue model"
+msgstr "Catalogusmodel"
+
+msgid "Model as published"
+msgstr "Modelnaam in de publicatie"
+
+#, python-format
+msgid "Table %(table)s, page %(page)s"
+msgstr "Tabel %(table)s, pagina %(page)s"
+
+msgid "Open YOLO counting boxes"
+msgstr "YOLO-telkaders openen"
+
+msgid "Invalid class-0 YOLO box on line"
+msgstr "Ongeldig YOLO-kader voor klasse 0 op regel"
+
+msgid "The YOLO label file must be 8 MiB or smaller."
+msgstr "Het YOLO-labelbestand mag maximaal 8 MiB groot zijn."
+
+msgid "Replace the unexported counting boxes?"
+msgstr "De nog niet geëxporteerde telkaders vervangen?"

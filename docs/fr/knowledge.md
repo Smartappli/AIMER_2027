@@ -24,6 +24,12 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 
 Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Les sept couples modèle–étude vérifiés couvrent quatre modèles. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
 
+### Comparer les résultats d’une même étude
+
+Recherchez `unet` dans le catalogue de segmentation. Lorsque deux modèles disposent de valeurs vérifiées dans la même colonne d’un tableau publié pour la même étude, un comparatif apparaît. Il conserve la métrique et les variantes des auteurs. Suivez le lien de la légende du tableau pour lire la page source, puis ouvrez la fiche pour vérifier la population et les limites de validation. ASU–Mayo rapporte l’IoU en pourcentage. CVC-ColonDB distingue le Dice moyen et l’IoU moyenne. [ASU–Mayo, tableau 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tableau 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
+Si la question précise une métrique et demande une validation externe, le tableau présente uniquement cette métrique pour les études retenues.
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Examiner les données d’entrée à l’hôpital
@@ -185,6 +191,8 @@ Seules les phrases composées entièrement de termes scientifiques approuvés pe
 
 Sous une publication, dépliez la fiche d’étude pour consulter les annotations, la population, les mesures rapportées et la validation externe du modèle concerné. Chaque résultat renvoie à un court extrait, à la version de la publication et à la page du PDF. La première édition couvre sept couples modèle–étude dans cinq articles. Elle distingue les jeux de données au sein d’un même article et les modèles évalués sur un même jeu. Les relations non vérifiées et les champs non documentés sont signalés. Pour interpréter un résultat sur un jeu de test indépendant de l’entraînement, vérifiez la portée que lui donne la source.
 
+Pour les quatre fiches de segmentation en coloscopie, le champ population reprend le sujet explicite du jeu de données. Le tableau 1 de Zhou et al. relie la ligne des polypes du côlon à ASU–Mayo. Fan et al. classent CVC-ColonDB parmi les jeux de segmentation de polypes, puis précisent le nombre de séquences. Le classement peut ainsi retrouver les polypes dans ces cohortes, tout en laissant le nombre de patients non documenté. Les scores restent associés au modèle, à la mesure et au tableau d’origine. [Zhou et al., p. 5 et 7](https://arxiv.org/pdf/1807.10165v1#page=5) · [Fan et al., p. 5 à 7](https://arxiv.org/pdf/2006.11392v4#page=5)
+
 Pour documenter une autre étude, ajoutez dans `imaging/evidence/study-cards.json` la version de la publication, les références de pages, de courts extraits, l’identifiant exact du modèle dans le catalogue, l’identifiant d’étude et les quatre champs de la fiche. Utilisez `null` quand les passages examinés ne renseignent pas un champ. Reconstruisez le catalogue avec `python -m workshop_ml.catalog` dans l’environnement de `knowledge`. PostgreSQL relie chaque fiche à son modèle et à sa publication et la prend en compte dans l’empreinte du catalogue. Par exemple, les fiches CVC-ColonDB distinguent les lignes du tableau correspondant à U-Net et à U-Net++. [PraNet, tableau 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
 <a id="three-hospital-blinded-evaluation"></a>
@@ -201,7 +209,7 @@ Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en av
 
 Utilisez un export institutionnel Athena contenant SNOMED CT. Un administrateur habilité dépose le ZIP dans un stockage privé. L’importateur accepte l’archive d’origine ou un répertoire de fichiers TSV extraits. Il lit en flux cinq tables de vocabulaire OMOP CDM 5.4 (`VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` et `CONCEPT_ANCESTOR`). Il vérifie les en-têtes et la présence d’une version datée et active de SNOMED, enregistre la version et les empreintes SHA-256, puis reconstruit les mentions des articles publics dans une transaction PostgreSQL. En cas d’erreur, la version précédente reste en place. Les autres tables de l’export ne sont pas importées. Les identifiants de langue restent dans `omop.concept_synonym`. La couverture linguistique dépend de l’export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [Licences SNOMED](https://www.snomed.org/get-snomed)
 
-Configurez des secrets distincts pour `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` et `NEO4J_PASSWORD` dans l’environnement de déploiement. Vous pouvez démarrer les services du catalogue indépendamment du portail. Reprenez le même nom de projet Compose pour démarrer ensuite l’atelier complet.
+Configurez des secrets distincts pour `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_APP_PASSWORD`, `QDRANT_API_KEY` et `NEO4J_PASSWORD` dans l’environnement de déploiement. Vous pouvez démarrer les services du catalogue indépendamment du portail. Reprenez le même nom de projet Compose pour démarrer ensuite l’atelier complet.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

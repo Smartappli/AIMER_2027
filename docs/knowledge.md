@@ -8,7 +8,7 @@ When you ask which model fits a study, the workshop searches public papers and f
 
 Open **Scientific catalogue** and describe what you want to measure. Select the task, image format and available annotations. For example, enter *Which models could segment colorectal polyps on colonoscopy images?*, select segmentation, 2D and pixel masks, and optionally approve `polyp segmentation colonoscopy` for public literature discovery. A model identifier is optional.
 
-**Models to compare** shows up to three candidates with a reviewed study for the exact catalogue model. For the example above, both U-Net and U-Net++ have a published CVC-ColonDB evaluation. Its 380 images came from 15 sequences. The source documents a held-out dataset. Establishing independence between hospitals requires further evidence. Open the linked passage to check the population and each model's own metrics. [Reviewed study, PDF](https://arxiv.org/pdf/2006.11392v4#page=7)
+**Models to compare** shows up to three candidates with a reviewed study for the exact catalogue model. For the example above, both U-Net and U-Net++ have separate cards for ASU–Mayo and CVC-ColonDB. Open **Study evidence** to see the source passages, table coordinates and details missing from the reviewed passages, including patient counts and annotation review procedures. The ASU–Mayo cards give the original U-Net baseline and the two UNet++ supervision settings. The CVC-ColonDB cards describe testing on a separate dataset and flag that patient overlap and hospital-level independence are undocumented in the cited passages. [ASU–Mayo, Table 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
 The reading perspective changes the follow-up question and highlights one field from the same study. Physicians see the population, researchers see the external validation, and data analysts see the reported metrics. The study-team view highlights annotations. The complete evidence card remains available in each view. Classification studies on ImageNet and detection studies on PASCAL VOC carry their original population labels.
 
@@ -19,6 +19,12 @@ The reading perspective changes the follow-up question and highlights one field 
 | Compare candidates | The optional local generator uses a task-specific comparison prompt with supplied public records. The server verifies cited identifiers. A shortlist entry requires a model-bound, reviewed study. The adviser checks whether the requested annotation type fits the task. It looks for recognised subject terms in the study title, reported annotations and population taken together. Open the study card to check both the population and the annotations yourself. A term can appear only in the title or annotation text, and a candidate can have an undocumented annotation field. Unrecognised topics and unmatched populations can still return bibliography for investigation. |
 
 The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. Seven reviewed model–study pairs currently cover four models. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
+
+### Compare results from the same study
+
+Search for `unet` in the segmentation catalogue. When two models have reviewed values in the same column of a published table for the same study, the results include a comparison. The table keeps the authors’ metric and model variants. Use the link in the table caption to open the source page, then open the study card for population and validation details. ASU–Mayo reports IoU as a percentage. CVC-ColonDB reports mean Dice and mean IoU separately. [ASU–Mayo, Table 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
+When a question specifies a metric and external validation, the comparison includes only that metric from studies selected for the question.
 
 ### Profile the input data on site
 
@@ -191,7 +197,7 @@ Hospital members open **Scientific catalogue → Blinded recommendation evaluati
 
 Use an institutional Athena export that includes SNOMED CT. An administrator with the applicable rights downloads the ZIP to private storage. The import accepts the ZIP as delivered or a directory of extracted TSV files. It streams five OMOP CDM 5.4 vocabulary tables: `VOCABULARY`, `CONCEPT`, `CONCEPT_SYNONYM`, `CONCEPT_RELATIONSHIP` and `CONCEPT_ANCESTOR`. It reads headers, validates the presence of a dated, active SNOMED vocabulary, records its release and SHA-256 fingerprint, and rebuilds the public-paper mentions in one PostgreSQL transaction. An error rolls back the replacement. Additional clinical and vocabulary tables in the export are outside this search schema. Source language identifiers remain in `omop.concept_synonym`. Language coverage depends on the export. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED licensing](https://www.snomed.org/get-snomed)
 
-Supply independent `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` and `NEO4J_PASSWORD` values via the deployment environment. The knowledge services can start independently of the portal. Use the same Compose project name when starting the full workshop.
+Supply independent `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_APP_PASSWORD`, `QDRANT_API_KEY` and `NEO4J_PASSWORD` values via the deployment environment. The knowledge services can start independently of the portal. Use the same Compose project name when starting the full workshop.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index
