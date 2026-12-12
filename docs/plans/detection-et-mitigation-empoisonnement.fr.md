@@ -23,3 +23,12 @@ Les [règles de diffusion](../fr/model-validation.md) décrivent les décisions 
 ## Résultat sur les panels synthétiques du projet
 
 Sur les 20 panels de graines 937100 à 937119, le profil V3 déclenche moins de fausses alertes que V2 sur 15 panels, autant sur 3 et davantage sur 2. Pour la détection globale des incidents, V3 en détecte moins sur 10 panels, autant sur 3 et davantage sur 7. Le choix du profil dépend donc aussi du coût d’un incident manqué. Ces résultats décrivent les données synthétiques du benchmark. [Protocole, dénominateurs et commande de reproduction](../fr/benchmark.md)
+
+## Choix pour une prochaine étude fédérée
+
+| Méthode étudiée dans la littérature | Condition d’évaluation dans AIMER |
+| --- | --- |
+| FLTrust entraîne un modèle de référence du serveur sur un petit jeu de données de confiance et utilise sa mise à jour pour pondérer les contributions. | Son évaluation demanderait un jeu d’entraînement de confiance autorisé pour cet usage et représentatif des appareils participants. Réserver les jeux de validation existants à la mesure indépendante. [Cao et al., NDSS 2021](https://www.ndss-symposium.org/ndss-paper/fltrust-byzantine-robust-federated-learning-via-trust-bootstrapping/) |
+| L’agrégation robuste de Pillutla, Kakade et Harchaoui approche la médiane géométrique par des appels successifs à une opération de moyenne. | Le protocole chiffré actuel d’AIMER ouvre une somme convenue par les trois sites. Avant de changer ce protocole, mesurer le coût des échanges, les performances par appareil et les effets sur la confidentialité des résultats intermédiaires. [Pillutla et al., IEEE Transactions on Signal Processing, 2022](https://arxiv.org/abs/1912.13445) · [Protocole actuel d’AIMER](../fr/secure-aggregation.md) |
+
+Avant de choisir un profil pour une étude hospitalière, fixer le coût acceptable en fausses alertes et en incidents manqués, puis consigner ces deux résultats avec leurs dénominateurs sur une cohorte indépendante autorisée. Les quarantaines demandent une relecture des causes. Une erreur d’annotation ou un changement de recrutement peut aussi les expliquer.
