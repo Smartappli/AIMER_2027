@@ -7,7 +7,11 @@ async function updateStudy() {
         if (!response.ok || response.redirected) return;
         const page = new DOMParser().parseFromString(await response.text(), "text/html");
         const updated = page.getElementById("study-progress");
-        if (updated) current.replaceWith(updated);
+        if (updated && !current.isEqualNode(updated)) {
+            const focused = current.contains(document.activeElement) ? document.activeElement.id : null;
+            current.replaceWith(updated);
+            if (focused) (document.getElementById(focused) || updated).focus({preventScroll: true});
+        }
         const form = document.getElementById("study-training");
         const next = page.getElementById("study-training");
         if (form && next && form.dataset.available !== next.dataset.available) form.replaceWith(next);

@@ -1,31 +1,84 @@
 """Validate a site's aggregate profile before deriving public catalogue descriptors."""
 
 import json
+from itertools import combinations
 
 from .descriptors import EXPECTED_ANNOTATIONS, FORMATS
 
 LABELS = ("masks", "image_labels", "instances")
 DIMENSIONS = ("width", "height", "planes")
+PARTITIONS = ("train", "validation", "test")
+
+
+def partition_pairs(partitions):
+    return combinations((name for name in PARTITIONS if name in partitions), 2)
+
+
+def unique_fields(items):
+    fields = dict(items)
+    if len(fields) != len(items):
+        raise ValueError("Duplicate field")
+    return fields
+
+
+def validate_partitions(partitions, overlaps, training_images):
+    if (
+        not isinstance(partitions, dict)
+        or set(partitions) - set(PARTITIONS)
+        or "train" not in partitions
+        or len(partitions) < 2
+    ):
+        raise ValueError("Invalid partition selection")
+    for counts in partitions.values():
+        if (
+            not isinstance(counts, dict)
+            or counts.keys() != {"cases", "patients", "missing"}
+            or any(type(v) is not int for v in counts.values())
+        ):
+            raise ValueError("Invalid partition counts")
+        cases, patients, missing = counts["cases"], counts["patients"], counts["missing"]
+        if (
+            not 1 <= cases <= 2**31 - 1
+            or not 0 <= missing <= cases
+            or not 0 <= patients <= cases - missing
+            or (patients == 0) != (missing == cases)
+        ):
+            raise ValueError("Inconsistent partition counts")
+    pairs = {f"{a}_{b}": (a, b) for a, b in partition_pairs(partitions)}
+    if (
+        partitions["train"]["cases"] != training_images
+        or not isinstance(overlaps, dict)
+        or overlaps.keys() != pairs.keys()
+    ):
+        raise ValueError("Invalid partition comparison")
+    for pair, (a, b) in pairs.items():
+        n = overlaps[pair]
+        bound = min(partitions[a]["patients"], partitions[b]["patients"])
+        if type(n) is not int or not 0 <= n <= bound:
+            raise ValueError("Invalid patient overlap")
+    if len(partitions) == 3:
+        # Two intersections inside one partition can only exceed its size by patients in all three.
+        for name, counts in partitions.items():
+            intersections = sum(overlaps[key] for key, pair in pairs.items() if name in pair)
+            if intersections - counts["patients"] > min(overlaps.values()):
+                raise ValueError("Inconsistent three-partition overlap")
 
 
 def decode(raw):
-    def unique(items):
-        fields = dict(items)
-        if len(fields) != len(items):
-            raise ValueError("Duplicate profile field")
-        return fields
-
     if len(raw) > 4096:
         raise ValueError("Profile too large")
-    report = json.loads(raw, object_pairs_hook=unique)
+    report = json.loads(raw, object_pairs_hook=unique_fields)
+    fields = {"version", "images", "formats", "annotations", "dimensions", "misaligned_masks"}
     if (
         not isinstance(report, dict)
-        or set(report)
-        != {"version", "images", "formats", "annotations", "dimensions", "misaligned_masks"}
-        or type(report["version"]) is not int
-        or report["version"] != 1
+        or type(report.get("version")) is not int
+        or report["version"] not in (1, 2)
     ):
         raise ValueError("Invalid input profile")
+    if report["version"] == 2:
+        fields.update(("partitions", "overlaps"))
+    if report.keys() != fields:
+        raise ValueError("Invalid input profile fields")
     n = report["images"]
     if type(n) is not int or not 1 <= n <= 2**31 - 1:
         raise ValueError("Invalid image total")
@@ -57,6 +110,8 @@ def decode(raw):
         )
     ):
         raise ValueError("Invalid dimension ranges")
+    if report["version"] == 2:
+        validate_partitions(report["partitions"], report["overlaps"], n)
     return report
 
 

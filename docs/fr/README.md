@@ -13,6 +13,10 @@
 
 ## Préparer une étude
 
+- [Vérifier une recherche et retrouver une évaluation](../plans/recherche-bibliographique-et-evaluations.fr.md). Suivez les critères de vérification des requêtes publiques, de la sélection des références et des résultats de vote.
+- [Retrouver un résultat et comprendre son historique](../plans/consulter-resultats-et-versions.fr.md). Consultez les priorités et les critères de vérification des traitements, décisions de diffusion, tours fédérés et éditions de PDF.
+- [Relire les annotations d’images](../plans/relecture-annotations.fr.md). Retrouvez les critères de contrôle des contours, des cadres et de l’accord entre masques.
+- [Parcours de modélisation](../plans/parcours-modelisation.fr.md). Vérifiez la séparation des patients et les entrées attendues pour lancer un traitement.
 - [Plan fonctionnel du catalogue et de l’éditeur](../plans/parcours-fonctionnels.fr.md). Retrouvez les critères de comparaison des résultats publiés et de reprise des annotations.
 - [Trouver un modèle dans la littérature](knowledge.md). Vérifiez citations, populations étudiées, bases privées et comparaisons à l’aveugle.
 - [Lire les tableaux et les pages numérisées](pdf-extraction.md). Retrouvez la page, la ligne et la colonne d’une mesure publiée.

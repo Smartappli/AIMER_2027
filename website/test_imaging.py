@@ -16,13 +16,65 @@ from django.template.loader import render_to_string
 from django.test import Client as Browser
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import gettext, override
 
 from . import jobs, storage
 from .models import ImagingJob, TenantActivity
 from .tests import HospitalFixtures
 
 make_object_client = storage.client
+
+
+class LiteratureRenderingTests(SimpleTestCase):
+    def render_source(self, **fields):
+        source = {"source": "pubmed", "status": "ok", "publications": [], **fields}
+        with override("en"):
+            return render_to_string(
+                "website/evidence_public.html", {"answer": {"literature": [source]}}
+            )
+
+    def test_preview_counts_only_displayed_publications_and_preserves_legacy_results(self):
+        paper = {"title": "Polyp study", "url": "https://pubmed.ncbi.nlm.nih.gov/123/"}
+        for count in (0, 1, 4):
+            with self.subTest(count=count):
+                html = self.render_source(limit=4, publications=[paper] * count)
+                self.assertIn(f"Publications displayed · {count} · Limit per source · 4", html)
+                self.assertEqual(html.count(paper["url"]), count)
+                self.assertEqual("no publications to show in this selection" in html, count == 0)
+        legacy = self.render_source(publications=[paper])
+        self.assertIn(paper["url"], legacy)
+        self.assertNotIn("Limit per source", legacy)
+        self.assertNotIn("Search strategy", legacy)
+        self.assertNotIn("?term=", legacy)
+
+    def test_search_attempts_retain_order_filters_and_report_failures_without_a_count(self):
+        initial = {"strategy": "precise", "query": "polyp AND colon", "status": "ok", "count": 0}
+        broadened = {"strategy": "broadened", "query": "polyp OR colon", "status": "unavailable"}
+        html = self.render_source(
+            source="openalex",
+            status="unavailable",
+            limit=4,
+            attempts=[{**initial, "filters": ["type:article"]}, broadened],
+        )
+        self.assertLess(html.index("Initial search"), html.index("Broadened search"))
+        for text in (
+            "polyp AND colon",
+            "type:article",
+            "polyp OR colon",
+            "Publications retained · 0",
+            "No response was available for this search.",
+        ):
+            self.assertIn(text, html)
+        self.assertNotIn("Publications displayed", html)
+        self.assertNotIn("?term=", html)
+        busy = self.render_source(status="busy", attempts=[{**broadened, "status": "busy"}])
+        self.assertIn("Skipped because the source was busy.", busy)
+        self.assertNotIn("Publications retained", busy)
+        self.assertNotIn("?term=", busy)
+        local = self.render_source(status="local_only")
+        self.assertIn("only in the local catalogue", local)
+        self.assertNotIn("Search strategy", local)
+        self.assertNotIn("Publications displayed", local)
 
 
 class StudyCellRenderingTests(SimpleTestCase):
@@ -117,6 +169,7 @@ class StudyCellRenderingTests(SimpleTestCase):
 @override_settings(WORKER_TOKENS={"alpha": "first", "beta": "second", "gamma": "third"})
 class WorkshopTests(HospitalFixtures):
     def test_cold_public_synthesis_resumes_for_the_original_hospital_and_account(self):
+        pubmed_url = 'https://pubmed.ncbi.nlm.nih.gov/?term=%22polyp%22%5BTitle%2FAbstract%5D'
         response = httpx.Response(
             200,
             request=httpx.Request("POST", "http://knowledge/recommend"),
@@ -125,6 +178,23 @@ class WorkshopTests(HospitalFixtures):
                 "generation_status": "warming",
                 "catalog_status": "ok",
                 "guidance": "Retrieved bibliography",
+                "literature": [
+                    {
+                        "source": "pubmed",
+                        "status": "ok",
+                        "limit": 4,
+                        "publications": [],
+                        "attempts": [
+                            {
+                                "strategy": "precise",
+                                "query": '"polyp"[Title/Abstract]',
+                                "filters": [],
+                                "status": "ok",
+                                "count": 0,
+                            }
+                        ],
+                    }
+                ],
                 "metric_comparisons": [
                     {
                         "title": "Study",
@@ -161,6 +231,7 @@ class WorkshopTests(HospitalFixtures):
             self.assertNotIn("profile", client.post.await_args.kwargs["json"])
             self.assertEqual(client.post.await_args.kwargs["headers"], {"Prefer": "respond-async"})
             self.assertContains(first, "Retrieved bibliography")
+            self.assertContains(first, f'href="{pubmed_url}" rel="noreferrer"')
             self.assertContains(first, 'id="metric-comparisons-title"')
             self.assertContains(first, "generation-retry.js")
             ticket = {"ticket": first.context["generation_ticket"]}
@@ -196,6 +267,8 @@ class WorkshopTests(HospitalFixtures):
             )
             final = self.owner.post(url, ticket)
             self.assertContains(final, 'data-generation-status="no_selection"')
+            self.assertContains(final, f'href="{pubmed_url}" rel="noreferrer"')
+            self.assertNotContains(final, body["q"])
             self.assertContains(final, 'id="metric-comparisons-title"')
             self.assertNotContains(final, 'id="generation-retry"')
             self.assertEqual(client.post.await_args_list[0], client.post.await_args_list[1])
@@ -305,7 +378,9 @@ class WorkshopTests(HospitalFixtures):
     def test_orthanc_descriptor_is_private_and_bound_to_the_authorized_hospital(self):
         uid = "-".join(["a" * 8] * 5)
         values = {"task": "count", "orthanc_id": uid, "orthanc_resource": "series"}
-        self.assertContains(self.owner.get("/workshop/"), "Orthanc")
+        self.assertContains(self.owner.get("/workshop/?task=count"), 'name="orthanc_id"')
+        self.assertNotContains(self.owner.get("/workshop/?task=segment"), 'name="orthanc_id"')
+        self.assertNotContains(self.second.get("/workshop/?task=count"), 'name="orthanc_id"')
         self.assertEqual(self.second.post("/workshop/", values).status_code, 400)
         self.assertEqual(
             self.owner.post("/workshop/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
@@ -360,6 +435,40 @@ class WorkshopTests(HospitalFixtures):
         self.assertEqual(async_to_sync(collect)(), b'{"count":3}')
         self.assertTrue(response.headers["Content-Disposition"].endswith('.json"'))
 
+    def test_failed_training_submission_keeps_its_parameters_and_requests_new_files(self):
+        parameters = {
+            "task": "segment",
+            "encoder": "resnet34",
+            "decoder": "fpn",
+            "compute_preference": "gpu",
+            "epochs": "7",
+        }
+        rejected = self.owner.post(
+            "/workshop/?task=count",
+            parameters | {"images": SimpleUploadedFile("slice.png", b"image")},
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertContains(rejected, "one matching mask", status_code=400)
+        self.assertContains(rejected, "Select the files again", status_code=400)
+        self.assertContains(rejected, '<option selected>resnet34</option>', status_code=400)
+        self.assertContains(rejected, '<option selected>fpn</option>', status_code=400)
+        self.assertContains(rejected, 'value="gpu" selected', status_code=400)
+        self.assertContains(rejected, 'value="7"', status_code=400)
+        self.assertNotContains(rejected, "slice.png", status_code=400)
+        self.assertFalse(ImagingJob.objects.exists())
+        response = self.owner.post(
+            "/workshop/",
+            parameters
+            | {
+                "images": SimpleUploadedFile("slice.png", b"image"),
+                "masks": SimpleUploadedFile("slice.png", b"mask"),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        job = ImagingJob.objects.get()
+        self.assertEqual((job.encoder, job.decoder, job.epochs), ("resnet34", "fpn", 7))
+        self.assertEqual(job.compute_preference, "gpu")
+
     def test_owner_switches_the_language_of_the_workshop(self):
         labels = {
             "fr": ("Workshop d’imagerie", "Comptage d’instances"),
@@ -374,6 +483,15 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(page, f'lang="{language}"')
             self.assertContains(page, f"<h1>{heading}</h1>", html=True)
             self.assertContains(page, label)
+            form = self.owner.get("/workshop/?task=federated")
+            with override(language):
+                advice = gettext(
+                    "Federated training uses the resnet18 encoder and unet decoder. "
+                    "The study images and masks stay on the institution’s worker."
+                )
+            self.assertContains(form, advice)
+            self.assertNotContains(form, 'type="file"')
+            self.assertNotContains(form, 'name="encoder"')
 
     def test_worker_resource_samples_follow_the_lease_and_owner_scope(self):
         self.upload()
@@ -706,6 +824,7 @@ class WorkshopTests(HospitalFixtures):
             )
             self.assertContains(result, "Width × height")
             self.assertContains(result, "Identify the labelled subset")
+            self.assertContains(result, "This profile does not compare patient pseudonyms")
             self.assertContains(result, path + "#page=2")
             self.assertContains(result, path + "?view=1#page=2")
             self.assertContains(result, "p. 2 · version v1")
@@ -735,6 +854,67 @@ class WorkshopTests(HospitalFixtures):
                 )
                 self.assertEqual(result.status_code, 400)
             self.assertEqual(len(sent), 1)
+
+    def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        overlaps = {"train_test": 1}
+        test_counts = {"cases": 2, "patients": 1, "missing": 1}
+        report = {
+            "version": 2,
+            "images": 3,
+            "formats": {"2d": 3, "slide": 0, "volume": 0},
+            "dimensions": {"width": [8, 8], "height": [8, 8], "planes": [1, 1]},
+            "annotations": {"masks": 3, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+            "partitions": {
+                "train": {"cases": 3, "patients": 2, "missing": 0},
+                "test": test_counts,
+            },
+            "overlaps": overlaps,
+        }
+        sent = []
+
+        def responder(req):
+            sent.append(json.loads(req.content))
+            return httpx.Response(200, json={"catalog_status": "ok"})
+
+        def post_profile():
+            return member.post(
+                "/modeles/",
+                {
+                    "goal": "segmentation",
+                    "profile": SimpleUploadedFile("summary.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+
+        real = httpx.AsyncClient
+        with patch(
+            "website.imaging_views.httpx.AsyncClient",
+            side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
+        ):
+            result = post_profile()
+            self.assertContains(result, "Training / Test · 1")
+            self.assertContains(result, "Review the shared pseudonyms locally")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            overlaps["train_test"] = 0
+            result = post_profile()
+            self.assertContains(result, "No shared pseudonym was found among the values supplied")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            test_counts.update(patients=0, missing=2)
+            result = post_profile()
+            self.assertContains(result, "Training / Test · Not available")
+            self.assertNotContains(result, "No shared pseudonym")
+            report["patient"] = "private identifier"
+            self.assertEqual(post_profile().status_code, 400)
+        expected = {
+            "goal": "segmentation",
+            "lang": "en",
+            "format": "2d",
+            "annotations": "masks",
+            "data_status": "ready",
+        }
+        self.assertEqual(sent, [expected, expected, expected])
 
     def test_pdf_gateway_failures_and_invalid_profile_cannot_start_a_search(self):
         member = self.login(self.alice, self.alpha_domain.domain)

@@ -6,8 +6,13 @@ from django import template
 from django.utils.formats import number_format
 from django.utils.translation import gettext
 
+from website.public_citations import citation_download
+from website.study_exports import reviewed_digest
+
 register = template.Library()
 register.filter("evidence_text", gettext)
+register.filter("reviewed_digest", reviewed_digest)
+register.filter("citation_download", citation_download)
 
 
 @register.filter

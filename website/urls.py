@@ -3,12 +3,23 @@ from django.urls import include, path, reverse_lazy
 from django.views.generic import RedirectView
 from django.views.i18n import set_language
 
-from . import activity, evaluations, imaging_views, learning, libraries, studies, teams, views
+from . import (
+    activity,
+    evaluations,
+    imaging_views,
+    learning,
+    libraries,
+    studies,
+    study_exports,
+    teams,
+    views,
+)
 from .forms import TenantAuthenticationForm
 
 app_name = "website"
 workshop_urls = [
     path("", imaging_views.workshop, name="workshop"),
+    path("jobs/", imaging_views.job_archive, name="job-archive"),
     path("demo/", learning.demo, name="demo"),
     path("annotate/", learning.annotate, name="annotate"),
     path("validation/", learning.history, name="history"),
@@ -58,6 +69,7 @@ urlpatterns = [
     path("modeles/evaluations/", evaluations.index, name="evaluations"),
     path("modeles/evaluations/<uuid:pk>/", evaluations.ballot, name="ballot"),
     path("modeles/", imaging_views.evidence, name="evidence"),
+    path("modeles/fiches/<str:digest>.json", study_exports.download, name="study-export"),
     path("modeles/synthese/", imaging_views.resume_generation, name="resume-generation"),
     path("modeles/presenter/", imaging_views.presenter_preference, name="presenter-preference"),
     path("modeles/articles/<str:digest>.pdf", imaging_views.literature_pdf, name="literature-pdf"),

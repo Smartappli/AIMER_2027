@@ -14,6 +14,8 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
@@ -29,7 +31,7 @@ from imaging.workshop_ml import profile_summary
 from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
 from . import compute, jobs, storage, workspace_search
-from .forms import LocalTrainingForm
+from .forms import JobArchiveForm, LocalTrainingForm
 from .models import ComputeNode, ImagingJob, PresenterPreference
 
 MAX_ARTICLE_BYTES = 24 * 1024**2
@@ -126,6 +128,10 @@ async def workshop(request):
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
     tasks = available_tasks(request.tenant)
+    selected_task = (request.POST if request.method == "POST" else request.GET).get("task")
+    if selected_task not in dict(tasks):
+        selected_task = ImagingJob.Task.SEGMENT
+    uses_uploads = selected_task in (ImagingJob.Task.COUNT, ImagingJob.Task.SEGMENT)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
@@ -134,6 +140,9 @@ async def workshop(request):
             "capacity": await sync_to_async(compute.capacity)(request.tenant),
             "compute_choices": ImagingJob.Compute.choices,
             "tasks": tasks,
+            "selected_task": selected_task,
+            "submitted": request.POST,
+            "reselect_files": uses_uploads and bool(request.FILES),
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
@@ -146,6 +155,46 @@ async def workshop(request):
 
 ENCODERS = ("resnet18", "resnet34", "efficientnet_b0")
 DECODERS = ("unet", "fpn")
+
+
+@login_required
+@never_cache
+@require_GET
+def job_archive(request):
+    if request.user.pk != request.tenant.owner_id:
+        raise PermissionDenied
+    form = JobArchiveForm(request.GET)
+    page = None
+    if form.is_valid():
+        records = (
+            ImagingJob.objects.filter(hospital=request.tenant)
+            .only("task", "state", "created", "aggregate")
+            .annotate(
+                waiting=ImagingJob.waiting_for_worker(timezone.now()),
+                has_card=Q(state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE])
+                & ~Q(review={}),
+            )
+            .order_by("-created", "-pk")
+        )
+        if job := form.cleaned_data["job"]:
+            records = records.filter(pk=job)
+        if task := form.cleaned_data["task"]:
+            if task == "aggregate":
+                records = records.filter(aggregate=True)
+            else:
+                records = records.filter(task=task, aggregate=False)
+        if state := form.cleaned_data["state"]:
+            if state == ImagingJob.State.QUEUED:
+                records = records.filter(waiting=True)
+            else:
+                records = records.filter(state=state, waiting=False)
+        page = Paginator(records, 50).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "website/job_archive.html",
+        {"form": form, "page": page},
+        status=400 if form.errors else 200,
+    )
 
 
 def submit(request):
@@ -372,6 +421,25 @@ def generation_pending(answer):
     )
 
 
+def partition_display(profile):
+    if not profile or "partitions" not in profile:
+        return None
+    labels = {"train": _("Training"), "validation": _("Validation"), "test": _("Test")}
+    partitions, overlaps = profile["partitions"], profile["overlaps"]
+    pairs = []
+    for a, b in profile_summary.partition_pairs(partitions):
+        comparable = partitions[a]["patients"] and partitions[b]["patients"]
+        count = overlaps[f"{a}_{b}"] if comparable else None
+        pairs.append((labels[a], labels[b], count))
+    return {
+        "rows": [(label, partitions[name]) for name, label in labels.items() if name in partitions],
+        "pairs": pairs,
+        "has_comparable_pairs": any(count is not None for _, _, count in pairs),
+        "has_missing": any(row["missing"] for row in partitions.values()),
+        "has_overlap": any(overlaps.values()),
+    }
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -487,6 +555,7 @@ async def evidence(request):
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,
+            "partition_audit": partition_display(profile),
             "profile_state": profile_state,
             "language_next": request.path,
         },

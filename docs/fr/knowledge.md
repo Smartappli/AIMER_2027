@@ -22,7 +22,13 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 | Retrouver les études | La recherche locale reçoit la question complète. PubMed recherche les termes publics approuvés dans les titres et résumés, arXiv dans les résumés. Chaque agent peut élargir une fois sa recherche si elle ne donne aucun résultat. La recherche dans les sources privées respecte les droits du lecteur sur les passages. |
 | Comparer les candidats | Le générateur local, s’il est activé, compare les résultats publics selon la tâche. Le serveur vérifie chaque identifiant cité. Pour retenir un modèle, il exige une fiche examinée pour ce modèle précis. Il recherche les termes reconnus dans le titre, la description des annotations et celle de la population pris ensemble. Il vérifie séparément que le type d’annotation demandé convient à la tâche. Consultez la fiche pour vérifier si la population convient à votre étude et quelles annotations ont été utilisées. Certaines informations peuvent manquer. Si aucun candidat ne convient, la bibliographie reste consultable. |
 
-Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Les sept couples modèle–étude vérifiés couvrent quatre modèles. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
+Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Le registre contient huit couples modèle–étude vérifiés pour quatre modèles et cinq publications. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
+
+### Lire les résultats des recherches publiques
+
+Sous le nom d’une source, ouvrez **Stratégie de recherche** pour consulter l’expression initiale, son éventuel élargissement, les filtres de la source et le résultat de chaque tentative. Une réponse peut provenir du cache. Une sélection vide indique que le portail n’a aucune notice à afficher pour cette tentative. Si la source était occupée ou la réponse indisponible, le nombre de résultats est inconnu. Après une réponse de PubMed, **Poursuivre cette recherche dans PubMed** ouvre l’expression publique enregistrée avec le format d’URL documenté par PubMed. [Aide PubMed, lien permanent](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Chaque tentative demande jusqu’à quatre notices à la source. La vérification des métadonnées et le dédoublonnage peuvent réduire le nombre affiché. Ce nombre décrit la sélection du portail. L’affichage de l’expression propre à chaque source reprend la recommandation de l’item 8 de PRISMA-S. Pour documenter une recherche systématique, relevez le total des notices identifiées pour chaque source, comme le recommande l’item 15 de PRISMA-S. L’API arXiv distingue le total des correspondances et le nombre de notices de la page renvoyée. [PRISMA-S, items 8 et 15](https://doi.org/10.1186/s13643-020-01542-z) · [Manuel de l’API arXiv, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
 
 ### Comparer les résultats d’une même étude
 
@@ -41,6 +47,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 ```
 
 L’outil local mesure le nombre d’images, leurs formats, les plages de dimensions et de nombres de coupes, la couverture des annotations et l’alignement des masques sur les images. Il utilise les mêmes lecteurs et contrôles d’alignement que l’entraînement de segmentation. Le résumé transmis n’accepte que le schéma versionné et des données numériques agrégées. Le portail envoie au catalogue l’état `data_status` et la catégorie d’annotation déduite du profil, qui remplace celle du formulaire. Il remplace aussi le format du formulaire si le profil contient un seul format d’image. Des formats hétérogènes, des annotations incomplètes ou des masques mal alignés imposent d’examiner les données avant de recommander un modèle à entraîner. Les noms de classes, chemins de fichiers, pixels et identifiants DICOM restent sur place. L’exactitude des annotations et l’indépendance de la cohorte nécessitent des vérifications distinctes.
+
+#### Comparer les groupes de patients avant la modélisation
+
+Préparez un manifeste distinct par partition. Dans le champ `patient` de chaque cas, indiquez un pseudonyme local sous forme de texte. Employez le même pseudonyme pour une personne dans tous les fichiers comparés. Fournissez l’un des deux manifestes facultatifs ou les deux.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Les formats et annotations du profil portent sur les images d’entraînement. Pour chaque partition fournie, le rapport de version 2 ajoute les nombres de cas, de pseudonymes distincts et de cas sans pseudonyme. Pour chaque paire de partitions, il compte les pseudonymes communs. Le catalogue affiche ces agrégats localement. Les profils de version 1 restent lisibles.
+
+Par exemple, deux images d’entraînement du patient `A` et une image de test du patient `A` donnent un pseudonyme commun. Une valeur vide ou absente laisse le cas sans comparaison. La comparaison respecte la casse et ignore les espaces en début et fin de texte. Deux pseudonymes différents pour une même personne peuvent masquer un chevauchement. Le contrôle porte sur les déclarations. L’indépendance des cohortes et la création des partitions relèvent du protocole d’étude. CLAIM demande de préciser à quel niveau les partitions sont disjointes. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
@@ -101,6 +119,8 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 Connectez-vous au sous-domaine de votre hôpital ou de votre équipe et ouvrez **Catalogue scientifique → Bases de connaissances de l’espace**. Chaque membre peut créer une base **Personnelle** ou **Groupe**. Seul son créateur peut accéder à une base personnelle. Pour une base de groupe, le créateur choisit ses lecteurs parmi les membres actifs de l’espace. Seul le propriétaire actuel de l’espace peut créer et gérer une base **Tout l’espace**, que tous les membres peuvent consulter. Un utilisateur qui appartient à deux hôpitaux a des bases et des droits distincts dans chacun d’eux.
 
 Vous pouvez aussi importer dans une base de l’espace un PDF doté d’une couche texte (24 Mio maximum). Son remplacement crée une nouvelle version. La recherche porte sur la version courante. Chaque phrase citée renvoie à sa page dans l’original chiffré. Une citation antérieure continue d’ouvrir sa version d’origine tant que le lecteur conserve ses droits.
+
+À côté de la citation d’un PDF, ouvrez **Détails de la version** pour savoir si l’édition citée est actuelle ou remplacée. L’historique donne accès aux éditions disponibles de ce PDF dans la même base. Chaque édition conserve son lien vers la page citée et son empreinte SHA-256. L’historique utilise les métadonnées des documents et sa consultation ne charge aucun autre PDF. Ce choix adapte aux sources privées les recommandations du W3C sur l’identification des versions et leur historique. [Bonne pratique 7 du W3C](https://www.w3.org/TR/dwbp/#VersioningInfo) · [Bonne pratique 8 du W3C](https://www.w3.org/TR/dwbp/#VersionHistory)
 
 Pour générer une synthèse dans une base de l’espace, renseignez `WORKSPACE_SYNTHESIS_URL` avec l’adresse du serveur Ollama de l’établissement et `WORKSPACE_SYNTHESIS_MODEL` avec le nom d’un modèle qui y est installé. Le portail utilise les passages accessibles au lecteur. Avec les paramètres par défaut ou si le modèle est indisponible, la réponse cite les phrases sélectionnées et donne la source de chacune.
 
@@ -177,6 +197,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Les comparaisons en aveugle et les benchmarks exigent que toutes les méthodes prévues soient disponibles. Si Qdrant tombe en panne pendant une recherche thématique, le service suspend la comparaison pour ne pas attribuer un résultat partiel à la méthode complète. Pour la télémétrie, consultez séparément la trace dans votre projet Langfuse. [Configuration des traces](observabilite.md#langfuse-traces)
 
+### Exporter les références affichées
+
+Sous une source publique, **Télécharger ces références (CSL-JSON)** enregistre les notices affichées pour cette source. Le fichier est importable dans un gestionnaire bibliographique comme Zotero. Il conserve la précision des dates, les DOI fournis, les identifiants PubMed et les rétractations signalées. Les auteurs et les dates manquants sont omis. Le fichier provient de la réponse déjà affichée, même avec JavaScript désactivé. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv distingue le premier dépôt de la date de la révision consultée. Lorsque la source identifie une version, le portail et le fichier exporté renvoient à cette version. L’export utilise la date du premier dépôt. Pour une ancienne réponse dont la date est ambiguë, il omet cette date. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Contrôle des requêtes et des réponses
@@ -189,7 +215,9 @@ Seules les phrases composées entièrement de termes scientifiques approuvés pe
 
 ## Vérifier les résultats d’une étude
 
-Sous une publication, dépliez la fiche d’étude pour consulter les annotations, la population, les mesures rapportées et la validation externe du modèle concerné. Chaque résultat renvoie à un court extrait, à la version de la publication et à la page du PDF. La première édition couvre sept couples modèle–étude dans cinq articles. Elle distingue les jeux de données au sein d’un même article et les modèles évalués sur un même jeu. Les relations non vérifiées et les champs non documentés sont signalés. Pour interpréter un résultat sur un jeu de test indépendant de l’entraînement, vérifiez la portée que lui donne la source.
+Sous une publication, dépliez la fiche d’étude pour consulter les annotations, la population, les mesures rapportées et la validation externe du modèle concerné. Chaque résultat renvoie à un court extrait, à la version de la publication et à la page du PDF. Elle distingue les jeux de données au sein d’un même article et les modèles évalués sur un même jeu. Les relations non vérifiées et les champs non documentés sont signalés. Pour interpréter un résultat sur un jeu de test indépendant de l’entraînement, vérifiez la portée que lui donne la source.
+
+Dans le catalogue scientifique, dépliez la fiche revue et utilisez son lien de téléchargement. Le fichier JSON UTF-8 conserve le texte anglais du registre, le statut des champs manquants, les passages cités et leurs pages. Les valeurs gardent la précision du tableau publié. L’empreinte SHA-256 dans l’adresse du téléchargement identifie le fichier exporté. La valeur `pdf_sha256` à l’intérieur identifie le PDF source. Conservez le fichier avec votre protocole pour pouvoir retrouver la citation après une mise à jour du catalogue.
 
 Pour les quatre fiches de segmentation en coloscopie, le champ population reprend le sujet explicite du jeu de données. Le tableau 1 de Zhou et al. relie la ligne des polypes du côlon à ASU–Mayo. Fan et al. classent CVC-ColonDB parmi les jeux de segmentation de polypes, puis précisent le nombre de séquences. Le classement peut ainsi retrouver les polypes dans ces cohortes, tout en laissant le nombre de patients non documenté. Les scores restent associés au modèle, à la mesure et au tableau d’origine. [Zhou et al., p. 5 et 7](https://arxiv.org/pdf/1807.10165v1#page=5) · [Fan et al., p. 5 à 7](https://arxiv.org/pdf/2006.11392v4#page=5)
 
@@ -202,6 +230,8 @@ Pour documenter une autre étude, ajoutez dans `imaging/evidence/study-cards.jso
 Dans l’administration centrale de Django, ouvrez les évaluations en aveugle, ajoutez une évaluation, saisissez les mots-clés et la tâche, puis sélectionnez trois hôpitaux distincts. Un même instantané PostgreSQL fixe jusqu’à trois candidats par méthode. Une liste combine recherche lexicale et vectorielle, l’autre ajoute le graphe et l’examen des fiches d’étude. Le panel conserve l’édition des sources et les deux listes. La comparaison exclut les découvertes en ligne et le classement par le générateur.
 
 Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en aveugle dans le **Catalogue scientifique**. Chaque hôpital voit les listes A et B dans un ordre aléatoire qui reste fixe. Les deux ordres possibles sont représentés parmi les trois hôpitaux. Les évaluateurs voient les modèles, les études et les extraits. Ils notent de 1 à 5 la pertinence et la solidité des sources. Chaque hôpital et chaque évaluateur votent au plus une fois par panel. Après le troisième vote, les établissements participants découvrent les méthodes et leurs moyennes. Ces notes reflètent l’avis des évaluateurs sur les recommandations.
+
+Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert à l’évaluation** regroupe les dossiers qui attendent votre vote. Après son enregistrement, **En attente des autres hôpitaux** indique que le vote se poursuit. Lorsque le statut indique **Résultats disponibles**, ouvrez la question pour consulter les moyennes, l’objectif, la date d’ouverture de l’évaluation et l’édition des sources figée à cette date. Ces trois statuts permettent de repérer l’action à entreprendre dès la liste des invitations. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 <a id="import-a-licensed-athena-dump"></a>
 

@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Case, Count, TextChoices, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.datastructures import MultiValueDict
@@ -22,6 +23,26 @@ from .models import Client, HospitalBallot, RecommendationPanel
 
 ARMS = ("hybrid", "multiagent")
 METHODS = {"hybrid": _("Hybrid retrieval"), "multiagent": _("Graph retrieval with evidence review")}
+PANEL_SIZE = 3
+
+
+class EvaluationStatus(TextChoices):
+    OPEN = "open", _("Open for scoring")
+    WAITING = "waiting", _("Waiting for other hospitals")
+    READY = "ready", _("Results available")
+
+
+class EvaluationFilterForm(forms.Form):
+    status = forms.ChoiceField(
+        required=False,
+        label=_("Status"),
+        choices=[("", _("All statuses")), *EvaluationStatus.choices],
+    )
+    goal = forms.ChoiceField(
+        required=False,
+        label=_("Objectif"),
+        choices=[("", _("All goals")), *RecommendationPanel.Goal.choices],
+    )
 
 
 class PanelForm(forms.ModelForm):
@@ -49,7 +70,7 @@ class PanelForm(forms.ModelForm):
 
     def clean_hospitals(self):
         hospitals = self.cleaned_data["hospitals"]
-        if len(hospitals) != 3:
+        if len(hospitals) != PANEL_SIZE:
             raise forms.ValidationError(_("Select three distinct hospitals."))
         return hospitals
 
@@ -151,7 +172,7 @@ def record_vote(ballot, user, ratings):
 
 def results(ballot):
     submissions = list(ballot.panel.ballots.filter(submitted_at__isnull=False))
-    if len(submissions) != 3:
+    if len(submissions) != PANEL_SIZE:
         return []
     rows = []
     for label, arm in zip("AB", ballot.arm_order, strict=True):
@@ -161,8 +182,8 @@ def results(ballot):
             {
                 "label": label,
                 "method": METHODS[arm],
-                "relevance": sum(scores) / 3,
-                "evidence": sum(support) / 3,
+                "relevance": sum(scores) / PANEL_SIZE,
+                "evidence": sum(support) / PANEL_SIZE,
             }
         )
     return rows
@@ -172,8 +193,32 @@ def results(ballot):
 @never_cache
 @require_GET
 def index(request):
-    ballots = hospital_ballots(request).order_by("-panel__created")
-    return render(request, "website/evaluations.html", {"ballots": ballots})
+    ballots = hospital_ballots(request)
+    form = EvaluationFilterForm(request.GET)
+    if not form.is_valid():
+        return render(request, "website/evaluations.html", {"form": form}, status=400)
+    ballots = (
+        ballots.only("panel__question", "panel__goal", "panel__created", "submitted_at")
+        .alias(submissions=Count("panel__ballots__submitted_at"))
+        .annotate(
+            status=Case(
+                When(submissions=PANEL_SIZE, then=Value(EvaluationStatus.READY.value)),
+                When(submitted_at__isnull=True, then=Value(EvaluationStatus.OPEN.value)),
+                default=Value(EvaluationStatus.WAITING.value),
+            )
+        )
+        .order_by("-panel__created", "pk")
+    )
+    if goal := form.cleaned_data["goal"]:
+        ballots = ballots.filter(panel__goal=goal)
+    if status := form.cleaned_data["status"]:
+        ballots = ballots.filter(status=status)
+    rows = [(ballot, EvaluationStatus(ballot.status).label) for ballot in ballots]
+    return render(
+        request,
+        "website/evaluations.html",
+        {"form": form, "rows": rows, "filtered": bool(goal or status)},
+    )
 
 
 @login_required
@@ -196,6 +241,7 @@ def ballot(request, pk):
     alternatives = list(
         zip("AB", (vote.panel.snapshots[arm] for arm in vote.arm_order), strict=True)
     )
+    outcome = results(vote)
     return render(
         request,
         "website/ballot.html",
@@ -204,7 +250,8 @@ def ballot(request, pk):
             "alternatives": alternatives,
             "form": form,
             "submitted": vote.submitted_at,
-            "results": results(vote),
+            "results": outcome,
+            "closed_panel": vote.panel if outcome else None,
         },
         status=status,
     )

@@ -13,7 +13,9 @@ import httpx
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.test import SimpleTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from pypdfium2 import PdfDocument  # type: ignore[import-untyped]
 
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
@@ -448,7 +450,9 @@ class PrivateKnowledgeTests(HospitalFixtures):
             doc = KnowledgeDocument.objects.get(title="Calibration guide")
             answer = self.reader.post(url, {"action": "search", "query": "Calibration samples"})
             old_link = url + f"sources/{doc.pk}/{doc.pdf_sha256}.pdf"
+            old_notice = url + f"sources/{doc.pk}/"
             self.assertContains(answer, old_link + "#page=2")
+            self.assertContains(answer, f'href="{old_notice}"')
             first = answer.context["answer"]["statements"][0]
             self.assertEqual(
                 (first["page"], first["version"], first["sha256"], first["text"]),
@@ -466,8 +470,10 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
             self.assertEqual(upload(self.owner, "Stale edit.", str(doc.pk))[0].status_code, 404)
             new_link = url + f"sources/{latest.pk}/{latest.pdf_sha256}.pdf"
+            new_notice = url + f"sources/{latest.pk}/"
             result = self.reader.post(url, {"action": "search", "query": "Calibration samples"})
             self.assertContains(result, new_link + "#page=2")
+            self.assertContains(result, f'href="{new_notice}"')
             self.assertContains(result, "Calibration guide · v2 · p. 2")
             self.assertNotContains(result, "requires two samples")
             self.assertEqual(
@@ -477,6 +483,18 @@ class PrivateKnowledgeTests(HospitalFixtures):
                 302,
             )
             self.assertEqual(KnowledgeDocument.objects.count(), 2)
+            with CaptureQueriesContext(connection) as queries:
+                previous = self.reader.get(old_notice, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertFalse(any('"sealed_pdf"' in query["sql"] for query in queries))
+            self.assertContains(previous, "<strong>Superseded version</strong>", html=True)
+            self.assertContains(previous, f'href="{old_link}"')
+            self.assertContains(previous, f'href="{new_notice}"')
+            self.assertContains(previous, "Calibration requires two samples.")
+            self.assertEqual([v["pk"] for v in previous.context["versions"]], [latest.pk, doc.pk])
+            active = self.reader.get(new_notice, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertContains(active, "<strong>Current version</strong>", html=True)
+            self.assertContains(active, f'href="{old_notice}"')
+            self.assertContains(active, "Calibration requires six samples.")
             if os.getenv("QDRANT_URL"):
                 self.assertTrue(result.context["answer"]["vectors_ready"])
             if os.getenv("KB_PDF_TEST_EMBEDDING_URL"):
@@ -511,6 +529,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
                 404,
             )
             self.assertEqual(self.other.get(old_link).status_code, 404)
+            self.assertEqual(self.other.get(old_notice).status_code, 404)
             self.assertEqual(
                 self.owner.post(
                     url, {"action": "settings", "name": "Controlled protocols"}
@@ -519,11 +538,52 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
             self.assertEqual(self.reader.get(old_link).status_code, 404)
             self.assertEqual(self.reader.get(new_link).status_code, 404)
+            self.assertEqual(self.reader.get(old_notice).status_code, 404)
+            self.assertEqual(self.reader.get(new_notice).status_code, 404)
             self.assertEqual(
                 self.owner.post(url + f"sources/{latest.pk}/withdraw/").status_code, 302
             )
             self.assertEqual(self.owner.get(old_link).status_code, 404)
             self.assertEqual(self.owner.get(new_link).status_code, 404)
+            self.assertEqual(self.owner.get(old_notice).status_code, 404)
+            self.assertEqual(self.owner.get(new_notice).status_code, 404)
+
+    def test_pdf_history_filters_base_series_format_and_withdrawal(self):
+        url = self.make_base(self.owner, "Protocols", "group", members=[self.member.pk])
+        other_url = self.make_base(self.owner, "Private protocols", "personal")
+        base = KnowledgeBase.objects.get(name="Protocols")
+        other_base = KnowledgeBase.objects.get(name="Private protocols")
+        raw = two_page_pdf("Reference edition.")
+        doc = search.store_pdf(base, "Protocol", raw, search.pdf_passages(raw), None)
+        for title, parent, series, version, withdrawn in (
+            ("Same identifier in a private base", other_base, doc.pdf_series, 2, False),
+            ("Other series", base, uuid4(), 1, False),
+            ("Withdrawn edition", base, doc.pdf_series, 3, True),
+            ("Text with a series identifier", base, doc.pdf_series, 0, False),
+        ):
+            KnowledgeDocument.objects.create(
+                title=title,
+                base=parent,
+                sealed=b"",
+                pdf_series=series,
+                pdf_version=version,
+                withdrawn=withdrawn,
+            )
+        notice = self.reader.get(url + f"sources/{doc.pk}/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertEqual([v["pk"] for v in notice.context["versions"]], [doc.pk])
+        self.assertNotContains(notice, "Same identifier in a private base")
+        hidden = other_base.documents.get()
+        self.assertEqual(self.reader.get(other_url + f"sources/{hidden.pk}/").status_code, 404)
+        self.assertEqual(self.reader.get(url + f"sources/{hidden.pk}/").status_code, 404)
+
+        text = self.add(self.owner, url, "Text note", "Text body.")
+        note = self.reader.get(url + f"sources/{text.pk}/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(note, 'id="passage-1"')
+        self.assertNotContains(note, "Version history")
+        base.documents.filter(pk=doc.pk).update(pdf_series=None)
+        legacy = self.reader.get(url + f"sources/{doc.pk}/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(legacy, f'href="{url}sources/{doc.pk}/{doc.pdf_sha256}.pdf"')
+        self.assertNotContains(legacy, "Version history")
 
     def test_invalid_pdf_uploads_do_not_enter_the_index(self):
         url = self.make_base(self.owner, "Validated uploads", "personal")

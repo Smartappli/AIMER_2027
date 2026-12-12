@@ -118,6 +118,39 @@ class ArticlePipelineTests(unittest.TestCase):
 
 
 class ExperimentTests(unittest.TestCase):
+    def test_tracker_records_only_the_training_settings_used_by_each_operation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            uri = Path(tmp).as_uri()
+            job = {
+                "id": str(uuid4()),
+                "task": "train_counter",
+                "tenant_id": 11,
+                "epochs": 4,
+                "encoder": "resnet18",
+                "decoder": "unet",
+                "dataset": "private-dataset",
+            }
+            with patch.dict(
+                os.environ, {"MLFLOW_TRACKING_URI": uri, "MLFLOW_ALLOW_FILE_STORE": "true"}
+            ):
+                client = MlflowClient(tracking_uri=uri)
+                for assignment, detail in (
+                    (job, {"operation": "train_counter", "epochs": "4"}),
+                    (
+                        {**job, "contributions": [{"url": "private-url"}]},
+                        {"operation": "aggregation"},
+                    ),
+                    ({**job, "task": "count"}, {"operation": "count"}),
+                ):
+                    with self.subTest(detail=detail):
+                        with tracking.worker_experiment(assignment) as run:
+                            self.assertIsNotNone(run)
+                        params = dict(client.get_run(run.id).data.params)
+                        self.assertTrue(params.pop("pytorch"))
+                        self.assertEqual(
+                            params, {"task": assignment["task"], "device": "cpu", **detail}
+                        )
+
     def test_real_mlflow_runs_are_scoped_and_closed_on_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             uri = Path(tmp).as_uri()

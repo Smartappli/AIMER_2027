@@ -18,7 +18,13 @@ The reading perspective changes the follow-up question and highlights one field 
 | Retrieve studies | Local search accepts the full research question. PubMed searches approved terms in titles and abstracts. arXiv searches them in abstracts. Each agent can broaden an empty result once. Privately scoped sources use their own access-controlled passage search. |
 | Compare candidates | The optional local generator uses a task-specific comparison prompt with supplied public records. The server verifies cited identifiers. A shortlist entry requires a model-bound, reviewed study. The adviser checks whether the requested annotation type fits the task. It looks for recognised subject terms in the study title, reported annotations and population taken together. Open the study card to check both the population and the annotations yourself. A term can appear only in the title or annotation text, and a candidate can have an undocumented annotation field. Unrecognised topics and unmatched populations can still return bibliography for investigation. |
 
-The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. Seven reviewed model–study pairs currently cover four models. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
+The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. The registry contains eight reviewed model–study pairs across four models and five papers. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
+
+### Read the public search results
+
+Open **Search strategy** beneath a provider to see the initial expression, any broader attempt, the provider’s filters and the outcome of each attempt. A successful response may come from the cache. An empty selection means the portal has no records to display from that attempt. A busy source or an unavailable response has no result count. For a successful PubMed search, **Continue this search in PubMed** opens the recorded public expression using PubMed’s documented search URL. [PubMed Help, Get a permalink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Each search attempt requests up to four records from a provider and may display fewer after metadata checks and deduplication. Use the displayed count to describe the portal selection. Showing each provider’s exact search expression follows PRISMA-S item 8. To report a systematic search, obtain the total number of records identified for each source as recommended in PRISMA-S item 15. The arXiv API distinguishes its total matches from the number of records on the returned page. [PRISMA-S, items 8 and 15](https://doi.org/10.1186/s13643-020-01542-z) · [arXiv API User’s Manual, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
 
 ### Compare results from the same study
 
@@ -35,6 +41,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 ```
 
 The site profiler measures image counts, format, ranges of width, height and slice count, annotation coverage and image–mask grid alignment. It uses the same image readers and alignment check as segmentation training. The uploaded summary accepts only the versioned schema and numeric aggregates. The portal sends the derived image format, annotation category and review status to the catalogue. A mixed format, incomplete reference labels or misaligned masks prompts a data review before suggesting training candidates. Class names, paths, pixels and DICOM identifiers stay on site. Label correctness and cohort independence require separate assessment.
+
+#### Compare declared patient groups before modelling
+
+Use a separate manifest for each partition. Give each case a local text pseudonym in the `patient` field. Use the same pseudonym for the same person across all compared files. Supply either or both optional manifests.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Only the training images contribute to the existing format and annotation profile. For every supplied partition, the version 2 report adds the number of cases, distinct supplied pseudonyms and cases without a pseudonym. For each pair it counts the pseudonyms present in both. The catalogue displays these aggregates locally. Version 1 profiles remain readable.
+
+For example, two training images from patient `A` and one test image from `A` yield one shared pseudonym. A blank or absent pseudonym leaves the corresponding case unassessed. Matching is case-sensitive and ignores surrounding whitespace. Different pseudonyms for one person can hide overlap. This check compares declarations and does not establish cohort independence or create partitions. CLAIM asks authors to state the level at which data partitions are disjoint. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 ## Watch, retrieve and index research PDFs
 
@@ -97,6 +115,8 @@ Sign in on the hospital or team subdomain that owns the base. Open **Scientific 
 | **Entire workspace** | The current workspace owner | All members of that workspace |
 
 You can also upload a PDF with searchable text (up to 24 MiB) to a workspace base. Replacing it creates a new version. Searches use the current version. Each quoted sentence links to its page in the encrypted original, and earlier citations still open their original version while the reader has access.
+
+Beside a PDF citation, open **Version details** to see whether the cited edition is current or superseded. The history links to the available editions of that PDF in the same knowledge base. Each edition keeps its own page link and SHA-256 digest. The history reads document metadata so browsing it never opens other PDF files. This adapts the W3C guidance on identifying versions and listing their history to private workspace sources. [W3C Best Practice 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C Best Practice 8](https://www.w3.org/TR/dwbp/#VersionHistory)
 
 To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` to the institution’s Ollama server and `WORKSPACE_SYNTHESIS_MODEL` to a model installed there. The portal uses passages the current reader can open. With the default settings or when the model is unavailable, the answer quotes the selected sentences and links each one to its source.
 
@@ -175,6 +195,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Blinded comparisons and benchmark runs require the requested retrieval methods. A Qdrant outage during a topical query prevents the service from creating a reduced comparison under the name of the full method. For telemetry, check the trace independently in your configured Langfuse project. [Trace configuration](observabilite.md#langfuse-traces)
 
+### Export the displayed references
+
+Under a public source, **Download these references (CSL-JSON)** saves the records currently displayed for that source. Import the file into a reference manager such as Zotero. The export keeps date precision, supplied DOIs, PubMed identifiers and recorded retractions. Missing authors and dates are omitted. The file is generated from the response already on screen and works with JavaScript disabled. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv reports the first submission and the date of the retrieved revision separately. Where the source identifies a version, the portal and export link to that version. The export uses the first submission as the issue date. It leaves out the date for older responses with an ambiguous publication field. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 ## Input and output safeguards
 
 The portal sends a CSRF-protected POST to search. The knowledge service validates field names, types, lengths, normalized text and enumerated choices before calling tools or starting tracing. It rejects duplicate keys, oversized requests and recognizable identifiers such as email addresses. Users should enter research descriptors only. Pattern matching cannot establish that clinical free text has been anonymized.
@@ -183,7 +209,9 @@ Only phrases composed entirely of approved scientific terms can reach the public
 
 ## Study evidence
 
-Expand **Study evidence** below a publication to see annotations, population, reported metrics and external validation for that exact model and study. Each reported finding links to a short source passage, publication version and PDF page. The first release contains seven reviewed model–study pairs from five papers. It includes separate datasets in the same paper and separate model results on the same dataset. An unreviewed relationship or an undocumented field is marked explicitly. A benchmark on an unseen dataset establishes only the scope described in its source.
+Expand **Study evidence** below a publication to see annotations, population, reported metrics and external validation for that exact model and study. Each reported finding links to a short source passage, publication version and PDF page. It includes separate datasets in the same paper and separate model results on the same dataset. An unreviewed relationship or an undocumented field is marked explicitly. A benchmark on an unseen dataset establishes only the scope described in its source.
+
+Download a reviewed card from its expanded panel in the scientific catalogue. The UTF-8 JSON file contains the English source findings, including missing-field status, cited passages and page links. Metric values preserve the precision of the published table. The SHA-256 digest in the download URL identifies the exported file. The `pdf_sha256` value inside it identifies the source PDF. Keep the file with the protocol if you need to reproduce a citation after a catalogue update.
 
 To curate another study, add its publication version, page locators, short excerpts, exact catalogue model, study identifier and four fields to `imaging/evidence/study-cards.json`. Use `null` for a field missing from the reviewed passages. Rebuild the catalogue with `python -m workshop_ml.catalog` in the knowledge environment. PostgreSQL binds each card to its model and publication and includes it in the catalogue fingerprint. For example, the CVC-ColonDB cards identify the separate U-Net and U-Net++ baseline rows. [PraNet, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
@@ -192,6 +220,8 @@ To curate another study, add its publication version, page locators, short excer
 In the central Django administration open **Blinded recommendation evaluations**, choose **Add**, enter research keywords and a task, and select three distinct hospitals. A panel freezes up to three candidates per method in one PostgreSQL snapshot. The comparison uses local lexical and vector retrieval for one list, and graph-assisted retrieval with study evidence review for the other. The panel stores the source edition and both candidate lists. Live discoveries and optional generated rankings are excluded from this comparison.
 
 Hospital members open **Scientific catalogue → Blinded recommendation evaluations** on their own subdomain. Each hospital sees A and B in a stable, randomized order. The three assignments include both possible orders. Reviewers see model names, studies and passages. They score relevance and evidence support from 1 to 5. Each hospital and each reviewer can submit once per panel. After the third submission, each participating hospital sees the methods and their mean scores. These scores measure the reviewers’ assessment of the recommendations.
+
+Filter your hospital’s invitations by status and goal. **Open for scoring** shows evaluations awaiting your hospital’s vote. After you submit, **Waiting for other hospitals** identifies evaluations that still need votes. When the status is **Results available**, open the question to see the mean scores, the goal, the date the evaluation was created and the source edition captured at opening. These three statuses make the next action visible from the invitation list. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
 ## Import a licensed Athena dump
 

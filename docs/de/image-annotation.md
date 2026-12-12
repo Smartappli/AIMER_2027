@@ -4,6 +4,8 @@
 
 Eine Maske zeigt, welche Pixel zu einem Bereich gehören. Ein Zählrahmen markiert die Lage eines einzelnen Objekts. Sie können für dasselbe Bild beide Annotationen anlegen. Melden Sie sich im gewünschten Arbeitsbereich an und wählen Sie auf dem Dashboard **Ein Bild annotieren**. Eigentümer erreichen das Werkzeug auch über den Workshop für Bildgebung.
 
+**Maskenrand prüfen.** Stellen Sie die **Deckkraft der Maske** zwischen 0 und 100 % ein, um das Bild unter der übernommenen Maske zu prüfen. Der gelbe Regionsvorschlag und die Zählrahmen bleiben sichtbar. Jedes neue Bild startet mit 52 %. Der PNG-Export verwendet weiterhin die Maskenpixel. [Anzeige von Label-Ebenen in napari](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Ein Bild auf diesem Gerät öffnen"]
@@ -16,6 +18,14 @@ flowchart TD
     I --> C["Einen Rahmen pro Objekt zeichnen"]
     C --> Y["Zählrahmen als YOLO-Text exportieren"]
 ```
+
+## Zwei Masken desselben Bildes vergleichen
+
+Öffnen Sie das Bild und die Arbeitsmaske. Klappen Sie **Zwei Masken vergleichen** auf und wählen Sie eine zweite deckende PNG-Graustufenmaske mit denselben Abmessungen. Prüfen Sie, ob beide Masken dasselbe Bild und dieselbe Orientierung verwenden. Der Vergleich berücksichtigt den Vordergrund der Arbeitsmaske beim Export und alle positiven Grauwerte der zweiten Maske. Er zählt die Vordergrundpixel jeder Maske, die gemeinsamen Pixel und die Pixel, die nur in einer der beiden Masken liegen. Wählen Sie nach einer Bearbeitung **Vergleich neu berechnen**. Beim Öffnen eines neuen Bildes wird der Vergleich entfernt.
+
+Wenden Sie bei einer 16-Bit-Maske die Vordergrundregel in der ursprünglichen Farbtiefe an und speichern Sie vor dem Öffnen oder Vergleichen ein 8-Bit-PNG mit den Werten 0 und 255. Eine Reduzierung auf 8 Bit vor der Binarisierung kann kleine positive Werte auf null abrunden.
+
+Der Dice-Koeffizient ist das Doppelte der gemeinsamen Pixelzahl geteilt durch die Summe der beiden Vordergrundpixelzahlen. Bei zwei Masken mit jeweils zwei Pixeln und einem gemeinsamen Pixel beträgt er 0,5. Sind beide Masken leer, ist der Nenner null und das Ergebnis wird als undefiniert angezeigt. Dice misst die Überlappung auf diesem Raster. Für die Beurteilung einer Abweichung sind das Ausgangsbild und die Annotationsvorgaben maßgeblich. Der Dice-Wert erscheint mit höchstens drei Nachkommastellen. Die Zeichen < und > unterscheiden eine kleine positive Überlappung von null und eine fast vollständige Überlappung von eins. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
 ## Übung mit drei künstlichen Objekten
 
@@ -40,7 +50,9 @@ Die Konvertierung behält das Pixelraster der Schicht bei und erzeugt eine 8-Bit
 
 ## Eine Annotation einordnen
 
-- **Pinsel oder zusammenhängender Bereich?** Bei unregelmäßigen Rändern oder benachbartem Gewebe ähnlicher Helligkeit eignet sich der Pinsel. Die Bereichsauswahl vergleicht die Pixelhelligkeit mit der des Startpunkts und folgt den Nachbarpixeln oben, unten, links und rechts. Die gefundene Kontur hängt von Startpunkt, Darstellung und Toleranz ab. Prüfen Sie sie, bevor Sie die Maske für das Training verwenden.
+Die Pixel eines Strichs bleiben erhalten, wenn Sie das Werkzeug wechseln oder einen späteren Strich rückgängig machen. Pinsel und Radierer können Pixel am Rand nur teilweise abdecken. Der Editor zeichnet den ersten Punkt und die folgenden Teilstrecken in derselben Reihenfolge erneut, um diese Abdeckung wiederherzustellen. [W3C, Zusammensetzen von Pixeln](https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators)
+
+- **Pinsel oder zusammenhängender Bereich?** Bei unregelmäßigen Rändern oder benachbartem Gewebe ähnlicher Helligkeit eignet sich der Pinsel. Die Bereichsauswahl vergleicht die Pixelhelligkeit mit der des Startpunkts und folgt den Nachbarpixeln oben, unten, links und rechts. Die gefundene Kontur hängt von Startpunkt, Helligkeitswerten des Quellbildes und Toleranz ab. Prüfen Sie sie, bevor Sie die Maske für das Training verwenden.
 - **Tastatur** — wechseln Sie mit Tab zum Bild, gehen Sie mit den Pfeiltasten je einen Pixel weiter und malen, löschen oder wählen Sie den Startpunkt mit der Leertaste. Für einen Rahmen markieren Sie beide gegenüberliegenden Ecken mit der Leertaste.
 - **Zählformat** — jede YOLO-Zeile enthält `class x_center y_center width height` mit auf die Bildgröße normierten Koordinaten. Alle Rahmen verwenden Klasse `0`. Eine leere Datei bezeichnet null annotierte Objekte. Führen Sie diese Klasse im Datensatz auf und trennen Sie Bilder, Masken und Rahmen in eigene Ordner. [Trainingsdaten vorbereiten](federation.md) · [Ergebnis prüfen](model-validation.md)
 
@@ -49,3 +61,7 @@ Die Konvertierung behält das Pixelraster der Schicht bei und erzeugt eine 8-Bit
 Öffnen Sie dasselbe PNG und wählen Sie unter **YOLO-Zählrahmen öffnen** die zugehörige Textdatei (höchstens 8 MiB). Jede gültige Zeile ergibt einen Rahmen im aktuellen Bild. Prüfen Sie Bild und Dateinamen gemeinsam, da die Textdatei keine Bildkennung enthält. Der Import ersetzt alle Rahmen in einem rückgängig machbaren Schritt und erhält die Maske. Eine leere Datei entfernt die Rahmen. Bei einer ungültigen Zeile zeigt der Editor deren Nummer an und behält die bisherigen Rahmen.
 
 Die Koordinaten folgen dem Ultralytics-Detektionsformat. Der Editor unterstützt die einzelne Zählklasse `0` und erhält beim erneuten Export die eingelesenen normierten Koordinaten. [Ultralytics-Datenformat für Objekterkennung](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Einen einzelnen Zählrahmen korrigieren
+
+Geben Sie die Nummer des Rahmens in der Exportreihenfolge ein, beginnend bei 1. Der ausgewählte Rahmen erscheint mit einer schwarz-weiß gestrichelten Kontur über den überlappenden Rahmen. Mit **Ausgewählten Rahmen entfernen** löschen Sie diese Zeile. Machen Sie die letzte Änderung rückgängig, um den Rahmen an seiner ursprünglichen Position wiederherzustellen. Die übrigen Rahmen behalten ihre Koordinaten und ihre Reihenfolge. Die Maske wird separat bearbeitet. Auch in der Seitenleiste von CVAT können einzelne Objekte entfernt werden. [Objektseitenleiste in CVAT](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)
