@@ -29,3 +29,15 @@ L’adaptateur `website.catalogue_client` construit le POST de recommandation et
 | Reprise indisponible ou réponse de reprise invalide | Le portail répond HTTP 503. Le navigateur conserve la page qu’il affichait. |
 
 Le test de contrat utilise le transport simulé de HTTPX pour inspecter les méthodes, les chemins, le JSON, l’en-tête `Prefer: respond-async` et les délais de lecture. Un test Django vérifie séparément le résultat privé lorsque la réponse publique est inutilisable. [HTTPX, transports de test](https://www.python-httpx.org/advanced/transports/#mock-transports)
+
+## Dépendances mesurées dans l’image du parseur
+
+Le portail et le parseur dérivent d’un même étage Python et Debian. La cible du parseur synchronise le groupe `pdf-parser` du verrou avec uv pendant la construction. Le processus conserve son utilisateur 65532, son point d’entrée et le socket `/run/aimer-pdf/parser.sock`. Le portail conserve `pypdfium2` pour l’extraction native.
+
+| Mesure locale | Cible `pdf-parser` au commit `6660cf7` | Cible avec groupe dédié |
+| --- | ---: | ---: |
+| Distributions Python visibles avec `importlib.metadata` | 43 | 1 |
+| Version de pypdfium2 | 5.15.2 | 5.15.2 |
+| Taille de l’image selon `docker image inspect`, en Mo décimaux | 547,6 | 236,7 |
+
+Les deux constructions locales ont utilisé la même image de base avec les racines de certificats du poste pour vérifier TLS. La taille indiquée décrit les images locales. Les couches partagées, le cache et la compression du registre influent sur l’espace supplémentaire et le volume de téléchargement.

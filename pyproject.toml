@@ -40,6 +40,7 @@ Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]
 automation = ["pyyaml==6.0.4"]
+pdf-parser = ["pypdfium2"]
 browser = [
     "playwright==1.66.0",
 ]

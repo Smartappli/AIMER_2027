@@ -3,17 +3,22 @@ FROM python:3.15.3-slim-trixie AS pqc
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build gcc libc6-dev libssl-dev && rm -rf /var/lib/apt/lists/*
 COPY tools/build_liboqs.sh /build.sh
 RUN sh /build.sh /opt/liboqs
-FROM python:3.15.3-slim-trixie AS portal-dependencies
+FROM python:3.15.3-slim-trixie AS portal-runtime
 RUN --mount=type=bind,source=imaging/tools/check_debian_runtime.sh,target=/check-runtime.sh \
     apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
     && sh /check-runtime.sh && rm -rf /var/lib/apt/lists/*
-COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 PATH="/app/.venv/bin:$PATH"
 WORKDIR /app
+RUN install -d -o 65532 -g 65532 -m 0770 /run/aimer-pdf
+FROM portal-runtime AS portal-dependencies
+COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
-RUN install -d -o 65532 -g 65532 -m 0770 /run/aimer-pdf
-FROM portal-dependencies AS pdf-parser
+FROM portal-runtime AS pdf-parser
+RUN --mount=type=bind,from=uv,source=/uv,target=/usr/local/bin/uv \
+    --mount=type=bind,source=pyproject.toml,target=/app/pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=/app/uv.lock \
+    uv sync --locked --only-group pdf-parser --no-install-project --no-cache
 COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/pdf_text.py imaging/workshop_ml/
 USER 65532:65532
 CMD ["python", "-m", "imaging.workshop_ml.private_pdf"]
