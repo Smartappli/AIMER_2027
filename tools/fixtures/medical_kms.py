@@ -55,22 +55,36 @@ class FixtureKMS:
 
     def get_public_key(self, *, KeyId):
         key = self.private(KeyId)
+        data = {"KeyId": KeyId, "PublicKey": der(key)}
+        if isinstance(key, mlkem.MLKEM768PrivateKey):
+            return {
+                **data,
+                "KeySpec": "ML_KEM_768",
+                "KeyUsage": "ENCAPSULATE_DECAPSULATE",
+                "EncapsulationAlgorithms": ["ML_KEM"],
+            }
         return {
-            "KeyId": KeyId,
-            "PublicKey": der(key),
-            "KeySpec": "ML_KEM_768" if isinstance(key, mlkem.MLKEM768PrivateKey) else "ML_DSA_65",
+            **data,
+            "KeySpec": "ML_DSA_65",
+            "KeyUsage": "SIGN_VERIFY",
+            "SigningAlgorithms": ["ML_DSA_SHAKE_256"],
         }
 
     def decapsulate(self, *, KeyId, EncapsulationAlgorithm, SharedSecretCiphertextBlob):
         assert EncapsulationAlgorithm == "ML_KEM"
         return {
             "KeyId": KeyId,
+            "EncapsulationAlgorithm": EncapsulationAlgorithm,
             "SharedSecret": self.private(KeyId).decapsulate(SharedSecretCiphertextBlob),
         }
 
     def sign(self, *, KeyId, SigningAlgorithm, MessageType, Message):
         assert (SigningAlgorithm, MessageType) == ("ML_DSA_SHAKE_256", "RAW")
-        return {"KeyId": KeyId, "Signature": self.private(KeyId).sign(Message)}
+        return {
+            "KeyId": KeyId,
+            "SigningAlgorithm": SigningAlgorithm,
+            "Signature": self.private(KeyId).sign(Message),
+        }
 
 
 class PortablePublicOperations:

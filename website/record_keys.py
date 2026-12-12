@@ -18,6 +18,8 @@ from django.core.exceptions import ImproperlyConfigured
 KEM = "ML-KEM-768"
 SIGN = "ML-DSA-65"
 SIG_BYTES = 3309
+KMS_KEM_ALGORITHM = "ML_KEM"
+KMS_SIGN_ALGORITHM = "ML_DSA_SHAKE_256"
 
 
 class UnavailableKey(ValueError):
@@ -29,13 +31,21 @@ def public_bytes(client, entry, role):
     if not re.fullmatch(r"arn:[\w-]+:kms:[a-z0-9-]+:\d{12}:key/[\w-]+", arn):
         raise UnavailableKey("An immutable KMS key ARN is required")
     response = client.get_public_key(KeyId=arn)
-    spec, kind = (
-        ("ML_KEM_768", MLKEM768PublicKey) if role == "kem" else ("ML_DSA_65", MLDSA65PublicKey)
-    )
-    spki = response["PublicKey"]
+    kind: type[MLKEM768PublicKey | MLDSA65PublicKey]
+    if role == "kem":
+        spec, kind, usage = "ML_KEM_768", MLKEM768PublicKey, "ENCAPSULATE_DECAPSULATE"
+        supported, expected = response.get("EncapsulationAlgorithms"), KMS_KEM_ALGORITHM
+    else:
+        spec, kind, usage = "ML_DSA_65", MLDSA65PublicKey, "SIGN_VERIFY"
+        supported, expected = response.get("SigningAlgorithms"), KMS_SIGN_ALGORITHM
+    spki = response.get("PublicKey")
     if (
-        response["KeyId"] != arn
-        or response["KeySpec"] != spec
+        response.get("KeyId") != arn
+        or response.get("KeySpec") != spec
+        or response.get("KeyUsage") != usage
+        or not isinstance(supported, list)
+        or expected not in supported
+        or not isinstance(spki, bytes)
         or not hmac.compare_digest(hashlib.sha256(spki).hexdigest(), entry[role + "_sha256"])
     ):
         raise UnavailableKey("KMS public key authentication failed")
@@ -82,14 +92,21 @@ class KeyService:
 
     def decapsulate(self, ciphertext):
         public_bytes(self.kms, self.entry, "kem")
+        arn = self.entry["kem"]
         response = self.kms.decapsulate(
-            KeyId=self.entry["kem"],
-            EncapsulationAlgorithm="ML_KEM",
+            KeyId=arn,
+            EncapsulationAlgorithm=KMS_KEM_ALGORITHM,
             SharedSecretCiphertextBlob=ciphertext,
         )
-        if response["KeyId"] != self.entry["kem"]:
-            raise UnavailableKey("Unexpected KMS response")
-        return response["SharedSecret"]
+        secret = response.get("SharedSecret")
+        if (
+            response.get("KeyId") not in (arn, arn.rsplit("/", 1)[1])
+            or response.get("EncapsulationAlgorithm") != KMS_KEM_ALGORITHM
+            or not isinstance(secret, bytes)
+            or len(secret) != 32
+        ):
+            raise UnavailableKey("Unexpected KMS decapsulation response")
+        return secret
 
     def sign(self, document):
         public_bytes(self.kms, self.entry, "sign")
@@ -97,11 +114,17 @@ class KeyService:
             KeyId=self.entry["sign"],
             Message=document,
             MessageType="RAW",
-            SigningAlgorithm="ML_DSA_SHAKE_256",
+            SigningAlgorithm=KMS_SIGN_ALGORITHM,
         )
-        if response["KeyId"] != self.entry["sign"]:
-            raise UnavailableKey("Unexpected signer")
-        return response["Signature"]
+        signature = response.get("Signature")
+        if (
+            response.get("KeyId") != self.entry["sign"]
+            or response.get("SigningAlgorithm") != KMS_SIGN_ALGORITHM
+            or not isinstance(signature, bytes)
+            or len(signature) != SIG_BYTES
+        ):
+            raise UnavailableKey("Unexpected KMS signing response")
+        return signature
 
     def verify(self, document, signature):
         oqs = oqs_backend()
