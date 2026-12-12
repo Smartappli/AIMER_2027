@@ -26,7 +26,7 @@ La première expérience s’arrêtait à la moyenne après ouverture du numéra
 | Écart absolu maximal entre le fichier final et la moyenne plafonnée des entrées avant quantification | 1/2 097 152 dans les six essais équilibrés, 13/25 165 824 dans les trois essais où les poids effectifs valent (3, 1, 2). |
 | Nombre de positions dépassant le demi-pas après enregistrement | 966, soit 322 à chacune des trois longueurs dans le cas déséquilibré. Les mêmes motifs de coordonnées sont repris dans les trois longueurs. |
 
-La borne d’un demi-pas s’applique à la quantification avant conversion. Une valeur enregistrée peut donc dépasser cette borne tout en étant correctement arrondie. La portée du constat est celle du tenseur synthétique, du type binaire32 et des poids testés. Mesurer un effet sur les contours nécessite de faire prédire le modèle sur des images réservées. [Programme](checkpoint_cast.py) · [Résultats exacts par condition](checkpoint-cast.json)
+La borne d’un demi-pas s’applique à la quantification avant conversion. Une valeur enregistrée peut donc dépasser cette borne tout en étant correctement arrondie. La portée du constat est celle du tenseur synthétique, du type binaire32 et des poids testés. La [comparaison sur Kvasir-SEG](predictions.fr.md) prolonge ce test jusqu’aux probabilités et aux masques produits sur 120 images réservées. [Programme](checkpoint_cast.py) · [Résultats exacts par condition](checkpoint-cast.json)
 
 ## Reproduire sur Linux avec Docker
 

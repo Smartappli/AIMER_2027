@@ -1,6 +1,6 @@
 # Registre des publications citées
 
-Vérification du 12 décembre 2026. Pour chaque DOI, la notice Crossref a été rapprochée du titre, du premier auteur et du support cités. Pour les communications et les articles de machine learning diffusés par les actes, JMLR ou OpenReview, le lien conduit à la version publiée. Les 29 travaux ci-dessous sont regroupés par chapitre pour retrouver l’usage de chaque référence. Les quatre textes du NIST figurent à part.
+Vérification du 12 décembre 2026. Pour chaque DOI, la notice Crossref a été rapprochée du titre, du premier auteur et du support cités. Pour les communications et les articles de machine learning diffusés par les actes, JMLR ou OpenReview, le lien conduit à la version publiée. Les travaux ci-dessous sont regroupés par chapitre pour retrouver l’usage de chaque référence. Les quatre textes du NIST figurent à part.
 
 ## Architecture et apprentissage fédéré
 
@@ -14,6 +14,7 @@ Le [chapitre sur l’architecture et la fédération](architecture-federation.fr
 | McMahan | Communication-Efficient Learning of Deep Networks from Decentralized Data | [AISTATS, PMLR, 2017](https://proceedings.mlr.press/v54/mcmahan17a.html) |
 | Ogier du Terrail | FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings | [NeurIPS, 2022](https://proceedings.neurips.cc/paper_files/paper/2022/hash/232eee8ef411a0a316efa298d7be3c2b-Abstract-Datasets_and_Benchmarks.html) |
 | Ali | A multi-centre polyp detection and segmentation dataset for generalisability assessment | [Scientific Data, 2023](https://doi.org/10.1038/s41597-023-01981-y) |
+| Jha | Kvasir-SEG: A Segmented Polyp Dataset | [MultiMedia Modeling, LNCS 11962, 2020](https://doi.org/10.1007/978-3-030-37734-2_37). Données et masques du [test apparié](experience/predictions.fr.md). |
 | Chen | Towards Clinically Applicable Large-Model-Based Privacy-Preserving Polyp Segmentation: A Federated LoRA Approach to Colonoscopy | [IEEE Journal of Biomedical and Health Informatics, en ligne en 2025](https://doi.org/10.1109/JBHI.2025.3639279) |
 | Lin | Federated generative prompt learning with vision foundation models: universal efficient multi-center medical image analysis | [npj Digital Medicine, 2026](https://doi.org/10.1038/s41746-026-02866-1) |
 
