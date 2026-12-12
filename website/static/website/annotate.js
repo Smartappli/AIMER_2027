@@ -16,6 +16,9 @@
     tool = element("tool");
   const boxNumber = element("box-number"),
     removeBox = element("remove-box");
+  const cornerTools = element("corner-tools"),
+    cornerStatus = element("corner-status"),
+    cancelBox = element("cancel-box");
   const workerUrl = new URL("connected-region.js", document.currentScript.src);
   let filename = "",
     marks = [],
@@ -92,6 +95,12 @@
     display.lineWidth = Math.max(1, frame.width / 550);
     boxes.forEach(rectangle);
     if (stroke?.kind === "box") rectangle(drawnBox(stroke));
+    if (!cornerTools.hidden) {
+      const message = stroke ? cornerStatus.dataset.second : cornerStatus.dataset.first;
+      if (cornerStatus.textContent !== message) cornerStatus.textContent = message;
+      cancelBox.disabled = !stroke;
+    }
+    element("boxes").disabled = !cornerTools.hidden && !!stroke;
     boxNumber.max = String(boxes.length);
     boxNumber.disabled = !boxes.length;
     const selected = boxes[boxNumber.valueAsNumber - 1];
@@ -460,7 +469,7 @@
       return;
     }
     stroke =
-      tool.value === "box"
+      tool.value === "box" || tool.value === "box-corners"
         ? { kind: "box", a: p, b: p }
         : {
             kind: tool.value,
@@ -498,7 +507,7 @@
     redraw();
   }
   frame.onpointerdown = (e) => {
-    if (pen !== undefined || e.button !== 0) return;
+    if (pen !== undefined || e.button !== 0 || tool.value === "box-corners") return;
     frame.focus();
     pen = e.pointerId;
     frame.setPointerCapture(pen);
@@ -515,20 +524,47 @@
     }
   };
   frame.onpointercancel = (e) => {
+    if (tool.value === "box-corners" && e.isPrimary) {
+      stroke = null;
+      redraw();
+      return;
+    }
     if (e.pointerId !== pen) return;
     stroke = null;
     pen = undefined;
     rebuild();
   };
+  frame.onclick = (e) => {
+    if (tool.value !== "box-corners" || e.button !== 0) return;
+    frame.focus();
+    const corner = point(e);
+    if (stroke) {
+      extend(corner);
+      finish();
+    } else begin(corner);
+  };
+  cancelBox.onclick = () => {
+    stroke = null;
+    redraw();
+    frame.focus();
+  };
   frame.onkeydown = (e) => {
+    if (e.key === "Escape" && stroke?.kind === "box") {
+      e.preventDefault();
+      releasePen();
+      stroke = null;
+      redraw();
+      return;
+    }
     if (e.key === " ") {
       e.preventDefault();
+      if (pen !== undefined || (e.repeat && (tool.value === "box" || tool.value === "box-corners"))) return;
       if (stroke) {
         finish();
         return;
       }
       begin(cursor);
-      if (tool.value !== "box") finish();
+      if (stroke && stroke.kind !== "box") finish();
     }
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
       e.key
@@ -544,8 +580,14 @@
     }
   };
   tool.onchange = () => {
+    releasePen();
     clearProposal();
     stroke = null;
+    cornerTools.hidden = tool.value !== "box-corners";
+    frame.setAttribute(
+      "aria-describedby",
+      cornerTools.hidden ? "annotation-gesture-help" : "annotation-gesture-help annotation-corner-status",
+    );
     region("tools").hidden = tool.value !== "region";
     element("width").disabled = !["brush", "erase"].includes(tool.value);
     rebuild();

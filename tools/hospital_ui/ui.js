@@ -179,8 +179,8 @@ function translate() {
 
 function update(data) {
   current = data;
-  show("progress", screen !== "progress");
   result();
+  show("progress", screen !== "progress");
   clearTimeout(pollTimer);
   if (data.status === "running") pollTimer = setTimeout(poll, 1200);
 }
@@ -239,6 +239,7 @@ function selectPath(path) {
 async function list(path) {
   try {
     const data = await api("browse", { path, certificates: picker === "ca_file" });
+    const focusedEntry = document.activeElement?.closest("#entries, #roots");
     byId("location").value = data.path;
     byId("parent").onclick = () => list(data.parent);
     byId("roots").replaceChildren(
@@ -266,6 +267,7 @@ async function list(path) {
       selectPath(chosen);
     };
     if (!byId("folders").open) byId("folders").showModal();
+    else if (focusedEntry) byId("location").focus();
   } catch (e) {
     if (byId("folders").open) byId("folders").close();
     error(e.message);

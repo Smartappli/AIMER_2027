@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "manifest_sha256": "893f8b2084389115c9259e88465e03d9c0b9b7eaf6963dfbd8a7c99997dc0c0b",
+  "budget_bytes": 8728296,
+  "objects": 24,
+  "required_ids": [
+    "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+    "hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin",
+    "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin",
+    "hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin"
+  ],
+  "required_rewrite_bytes": 8409040,
+  "policies": {
+    "unconstrained": {
+      "bytes_written": 4843032,
+      "exact": {
+        "revoke_v1": 21,
+        "revoke_v2": 21
+      },
+      "common_objects": 18,
+      "required_ids_restored_in_both": [
+        "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+        "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin"
+      ]
+    },
+    "named": {
+      "bytes_written": 8623790,
+      "exact": {
+        "revoke_v1": 19,
+        "revoke_v2": 19
+      },
+      "common_objects": 14,
+      "required_ids_restored_in_both": [
+        "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+        "hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin",
+        "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin",
+        "hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin"
+      ]
+    }
+  },
+  "additional_bytes_written": 3780758
+}

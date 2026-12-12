@@ -42,6 +42,8 @@ def render_dashboard(request, member_form=None):
         context["members"] = tenant.user_set.order_by("email")
         context["invitations"] = tenant.invitations.order_by("email")
         context["member_form"] = member_form if member_form is not None else MemberForm()
+        if member_form is not None:
+            context["language_next"] = reverse("website:dashboard", fragment="add-title")
     return render(request, "website/dashboard.html", context)
 
 

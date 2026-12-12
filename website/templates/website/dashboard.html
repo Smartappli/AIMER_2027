@@ -1,5 +1,6 @@
 {% extends "website/base.html" %}
 {% load i18n %}
+{% block title %}{% translate "Tableau de bord" %} · {{ tenant.name }}{% endblock %}
 {% block content %}
     <header class="page-heading">
         <p class="overline">{% translate "Tableau de bord" %} · {{ tenant.institution_label }}</p>
@@ -83,7 +84,7 @@
                 {% endif %}
             </section>
             <section class="add-panel" aria-labelledby="add-title">
-                <h2 id="add-title">{% translate "Ajouter un membre" %}</h2>
+                <h2 id="add-title" tabindex="-1">{% translate "Ajouter un membre" %}</h2>
                 <p>{% translate "Les comptes existants rejoignent l’espace immédiatement. Les nouveaux membres reçoivent une invitation par e-mail." %}</p>
                 <form method="post" action="{% url 'website:add-member' %}" class="stack">
                     {% csrf_token %}

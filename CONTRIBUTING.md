@@ -44,9 +44,39 @@ From the repository root, `uv run --locked python tools/smoke_workshop.py` start
 
 ## Platform tests
 
+The CI job that runs prek also builds the production portal and private PDF parser. Run its image checks from the repository root with Docker and Python.
+
+```sh
+docker build --target pdf-parser --tag aimer-pdf-parser:ci .
+docker build --target portal --tag aimer-portal:ci .
+python -m tools.smoke_portal_images aimer-portal:ci aimer-pdf-parser:ci
+```
+
+The check starts both image entry points with an isolated socket volume. It reads the example JSON profile over HTTP, renders four French catalogue cards from packaged resources, verifies their export digests, and extracts two pages from a synthetic PDF through both the socket and the portal's native parser. [Service boundaries and acceptance criteria (French)](docs/plans/frontieres-services.fr.md)
+
 GitHub Actions runs the Django suite and native CPU imaging tests on Ubuntu and Windows. A separate advisory workflow runs these tests on Apple Silicon and checks Django and worker resources on Intel Macs. The imaging checks exercise segmentation, classification, counting, augmentation, site training and worker scheduling. The Linux imaging workflow also runs the service integrations and historical benchmarks. [Native platform runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/platforms.yml) · [Optional macOS runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/native-macos.yml)
 
 With PostgreSQL 19 and Google Chrome installed, run `uv run --locked --group browser python manage.py test tools.browser_queue` from the repository root. Django creates a test database. Chrome signs in as each hospital owner, checks the reported device inventory and queued jobs, then waits for Granian to serve the next progress update. The test verifies that the translated empty state replaces the job rows without a page reload.
+
+### Archived medical record
+
+With the project's PostgreSQL test database configured, run the storage reader against a fixed synthetic record.
+
+```sh
+uv run --locked python manage.py test website.test_medical_storage.MedicalRecordsTests.test_reads_archived_v1_record
+```
+
+The 5,132-byte fixture has SHA-256 `c96ffa78007dcd6b8e10a9c84a2210e3f54f6d62c70282c7b069abc103cae5ee`. The unmodified `envelope.seal` at commit `1e3aca3` wrote it using liboqs 0.16.0 for ML-KEM encapsulation and the disposable KMS for ML-DSA signing. The fixture helper defines the public test seeds, synthetic object name and expected plaintext. The test reads the archived bytes through `MedicalStorage.get_object` and compares its result with that plaintext. Repeating the original sealing operation generates a different valid ciphertext because the writer uses fresh randomness. [Historical writer](https://github.com/Smartappli/AIMER_2027/blob/1e3aca3e07d3e455aa513328e3d84ad28bd88024/website/envelope.py) · [Test keys and content](tools/fixtures/legacy_record.py) · [Archived v1 envelope](tools/fixtures/medical-record-v1.aimer)
+
+CI also opens the archive and seals and opens a fresh record with the code installed in the portal image. Only the synthetic fixtures are mounted. Run this from the checkout after building `aimer-portal:ci`.
+
+```sh
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
+  --mount "type=bind,source=$PWD/tools/fixtures,target=/app/tools/fixtures,readonly" \
+  -e DJANGO_SETTINGS_MODULE=AIMER2027.settings aimer-portal:ci python -m tools.fixtures.legacy_record
+```
+
+The paired archive study compares four migration policies on the same historical ciphertexts. It includes a verified inventory, a byte-budget planner, raw observations and a Linux reproduction script. [Protocol, results and commands](docs/experiments/archive-recovery.fr.md)
 
 ## Coverage
 

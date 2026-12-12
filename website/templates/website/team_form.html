@@ -1,5 +1,6 @@
 {% extends "website/base.html" %}
 {% load i18n %}
+{% block title %}{% if team %}{% translate "Gérer l’équipe" %} · {{ team.name }}{% else %}{% translate "Créer une équipe" %}{% endif %} · {{ request.tenant.name }}{% endblock %}
 {% block content %}
     <header class="page-heading">
         <a href="{% url 'website:dashboard' %}">{{ request.tenant.name }}</a>

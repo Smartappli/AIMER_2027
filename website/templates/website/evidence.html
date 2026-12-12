@@ -10,34 +10,41 @@
     <div class="members-layout work-area">
         <form class="stack add-panel" method="post" enctype="multipart/form-data" action="{% url 'website:evidence' %}">
             {% csrf_token %}
-            <label>{% translate "What do you want to measure or predict?" %}<input name="q" maxlength="160" autocomplete="off" value="{{ submitted.q }}"></label>
-            <small>{% translate "Describe the research objective without patient identifiers. Your question stays in the local search." %}</small>
+            <label>{% translate "What do you want to measure or predict?" %}<input name="q" maxlength="160" autocomplete="off" value="{{ submitted.q }}" aria-describedby="local-question-help"></label>
+            <small id="local-question-help">{% translate "Describe the research objective without patient identifiers. Your question stays in the local search." %}</small>
             <label>{% translate "Objectif" %}<select name="goal">
                 <option value="segmentation">{% translate "Segmentation" %}</option><option value="count" {% if submitted.goal == "count" %}selected{% endif %}>{% translate "Comptage d’instances" %}</option><option value="classification" {% if submitted.goal == "classification" %}selected{% endif %}>{% translate "Classification" %}</option>
             </select></label>
             <label>{% translate "Format des données" %}<select name="format"><option value="2d">2D / DICOM</option><option value="volume" {% if submitted.format == "volume" %}selected{% endif %}>NIfTI</option><option value="slide" {% if submitted.format == "slide" %}selected{% endif %}>WSI</option></select></label>
             <label>{% translate "Available annotations" %}<select name="annotations">{% for value,label in annotation_choices %}<option value="{{ value }}" {% if submitted.annotations == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label for="input-profile">{% translate "Local input profile (optional JSON)" %}</label>
-            <input id="input-profile" type="file" name="profile" accept=".json,application/json" aria-describedby="{% if profile_error %}profile-error {% endif %}profile-help"{% if profile_error %} aria-invalid="true" autofocus{% endif %}>
-            {% if profile_error %}<p id="profile-error" class="error">{{ profile_error }}</p>{% endif %}
+            <input id="input-profile" type="file" name="profile" accept=".json,application/json" aria-describedby="{% if field_errors.profile %}profile-error {% endif %}profile-help"{% if field_errors.profile %} aria-invalid="true" autofocus{% endif %}>
+            {% if field_errors.profile %}<p id="profile-error" class="error">{{ field_errors.profile }}</p>{% endif %}
             <small id="profile-help">{% blocktranslate with limit=profile_limit %}Attach a version 1 or 2 aggregate JSON profile, up to {{ limit }} bytes, to check image dimensions and annotations.{% endblocktranslate %}</small>
             <a href="{% static 'website/input-profile-example.json' %}" download="input-profile-example.json">{% translate "Download a fictional input profile (JSON)" %}</a>
             <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
-            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>
-            <small>{% translate "Only approved research keywords can be sent to the configured literature services." %}</small>
+            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}" aria-describedby="public-keywords-help"></label>
+            <small id="public-keywords-help">{% translate "Only approved research keywords can be sent to the configured literature services." %}</small>
             {% if bases %}
                 <fieldset class="stack"><legend>{% translate "Workspace knowledge bases" %}</legend>
-                    <label>{% translate "Knowledge base" %}<select name="base"><option value="">{% translate "Public catalogue only" %}</option>{% for base in bases %}<option value="{{ base.pk }}" {% if submitted.base == base.pk|stringformat:"s" %}selected{% endif %}>{{ base.name }} · {{ base.get_scope_display }}</option>{% endfor %}</select></label>
-                    <label>{% translate "Private research question" %}<input name="private_query" maxlength="160" autocomplete="off"></label>
+                    <small id="private-search-help">{% translate "To search a private knowledge base, select it and enter a question of up to 160 characters." %}</small>
+                    <label for="knowledge-base">{% translate "Knowledge base" %}</label>
+                    <select id="knowledge-base" name="base" aria-describedby="{% if field_errors.base %}base-error {% endif %}private-search-help"{% if field_errors.base %} aria-invalid="true" autofocus{% endif %}><option value="">{% translate "Public catalogue only" %}</option>{% for base in bases %}<option value="{{ base.pk }}" {% if submitted.base == base.pk|stringformat:"s" %}selected{% endif %}>{{ base.name }} · {{ base.get_scope_display }}</option>{% endfor %}</select>
+                    {% if field_errors.base %}<p id="base-error" class="error">{{ field_errors.base }}</p>{% endif %}
+                    <label for="private-question">{% translate "Private research question" %}</label>
+                    <input id="private-question" name="private_query" maxlength="160" autocomplete="off" aria-describedby="{% if field_errors.private_query %}private-question-error {% endif %}private-search-help"{% if field_errors.private_query %} aria-invalid="true" autofocus{% endif %}>
+                    {% if field_errors.private_query %}<p id="private-question-error" class="error">{{ field_errors.private_query }}</p>{% endif %}
                     <small>{% translate "With a private base selected, only the structured choices go to the public catalogue." %}</small>
                 </fieldset>
+            {% elif field_errors.base %}
+                <p class="error" role="alert" tabindex="-1" autofocus>{{ field_errors.base }}</p>
             {% endif %}
             <button type="submit">{% translate "Rechercher" %}</button>
             <button type="submit" name="intent" value="inspect" aria-describedby="inspect-help">{% translate "Check profile without searching" %}</button>
             <small id="inspect-help">{% translate "Check the profile before entering search text. The check keeps your selections and clears text fields." %}</small>
         </form>
-        <section aria-live="polite">
+        <section>
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
                 {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question." %}</p>{% endif %}

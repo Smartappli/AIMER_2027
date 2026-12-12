@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the pinned native backend for liboqs-python into an explicit prefix.
+# Install the pinned liboqs interoperability reference into an explicit prefix.
 set -eu
 prefix=${1:?installation prefix required}
 temp_root=$(cd -- "${TMPDIR:-/tmp}" && pwd -P)
@@ -29,6 +29,6 @@ cmake -S "$source_dir" -B "$source_dir/build" -GNinja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$source_dir/build" --parallel 2
 cmake --install "$source_dir/build"
 if [ -f "$prefix/bin/liboqs.dll" ] && [ ! -f "$prefix/bin/oqs.dll" ]; then
-    # MinGW prefixes DLLs with "lib", while the portal checks the MSVC name.
+    # Also provide the MSVC filename when MinGW prefixes the DLL with "lib".
     cp -- "$prefix/bin/liboqs.dll" "$prefix/bin/oqs.dll"
 fi

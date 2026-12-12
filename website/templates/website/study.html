@@ -26,7 +26,7 @@
             </ol>
             <h2 id="contribution-heading">{% translate "Contribution history" %}</h2>
             {% if contributions %}
-                <div class="history-measurements metric-comparisons">
+                <section id="contribution-measurements" class="history-measurements metric-comparisons" tabindex="0" aria-labelledby="contribution-heading">
                     <table aria-labelledby="contribution-heading">
                         <thead><tr>
                             {% if study.mode == "average" %}<th scope="col">{% translate "Round" %}</th>{% elif study.mode == "successive" %}<th scope="col">{% translate "Step" %}</th>{% endif %}
@@ -50,7 +50,7 @@
                             </tr>
                         {% endfor %}</tbody>
                     </table>
-                </div>
+                </section>
             {% else %}<p>{% translate "No contributions recorded yet." %}</p>{% endif %}
             {% if final %}<a id="study-result" href="{% url 'website:study-result' study.pk %}">{% translate "Télécharger le modèle commun" %}</a>{% endif %}
             {% if mine.job.state == "done" %}<a id="local-result" href="{% url 'website:result' mine.job.pk %}">{% translate "Télécharger ma version" %}</a>{% endif %}
