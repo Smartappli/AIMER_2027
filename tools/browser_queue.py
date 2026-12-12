@@ -171,14 +171,14 @@ class WorkshopBrowserTests(TransactionTestCase):
         self.assertTrue(await original.evaluate("node => node.isConnected"))
         await expect(retry).to_be_focused()
 
-        resumed = await retry.evaluate("""async button => {
+        response = await retry.evaluate("""async button => {
             const form = button.form;
-            const response = await fetch(form.action, {
+            const response = await fetch(form.getAttribute('action'), {
                 method: form.method, body: new FormData(form, button),
             });
-            return response.ok && response.redirected && response.url === location.href;
+            return {status: response.status, redirected: response.redirected, url: response.url};
         }""")
-        self.assertTrue(resumed)
+        self.assertEqual(response, {"status": 200, "redirected": True, "url": page.url})
         await page.evaluate("updateStudy()")
         await expect(progress.get_by_role("cell", name="En attente", exact=True)).to_be_visible()
         await expect(retry).to_have_count(0)
