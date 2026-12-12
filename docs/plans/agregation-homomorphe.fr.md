@@ -28,6 +28,22 @@ Depuis l'environnement d'imagerie, `python -m workshop_ml.secure_round plan` con
 
 Pour U-Net ResNet-18, le plan mesuré compte **92 tenseurs et 14 328 209 coordonnées**, soit 875 blocs. Un flux chiffré occupe **917 504 008 octets**, une part d'ouverture 458 752 008 octets et le flux d'entiers 114 625 680 octets. Trois contributions chiffrées représentent à elles seules 2 752 512 024 octets avant la somme. Ce dimensionnement utilise les formes du vrai modèle et le format du binaire. Les essais chiffrés sur vecteurs synthétiques ci-dessous contrôlent le résultat pour un et deux blocs.
 
+## Vérification du circuit sur données synthétiques
+
+Depuis `imaging`, avec `aimer-fhe` dans le PATH ou `AIMER_FHE_BIN` renseigné, exécuter `uv run --locked --extra rag python -m benchmarks.secure_aggregation --output reports/secure-aggregation/run.json`. La CI publie ce rapport et le plan du modèle dans l'artefact `benchmark-secure-aggregation`. Le rapport identifie le commit, le profil, la plateforme de calcul et l'empreinte SHA-256 du binaire.
+
+Chaque essai crée une nouvelle clé collective à trois participants et utilise le vrai binaire pour chiffrer, pondérer, additionner et ouvrir le résultat. Les valeurs synthétiques comprennent +32, −32 et des demi-pas positifs et négatifs. Le témoin en clair calcule l'arrondi au pair par arithmétique entière, indépendamment de l'encodeur NumPy du projet. Après ouverture, il compare chaque numérateur et vérifie séparément la moyenne avant conversion vers le type du modèle. [Benchmark](../../imaging/benchmarks/secure_aggregation.py) · [Tests de vérification](../../imaging/tests/test_secure_aggregation_benchmark.py)
+
+| Coordonnées | Blocs | Effectifs déclarés | Poids effectifs | Octets par contribution ou somme | Octets par part |
+| ---: | ---: | --- | --- | ---: | ---: |
+| 16 383 | 1 | 1, 1, 1 | 1, 1, 1 | 1 048 584 | 524 296 |
+| 16 384 | 1 | 1 000 000, 1, 2 | 3, 1, 2 | 1 048 584 | 524 296 |
+| 16 385 | 2 | 1 000 000 par site | 1 000 000 par site | 2 097 160 | 1 048 584 |
+
+Les **49 152 numérateurs** ouverts ont tous correspondu à la référence entière. Le maximum observé en valeur absolue atteint 100 663 296 000 000. Dans chacun des trois essais, l'écart maximal de la moyenne avec les entrées synthétiques avant quantification atteint exactement 2⁻²¹, soit 0,000000476837158203125. Les tailles de fichiers mesurées coïncident avec le profil.
+
+Les temps en secondes du champ `phase_seconds` incluent les lancements de processus Go et leurs accès aux fichiers locaux. Les trois contributions et les trois parts sont traitées successivement. Ces durées caractérisent la machine d'essai. La latence réseau entre établissements, les revues de modèles et le temps d'un tour Flower complet demandent des mesures distinctes.
+
 ## Justification des choix
 
 Brakerski, Gentry et Vaikuntanathan décrivent une construction homomorphe par niveaux. Pour le calcul demandé dans AIMER, la profondeur se limite aux produits par des poids publics et aux additions. L'essai porte sur le circuit déjà déployé, sans opération de rafraîchissement par bootstrapping. [Brakerski et al., article original](https://eprint.iacr.org/2011/277)
