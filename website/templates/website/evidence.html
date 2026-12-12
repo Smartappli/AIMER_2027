@@ -44,7 +44,7 @@
             <button type="submit" name="intent" value="inspect" aria-describedby="inspect-help">{% translate "Check profile without searching" %}</button>
             <small id="inspect-help">{% translate "Check the profile before entering search text. The check keeps your selections and clears text fields." %}</small>
         </form>
-        <section aria-live="polite">
+        <section>
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
                 {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question." %}</p>{% endif %}

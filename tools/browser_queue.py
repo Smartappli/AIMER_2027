@@ -18,6 +18,7 @@ import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connection
+from django.template.loader import render_to_string
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from django.utils.translation import gettext, override
@@ -29,6 +30,7 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from imaging.workshop_ml.study_cards import approved_cards
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 from website import record_keys, reviews, workspace_search
 from website.evaluations import record_vote
@@ -512,9 +514,52 @@ class WorkshopBrowserTests(TransactionTestCase):
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
-        form = '<section id="public-evidence"><form id="generation-retry" action="/modeles/synthese/" data-unavailable="Unavailable"><span role="status">Bibliography</span></form></section>'
-        await page.route(url, lambda route: route.fulfill(content_type="text/html", body=form))
-        statuses = iter([0, 503, 202, 200, 403])
+        card = next(iter(approved_cards().values()))
+        with override("fr"):
+            initial = render_to_string(
+                "website/evidence_public.html",
+                {
+                    "generation_ticket": "test",
+                    "csrf_token": "test",
+                    "answer": {
+                        "generation_status": "warming",
+                        "catalog_status": "ok",
+                        "advice": {
+                            "candidates": [
+                                {"study": card, "model": card["model"], "library": card["library"]}
+                            ]
+                        },
+                    },
+                },
+            )
+            updated = render_to_string(
+                "website/evidence_public.html",
+                {"answer": {"generation_status": "applied", "guidance": "Updated ranking"}},
+            )
+            ready = gettext("Updated results are available.")
+            pending = gettext(
+                "The current results are available while the local synthesis is pending."
+            )
+            unavailable = gettext(
+                "The private generator is unavailable. Catalogue rankings are shown."
+            )
+            action = gettext("Show updated results")
+            fallback = gettext("Run the search again later to check for updated results.")
+            export_label = gettext("Download the reviewed study card (JSON, English)")
+        initial = '<details id="private" open><summary>Private source</summary></details>' + initial
+
+        async def open_results(route):
+            await route.fulfill(content_type="text/html; charset=utf-8", body=initial)
+
+        async with await page.context.browser.new_page(java_script_enabled=False) as no_js:
+            await no_js.route(url, open_results)
+            await no_js.goto(url)
+            await expect(no_js.get_by_role("status")).to_have_text(pending)
+            await expect(no_js.get_by_text(fallback)).to_be_visible()
+            await expect(no_js.get_by_role("button", name=action)).to_have_count(0)
+        await page.route(url, open_results)
+        statuses = iter([0, 503, 202, 200, 403, 200])
+        replies = iter([updated, "<main>Unexpected response</main>"])
 
         async def respond(route):
             status = next(statuses)
@@ -523,13 +568,27 @@ class WorkshopBrowserTests(TransactionTestCase):
             else:
                 await route.fulfill(
                     status=status,
-                    content_type="text/html",
-                    body='<section id="public-evidence">Complete</section>',
+                    content_type="text/html; charset=utf-8",
+                    body=next(replies) if status == 200 else "",
                 )
 
         await page.route("**/modeles/synthese/", respond)
-        for expected, delays in (("Complete", [3000, 3000, 6000, 3000]), ("Unavailable", [3000])):
+        for expected, delays in (
+            (ready, [3000, 3000, 6000, 3000]),
+            (unavailable, [3000]),
+            (unavailable, [3000]),
+        ):
             await page.goto(url)
+            status = page.locator("#generation-retry").get_by_role("status")
+            button = page.get_by_role("button", name=action)
+            await expect(status).to_have_text(pending)
+            await expect(button).to_be_hidden()
+            disclosure = page.locator("#public-evidence summary")
+            await disclosure.focus()
+            await page.keyboard.press("Enter")
+            export = page.get_by_role("link", name=export_label)
+            await export.focus()
+            await expect(export).to_be_focused()
             await page.evaluate("""() => {
                 const original = window.setTimeout.bind(window);
                 window.retryDelays = [];
@@ -542,8 +601,24 @@ class WorkshopBrowserTests(TransactionTestCase):
             await page.add_script_tag(
                 path=settings.BASE_DIR / "website/static/website/generation-retry.js"
             )
-            await expect(page.locator("#public-evidence")).to_have_text(expected)
+            await expect(status).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
+            await expect(export).to_be_focused()
+            await expect(page.locator("#public-evidence details")).to_have_js_property("open", True)
+            await expect(page.get_by_text("Updated ranking")).to_have_count(0)
+            if expected == ready:
+                await expect(page.get_by_text(fallback)).to_be_hidden()
+                await disclosure.focus()
+                await page.keyboard.press("Shift+Tab")
+                await expect(button).to_be_focused()
+                await page.keyboard.press("Enter")
+                await expect(page.locator("#public-evidence-heading")).to_be_focused()
+                await expect(page.get_by_text("Updated ranking")).to_be_visible()
+                await expect(status).to_have_count(0)
+            else:
+                await expect(button).to_be_hidden()
+                await expect(page.get_by_text(fallback)).to_be_visible()
+            await expect(page.locator("#private")).to_have_js_property("open", True)
 
     async def check_mask_opacity(self, page):
         source = await page.evaluate("""() => {

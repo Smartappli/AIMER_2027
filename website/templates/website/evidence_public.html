@@ -1,18 +1,20 @@
 {% load i18n evidence_i18n %}
 <div id="public-evidence" data-route="{{ answer.route }}" data-generation-status="{{ answer.generation_status }}">
     {% if generation_ticket %}
-        <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
+        <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-ready="{% translate 'Updated results are available.' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
             {% csrf_token %}
             <input type="hidden" name="ticket" value="{{ generation_ticket }}">
-            <p role="status">{% translate "The bibliography is ready. This page will update when the local model finishes the synthesis." %}</p>
+            <p role="status">{% translate "The current results are available while the local synthesis is pending." %}</p>
+            <button type="button" hidden>{% translate "Show updated results" %}</button>
+            <p class="generation-fallback">{% translate "Run the search again later to check for updated results." %}</p>
         </form>
     {% endif %}
     {% if answer.guide %}
-        <h2>{{ submitted.q }}</h2>
+        <h2 id="public-evidence-heading" tabindex="-1">{{ submitted.q }}</h2>
         {% for passage in answer.guide.passages %}<p data-presenter-speech>{{ passage.text }}</p>{% endfor %}
         <p><a href="{{ answer.guide.url }}">{{ answer.guide.title }}</a></p>
     {% elif answer %}
-        <h2>{% translate "Pistes pour votre protocole de recherche" %}</h2>
+        <h2 id="public-evidence-heading" tabindex="-1">{% translate "Pistes pour votre protocole de recherche" %}</h2>
         {% if answer.catalog_status == "unavailable" %}<p role="status" data-presenter-speech>{% translate "The local catalogue is unavailable." %}</p>{% else %}<p data-presenter-speech>{{ answer.guidance }}</p>{% endif %}
         {% if answer.pdf_synthesis.statements %}
             <section id="pdf-synthesis" aria-labelledby="pdf-synthesis-heading">

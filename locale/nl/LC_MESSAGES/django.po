@@ -1860,3 +1860,15 @@ msgstr "U hebt hier geen toegang tot een privékennisbank. Voer de zoekopdracht 
 
 msgid "Select the profile file again to include it in the search."
 msgstr "Selecteer het profielbestand opnieuw om het bij de zoekopdracht te gebruiken."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "U kunt de huidige resultaten bekijken terwijl de lokale synthese wordt voorbereid."
+
+msgid "Updated results are available."
+msgstr "De bijgewerkte resultaten zijn beschikbaar."
+
+msgid "Show updated results"
+msgstr "Bijgewerkte resultaten tonen"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Voer de zoekopdracht later opnieuw uit om te zien of er bijgewerkte resultaten zijn."

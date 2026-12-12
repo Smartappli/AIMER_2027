@@ -1860,3 +1860,15 @@ msgstr "Vous n’avez accès à aucune base privée dans cet espace. Relancez la
 
 msgid "Select the profile file again to include it in the search."
 msgstr "Sélectionnez à nouveau le fichier de profil pour l’inclure dans la recherche."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "Vous pouvez consulter les résultats pendant la préparation de la synthèse locale."
+
+msgid "Updated results are available."
+msgstr "Les résultats actualisés sont disponibles."
+
+msgid "Show updated results"
+msgstr "Afficher les résultats actualisés"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Relancez la recherche plus tard pour consulter les résultats actualisés."

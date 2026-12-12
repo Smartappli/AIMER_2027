@@ -1,11 +1,13 @@
-// Only the public result is updated. Private KB citations and uploaded profiles stay on the page.
 const retryForm = document.getElementById("generation-retry");
+const updateButton = retryForm?.querySelector('button[type="button"]');
+const retryHint = retryForm?.querySelector(".generation-fallback");
 const expires = Date.now() + 300_000;
 const pollDelay = 3000;
 let failureDelay = pollDelay;
 
 function showUnavailable() {
     retryForm.querySelector("[role=status]").textContent = retryForm.dataset.unavailable;
+    if (retryHint) retryHint.hidden = false;
 }
 
 function scheduleRetry(transient = false) {
@@ -39,8 +41,15 @@ async function resumeGeneration() {
         if (reply.ok && !reply.redirected) {
             const page = new DOMParser().parseFromString(await reply.text(), "text/html");
             const result = page.getElementById("public-evidence");
-            if (result) {
-                document.getElementById("public-evidence").replaceWith(result);
+            const heading = result?.querySelector(":scope > h2");
+            if (heading && !result.querySelector("#generation-retry")) {
+                updateButton.addEventListener("click", () => {
+                    document.getElementById("public-evidence").replaceWith(result);
+                    heading.tabIndex = -1;
+                    heading.focus();
+                }, {once: true});
+                updateButton.hidden = false;
+                retryForm.querySelector("[role=status]").textContent = retryForm.dataset.ready;
                 return;
             }
         }
@@ -54,4 +63,9 @@ async function resumeGeneration() {
     showUnavailable();
 }
 
-if (retryForm) scheduleRetry();
+if (updateButton && retryHint) {
+    retryHint.hidden = true;
+    scheduleRetry();
+} else if (retryForm) {
+    showUnavailable();
+}

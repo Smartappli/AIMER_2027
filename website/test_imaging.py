@@ -716,7 +716,9 @@ class WorkshopTests(HospitalFixtures):
                 },
             }
             page = member.post("/modeles/", {"q": "What is Dice?"}, HTTP_ACCEPT_LANGUAGE="en")
-            self.assertContains(page, "<h2>What is Dice?</h2>", html=True)
+            self.assertContains(
+                page, '<h2 id="public-evidence-heading" tabindex="-1">What is Dice?</h2>', html=True
+            )
             self.assertContains(page, "Dice measures overlap.")
             self.assertContains(page, "https://doi.org/10.1186/s12880-015-0068-x")
             self.assertNotContains(page, "Models to compare")

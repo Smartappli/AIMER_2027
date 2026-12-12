@@ -1860,3 +1860,15 @@ msgstr "You do not have access to a private knowledge base here. Submit the sear
 
 msgid "Select the profile file again to include it in the search."
 msgstr "Select the profile file again to include it in the search."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "The current results are available while the local synthesis is pending."
+
+msgid "Updated results are available."
+msgstr "Updated results are available."
+
+msgid "Show updated results"
+msgstr "Show updated results"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Run the search again later to check for updated results."

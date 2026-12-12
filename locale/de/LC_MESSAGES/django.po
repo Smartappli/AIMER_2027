@@ -1860,3 +1860,15 @@ msgstr "Sie haben hier keinen Zugang zu einer privaten Wissensdatenbank. Starten
 
 msgid "Select the profile file again to include it in the search."
 msgstr "Wählen Sie die Profildatei erneut aus, um sie in die Suche einzubeziehen."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "Sie können die aktuellen Ergebnisse lesen, während die lokale Zusammenfassung erstellt wird."
+
+msgid "Updated results are available."
+msgstr "Die aktualisierten Ergebnisse sind verfügbar."
+
+msgid "Show updated results"
+msgstr "Aktualisierte Ergebnisse anzeigen"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Wiederholen Sie die Suche später, um zu prüfen, ob aktualisierte Ergebnisse vorliegen."
