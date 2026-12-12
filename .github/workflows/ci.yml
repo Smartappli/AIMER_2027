@@ -40,6 +40,12 @@ jobs:
             echo '### Contrôles statiques' >> "$GITHUB_STEP_SUMMARY"
             sed -nE '/\.{2,}.*(Passed|Failed|Skipped)$/s/^/    /p' "$RUNNER_TEMP/prek.txt" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Build and exercise the production portal and PDF parser images
+        timeout-minutes: 20
+        run: |
+          docker build --target pdf-parser --tag aimer-pdf-parser:ci .
+          docker build --target portal --tag aimer-portal:ci .
+          python -m tools.smoke_portal_images aimer-portal:ci aimer-pdf-parser:ci
 
   django:
     name: Tests Django sur trois hôpitaux

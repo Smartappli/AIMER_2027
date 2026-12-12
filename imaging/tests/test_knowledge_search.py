@@ -199,6 +199,29 @@ class DiscoveryTests(unittest.TestCase):
     def setUpClass(cls):
         start()
 
+    def test_local_scope_keeps_catalogue_results_and_skips_literature_providers(self):
+        body = {"model": "unet", "goal": "segmentation", "literature_scope": "local"}
+        with (
+            patch.dict(os.environ, {"LITERATURE_LIVE": "1"}),
+            patch.object(knowledge.agents, "discovery_providers") as providers,
+            patch.object(literature, "search_source") as search,
+            TestClient(knowledge.app) as api,
+        ):
+            for extra in ({}, {"public_query": "medical image segmentation"}):
+                with self.subTest(extra=extra):
+                    response = api.post("/recommend", json={**body, **extra})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual(result["catalog_status"], "ok")
+                    self.assertTrue(any(row["model"] == "unet" for row in result["matches"]))
+                    self.assertEqual(result["literature"], [])
+            self.assertEqual(
+                api.post("/recommend", json={**body, "literature_scope": "unknown"}).status_code,
+                400,
+            )
+            providers.assert_not_called()
+            search.assert_not_awaited()
+
     def test_three_concurrent_sources_and_no_unattributed_model_link(self):
         barrier = threading.Barrier(3, timeout=4)
         own_lookup = knowledge.lookup

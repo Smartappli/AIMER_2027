@@ -67,6 +67,7 @@ def descriptors(params, *, search=False):
             "audience",
             "annotations",
             "data_status",
+            "literature_scope",
         }
     )
     if not isinstance(params, dict) or set(params) - keys:
@@ -81,6 +82,7 @@ def descriptors(params, *, search=False):
     fmt, lang = data.get("format", "2d"), data.get("lang", "fr")
     audience, annotations = data.get("audience", "general"), data.get("annotations", "unknown")
     data_status = data.get("data_status", "unprofiled")
+    literature_scope = data.get("literature_scope", "public")
     if (
         (not search and goal not in GOALS)
         or fmt not in FORMATS
@@ -88,6 +90,7 @@ def descriptors(params, *, search=False):
         or audience not in AUDIENCES
         or annotations not in ANNOTATIONS
         or data_status not in PROFILE_STATES
+        or literature_scope not in {"public", "local"}
     ):
         raise ValueError("Invalid research descriptor")
     if data.get("model") and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._+\-]*", data["model"]):
@@ -107,4 +110,5 @@ def descriptors(params, *, search=False):
         "audience": audience,
         "annotations": annotations,
         "data_status": data_status,
+        "literature_scope": literature_scope,
     }

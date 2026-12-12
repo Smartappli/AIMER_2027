@@ -390,7 +390,7 @@ class WorkshopBrowserTests(TransactionTestCase):
         with TemporaryDirectory() as directory:
             profile = Path(directory) / download.suggested_filename
             await download.save_as(profile)
-            with patch("website.imaging_views.httpx.AsyncClient.post") as recommend:
+            with patch("website.catalogue_client.AsyncClient.post") as recommend:
                 inspect = page.get_by_role("button", name="Vérifier le profil sans rechercher")
                 await inspect.click()
                 file_input = page.locator("#input-profile")
@@ -526,9 +526,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             json={"literature": [source]},
             request=httpx.Request("POST", "http://knowledge/recommend"),
         )
-        with patch(
-            "website.imaging_views.httpx.AsyncClient.post", return_value=response
-        ) as recommend:
+        with patch("website.catalogue_client.AsyncClient.post", return_value=response) as recommend:
             await page.goto(f"http://alpha.localhost:{port}/modeles/?public_query=polyp")
             await page.get_by_text("Stratégie de recherche", exact=True).click()
             await expect(page.get_by_text('"polyp"[Title/Abstract]', exact=True)).to_be_visible()
@@ -1349,9 +1347,7 @@ class WorkshopBrowserTests(TransactionTestCase):
         response = httpx.Response(
             200, json={}, request=httpx.Request("POST", "http://knowledge/recommend")
         )
-        with patch(
-            "website.imaging_views.httpx.AsyncClient.post", return_value=response
-        ) as recommend:
+        with patch("website.catalogue_client.AsyncClient.post", return_value=response) as recommend:
             await question.fill("Premier passage")
             await search.press("Enter")
             await expect(selected_base).to_be_focused()

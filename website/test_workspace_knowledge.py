@@ -20,40 +20,12 @@ from django.test.utils import CaptureQueriesContext
 from pypdfium2 import PdfDocument  # type: ignore[import-untyped]
 
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from tools.fixtures.pdf import two_page_pdf
 
 from . import record_keys, workspace_embeddings, workspace_synthesis
 from . import workspace_search as search
 from .models import KnowledgeBase, KnowledgeDocument
 from .tests import HospitalFixtures
-
-
-def two_page_pdf(statement, introduction="Reference introduction."):
-    """Make a versioned two-page scientific fixture with a real text layer and xref."""
-    objects = [
-        b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Count 2 /Kids [4 0 R 6 0 R] >>",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    ]
-    for content_id, text in ((5, introduction), (7, statement)):
-        objects.append(
-            (
-                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] "
-                f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>"
-            ).encode()
-        )
-        stream = f"BT /F1 12 Tf 12 240 Td ({text}) Tj ET".encode()
-        objects.append(f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream")
-    data = bytearray(b"%PDF-1.4\n")
-    offsets = []
-    for number, body in enumerate(objects, 1):
-        offsets.append(len(data))
-        data.extend(f"{number} 0 obj\n".encode() + body + b"\nendobj\n")
-    start = len(data)
-    data.extend("xref\n0 8\n0000000000 65535 f \n".encode())
-    for offset in offsets:
-        data.extend(f"{offset:010d} 00000 n \n".encode())
-    data.extend(f"trailer << /Size 8 /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode())
-    return bytes(data)
 
 
 def mock_embedding_api(test):
@@ -278,6 +250,113 @@ class CitationSelectionTests(SimpleTestCase):
             self.assertEqual(workspace_synthesis.summarize([source])["status"], "extractive")
             outbound.assert_not_called()
 
+    @override_settings(
+        WORKSPACE_SYNTHESIS_URL="http://127.0.0.1:11434", WORKSPACE_SYNTHESIS_MODEL="tiny"
+    )
+    def test_private_review_requires_one_source_and_a_faithful_french_claim(self):
+        source = {"text": "Calibration uses six samples.", "page": 2, "version": 4}
+        other = {"text": "The protocol describes image acquisition.", "page": 5, "version": 1}
+        citation = {"id": 0, "support": source["text"]}
+        claim = "La calibration utilise six échantillons."
+        endpoint = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
+
+        def result(data, model="tiny:latest"):
+            return httpx.Response(
+                200,
+                json={"done": True, "model": model, "response": json.dumps(data)},
+                request=endpoint,
+            )
+
+        verdict = {"language": "fr", "verdict": "entailed"}
+        fallback = [
+            {"text": s["text"], "citations": [{**s, "quote": s["text"]}]} for s in (source, other)
+        ]
+        for text, cites, judgment in (
+            ("La calibration améliore les mesures.", [citation], None),
+            (claim, [citation, {"id": 1, "support": other["text"]}], None),
+            (claim, [citation, citation], None),
+            (claim, [citation], result({"language": "en", "verdict": "entailed"})),
+            (claim, [citation], result({"language": "fr", "verdict": "insufficient"})),
+            (claim, [citation], result({"language": "fr", "verdict": "contradicted"})),
+            (claim, [citation], result({"language": "fr"})),
+            (claim, [citation], result(verdict, model="other")),
+            (claim, [citation], httpx.ReadTimeout("verification timed out")),
+        ):
+            with (
+                self.subTest(text=text, cites=cites, judgment=judgment),
+                patch.object(workspace_synthesis.httpx, "AsyncClient") as factory,
+            ):
+                api = AsyncMock()
+                factory.return_value.__aenter__.return_value = api
+                api.get.return_value = httpx.Response(
+                    200, json={"models": [{"name": "tiny:latest", "size": 20}]}, request=endpoint
+                )
+                draft = result({"statements": [{"text": text, "sources": cites}]})
+                api.post.side_effect = [draft] if judgment is None else [draft, judgment]
+                self.assertEqual(
+                    workspace_synthesis.summarize([source, other]),
+                    {"status": "extractive", "statements": fallback},
+                )
+                self.assertEqual(api.post.await_count, 1 if judgment is None else 2)
+                if judgment is not None:
+                    payload = api.post.await_args.kwargs["json"]
+                    self.assertEqual(
+                        json.loads(payload["prompt"]), {"claim": text, "evidence": source["text"]}
+                    )
+
+    @override_settings(
+        WORKSPACE_SYNTHESIS_URL="http://127.0.0.1:11434", WORKSPACE_SYNTHESIS_MODEL="tiny"
+    )
+    def test_private_review_keeps_only_the_supported_translation(self):
+        sources = [
+            {"text": "Calibration uses six samples.", "page": 2},
+            {"text": "The protocol describes image acquisition.", "page": 5},
+        ]
+        claims = [
+            "La calibration utilise six échantillons.",
+            "Le protocole décrit la segmentation.",
+        ]
+        rows = [
+            {"text": claim, "sources": [{"id": i, "support": source["text"]}]}
+            for i, (claim, source) in enumerate(zip(claims, sources, strict=True))
+        ]
+        with (
+            patch.object(workspace_synthesis.httpx, "AsyncClient") as factory,
+            patch.object(
+                workspace_synthesis,
+                "local_generate",
+                side_effect=[
+                    {"statements": rows},
+                    {"language": "fr", "verdict": "entailed"},
+                    {"language": "fr", "verdict": "insufficient"},
+                ],
+            ) as generate,
+        ):
+            api = AsyncMock()
+            api.get.return_value = httpx.Response(
+                200,
+                json={"models": [{"name": "tiny:latest", "size": 20}]},
+                request=httpx.Request("GET", "http://127.0.0.1:11434/api/tags"),
+            )
+            factory.return_value.__aenter__.return_value = api
+            summary = workspace_synthesis.summarize(sources)
+        self.assertEqual(
+            summary,
+            {
+                "status": "generated",
+                "statements": [
+                    {"text": claims[0], "citations": [{**sources[0], "quote": sources[0]["text"]}]}
+                ],
+            },
+        )
+        for i, call in enumerate(generate.await_args_list[1:]):
+            self.assertIs(call.args[0], api)
+            self.assertEqual(call.args[1], "tiny:latest")
+            self.assertEqual(
+                json.loads(call.args[3]["prompt"]),
+                {"claim": claims[i], "evidence": sources[i]["text"]},
+            )
+
     def test_selects_the_matching_sentence_and_keeps_its_original_spelling(self):
         for query, sentence in (
             ("résolution", "La re\u0301solution est mesurée sur la mire."),
@@ -349,6 +428,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
         form = {"action": "search", "query": "samples private-query-marker"}
         client = httpx.AsyncClient
         data_sent = []
+        finding = "Six échantillons servent à la calibration."
 
         def generate(request):
             self.assertEqual(request.url.host, "127.0.0.1")
@@ -356,25 +436,21 @@ class PrivateKnowledgeTests(HospitalFixtures):
                 return httpx.Response(200, json={"models": [{"name": "tiny:latest", "size": 20}]})
             data_sent.append(request.content)
             body = json.loads(request.content)
-            self.assertEqual(json.loads(body["prompt"])["excerpts"], [{"id": 0, "text": sentence}])
+            self.assertEqual(body["model"], "tiny:latest")
+            prompt = json.loads(body["prompt"])
+            answer: dict
+            if len(data_sent) == 1:
+                self.assertEqual(
+                    prompt, {"language": "fr", "excerpts": [{"id": 0, "text": sentence}]}
+                )
+                answer = {
+                    "statements": [{"text": finding, "sources": [{"id": 0, "support": sentence}]}]
+                }
+            else:
+                self.assertEqual(prompt, {"claim": finding, "evidence": sentence})
+                answer = {"language": "fr", "verdict": "entailed"}
             return httpx.Response(
-                200,
-                json={
-                    "model": "tiny:latest",
-                    "done": True,
-                    "response": json.dumps(
-                        {
-                            "statements": [
-                                {
-                                    "text": "Six samples are used for calibration.",
-                                    "sources": [
-                                        {"id": 0, "support": "Calibration uses six samples."}
-                                    ],
-                                }
-                            ]
-                        }
-                    ),
-                },
+                200, json={"model": "tiny:latest", "done": True, "response": json.dumps(answer)}
             )
 
         with (
@@ -387,17 +463,17 @@ class PrivateKnowledgeTests(HospitalFixtures):
                 side_effect=lambda **kw: client(**kw, transport=httpx.MockTransport(generate)),
             ),
         ):
-            result = self.reader.post(url, form)
-            self.assertContains(result, "Six samples are used for calibration.")
+            result = self.reader.post(url, form, HTTP_ACCEPT_LANGUAGE="fr")
+            self.assertContains(result, finding)
             self.assertEqual(self.other.post(url, form).status_code, 404)
-        self.assertEqual(len(data_sent), 1)
+        self.assertEqual(len(data_sent), 2)
         for forbidden in (
             b"private-query-marker",
             b"hidden marker",
             b"obsolete",
             b"Calibration guide",
         ):
-            self.assertNotIn(forbidden, data_sent[0])
+            self.assertNotIn(forbidden, b"".join(data_sent))
 
         if live := os.getenv("KB_PDF_TEST_SYNTHESIS_URL"):
             with override_settings(
@@ -943,7 +1019,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             "annotations": "masks",
             "audience": "researcher",
         }
-        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+        with patch("website.catalogue_client.AsyncClient") as factory:
             factory.return_value.__aenter__.return_value = http
             r = self.reader.post("/modeles/", params)
             self.assertContains(r, "Use twelve slices per synthetic field.")
@@ -959,12 +1035,21 @@ class PrivateKnowledgeTests(HospitalFixtures):
                     "goal": "segmentation",
                     "annotations": "masks",
                     "audience": "researcher",
+                    "literature_scope": "local",
                 },
             )
-            http.post.side_effect = httpx.ConnectError("public catalogue offline")
-            partial = self.reader.post("/modeles/", params)
-            self.assertContains(partial, "Use twelve slices per synthetic field.")
-            self.assertContains(partial, "indisponible")
+            http.post.side_effect = [
+                httpx.ConnectError("public catalogue offline"),
+                httpx.Response(
+                    200, json={"pdf_synthesis": None}, request=http.post.return_value.request
+                ),
+            ]
+            for failure in ("offline", "invalid recommendation"):
+                with self.subTest(failure=failure):
+                    partial = self.reader.post("/modeles/", params)
+                    self.assertContains(partial, "Use twelve slices per synthetic field.")
+                    self.assertContains(partial, "indisponible")
+                    self.assertFalse(partial.context["generation_ticket"])
             http.post.reset_mock()
             self.assertEqual(self.other.post("/modeles/", params).status_code, 404)
             self.assertEqual(self.reader.get("/modeles/", params).status_code, 400)
@@ -1007,7 +1092,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             (str(base.pk), "x" * 161, "private-question-error", "Shorten your private question"),
         )
         with (
-            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.catalogue_client.AsyncClient") as http,
             patch.object(search, "retrieve") as retrieve,
         ):
             for base_id, question, target, correction in cases:
@@ -1072,7 +1157,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             self.assertFalse(corrected.context["field_errors"])
             http.return_value.__aenter__.return_value.post.assert_awaited_once_with(
                 f"{settings.KNOWLEDGE_URL}/recommend",
-                json={**choices, "lang": "en"},
+                json={**choices, "lang": "en", "literature_scope": "local"},
                 headers={"Prefer": "respond-async"},
             )
             retrieve.assert_called_once_with(self.alpha, self.member, base.pk, question)

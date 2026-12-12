@@ -93,8 +93,6 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?}
     command: ["python", "manage.py", "migrate_schemas", "--noinput"]
     depends_on:
-      pdf-parser: {condition: service_healthy}
-      workspace-qdrant: {condition: service_healthy}
       portal-db-roles: {condition: service_completed_successfully}
   portal:
     <<: *portal
@@ -108,6 +106,8 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: {condition: service_completed_successfully}
+      pdf-parser: {condition: service_healthy}
+      workspace-qdrant: {condition: service_healthy}
       rustfs: {condition: service_started}
   object-gateway:
     <<: *portal

@@ -188,6 +188,8 @@ De achtergrondmonitor geeft publicatie-ID’s via PostgreSQL door aan de worker 
 
 ## Beheer en verificatie
 
+In de centrale Compose-installatie wacht de schemamigratie tot de databankrollen zijn aangemaakt. Het portaal wacht ook tot de PDF-parser en de private vectorindex gereed zijn. De objectgateway kan starten zodra de migratie is voltooid. [Serviceafhankelijkheden in Compose](../../compose.yaml)
+
 Het hoofdbestand van Compose bevat ook de kennisdiensten. De taak `migrate` bereidt de schema’s voor voordat het portaal start. De vijf doorlopende kennisdiensten gebruiken `unless-stopped`. Het profiel `vocabulary` voert een eenmalige Athena-import uit. `tracking` start een optionele MLflow-server. Maak volgens het instellingsbeleid back-ups van de portaaldatabase, de versleutelde RustFS-objecten en het sleutelregister. Bewaar voor wetenschappelijke zoekopdrachten de PostgreSQL-database en de bijbehorende Qdrant-collectie samen. De Neo4j-projectie kan worden herbouwd uit de gepubliceerde catalogus en terminologie. [Operationeel runbook](exploitation.md) · [Knowledge recovery](knowledge.md#neo4j-projection-and-recovery)
 
 CI test met synthetische gegevens de isolatie tussen tenants, beeldverwerking, modelquarantaine en training tussen ziekenhuizen. De dekkingsmeting telt regels en vertakkingen. De beeldvormingsworkflow bewaart de benchmarkresultaten per commit, inclusief een gepaarde augmentatieproef en een occlusiekaart die een classificatie voor één casus toelicht. [Imaging benchmarks](benchmark.md) · [Verificatie- en stationeringsstatus](verification.md) · [Dekpoorten](../../CONTRIBUTING.md#coverage) · [Veiligheidsevaluatie](security-review.md) · [EU-onderzoeksgovernance](governance.md)
