@@ -13,7 +13,7 @@
     <div class="members-layout work-area">
         <section>
             <h2>{% if request.tenant.parent_hospital_id %}{% translate "Traitements de l’équipe" %}{% else %}{% translate "Traitements de l’établissement" %}{% endif %}</h2>
-            <p id="jobs-error" role="status" hidden>{% translate "Actualisation interrompue. Nouvelle tentative en cours." %}</p>
+            {% include "website/refresh_status.html" %}
             <h3>{% translate "Compute capacity" %}</h3>
             <p id="compute-summary">{{ capacity.summary }}</p>
             <ul id="compute-devices" data-empty="{% translate 'Waiting for a worker report.' %}">
@@ -21,12 +21,12 @@
             </ul>
             <p><a href="{% url 'website:job-archive' %}">{% translate "Job archive" %}</a></p>
             {% translate "Aucun traitement lancé." as empty_jobs %}
-            <ul id="job-list" class="roster" data-url="{% url 'website:progress' %}?capacity=1" data-result="{% translate 'Télécharger le résultat' %}" data-empty="{{ empty_jobs }}">
+            <ul id="job-list" class="roster" tabindex="-1" data-url="{% url 'website:progress' %}?capacity=1" data-result="{% translate 'Télécharger le résultat' %}" data-empty="{{ empty_jobs }}">
                 {% for job in jobs %}
                     <li><div><strong>{{ job.task }}</strong><small>{{ job.label }}{% if job.total %} · {{ job.completed }}/{{ job.total }}{% endif %}</small>
                         {% if job.resource_label %}<small>{{ job.resource_label }}</small>{% endif %}
                         {% if job.state == "running" or job.total %}<progress aria-label="{{ job.task }}" {% if job.total %}value="{{ job.completed }}" max="{{ job.total }}"{% endif %}></progress>{% endif %}
-                        {% if job.download %}<a href="{{ job.download }}">{% translate "Télécharger le résultat" %}</a>{% endif %}</div></li>
+                        {% if job.download %}<a id="result-{{ job.id }}" href="{{ job.download }}">{% translate "Télécharger le résultat" %}</a>{% endif %}</div></li>
                 {% empty %}<li>{{ empty_jobs }}</li>{% endfor %}
             </ul>
         </section>
@@ -80,5 +80,5 @@
             </form>
         </section>
     </div>
-    <script defer src="{% static 'website/progress.js' %}"></script>
+    <script type="module" src="{% static 'website/progress.js' %}"></script>
 {% endblock %}

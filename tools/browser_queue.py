@@ -32,7 +32,15 @@ from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, pro
 from website import record_keys, reviews, workspace_search
 from website.evaluations import record_vote
 from website.jobs import claim
-from website.models import Client, HospitalBallot, ImagingJob, KnowledgeBase, RecommendationPanel
+from website.models import (
+    Client,
+    HospitalBallot,
+    ImagingJob,
+    KnowledgeBase,
+    ModelStudy,
+    RecommendationPanel,
+    StudySite,
+)
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -115,8 +123,62 @@ class WorkshopBrowserTests(TransactionTestCase):
                                         await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
+                                        await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
+
+    async def check_refresh_recovery(self, context, port):
+        tenant = await Client.objects.aget(schema_name="alpha")
+        seed = await ImagingJob.objects.acreate(hospital=tenant, task="segment", state="done")
+        study = await ModelStudy.objects.acreate(title="Suivi", seed=seed, mode="individual")
+        await StudySite.objects.acreate(study=study, tenant=tenant, position=1)
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        study_url = f"{workshop}etudes/{study.pk}/"
+        interrupted = "Actualisation interrompue. Les dernières données reçues restent affichées."
+        restored = "Actualisation rétablie. Les données affichées sont à jour."
+        for url, poll, control_selector in (
+            (workshop, f"{workshop}progress/?capacity=1", f"#result-{seed.pk}"),
+            (study_url, study_url, "#study-training [name=dataset]"),
+        ):
+            async with await context.new_page() as page:
+                ready = asyncio.Event()
+                failures = 0
+
+                async def interrupt_twice(route):
+                    nonlocal failures
+                    if route.request.resource_type == "fetch" and failures < 2:
+                        await ready.wait()
+                        failures += 1
+                        await route.fulfill(status=503, body="")
+                    else:
+                        await route.continue_()
+
+                await page.route(poll, interrupt_twice)
+                await page.goto(url)
+                status = page.locator("#refresh-status")
+                await expect(status).to_have_role("status")
+                await expect(status).to_have_attribute("aria-atomic", "true")
+                await expect(status).to_be_empty()
+                await status.evaluate("""el => {
+                    window.refreshMessages = [];
+                    new MutationObserver(() => window.refreshMessages.push(el.textContent))
+                        .observe(el, {childList: true, subtree: true, characterData: true});
+                }""")
+                control = page.locator(control_selector)
+                if url == study_url:
+                    await control.fill("donnees-en-cours")
+                await control.focus()
+                ready.set()
+                await expect(status).to_have_text(interrupted, timeout=15000)
+                await expect(control).to_be_focused()
+                await expect(status).to_have_text(restored, timeout=25000)
+                await expect(control).to_be_focused()
+                if url == study_url:
+                    await expect(control).to_have_value("donnees-en-cours")
+                self.assertEqual(failures, 2)
+                self.assertEqual(
+                    await page.evaluate("window.refreshMessages"), [interrupted, restored]
+                )
 
     async def check_task_forms(self, browser, authenticated_context, port):
         async with await browser.new_context(
@@ -926,5 +988,5 @@ class WorkshopBrowserTests(TransactionTestCase):
         await ImagingJob.objects.filter(pk__in=ids).adelete()
         await expect(page.locator("#compute-summary")).to_have_text(summary, timeout=15000)
         await expect(page.locator("#job-list li")).to_have_text([empty])
-        await expect(page.locator("#jobs-error")).to_be_hidden()
+        await expect(page.locator("#refresh-status")).to_be_empty()
         self.assertEqual(navigations, [])

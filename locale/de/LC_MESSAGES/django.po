@@ -1794,3 +1794,9 @@ msgstr "Zum Hauptinhalt springen"
 
 msgid "Correct the knowledge base settings below."
 msgstr "Korrigieren Sie die folgenden Einstellungen der Wissensbasis."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Die Aktualisierung ist unterbrochen. Die zuletzt empfangenen Daten bleiben sichtbar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Die Aktualisierung funktioniert wieder. Die angezeigten Daten sind aktuell."

@@ -1794,3 +1794,9 @@ msgstr "Naar de hoofdinhoud"
 
 msgid "Correct the knowledge base settings below."
 msgstr "Corrigeer de onderstaande instellingen van de kennisbank."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Het bijwerken is onderbroken. De laatst ontvangen gegevens blijven zichtbaar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Het bijwerken is hervat. De getoonde gegevens zijn weer actueel."

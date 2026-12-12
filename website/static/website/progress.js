@@ -1,5 +1,6 @@
+import {setRefreshInterrupted} from "./refresh-status.js";
+
 const list = document.getElementById("job-list");
-const errorNotice = document.getElementById("jobs-error");
 const emptyJobListItem = document.createElement("li");
 emptyJobListItem.textContent = list.dataset.empty;
 
@@ -24,6 +25,7 @@ function row(job) {
     }
     if (job.download) {
         const link = document.createElement("a");
+        link.id = `result-${job.id}`;
         link.href = job.download;
         link.textContent = list.dataset.result;
         box.append(link);
@@ -47,9 +49,14 @@ async function refresh() {
                 return item;
             }));
         }
-        list.replaceChildren(...(jobs.length ? jobs.map(row) : [emptyJobListItem]));
-        errorNotice.hidden = true;
-    } catch { errorNotice.hidden = false; }
+        const rows = jobs.length ? jobs.map(row) : [emptyJobListItem];
+        if (rows.length !== list.children.length || rows.some((item, i) => !item.isEqualNode(list.children[i]))) {
+            const focused = list.contains(document.activeElement) ? document.activeElement.id : null;
+            list.replaceChildren(...rows);
+            if (focused) (document.getElementById(focused) || list).focus({preventScroll: true});
+        }
+        setRefreshInterrupted(false);
+    } catch { setRefreshInterrupted(true); }
     window.setTimeout(refresh, document.hidden ? 15000 : 3000);
 }
 window.setTimeout(refresh, 1500);
