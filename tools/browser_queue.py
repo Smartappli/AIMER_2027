@@ -1058,6 +1058,7 @@ class WorkshopBrowserTests(TransactionTestCase):
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        await self.check_secondary_button_contrast(page)
         select = page.locator("#presenter-choice")
         self.assertEqual(await select.locator("option").count(), 8)
         for person in ("nora", "malik", "lin", "asha", "amara", "youssef", "salma"):
@@ -1075,6 +1076,34 @@ class WorkshopBrowserTests(TransactionTestCase):
         await select.select_option("none")
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
+
+    async def check_secondary_button_contrast(self, page):
+        def luminance(rgb):
+            channels = [int(value) / 255 for value in re.findall(r"\d+", rgb)]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+            return sum(w * v for w, v in zip((0.2126, 0.7152, 0.0722), linear, strict=True))
+
+        def contrast(first, second):
+            darker, lighter = sorted((luminance(first), luminance(second)))
+            return (lighter + 0.05) / (darker + 0.05)
+
+        for selector in ("#presenter form button", ".topbar .language button"):
+            button = page.locator(selector)
+            await page.mouse.move(0, 0)
+            for state in ("rest", "hover"):
+                with self.subTest(selector=selector, state=state):
+                    if state == "hover":
+                        await button.hover()
+                    text, background, border = await button.evaluate("""button => {
+                        const style = getComputedStyle(button);
+                        let surface = button;
+                        while (getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") {
+                            surface = surface.parentElement;
+                        }
+                        return [style.color, getComputedStyle(surface).backgroundColor, style.borderTopColor];
+                    }""")
+                    self.assertGreaterEqual(contrast(text, background), 4.5)
+                    self.assertGreaterEqual(contrast(border, background), 3)
 
     async def check_keyboard_navigation(self, page, port):
         with override("fr"):

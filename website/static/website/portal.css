@@ -62,11 +62,12 @@ button { cursor: pointer; border: 1px solid transparent; border-radius: .4rem; b
 button:hover { background: #0c3937; }
 .quiet, .remove { background: transparent; padding: .45rem .7rem; font-size: .85rem; }
 .quiet { color: white; border-color: #80a39b; }
+main .quiet { color: var(--ink); border-color: var(--muted); }
 .remove { color: #86403a; border-color: #d3b8b2; }
 .remove:hover { background: #f8ece9; }
 .row-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .secondary { color: var(--ink); background: transparent; padding: .45rem .7rem; border-color: var(--line); font-size: .85rem; }
-.secondary:hover { background: #e4ede6; }
+.secondary:hover, main .quiet:hover { background: #e4ede6; }
 .field-help { color: var(--muted); font-size: .85rem; }
 :focus-visible { outline: 3px solid #ce8c28; outline-offset: 3px; }
 .language, .workshop-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
