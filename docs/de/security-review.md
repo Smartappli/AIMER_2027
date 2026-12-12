@@ -18,6 +18,28 @@
 | Interne Anfragen an Katalog und Generator übernahmen die Proxy-Einstellungen der Prozessumgebung. | Für Suche und verblindete Vergleiche verbindet sich Django direkt mit dem konfigurierten Wissensdienst. Der Generatorclient verbindet sich direkt mit dem konfigurierten Ollama-Server. Die am 8. Dezember geprüfte Gesamtfrist von zehn Sekunden galt für `generate` mit der voreingestellten Lesefrist von acht Sekunden und zwei zusätzlichen Sekunden für den gesamten Aufruf. CAG fordert eine Lesefrist von 25 Sekunden an. Die übergeordnete Anfrage erlaubt dafür höchstens 25 Sekunden innerhalb des verbleibenden Zeitbudgets. |
 | Bei einer Unterbrechung von Qdrant gingen verwertbare lokale Treffer verloren. Der Status der Suche war schwer erkennbar. | Interaktive Abfragen melden den Status der Vektorsuche und liefern weiterhin Worttreffer und verfügbare Graphtreffer. Verblindete thematische Vergleiche werden bei Ausfall eines erforderlichen Vektorzweigs abgebrochen. Der Suchbenchmark meldet den Fehler. |
 
+## HTTP-Caching privater Antworten
+
+Das Krankenhaus-Dashboard zeigt Mitglieder und Einladungen an. Das Portal ergänzt den Header `Cache-Control` bei Antworten von Krankenhäusern und Teams um `no-store` und `private`. Dies gilt auch für Weiterleitungen zur Anmeldung und Fehlerseiten. Auf der zentralen Domain gilt die Regel für Anfragen mit Sitzungscookie oder `Authorization`-Header sowie für Antworten, die ein Sitzungscookie setzen. Django ergänzt die Header nach der Sitzungsverarbeitung und erhält den Header `Vary`. Für die anonyme zentrale Weiterleitung und die von Granian ausgelieferten statischen Dateien gilt die jeweilige Cache-Regel. [Cache-Funktionen von Django 6.1](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+Das separate Objekt-Gateway verwendet Djangos Dekorator `never_cache` für signierte Uploads und gestreamte Downloads. Die Direktive `no-store` untersagt privaten und gemeinsam genutzten HTTP-Caches die Speicherung. Absichtlich lokal gespeicherte Dateien liegen außerhalb des Geltungsbereichs von HTTP-Caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP zur Sitzungsverwaltung](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
+<a id="portal-browser-policy"></a>
+
+## Sicherheitsrichtlinie für den Portalbrowser
+
+Die Verwaltung, die 3D-Präsentation und der Annotationseditor laden ihr JavaScript vom Ursprung des Portals. Der Editor lädt auch seinen Worker von dort. Deshalb setzt das Portal `script-src`, `worker-src` und `form-action` auf `'self'`. Der Browser blockiert in HTML eingebettete Skripte und Skripte von anderen Ursprüngen. `base-uri 'none'` verhindert das Überschreiben der Basis-URL, `object-src 'none'` blockiert eingebettete Plug-in-Inhalte und `frame-ancestors 'none'` verhindert, dass eine andere Seite das Portal in einen Frame einbettet. Stile, Bilder und Netzwerkverbindungen liegen außerhalb des Geltungsbereichs dieser Richtlinie. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django setzt den Header zentral und behält den `sandbox`-Header bei, den der Katalog und die privaten Bibliotheken bereits für PDF-Dateien setzen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
+<a id="production-exception-reports"></a>
+
+## Fehlerberichte im Produktivbetrieb
+
+Mit `DEBUG=False` erfasst der Django-Fehlerbericht des Portals die Ausnahmeklasse, den Namen der aufgelösten Route, sofern vorhanden, sowie Modul, Funktion und Zeile jedes Aufrufs im Traceback. So lässt sich die Fehlerstelle finden, ohne private Suchbegriffe, Namen hochgeladener Dateien, Kontodaten oder Token aus der Anfrage zu erfassen. Auch Fehlermeldungen und lokale Variablen können solche Daten enthalten. OWASP empfiehlt, Zugriffstoken und sensible personenbezogene Daten von der Protokollierung auszunehmen. [Fehlerberichte in Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [OWASP zur Protokollierung](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django verwendet den Protokolltext auch im Betreff und im Text von E-Mails an die Administration. Das Portal übergibt dem E-Mail-Handler eine Kopie mit einer Zusammenfassung. Der Befehl `python manage.py test website.test_diagnostics` prüft Betreff, Klartext und optionale HTML-Fassung mit synthetischen Daten und einem Postfach im Arbeitsspeicher. Für Reverse-Proxys, Anwendungsserver und externe Telemetriedienste gelten eigene Protokollierungseinstellungen. [E-Mail-Handler in Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Kontrollen und Grenzen

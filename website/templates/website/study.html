@@ -15,29 +15,45 @@
     <div class="members-layout work-area">
         <section>
             <h2>{% translate "Participants" %}</h2>
-            <div id="study-progress">
+            {% include "website/refresh_status.html" with targets="study-progress study-training" only %}
+            <div id="study-progress" tabindex="-1">
             <ol class="roster">
                 {% for site in sites %}
                     <li><div><strong>{{ site.tenant.name }}</strong><small>{{ site.tenant.institution_label }}{% if site.tenant.parent_hospital_id %} · {{ site.tenant.parent_hospital.name }}{% endif %}</small>
-                        {% if site.job %}
-                            {% with progress=site.job.progress_snapshot %}
-                                <small>{{ progress.label }}{% if progress.total %} · {{ progress.completed }}/{{ progress.total }}{% endif %}</small>
-                                {% if progress.state == "running" or progress.total %}<progress aria-label="{{ site.tenant.name }}" {% if progress.total %}value="{{ progress.completed }}" max="{{ progress.total }}"{% endif %}></progress>{% endif %}
-                            {% endwith %}
-                        {% elif site.declined %}<small>{% translate "Invitation déclinée" %}</small>
-                        {% else %}<small>{% translate "En attente de participation" %}</small>{% endif %}</div></li>
+                        {% if site.declined %}<small>{% translate "Invitation déclinée" %}</small>
+                        {% elif not site.job_id %}<small>{% translate "En attente de participation" %}</small>{% endif %}</div></li>
                 {% endfor %}
             </ol>
-            {% for job in aggregations %}
-                <p>{% translate "Agrégation" %} {{ job.iteration }}/{{ study.rounds }} · {{ job.progress_snapshot.label }}</p>
-                {% if organizer and job.state == "failed" and not study.cancelled %}
-                    <form method="post" action="{% url 'website:study-action' study.pk %}">
-                        {% csrf_token %}<button type="submit" name="action" value="retry-aggregate">{% translate "Relancer l’agrégation" %}</button>
-                    </form>
-                {% endif %}
-            {% endfor %}
-            {% if final %}<a href="{% url 'website:study-result' study.pk %}">{% translate "Télécharger le modèle commun" %}</a>{% endif %}
-            {% if mine.job.state == "done" %}<a href="{% url 'website:result' mine.job.pk %}">{% translate "Télécharger ma version" %}</a>{% endif %}
+            <h2 id="contribution-heading">{% translate "Contribution history" %}</h2>
+            {% if contributions %}
+                <div class="history-measurements metric-comparisons">
+                    <table aria-labelledby="contribution-heading">
+                        <thead><tr>
+                            {% if study.mode == "average" %}<th scope="col">{% translate "Round" %}</th>{% elif study.mode == "successive" %}<th scope="col">{% translate "Step" %}</th>{% endif %}
+                            <th scope="col">{% translate "Activity" %}</th><th scope="col">{% translate "Établissement" %}</th><th scope="col">{% translate "Status" %}</th>
+                        </tr></thead>
+                        <tbody>{% for job, position in contributions %}
+                            <tr>
+                                {% if study.mode == "average" %}<td id="stage-{{ forloop.counter }}">{{ job.iteration }}/{{ study.rounds }}</td>{% elif study.mode == "successive" %}<td id="stage-{{ forloop.counter }}">{{ position }}</td>{% endif %}
+                                <th scope="row" id="activity-{{ forloop.counter }}">{% if job.aggregate %}{% translate "Agrégation" %}{% else %}{% translate "Local training" %}{% endif %}</th>
+                                <td id="site-{{ forloop.counter }}">{{ job.hospital.name }}</td>
+                                <td>{% with progress=job.progress_snapshot %}
+                                    {{ progress.label }}{% if progress.total %} · {{ progress.completed }}/{{ progress.total }}{% endif %}
+                                    {% if progress.state == "running" or progress.total %}<progress aria-label="{{ job.hospital.name }}" {% if progress.total %}value="{{ progress.completed }}" max="{{ progress.total }}"{% endif %}></progress>{% endif %}
+                                {% endwith %}
+                                {% if job.has_card %}<a id="card-{{ job.pk }}" href="{% url 'website:card' job.pk %}" aria-describedby="activity-{{ forloop.counter }} site-{{ forloop.counter }}{% if study.mode != 'individual' %} stage-{{ forloop.counter }}{% endif %}">{% translate "Validation card" %}</a>{% endif %}
+                                {% if job.aggregate and organizer and job.state == "failed" and not study.cancelled %}
+                                    <form method="post" action="{% url 'website:study-action' study.pk %}">
+                                        {% csrf_token %}<button id="retry-{{ job.pk }}" type="submit" name="action" value="retry-aggregate">{% translate "Relancer l’agrégation" %}</button>
+                                    </form>
+                                {% endif %}</td>
+                            </tr>
+                        {% endfor %}</tbody>
+                    </table>
+                </div>
+            {% else %}<p>{% translate "No contributions recorded yet." %}</p>{% endif %}
+            {% if final %}<a id="study-result" href="{% url 'website:study-result' study.pk %}">{% translate "Télécharger le modèle commun" %}</a>{% endif %}
+            {% if mine.job.state == "done" %}<a id="local-result" href="{% url 'website:result' mine.job.pk %}">{% translate "Télécharger ma version" %}</a>{% endif %}
             </div>
         </section>
         <section class="add-panel" id="study-training" data-available="{% if can_train %}yes{% else %}no{% endif %}">
@@ -65,5 +81,5 @@
             {% endif %}
         </section>
     </div>
-    <script defer src="{% static 'website/study-progress.js' %}"></script>
+    <script type="module" src="{% static 'website/study-progress.js' %}"></script>
 {% endblock %}

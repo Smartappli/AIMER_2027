@@ -4,6 +4,36 @@
 {% block content %}
     <p><a href="{% url 'website:library' doc.base_id %}">{{ doc.base.name }}</a></p>
     <h1>{{ doc.title }}</h1>
-    {% if doc.pdf_version %}<p><a href="{% url 'website:library-pdf' doc.base_id doc.pk doc.pdf_sha256 %}">{{ doc.title }} · v{{ doc.pdf_version }} · SHA-256 {{ doc.pdf_sha256 }}</a></p>{% endif %}
-    {% for part in parts %}<p id="passage-{{ forloop.counter }}"><strong>§ {{ forloop.counter }}</strong> {{ part|linebreaksbr }}</p>{% endfor %}
+    {% url 'website:library-document' doc.base_id doc.pk as document_url %}
+    {% if doc.pdf_version %}
+        {% url 'website:library-pdf' doc.base_id doc.pk doc.pdf_sha256 as pdf_url %}
+        <p><strong>{% if doc.superseded %}{% translate "Superseded version" %}{% else %}{% translate "Current version" %}{% endif %}</strong>
+            {% if pdf_url %}· <a href="{{ pdf_url }}">{{ doc.title }} · v{{ doc.pdf_version }} · SHA-256 {{ doc.pdf_sha256 }}</a>{% endif %}</p>
+        {% if versions %}
+            <nav aria-labelledby="version-history">
+                <h2 id="version-history">{% translate "Version history" %}</h2>
+                <ul>
+                    {% for version in versions %}
+                        <li>
+                            {% if version.pk == doc.pk %}
+                                <span aria-current="page">{{ version.title }} · v{{ version.pdf_version }} ({% translate "Displayed version" %})</span>
+                            {% else %}
+                                <a href="{% url 'website:library-document' doc.base_id version.pk %}">{{ version.title }} · v{{ version.pdf_version }}</a>{% if not version.superseded %} ({% translate "Current version" %}){% endif %}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+    {% for text, page in passages %}
+        <p id="passage-{{ forloop.counter }}">
+            <a href="{{ document_url }}#passage-{{ forloop.counter }}">{% blocktranslate with number=forloop.counter %}Passage {{ number }}{% endblocktranslate %}</a>
+            {% if doc.pdf_version %}
+                {% if page and pdf_url %}· <a href="{{ pdf_url }}#page={{ page }}">{% blocktranslate with number=page %}PDF page {{ number }}{% endblocktranslate %}</a>
+                {% else %}· {% translate "PDF page unavailable" %}{% endif %}
+            {% endif %}
+            · {{ text|linebreaksbr }}
+        </p>
+    {% endfor %}
 {% endblock %}

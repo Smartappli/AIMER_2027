@@ -18,6 +18,28 @@
 | Interne catalogus- en generatieverzoeken namen de proxy-instellingen van het proces over. | Django maakt voor zoekopdrachten en geblindeerde vergelijkingen rechtstreeks verbinding met de ingestelde kennisdienst. De controle betrof een rechtstreekse oproep van de Ollama-client met de standaardleestijd van acht seconden en een totale tijdslimiet van tien seconden. De CAG-route stelt de leestijd in op 25 seconden. De dienst geeft deze stap in totaal maximaal 25 seconden. |
 | Bij uitval van Qdrant gingen bruikbare lokale resultaten verloren en was onduidelijk welke zoekmethoden beschikbaar waren. | Bij interactieve zoekopdrachten toont de dienst de status van vectorzoeken en behoudt hij de resultaten uit tekst en graaf. Een geblindeerde thematische vergelijking wordt geweigerd als vectorzoeken mislukt. Ook de zoekbenchmark meldt de fout. |
 
+## HTTP-caching van privéantwoorden
+
+Het ziekenhuisdashboard toont leden en uitnodigingen. Het portaal voegt `no-store` en `private` toe aan de `Cache-Control`-header van antwoorden voor ziekenhuizen en teams, ook bij doorverwijzingen naar de aanmeldpagina en bij foutmeldingen. Op het centrale domein geldt dit voor verzoeken met een sessiecookie of een `Authorization`-header en voor antwoorden die een sessiecookie instellen. Django voegt deze instructies na de sessieverwerking toe en behoudt de `Vary`-header. De anonieme doorverwijzing op het centrale domein en de statische bestanden die Granian levert, behouden hun eigen cachebeleid. [Cachefuncties van Django 6.1](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+De afzonderlijke objectgateway gebruikt de Django-decorator `never_cache` voor ondertekende uploads en gestreamde downloads. De instructie `no-store` verbiedt opslag in privé- en gedeelde HTTP-caches. Bestanden die een gebruiker bewust lokaal opslaat, vallen buiten het bereik van HTTP-caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP over sessiebeheer](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
+<a id="portal-browser-policy"></a>
+
+## Browserbeveiliging voor het portaal
+
+De beheerinterface, de 3D-presentator en de annotatie-editor laden hun JavaScript vanaf de oorsprong van het portaal. De editor laadt zijn worker ook vanaf die oorsprong. Het portaal stelt `script-src`, `worker-src` en `form-action` daarom in op `'self'`. De browser blokkeert scripts in de HTML en scripts van andere oorsprongen. De richtlijn `base-uri 'none'` voorkomt dat een pagina haar basis-URL wijzigt, `object-src 'none'` blokkeert ingesloten plug-ininhoud en `frame-ancestors 'none'` voorkomt dat een andere pagina het portaal in een frame weergeeft. Stijlen, afbeeldingen en netwerkverbindingen vallen buiten het bereik van dit beleid. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django stelt deze header centraal in en behoudt de `sandbox`-header die de catalogus en de privébibliotheken al aan hun pdf-bestanden toevoegen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
+<a id="production-exception-reports"></a>
+
+## Foutrapporten in productie
+
+Met `DEBUG=False` vermeldt het Django-foutrapport van het portaal de uitzonderingsklasse, de naam van de route als die bekend is en de module, functie en regel van elke aanroep in de traceback. Daarmee kunnen beheerders de fout lokaliseren zonder privézoektermen, namen van geüploade bestanden, accountgegevens of tokens uit het verzoek te verzamelen. Ook foutmeldingen en lokale variabelen kunnen zulke gegevens bevatten. OWASP adviseert om toegangstokens en gevoelige persoonsgegevens uit logs te houden. [Foutrapporten in Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [Logrichtlijnen van OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django neemt het logbericht ook op in het onderwerp en de tekst van e-mails aan beheerders. Het portaal geeft de e-mailhandler een kopie met een samenvatting. Met `python manage.py test website.test_diagnostics` controleer je het onderwerp, de platte tekst en de optionele HTML met synthetische gegevens en een postvak in het geheugen. Reverseproxy’s, applicatieservers en externe telemetriediensten hebben eigen loginstellingen. [E-mailhandler van Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Controles en grenzen

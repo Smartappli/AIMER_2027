@@ -7,6 +7,7 @@ import os
 import time
 from itertools import combinations
 from pathlib import Path
+from statistics import median
 
 from mlflow.entities import Metric
 
@@ -19,6 +20,10 @@ POLICIES = {
     "v1": poisoning.COHORT / "policy.json",
     "v2": poisoning.COHORT / "policy-corroborated.json",
     "v3": poisoning.COHORT / "policy-concordance.json",
+}
+ROUND_OUTCOMES = {
+    "rounds.detection": "Incident detection",
+    "rounds.false_positive": "False alerts in clean rounds",
 }
 
 
@@ -38,6 +43,7 @@ def evaluate(first_seed, replications, policies):
     pooled = {name: {} for name in policies}
     pairs = list(combinations(policies, 2))
     changes = {f"{new}_vs_{old}": {} for old, new in pairs}
+    panel_deltas = {pair: {group: {} for group in ROUND_OUTCOMES} for pair in changes}
     panels = []
     profiles = {}
     for seed in range(first_seed, first_seed + replications):
@@ -61,9 +67,12 @@ def evaluate(first_seed, replications, policies):
             }
         )
         for old, new in pairs:
+            pair = f"{new}_vs_{old}"
             results = poisoning.comparison(records[new], records[old])["rates"]
             for group, rates in results.items():
-                counts = changes[f"{new}_vs_{old}"].setdefault(
+                if group in ROUND_OUTCOMES:
+                    panel_deltas[pair][group][str(seed)] = rates["delta_pp"]
+                counts = changes[pair].setdefault(
                     group, {"higher_rate_panels": 0, "lower_rate_panels": 0}
                 )
                 counts["higher_rate_panels"] += int(rates["after"] > rates["before"])
@@ -77,8 +86,24 @@ def evaluate(first_seed, replications, policies):
             if counts["total"]:
                 counts["rate"] = counts["events"] / counts["total"]
     for old, new in pairs:
-        for group, counts in changes[f"{new}_vs_{old}"].items():
+        pair = f"{new}_vs_{old}"
+        for group, counts in changes[pair].items():
             counts["delta_pp"] = 100 * (pooled[new][group]["rate"] - pooled[old][group]["rate"])
+        for group, by_seed in panel_deltas[pair].items():
+            deltas = by_seed.values()
+            counts = changes[pair].setdefault(
+                group, {"higher_rate_panels": 0, "lower_rate_panels": 0}
+            )
+            counts["eligible_panels"] = len(deltas)
+            counts["equal_rate_panels"] = (
+                len(deltas) - counts["lower_rate_panels"] - counts["higher_rate_panels"]
+            )
+            if deltas:
+                counts.update(
+                    min_panel_delta_pp=min(deltas),
+                    median_panel_delta_pp=median(deltas),
+                    max_panel_delta_pp=max(deltas),
+                )
     return {
         "commit": reference["commit"],
         "scope": "synthetic",
@@ -88,6 +113,7 @@ def evaluate(first_seed, replications, policies):
         "panels": panels,
         "pooled": pooled,
         "paired": changes,
+        "panel_deltas_pp": panel_deltas,
     }
 
 
@@ -152,6 +178,47 @@ def summary(report):
                 else "n/a"
             )
         lines.append(f"| {group} | " + " | ".join(row) + " |")
+    paired_rows = []
+    for pair, groups in report.get("paired", {}).items():
+        for group, label in ROUND_OUTCOMES.items():
+            stats = groups.get(group, {})
+            if "eligible_panels" not in stats:
+                continue
+            row = [
+                pair,
+                label,
+                *(
+                    str(stats[key])
+                    for key in (
+                        "eligible_panels",
+                        "lower_rate_panels",
+                        "equal_rate_panels",
+                        "higher_rate_panels",
+                    )
+                ),
+            ]
+            for key in (
+                "min_panel_delta_pp",
+                "median_panel_delta_pp",
+                "max_panel_delta_pp",
+                "delta_pp",
+            ):
+                row.append(f"{stats[key]:+.2f}" if key in stats else "n/a")
+            paired_rows.append("| " + " | ".join(row) + " |")
+    if paired_rows:
+        lines.extend(
+            (
+                "",
+                "#### Paired changes across panels",
+                "",
+                "For A_vs_B, each eligible panel contributes one rate difference (A minus B) in percentage points. "
+                "The pooled change weights panels by their eligible rounds. A higher detection rate and a lower false-alert rate are favourable.",
+                "",
+                "| Comparison | Outcome | Eligible panels | Lower | Equal | Higher | Minimum (pp) | Median (pp) | Maximum (pp) | Pooled (pp) |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+                *paired_rows,
+            )
+        )
     return "\n".join(lines) + "\n"
 
 

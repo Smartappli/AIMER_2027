@@ -14,6 +14,8 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
@@ -29,7 +31,7 @@ from imaging.workshop_ml import profile_summary
 from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
 from . import compute, jobs, storage, workspace_search
-from .forms import LocalTrainingForm
+from .forms import JobArchiveForm, LocalTrainingForm
 from .models import ComputeNode, ImagingJob, PresenterPreference
 
 MAX_ARTICLE_BYTES = 24 * 1024**2
@@ -126,6 +128,10 @@ async def workshop(request):
         except BotoCoreError, ClientError:
             error = _("Stockage indisponible. Réessayez le transfert.")
     tasks = available_tasks(request.tenant)
+    selected_task = (request.POST if request.method == "POST" else request.GET).get("task")
+    if selected_task not in dict(tasks):
+        selected_task = ImagingJob.Task.SEGMENT
+    uses_uploads = selected_task in (ImagingJob.Task.COUNT, ImagingJob.Task.SEGMENT)
     return await sync_to_async(render)(
         request,
         "website/workshop.html",
@@ -134,6 +140,9 @@ async def workshop(request):
             "capacity": await sync_to_async(compute.capacity)(request.tenant),
             "compute_choices": ImagingJob.Compute.choices,
             "tasks": tasks,
+            "selected_task": selected_task,
+            "submitted": request.POST,
+            "reselect_files": uses_uploads and bool(request.FILES),
             "error": error,
             "encoders": ENCODERS,
             "decoders": DECODERS,
@@ -146,6 +155,46 @@ async def workshop(request):
 
 ENCODERS = ("resnet18", "resnet34", "efficientnet_b0")
 DECODERS = ("unet", "fpn")
+
+
+@login_required
+@never_cache
+@require_GET
+def job_archive(request):
+    if request.user.pk != request.tenant.owner_id:
+        raise PermissionDenied
+    form = JobArchiveForm(request.GET)
+    page = None
+    if form.is_valid():
+        records = (
+            ImagingJob.objects.filter(hospital=request.tenant)
+            .only("task", "state", "created", "aggregate")
+            .annotate(
+                waiting=ImagingJob.waiting_for_worker(timezone.now()),
+                has_card=Q(state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE])
+                & ~Q(review={}),
+            )
+            .order_by("-created", "-pk")
+        )
+        if job := form.cleaned_data["job"]:
+            records = records.filter(pk=job)
+        if task := form.cleaned_data["task"]:
+            if task == "aggregate":
+                records = records.filter(aggregate=True)
+            else:
+                records = records.filter(task=task, aggregate=False)
+        if state := form.cleaned_data["state"]:
+            if state == ImagingJob.State.QUEUED:
+                records = records.filter(waiting=True)
+            else:
+                records = records.filter(state=state, waiting=False)
+        page = Paginator(records, 50).get_page(request.GET.get("page"))
+    return render(
+        request,
+        "website/job_archive.html",
+        {"form": form, "page": page},
+        status=400 if form.errors else 200,
+    )
 
 
 def submit(request):
@@ -372,18 +421,57 @@ def generation_pending(answer):
     )
 
 
+def partition_display(profile):
+    if not profile or "partitions" not in profile:
+        return None
+    labels = {"train": _("Training"), "validation": _("Validation"), "test": _("Test")}
+    partitions, overlaps = profile["partitions"], profile["overlaps"]
+    pairs = []
+    for a, b in profile_summary.partition_pairs(partitions):
+        comparable = partitions[a]["patients"] and partitions[b]["patients"]
+        count = overlaps[f"{a}_{b}"] if comparable else None
+        pairs.append((labels[a], labels[b], count))
+    return {
+        "rows": [(label, partitions[name]) for name, label in labels.items() if name in partitions],
+        "pairs": pairs,
+        "has_comparable_pairs": any(count is not None for _, _, count in pairs),
+        "has_missing": any(row["missing"] for row in partitions.values()),
+        "has_overlap": any(overlaps.values()),
+    }
+
+
+def read_input_profile(files):
+    if set(files) != {"profile"} or len(files.getlist("profile")) != 1:
+        raise ValidationError(_("Choose a single aggregate JSON profile file."))
+    upload = files["profile"]
+    limit = profile_summary.MAX_PROFILE_BYTES
+    if upload.size is None or upload.size > limit:
+        raise ValidationError(
+            _("Choose a profile no larger than %(limit)d bytes.") % {"limit": limit}
+        )
+    try:
+        return profile_summary.decode(upload.read(limit + 1))
+    except ValueError, RecursionError:
+        raise ValidationError(
+            _(
+                "Choose a valid version 1 or 2 aggregate JSON profile generated by the local profiling tool."
+            )
+        ) from None
+
+
 @login_required
 @never_cache
 @require_http_methods(["GET", "POST"])
 @sensitive_post_parameters("private_query", "q")
 async def evidence(request):
     answer, error = None, ""
+    profile_error = ""
     status = 200
     workspace_answer = None
     selected = None
     submitted = {}
     profile = None
-    profile_state = ""
+    profile_coverage = None
     user = await request.auser()
     bases = [
         b
@@ -392,11 +480,16 @@ async def evidence(request):
         )
     ]
     data = request.POST if request.method == "POST" else request.GET
+    inspect_only = request.method == "POST" and data.get("intent") == "inspect"
     if data or request.method == "POST":
         params = {k: v for k, v in data.items() if k != "csrfmiddlewaretoken"}
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
+            if "intent" in params:
+                if not inspect_only:
+                    raise ValueError
+                del params["intent"]
             # Django treats a multipart upload with filename="" as an empty text field.
             if (
                 request.method == "POST"
@@ -406,35 +499,42 @@ async def evidence(request):
                 del params["profile"]
             base_id = params.pop("base", "")
             private_query = params.pop("private_query", "").strip()
-            if base_id or private_query:
+            if inspect_only:
+                for key in ("q", "model", "public_query"):
+                    params.pop(key, None)
+            elif base_id or private_query:
                 if request.method != "POST" or not base_id or not 1 <= len(private_query) <= 160:
                     raise ValueError
-                selected = UUID(base_id)
-                if all(base.pk != selected for base in bases):
-                    raise Http404
                 params = {
                     k: v
                     for k, v in params.items()
                     if k in {"goal", "format", "annotations", "audience"}
                 }
+            if base_id:
+                selected = UUID(base_id)
+                if all(base.pk != selected for base in bases):
+                    raise Http404
             params["lang"] = get_language() or "fr"
             if "data_status" in params:
                 raise ValueError
             validated = descriptors(params)
-            if request.FILES:
-                if set(request.FILES) != {"profile"} or len(request.FILES.getlist("profile")) != 1:
-                    raise ValueError
-                upload = request.FILES["profile"]
-                if upload.size is None or upload.size > 4096:
-                    raise ValueError
-                profile = profile_summary.decode(upload.read(4097))
-                result = profile_summary.assess(profile, validated["goal"])
-                profile_state = result["data_status"]
+            if request.FILES or inspect_only:
+                submitted = {k: validated[k] for k in ("goal", "format", "annotations", "audience")}
+                submitted["base"] = str(selected) if selected else ""
+                if not request.FILES:
+                    raise ValidationError(_("Choose an aggregate JSON profile to check."))
+                profile = read_input_profile(request.FILES)
+                result, profile_coverage = profile_summary.assess_with_coverage(
+                    profile, validated["goal"]
+                )
                 params.update(result)
-            submitted = {**params, "base": str(selected) if selected else ""}
+            if not inspect_only:
+                submitted = {**params, "base": str(selected) if selected else ""}
+        except ValidationError as failure:
+            profile_error, status = failure.messages[0], 400
         except ValueError, RecursionError:
             error, status = _("Use research descriptors without personal identifiers."), 400
-        else:
+        if status == 200 and not inspect_only:
             try:
                 async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
@@ -476,6 +576,8 @@ async def evidence(request):
             if answer and generation_pending(answer)
             else "",
             "error": error,
+            "profile_error": profile_error,
+            "profile_limit": profile_summary.MAX_PROFILE_BYTES,
             "bases": bases,
             "workspace_answer": workspace_answer,
             "annotation_choices": ANNOTATIONS.items(),
@@ -487,7 +589,9 @@ async def evidence(request):
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,
-            "profile_state": profile_state,
+            "profile_inspected": inspect_only and profile is not None,
+            "partition_audit": partition_display(profile),
+            "profile_coverage": profile_coverage,
             "language_next": request.path,
         },
         status=status,

@@ -10,6 +10,8 @@ from pydantic import Field, SecretStr
 
 from .base import ScientificRetriever, clean_text, normalize_doi
 
+JOURNAL_FILTERS = ("type:article", "primary_location.source.type:journal")
+
 
 def _abstract(inverted_index: dict | None) -> str:
     if not isinstance(inverted_index, dict):
@@ -34,7 +36,7 @@ class OpenAlexRetriever(ScientificRetriever):
     def search(self, client: httpx.Client, query: str) -> Iterator[Document]:
         params = {
             "search": query,
-            "filter": "type:article,primary_location.source.type:journal",
+            "filter": ",".join(JOURNAL_FILTERS),
             "per_page": self.top_k,
             "select": (
                 "id,title,doi,ids,indexed_in,is_retracted,publication_date,"

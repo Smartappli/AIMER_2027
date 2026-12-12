@@ -2,14 +2,25 @@
 
 import asyncio
 import base64
+import csv
+import json
 import os
+import re
 import secrets
 import socket
+from datetime import timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from uuid import uuid4
 
+import httpx
+from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.contrib import admin
 from django.db import connection
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
+from django.utils import timezone
 from django.utils.translation import gettext, override
 from granian.constants import Interfaces
 from granian.server.embed import Server
@@ -19,8 +30,19 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from website import record_keys, reviews, workspace_search
+from website.evaluations import record_vote
 from website.jobs import claim
-from website.models import ImagingJob
+from website.models import (
+    Client,
+    HospitalBallot,
+    ImagingJob,
+    KnowledgeBase,
+    ModelStudy,
+    RecommendationPanel,
+    StudySite,
+)
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -29,9 +51,26 @@ class WorkshopBrowserTests(TransactionTestCase):
         create_public_tenant("localhost", "central@example.test")
         self.password = secrets.token_urlsafe(24)
         self.jobs = {}
+        arms = ["hybrid", "multiagent"]
+        panel = RecommendationPanel.objects.create(
+            question="Segmentation",
+            goal="segmentation",
+            edition="browser-test",
+            snapshots={
+                arm: [{"model": "Test", "library": "Test", "references": []}] for arm in arms
+            },
+        )
         for count, site in enumerate(("alpha", "beta", "gamma"), 1):
             owner = User.objects.create_user(f"{site}@example.test", self.password)
             tenant, _ = provision_tenant(site.title(), site, owner, schema_name=site)
+            ballot = HospitalBallot.objects.create(
+                panel=panel, hospital=tenant, arm_order=arms[::-1] if site == "beta" else arms
+            )
+            if site == "alpha":
+                self.ballot = ballot
+            else:
+                ratings = {"a_relevance": 4, "a_evidence": 5, "b_relevance": 1, "b_evidence": 2}
+                self.assertTrue(record_vote(ballot, owner, ratings))
             claim(
                 tenant,
                 {
@@ -61,8 +100,9 @@ class WorkshopBrowserTests(TransactionTestCase):
             application,
             port=port,
             interface=Interfaces.ASGINL,
-            static_path_route=["/static/website/avatars", "/static"],
+            static_path_route=["/static/admin", "/static/website/avatars", "/static"],
             static_path_mount=[
+                Path(admin.__file__).parent / "static" / "admin",
                 settings.BASE_DIR / "docs" / "avatars" / "assets",
                 settings.BASE_DIR / "website" / "static",
             ],
@@ -75,22 +115,397 @@ class WorkshopBrowserTests(TransactionTestCase):
                         channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome") or None,
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
+                        async with await browser.new_page() as admin_login:
+                            await admin_login.goto(f"http://localhost:{port}/admin/login/")
+                            await expect(admin_login.locator("#login-form")).to_be_visible()
+                            await expect(admin_login.locator("html")).to_have_attribute(
+                                "data-theme", "auto"
+                            )
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):
                             with self.subTest(site=site, language=language):
                                 async with await browser.new_context(locale=language) as context:
                                     page = await context.new_page()
                                     await self.check_queue(page, site, port, language)
                                     if site == "alpha":
+                                        await self.check_task_forms(browser, context, port)
                                         await self.check_annotation(page, port)
+                                        await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
+                                        await self.check_stalled_refresh(browser, context, port)
+                                        await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
 
+    async def check_refresh_recovery(self, context, port):
+        tenant = await Client.objects.aget(schema_name="alpha")
+        seed = await ImagingJob.objects.acreate(hospital=tenant, task="segment", state="done")
+        study = await ModelStudy.objects.acreate(title="Suivi", seed=seed, mode="individual")
+        await StudySite.objects.acreate(study=study, tenant=tenant, position=1)
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        study_url = f"{workshop}etudes/{study.pk}/"
+        interrupted = "Actualisation interrompue. Les dernières données reçues restent affichées."
+        restored = "Actualisation rétablie. Les données affichées sont à jour."
+        for url, poll, control_selector in (
+            (workshop, f"{workshop}progress/?capacity=1", f"#result-{seed.pk}"),
+            (study_url, study_url, "#study-training [name=dataset]"),
+        ):
+            async with await context.new_page() as page:
+                ready = asyncio.Event()
+                failures = 0
+
+                async def interrupt_twice(route):
+                    nonlocal failures
+                    if route.request.resource_type == "fetch" and failures < 2:
+                        await ready.wait()
+                        failures += 1
+                        await route.fulfill(status=503, body="")
+                    else:
+                        await route.continue_()
+
+                await page.route(poll, interrupt_twice)
+                await page.goto(url)
+                status = page.locator("#refresh-status")
+                await expect(status).to_have_role("status")
+                await expect(status).to_have_attribute("aria-atomic", "true")
+                await expect(status).to_be_empty()
+                await status.evaluate("""el => {
+                    window.refreshMessages = [];
+                    new MutationObserver(() => window.refreshMessages.push(el.textContent))
+                        .observe(el, {childList: true, subtree: true, characterData: true});
+                }""")
+                control = page.locator(control_selector)
+                if url == study_url:
+                    await control.fill("donnees-en-cours")
+                await control.focus()
+                ready.set()
+                await expect(status).to_have_text(interrupted, timeout=15000)
+                await expect(control).to_be_focused()
+                await expect(status).to_have_text(restored, timeout=25000)
+                await expect(control).to_be_focused()
+                if url == study_url:
+                    await expect(control).to_have_value("donnees-en-cours")
+                self.assertEqual(failures, 2)
+                self.assertEqual(
+                    await page.evaluate("window.refreshMessages"), [interrupted, restored]
+                )
+        await self.check_refresh_pause(context, workshop, study_url)
+
+    async def check_refresh_pause(self, context, workshop, study_url):
+        state = await context.storage_state()
+        async with await context.browser.new_context(
+            storage_state=state, locale="fr", java_script_enabled=False
+        ) as without_scripts:
+            page = await without_scripts.new_page()
+            for url in (workshop, study_url):
+                await page.goto(url)
+                await expect(page.locator("#refresh-toggle")).to_be_hidden()
+        async with await context.browser.new_context(storage_state=state, locale="fr") as isolated:
+            page = await isolated.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:00:10Z")
+            body_ready = asyncio.Event()
+            await page.expose_function("bodyReady", body_ready.set)
+            for url, endpoint, selector, method in (
+                (workshop, f"{workshop}progress/?capacity=1", "#compute-summary", "json"),
+                (study_url, study_url, "#study-progress", "text"),
+            ):
+                await page.goto(url)
+                snapshots = iter(("Première lecture", "Données courantes"))
+
+                async def snapshot(route):
+                    label = next(snapshots, "Lecture supplémentaire")
+                    if method == "json":
+                        await route.fulfill(
+                            json={"jobs": [], "capacity": {"summary": label, "devices": []}}
+                        )
+                    else:
+                        await route.fulfill(
+                            content_type="text/html", body=f'<div id="study-progress">{label}</div>'
+                        )
+
+                await page.route(endpoint, snapshot)
+                # Hold the first body after the transport has succeeded, so even aborting
+                # the fetch cannot make this late result disappear from the test.
+                body_ready.clear()
+                await page.evaluate(
+                    """method => {
+                    const fetch = window.fetch;
+                    window.refreshCount = 0;
+                    window.fetch = async (...args) => {
+                        const first = ++window.refreshCount === 1;
+                        const response = await fetch(...args);
+                        if (first) {
+                            const read = response[method].bind(response);
+                            response[method] = async () => {
+                                const value = await read();
+                                await new Promise(resolve => {
+                                    window.releaseBody = resolve;
+                                    window.bodyReady();
+                                });
+                                return value;
+                            };
+                        }
+                        return response;
+                    };
+                }""",
+                    method,
+                )
+                data = page.locator(selector)
+                initial = await data.inner_text()
+                toggle = page.locator("#refresh-toggle")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                await page.clock.fast_forward(6000)
+                await asyncio.wait_for(body_ready.wait(), timeout=8)
+                await toggle.press("Enter")
+                await expect(toggle).to_have_accessible_name("Reprendre l’actualisation")
+                await page.evaluate("window.releaseBody()")
+                await page.clock.fast_forward(60000)
+                self.assertEqual(await data.inner_text(), initial)
+                self.assertEqual(await page.evaluate("window.refreshCount"), 1)
+                await toggle.press("Enter")
+                await page.clock.run_for(1)
+                await expect(data).to_have_text("Données courantes")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                self.assertEqual(await page.evaluate("window.refreshCount"), 2)
+                await page.unroute(endpoint, snapshot)
+
+    async def check_task_forms(self, browser, authenticated_context, port):
+        async with await browser.new_context(
+            storage_state=await authenticated_context.storage_state(),
+            locale="fr",
+            java_script_enabled=False,
+        ) as context:
+            page = await context.new_page()
+            await self.check_keyboard_navigation(page, port)
+            await self.check_private_sources(page, port)
+            await page.goto(f"http://alpha.localhost:{port}/workshop/")
+            launch = page.locator("#launch")
+            fields = {
+                "segment": {
+                    "images",
+                    "masks",
+                    "encoder",
+                    "decoder",
+                    "compute_preference",
+                    "epochs",
+                },
+                "count": {"images"},
+                "federated": {"compute_preference", "epochs"},
+                "train_counter": {"dataset", "compute_preference", "epochs"},
+            }
+            if "alpha" in settings.ORTHANC_TENANTS:
+                fields["count"].update({"orthanc_id", "orthanc_resource"})
+            for task, expected in fields.items():
+                if task != "segment":
+                    link = launch.locator(f'a[href="?task={task}#launch"]')
+                    await link.focus()
+                    await link.press("Enter")
+                await expect(launch.locator('input[name="task"]')).to_have_value(task)
+                await expect(launch.locator('[aria-current="page"]')).to_be_visible()
+                controls = launch.locator('input:not([type="hidden"]), select')
+                self.assertEqual(
+                    {await field.get_attribute("name") for field in await controls.all()}, expected
+                )
+            await launch.locator('[name="dataset"]').fill("synthetic-demo")
+            await launch.locator('[name="epochs"]').fill("3")
+            await launch.locator('button[type="submit"]').click()
+            await expect(launch.locator('input[name="task"]')).to_have_value("segment")
+            job = await ImagingJob.objects.aget(hospital__schema_name="alpha", task="train_counter")
+            self.assertEqual((job.dataset, job.epochs), ("synthetic-demo", 3))
+            await page.get_by_role("link", name="Historique des traitements").click()
+            await page.get_by_label("Identifiant du traitement (UUID)").fill(str(job.pk))
+            await page.get_by_label("État du traitement").select_option("queued")
+            await page.get_by_role("button", name="Filtrer les traitements").click()
+            await expect(page.get_by_role("rowheader", name=str(job.pk))).to_be_visible()
+            await expect(page.get_by_role("cell", name="En attente", exact=True)).to_be_visible()
+            await page.set_viewport_size({"width": 320, "height": 720})
+            region = page.get_by_role("region", name="Résultats du traitement")
+            await page.get_by_role("button", name="Filtrer les traitements").focus()
+            await page.keyboard.press("Tab")
+            await expect(region).to_be_focused()
+            self.assertLessEqual(await page.locator("html").evaluate("el => el.scrollWidth"), 320)
+            await region.press("ArrowRight")
+            await expect(region).not_to_have_js_property("scrollLeft", 0)
+            await page.get_by_label("État du traitement").select_option("done")
+            await page.get_by_role("button", name="Filtrer les traitements").click()
+            await expect(
+                page.get_by_text("Aucun traitement ne correspond à la recherche.")
+            ).to_be_visible()
+            await self.check_citation_download(page, port)
+            await self.check_input_profile_example(page, port)
+            await self.check_evaluation_download(page, port)
+            await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
+
+    async def check_input_profile_example(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        link = page.get_by_role("link", name="Télécharger un exemple fictif de profil (JSON)")
+        async with page.expect_download() as downloading:
+            await link.click()
+        download = await downloading.value
+        self.assertEqual(download.suggested_filename, "input-profile-example.json")
+        with TemporaryDirectory() as directory:
+            profile = Path(directory) / download.suggested_filename
+            await download.save_as(profile)
+            with patch("website.imaging_views.httpx.AsyncClient.post") as recommend:
+                inspect = page.get_by_role("button", name="Vérifier le profil sans rechercher")
+                await inspect.click()
+                file_input = page.locator("#input-profile")
+                await expect(file_input).to_be_focused()
+                await expect(file_input).to_have_accessible_description(
+                    re.compile("Choisissez un profil JSON agrégé à vérifier")
+                )
+                await file_input.set_input_files(profile)
+                await inspect.click()
+                await expect(
+                    page.get_by_role("heading", name="Profil des données d’entrée")
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text(
+                        "Couverture des annotations pour la tâche choisie · Masques de pixels · 1 / 2"
+                    )
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text("Identifiez le sous-ensemble annoté", exact=False)
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text("Entraînement / Validation · Indisponible")
+                ).to_be_visible()
+                recommend.assert_not_awaited()
+
+    async def check_quarantine_acknowledgement(self, page, port, hospital_id):
+        lease = uuid4()
+        job = await ImagingJob.objects.acreate(
+            hospital_id=hospital_id,
+            task="segment",
+            state="review",
+            review_lease=lease,
+            review_expires=timezone.now() + timedelta(minutes=10),
+        )
+        report = {
+            "decision": "quarantine",
+            "policy": job.review_policy,
+            "digest": "a" * 64,
+            "sites": {
+                site: {"metrics": {}, "reasons": ["insufficient_reference"]}
+                for site in settings.MODEL_REVIEW_SITES
+            },
+        }
+        self.assertEqual(await sync_to_async(reviews.decide)(job.pk, str(lease), report), 200)
+        await job.arefresh_from_db()
+        await page.goto(f"http://alpha.localhost:{port}/workshop/jobs/?job={job.pk}")
+        row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name=str(job.pk)))
+        await row.get_by_role("link", name="Lire le compte rendu de validation").click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/workshop/validation/#review-{job.pk}"
+        )
+        card = page.locator(f"#review-{job.pk}")
+        await expect(card.get_by_text("Enregistrement de la décision", exact=True)).to_be_visible()
+        self.assertEqual(
+            await card.locator("dl time").evaluate_all("nodes => nodes.map(n => n.dateTime)"),
+            [job.created.isoformat(), job.review_recorded_at.isoformat()],
+        )
+        button = card.get_by_role("button", name="Prendre en charge la quarantaine")
+        await button.click()
+        await expect(card.get_by_text("Quarantaine prise en charge le")).to_be_visible()
+        await expect(button).to_have_count(0)
+        await job.arefresh_from_db()
+        self.assertEqual(job.state, ImagingJob.State.QUARANTINE)
+        self.assertIsNotNone(job.quarantine_acknowledged_at)
+
+    async def check_evaluation_download(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/")
+        export = page.get_by_role("link", name="Télécharger les moyennes (CSV)")
+        await expect(export).to_have_count(0)
+        for field, score in (
+            ("a_relevance", 4),
+            ("a_evidence", 5),
+            ("b_relevance", 1),
+            ("b_evidence", 2),
+        ):
+            await page.locator(f'input[name="{field}"]').fill(str(score))
+        await page.get_by_role("button", name="Enregistrer les notes de l’hôpital").click()
+        await expect(
+            page.get_by_role("heading", name="Notes moyennes des trois hôpitaux")
+        ).to_be_visible()
+        async with page.expect_download() as downloading:
+            await export.click()
+        download = await downloading.value
+        self.assertEqual(
+            download.suggested_filename, f"aimer-evaluation-{self.ballot.panel_id}.csv"
+        )
+        with (await download.path()).open(encoding="utf-8", newline="") as stream:
+            header, *rows = csv.reader(stream)
+        self.assertEqual(
+            header, ["panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"]
+        )
+        self.assertEqual(
+            rows,
+            [
+                [str(self.ballot.panel_id), "hybrid", "3", "3.00", "4.00"],
+                [str(self.ballot.panel_id), "multiagent", "3", "2.00", "3.00"],
+            ],
+        )
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/")
+        await page.get_by_label("Identifiant de l’évaluation (UUID)").fill(
+            rows[0][header.index("panel_id")]
+        )
+        await page.get_by_role("button", name="Filtrer les évaluations").click()
+        await page.get_by_role("link", name="Segmentation", exact=True).click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/"
+        )
+        await expect(export).to_be_visible()
+
+    async def check_citation_download(self, page, port):
+        source = {
+            "source": "pubmed",
+            "status": "ok",
+            "limit": 4,
+            "attempts": [
+                {
+                    "strategy": "precise",
+                    "query": '"polyp"[Title/Abstract]',
+                    "status": "ok",
+                    "count": 1,
+                }
+            ],
+            "publications": [
+                {
+                    "id": "pmid:123",
+                    "title": "Synthetic citation",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/123/",
+                }
+            ],
+        }
+        response = httpx.Response(
+            200,
+            json={"literature": [source]},
+            request=httpx.Request("POST", "http://knowledge/recommend"),
+        )
+        with patch(
+            "website.imaging_views.httpx.AsyncClient.post", return_value=response
+        ) as recommend:
+            await page.goto(f"http://alpha.localhost:{port}/modeles/?public_query=polyp")
+            await page.get_by_text("Stratégie de recherche", exact=True).click()
+            await expect(page.get_by_text('"polyp"[Title/Abstract]', exact=True)).to_be_visible()
+            async with page.expect_download() as downloading:
+                await page.get_by_role("link", name="Télécharger ces références (CSL-JSON)").click()
+            file = await downloading.value
+            self.assertEqual(file.suggested_filename, "aimer-pubmed.json")
+            records = json.loads((await file.path()).read_bytes())
+            self.assertEqual([record["id"] for record in records], ["pmid:123"])
+            recommend.assert_awaited_once()
+
     async def check_generation_retry(self, page, port):
+        response = await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        headers = {"Content-Security-Policy": response.headers["content-security-policy"]}
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
         form = '<section id="public-evidence"><form id="generation-retry" action="/modeles/synthese/" data-unavailable="Unavailable"><span role="status">Bibliography</span></form></section>'
-        await page.route(url, lambda route: route.fulfill(content_type="text/html", body=form))
+
+        await page.route(
+            url, lambda route: route.fulfill(content_type="text/html", headers=headers, body=form)
+        )
         statuses = iter([0, 503, 202, 200, 403])
 
         async def respond(route):
@@ -116,15 +531,89 @@ class WorkshopBrowserTests(TransactionTestCase):
                     return original(fn, 0);
                 };
             }""")
-            await page.add_script_tag(
-                path=settings.BASE_DIR / "website/static/website/generation-retry.js"
-            )
+            await page.add_script_tag(url="/static/website/generation-retry.js")
             await expect(page.locator("#public-evidence")).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
 
+    async def check_mask_opacity(self, page):
+        source = await page.evaluate("""() => {
+            const image = document.createElement('canvas');
+            image.width = image.height = 16;
+            return image.toDataURL('image/png').split(',')[1];
+        }""")
+        await page.locator("#annotation-source").set_input_files(
+            {"name": "clear.png", "mimeType": "image/png", "buffer": base64.b64decode(source)}
+        )
+        canvas = page.locator("#annotation canvas")
+        await expect(canvas).to_be_visible()
+        await canvas.press("Space")
+        opacity = page.locator("#annotation-opacity")
+        pixel = "c => Array.from(c.getContext('2d').getImageData(8, 8, 1, 1).data)"
+        await opacity.press("End")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 166, 156, 255])
+        export = page.locator("#annotation-export")
+        async with page.expect_download() as solid:
+            await export.click()
+        await opacity.press("Home")
+        self.assertEqual(await canvas.evaluate(pixel), [0, 0, 0, 0])
+        async with page.expect_download() as hidden:
+            await export.click()
+        self.assertEqual(
+            Path(await (await solid.value).path()).read_bytes(),
+            Path(await (await hidden.value).path()).read_bytes(),
+        )
+
+    async def check_stroke_replay(self, page):
+        canvas = page.locator("#annotation canvas")
+        tool = page.locator("#annotation-tool")
+        diameter = page.locator("#annotation-width")
+
+        async def export_mask():
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-export").click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        async def drag(points):
+            await canvas.scroll_into_view_if_needed()
+            bounds = await canvas.bounding_box()
+            for index, (x, y) in enumerate(points):
+                await page.mouse.move(
+                    bounds["x"] + (x + 0.5) * bounds["width"] / 192,
+                    bounds["y"] + (y + 0.5) * bounds["height"] / 128,
+                )
+                if index == 0:
+                    await page.mouse.down()
+            await page.mouse.up()
+
+        await diameter.fill("2")
+        await drag([(4, 4), (12, 5), (4, 5)])
+        painted = await export_mask()
+        await tool.select_option("erase")
+        self.assertEqual(await export_mask(), painted)
+        # Erase an angled stroke inside a solid foreground disk.
+        await tool.select_option("brush")
+        await diameter.fill("30")
+        await drag([(51, 49)])
+        disk = await export_mask()
+        await tool.select_option("erase")
+        await diameter.fill("2")
+        await drag([(48, 48), (56, 49), (48, 49)])
+        erased = await export_mask()
+        self.assertNotEqual(erased, disk)
+        await tool.select_option("brush")
+        self.assertEqual(await export_mask(), erased)
+        await drag([(110, 75)])
+        self.assertNotEqual(await export_mask(), erased)
+        await page.locator("#annotation-undo").click()
+        self.assertEqual(await export_mask(), erased)
+
     async def check_annotation(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+        await self.check_mask_opacity(page)
         await page.locator("#annotation-sample").click()
+        await self.check_stroke_replay(page)
+        await page.locator("#annotation-sample").click()
+        await expect(page.locator("#annotation-opacity")).to_have_value("52")
         canvas = page.locator("#annotation canvas")
         await page.locator("#annotation-tool").select_option("region")
         await canvas.click(position={"x": 61, "y": 42})
@@ -232,6 +721,70 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(count).to_have_text("2")
         dismiss = False
         await self.check_annotation_file_race(page, png)
+        await self.check_single_box_removal(page, png)
+
+    async def check_single_box_removal(self, page, png):
+        async def export(control):
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-" + control).click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        canvas = page.locator("#annotation canvas")
+        count = page.locator("#annotation-count")
+        number = page.locator("#annotation-box-number")
+        remove = page.locator("#annotation-remove-box")
+        undo = page.locator("#annotation-undo")
+        await page.locator("#annotation-sample").click()
+        await expect(number).to_be_disabled()
+        first = b"0 0.5000 0.5000 .250 .250\n"
+        second = b"0 .5 .5 .2500 .2500\n"
+        await page.locator("#annotation-labels").set_input_files(
+            {"name": "sample.txt", "mimeType": "text/plain", "buffer": first + second}
+        )
+        await expect(count).to_have_text("2")
+        await page.locator("#annotation-tool").select_option("box")
+        await canvas.focus()
+        await canvas.press("Space")
+        await canvas.press("ArrowRight")
+        await canvas.press("Space")
+        await expect(count).to_have_text("3")
+        rows = await export("boxes")
+        self.assertTrue(rows.startswith(first + second))
+        await page.locator("#annotation-tool").select_option("brush")
+        await canvas.press("Space")
+        painted = await export("export")
+        await number.focus()
+        plain = await canvas.evaluate("c => c.toDataURL()")
+        await number.fill("1")
+        self.assertNotEqual(await canvas.evaluate("c => c.toDataURL()"), plain)
+        await number.press("ArrowUp")
+        await expect(number).to_have_value("2")
+        await number.press("ArrowDown")
+        await number.press("Tab")
+        await expect(remove).to_be_focused()
+        await remove.press("Space")
+        await expect(count).to_have_text("2")
+        await expect(remove).to_be_disabled()
+        self.assertEqual(await export("boxes"), rows.removeprefix(first))
+        self.assertEqual(await export("export"), painted)
+        await undo.click()
+        await expect(number).to_have_value("1")
+        self.assertEqual(await export("boxes"), rows)
+        await number.fill("3")
+        await remove.click()
+        self.assertEqual(await export("boxes"), first + second)
+        # Replacing the painted mask preserves the independent box removal history.
+        await page.locator("#annotation-mask").set_input_files(png)
+        await page.wait_for_function(
+            """() => document.querySelector('#annotation canvas').getContext('2d')
+            .getImageData(61, 42, 1, 1).data[0] < 130"""
+        )
+        await undo.click()
+        self.assertEqual(await export("boxes"), rows)
+        self.assertEqual(await export("export"), png["buffer"])
+        await page.locator("#annotation-sample").click()
+        await expect(count).to_have_text("0")
+        await expect(number).to_be_disabled()
 
     async def check_annotation_file_race(self, page, png):
         # Hold reads until explicitly released, regardless of filesystem speed.
@@ -295,6 +848,129 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(labels).to_be_enabled()
         await expect(error).to_be_empty()
 
+    async def check_mask_comparison(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+
+        async def png(name, values):
+            encoded = await page.evaluate(
+                """values => {
+                    const c = document.createElement('canvas');
+                    c.width = values.length; c.height = 1;
+                    const ctx = c.getContext('2d');
+                    values.forEach((v, x) => {
+                        ctx.fillStyle = typeof v === 'string' ? v : 'rgb(' + v + ',' + v + ',' + v + ')';
+                        ctx.fillRect(x, 0, 1, 1);
+                    });
+                    return c.toDataURL('image/png').split(',')[1];
+                }""",
+                values,
+            )
+            return {"name": name, "mimeType": "image/png", "buffer": base64.b64decode(encoded)}
+
+        work = await png("work.png", [1, 255, 0, 0])
+        other = await png("other.png", [0, 255, 0, 255])
+        empty = await png("empty.png", [0, 0, 0, 0])
+        source = page.locator("#annotation-source")
+        await source.set_input_files(empty)
+        await expect(page.locator("#annotation-size")).to_have_text("4 × 1 px")
+        await page.locator("#annotation-mask").set_input_files(work)
+        await page.wait_for_function(
+            "() => document.querySelector('#annotation canvas').getContext('2d')"
+            ".getImageData(0,0,1,1).data[1] > 50"
+        )
+        await page.locator("#annotation-labels").set_input_files(
+            {"name": "boxes.txt", "mimeType": "text/plain", "buffer": b"0 .5 .5 1 1"}
+        )
+        await expect(page.locator("#annotation-count")).to_have_text("1")
+
+        async def exported_mask():
+            async with page.expect_download() as downloading:
+                await page.locator("#annotation-export").click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        before = await exported_mask()
+        compare_file = page.locator("#annotation-comparison")
+        await page.locator("details").filter(has=compare_file).locator("summary").click()
+        await compare_file.set_input_files(other)
+        results = page.locator("#annotation-comparison-results")
+        values = results.locator("dd")
+        await expect(values).to_have_text(["2", "2", "1", "1", "1", "0,5"])
+        self.assertEqual(await exported_mask(), before)
+        # Comparing did not add an undo entry, so undo removes the imported box.
+        await page.locator("#annotation-undo").click()
+        await expect(page.locator("#annotation-count")).to_have_text("0")
+        await expect(results).to_be_visible()
+        await page.locator("#annotation-tool").select_option("erase")
+        await page.locator("#annotation-width").fill("20")
+        await page.locator("#annotation canvas").focus()
+        await page.keyboard.press("Space")
+        await expect(results).to_be_hidden()
+        await expect(page.locator("#annotation-comparison-stale")).to_be_visible()
+        await page.locator("#annotation-compare").click()
+        await expect(values).to_have_text(["0", "2", "0", "0", "2", "0"])
+        await compare_file.set_input_files(empty)
+        await expect(values).to_have_text(
+            ["0", "0", "0", "0", "0", "Indéfini (les deux masques sont vides)"]
+        )
+        await compare_file.set_input_files(await png("wrong.png", [0, 0]))
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("dimensions")
+        for color in ("red", "transparent"):
+            await compare_file.set_input_files(await png("color.png", [color, 0, 0, 0]))
+            await expect(page.locator("#annotation [role=alert]")).to_contain_text("opaques")
+        await expect(results).to_be_visible()
+        await expect(page.locator("#annotation-comparison-name")).to_have_text("empty.png")
+        await expect(page.locator("#annotation-dice")).to_contain_text("Indéfini")
+        # A four-pixel grayscale PNG with 16-bit samples 0, 1, 255 and 65535.
+        high_depth = {
+            "name": "high-depth.png",
+            "mimeType": "image/png",
+            "buffer": base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAQAAAABEAAAAACMx4xSAAAAEUlEQVR4nGNgYGBgZPj//z8ABggC/8c8YAwAAAAASUVORK5CYII="
+            ),
+        }
+        await compare_file.set_input_files(high_depth)
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("16 bits")
+        await expect(page.locator("#annotation-comparison-name")).to_have_text("empty.png")
+        await page.locator("#annotation-mask").set_input_files(high_depth)
+        await expect(page.locator("#annotation [role=alert]")).to_contain_text("16 bits")
+        await page.locator("#annotation-undo").click()
+        self.assertEqual(await exported_mask(), before)
+        await compare_file.set_input_files(other)
+        await expect(values).to_have_text(["2", "2", "1", "1", "1", "0,5"])
+        await page.evaluate("""() => {
+            const decode = window.createImageBitmap;
+            window.createImageBitmap = (file, ...options) => file.name === 'slow.png'
+              ? new Promise(resolve => {
+                  window.finishComparison = () => decode(file, ...options).then(bitmap => {
+                      resolve(bitmap); return new Promise(done => setTimeout(done, 0));
+                  });
+              }) : decode(file, ...options);
+        }""")
+        await compare_file.set_input_files(other | {"name": "slow.png"})
+        await page.wait_for_function("() => typeof window.finishComparison === 'function'")
+        async with page.expect_download():
+            await page.locator("#annotation-boxes").click()
+        await page.locator("#annotation-sample").click()
+        await page.evaluate("window.finishComparison()")
+        await expect(results).to_be_hidden()
+        await expect(page.locator("#annotation-compare")).to_be_disabled()
+        await source.set_input_files(high_depth)
+        await expect(page.locator("#annotation-size")).to_have_text("4 × 1 px")
+        # A near-perfect overlap and a one-pixel overlap must not display as perfect or zero.
+        await source.set_input_files(await png("strip.png", [0] * 4096))
+        await expect(page.locator("#annotation-size")).to_have_text("4096 × 1 px")
+        await page.locator("#annotation-mask").set_input_files(
+            await png("left.png", [255] * 2048 + [0] * 2048)
+        )
+        await page.wait_for_function(
+            "() => document.querySelector('#annotation canvas').getContext('2d')"
+            ".getImageData(0,0,1,1).data[1] > 50"
+        )
+        await compare_file.set_input_files(await png("shorter.png", [255] * 2047 + [0] * 2049))
+        await expect(page.locator("#annotation-dice")).to_have_text(">0,999")
+        await compare_file.set_input_files(await png("right.png", [0] * 2047 + [255] * 2049))
+        await expect(page.locator("#annotation-dice")).to_have_text("<0,001")
+
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")
         select = page.locator("#presenter-choice")
@@ -314,6 +990,146 @@ class WorkshopBrowserTests(TransactionTestCase):
         await select.select_option("none")
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
+
+    async def check_keyboard_navigation(self, page, port):
+        with override("fr"):
+            label = gettext("Skip to main content")
+        for path, first_control in (("/workshop/", ".page-heading a"), ("/modeles/", "summary")):
+            await page.goto(f"http://alpha.localhost:{port}{path}")
+            skip = page.get_by_role("link", name=label, exact=True)
+            main = page.get_by_role("main")
+            await page.keyboard.press("Tab")
+            await expect(skip).to_be_focused()
+            await expect(skip).to_be_in_viewport(ratio=1)
+            await page.keyboard.press("Enter")
+            await expect(main).to_be_focused()
+            await page.keyboard.press("Tab")
+            await expect(main.locator(first_control).first).to_be_focused()
+        for code, name in (
+            ("en", "English"),
+            ("fr", "français"),
+            ("nl", "Nederlands"),
+            ("de", "Deutsch"),
+        ):
+            option = page.locator(f'#site-language option[value="{code}"]')
+            await expect(option).to_have_attribute("lang", code)
+            await expect(option).to_have_text(name)
+
+    async def check_private_sources(self, page, port):
+        hospital = await Client.objects.aget(schema_name="alpha")
+        base = await KnowledgeBase.objects.acreate(
+            tenant=hospital, owner_id=hospital.owner_id, name="Protocoles de test", scope="personal"
+        )
+        key_dir = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(
+            override_settings(
+                MEDICAL_KEYRING=str(provision(key_dir, [str(hospital.pk)])), WORKSPACE_QDRANT_URL=""
+            )
+        )
+        self.enterContext(patch.object(record_keys, "kms_client", return_value=FixtureKMS(key_dir)))
+        if os.name == "nt" and not os.getenv("OQS_INSTALL_PATH"):
+            self.enterContext(
+                patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations)
+            )
+        for i in range(21):
+            await sync_to_async(workspace_search.store_document)(
+                base, f"Guide {i:02}", "Premier passage.\n\nDeuxième passage."
+            )
+        inventory = f"http://alpha.localhost:{port}/modeles/bases/{base.pk}/"
+        await page.goto(inventory)
+        settings_panel = page.locator("details").filter(
+            has=page.locator('button[value="settings"]')
+        )
+        await settings_panel.locator("summary").click()
+        name = settings_panel.get_by_role("textbox")
+        await name.fill("   ")
+        await settings_panel.locator('button[value="settings"]').click()
+        summary = page.locator('section[aria-labelledby="settings-errors-title"]')
+        await expect(summary).to_be_focused()
+        await expect(name).to_be_visible()
+        await page.keyboard.press("Tab")
+        await expect(summary.get_by_role("link")).to_be_focused()
+        await page.keyboard.press("Enter")
+        await expect(name).to_be_focused()
+        await name.fill("Protocoles corrigés")
+        await settings_panel.locator('button[value="settings"]').click()
+        await expect(page.get_by_role("heading", name="Protocoles corrigés")).to_be_visible()
+        await expect(summary).to_have_count(0)
+        await page.get_by_label("Format de la source").select_option("text")
+        await page.get_by_role("button", name="Filtrer les sources").click()
+        await expect(page.get_by_role("link", name="Guide 20", exact=True)).to_have_count(0)
+        await page.get_by_role("link", name="Page suivante").click()
+        await expect(page.get_by_label("Format de la source")).to_have_value("text")
+        guide = page.get_by_role("link", name="Guide 20", exact=True)
+        await expect(guide).to_be_visible()
+        inventory_page = page.url
+        await guide.click()
+        notice = page.url
+        await page.get_by_role("link", name="Passage 2", exact=True).click()
+        await expect(page).to_have_url(f"{notice}#passage-2")
+        await expect(page.locator("p:target")).to_contain_text("Deuxième passage.")
+        await page.goto(inventory_page)
+        withdraw = (
+            page.get_by_role("listitem")
+            .filter(has=guide)
+            .get_by_role("link", name="Retirer la source")
+        )
+        await withdraw.click()
+        await expect(page.get_by_text("Guide 20", exact=True)).to_be_visible()
+        await page.get_by_role("link", name="Annuler").click()
+        await expect(page).to_have_url(inventory_page)
+        await expect(guide).to_be_visible()
+        await withdraw.click()
+        await page.get_by_role("button", name="Confirmer le retrait").click()
+        await expect(guide).to_have_count(0)
+        await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
+        await expect(page.get_by_label("Format de la source")).to_have_value("text")
+
+    async def check_stalled_refresh(self, browser, authenticated_context, port):
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        poll = f"{workshop}progress/?capacity=1"
+        requests = []
+
+        async def hold_alternate_requests(route):
+            requests.append(route)
+            if len(requests) % 2 == 0:
+                await route.continue_()
+
+        async with await browser.new_context(
+            storage_state=await authenticated_context.storage_state(), locale="fr"
+        ) as context:
+            page = await context.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:01:00Z")
+            await page.route(poll, hold_alternate_requests)
+            await page.goto(workshop)
+            status = page.locator("#refresh-status")
+            toggle = page.locator("#refresh-toggle")
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(1500)
+            await page.clock.fast_forward(29_999)
+            await expect(status).to_be_empty()
+            await page.clock.fast_forward(1)
+            await expect(status).to_have_text(await status.get_attribute("data-interrupted"))
+            await requests[0].fulfill(json={"jobs": []})
+            async with page.expect_response(poll):
+                await page.clock.fast_forward(3000)
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(3000)
+            await toggle.press("Enter")
+            paused_status = await status.text_content()
+            previous_jobs = await page.locator("#job-list").inner_text()
+            await requests[2].fulfill(json={"jobs": [{"task": "Stale result", "label": "Old"}]})
+            await page.clock.fast_forward(60_000)
+            self.assertEqual(len(requests), 3)
+            await expect(status).to_have_text(paused_status)
+            self.assertEqual(await page.locator("#job-list").inner_text(), previous_jobs)
+            async with page.expect_response(poll):
+                await toggle.press("Enter")
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+            self.assertEqual(len(requests), 4)
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"
@@ -348,5 +1164,5 @@ class WorkshopBrowserTests(TransactionTestCase):
         await ImagingJob.objects.filter(pk__in=ids).adelete()
         await expect(page.locator("#compute-summary")).to_have_text(summary, timeout=15000)
         await expect(page.locator("#job-list li")).to_have_text([empty])
-        await expect(page.locator("#jobs-error")).to_be_hidden()
+        await expect(page.locator("#refresh-status")).to_be_empty()
         self.assertEqual(navigations, [])

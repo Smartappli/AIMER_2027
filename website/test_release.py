@@ -1,4 +1,5 @@
 import copy
+import json
 from datetime import timedelta
 from itertools import product
 from typing import Any
@@ -7,9 +8,9 @@ from uuid import uuid4
 
 from django.test import Client as Browser
 from django.test import override_settings
-from django.utils import timezone
+from django.utils import formats, timezone, translation
 
-from . import reviews
+from . import imaging_views, reviews
 from .models import ImagingJob, ModelStudy
 from .tests import HospitalFixtures
 
@@ -69,6 +70,62 @@ class ReleaseTests(HospitalFixtures):
         self.job.refresh_from_db()
         self.assertEqual(self.job.state, ImagingJob.State.QUARANTINE)
         self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(
+            history,
+            "<li><strong>Quorum reached</strong> · dice · "
+            "Hospital votes (recorded / required) 3 / 3 · alpha, beta, gamma</li>",
+            html=True,
+        )
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        properties = {item["name"]: item["value"] for item in card["additionalProperty"]}
+        self.assertEqual(properties["holdout.three_sites.dice.votes"], 3)
+        self.assertEqual(properties["holdout.three_sites.dice.quorum"], 3)
+        evidence = json.loads(card["subjectOf"]["text"])
+        self.assertEqual(
+            [(site["site"], site["holdout_warnings"], site["reasons"]) for site in evidence],
+            [(site, ["three_sites.dice"], []) for site in SITES],
+        )
+
+    def test_below_quorum_warnings_are_shown_separately_for_each_rule(self):
+        report = approved()
+        report["sites"]["alpha"]["holdout_warnings"] = ["dice", "three_sites.dice"]
+        report["sites"]["beta"]["holdout_warnings"] = ["three_sites.dice"]
+        report["sites"]["gamma"]["holdout_warnings"] = []
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "Approved for release")
+        for result in ("1 / 2 · alpha", "2 / 3 · alpha, beta"):
+            self.assertContains(
+                history,
+                "<li><strong>Below quorum</strong> · dice · "
+                f"Hospital votes (recorded / required) {result}</li>",
+                html=True,
+            )
+        self.assertNotContains(history, "Quorum reached")
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        for entry in json.loads(card["subjectOf"]["text"]):
+            self.assertEqual(
+                entry["holdout_warnings"], report["sites"][entry["site"]]["holdout_warnings"]
+            )
+
+    def test_legacy_partial_review_keeps_reason_codes_without_inferring_votes(self):
+        report = approved()
+        report["decision"] = "quarantine"
+        codes = ["insufficient_reference", "corroborated.three_sites.dice", "local_review"]
+        report["sites"]["alpha"] = {"metrics": {}, "reasons": codes, "notes": "private-note"}
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "This report lists no holdout warning votes.")
+        self.assertNotContains(history, "Quorum reached")
+        self.assertContains(history, "The reference data were insufficient for evaluation.")
+        for code in codes:
+            self.assertContains(history, f"<code>{code}</code>", html=True)
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        evidence = json.loads(card["subjectOf"]["text"])
+        self.assertEqual(evidence[0], {"site": "alpha", "metrics": {}, "reasons": codes})
+        self.assertTrue(all("holdout_warnings" not in entry for entry in evidence))
+        self.assertNotIn("private-note", str(card))
 
     @override_settings(MODEL_REVIEW_SITES=("north-hospital", "coastal", "university"))
     def test_release_uses_enrolled_hospital_slug_for_provenance(self):
@@ -90,6 +147,11 @@ class ReleaseTests(HospitalFixtures):
         report = approved()
         self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 400)
         report.update(secure_round="4" * 64, baseline="5" * 64)
+        for field in ("secure_round", "baseline"):
+            self.assertEqual(
+                reviews.decide(self.job.pk, job["lease"], {**report, field: int(report[field])}),
+                400,
+            )
         self.assertEqual(reviews.decide(self.job.pk, job["lease"], report), 200)
 
     def setUp(self):
@@ -142,6 +204,7 @@ class ReleaseTests(HospitalFixtures):
             {"sites": {}},
             {"decision": "quarantine"},
             {"digest": "invalid"},
+            {"digest": int("1" * 64)},
             {"policy": "v2"},
             {"samples": 0},
             {"baseline": "other"},
@@ -164,9 +227,16 @@ class ReleaseTests(HospitalFixtures):
         blocked = copy.deepcopy(report)
         blocked["sites"]["gamma"]["reasons"] = ["regression.scanner.dice"]
         blocked["decision"] = "quarantine"
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.review_recorded_at)
         self.assertEqual(decide(blocked), 200)
+        self.job.refresh_from_db()
+        first_recorded_at = self.job.review_recorded_at
+        self.assertIsNotNone(first_recorded_at)
         self.assertEqual(decide(blocked), 200)
         self.assertEqual(decide(report), 409)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.review_recorded_at, first_recorded_at)
         self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
         self.assertNotContains(self.owner.get("/workshop/etudes/"), f'value="{self.job.pk}"')
         self.assertContains(self.owner.get("/workshop/validation/"), "regression.scanner.dice")
@@ -201,12 +271,183 @@ class ReleaseTests(HospitalFixtures):
         changed_policy["sites"]["gamma"]["policy_digest"] = "0" * 64
         self.assertEqual(reviews.decide(second.pk, lease, changed_policy), 400)
         report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
-        self.assertEqual(reviews.decide(second.pk, lease, report), 200)
-        rows = self.owner.get("/workshop/validation/").context["rows"]
-        self.assertAlmostEqual(rows[0]["delta"], 0.05)
+        report["sites"]["gamma"]["metrics"]["scanner.dice.reference"] = 0.8
+        recorded_at = second.created + timedelta(minutes=1)
+        with patch("website.reviews.timezone.now", return_value=recorded_at):
+            self.assertEqual(reviews.decide(second.pk, lease, report), 200)
+        with timezone.override("Europe/Brussels"), translation.override("en"):
+            history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+            for timestamp in (second.created, recorded_at):
+                local = timezone.localtime(timestamp)
+                shown = formats.date_format(local, "SHORT_DATETIME_FORMAT")
+                self.assertContains(
+                    history,
+                    f'<time datetime="{local.isoformat()}">{shown} {local.tzname()}</time>',
+                    html=True,
+                )
+        row = history.context["rows"][0]
+        self.assertEqual((row["job"], row["previous_job"]), (second, self.job))
+        self.assertAlmostEqual(row["reference_delta"], 0.15)
+        self.assertAlmostEqual(row["delta"], 0.05)
+        self.assertContains(history, "Candidate minus reference")
+        self.assertContains(
+            history, f'<a href="/workshop/validation/{self.job.pk}/card/">Previous run</a>'
+        )
+        self.assertContains(history, "0.000")
         card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
+        second.refresh_from_db()
+        self.assertEqual(second.review_recorded_at, recorded_at)
+        self.assertEqual(card["dateCreated"], second.created.isoformat())
+        self.assertEqual(card["subjectOf"]["dateCreated"], recorded_at.isoformat())
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
+
+    def test_replaying_a_legacy_review_leaves_its_recording_time_unknown(self):
+        lease = reviews.claim()["lease"]
+        report = approved()
+        ImagingJob.objects.filter(pk=self.job.pk).update(state=ImagingJob.State.DONE, review=report)
+        self.assertEqual(reviews.decide(self.job.pk, lease, report), 200)
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        self.assertNotIn("dateCreated", card["subjectOf"])
+        self.assertEqual(card["dateCreated"], self.job.created.isoformat())
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "<dt>Review decision recorded</dt>", html=True)
+        self.assertContains(history, "<dd>Not available</dd>", html=True)
+
+    def test_card_exports_only_the_training_settings_used_by_each_operation(self):
+        architecture = {"encoder": "resnet34", "decoder": "fpn"}
+        epochs = {"configured local epochs": 7}
+        for task, aggregate, expected in (
+            ("segment", False, {**epochs, **architecture}),
+            ("federated", False, {**epochs, **architecture}),
+            ("train_counter", False, epochs),
+            ("count", False, {}),
+            ("segment", True, {}),
+            ("train_counter", True, {}),
+        ):
+            with self.subTest(task=task, aggregate=aggregate):
+                job = ImagingJob.objects.create(
+                    hospital=self.alpha,
+                    task=task,
+                    state="done",
+                    aggregate=aggregate,
+                    epochs=7,
+                    **architecture,
+                    review=approved(count=task == "train_counter"),
+                    dataset="private-dataset",
+                    inputs=[{"image": {"key": "private-image"}}],
+                )
+                card = self.owner.get(
+                    f"/workshop/validation/{job.pk}/card/", HTTP_ACCEPT_LANGUAGE="en"
+                ).json()
+                properties = {p["name"]: p["value"] for p in card["additionalProperty"]}
+                operation = "aggregation" if aggregate else task
+                self.assertEqual(
+                    properties, {"operation": operation, "release decision": "approved", **expected}
+                )
+                self.assertNotIn("private-", str(card))
+                if aggregate:
+                    self.assertEqual(card["name"], f"Aggregation · {job.pk}")
+
+    def test_only_owning_hospital_can_acknowledge_a_quarantine_once(self):
+        path = f"/workshop/validation/{self.job.pk}/acknowledge/"
+        self.assertEqual(self.owner.get(path).status_code, 405)
+        self.assertEqual(self.owner.post(path).status_code, 404)
+        report = approved()
+        report["decision"] = "quarantine"
+        report["sites"]["alpha"] = {"metrics": {}, "reasons": ["insufficient_reference"]}
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+
+        self.alpha.add_user(self.member)
+        self.assertEqual(self.login(self.member, "alpha.localhost").post(path).status_code, 403)
+        self.assertEqual(self.login(self.bob, "beta.localhost").post(path).status_code, 404)
+        browser = Browser(enforce_csrf_checks=True, HTTP_HOST="alpha.localhost")
+        browser.cookies = self.owner.cookies.copy()
+        self.assertEqual(browser.post(path).status_code, 403)
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.quarantine_acknowledged_at)
+
+        history = "/workshop/validation/"
+        self.assertContains(self.owner.get(history, HTTP_ACCEPT_LANGUAGE="fr"), path)
+        self.assertRedirects(self.owner.post(path), f"{history}#review-{self.job.pk}")
+        self.job.refresh_from_db()
+        first = self.job.quarantine_acknowledged_at
+        self.assertIsNotNone(first)
+        self.assertEqual(self.job.quarantine_acknowledged_by_id, self.alice.pk)
+        self.assertEqual(self.owner.post(path).status_code, 302)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.quarantine_acknowledged_at, first)
+        self.assertEqual(self.job.review, report)
+        self.assertEqual(self.job.state, ImagingJob.State.QUARANTINE)
+        page = self.owner.get(history, HTTP_ACCEPT_LANGUAGE="fr")
+        self.assertContains(page, "Quarantaine prise en charge le")
+        self.assertNotContains(page, path)
+        self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+        self.assertNotContains(self.owner.get("/workshop/etudes/"), f'value="{self.job.pk}"')
+
+    def test_ownership_transfer_before_acknowledgement_prevents_the_write(self):
+        self.job.state = ImagingJob.State.QUARANTINE
+        self.job.review = {"decision": "quarantine"}
+        self.job.save(update_fields=["state", "review"])
+
+        async def transfer_after_owner_check(request):
+            await imaging_views.require_owner(request)
+            await type(self.alpha).objects.filter(pk=self.alpha.pk).aupdate(owner=self.bob)
+
+        with patch("website.learning.require_owner", side_effect=transfer_after_owner_check):
+            response = self.owner.post(f"/workshop/validation/{self.job.pk}/acknowledge/")
+        self.assertEqual(response.status_code, 404)
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.quarantine_acknowledged_at)
+
+    def test_partial_quarantine_renders_missing_values_and_keeps_comparable_runs_separate(self):
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], approved()), 200)
+        partial = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        report = approved()
+        report["decision"] = "quarantine"
+        alpha, beta = report["sites"]["alpha"], report["sites"]["beta"]
+        for site in (alpha, beta):
+            site["reasons"] = ["insufficient_reference"]
+        report["sites"]["gamma"].update(
+            reasons=["duplicate_holdout_image"], metrics={"relative_update": 0.0}
+        )
+        del alpha["policy_digest"], alpha["metrics"]["scanner.dice.reference"]
+        beta["policy_digest"] = []
+        del beta["metrics"]["scanner.dice.candidate"]
+        self.assertEqual(reviews.decide(partial.pk, reviews.claim()["lease"], report), 200)
+
+        final = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        report = approved()
+        report["sites"]["gamma"]["policy_digest"] = "0" * 64
+        self.assertEqual(reviews.decide(final.pk, reviews.claim()["lease"], report), 200)
+        response = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(response, "Not available")
+        self.assertContains(response, "The same image file appears more than once")
+        self.assertContains(response, "<code>duplicate_holdout_image</code>", html=True)
+        rows = {(row["job"], row["site"]): row for row in response.context["rows"]}
+        self.assertIsNone(rows[partial, "alpha"]["reference"])
+        self.assertIsNone(rows[partial, "beta"]["value"])
+        for site in ("alpha", "beta"):
+            self.assertIsNone(rows[partial, site]["reference_delta"])
+            self.assertIsNone(rows[partial, site]["previous_job"])
+            self.assertIsNone(rows[partial, site]["delta"])
+            self.assertEqual(rows[final, site]["previous_job"], self.job)
+        self.assertIsNone(rows[final, "gamma"]["delta"])
+        self.assertNotContains(
+            self.login(self.bob, "beta.localhost").get("/workshop/validation/"), str(partial.pk)
+        )
 
     def test_aggregate_requires_a_study_and_counts_from_the_same_reviewed_round(self):
         seed = ImagingJob.objects.create(

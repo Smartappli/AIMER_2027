@@ -162,6 +162,33 @@ def sites_in_order(study):
     return list(study.sites.select_related("job", "tenant__parent_hospital").order_by("position"))
 
 
+def contribution_history(study, sites, tenant):
+    positions = {site.tenant_id: site.position for site in sites}
+    jobs = (
+        study.training_jobs.select_related("hospital")
+        .only(
+            "hospital__name",
+            "iteration",
+            "aggregate",
+            "state",
+            "expires",
+            "completed",
+            "total",
+            "resources",
+        )
+        .annotate(
+            has_card=Q(
+                hospital=tenant, state__in=[ImagingJob.State.DONE, ImagingJob.State.QUARANTINE]
+            )
+            & ~Q(review={})
+        )
+    )
+    rows = [(job, positions.get(job.hospital_id)) for job in jobs]
+    return sorted(
+        rows, key=lambda row: (row[0].iteration, row[0].aggregate, row[1] or 0, row[0].pk)
+    )
+
+
 def starting_model(study, sites, site):
     if study.mode != ModelStudy.Mode.SUCCESSIVE or site.position == 1:
         return study.seed
@@ -338,6 +365,7 @@ async def detail(request, pk):
         else:
             return redirect("website:study", pk=pk)
     sites = await sync_to_async(sites_in_order)(study)
+    contributions = await sync_to_async(contribution_history)(study, sites, tenant)
     mine = next((site for site in sites if site.tenant_id == tenant.pk), None)
     available = (
         mine
@@ -357,8 +385,8 @@ async def detail(request, pk):
             "form": form,
             "final": await sync_to_async(final_model)(study, sites),
             "organizer": study.seed.hospital_id == tenant.pk,
-            "can_edit": not study.cancelled and not await study.training_jobs.aexists(),
-            "aggregations": study.training_jobs.filter(aggregate=True).order_by("iteration"),
+            "can_edit": not study.cancelled and not contributions,
+            "contributions": contributions,
         },
         status=400 if form.is_bound else 200,
     )

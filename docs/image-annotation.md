@@ -4,6 +4,8 @@
 
 Use a mask to mark the pixels that belong to a region. Use one box per object to record what should be counted. You can create both annotations for the same image. Sign in to the workspace that owns the study, then open **Annotate an image** from the dashboard. Workspace owners can also open the editor from **Imaging workshop**.
 
+**Review a mask edge.** Move **Mask opacity** between 0% and 100% to inspect the image beneath an accepted mask. The yellow region proposal and the counting boxes keep their own display settings. Each new image starts at 52%. The PNG export always uses the mask pixels. [napari label layer controls](https://napari.org/stable/howtos/layers/labels.html#controls)
+
 ```mermaid
 flowchart TD
     I["Open one image on this device"]
@@ -16,6 +18,14 @@ flowchart TD
     I --> C["Draw one box per object"]
     C --> Y["Export counting boxes as YOLO text"]
 ```
+
+## Compare two masks on the same image
+
+With your image and working mask open, expand **Compare two masks** and select a second opaque grayscale PNG of the same dimensions. Check that both masks belong to the same image and orientation. The comparison uses the working mask as it would be exported and each positive grayscale pixel in the second mask. It counts foreground pixels in each mask, in both masks and in just one mask. After editing the working mask, choose **Recalculate comparison**. Opening a new image clears the comparison.
+
+For a 16-bit mask, apply the foreground rule at the original depth and save a PNG with 8-bit values 0 and 255 before opening or comparing it. Conversion to 8 bits before binarization can round small positive labels to zero.
+
+Dice equals twice the number of shared foreground pixels divided by the sum of the two foreground counts. For two masks of two pixels each with one shared pixel, Dice is 0.5. If both masks are empty, the denominator is zero and the editor shows the result as undefined. Dice measures overlap on this grid. Interpreting a disagreement requires reviewing the source image and the annotation instructions. The displayed Dice uses up to three decimals. The signs < and > distinguish a small positive overlap from zero and a near-perfect overlap from one. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
 ## Exercise with three artificial objects
 
@@ -40,7 +50,9 @@ Conversion preserves the pixel grid of the selected plane and produces an 8-bit 
 
 ## How to interpret an annotation
 
-- **Brush or connected region?** Use a brush for an irregular boundary or similarly coloured neighbouring tissue. The assisted tool compares the brightness of each pixel to the starting pixel and follows up/down/left/right neighbours. The result depends on the seed, display scaling and tolerance. Review each boundary before using it as a training label.
+The mask retains each stroke’s pixels when you switch tools or undo a later stroke. A brush or eraser can partly cover a pixel at its edge. The editor redraws the initial dab and each segment in the original order to reproduce that coverage. [W3C, pixel compositing](https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators)
+
+- **Brush or connected region?** Use a brush for an irregular boundary or similarly coloured neighbouring tissue. The assisted tool compares the brightness of each pixel to the starting pixel and follows up/down/left/right neighbours. The result depends on the seed, the brightness values in the source PNG and the tolerance. Review each boundary before using it as a training label.
 - **Keyboard** — focus the canvas with Tab, move one pixel using the arrows and press Space to paint, erase or pick a seed. In box mode, mark the first and opposite corners with Space.
 - **Counting format** — each YOLO row is `class x_center y_center width height`, normalized to the image dimensions. All boxes use class `0`; an empty file means zero annotated objects. Include this class in your dataset’s label list. Keep the image, mask and boxes in separate directories. [Prepare a training dataset](federation.md) · [Evaluate a result](model-validation.md)
 
@@ -49,3 +61,7 @@ Conversion preserves the pixel grid of the selected plane and produces an 8-bit 
 Open the same PNG, then choose **Open YOLO counting boxes** and its label file (up to 8 MiB). Each accepted row becomes one box on the current image. Check the image and filename together because the text file contains no image identifier. Import replaces all boxes in one undoable edit and preserves the mask. An empty file clears the boxes. If a row is invalid, the editor shows its line number and keeps the existing boxes.
 
 Coordinates use the Ultralytics detection format. This editor supports the single counting class `0` and keeps the original normalized coordinates of imported boxes when you export them again. [Ultralytics detection dataset format](https://docs.ultralytics.com/datasets/detect/#ultralytics-yolo-format)
+
+## Correct one counting box
+
+Enter the box number in export order, starting at 1. The selected box has a dashed black and white outline, drawn over any overlapping boxes. Choose **Remove selected box** to remove that row. **Undo last edit** restores it at its original position. The other boxes keep their coordinates and order. The mask is edited separately. CVAT also provides a remove action for individual objects in its sidebar. [CVAT objects sidebar](https://docs.cvat.ai/docs/annotation/annotation-editor/objects-sidebar/)

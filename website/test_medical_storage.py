@@ -238,8 +238,11 @@ class MedicalRecordsTests(HospitalFixtures):
             HTTP_AUTHORIZATION="AIMER-Object " + put,
         )
         self.assertEqual(response.status_code, 204)
+        self.assertIn("no-store", response["Cache-Control"].split(", "))
         kwargs = {"HTTP_AUTHORIZATION": "AIMER-Object " + grant("get_object")}
         response = browser.get(path, **kwargs)
+        self.assertTrue(response.streaming)
+        self.assertIn("no-store", response["Cache-Control"].split(", "))
 
         async def collect():
             return b"".join([part async for part in cast(StreamingHttpResponse, response)])

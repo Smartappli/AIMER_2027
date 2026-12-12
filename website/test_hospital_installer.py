@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import re
 import secrets
 import tempfile
 import threading
@@ -145,9 +146,27 @@ class InstallerTests(SimpleTestCase):
         self.assertEqual(
             install_hospital.workshop_url(config), "https://north.hospital.example/workshop/"
         )
+        ingress = (self.state / "ingress.nginx.conf.example").read_text()
         self.assertIn(
-            "north.hospital.example", (self.state / "ingress.nginx.conf.example").read_text()
+            "server_name hospital.example north.hospital.example *.north.hospital.example;", ingress
         )
+        log_format = re.search(r"^log_format (\S+) ([^;]+);", ingress, re.MULTILINE)
+        assert log_format is not None, "Missing access-log format in generated configuration"
+        format_name, log_fields = log_format.groups()
+        self.assertEqual(format_name, "aimer_north.hospital.example")
+        self.assertEqual(
+            set(re.findall(r"\$(\w+)", log_fields)),
+            {
+                "time_iso8601",
+                "request_id",
+                "request_method",
+                "status",
+                "body_bytes_sent",
+                "request_time",
+            },
+        )
+        self.assertIn(f"access_log /var/log/nginx/aimer-access.log {format_name};", ingress)
+        self.assertEqual(ingress.count("access_log "), 1)
         self.assertEqual((self.state / "trust/ca.pem").read_bytes(), args.ca_file.read_bytes())
         (self.state / "compose.local.yaml").write_text("services: {}\n")
         with patch("subprocess.run") as run:

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'website/portal.css' %}">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">{% translate "Skip to main content" %}</a>
     <header class="topbar">
         <div class="topbar-inner">
             <div class="workspace-identity">
@@ -21,7 +22,10 @@
                 <label for="site-language">{% translate "Langue" %}</label>
                 <select id="site-language" name="language">
                     {% get_available_languages as languages %}
-                    {% for code, name in languages %}<option value="{{ code }}" {% if code == LANGUAGE_CODE %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                    {% get_language_info_list for languages as language_options %}
+                    {% for language in language_options %}
+                        <option value="{{ language.code }}" lang="{{ language.code }}" {% if language.code == LANGUAGE_CODE %}selected{% endif %}>{{ language.name_local }}</option>
+                    {% endfor %}
                 </select>
                 <button class="quiet" type="submit">{% translate "Appliquer" %}</button>
             </form>
@@ -37,7 +41,7 @@
             {% endif %}
         </div>
     </header>
-    <main>
+    <main id="main-content" tabindex="-1">
         {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
         {% block content %}{% endblock %}
     </main>

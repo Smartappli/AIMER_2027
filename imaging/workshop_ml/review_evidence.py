@@ -2,9 +2,21 @@
 
 import re
 import sys
-from collections import Counter
+from collections import defaultdict
+from typing import NamedTuple
 
 DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference|candidate)")
+
+
+def training_fields(task, *, aggregate):
+    """Names of job settings used for local training in this operation."""
+    if aggregate:
+        return ()
+    if task in {"segment", "federated"}:
+        return ("epochs", "encoder", "decoder")
+    if task == "train_counter":
+        return ("epochs",)
+    return ()
 
 
 def valid_warnings(warnings, required_metrics):
@@ -16,16 +28,34 @@ def valid_warnings(warnings, required_metrics):
     )
 
 
+class HoldoutVote(NamedTuple):
+    code: str
+    sites: list[str]
+
+    @property
+    def metric(self):
+        return self.code.removeprefix("three_sites.")
+
+    @property
+    def quorum(self):
+        return 3 if self.code.startswith("three_sites.") else 2
+
+    @property
+    def confirmed(self):
+        return len(self.sites) >= self.quorum
+
+
+def holdout_votes(sites):
+    """Count each site's recorded warning once per rule for this candidate."""
+    voters: dict[str, list[str]] = defaultdict(list)
+    for site, entry in sorted(sites.items()):
+        for code in set(entry.get("holdout_warnings", ())):
+            voters[code].append(site)
+    return [HoldoutVote(code, voters[code]) for code in sorted(voters)]
+
+
 def corroborated_metrics(sites):
-    # Each independently enrolled hospital has one vote per metric and candidate.
-    votes = Counter(
-        metric for entry in sites.values() for metric in set(entry.get("holdout_warnings", ()))
-    )
-    return {
-        vote
-        for vote, hospitals in votes.items()
-        if hospitals >= (3 if vote.startswith("three_sites.") else 2)
-    }
+    return {vote.code for vote in holdout_votes(sites) if vote.confirmed}
 
 
 def record_corroboration(sites):
@@ -41,6 +71,10 @@ def release_decision(sites):
     if any(site["reasons"] for site in sites.values()) or corroborated_metrics(sites):
         return "quarantine"
     return "approved"
+
+
+def valid_sha256(digest):
+    return isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest) is not None
 
 
 def valid_site(entry, required_metrics):
@@ -70,12 +104,7 @@ def valid_site(entry, required_metrics):
             isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", s)
             for s in entry["reasons"]
         )
-    digest = entry.get("policy_digest")
-    if (
-        not isinstance(digest, str)
-        or not re.fullmatch("[0-9a-f]{64}", digest)
-        or "relative_update" not in measures
-    ):
+    if not valid_sha256(entry.get("policy_digest")) or "relative_update" not in measures:
         return False
     return bool(devices) and all(
         f"{device}.{metric}.{kind}" in measures

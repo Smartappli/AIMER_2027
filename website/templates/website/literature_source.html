@@ -1,0 +1,49 @@
+{% load i18n evidence_i18n %}
+<section>
+    <h2>{% if source.source == "arxiv" %}arXiv{% elif source.source == "pubmed" %}PubMed{% elif source.source == "europepmc" %}Europe PMC{% elif source.source == "doaj" %}DOAJ{% elif source.source == "openalex" %}OpenAlex{% else %}{{ source.source }}{% endif %}</h2>
+    {% if source.status == "ok" %}
+        <p>{% translate "Publications displayed" %} · {{ source.publications|length }}{% if source.limit %} · {% translate "Limit per source" %} · {{ source.limit }}{% endif %}</p>
+        {% if source.publications %}
+            <ul>{% for paper in source.publications %}<li>
+                {% if source.source == "arxiv" and paper.first_submitted %}
+                    <a href="{{ paper.revision_url|default:paper.url }}">{{ paper.title }}{% if paper.revision %} · {{ paper.revision }}{% endif %}</a>
+                    · {% translate "First submitted" %} {{ paper.first_submitted }}{% if paper.updated and paper.updated != paper.first_submitted %} · {% translate "Last revision" %} {{ paper.updated }}{% endif %}
+                {% else %}
+                    <a href="{{ paper.url }}">{{ paper.title }}</a>{% if paper.published %} · {{ paper.published }}{% endif %}
+                {% endif %}
+                {% if paper.editorial_status == "journal_article" %} · {% translate "Journal article" %}
+                {% elif paper.editorial_status == "doaj_indexed" %} · {% translate "Article indexed in DOAJ" %}
+                {% elif paper.editorial_status == "retracted" %} · <strong>{% translate "Retracted publication" %}</strong>{% endif %}
+            </li>{% endfor %}</ul>
+            {% with download=source|citation_download %}
+                {% if download %}<p><a download="aimer-{{ source.source }}.json" href="{{ download }}">{% translate "Download these references (CSL-JSON)" %}</a></p>{% endif %}
+            {% endwith %}
+        {% else %}<p>{% translate "There are no publications to show in this selection." %}</p>{% endif %}
+    {% elif source.status == "local_only" %}<p>{% translate "These keywords were searched only in the local catalogue." %}</p>
+    {% elif source.status == "busy" %}<p>{% translate "Another search is using this source. Try again shortly." %}</p>
+    {% else %}<p>{% translate "This literature source is temporarily unavailable." %}</p>{% endif %}
+    {% if source.status != "local_only" and source.attempts %}
+        <details>
+            <summary>{% translate "Search strategy" %}</summary>
+            <ol>
+                {% for attempt in source.attempts %}
+                    <li>
+                        <strong>{% if attempt.strategy == "precise" %}{% translate "Initial search" %}{% elif attempt.strategy == "broadened" %}{% translate "Broadened search" %}{% endif %}</strong>
+                        {% if attempt.query %}<p><code>{{ attempt.query }}</code></p>{% endif %}
+                        {% if attempt.filters %}
+                            <p>{% translate "Provider filters" %}</p>
+                            <ul>{% for term in attempt.filters %}<li><code>{{ term }}</code></li>{% endfor %}</ul>
+                        {% endif %}
+                        {% if attempt.status == "ok" %}
+                            {% if attempt.count != None %}<p>{% translate "Publications retained" %} · {{ attempt.count }}</p>{% endif %}
+                            {% if source.source == "pubmed" and attempt.query and not attempt.filters %}
+                                <a href="https://pubmed.ncbi.nlm.nih.gov/?term={{ attempt.query|urlencode:'' }}" rel="noreferrer">{% translate "Continue this search in PubMed" %}</a>
+                            {% endif %}
+                        {% elif attempt.status == "busy" %}<p>{% translate "Skipped because the source was busy." %}</p>
+                        {% elif attempt.status == "unavailable" %}<p>{% translate "No response was available for this search." %}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </details>
+    {% endif %}
+</section>

@@ -22,7 +22,13 @@ Het gekozen leesperspectief bepaalt de vervolgvraag en welk veld uit de studie w
 | Studies zoeken | De lokale zoekfunctie gebruikt de volledige onderzoeksvraag. PubMed zoekt goedgekeurde termen in titels en samenvattingen, arXiv in samenvattingen. Bij nul resultaten kan elke agent de opdracht één keer verruimen. Privébronnen hebben een eigen zoekfunctie met toegangscontrole. |
 | Kandidaten vergelijken | De optionele lokale generator vergelijkt de aangeleverde publieke records voor de gekozen taak. De server verifieert de geciteerde ID’s. Alleen een model met een beoordeelde, modelspecifieke studie kan in de selectie komen. De server controleert of het opgegeven annotatietype bij de taak past. Hij zoekt de onderwerptermen in de titel, de beschrijving van de annotaties en die van de populatie samen. Een term kan dus alleen in de annotatie voorkomen. Controleer op de studiekaart of de populatie past bij uw vraag en welke annotaties de onderzoekers gebruikten. Ook zonder passende studie kan de zoekopdracht literatuur opleveren. |
 
-Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingeschakelde zoekdienst tijdens uw zoekopdracht vindt, verschijnt in het antwoord. De afzonderlijke literatuurmonitor bouwt de gedeelde leeslijst op aan de hand van zijn ingestelde onderwerpen. Het kan een aanbeveling pas onderbouwen nadat de koppeling tussen studie en model is beoordeeld. Zeven beoordeelde model-studiecombinaties omvatten vier modellen. De selectie helpt onderzoekers modellen te kiezen voor een vergelijking. De volgorde voorspelt de prestaties in een nieuw cohort niet.
+Voor alle perspectieven gelden dezelfde bewijsregels. Een artikel dat een ingeschakelde zoekdienst tijdens uw zoekopdracht vindt, verschijnt in het antwoord. De afzonderlijke literatuurmonitor bouwt de gedeelde leeslijst op aan de hand van zijn ingestelde onderwerpen. Het kan een aanbeveling pas onderbouwen nadat de koppeling tussen studie en model is beoordeeld. Het register bevat acht beoordeelde model-studiecombinaties voor vier modellen uit vijf publicaties. De selectie helpt onderzoekers modellen te kiezen voor een vergelijking. De volgorde voorspelt de prestaties in een nieuw cohort niet.
+
+### Resultaten van openbare zoekopdrachten lezen
+
+Open **Zoekstrategie** onder een bron om de eerste zoekexpressie, een eventuele verbreding, de filters van de bron en de uitkomst per poging te bekijken. Een antwoord kan uit de cache komen. Bij een lege selectie heeft het portaal voor die poging geen records om te tonen. Als de bron bezet was of er geen antwoord beschikbaar was, is het aantal resultaten onbekend. Na een geslaagde PubMed-zoekopdracht opent **Deze zoekopdracht voortzetten in PubMed** de vastgelegde openbare expressie via de door PubMed beschreven zoek-URL. [PubMed Help, permanente zoeklink](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Elke zoekpoging vraagt maximaal vier records bij de bron op. Controle van metadata en verwijdering van duplicaten kunnen de selectie verkleinen. Het getoonde aantal beschrijft de selectie van het portaal. De exacte zoekexpressie per bron tonen sluit aan bij PRISMA-S-item 8. Voor een systematische zoekactie adviseert PRISMA-S-item 15 het totale aantal gevonden records per bron te verzamelen. De arXiv-API onderscheidt het totale aantal treffers van het aantal records op de geretourneerde pagina. [PRISMA-S, items 8 en 15](https://doi.org/10.1186/s13643-020-01542-z) · [arXiv API User’s Manual, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
 
 ### Resultaten uit dezelfde studie vergelijken
 
@@ -34,6 +40,14 @@ Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de ver
 
 ### Beeldgegevens lokaal in kaart brengen
 
+Kies voor een eerste test **Een fictief invoerprofiel downloaden (JSON)**. Voeg het bestand toe en controleer het voor segmentatie. Het verslag toont één masker voor twee trainingsbeelden. Omdat de validatiecasus geen pseudoniem heeft, kan de overlap met de trainingsgroep niet worden beoordeeld.
+
+De dekking geeft aan hoeveel van de geanalyseerde beelden de verwachte annotatie hebben. Bij het tellen gaat het om beelden met objectannotaties. Bij versie 2 hebben de afmetingen en de dekking betrekking op de trainingsbeelden. Verschillende formaten, verkeerd uitgelijnde segmentatiemaskers en ontbrekende annotaties kunnen tegelijk worden gemeld.
+
+Kies **Profiel controleren zonder te zoeken** voordat u zoektekst invoert. Het overzicht verschijnt op het portaal en uw keuzes blijven behouden. Selecteer het profiel opnieuw en voer eventuele zoekwoorden of de modelnaam opnieuw in. Als er een privékennisbank is geselecteerd, voert u de privévraag in en kiest u **Zoeken**.
+
+Het formulier accepteert één geaggregeerd JSON-profiel van versie 1 of 2 en maximaal 4.096 bytes. Bij een geweigerd bestand staat de uitleg naast de bestandskiezer. Uw geldige keuzes blijven geselecteerd terwijl u het bestand vervangt.
+
 Maak lokaal een manifest met een `cases`-lijst. Geef per casus een relatief `image`-pad op en eventueel een `mask`, een `label` voor het hele beeld of een `planes`-lijst met referentiekaders in het [formaat van de telbenchmark](benchmark.md#evaluate-a-private-dataset). Voer de opdracht uit in de beeldvormingsomgeving en voeg het JSON-resultaat toe aan het catalogusformulier.
 
 ```sh
@@ -41,6 +55,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 ```
 
 De profiler meet lokaal het aantal beelden, het formaat, de spreiding van breedte, hoogte en aantal coupes, de annotatiedekking en de uitlijning van beeld en masker. Hij gebruikt dezelfde beeldlezers en uitlijningscontrole als de segmentatietraining. Alleen het vastgelegde schema en numerieke totalen worden geaccepteerd. Het portaal stuurt de uit het profiel afgeleide annotatiecategorie en de beoordelingsstatus naar de catalogus. Als het profiel precies één formaat bevat, stuurt het portaal dat formaat mee. Bij meerdere formaten behoudt het de formaatkeuze uit het formulier. Bij gemengde formaten, ontbrekende referentielabels of verkeerd uitgelijnde maskers vraagt het systeem eerst om de gegevens te controleren. Klassenamen, paden, pixels en DICOM-identificatiecodes blijven lokaal. De juistheid van labels en de onafhankelijkheid van cohorten vragen een afzonderlijke beoordeling.
+
+#### Patiëntgroepen vergelijken vóór de modellering
+
+Gebruik voor elke partitie een afzonderlijk manifest. Geef per geval in het veld `patient` een lokaal pseudoniem als tekst op. Gebruik in alle vergeleken bestanden hetzelfde pseudoniem voor dezelfde persoon. Geef een van beide optionele manifesten op of beide.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+De formaten en annotaties in het profiel hebben betrekking op de trainingsbeelden. Het rapport van versie 2 vermeldt per opgegeven partitie het aantal gevallen, het aantal unieke opgegeven pseudoniemen en het aantal gevallen zonder pseudoniem. Voor elk paar partities telt het rapport de gedeelde pseudoniemen. De catalogus toont deze totalen lokaal. Profielen van versie 1 blijven leesbaar.
+
+Twee trainingsbeelden en één testbeeld van patiënt `A` leveren bijvoorbeeld één gedeeld pseudoniem op. Bij een leeg of ontbrekend pseudoniem kan de overlap voor dat geval niet worden beoordeeld. De vergelijking is hoofdlettergevoelig en negeert witruimte aan het begin en het einde. Verschillende pseudoniemen voor dezelfde persoon kunnen overlap verhullen. De controle vergelijkt de opgegeven gegevens. Het studieprotocol bepaalt de indeling en hoe de onafhankelijkheid van de cohorten wordt beoordeeld. CLAIM vraagt te beschrijven op welk niveau de partities gescheiden zijn. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
@@ -98,9 +124,17 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Persoonlijke, groeps- en gedeelde kennisbanken
 
+Als een wijziging wordt geweigerd, blijft het instellingenpaneel open. Ga via de links in het foutenoverzicht naar de betreffende velden, verbeter ze en sla opnieuw op. De eerder opgeslagen toegangsrechten blijven gelden tijdens de correctie.
+
+Kies bij **Onderzoeksbronnen** een formaat en klik op **Bronnen filteren** om de huidige teksten of PDF-edities te bekijken. Elke pagina toont maximaal 20 bronnen op titel. Bij gelijke titels bepaalt de document-ID de volgorde. De links naar de vorige en volgende pagina behouden het gekozen formaat. De lijst gebruikt titels, identificatienummers en PDF-versienummers. Stuur privévragen afzonderlijk via het zoekformulier. Het GOV.UK Design System beveelt links naar de vorige en volgende pagina aan voor het doorlopen van een reeks pagina’s. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Meld u aan op het subdomein van uw ziekenhuis of team en open **Wetenschappelijke catalogus → Kennisbanken van de werkruimte**. Elk lid kan een kennisbank aanmaken met de zichtbaarheid **Persoonlijk** of **Groep**. Alleen de maker heeft toegang tot een persoonlijke kennisbank. Voor een groepskennisbank kiest de maker lezers uit de actieve leden van de werkruimte. Alleen de huidige eigenaar kan een kennisbank voor de **Hele werkruimte** aanmaken en beheren. Alle leden kunnen die lezen. Wie bij twee ziekenhuizen hoort, heeft in elk ziekenhuis eigen kennisbanken en toegangsrechten.
 
 U kunt ook een PDF met doorzoekbare tekst (tot 24 MiB) uploaden naar een kennisbank van de werkruimte. Vervanging maakt een nieuwe versie aan. Zoekopdrachten gebruiken de huidige versie. Elke geciteerde zin verwijst naar de pagina in het versleutelde origineel. Eerdere citaten blijven hun oorspronkelijke versie openen zolang de lezer toegang heeft.
+
+Klik naast een PDF-citaat op **Versiegegevens** om te zien of de geciteerde versie actueel of vervangen is. De versiegeschiedenis verwijst naar de beschikbare versies van die PDF in dezelfde kennisbank. Elke versie behoudt haar eigen link naar de geciteerde pagina en haar SHA-256-hash. Het overzicht gebruikt documentmetadata en laadt geen andere PDF’s. Deze aanpak past de W3C-aanbevelingen voor versieaanduidingen en versiegeschiedenis toe op bronnen in besloten werkruimten. [W3C-aanbeveling 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C-aanbeveling 8](https://www.w3.org/TR/dwbp/#VersionHistory)
+
+Wilt u een fragment uit de bronbeschrijving citeren, kopieer dan het adres van **Passage 2** via het linkmenu van de browser. Het fragment verwijst naar de passage in de geopende versie. Bij een PDF opent **PDF-pagina 5** de fysieke pagina die bij de extractie is vastgelegd. De eerste fysieke pagina telt als pagina 1. Bij ontbrekende paginagegevens verschijnt **PDF-pagina niet beschikbaar** en blijft de link naar de uitgelezen passage beschikbaar. Voor het openen van de gekopieerde link is toegang tot de kennisbank vereist. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
 
 Voor een gegenereerde synthese binnen een kennisbank stelt u `WORKSPACE_SYNTHESIS_URL` in op de Ollama-server van de instelling en `WORKSPACE_SYNTHESIS_MODEL` op een model dat daar is geïnstalleerd. Het portaal gebruikt passages die de lezer mag openen. Met de standaardinstellingen of als het model niet beschikbaar is, toont het de geselecteerde zinnen met hun bron.
 
@@ -114,6 +148,8 @@ Groepslezers kunnen de kennisbank doorzoeken en geciteerde bronnen openen. De ma
 Schakel semantisch zoeken in privébronnen afzonderlijk in met `WORKSPACE_EMBEDDING_URL` op het portaal. Gebruik het interne adres van de institutionele Ollama-server waarop `bge-m3:567m` is geïnstalleerd. Pas de migraties toe en voer in het portaal `python manage.py sync_workspace_knowledge` uit om bestaande bronnen te indexeren en openstaande bewerkingen te hervatten. Bij een leeg adres blijven zoeken op woorden in PostgreSQL en op trigrammen in Qdrant actief. Bij uitval van Qdrant kan PostgreSQL nog steeds woordtreffers leveren.
 
 Qdrant bewaart ondoorzichtige bron- en passage-ID’s, toegangsbereiken, met een sleutel afgeleide sparse trigramvectoren en, indien ingeschakeld, dichte BGE-M3-vectoren met coördinaten die per kennisbank worden getransformeerd. Bescherm de indexen als vertrouwelijke afgeleide gegevens. Gebruik bij herstel bij elkaar horende back-ups van de database, het sleutelregister en de vectoren. [Zoeken met toegangscontrole](../../website/workspace_search.py) · [Isolatie- en hersteltests met drie ziekenhuizen](../../website/test_workspace_knowledge.py)
+
+In de bronnenlijst opent **Bron intrekken** een bevestigingspagina met de kennisbank en de titel. U trekt de geselecteerde tekstbron in of alle edities van de gekozen PDF-reeks in die kennisbank. Links naar de betrokken bronpagina’s, passages en PDF’s werken daarna niet meer. Kies **Annuleren** om met hetzelfde formaatfilter naar de vorige lijstpagina terug te keren of **Intrekking bevestigen** om door te gaan. Het portaal controleert de beheerrechten opnieuw bij de bevestiging. Deze stap volgt de W3C-richtlijn voor het verwijderen van opgeslagen gegevens. [WCAG 2.2, criterium 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 <a id="how-retrieval-works"></a>
 
@@ -175,6 +211,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Een geblindeerde vergelijking en een benchmark vereisen alle gevraagde zoekmethoden. Bij uitval van Qdrant tijdens een thematische zoekopdracht maakt de dienst geen onvolledige vergelijking onder de naam van de volledige methode aan. Controleer de trace afzonderlijk in het geconfigureerde Langfuse-project. [Sporenconfiguratie](observabilite.md#langfuse-traces)
 
+### De getoonde referenties exporteren
+
+Met **Deze referenties downloaden (CSL-JSON)** slaat u de getoonde records van één openbare bron op. Importeer het bestand in een referentiebeheerder zoals Zotero. Het behoudt de precisie van datums, aangeleverde DOI’s, PubMed-identificaties en gemelde intrekkingen. Ontbrekende auteurs en datums worden weggelaten. Het bestand gebruikt het al getoonde antwoord en werkt ook zonder JavaScript. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv vermeldt de eerste indiening en de datum van de opgehaalde versie afzonderlijk. Als de bron een versie noemt, verwijzen het portaal en de export naar die versie. De export gebruikt de datum van de eerste indiening. Bij oudere antwoorden met een onduidelijke datum laat de export die datum weg. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Beveiliging van invoer en uitvoer
@@ -187,7 +229,9 @@ Alleen woordgroepen die volledig uit goedgekeurde wetenschappelijke termen besta
 
 ## Onderbouwing uit studies
 
-Open **Onderzoeksbewijs** onder een publicatie om de annotaties, populatie, gemelde meetwaarden en externe validatie voor precies dat model en die studie te bekijken. Elke bevinding verwijst naar een korte bronpassage, publicatieversie en PDF-pagina. De eerste editie bevat zeven beoordeelde model-studiecombinaties uit vijf artikelen, met afzonderlijke resultaten per model en dataset. Het portaal vermeldt wanneer een relatie nog niet is beoordeeld of een veld ontbreekt. Een test op een ongeziene dataset onderbouwt alleen wat de bron voor die dataset beschrijft.
+Open **Onderzoeksbewijs** onder een publicatie om de annotaties, populatie, gemelde meetwaarden en externe validatie voor precies dat model en die studie te bekijken. Elke bevinding verwijst naar een korte bronpassage, publicatieversie en PDF-pagina. Resultaten staan per model en per dataset vermeld. Het portaal vermeldt wanneer een relatie nog niet is beoordeeld of een veld ontbreekt. Een test op een ongeziene dataset onderbouwt alleen wat de bron voor die dataset beschrijft.
+
+Open de beoordeelde studiekaart in de wetenschappelijke catalogus en volg de downloadlink. Het UTF-8-JSON-bestand bevat de Engelse bevindingen uit het register, de status van ontbrekende velden en de geciteerde passages met hun pagina’s. De meetwaarden behouden de precisie van de gepubliceerde tabel. De SHA-256-waarde in het downloadadres identificeert de export. De waarde `pdf_sha256` in het bestand identificeert de bron-pdf. Bewaar het bestand bij het onderzoeksprotocol om de citaten ook na een catalogusupdate te kunnen terugvinden.
 
 Voeg voor een nieuwe studie de publicatieversie, paginaverwijzingen, korte bronpassages, het exacte catalogusmodel, de studie-ID en de vier velden toe aan `imaging/evidence/study-cards.json`. Gebruik `null` voor gegevens die ontbreken in de beoordeelde passages. Bouw de catalogus opnieuw met `python -m workshop_ml.catalog` in de kennisomgeving. PostgreSQL koppelt de kaart aan het model en de publicatie en neemt haar op in de catalogushash. De CVC-ColonDB-kaarten verwijzen bijvoorbeeld naar verschillende rijen voor U-Net en U-Net++. [PraNet, tabel 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 
@@ -198,6 +242,12 @@ Voeg voor een nieuwe studie de publicatieversie, paginaverwijzingen, korte bronp
 Open als beheerder **Geblindeerde beoordelingen van aanbevelingen** in Django, kies **Toevoegen**, vul onderzoekstermen en een taak in en selecteer drie verschillende ziekenhuizen. Het panel legt in één PostgreSQL-momentopname per methode maximaal drie kandidaten vast. De ene lijst gebruikt lokaal tekst- en vectorzoeken, de andere combineert zoeken in de graaf met de beoordeling van studieonderbouwing. Het panel bewaart de broneditie en beide lijsten. Live gevonden artikelen en rangschikkingen van de optionele generator blijven buiten deze vergelijking.
 
 Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblindeerde beoordelingen van aanbevelingen**. Elk ziekenhuis ziet A en B in een vaste, willekeurig gekozen volgorde. Over de drie toewijzingen komen beide volgorden voor. Beoordelaars zien modelnamen, studies en passages. Ze geven de relevantie en onderbouwing elk een score van 1 tot 5. Per panel mag elk ziekenhuis en elke beoordelaar één keer indienen. Na de derde inzending zien de deelnemende ziekenhuizen de methoden en de gemiddelde scores. Die scores geven het oordeel van de beoordelaars over de aanbevelingen weer.
+
+Filter de uitnodigingen van uw ziekenhuis op status en doel. **Open voor beoordeling** toont de dossiers waarvoor uw ziekenhuis nog moet stemmen. Na indiening geeft **In afwachting van de andere ziekenhuizen** aan dat de stemming nog loopt. Bij de status **Resultaten beschikbaar** kunt u de vraag openen voor de gemiddelden, het doel, de openingsdatum van de beoordeling en de bronversie die toen is vastgelegd. Zo ziet u al in de uitnodigingenlijst welke actie mogelijk is. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
+Kies na de derde stem **Gemiddelde scores downloaden (CSV)**. Het bestand `aimer-evaluation-<UUID>.csv` bevat één rij per methode. `panel_id` identificeert de beoordeling, `method` bevat de vaste code `hybrid` of `multiagent` en `hospitals` vermeldt het aantal ingediende stembiljetten (3). `mean_relevance` en `mean_evidence` bevatten de gemiddelde scores voor relevantie en onderbouwing op een schaal van 1 tot 5, afgerond op twee decimalen. Alle ziekenhuizen ontvangen dezelfde UTF-8-gegevens met komma’s tussen kolommen en een decimale punt. De vrije vraagtekst, identiteiten en individuele scores blijven in het portaal om de overdracht tot de samengevoegde resultaten te beperken. De kopregel en rijen volgen het gedocumenteerde CSV-formaat. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
+Kopieer `panel_id` uit het bestand naar **Beoordelings-ID (UUID)** in de uitnodigingenlijst en pas de filters toe. Een uitgenodigd ziekenhuis ziet de link naar zijn eigen stembiljet. De beoordelings-ID werkt samen met de filters voor status en doel. Alle drie de ziekenhuizen gebruiken dezelfde UUID voor deze beoordeling. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
 <a id="import-a-licensed-athena-dump"></a>
 

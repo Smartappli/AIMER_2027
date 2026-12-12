@@ -366,7 +366,16 @@ class GuideRoutingTests(unittest.TestCase):
         self.assertEqual(result["catalog_status"], "ok")
         self.assertEqual(
             result["literature"],
-            [{"source": "arxiv", "status": "unavailable", "publications": []}, pubmed],
+            [
+                {
+                    "source": "arxiv",
+                    "status": "unavailable",
+                    "publications": [],
+                    "limit": 4,
+                    "attempts": [],
+                },
+                pubmed,
+            ],
         )
         for search in (local, arxiv, live):
             search.assert_awaited_once()

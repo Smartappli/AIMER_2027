@@ -6,6 +6,8 @@ import time
 from contextlib import contextmanager
 from importlib.metadata import version
 
+from .review_evidence import training_fields
+
 LOG = logging.getLogger(__name__)
 
 
@@ -96,8 +98,11 @@ def worker_experiment(job, resources=None):
     tenant = job.get("tenant_id")
     name = f"aimer/tenant-{tenant}" if type(tenant) is int and tenant > 0 else None
     params = {"task": job["task"], "device": job.get("device", "cpu")}
-    if job["task"] in {"segment", "federated"}:
-        params.update({k: job[k] for k in ("encoder", "decoder", "epochs")})
+    aggregate = bool(job.get("contributions"))
+    params["operation"] = "aggregation" if aggregate else job["task"]
+    for field in training_fields(job["task"], aggregate=aggregate):
+        if field in job:
+            params[field] = job[field]
     return experiment(
         name,
         params,

@@ -150,6 +150,59 @@ msgstr "Geen taken gestart."
 msgid "Lancer un traitement"
 msgstr "Een taak starten"
 
+msgid "Job archive"
+msgstr "Taakgeschiedenis"
+
+msgid "Job status"
+msgstr "Taakstatus"
+
+msgid "All statuses"
+msgstr "Alle statussen"
+
+msgid "All tasks"
+msgstr "Alle taken"
+
+msgid "Job identifier (UUID)"
+msgstr "Taakidentificatie (UUID)"
+
+msgid "Filter jobs"
+msgstr "Taken filteren"
+
+msgid "Job outputs"
+msgstr "Taakresultaten"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validatiekaart (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Geen taken voldoen aan de zoekcriteria."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Pagina %(number)s van %(total)s"
+
+msgid "First submitted"
+msgstr "Eerste indiening"
+
+msgid "Last revision"
+msgstr "Laatste herziening"
+
+msgid "Download these references (CSL-JSON)"
+msgstr "Deze referenties downloaden (CSL-JSON)"
+
+msgid "Acknowledge quarantine"
+msgstr "Quarantaine in behandeling nemen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantaine in behandeling genomen op %(date)s."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Bespreek de vastgelegde redenen met de betrokken instellingen. Dien het gecorrigeerde model in voor een nieuwe onafhankelijke beoordeling."
+
+msgid "Read validation report"
+msgstr "Validatieverslag lezen"
+
 msgid "Traitement"
 msgstr "Taak"
 
@@ -603,8 +656,26 @@ msgstr "Validatiegeschiedenis"
 msgid "Reading the results"
 msgstr "Resultaten interpreteren"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Hogere Dice en sensitiviteit zijn beter. Een lagere gemiddelde absolute fout (MAE) is beter. Verschillen gelden voor hetzelfde modelprofiel, ziekenhuis, apparaat en validatiebeleid."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Hogere waarden voor Dice en recall en een lagere gemiddelde absolute fout (MAE) wijzen op betere prestaties. De aanmaaktijd van de taak bepaalt de volgorde. De vergelijking gebruikt de voorafgaande run met een kandidaatwaarde voor hetzelfde profiel, ziekenhuis, apparaat, dezelfde metriek en hetzelfde validatiebeleid."
+
+msgid "Job created"
+msgstr "Taak aangemaakt"
+
+msgid "Review decision recorded"
+msgstr "Beoordelingsbesluit vastgelegd"
+
+msgid "Not available"
+msgstr "Niet beschikbaar"
+
+msgid "Candidate minus reference"
+msgstr "Kandidaat min referentie"
+
+msgid "Candidate minus previous candidate"
+msgstr "Kandidaat min vorige kandidaat"
+
+msgid "Previous run"
+msgstr "Vorige run"
 
 msgid "Device"
 msgstr "Apparaat"
@@ -784,6 +855,9 @@ msgstr "Beoordeel elke aanbeveling van 1 (zwak) tot 5 (sterk) op relevantie voor
 msgid "Recommendation"
 msgstr "Aanbeveling"
 
+msgid "Download mean scores (CSV)"
+msgstr "Gemiddelde scores downloaden (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Gemiddelde scores van drie ziekenhuizen"
 
@@ -945,6 +1019,21 @@ msgstr "Lezers van de groep"
 msgid "Select readers only for a group knowledge base."
 msgstr "Selecteer alleen lezers voor een groepskennisbank."
 
+msgid "Source format"
+msgstr "Bronformaat"
+
+msgid "All formats"
+msgstr "Alle formaten"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Filter sources"
+msgstr "Bronnen filteren"
+
+msgid "No sources match this format."
+msgstr "Er zijn geen bronnen in dit formaat."
+
 msgid "Source title"
 msgstr "Titel van de bron"
 
@@ -983,6 +1072,15 @@ msgstr "Deze kennisbank doorzoeken"
 
 msgid "Research sources"
 msgstr "Onderzoeksbronnen"
+
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "Alle versies in deze reeks worden uit deze kennisbank ingetrokken. Links naar deze versies en hun passages werken daarna niet meer."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "Deze bron wordt uit deze kennisbank ingetrokken. Links naar de bron en haar passages werken daarna niet meer."
+
+msgid "Confirm withdrawal"
+msgstr "Intrekking bevestigen"
 
 msgid "Withdraw source"
 msgstr "Bron intrekken"
@@ -1258,6 +1356,9 @@ msgstr "Een deel van het masker wissen"
 msgid "Box one object for counting"
 msgstr "Eén te tellen object omkaderen"
 
+msgid "Mask opacity"
+msgstr "Dekking van het masker"
+
 msgid "Brush diameter in image pixels"
 msgstr "Penseeldiameter in beeldpixels"
 
@@ -1422,8 +1523,32 @@ msgstr "Modelnaam in de publicatie"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tabel %(table)s, pagina %(page)s"
 
+msgid "Box number in export order"
+msgstr "Kadernummer in de exportvolgorde"
+
+msgid "Remove selected box"
+msgstr "Geselecteerd kader verwijderen"
+
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-telkaders openen"
+
+msgid "Select the files again before submitting."
+msgstr "Selecteer de bestanden opnieuw voordat u ze verstuurt."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Kies voor elk beeld één binair masker. Gebruik dezelfde bestandsnaam vóór de extensie, bijvoorbeeld scan.dcm en scan.png. U kunt maximaal 64 paren uploaden."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Upload maximaal 64 beelden. Het tellen gebruikt de detectiegewichten van de instelling en wordt op de CPU uitgevoerd."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "Upload voor segmentatie 1 tot 64 beelden met één bijpassend masker per beeld."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "Upload voor het tellen 1 tot 64 beelden zonder maskers."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "De federatieve training gebruikt de encoder resnet18 en de decoder unet. De beelden en maskers van de studie blijven op de rekennode van de instelling."
 
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Ongeldig YOLO-kader voor klasse 0 op regel"
@@ -1433,3 +1558,287 @@ msgstr "Het YOLO-labelbestand mag maximaal 8 MiB groot zijn."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "De nog niet geëxporteerde telkaders vervangen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Gecontroleerde studiekaart downloaden (JSON, Engels)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patiënten in meerdere partities"
+
+msgid "Data partition"
+msgstr "Datapartitie"
+
+msgid "Cases"
+msgstr "Gevallen"
+
+msgid "Distinct pseudonyms"
+msgstr "Unieke pseudoniemen"
+
+msgid "Cases without a pseudonym"
+msgstr "Gevallen zonder pseudoniem"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validatie"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudoniemen in beide partities"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Controleer de gedeelde pseudoniemen lokaal voordat u de modelprestaties interpreteert."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Onder de opgegeven waarden is geen gedeeld pseudoniem gevonden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Sommige gevallen hebben geen pseudoniem. Hun overlap kan niet worden beoordeeld."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binariseer het 16-bits masker op de oorspronkelijke bitdiepte en sla het op als een 8-bits PNG met de waarden 0 en 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Het masker mag alleen ondoorzichtige grijstinten bevatten."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Ongedefinieerd (beide maskers zijn leeg)"
+
+msgid "Compare two masks"
+msgstr "Twee maskers vergelijken"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Vergelijkingsmasker voor dezelfde afbeelding (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Het werkmasker is gewijzigd. Bereken de vergelijking opnieuw."
+
+msgid "Working mask (pixels)"
+msgstr "Werkmasker (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Vergelijkingsmasker (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "In beide maskers (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Alleen in het werkmasker (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Alleen in het vergelijkingsmasker (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Dice-coëfficiënt"
+
+msgid "Recalculate comparison"
+msgstr "Vergelijking opnieuw berekenen"
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dit profiel vergelijkt geen patiëntpseudoniemen tussen partities."
+
+msgid "Approved for release"
+msgstr "Goedgekeurd voor vrijgave"
+
+msgid "Holdout warnings"
+msgstr "Waarschuwingen op de onafhankelijke validatieset"
+
+msgid "Quorum reached"
+msgstr "Quorum bereikt"
+
+msgid "Below quorum"
+msgstr "Quorum niet bereikt"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Stemmen van ziekenhuizen (geregistreerd / vereist)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Dit rapport vermeldt geen stemmen voor waarschuwingen op de onafhankelijke validatieset."
+
+msgid "The model update exceeded the site's limit."
+msgstr "De modelupdate overschreed de limiet van de locatie."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Er waren onvoldoende referentiegegevens voor de beoordeling."
+
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Hetzelfde afbeeldingsbestand komt meermaals voor in de validatieset van de instelling."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "De beoordelaar kon de onderbouwing niet verifiëren."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "De prestatiedaling op dit apparaat overschreed de toegestane grens."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "De beoordelaar registreerde een bevestigde waarschuwing op de onafhankelijke validatieset."
+
+msgid "Contribution history"
+msgstr "Bijdragegeschiedenis"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Stap"
+
+msgid "Activity"
+msgstr "Activiteit"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Lokale training"
+
+msgid "Validation card"
+msgstr "Validatiekaart"
+
+msgid "No contributions recorded yet."
+msgstr "Er zijn nog geen bijdragen geregistreerd."
+
+msgid "Superseded version"
+msgstr "Vervangen versie"
+
+msgid "Current version"
+msgstr "Huidige versie"
+
+msgid "Version history"
+msgstr "Versiegeschiedenis"
+
+msgid "Displayed version"
+msgstr "Weergegeven versie"
+
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Passage %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "PDF-pagina %(number)s"
+
+msgid "PDF page unavailable"
+msgstr "PDF-pagina niet beschikbaar"
+
+msgid "Version details"
+msgstr "Versiegegevens"
+
+msgid "Publications displayed"
+msgstr "Getoonde publicaties"
+
+msgid "Limit per source"
+msgstr "Limiet per bron"
+
+msgid "There are no publications to show in this selection."
+msgstr "Deze selectie bevat geen publicaties om te tonen."
+
+msgid "Another search is using this source. Try again shortly."
+msgstr "Een andere zoekopdracht gebruikt deze bron. Probeer het zo opnieuw."
+
+msgid "Search strategy"
+msgstr "Zoekstrategie"
+
+msgid "Initial search"
+msgstr "Eerste zoekopdracht"
+
+msgid "Broadened search"
+msgstr "Verbrede zoekopdracht"
+
+msgid "Provider filters"
+msgstr "Filters van de bron"
+
+msgid "Publications retained"
+msgstr "Geselecteerde publicaties"
+
+msgid "Continue this search in PubMed"
+msgstr "Deze zoekopdracht voortzetten in PubMed"
+
+msgid "Skipped because the source was busy."
+msgstr "Overgeslagen omdat de bron bezet was."
+
+msgid "No response was available for this search."
+msgstr "Voor deze zoekopdracht was geen antwoord beschikbaar."
+
+msgid "Waiting for other hospitals"
+msgstr "In afwachting van de andere ziekenhuizen"
+
+msgid "Results available"
+msgstr "Resultaten beschikbaar"
+
+msgid "All goals"
+msgstr "Alle doelen"
+
+msgid "Evaluation ID (UUID)"
+msgstr "Beoordelings-ID (UUID)"
+
+msgid "Filter evaluations"
+msgstr "Beoordelingen filteren"
+
+msgid "Clear filters"
+msgstr "Filters wissen"
+
+msgid "No evaluations match these filters."
+msgstr "Geen beoordelingen komen overeen met deze filters."
+
+msgid "Evaluation opened"
+msgstr "Beoordeling geopend op"
+
+msgid "Source edition at opening"
+msgstr "Bronversie bij opening"
+
+msgid "Skip to main content"
+msgstr "Naar de hoofdinhoud"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Corrigeer de onderstaande instellingen van de kennisbank."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Het bijwerken is onderbroken. De laatst ontvangen gegevens blijven zichtbaar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Het bijwerken is hervat. De getoonde gegevens zijn weer actueel."
+
+msgid "Pause automatic updates"
+msgstr "Automatisch bijwerken pauzeren"
+
+msgid "Resume automatic updates"
+msgstr "Automatisch bijwerken hervatten"
+
+msgid "Choose a single aggregate JSON profile file."
+msgstr "Kies één JSON-bestand met een geaggregeerd profiel."
+
+msgid "Choose a profile no larger than %(limit)d bytes."
+msgstr "Kies een profiel van maximaal %(limit)d bytes."
+
+msgid "Choose a valid version 1 or 2 aggregate JSON profile generated by the local profiling tool."
+msgstr "Kies een geldig geaggregeerd JSON-profiel van versie 1 of 2 dat met het lokale hulpmiddel is gemaakt."
+
+msgid "Attach a version 1 or 2 aggregate JSON profile, up to %(limit)s bytes, to check image dimensions and annotations."
+msgstr "Voeg een geaggregeerd JSON-profiel van versie 1 of 2 toe (maximaal %(limit)s bytes) om de beeldafmetingen en annotaties te controleren."
+
+msgid "Check profile without searching"
+msgstr "Profiel controleren zonder te zoeken"
+
+msgid "Choose an aggregate JSON profile to check."
+msgstr "Kies een geaggregeerd JSON-profiel om te controleren."
+
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profiel op dit portaal gecontroleerd. Selecteer het bestand opnieuw en voer eventuele zoektermen opnieuw in. Voor een privékennisbank is ook een privévraag nodig."
+
+msgid "Profiled images"
+msgstr "Geanalyseerde beelden"
+
+msgid "Training images"
+msgstr "Trainingsbeelden"
+
+msgid "Annotation coverage for the selected task"
+msgstr "Annotatiedekking voor de gekozen taak"
+
+msgid "Download a fictional input profile (JSON)"
+msgstr "Een fictief invoerprofiel downloaden (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Controleer het profiel voordat u zoektekst invoert. De controle behoudt uw keuzes en maakt de tekstvelden leeg."
