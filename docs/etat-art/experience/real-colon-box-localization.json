@@ -1,0 +1,7171 @@
+{
+  "dataset_doi": "10.25452/figshare.plus.22202866.v2",
+  "manifest_sha256": "cd2e06e55164ff8a9af5ddf92579828a43b965762253acb2a777e018e48afa99",
+  "training_report_sha256": "7586962e09eaa742a1687abd1c0bb7325f18170e7bbba9039dfb9133274109ed",
+  "model_state_sha256": {
+    "raw": "ddbef6791a6521938e3325f7c87acdd24dd189cf8d4e25156d5b87388794f5d9",
+    "capped": "575d8c772bfb02dce2be5620a49e3d237641977947deee8485faaf4d815fb52b",
+    "bgv": "bc5cf7f5040a946290dcc683bbae09e1e6007187d57396b7ddf2ea31ae1e253b"
+  },
+  "positive_procedures": {
+    "002-002": {
+      "num_frames": 24969,
+      "num_lesions": 2,
+      "annotated_positive_frames": 5132,
+      "annotated_lesions": [
+        "002-002_1",
+        "002-002_2"
+      ],
+      "geometry_audit": {
+        "source_boxes": 5132,
+        "boxes_crossing_image_boundary": 3,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462073,
+      "annotations_md5": "1da49cfb533290807c68c56824bc1e59",
+      "frames_file_id": 39530575,
+      "frames_publisher_md5": "cab0f4893c4ac8c01cfaf7546b3cd65f"
+    },
+    "002-003": {
+      "num_frames": 48091,
+      "num_lesions": 9,
+      "annotated_positive_frames": 16239,
+      "annotated_lesions": [
+        "002-003_1",
+        "002-003_2",
+        "002-003_3",
+        "002-003_4",
+        "002-003_5",
+        "002-003_6",
+        "002-003_7",
+        "002-003_8",
+        "002-003_9"
+      ],
+      "geometry_audit": {
+        "source_boxes": 19519,
+        "boxes_crossing_image_boundary": 8,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462094,
+      "annotations_md5": "9d3f4712ac0c05ccfd9c60bc44791d5e",
+      "frames_file_id": 39530776,
+      "frames_publisher_md5": "5852f7e5f6a6d89b9bc9f7baa5dd7559"
+    },
+    "002-004": {
+      "num_frames": 31818,
+      "num_lesions": 3,
+      "annotated_positive_frames": 5469,
+      "annotated_lesions": [
+        "002-004_1",
+        "002-004_2",
+        "002-004_3"
+      ],
+      "geometry_audit": {
+        "source_boxes": 5469,
+        "boxes_crossing_image_boundary": 0,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462253,
+      "annotations_md5": "1fbfec5e5d1ff7821bcd247c0136d703",
+      "frames_file_id": 39531004,
+      "frames_publisher_md5": "e58fec80272aba3d326a56d974d0d6fd"
+    },
+    "002-005": {
+      "num_frames": 40734,
+      "num_lesions": 4,
+      "annotated_positive_frames": 6443,
+      "annotated_lesions": [
+        "002-005_1",
+        "002-005_2",
+        "002-005_3",
+        "002-005_4"
+      ],
+      "geometry_audit": {
+        "source_boxes": 6461,
+        "boxes_crossing_image_boundary": 0,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462304,
+      "annotations_md5": "0cffdb049c3d68f18b184d2b70004ce7",
+      "frames_file_id": 39531385,
+      "frames_publisher_md5": "15ce2b12e8dfec313711f192a798a0b3"
+    },
+    "002-006": {
+      "num_frames": 52719,
+      "num_lesions": 2,
+      "annotated_positive_frames": 5351,
+      "annotated_lesions": [
+        "002-006_1",
+        "002-006_2"
+      ],
+      "geometry_audit": {
+        "source_boxes": 5351,
+        "boxes_crossing_image_boundary": 29,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462526,
+      "annotations_md5": "bca881783d2dc2c17e9e0de0c4cbacfb",
+      "frames_file_id": 39531724,
+      "frames_publisher_md5": "f2ff4238b8ed3b4ec19d5490b4b6b6c4"
+    },
+    "002-007": {
+      "num_frames": 50299,
+      "num_lesions": 6,
+      "annotated_positive_frames": 12411,
+      "annotated_lesions": [
+        "002-007_1",
+        "002-007_2",
+        "002-007_3",
+        "002-007_4",
+        "002-007_5",
+        "002-007_6"
+      ],
+      "geometry_audit": {
+        "source_boxes": 12411,
+        "boxes_crossing_image_boundary": 0,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39462574,
+      "annotations_md5": "dc852f4b6b56d695f52a8c06f04dd82d",
+      "frames_file_id": 39546883,
+      "frames_publisher_md5": "0e39d6d79b4ee9a79bc079ba30bcb054"
+    },
+    "002-008": {
+      "num_frames": 33216,
+      "num_lesions": 3,
+      "annotated_positive_frames": 5794,
+      "annotated_lesions": [
+        "002-008_1",
+        "002-008_2",
+        "002-008_3"
+      ],
+      "geometry_audit": {
+        "source_boxes": 5794,
+        "boxes_crossing_image_boundary": 0,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39464173,
+      "annotations_md5": "6cafbb0d9d9b03ecc3ccb525c8b01cf4",
+      "frames_file_id": 39546625,
+      "frames_publisher_md5": "e9f296f7bb7831857ca0d5a0bb926a08"
+    },
+    "002-009": {
+      "num_frames": 29853,
+      "num_lesions": 5,
+      "annotated_positive_frames": 6775,
+      "annotated_lesions": [
+        "002-009_1",
+        "002-009_2",
+        "002-009_3",
+        "002-009_4",
+        "002-009_5"
+      ],
+      "geometry_audit": {
+        "source_boxes": 6775,
+        "boxes_crossing_image_boundary": 215,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39466042,
+      "annotations_md5": "cb6b6e10179b9c9838e2c6dec1496a47",
+      "frames_file_id": 39532564,
+      "frames_publisher_md5": "b548270df500681efe2cf888733fb1fa"
+    },
+    "002-010": {
+      "num_frames": 25898,
+      "num_lesions": 3,
+      "annotated_positive_frames": 4408,
+      "annotated_lesions": [
+        "002-010_1",
+        "002-010_2",
+        "002-010_3"
+      ],
+      "geometry_audit": {
+        "source_boxes": 4408,
+        "boxes_crossing_image_boundary": 0,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39466189,
+      "annotations_md5": "2f1813c2270b0c5ca0a5425af285564f",
+      "frames_file_id": 39533206,
+      "frames_publisher_md5": "da364034a2cdde80c8dc922ed4e86a07"
+    },
+    "002-011": {
+      "num_frames": 38474,
+      "num_lesions": 5,
+      "annotated_positive_frames": 10916,
+      "annotated_lesions": [
+        "002-011_1",
+        "002-011_2",
+        "002-011_3",
+        "002-011_4",
+        "002-011_5"
+      ],
+      "geometry_audit": {
+        "source_boxes": 11870,
+        "boxes_crossing_image_boundary": 72,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39466201,
+      "annotations_md5": "da4ba2a5df6d6a326eb3974243f2efba",
+      "frames_file_id": 39535777,
+      "frames_publisher_md5": "d01f596d7ba64f57cb6310588e1fb1f2"
+    },
+    "002-014": {
+      "num_frames": 56272,
+      "num_lesions": 4,
+      "annotated_positive_frames": 9041,
+      "annotated_lesions": [
+        "002-014_1",
+        "002-014_2",
+        "002-014_3",
+        "002-014_4"
+      ],
+      "geometry_audit": {
+        "source_boxes": 9041,
+        "boxes_crossing_image_boundary": 1,
+        "boxes_without_visible_area": 0,
+        "frames_with_only_invisible_boxes": 0
+      },
+      "annotations_file_id": 39466399,
+      "annotations_md5": "c679f3153de7d40e7bb70019eed5f026",
+      "frames_file_id": 39536056,
+      "frames_publisher_md5": "d534b2bf79ae5859175b4413527475e9"
+    }
+  },
+  "torch_version": "2.15.0+cpu",
+  "mask_threshold": "Single-channel logit strictly above zero.",
+  "kvasir_overlap_at_input_resolution": 0,
+  "distinct_resized_frames": 110,
+  "by_procedure": {
+    "002-002": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 2,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 3,
+      "reference_union_fraction": 0.04694010416666667,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 5,
+          "foreground_pixels": 24297,
+          "foreground_outside_boxes": 21118,
+          "fraction_of_foreground_outside_boxes": 0.8691608017450714
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 5,
+          "foreground_pixels": 22894,
+          "foreground_outside_boxes": 19801,
+          "fraction_of_foreground_outside_boxes": 0.864899100200926
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 5,
+          "foreground_pixels": 22894,
+          "foreground_outside_boxes": 19801,
+          "fraction_of_foreground_outside_boxes": 0.864899100200926
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 5703
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 5703
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-003": {
+      "frames": 10,
+      "boxes": 12,
+      "distinct_sampled_lesion_ids": 9,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 1,
+      "reference_union_fraction": 0.05295138888888889,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 11,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 37154,
+          "foreground_outside_boxes": 33770,
+          "fraction_of_foreground_outside_boxes": 0.9089196318027669
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 9,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 33159,
+          "foreground_outside_boxes": 29951,
+          "fraction_of_foreground_outside_boxes": 0.9032540185168431
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 9,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 33159,
+          "foreground_outside_boxes": 29951,
+          "fraction_of_foreground_outside_boxes": 0.9032540185168431
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 8027
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 8027
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-004": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 3,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 1,
+      "reference_union_fraction": 0.018142361111111113,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 33753,
+          "foreground_outside_boxes": 32540,
+          "fraction_of_foreground_outside_boxes": 0.9640624537078185
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 30987,
+          "foreground_outside_boxes": 29791,
+          "fraction_of_foreground_outside_boxes": 0.9614031690709007
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 30987,
+          "foreground_outside_boxes": 29791,
+          "fraction_of_foreground_outside_boxes": 0.9614031690709007
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 4896
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 4896
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-005": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 3,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 3,
+      "reference_union_fraction": 0.06547309027777778,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 42299,
+          "foreground_outside_boxes": 38154,
+          "fraction_of_foreground_outside_boxes": 0.9020071396486915
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 40460,
+          "foreground_outside_boxes": 36372,
+          "fraction_of_foreground_outside_boxes": 0.898961937716263
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 40461,
+          "foreground_outside_boxes": 36373,
+          "fraction_of_foreground_outside_boxes": 0.8989644348879168
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 5533
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 5532
+        },
+        "capped_to_bgv": {
+          "different_masks": 1,
+          "different_pixels": 1
+        }
+      }
+    },
+    "002-006": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 2,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 1,
+      "reference_union_fraction": 0.014203559027777778,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 34133,
+          "foreground_outside_boxes": 33076,
+          "fraction_of_foreground_outside_boxes": 0.969032900711921
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 30513,
+          "foreground_outside_boxes": 29462,
+          "fraction_of_foreground_outside_boxes": 0.9655556647986104
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 10,
+          "box_hits": 10,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 30513,
+          "foreground_outside_boxes": 29462,
+          "fraction_of_foreground_outside_boxes": 0.9655556647986104
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 4694
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 4694
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-007": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 5,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 2,
+      "reference_union_fraction": 0.06980251736111111,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 33033,
+          "foreground_outside_boxes": 28169,
+          "fraction_of_foreground_outside_boxes": 0.8527533072987619
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 8,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 30084,
+          "foreground_outside_boxes": 25502,
+          "fraction_of_foreground_outside_boxes": 0.8476931259141072
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 8,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 30084,
+          "foreground_outside_boxes": 25502,
+          "fraction_of_foreground_outside_boxes": 0.8476931259141072
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 6063
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 6063
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-008": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 3,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 0,
+      "reference_union_fraction": 0.02134331597222222,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 30012,
+          "foreground_outside_boxes": 28599,
+          "fraction_of_foreground_outside_boxes": 0.9529188324670131
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 3,
+          "foreground_pixels": 25940,
+          "foreground_outside_boxes": 24581,
+          "fraction_of_foreground_outside_boxes": 0.947609868928296
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 3,
+          "foreground_pixels": 25940,
+          "foreground_outside_boxes": 24581,
+          "fraction_of_foreground_outside_boxes": 0.947609868928296
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 4640
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 4640
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-009": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 5,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 1,
+      "reference_union_fraction": 0.013205295138888889,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 35255,
+          "foreground_outside_boxes": 34431,
+          "fraction_of_foreground_outside_boxes": 0.9766274287335129
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 9,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 32172,
+          "foreground_outside_boxes": 31337,
+          "fraction_of_foreground_outside_boxes": 0.9740457540718638
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 9,
+          "peak_in_box_frames": 1,
+          "foreground_pixels": 32172,
+          "foreground_outside_boxes": 31337,
+          "fraction_of_foreground_outside_boxes": 0.9740457540718638
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 6391
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 6391
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-010": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 3,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 2,
+      "reference_union_fraction": 0.027473958333333333,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 8,
+          "peak_in_box_frames": 3,
+          "foreground_pixels": 34768,
+          "foreground_outside_boxes": 32697,
+          "fraction_of_foreground_outside_boxes": 0.9404337321675104
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 8,
+          "peak_in_box_frames": 3,
+          "foreground_pixels": 32191,
+          "foreground_outside_boxes": 30059,
+          "fraction_of_foreground_outside_boxes": 0.9337703084713118
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 8,
+          "box_hits": 8,
+          "peak_in_box_frames": 3,
+          "foreground_pixels": 32191,
+          "foreground_outside_boxes": 30059,
+          "fraction_of_foreground_outside_boxes": 0.9337703084713118
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 6079
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 6079
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-011": {
+      "frames": 10,
+      "boxes": 11,
+      "distinct_sampled_lesion_ids": 4,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 4,
+      "reference_union_fraction": 0.1001953125,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 9,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 36299,
+          "foreground_outside_boxes": 30066,
+          "fraction_of_foreground_outside_boxes": 0.8282872806413399
+        },
+        "capped": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 9,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 32973,
+          "foreground_outside_boxes": 26833,
+          "fraction_of_foreground_outside_boxes": 0.8137870378794771
+        },
+        "bgv": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 9,
+          "box_hits": 9,
+          "peak_in_box_frames": 2,
+          "foreground_pixels": 32973,
+          "foreground_outside_boxes": 26833,
+          "fraction_of_foreground_outside_boxes": 0.8137870378794771
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 5702
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 5702
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    },
+    "002-014": {
+      "frames": 10,
+      "boxes": 10,
+      "distinct_sampled_lesion_ids": 4,
+      "boxes_without_grid_center": 0,
+      "center_in_box_frames": 1,
+      "reference_union_fraction": 0.046397569444444446,
+      "models": {
+        "raw": {
+          "foreground_present_frames": 10,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 25976,
+          "foreground_outside_boxes": 24236,
+          "fraction_of_foreground_outside_boxes": 0.9330150908530952
+        },
+        "capped": {
+          "foreground_present_frames": 9,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 23016,
+          "foreground_outside_boxes": 21267,
+          "fraction_of_foreground_outside_boxes": 0.9240093847758082
+        },
+        "bgv": {
+          "foreground_present_frames": 9,
+          "frames_with_any_box_hit": 7,
+          "box_hits": 7,
+          "peak_in_box_frames": 0,
+          "foreground_pixels": 23016,
+          "foreground_outside_boxes": 21267,
+          "fraction_of_foreground_outside_boxes": 0.9240093847758082
+        }
+      },
+      "comparisons": {
+        "raw_to_capped": {
+          "different_masks": 10,
+          "different_pixels": 4348
+        },
+        "raw_to_bgv": {
+          "different_masks": 10,
+          "different_pixels": 4348
+        },
+        "capped_to_bgv": {
+          "different_masks": 0,
+          "different_pixels": 0
+        }
+      }
+    }
+  },
+  "summary": {
+    "frames": 110,
+    "boxes": 113,
+    "distinct_sampled_lesion_ids": 43,
+    "boxes_without_grid_center": 0,
+    "center_in_box_frames": 19,
+    "reference_union_fraction": 0.04328440656565657,
+    "models": {
+      "raw": {
+        "foreground_present_frames": 110,
+        "frames_with_any_box_hit": 91,
+        "box_hits": 93,
+        "peak_in_box_frames": 15,
+        "foreground_pixels": 366979,
+        "foreground_outside_boxes": 336856,
+        "fraction_of_foreground_outside_boxes": 0.9179162840380513
+      },
+      "capped": {
+        "foreground_present_frames": 109,
+        "frames_with_any_box_hit": 93,
+        "box_hits": 94,
+        "peak_in_box_frames": 20,
+        "foreground_pixels": 334389,
+        "foreground_outside_boxes": 304956,
+        "fraction_of_foreground_outside_boxes": 0.911979760099764
+      },
+      "bgv": {
+        "foreground_present_frames": 109,
+        "frames_with_any_box_hit": 93,
+        "box_hits": 94,
+        "peak_in_box_frames": 20,
+        "foreground_pixels": 334390,
+        "foreground_outside_boxes": 304957,
+        "fraction_of_foreground_outside_boxes": 0.9119800233260564
+      }
+    },
+    "comparisons": {
+      "raw_to_capped": {
+        "different_masks": 110,
+        "different_pixels": 62076
+      },
+      "raw_to_bgv": {
+        "different_masks": 110,
+        "different_pixels": 62075
+      },
+      "capped_to_bgv": {
+        "different_masks": 1,
+        "different_pixels": 1
+      }
+    }
+  },
+  "per_frame": [
+    {
+      "video": "002-002",
+      "frame": 12011,
+      "bin": 0,
+      "path": "images/002-002_12011.jpg",
+      "sha256": "1c2575fb86a3f540b02575e4624134c306c80f982599f31f04b7ac3012a2e256",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_1",
+          "xyxy": [
+            297,
+            490,
+            414,
+            660
+          ]
+        }
+      ],
+      "xml_sha256": "9f7805884aa26b23c50f9872321ede3ee5e54a71d4389fca6d2a66d34e70e743",
+      "reference_union_pixels": 120,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 432,
+          "foreground_in_boxes": 46,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 368,
+          "foreground_in_boxes": 7,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 368,
+          "foreground_in_boxes": 7,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 264,
+        "raw_to_bgv": 264,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 12767,
+      "bin": 1,
+      "path": "images/002-002_12767.jpg",
+      "sha256": "9f8e7669df920ce0aae24f8c06f2f0fb47c94d7c1eb87bf2391ed4aaa3855748",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_1",
+          "xyxy": [
+            133,
+            568,
+            621,
+            913
+          ]
+        }
+      ],
+      "xml_sha256": "8d5d90a26238740e9b39cea0f6efe6e05aa4a6cab228082589cb1fd5f9e93fff",
+      "reference_union_pixels": 1085,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3896,
+          "foreground_in_boxes": 776,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3015,
+          "foreground_in_boxes": 804,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3015,
+          "foreground_in_boxes": 804,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1285,
+        "raw_to_bgv": 1285,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 13546,
+      "bin": 2,
+      "path": "images/002-002_13546.jpg",
+      "sha256": "c55c24ffc1ae14092cf183a63ab59830542e3dc5628b03eb2868c68046667468",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_1",
+          "xyxy": [
+            692,
+            828,
+            862,
+            1035
+          ]
+        }
+      ],
+      "xml_sha256": "69e8028df996c3f00200c4a39a58dbc45a60e7a44c787bc663a043df0d589a0e",
+      "reference_union_pixels": 216,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1130,
+          "foreground_in_boxes": 8,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1117,
+          "foreground_in_boxes": 9,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1117,
+          "foreground_in_boxes": 9,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 237,
+        "raw_to_bgv": 237,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 15142,
+      "bin": 3,
+      "path": "images/002-002_15142.jpg",
+      "sha256": "1a486fe3a0b009de735bd1e0c107641550cccdac6e7e0fdc4256d5bc6b6f7dd6",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_1",
+          "xyxy": [
+            645,
+            442,
+            1127,
+            815
+          ]
+        }
+      ],
+      "xml_sha256": "151ff8200d17fb6ab1bfd7d232a7a80fda4765ebb00607cc21bf56610cdde60a",
+      "reference_union_pixels": 1122,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1770,
+          "foreground_in_boxes": 963,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 1623,
+          "foreground_in_boxes": 934,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 1623,
+          "foreground_in_boxes": 934,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 215,
+        "raw_to_bgv": 215,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 15809,
+      "bin": 4,
+      "path": "images/002-002_15809.jpg",
+      "sha256": "8b140b4a3fc16d08c9525b4e915b94f8ba720a5fdc3162c52b99e2799df44776",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_1",
+          "xyxy": [
+            657,
+            820,
+            846,
+            927
+          ]
+        }
+      ],
+      "xml_sha256": "ec6dac366beb47144dbf48e7f42a5610996cff4dea901fe5e39dcd3c4731ff59",
+      "reference_union_pixels": 117,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 597,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 553,
+          "foreground_in_boxes": 19,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 553,
+          "foreground_in_boxes": 19,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 210,
+        "raw_to_bgv": 210,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 18304,
+      "bin": 5,
+      "path": "images/002-002_18304.jpg",
+      "sha256": "eda6979024bcdc0cee021629ffe5cf508b95e17196a1df4e5a33a5953ab1d5fb",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_2",
+          "xyxy": [
+            575,
+            758,
+            777,
+            963
+          ]
+        }
+      ],
+      "xml_sha256": "d6608c06a83f172135ec4abd16a147848384c14ee4c00d366872f70f276035e9",
+      "reference_union_pixels": 266,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4252,
+          "foreground_in_boxes": 100,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4216,
+          "foreground_in_boxes": 116,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4216,
+          "foreground_in_boxes": 116,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 384,
+        "raw_to_bgv": 384,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 19682,
+      "bin": 6,
+      "path": "images/002-002_19682.jpg",
+      "sha256": "a266991176de75629f539719c06ea20b1dcd26881b2a926b7836fef206631487",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_2",
+          "xyxy": [
+            961,
+            727,
+            1072,
+            807
+          ]
+        }
+      ],
+      "xml_sha256": "a4e58ff5c3f3b6f1005f2bed8060994964335b4ea61ae4b1e9e64585bd5137ba",
+      "reference_union_pixels": 56,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4113,
+          "foreground_in_boxes": 56,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4177,
+          "foreground_in_boxes": 56,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4177,
+          "foreground_in_boxes": 56,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1204,
+        "raw_to_bgv": 1204,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 20411,
+      "bin": 7,
+      "path": "images/002-002_20411.jpg",
+      "sha256": "d132d3f566535bf6872d1a54421aaf977561f5cc8730bfa17641582a80c03bf9",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_2",
+          "xyxy": [
+            604,
+            469,
+            901,
+            701
+          ]
+        }
+      ],
+      "xml_sha256": "47d6adbbdf0f22e36117c3b25cd86afb9c1a40a857abe7ecaaf3d47de77d1fbe",
+      "reference_union_pixels": 420,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3183,
+          "foreground_in_boxes": 374,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3179,
+          "foreground_in_boxes": 373,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3179,
+          "foreground_in_boxes": 373,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 332,
+        "raw_to_bgv": 332,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 20863,
+      "bin": 8,
+      "path": "images/002-002_20863.jpg",
+      "sha256": "c75b14efe46995953e9dafbb30f362923c431dc0031157a3c42a56dca08db119",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_2",
+          "xyxy": [
+            846,
+            392,
+            1133,
+            606
+          ]
+        }
+      ],
+      "xml_sha256": "85bc071b3b66f848d38aafd0a296bf1f8f56ec6c34d30720be6f6f811fb06701",
+      "reference_union_pixels": 399,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1869,
+          "foreground_in_boxes": 322,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 1544,
+          "foreground_in_boxes": 262,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 1544,
+          "foreground_in_boxes": 262,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 809,
+        "raw_to_bgv": 809,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-002",
+      "frame": 21251,
+      "bin": 9,
+      "path": "images/002-002_21251.jpg",
+      "sha256": "6cfe18e3d4ebd347fad777f5d20e250d73501abcb5b31eb7443d930c0ecb8a27",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-002_2",
+          "xyxy": [
+            618,
+            382,
+            918,
+            662
+          ]
+        }
+      ],
+      "xml_sha256": "92f84300d4e8ff4e9238ab5e5a1f6a2d098b3b10a78d0ef60a8a107ac395f99d",
+      "reference_union_pixels": 525,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3055,
+          "foreground_in_boxes": 514,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3102,
+          "foreground_in_boxes": 513,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3102,
+          "foreground_in_boxes": 513,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 763,
+        "raw_to_bgv": 763,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 1948,
+      "bin": 0,
+      "path": "images/002-003_1948.jpg",
+      "sha256": "58d0db6a54e812ae312e8417aad0cfd27e3e7ced9ac8e1501da73fef21a261fd",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_1",
+          "xyxy": [
+            1089,
+            564,
+            1246,
+            726
+          ]
+        },
+        {
+          "lesion": "002-003_2",
+          "xyxy": [
+            772,
+            240,
+            912,
+            338
+          ]
+        }
+      ],
+      "xml_sha256": "e563d8522eab6b3ebdd22ef5b6f875d4da577bc957f4846a8da6120d58e0f542",
+      "reference_union_pixels": 270,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4690,
+          "foreground_in_boxes": 270,
+          "box_hits": [
+            true,
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4186,
+          "foreground_in_boxes": 259,
+          "box_hits": [
+            true,
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4186,
+          "foreground_in_boxes": 259,
+          "box_hits": [
+            true,
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1030,
+        "raw_to_bgv": 1030,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 4264,
+      "bin": 1,
+      "path": "images/002-003_4264.jpg",
+      "sha256": "d686786112c2545e52e7b2eb39fd60dd3371b49e10cd4f8334089fe97972bd68",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_3",
+          "xyxy": [
+            981,
+            622,
+            1173,
+            866
+          ]
+        },
+        {
+          "lesion": "002-003_4",
+          "xyxy": [
+            180,
+            469,
+            311,
+            606
+          ]
+        }
+      ],
+      "xml_sha256": "d3e1d2ac715635d8cf6d92a570a23c78461152523fe84282f58d70195c966519",
+      "reference_union_pixels": 394,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4530,
+          "foreground_in_boxes": 258,
+          "box_hits": [
+            true,
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3881,
+          "foreground_in_boxes": 230,
+          "box_hits": [
+            true,
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3881,
+          "foreground_in_boxes": 230,
+          "box_hits": [
+            true,
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1093,
+        "raw_to_bgv": 1093,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 5424,
+      "bin": 2,
+      "path": "images/002-003_5424.jpg",
+      "sha256": "a5c97276ae9a0808c1278c7d7a5cd34b282561a5456aa3e0233e1f3886ff321b",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_4",
+          "xyxy": [
+            247,
+            312,
+            647,
+            756
+          ]
+        }
+      ],
+      "xml_sha256": "9417f1eecd482ccc617fe8e71abac94d10130ca4f1dd7a1b835b7a4584945060",
+      "reference_union_pixels": 1092,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3293,
+          "foreground_in_boxes": 661,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2161,
+          "foreground_in_boxes": 660,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 2161,
+          "foreground_in_boxes": 660,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1278,
+        "raw_to_bgv": 1278,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 18601,
+      "bin": 3,
+      "path": "images/002-003_18601.jpg",
+      "sha256": "ffaa5a9f05cea9be4f21c81e5963276f95a6a8e31e9e3f99ea2fa98dbab5b4a5",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_5",
+          "xyxy": [
+            1046,
+            841,
+            1287,
+            1077
+          ]
+        }
+      ],
+      "xml_sha256": "34365b2143a76a50b3f97fb19300effaf1834534c671e84b026c8bb997f02506",
+      "reference_union_pixels": 378,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2455,
+          "foreground_in_boxes": 2,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1598,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1598,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 931,
+        "raw_to_bgv": 931,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 25064,
+      "bin": 4,
+      "path": "images/002-003_25064.jpg",
+      "sha256": "4ee8285ab0e35d09656c1c43ae829437d45c23ce3996fcbb28ad1fa6a2175a67",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_6",
+          "xyxy": [
+            426,
+            626,
+            901,
+            938
+          ]
+        }
+      ],
+      "xml_sha256": "06e310be48756663bbd322d899516ffebed24b9a348d88578cae65307b7ed275",
+      "reference_union_pixels": 918,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4248,
+          "foreground_in_boxes": 918,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4013,
+          "foreground_in_boxes": 918,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 4013,
+          "foreground_in_boxes": 918,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 793,
+        "raw_to_bgv": 793,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 26171,
+      "bin": 5,
+      "path": "images/002-003_26171.jpg",
+      "sha256": "d61d8155e0afe28104e97710fa1333ab6c46fe74589f6db38d7ea82de585495f",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_6",
+          "xyxy": [
+            479,
+            409,
+            641,
+            527
+          ]
+        }
+      ],
+      "xml_sha256": "d84dff0aa51ff70d00fd09afc10bcea29e336d3aab8fece8473a9e2743c3805d",
+      "reference_union_pixels": 132,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2753,
+          "foreground_in_boxes": 11,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2675,
+          "foreground_in_boxes": 11,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2675,
+          "foreground_in_boxes": 11,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 584,
+        "raw_to_bgv": 584,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 27731,
+      "bin": 6,
+      "path": "images/002-003_27731.jpg",
+      "sha256": "c0c9200e9ae6fc9d517a2e023a64333b9a7c76850656263fc5458142a198f3cf",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_6",
+          "xyxy": [
+            474,
+            452,
+            744,
+            640
+          ]
+        }
+      ],
+      "xml_sha256": "cd6bd03508c86e55b3c2b68a0a32127e7a3b87d4fd9c5509679ee7c1cc40390b",
+      "reference_union_pixels": 323,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2304,
+          "foreground_in_boxes": 158,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1980,
+          "foreground_in_boxes": 137,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1980,
+          "foreground_in_boxes": 137,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 592,
+        "raw_to_bgv": 592,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 36384,
+      "bin": 7,
+      "path": "images/002-003_36384.jpg",
+      "sha256": "08927374a2dad3156448c383bda0694b2183e4e3623dde9efe47dd6353b4084e",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_7",
+          "xyxy": [
+            324,
+            382,
+            590,
+            684
+          ]
+        }
+      ],
+      "xml_sha256": "7a77bea2431343312ff4c84bec4877eae1f43e26d0052145fcce1de21298561c",
+      "reference_union_pixels": 513,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4561,
+          "foreground_in_boxes": 423,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4446,
+          "foreground_in_boxes": 366,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4446,
+          "foreground_in_boxes": 366,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 575,
+        "raw_to_bgv": 575,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 39551,
+      "bin": 8,
+      "path": "images/002-003_39551.jpg",
+      "sha256": "d6a6ef94a16722e80f68c5664522639116180dd71c91ddedcca10f9e8fa6c98c",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_8",
+          "xyxy": [
+            872,
+            614,
+            1295,
+            904
+          ]
+        }
+      ],
+      "xml_sha256": "29e68c894674d3f0dcf91026fe24e2b43aead333ecec4cc7c1627d2ec2fa16d6",
+      "reference_union_pixels": 750,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3982,
+          "foreground_in_boxes": 683,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3909,
+          "foreground_in_boxes": 627,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3909,
+          "foreground_in_boxes": 627,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 861,
+        "raw_to_bgv": 861,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-003",
+      "frame": 46233,
+      "bin": 9,
+      "path": "images/002-003_46233.jpg",
+      "sha256": "6f7170b6eb4a308a03a71c09238fc2f397b968e8d356dedcde210fbf6cf7b28b",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-003_9",
+          "xyxy": [
+            157,
+            191,
+            302,
+            316
+          ]
+        }
+      ],
+      "xml_sha256": "511e5132a333731e808d63694abb4e1580ef8dde885715592ae3845cd3776e8e",
+      "reference_union_pixels": 110,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4338,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4310,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4310,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 290,
+        "raw_to_bgv": 290,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 18859,
+      "bin": 0,
+      "path": "images/002-004_18859.jpg",
+      "sha256": "837dd5d776100f28ce2e0fabaef698b313ab6786f567441f152a3c4eff6e4bfd",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_1",
+          "xyxy": [
+            637,
+            340,
+            869,
+            565
+          ]
+        }
+      ],
+      "xml_sha256": "8e145be6901d8586d5699d284b0d3bd38c865a47d26eb19a28ffe6bb532a1ecb",
+      "reference_union_pixels": 340,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3268,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3030,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3030,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 304,
+        "raw_to_bgv": 304,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 19445,
+      "bin": 1,
+      "path": "images/002-004_19445.jpg",
+      "sha256": "b6640c7ff2f92436e524d7b0bfe9215a29f5f7b97c09b20139b4229083514d5f",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_1",
+          "xyxy": [
+            1036,
+            288,
+            1184,
+            438
+          ]
+        }
+      ],
+      "xml_sha256": "657ff9580fa9f8b05fecc59528c52f3f35d9a6645059c8fcfa62f32783b10aa6",
+      "reference_union_pixels": 130,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3992,
+          "foreground_in_boxes": 130,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3702,
+          "foreground_in_boxes": 105,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3702,
+          "foreground_in_boxes": 105,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 388,
+        "raw_to_bgv": 388,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 19783,
+      "bin": 2,
+      "path": "images/002-004_19783.jpg",
+      "sha256": "2ffdc71c0ad764a6e0d095e62d343e635068c86f07a9a16a61a85f1cadc56ad6",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_1",
+          "xyxy": [
+            990,
+            418,
+            1165,
+            582
+          ]
+        }
+      ],
+      "xml_sha256": "a5df131cb61342ff5953d23d8e7fdd2438c6cc5fcc94abb81770aa2f8379e387",
+      "reference_union_pixels": 195,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3759,
+          "foreground_in_boxes": 184,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3426,
+          "foreground_in_boxes": 171,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3426,
+          "foreground_in_boxes": 171,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 359,
+        "raw_to_bgv": 359,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 24378,
+      "bin": 3,
+      "path": "images/002-004_24378.jpg",
+      "sha256": "532caa29e5069b05231190323a396a2cd9989ec3d7aa6ae45c6e5c33645475cf",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_2",
+          "xyxy": [
+            141,
+            488,
+            252,
+            647
+          ]
+        }
+      ],
+      "xml_sha256": "01d531ad6396e1ca0545225d346cba13e1200eeca9ef23bd3f91ff0a0a0ccdd4",
+      "reference_union_pixels": 120,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3875,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3764,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3764,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 415,
+        "raw_to_bgv": 415,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 26114,
+      "bin": 4,
+      "path": "images/002-004_26114.jpg",
+      "sha256": "0d8ce5610b4ecae99d6a3359f330f1216fe148babbbb93e03694de8908b1db2d",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_2",
+          "xyxy": [
+            652,
+            1012,
+            780,
+            1075
+          ]
+        }
+      ],
+      "xml_sha256": "30de4a40a1a3fdd272375a96e3495992cdd24688539fdbecd15a8128c89afa73",
+      "reference_union_pixels": 54,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2611,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2133,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2133,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 544,
+        "raw_to_bgv": 544,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 27754,
+      "bin": 5,
+      "path": "images/002-004_27754.jpg",
+      "sha256": "5c9b0222ec785632e046201a79a26e8eb2490bff262c045886be4483739eaf87",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_2",
+          "xyxy": [
+            780,
+            807,
+            1015,
+            1007
+          ]
+        }
+      ],
+      "xml_sha256": "e06cad6acce6e8ee2aad4977effe3540bad76ffafe79c50340f688f29b418291",
+      "reference_union_pixels": 306,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2743,
+          "foreground_in_boxes": 189,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2368,
+          "foreground_in_boxes": 213,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2368,
+          "foreground_in_boxes": 213,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 577,
+        "raw_to_bgv": 577,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 27969,
+      "bin": 6,
+      "path": "images/002-004_27969.jpg",
+      "sha256": "15c4c1aba3e0a1146163900e07cbaa88ae035ddd91e6d0eea3a86225ddced78a",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_2",
+          "xyxy": [
+            891,
+            785,
+            1116,
+            966
+          ]
+        }
+      ],
+      "xml_sha256": "5de827912c5a2852daacb71e494e2c46fc56717b2f96833b63da1843b5f853af",
+      "reference_union_pixels": 256,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3110,
+          "foreground_in_boxes": 198,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2573,
+          "foreground_in_boxes": 195,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2573,
+          "foreground_in_boxes": 195,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 673,
+        "raw_to_bgv": 673,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 28626,
+      "bin": 7,
+      "path": "images/002-004_28626.jpg",
+      "sha256": "cd8d7c0977a9122ec991e35adc70d71e649a8beb06551b51139e1564e46c5f1e",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_2",
+          "xyxy": [
+            868,
+            874,
+            993,
+            1003
+          ]
+        }
+      ],
+      "xml_sha256": "5d68bb3426e5c7364beec6d7078e6ec893d1a0eac41e3b64886863980f70ac13",
+      "reference_union_pixels": 99,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3099,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2741,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2741,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 388,
+        "raw_to_bgv": 388,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 29229,
+      "bin": 8,
+      "path": "images/002-004_29229.jpg",
+      "sha256": "eae968ea974d0e0620dfeaddd6478c43c34cf24f78d3f5a2894c6951bd4511e3",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_3",
+          "xyxy": [
+            595,
+            716,
+            728,
+            833
+          ]
+        }
+      ],
+      "xml_sha256": "be18fe496cced28c2e726490bc056998a0b275cffbd81b1e093552858b7a5df8",
+      "reference_union_pixels": 100,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3636,
+          "foreground_in_boxes": 100,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3524,
+          "foreground_in_boxes": 100,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3524,
+          "foreground_in_boxes": 100,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 594,
+        "raw_to_bgv": 594,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-004",
+      "frame": 30355,
+      "bin": 9,
+      "path": "images/002-004_30355.jpg",
+      "sha256": "2c6559c323f4eef24e50e48052691274e30cd1d45498497fe088439e00959c9a",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-004_3",
+          "xyxy": [
+            688,
+            730,
+            805,
+            834
+          ]
+        }
+      ],
+      "xml_sha256": "47197cf70e866645fe488e35e5a69a3a184950f4b77f8f883da644cc0efe2e19",
+      "reference_union_pixels": 72,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3660,
+          "foreground_in_boxes": 72,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3726,
+          "foreground_in_boxes": 72,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3726,
+          "foreground_in_boxes": 72,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 654,
+        "raw_to_bgv": 654,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 1433,
+      "bin": 0,
+      "path": "images/002-005_1433.jpg",
+      "sha256": "9daa5ab50a2d6019c7affb617bab2f2d4bf394cdf6465976a59189a638920770",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_1",
+          "xyxy": [
+            513,
+            317,
+            868,
+            580
+          ]
+        }
+      ],
+      "xml_sha256": "a18f72171f635cf81d0cf31a2f366909fa95bb66e1b5600e47138c2a9dd125d4",
+      "reference_union_pixels": 624,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3936,
+          "foreground_in_boxes": 624,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3565,
+          "foreground_in_boxes": 623,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3565,
+          "foreground_in_boxes": 623,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 627,
+        "raw_to_bgv": 627,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 1919,
+      "bin": 1,
+      "path": "images/002-005_1919.jpg",
+      "sha256": "369ab7ad90def7563c4101dce868153157ab13e586897c319508fcbbfd58ad3e",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_1",
+          "xyxy": [
+            167,
+            136,
+            423,
+            270
+          ]
+        }
+      ],
+      "xml_sha256": "54fc278eb5fee77ae0d548bf63504cb371fbbf782031ed633914875baf496f11",
+      "reference_union_pixels": 216,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4191,
+          "foreground_in_boxes": 49,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4084,
+          "foreground_in_boxes": 8,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4084,
+          "foreground_in_boxes": 8,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 765,
+        "raw_to_bgv": 765,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 2769,
+      "bin": 2,
+      "path": "images/002-005_2769.jpg",
+      "sha256": "b66a740caa2a86770e0e89ba61d27b5c5ce9e55645ce5dbff3f0bab06aaa88ee",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_1",
+          "xyxy": [
+            571,
+            496,
+            821,
+            674
+          ]
+        }
+      ],
+      "xml_sha256": "17c230814482098357ffa66e7ca085fd03b9f6639ec6565ed69353c1ed335a25",
+      "reference_union_pixels": 272,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3595,
+          "foreground_in_boxes": 272,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3337,
+          "foreground_in_boxes": 272,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3337,
+          "foreground_in_boxes": 272,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 774,
+        "raw_to_bgv": 774,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 4685,
+      "bin": 3,
+      "path": "images/002-005_4685.jpg",
+      "sha256": "8adca46e79d494ccfee8a1954d6793320a5b5bdb32256716a7c1b4e0a5567fdd",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_1",
+          "xyxy": [
+            604,
+            688,
+            1001,
+            986
+          ]
+        }
+      ],
+      "xml_sha256": "97556071b928080a321dcd425aa57ba8dfddf6e4cf2d9473d1f1428c96236358",
+      "reference_union_pixels": 756,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 5164,
+          "foreground_in_boxes": 576,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 5036,
+          "foreground_in_boxes": 621,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 5036,
+          "foreground_in_boxes": 621,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 566,
+        "raw_to_bgv": 566,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 10168,
+      "bin": 4,
+      "path": "images/002-005_10168.jpg",
+      "sha256": "6f53fdfc5d988cffed29933d408123f2a65f603c1c9a6110f3fe222b290d9649",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_3",
+          "xyxy": [
+            846,
+            58,
+            1083,
+            309
+          ]
+        }
+      ],
+      "xml_sha256": "3fe507402226912ca20b6afc89904ead31a4eba37fe638429f80a79d4940d0af",
+      "reference_union_pixels": 374,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4202,
+          "foreground_in_boxes": 374,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4274,
+          "foreground_in_boxes": 374,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4275,
+          "foreground_in_boxes": 374,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 408,
+        "raw_to_bgv": 407,
+        "capped_to_bgv": 1
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 11398,
+      "bin": 5,
+      "path": "images/002-005_11398.jpg",
+      "sha256": "c8fee92a3ab006de618afc43bdef20abd7a1b6a81c54b2d90a6698798f95e7aa",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_3",
+          "xyxy": [
+            577,
+            387,
+            1000,
+            879
+          ]
+        }
+      ],
+      "xml_sha256": "bbdc580a4eeac676702632e11241d1d07547bde1215ff5d0b4c993060939dfc0",
+      "reference_union_pixels": 1320,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4297,
+          "foreground_in_boxes": 1320,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 4333,
+          "foreground_in_boxes": 1320,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 4333,
+          "foreground_in_boxes": 1320,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 800,
+        "raw_to_bgv": 800,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 11728,
+      "bin": 6,
+      "path": "images/002-005_11728.jpg",
+      "sha256": "91b139bce4930e8a44aca2e8c72b7a7b8becc181113ab72ec7e9826800151067",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_3",
+          "xyxy": [
+            174,
+            620,
+            664,
+            1049
+          ]
+        }
+      ],
+      "xml_sha256": "2a522250cbef5e8f8bd76a93f802bd97fbfa49f758d91b9a624b8ae9486fc196",
+      "reference_union_pixels": 1330,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4206,
+          "foreground_in_boxes": 377,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3846,
+          "foreground_in_boxes": 353,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3846,
+          "foreground_in_boxes": 353,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 432,
+        "raw_to_bgv": 432,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 12958,
+      "bin": 7,
+      "path": "images/002-005_12958.jpg",
+      "sha256": "cced245c2f50ff97b434fff360e9d966fac17277f37e9f59eda0e4c7e5d5e3c8",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_3",
+          "xyxy": [
+            747,
+            700,
+            1021,
+            1076
+          ]
+        }
+      ],
+      "xml_sha256": "cc66d2dd6f3b2d47490e2a349802c8ec71724ce66517dc69e55aad84001ee813",
+      "reference_union_pixels": 680,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4141,
+          "foreground_in_boxes": 305,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3950,
+          "foreground_in_boxes": 270,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3950,
+          "foreground_in_boxes": 270,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 207,
+        "raw_to_bgv": 207,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 38973,
+      "bin": 8,
+      "path": "images/002-005_38973.jpg",
+      "sha256": "906aa194adecde11f4b3ec7ba110172cbf8499d31a8a9d99bbf2cda97d5f4549",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_1",
+          "xyxy": [
+            481,
+            106,
+            679,
+            339
+          ]
+        }
+      ],
+      "xml_sha256": "61b40848d11d3337bf28428dc8c5420a074c9300d2f1010c5eb89395c308f00b",
+      "reference_union_pixels": 294,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4404,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4476,
+          "foreground_in_boxes": 79,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4476,
+          "foreground_in_boxes": 79,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 332,
+        "raw_to_bgv": 332,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-005",
+      "frame": 39056,
+      "bin": 9,
+      "path": "images/002-005_39056.jpg",
+      "sha256": "eed3df82732f2d7380e57072333282a781f67390adc4384f8d890ab4097dbaf2",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-005_4",
+          "xyxy": [
+            620,
+            295,
+            785,
+            451
+          ]
+        }
+      ],
+      "xml_sha256": "511068a85f09265a0f24bfb82aca94d2168e3d1c341ed669239eb72076d16f60",
+      "reference_union_pixels": 168,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4163,
+          "foreground_in_boxes": 168,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3559,
+          "foreground_in_boxes": 168,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3559,
+          "foreground_in_boxes": 168,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 622,
+        "raw_to_bgv": 622,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 4071,
+      "bin": 0,
+      "path": "images/002-006_4071.jpg",
+      "sha256": "ef7282ba80aad38eecdfe0cd32c491792cad06c1ac7e02b7cde0e3d1fa62538b",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            599,
+            480,
+            679,
+            552
+          ]
+        }
+      ],
+      "xml_sha256": "4dd34588a9860ed14176a39d3824d5511c70618d1b1be7238c7bf4f69698eab8",
+      "reference_union_pixels": 42,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3922,
+          "foreground_in_boxes": 42,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3596,
+          "foreground_in_boxes": 42,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3596,
+          "foreground_in_boxes": 42,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 442,
+        "raw_to_bgv": 442,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 4707,
+      "bin": 1,
+      "path": "images/002-006_4707.jpg",
+      "sha256": "f06bc536a540329856a21ed8d22ab5849f5bdaefd4cc4f4fdd513fd3e4e329aa",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            548,
+            534,
+            701,
+            714
+          ]
+        }
+      ],
+      "xml_sha256": "a72d554c07e09d8f643b6aea6870de3119332ee50dd2726685ff8a5377039a78",
+      "reference_union_pixels": 216,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4382,
+          "foreground_in_boxes": 216,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3915,
+          "foreground_in_boxes": 216,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3915,
+          "foreground_in_boxes": 216,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 487,
+        "raw_to_bgv": 487,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 5147,
+      "bin": 2,
+      "path": "images/002-006_5147.jpg",
+      "sha256": "57effc65033cf3ac5b3c302dd03656bb56c53c59e5d83c5be306e5bd51013845",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            850,
+            435,
+            1004,
+            596
+          ]
+        }
+      ],
+      "xml_sha256": "760c980935872bc739c13820f0fe2368e55110bd733de41aaaf02021940ba8b6",
+      "reference_union_pixels": 192,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2914,
+          "foreground_in_boxes": 192,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 2367,
+          "foreground_in_boxes": 192,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2367,
+          "foreground_in_boxes": 192,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 807,
+        "raw_to_bgv": 807,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 5954,
+      "bin": 3,
+      "path": "images/002-006_5954.jpg",
+      "sha256": "f423cc08cdbed26457ad5b6a9fa90986d8de81b74c3d3093c5decae85fb16415",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            845,
+            295,
+            974,
+            442
+          ]
+        }
+      ],
+      "xml_sha256": "6d2bc22991824d278ad111f6c2a8220e31a0eda74d452f65276fc13d29347174",
+      "reference_union_pixels": 140,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2481,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2182,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2182,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 309,
+        "raw_to_bgv": 309,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 6433,
+      "bin": 4,
+      "path": "images/002-006_6433.jpg",
+      "sha256": "fb93057a6a9f3d647eb6526c609b471e31aa90f1a6e54b96b9f5d2a12f6c31e9",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            534,
+            410,
+            599,
+            490
+          ]
+        }
+      ],
+      "xml_sha256": "73848023a1aadec3cbe3d8a5264dadf9c683c3068002e07b7f6a7763c80eff68",
+      "reference_union_pixels": 40,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2401,
+          "foreground_in_boxes": 40,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2100,
+          "foreground_in_boxes": 40,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2100,
+          "foreground_in_boxes": 40,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 301,
+        "raw_to_bgv": 301,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 6841,
+      "bin": 5,
+      "path": "images/002-006_6841.jpg",
+      "sha256": "4adcae137f7ffbbe52aa74a5f40c46a628ce643ca84d58291407bc2b12d9fa50",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_1",
+          "xyxy": [
+            692,
+            387,
+            796,
+            488
+          ]
+        }
+      ],
+      "xml_sha256": "4d5478aea9f5bf2c5e7d946ff08823000050396d65b80e58c73edf0a835bb550",
+      "reference_union_pixels": 80,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2959,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2667,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2667,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 292,
+        "raw_to_bgv": 292,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 28452,
+      "bin": 6,
+      "path": "images/002-006_28452.jpg",
+      "sha256": "50b336243f3e28c9d9e8ff490a157772b5c32095ee48effb1bc2b4bb79d47bd8",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_2",
+          "xyxy": [
+            531,
+            646,
+            607,
+            751
+          ]
+        }
+      ],
+      "xml_sha256": "e8fe9ff84068719d7594aca2be5f5c78a8dcf40607470b1ea957b2070306179b",
+      "reference_union_pixels": 60,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3630,
+          "foreground_in_boxes": 60,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3331,
+          "foreground_in_boxes": 60,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3331,
+          "foreground_in_boxes": 60,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 491,
+        "raw_to_bgv": 491,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 28820,
+      "bin": 7,
+      "path": "images/002-006_28820.jpg",
+      "sha256": "b55a8278cb52b564be2db44fb3f871f0f7b8ca53fb5cff4da1a215726fd23bd1",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_2",
+          "xyxy": [
+            755,
+            749,
+            881,
+            867
+          ]
+        }
+      ],
+      "xml_sha256": "cb3bdafb04a51ef9769019684bdaa540efb63be2f0717443b8965727b4f73d56",
+      "reference_union_pixels": 120,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2809,
+          "foreground_in_boxes": 30,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2441,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2441,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 406,
+        "raw_to_bgv": 406,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 36632,
+      "bin": 8,
+      "path": "images/002-006_36632.jpg",
+      "sha256": "f2bf533173447b611d9d2b65b088c9a0b4d269197f3dbff4c8bece9b7b9c8bc7",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_2",
+          "xyxy": [
+            835,
+            405,
+            893,
+            451
+          ]
+        }
+      ],
+      "xml_sha256": "da97a532c50023a127d9c32ee9ca6271e65408f5efc533807bcf2f5396137381",
+      "reference_union_pixels": 20,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4290,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3788,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3788,
+          "foreground_in_boxes": 20,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 686,
+        "raw_to_bgv": 686,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-006",
+      "frame": 37072,
+      "bin": 9,
+      "path": "images/002-006_37072.jpg",
+      "sha256": "da80171e53059125f4756394f7e4d0759b6e85f14f5f0450a5d75a5c6d661775",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-006_2",
+          "xyxy": [
+            884,
+            668,
+            1132,
+            881
+          ]
+        }
+      ],
+      "xml_sha256": "7dda0ccb64b450174678a2b79c7cb07da3b7bb858cd2ccca72627b1bd2d999c4",
+      "reference_union_pixels": 399,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4345,
+          "foreground_in_boxes": 237,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4126,
+          "foreground_in_boxes": 241,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4126,
+          "foreground_in_boxes": 241,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 473,
+        "raw_to_bgv": 473,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 9118,
+      "bin": 0,
+      "path": "images/002-007_9118.jpg",
+      "sha256": "200da696183bf3ab1840a0bb0bb90103dbfa46d9615e9135956d739b38b47643",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_1",
+          "xyxy": [
+            807,
+            163,
+            1077,
+            470
+          ]
+        }
+      ],
+      "xml_sha256": "ee17ca0218cf816b0b531a0c845cef5df58d7f50a4838d540df4a0aa8fbb963d",
+      "reference_union_pixels": 560,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3711,
+          "foreground_in_boxes": 410,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3555,
+          "foreground_in_boxes": 239,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3555,
+          "foreground_in_boxes": 239,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 766,
+        "raw_to_bgv": 766,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 10938,
+      "bin": 1,
+      "path": "images/002-007_10938.jpg",
+      "sha256": "202239bfcc0fc1031c6f779e204f483e63b7f80231b0250f6f8b6231cc6f1779",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_1",
+          "xyxy": [
+            256,
+            10,
+            1078,
+            775
+          ]
+        }
+      ],
+      "xml_sha256": "f403be6eae520c34df6614d8bb05edeca74817563f27e8a96ee7f7d4c11f2faa",
+      "reference_union_pixels": 4012,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4092,
+          "foreground_in_boxes": 3288,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3923,
+          "foreground_in_boxes": 3126,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3923,
+          "foreground_in_boxes": 3126,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 601,
+        "raw_to_bgv": 601,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 12569,
+      "bin": 2,
+      "path": "images/002-007_12569.jpg",
+      "sha256": "62922d413427669ad51cd8d9df99b180da7c9e6d1ce9222adf92dfe3cbc82a6e",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_1",
+          "xyxy": [
+            560,
+            408,
+            841,
+            682
+          ]
+        }
+      ],
+      "xml_sha256": "3448495df6f559ed6621bd51bfcd2822337c66fed66093dd10e69bf84c1e32ad",
+      "reference_union_pixels": 500,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3755,
+          "foreground_in_boxes": 500,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3234,
+          "foreground_in_boxes": 500,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3234,
+          "foreground_in_boxes": 500,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 765,
+        "raw_to_bgv": 765,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 17687,
+      "bin": 3,
+      "path": "images/002-007_17687.jpg",
+      "sha256": "4908f2478ea1dc15384a5c37b6c26f0e6e4492a37b6cd9510a1f85c5514ef75e",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_2",
+          "xyxy": [
+            493,
+            897,
+            619,
+            930
+          ]
+        }
+      ],
+      "xml_sha256": "40c5c05f6664570cbf0b7fb0e39e45859ffa06a89f3a98befada545947e2bd4e",
+      "reference_union_pixels": 27,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3468,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3668,
+          "foreground_in_boxes": 27,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3668,
+          "foreground_in_boxes": 27,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 820,
+        "raw_to_bgv": 820,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 20169,
+      "bin": 4,
+      "path": "images/002-007_20169.jpg",
+      "sha256": "a249894e9e3f5d49c72742cb3a5369f290dde2ba9d620a08443299dc58e847b9",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_2",
+          "xyxy": [
+            837,
+            974,
+            970,
+            1032
+          ]
+        }
+      ],
+      "xml_sha256": "87ac6cb21705e96628a02834577c571cdbf786b293576ee478f279a376553d49",
+      "reference_union_pixels": 45,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3160,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2924,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2924,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 570,
+        "raw_to_bgv": 570,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 21729,
+      "bin": 5,
+      "path": "images/002-007_21729.jpg",
+      "sha256": "14bb3519e790f0f022512ffc0e7f1f8f5b8a8503f5612a913e4dc45b7ffb0be2",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_3",
+          "xyxy": [
+            469,
+            3,
+            699,
+            189
+          ]
+        }
+      ],
+      "xml_sha256": "baaca069db538a64f7f8860a525d509a5254182b0ddb0563ede48a5af9ce1c48",
+      "reference_union_pixels": 289,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3935,
+          "foreground_in_boxes": 255,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3369,
+          "foreground_in_boxes": 229,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3369,
+          "foreground_in_boxes": 229,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 592,
+        "raw_to_bgv": 592,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 36611,
+      "bin": 6,
+      "path": "images/002-007_36611.jpg",
+      "sha256": "ffbbd73f4f7927791831bfb58d7c0d6d718592c9b7c3f2028f220a39136b87b8",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_5",
+          "xyxy": [
+            503,
+            780,
+            826,
+            1044
+          ]
+        }
+      ],
+      "xml_sha256": "9001f8b3be33dd88438cae05f09795d24c2df9bb8d02ea6ec56a770ff97e9d4e",
+      "reference_union_pixels": 552,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3164,
+          "foreground_in_boxes": 193,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2526,
+          "foreground_in_boxes": 237,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2526,
+          "foreground_in_boxes": 237,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 810,
+        "raw_to_bgv": 810,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 37397,
+      "bin": 7,
+      "path": "images/002-007_37397.jpg",
+      "sha256": "1d61b274c33e29b6437a034d7209b5de8a91e086c25362a8d4404bfa2adedc5f",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_5",
+          "xyxy": [
+            675,
+            680,
+            814,
+            886
+          ]
+        }
+      ],
+      "xml_sha256": "9d0867f64e4807221469ea24d824f2960956ea2cb02c580aeea1b9885c640713",
+      "reference_union_pixels": 190,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 781,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 542,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 542,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 265,
+        "raw_to_bgv": 265,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 43499,
+      "bin": 8,
+      "path": "images/002-007_43499.jpg",
+      "sha256": "c9a1e9cc555a51666920f03dc0b7a553d7f6555a8208148fbc8425b3b76cfe99",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_6",
+          "xyxy": [
+            251,
+            254,
+            421,
+            416
+          ]
+        }
+      ],
+      "xml_sha256": "1609c361edb5eb693712400c5bfbe789e2363c2ac0a5071526a3e455a7c47181",
+      "reference_union_pixels": 168,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3759,
+          "foreground_in_boxes": 128,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3519,
+          "foreground_in_boxes": 136,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3519,
+          "foreground_in_boxes": 136,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 424,
+        "raw_to_bgv": 424,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-007",
+      "frame": 44335,
+      "bin": 9,
+      "path": "images/002-007_44335.jpg",
+      "sha256": "f2494355cfbd8f3b2615fae215aa2145dec3a82326d7dae933100f1d282710a4",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-007_6",
+          "xyxy": [
+            863,
+            297,
+            940,
+            466
+          ]
+        }
+      ],
+      "xml_sha256": "15d4f8a91bbb2a36521c8621341c307f9ab2f0ea879bdbd537287722dfa99863",
+      "reference_union_pixels": 90,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3208,
+          "foreground_in_boxes": 90,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2824,
+          "foreground_in_boxes": 88,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2824,
+          "foreground_in_boxes": 88,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 450,
+        "raw_to_bgv": 450,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 13929,
+      "bin": 0,
+      "path": "images/002-008_13929.jpg",
+      "sha256": "4a2cd153f74ba20807115f91d63e3a84470fabd06c578c61ebc10b46558135c1",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_1",
+          "xyxy": [
+            244,
+            474,
+            304,
+            547
+          ]
+        }
+      ],
+      "xml_sha256": "1af0d34ae7eb2a0732316bfb692da07efc8c5d5e51b10e8c71c06623305bea48",
+      "reference_union_pixels": 32,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2310,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1288,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1288,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1120,
+        "raw_to_bgv": 1120,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 16573,
+      "bin": 1,
+      "path": "images/002-008_16573.jpg",
+      "sha256": "17d35d458015bc7f137d229ffe9d751e1c6dbcd4444844e8442a599f4c5824df",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_1",
+          "xyxy": [
+            565,
+            190,
+            783,
+            383
+          ]
+        }
+      ],
+      "xml_sha256": "f36e5c9876587c986b2a1157def16bb4e1df42e76c99f861080027d0f53af168",
+      "reference_union_pixels": 323,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1449,
+          "foreground_in_boxes": 257,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 1310,
+          "foreground_in_boxes": 266,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 1310,
+          "foreground_in_boxes": 266,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 191,
+        "raw_to_bgv": 191,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 16901,
+      "bin": 2,
+      "path": "images/002-008_16901.jpg",
+      "sha256": "060373741511afadbe49c007e85c2cc041ca12103891e16c371b50d6a0f66b32",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_1",
+          "xyxy": [
+            509,
+            163,
+            754,
+            353
+          ]
+        }
+      ],
+      "xml_sha256": "175657a77df9b65f087d788b3c19c876ab491b6efdad791249cd6a17ed42fdbc",
+      "reference_union_pixels": 361,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1150,
+          "foreground_in_boxes": 255,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1090,
+          "foreground_in_boxes": 262,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 1090,
+          "foreground_in_boxes": 262,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 94,
+        "raw_to_bgv": 94,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 18241,
+      "bin": 3,
+      "path": "images/002-008_18241.jpg",
+      "sha256": "bfc4f09bb554829b5ee0426788155fe83533c37b87337a43b50c8b1046a15a7c",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_1",
+          "xyxy": [
+            837,
+            700,
+            938,
+            831
+          ]
+        }
+      ],
+      "xml_sha256": "89f194ad42b685753ff0e3b25742780205668bc599cf07e9cb29c26d766eec48",
+      "reference_union_pixels": 104,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4141,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3686,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3686,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 703,
+        "raw_to_bgv": 703,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 28203,
+      "bin": 4,
+      "path": "images/002-008_28203.jpg",
+      "sha256": "2358ddc23f767a23df4315163dd5c29b8043c9e7602f1621074dfb7e74818401",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_2",
+          "xyxy": [
+            355,
+            464,
+            580,
+            637
+          ]
+        }
+      ],
+      "xml_sha256": "bbf11fdd9f441c48d33d2e521e651f31ffaec8f95b7fcc26572b34887f3d0f04",
+      "reference_union_pixels": 324,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2301,
+          "foreground_in_boxes": 174,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1873,
+          "foreground_in_boxes": 104,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1873,
+          "foreground_in_boxes": 104,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 452,
+        "raw_to_bgv": 452,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 28662,
+      "bin": 5,
+      "path": "images/002-008_28662.jpg",
+      "sha256": "7b9fb0798505ed2527b3eb837df4d59c727f67785b7989fb772b5d32c526b8e0",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_2",
+          "xyxy": [
+            753,
+            319,
+            893,
+            430
+          ]
+        }
+      ],
+      "xml_sha256": "7351d63b5fb6f2f7f47b0c249f2de2ff4c4adb45a86d9ec004151628c2109816",
+      "reference_union_pixels": 121,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4310,
+          "foreground_in_boxes": 121,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3811,
+          "foreground_in_boxes": 121,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3811,
+          "foreground_in_boxes": 121,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 515,
+        "raw_to_bgv": 515,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 30249,
+      "bin": 6,
+      "path": "images/002-008_30249.jpg",
+      "sha256": "e7d1bc3114541b2ea5be91efdfaab3cf2f72f9c09574fbd3ef292bc8524fefb9",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_3",
+          "xyxy": [
+            801,
+            521,
+            975,
+            691
+          ]
+        }
+      ],
+      "xml_sha256": "120ac8a3afd527e2a6c74f09eb53126700693c42df098bac174ce370c658918c",
+      "reference_union_pixels": 221,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4082,
+          "foreground_in_boxes": 221,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3643,
+          "foreground_in_boxes": 221,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3643,
+          "foreground_in_boxes": 221,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 467,
+        "raw_to_bgv": 467,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 30467,
+      "bin": 7,
+      "path": "images/002-008_30467.jpg",
+      "sha256": "76c1178af79ba150e87c71dcf2689039a990b21e5616dcc16bb9da75106276d3",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_3",
+          "xyxy": [
+            770,
+            263,
+            957,
+            466
+          ]
+        }
+      ],
+      "xml_sha256": "b07ea3585c1b7bd0d6138d9cbb354b8e41e3d4bea20a50db84d101488bbea7bf",
+      "reference_union_pixels": 315,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3772,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3366,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3366,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 414,
+        "raw_to_bgv": 414,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 31409,
+      "bin": 8,
+      "path": "images/002-008_31409.jpg",
+      "sha256": "19a9008619f67285c7d0fadeddf801494e399d29bb2892faf12f32302325c2c1",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_3",
+          "xyxy": [
+            797,
+            552,
+            886,
+            654
+          ]
+        }
+      ],
+      "xml_sha256": "f7f309d78db6b10f33f07368f8929b39c7121cd36e2e1ad2096a144bf74a76ad",
+      "reference_union_pixels": 70,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3449,
+          "foreground_in_boxes": 70,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3152,
+          "foreground_in_boxes": 70,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3152,
+          "foreground_in_boxes": 70,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 313,
+        "raw_to_bgv": 313,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-008",
+      "frame": 32495,
+      "bin": 9,
+      "path": "images/002-008_32495.jpg",
+      "sha256": "7a6bbbf695ea7bbc168386c0b81f3da2764af0afdaf84a1e0ff7d1bfc469f636",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-008_3",
+          "xyxy": [
+            756,
+            681,
+            860,
+            797
+          ]
+        }
+      ],
+      "xml_sha256": "16cb12dcaca37aa3fc1f64ad7b464dafc3b259af141f49c67d984d8e56b88230",
+      "reference_union_pixels": 96,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3048,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2721,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2721,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 371,
+        "raw_to_bgv": 371,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 17590,
+      "bin": 0,
+      "path": "images/002-009_17590.jpg",
+      "sha256": "0a375235158b80662d7f86728e414694345593d24eb87f54fde1c6b63c895e25",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_1",
+          "xyxy": [
+            226,
+            331,
+            278,
+            426
+          ]
+        }
+      ],
+      "xml_sha256": "b8518ad3347bac16ad44d3e816da4823e7dc742d13c3b767bd77029abe71423d",
+      "reference_union_pixels": 40,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3958,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3493,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3493,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 469,
+        "raw_to_bgv": 469,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 18890,
+      "bin": 1,
+      "path": "images/002-009_18890.jpg",
+      "sha256": "4f34a566a367905490568d201330f3f3c07074ca095a17a7675f70e40e487abc",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_1",
+          "xyxy": [
+            920,
+            605,
+            991,
+            659
+          ]
+        }
+      ],
+      "xml_sha256": "1bef44f13ba763fa57a1c111a06fd3e6c9e6aa9402cca0c3bd04a8209e5beaed",
+      "reference_union_pixels": 25,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3573,
+          "foreground_in_boxes": 25,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3250,
+          "foreground_in_boxes": 25,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3250,
+          "foreground_in_boxes": 25,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 941,
+        "raw_to_bgv": 941,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 19164,
+      "bin": 2,
+      "path": "images/002-009_19164.jpg",
+      "sha256": "d54373eda03a8b4a3ab030e119865fd00f412fb2bb420c2378645c88509a23b7",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_1",
+          "xyxy": [
+            893,
+            457,
+            965,
+            533
+          ]
+        }
+      ],
+      "xml_sha256": "b65e9e12ce69754e237558909b70455273a28cce876ef2dbf90e9fa9b653da85",
+      "reference_union_pixels": 35,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3995,
+          "foreground_in_boxes": 35,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3292,
+          "foreground_in_boxes": 33,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3292,
+          "foreground_in_boxes": 33,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1195,
+        "raw_to_bgv": 1195,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 20796,
+      "bin": 3,
+      "path": "images/002-009_20796.jpg",
+      "sha256": "b09090d50ef7ae275cf96b5f36f37f399ae68fe0b7679ade4a9b67a9a6ad0eaa",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_2",
+          "xyxy": [
+            447,
+            471,
+            720,
+            690
+          ]
+        }
+      ],
+      "xml_sha256": "b413698560ed5f6515029a979ddc4e138f87d25511709be55bfa36991a49e423",
+      "reference_union_pixels": 462,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3169,
+          "foreground_in_boxes": 462,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2711,
+          "foreground_in_boxes": 462,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 2711,
+          "foreground_in_boxes": 462,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 460,
+        "raw_to_bgv": 460,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 21399,
+      "bin": 4,
+      "path": "images/002-009_21399.jpg",
+      "sha256": "23cad3c6010ca01a9c5044bb6fb493a75f5e8bc34b3cedf19f6188e7d5a86538",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_2",
+          "xyxy": [
+            420,
+            865,
+            618,
+            960
+          ]
+        }
+      ],
+      "xml_sha256": "7bb95251b516b046c3301eac90c386920803af3a50e8402dffb83ddb3f98c64b",
+      "reference_union_pixels": 144,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3732,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3612,
+          "foreground_in_boxes": 41,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3612,
+          "foreground_in_boxes": 41,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 818,
+        "raw_to_bgv": 818,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 22959,
+      "bin": 5,
+      "path": "images/002-009_22959.jpg",
+      "sha256": "8ec0f1d62f82c0a89ff556f3d57793ba8e7b3c731834c95532aaee12a7ab83b5",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_3",
+          "xyxy": [
+            304,
+            298,
+            384,
+            346
+          ]
+        }
+      ],
+      "xml_sha256": "4000773e17b06f4d48d309942e41bfb3a8da9ccc35170e5cd7d35d81e3df59c1",
+      "reference_union_pixels": 35,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4254,
+          "foreground_in_boxes": 30,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3977,
+          "foreground_in_boxes": 7,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3977,
+          "foreground_in_boxes": 7,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 443,
+        "raw_to_bgv": 443,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 24701,
+      "bin": 6,
+      "path": "images/002-009_24701.jpg",
+      "sha256": "7fbae16eb299a6c4294257b9e6d639ec931505ede0670c03730e81acdfc49f81",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_4",
+          "xyxy": [
+            358,
+            731,
+            515,
+            912
+          ]
+        }
+      ],
+      "xml_sha256": "c8e33e508db2ee1a56db3322b00c01333f27f8817d9384025e521f6ed98d238a",
+      "reference_union_pixels": 216,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3967,
+          "foreground_in_boxes": 48,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3758,
+          "foreground_in_boxes": 38,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3758,
+          "foreground_in_boxes": 38,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 369,
+        "raw_to_bgv": 369,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 25287,
+      "bin": 7,
+      "path": "images/002-009_25287.jpg",
+      "sha256": "7e9a364e9f50b3e1f6bbe4849f35dab005656ceb13bb93edac34c2f49f3d902a",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_4",
+          "xyxy": [
+            701,
+            533,
+            831,
+            697
+          ]
+        }
+      ],
+      "xml_sha256": "4e62ca875da89125198a00bbaa4a91584a986ef5e2a6fe5359637f9d212caac4",
+      "reference_union_pixels": 170,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4061,
+          "foreground_in_boxes": 170,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3942,
+          "foreground_in_boxes": 170,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3942,
+          "foreground_in_boxes": 170,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 429,
+        "raw_to_bgv": 429,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 27275,
+      "bin": 8,
+      "path": "images/002-009_27275.jpg",
+      "sha256": "bc1d069f4b7e63cf3425b138a88e4081e31fce890214a39da0297928f163963a",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_5",
+          "xyxy": [
+            327,
+            244,
+            402,
+            325
+          ]
+        }
+      ],
+      "xml_sha256": "c28bbcbddb773b533099cf968c37818c2c7ab4913163f78873a5fd0ae2cead5d",
+      "reference_union_pixels": 54,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2671,
+          "foreground_in_boxes": 54,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2607,
+          "foreground_in_boxes": 54,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2607,
+          "foreground_in_boxes": 54,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 540,
+        "raw_to_bgv": 540,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-009",
+      "frame": 28307,
+      "bin": 9,
+      "path": "images/002-009_28307.jpg",
+      "sha256": "f3faeb537a997297043c5ffcfeff8766024f09aba4813763100ba745c81d4275",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-009_5",
+          "xyxy": [
+            726,
+            756,
+            782,
+            851
+          ]
+        }
+      ],
+      "xml_sha256": "2c1972c1709255d678e50cc399ca12d6a478d51113113fcb176deb58a49ab48f",
+      "reference_union_pixels": 36,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1875,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1530,
+          "foreground_in_boxes": 5,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1530,
+          "foreground_in_boxes": 5,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 727,
+        "raw_to_bgv": 727,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 17315,
+      "bin": 0,
+      "path": "images/002-010_17315.jpg",
+      "sha256": "a23199c6e7582003e9c80cc8c1de8d2eee592e9386fc949d696df001d7e286bd",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_1",
+          "xyxy": [
+            613,
+            527,
+            902,
+            863
+          ]
+        }
+      ],
+      "xml_sha256": "fecf843d4d5d808666c978cc538e944f6039429eb99783b593b7a89aa0273d47",
+      "reference_union_pixels": 600,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3532,
+          "foreground_in_boxes": 600,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3188,
+          "foreground_in_boxes": 600,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3188,
+          "foreground_in_boxes": 600,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 702,
+        "raw_to_bgv": 702,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 17774,
+      "bin": 1,
+      "path": "images/002-010_17774.jpg",
+      "sha256": "9579dc9840d8c7b05fee82f66e577608d80eb9e408fb89376f206cc6451547a3",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_1",
+          "xyxy": [
+            761,
+            367,
+            1032,
+            592
+          ]
+        }
+      ],
+      "xml_sha256": "c6de662c160b1824f415ad7876a74cfbe5e3d7cfa4a17630d34cc43bfb3047e1",
+      "reference_union_pixels": 380,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2176,
+          "foreground_in_boxes": 380,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 1833,
+          "foreground_in_boxes": 377,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 1833,
+          "foreground_in_boxes": 377,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 343,
+        "raw_to_bgv": 343,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 18267,
+      "bin": 2,
+      "path": "images/002-010_18267.jpg",
+      "sha256": "94eb8a556e9f5129da18ac8eabfad022e141b0b83d8cb4bd356600b13cab6a6f",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_1",
+          "xyxy": [
+            739,
+            722,
+            988,
+            942
+          ]
+        }
+      ],
+      "xml_sha256": "a69d8be53dbd72b9ab6fea7e7285103356b8c033de5095ab8dd6606dcc0caefc",
+      "reference_union_pixels": 340,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2642,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 2408,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 2408,
+          "foreground_in_boxes": 340,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 484,
+        "raw_to_bgv": 484,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 18606,
+      "bin": 3,
+      "path": "images/002-010_18606.jpg",
+      "sha256": "d8c3977eef7ccfb485a1b8a9bce9affad6795685e39a319b6f3fd814f2875e98",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_1",
+          "xyxy": [
+            541,
+            450,
+            744,
+            691
+          ]
+        }
+      ],
+      "xml_sha256": "e3e2dd9bded5b997350fb7ce1de12394b84c986a033731e9daa4a07d1b8204e8",
+      "reference_union_pixels": 315,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3714,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3329,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3329,
+          "foreground_in_boxes": 315,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 1135,
+        "raw_to_bgv": 1135,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 19046,
+      "bin": 4,
+      "path": "images/002-010_19046.jpg",
+      "sha256": "cdc6313ea55ac5064b6e513d41336cdaed5f8301879e5722b33b5e4578160ab5",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_1",
+          "xyxy": [
+            835,
+            749,
+            956,
+            909
+          ]
+        }
+      ],
+      "xml_sha256": "bc7b05c879b59084d141de1e4c19ede55c191738d4d4252beb8129bb758fe973",
+      "reference_union_pixels": 126,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3876,
+          "foreground_in_boxes": 35,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3719,
+          "foreground_in_boxes": 50,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3719,
+          "foreground_in_boxes": 50,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 497,
+        "raw_to_bgv": 497,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 21753,
+      "bin": 5,
+      "path": "images/002-010_21753.jpg",
+      "sha256": "46cfb6581a3ad153aea4573a680ffe0e16c5f3e7a7d752bdef4d8260cc913184",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_2",
+          "xyxy": [
+            397,
+            619,
+            599,
+            836
+          ]
+        }
+      ],
+      "xml_sha256": "34722542104f66fb300aafba334555eac17046e108b86e4b78316a6ff2a8154a",
+      "reference_union_pixels": 285,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4137,
+          "foreground_in_boxes": 285,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4110,
+          "foreground_in_boxes": 285,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4110,
+          "foreground_in_boxes": 285,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 469,
+        "raw_to_bgv": 469,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 22409,
+      "bin": 6,
+      "path": "images/002-010_22409.jpg",
+      "sha256": "ced41722a0dc45a1392689def186a8ab8a3d93ebb9c15e778269d35c0ea69ec5",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_2",
+          "xyxy": [
+            353,
+            810,
+            527,
+            957
+          ]
+        }
+      ],
+      "xml_sha256": "2c4078c6ae9bff497fed7f5fa44ebdbeafa448f4a5a6cff56e104d83b34a7ed5",
+      "reference_union_pixels": 156,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4388,
+          "foreground_in_boxes": 36,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3944,
+          "foreground_in_boxes": 85,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3944,
+          "foreground_in_boxes": 85,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 816,
+        "raw_to_bgv": 816,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 23249,
+      "bin": 7,
+      "path": "images/002-010_23249.jpg",
+      "sha256": "f03a704e3f7a9081dc43d1e9d9c08c068f1403c92e49586c4ed3fcc74e13f847",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_3",
+          "xyxy": [
+            336,
+            527,
+            473,
+            668
+          ]
+        }
+      ],
+      "xml_sha256": "8af5faf97754d41a0ee4119e309f820d5ab0c1c8ab9ed032ffccc6f7c6118464",
+      "reference_union_pixels": 120,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2372,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2135,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2135,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 279,
+        "raw_to_bgv": 279,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 23628,
+      "bin": 8,
+      "path": "images/002-010_23628.jpg",
+      "sha256": "dd7d34230a7c64daab3776b6a258440c101b1f05b58b11f62b83409294c015f9",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_3",
+          "xyxy": [
+            891,
+            548,
+            1003,
+            662
+          ]
+        }
+      ],
+      "xml_sha256": "53e8e6389c1c4aa13b6bcc9735eb875838d9c85e035ddea8abb8d80ecea692d3",
+      "reference_union_pixels": 80,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4432,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4441,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4441,
+          "foreground_in_boxes": 80,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 591,
+        "raw_to_bgv": 591,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-010",
+      "frame": 24184,
+      "bin": 9,
+      "path": "images/002-010_24184.jpg",
+      "sha256": "10df143571082549769fe85f9fb275e30431848c213a21df18960eaf31a45757",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-010_3",
+          "xyxy": [
+            670,
+            969,
+            859,
+            1077
+          ]
+        }
+      ],
+      "xml_sha256": "c4f369719b1b5d1384799cf449137a852ae5699abf4b60b8a38592d1769bb9b8",
+      "reference_union_pixels": 130,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3499,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3084,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3084,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 763,
+        "raw_to_bgv": 763,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 2917,
+      "bin": 0,
+      "path": "images/002-011_2917.jpg",
+      "sha256": "9af54d2cfbf7bb21b433a9cbe4b336a0d5bc5f2576f40eaccc3340c16b372732",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_1",
+          "xyxy": [
+            137,
+            543,
+            601,
+            951
+          ]
+        }
+      ],
+      "xml_sha256": "1f4f97de9e47a28681ea0a5a720dae57325b4758b3f4152f6dfc28c8fee2c4e9",
+      "reference_union_pixels": 1435,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3282,
+          "foreground_in_boxes": 28,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2938,
+          "foreground_in_boxes": 47,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2938,
+          "foreground_in_boxes": 47,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 432,
+        "raw_to_bgv": 432,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 4161,
+      "bin": 1,
+      "path": "images/002-011_4161.jpg",
+      "sha256": "865cba495ee63346ab0965425aee15c9b8043f68c4d7a6ce15d15d124f902ab5",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_1",
+          "xyxy": [
+            150,
+            72,
+            944,
+            802
+          ]
+        }
+      ],
+      "xml_sha256": "4d007669785029a5c0def88816d518f9bdd404b84cd2fa30360a092568fa9d0a",
+      "reference_union_pixels": 4453,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3926,
+          "foreground_in_boxes": 3272,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3299,
+          "foreground_in_boxes": 3048,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3299,
+          "foreground_in_boxes": 3048,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 661,
+        "raw_to_bgv": 661,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 5086,
+      "bin": 2,
+      "path": "images/002-011_5086.jpg",
+      "sha256": "e84191daa0ff51dabf61cef2a6f7cb2d4e0fad44ccc10bde150a1f6b33d4d1da",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_1",
+          "xyxy": [
+            638,
+            275,
+            986,
+            623
+          ]
+        }
+      ],
+      "xml_sha256": "2b10a06f323bda9c7fbed5349605fbedc095f987a869549f0ed74ec025dfd168",
+      "reference_union_pixels": 918,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4069,
+          "foreground_in_boxes": 915,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "capped": {
+          "foreground_pixels": 3704,
+          "foreground_in_boxes": 913,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        },
+        "bgv": {
+          "foreground_pixels": 3704,
+          "foreground_in_boxes": 913,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": true
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 669,
+        "raw_to_bgv": 669,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 7074,
+      "bin": 3,
+      "path": "images/002-011_7074.jpg",
+      "sha256": "d50b854948b314b9e109d2ef98c6c70a49ec81dd8150632ca117796c9e353db1",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_1",
+          "xyxy": [
+            495,
+            424,
+            768,
+            688
+          ]
+        }
+      ],
+      "xml_sha256": "e93b93ab5d8b3c871d47d631247b1bc4acd3147924fa840c424b082ce1c4ed58",
+      "reference_union_pixels": 567,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4666,
+          "foreground_in_boxes": 567,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4330,
+          "foreground_in_boxes": 567,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4330,
+          "foreground_in_boxes": 567,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 654,
+        "raw_to_bgv": 654,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 7415,
+      "bin": 4,
+      "path": "images/002-011_7415.jpg",
+      "sha256": "1c35456ded7db3ff8c31801fc1e8edfc17551421d4ac834575f5ce3a69e3922b",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_1",
+          "xyxy": [
+            613,
+            420,
+            812,
+            683
+          ]
+        }
+      ],
+      "xml_sha256": "f65bf5e5aae367f40b884118df406bf8989c730431e843115f803e03d78dab1e",
+      "reference_union_pixels": 390,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3553,
+          "foreground_in_boxes": 390,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2981,
+          "foreground_in_boxes": 390,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2981,
+          "foreground_in_boxes": 390,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 904,
+        "raw_to_bgv": 904,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 29918,
+      "bin": 5,
+      "path": "images/002-011_29918.jpg",
+      "sha256": "4d16750e8569efa14abfa3333101054d24d1697d9a50eafa71a67f605bb1578b",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_3",
+          "xyxy": [
+            187,
+            243,
+            247,
+            359
+          ]
+        }
+      ],
+      "xml_sha256": "41b9a3db4e9d63663e79dc553f6c62490f198c8e2d39e502e7334df40e9a0b94",
+      "reference_union_pixels": 60,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2899,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2715,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2715,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 400,
+        "raw_to_bgv": 400,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 30701,
+      "bin": 6,
+      "path": "images/002-011_30701.jpg",
+      "sha256": "e6669d9cb1e5175062d2a45a8a3a8290f9b1482fec33442ccd27a0ffa937af85",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_3",
+          "xyxy": [
+            403,
+            275,
+            748,
+            497
+          ]
+        }
+      ],
+      "xml_sha256": "6c241bc297b7358ae1939d7e1bc0ff590c7092a5577b6dd1eda6450749ba0791",
+      "reference_union_pixels": 594,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2803,
+          "foreground_in_boxes": 467,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2473,
+          "foreground_in_boxes": 447,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2473,
+          "foreground_in_boxes": 447,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 336,
+        "raw_to_bgv": 336,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 32054,
+      "bin": 7,
+      "path": "images/002-011_32054.jpg",
+      "sha256": "aaa6a8eb95f0ce88c128b99d37f6f5e6b5c56edd050713891dd5259f2b7bb0d6",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_3",
+          "xyxy": [
+            531,
+            432,
+            579,
+            654
+          ]
+        }
+      ],
+      "xml_sha256": "8895c7f0ae5b733d5fb402f2d493c818a41b25ae8776abf0ed2a38717b5665ba",
+      "reference_union_pixels": 88,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2188,
+          "foreground_in_boxes": 88,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2110,
+          "foreground_in_boxes": 88,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2110,
+          "foreground_in_boxes": 88,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 324,
+        "raw_to_bgv": 324,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 35399,
+      "bin": 8,
+      "path": "images/002-011_35399.jpg",
+      "sha256": "ee299dd48c0b08b71bb8ff2ab847ac1b5da617cea0bfaf3f3464dbc8aeb8efca",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_4",
+          "xyxy": [
+            465,
+            691,
+            815,
+            889
+          ]
+        },
+        {
+          "lesion": "002-011_5",
+          "xyxy": [
+            660,
+            4,
+            751,
+            69
+          ]
+        }
+      ],
+      "xml_sha256": "639a61504f100a833b00db7fb3124e8845ef09b8c016fe1a7634eefa541c7f62",
+      "reference_union_pixels": 589,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4127,
+          "foreground_in_boxes": 366,
+          "box_hits": [
+            true,
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3859,
+          "foreground_in_boxes": 500,
+          "box_hits": [
+            true,
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3859,
+          "foreground_in_boxes": 500,
+          "box_hits": [
+            true,
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 912,
+        "raw_to_bgv": 912,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-011",
+      "frame": 36959,
+      "bin": 9,
+      "path": "images/002-011_36959.jpg",
+      "sha256": "20c4eb05dbff241423cd08af2fd9d13bd2df2a68e6bf31376e54a059df878b22",
+      "source_size": [
+        1248,
+        959
+      ],
+      "boxes": [
+        {
+          "lesion": "002-011_5",
+          "xyxy": [
+            696,
+            471,
+            826,
+            613
+          ]
+        }
+      ],
+      "xml_sha256": "e52f6af67cfb954c106dd8d42f09bad6e1efe5f3bb8859ec92c23ae027a17951",
+      "reference_union_pixels": 140,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4786,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4564,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4564,
+          "foreground_in_boxes": 140,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 410,
+        "raw_to_bgv": 410,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 32689,
+      "bin": 0,
+      "path": "images/002-014_32689.jpg",
+      "sha256": "2213d8d8eba18104795daab9c9e695ea4801429373e63afc83f86177ac863acb",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_1",
+          "xyxy": [
+            414,
+            754,
+            689,
+            957
+          ]
+        }
+      ],
+      "xml_sha256": "110932ed8fef21019ffc89859506d02a7bb80a96ef270a027dec41eec994e0ff",
+      "reference_union_pixels": 360,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4367,
+          "foreground_in_boxes": 355,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3876,
+          "foreground_in_boxes": 360,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3876,
+          "foreground_in_boxes": 360,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 883,
+        "raw_to_bgv": 883,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 33479,
+      "bin": 1,
+      "path": "images/002-014_33479.jpg",
+      "sha256": "1a89d94e4b6b4c3bc04ea41d2aaf404dc5dda5cad6d92fc427d9cdd849dff368",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_1",
+          "xyxy": [
+            522,
+            722,
+            783,
+            898
+          ]
+        }
+      ],
+      "xml_sha256": "ae6ada61a06184b3f6d5a40bfb2b88fec52b7a3701f081e15821e8f9219ae247",
+      "reference_union_pixels": 304,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 758,
+          "foreground_in_boxes": 3,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 312,
+          "foreground_in_boxes": 5,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 312,
+          "foreground_in_boxes": 5,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 456,
+        "raw_to_bgv": 456,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 34765,
+      "bin": 2,
+      "path": "images/002-014_34765.jpg",
+      "sha256": "cf7851ab88e1d20f29e4804b7e0addd7ae6446b0c45b0dd8dc8e537e5db18a93",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_1",
+          "xyxy": [
+            315,
+            781,
+            413,
+            877
+          ]
+        }
+      ],
+      "xml_sha256": "38ca283c1e011b043d25f0f4a762d28f284acaa3eb19dd1b74132ceebee6b061",
+      "reference_union_pixels": 63,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4461,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4218,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4218,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 599,
+        "raw_to_bgv": 599,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 35125,
+      "bin": 3,
+      "path": "images/002-014_35125.jpg",
+      "sha256": "0653a6edbbca6cc5c656374423974a4215e4127953638ff4a9dcd10818b824fe",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_1",
+          "xyxy": [
+            252,
+            671,
+            375,
+            807
+          ]
+        }
+      ],
+      "xml_sha256": "ced03eabecebc9a8ea72b31ca806e2b911310e216f23501bab18d10b59fef0f5",
+      "reference_union_pixels": 108,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3006,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2874,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2874,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 232,
+        "raw_to_bgv": 232,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 45092,
+      "bin": 4,
+      "path": "images/002-014_45092.jpg",
+      "sha256": "9f3ce947124a609819253f6ce9c789689f813453961588008ffd4f390615040a",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_2",
+          "xyxy": [
+            269,
+            375,
+            773,
+            993
+          ]
+        }
+      ],
+      "xml_sha256": "f08c5e8964fe7b2f67d971af3a8cf80d237ffcccd93f3bde0c02bba43a7225ce",
+      "reference_union_pixels": 1980,
+      "center_in_box": true,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3306,
+          "foreground_in_boxes": 814,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 2657,
+          "foreground_in_boxes": 865,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 2657,
+          "foreground_in_boxes": 865,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 793,
+        "raw_to_bgv": 793,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 45735,
+      "bin": 5,
+      "path": "images/002-014_45735.jpg",
+      "sha256": "40fad73dc4a008fc825803c7e0de904718811f32d25a0cbc3e002ec4ea6706b1",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_2",
+          "xyxy": [
+            463,
+            606,
+            638,
+            823
+          ]
+        }
+      ],
+      "xml_sha256": "a06cd596e1c5a46335b34a0bec864964d177dba47dbd4fba35aebfdeaca2159a",
+      "reference_union_pixels": 228,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 4596,
+          "foreground_in_boxes": 228,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 4291,
+          "foreground_in_boxes": 228,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 4291,
+          "foreground_in_boxes": 228,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 463,
+        "raw_to_bgv": 463,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 48112,
+      "bin": 6,
+      "path": "images/002-014_48112.jpg",
+      "sha256": "f955fcd084a967cf97d3cb6f87580a949c54552ac57eed692d2c642869cc330b",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_3",
+          "xyxy": [
+            660,
+            703,
+            923,
+            978
+          ]
+        }
+      ],
+      "xml_sha256": "23e23388a0e0e7fcb12ba64caa3c9ab90272ebfce00b4f31988456c5e113a0a1",
+      "reference_union_pixels": 475,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 531,
+          "foreground_in_boxes": 33,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 256,
+          "foreground_in_boxes": 6,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 256,
+          "foreground_in_boxes": 6,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 307,
+        "raw_to_bgv": 307,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 48573,
+      "bin": 7,
+      "path": "images/002-014_48573.jpg",
+      "sha256": "725c296e4d79da61d367eff0fd57562d2cb151ff5029132222d66b9623fb3772",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_3",
+          "xyxy": [
+            425,
+            580,
+            674,
+            834
+          ]
+        }
+      ],
+      "xml_sha256": "6f85be49a43d096c62d4278ad54a31435f44f0ca0fc1fb54bd1c41962a45eab3",
+      "reference_union_pixels": 396,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 2,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 0,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 0,
+          "foreground_in_boxes": 0,
+          "box_hits": [
+            false
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 2,
+        "raw_to_bgv": 2,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 50158,
+      "bin": 8,
+      "path": "images/002-014_50158.jpg",
+      "sha256": "2a720ef81c66ac29a991e09b2cbf7c0c521fcd6924d28ddb6e0b19a21d5926ab",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_4",
+          "xyxy": [
+            792,
+            783,
+            949,
+            941
+          ]
+        }
+      ],
+      "xml_sha256": "14780134a6b134ca1c6c35e066aef832c83dbb44586b5a79bf52271422941617",
+      "reference_union_pixels": 154,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 1690,
+          "foreground_in_boxes": 137,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 1363,
+          "foreground_in_boxes": 132,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 1363,
+          "foreground_in_boxes": 132,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 335,
+        "raw_to_bgv": 335,
+        "capped_to_bgv": 0
+      }
+    },
+    {
+      "video": "002-014",
+      "frame": 54046,
+      "bin": 9,
+      "path": "images/002-014_54046.jpg",
+      "sha256": "d7ff7cdbf98aacb89176fccd3e9295e12ab6742d47bb3105b1257651b203f4ba",
+      "source_size": [
+        1350,
+        1080
+      ],
+      "boxes": [
+        {
+          "lesion": "002-014_4",
+          "xyxy": [
+            790,
+            771,
+            1012,
+            926
+          ]
+        }
+      ],
+      "xml_sha256": "4775f6932a0f58eec54fffa137083d5e81860c335d857e3d6ef004db2be1f3b2",
+      "reference_union_pixels": 208,
+      "center_in_box": false,
+      "boxes_without_grid_center": 0,
+      "models": {
+        "raw": {
+          "foreground_pixels": 3259,
+          "foreground_in_boxes": 170,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "capped": {
+          "foreground_pixels": 3169,
+          "foreground_in_boxes": 153,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        },
+        "bgv": {
+          "foreground_pixels": 3169,
+          "foreground_in_boxes": 153,
+          "box_hits": [
+            true
+          ],
+          "peak_in_box": false
+        }
+      },
+      "mask_changes": {
+        "raw_to_capped": 278,
+        "raw_to_bgv": 278,
+        "capped_to_bgv": 0
+      }
+    }
+  ]
+}
