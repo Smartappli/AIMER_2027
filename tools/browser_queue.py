@@ -132,6 +132,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     if site == "alpha":
                                         await self.check_narrow_portal(context, port)
                                         await self.check_task_forms(browser, context, port)
+                                        await self.check_study_progress(page, port)
                                         await self.check_annotation(page, port)
                                         await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
@@ -545,6 +546,39 @@ class WorkshopBrowserTests(TransactionTestCase):
             records = json.loads((await file.path()).read_bytes())
             self.assertEqual([record["id"] for record in records], ["pmid:123"])
             recommend.assert_awaited_once()
+
+    async def check_study_progress(self, page, port):
+        hospital = await Client.objects.aget(schema_name="alpha")
+        seed = await ImagingJob.objects.acreate(hospital=hospital, task="segment", state="done")
+        study = await ModelStudy.objects.acreate(seed=seed, mode="average", title="Study progress")
+        await study.training_jobs.acreate(
+            hospital=hospital, task="segment", aggregate=True, state="failed"
+        )
+        await page.goto(f"http://alpha.localhost:{port}/workshop/etudes/{study.pk}/")
+        progress = page.locator("#study-progress")
+        original = await progress.evaluate_handle("node => node")
+        csrf = progress.locator('input[name="csrfmiddlewaretoken"]')
+        initial_token = await csrf.input_value()
+        retry = progress.locator('button[value="retry-aggregate"]')
+        await retry.focus()
+
+        await expect(csrf).not_to_have_value(initial_token, timeout=15000)
+        self.assertTrue(await original.evaluate("node => node.isConnected"))
+        await expect(retry).to_be_focused()
+
+        response = await retry.evaluate("""async button => {
+            const form = button.form;
+            const response = await fetch(form.getAttribute('action'), {
+                method: form.method, body: new FormData(form, button),
+            });
+            return {status: response.status, redirected: response.redirected, url: response.url};
+        }""")
+        self.assertEqual(response, {"status": 200, "redirected": True, "url": page.url})
+        await expect(progress.get_by_role("cell", name="En attente", exact=True)).to_be_visible(
+            timeout=15000
+        )
+        await expect(retry).to_have_count(0)
+        await expect(progress).to_be_focused()
 
     async def check_generation_retry(self, page, port):
         response = await page.goto(f"http://alpha.localhost:{port}/modeles/")
