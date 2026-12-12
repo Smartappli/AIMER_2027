@@ -7,7 +7,17 @@ async function updateStudy() {
         if (!response.ok || response.redirected) return;
         const page = new DOMParser().parseFromString(await response.text(), "text/html");
         const updated = page.getElementById("study-progress");
-        if (updated) current.replaceWith(updated);
+        const csrfField = 'input[type="hidden"][name="csrfmiddlewaretoken"]';
+        const csrf = updated?.querySelector(csrfField);
+        if (csrf) {
+            // Django masks the same page token anew on each render. Keep forms current in place.
+            for (const field of current.querySelectorAll(csrfField)) field.value = csrf.value;
+        }
+        if (updated && !current.isEqualNode(updated)) {
+            const focused = current.contains(document.activeElement) ? document.activeElement.id : null;
+            current.replaceWith(updated);
+            if (focused) (document.getElementById(focused) || updated).focus({preventScroll: true});
+        }
         const form = document.getElementById("study-training");
         const next = page.getElementById("study-training");
         if (form && next && form.dataset.available !== next.dataset.available) form.replaceWith(next);

@@ -16,7 +16,7 @@ from django.template.loader import render_to_string
 from django.test import Client as Browser
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
-from django.utils.translation import override
+from django.utils.translation import gettext, override
 
 from . import jobs, storage
 from .models import ImagingJob, TenantActivity
@@ -305,7 +305,9 @@ class WorkshopTests(HospitalFixtures):
     def test_orthanc_descriptor_is_private_and_bound_to_the_authorized_hospital(self):
         uid = "-".join(["a" * 8] * 5)
         values = {"task": "count", "orthanc_id": uid, "orthanc_resource": "series"}
-        self.assertContains(self.owner.get("/workshop/"), "Orthanc")
+        self.assertContains(self.owner.get("/workshop/?task=count"), 'name="orthanc_id"')
+        self.assertNotContains(self.owner.get("/workshop/?task=segment"), 'name="orthanc_id"')
+        self.assertNotContains(self.second.get("/workshop/?task=count"), 'name="orthanc_id"')
         self.assertEqual(self.second.post("/workshop/", values).status_code, 400)
         self.assertEqual(
             self.owner.post("/workshop/", {**values, "orthanc_id": "not-an-id"}).status_code, 400
@@ -360,6 +362,40 @@ class WorkshopTests(HospitalFixtures):
         self.assertEqual(async_to_sync(collect)(), b'{"count":3}')
         self.assertTrue(response.headers["Content-Disposition"].endswith('.json"'))
 
+    def test_failed_training_submission_keeps_its_parameters_and_requests_new_files(self):
+        parameters = {
+            "task": "segment",
+            "encoder": "resnet34",
+            "decoder": "fpn",
+            "compute_preference": "gpu",
+            "epochs": "7",
+        }
+        rejected = self.owner.post(
+            "/workshop/?task=count",
+            parameters | {"images": SimpleUploadedFile("slice.png", b"image")},
+            HTTP_ACCEPT_LANGUAGE="en",
+        )
+        self.assertContains(rejected, "one matching mask", status_code=400)
+        self.assertContains(rejected, "Select the files again", status_code=400)
+        self.assertContains(rejected, '<option selected>resnet34</option>', status_code=400)
+        self.assertContains(rejected, '<option selected>fpn</option>', status_code=400)
+        self.assertContains(rejected, 'value="gpu" selected', status_code=400)
+        self.assertContains(rejected, 'value="7"', status_code=400)
+        self.assertNotContains(rejected, "slice.png", status_code=400)
+        self.assertFalse(ImagingJob.objects.exists())
+        response = self.owner.post(
+            "/workshop/",
+            parameters
+            | {
+                "images": SimpleUploadedFile("slice.png", b"image"),
+                "masks": SimpleUploadedFile("slice.png", b"mask"),
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        job = ImagingJob.objects.get()
+        self.assertEqual((job.encoder, job.decoder, job.epochs), ("resnet34", "fpn", 7))
+        self.assertEqual(job.compute_preference, "gpu")
+
     def test_owner_switches_the_language_of_the_workshop(self):
         labels = {
             "fr": ("Workshop d’imagerie", "Comptage d’instances"),
@@ -374,6 +410,15 @@ class WorkshopTests(HospitalFixtures):
             self.assertContains(page, f'lang="{language}"')
             self.assertContains(page, f"<h1>{heading}</h1>", html=True)
             self.assertContains(page, label)
+            form = self.owner.get("/workshop/?task=federated")
+            with override(language):
+                advice = gettext(
+                    "Federated training uses the resnet18 encoder and unet decoder. "
+                    "The study images and masks stay on the institution’s worker."
+                )
+            self.assertContains(form, advice)
+            self.assertNotContains(form, 'type="file"')
+            self.assertNotContains(form, 'name="encoder"')
 
     def test_worker_resource_samples_follow_the_lease_and_owner_scope(self):
         self.upload()
@@ -706,6 +751,7 @@ class WorkshopTests(HospitalFixtures):
             )
             self.assertContains(result, "Width × height")
             self.assertContains(result, "Identify the labelled subset")
+            self.assertContains(result, "This profile does not compare patient pseudonyms")
             self.assertContains(result, path + "#page=2")
             self.assertContains(result, path + "?view=1#page=2")
             self.assertContains(result, "p. 2 · version v1")
@@ -735,6 +781,67 @@ class WorkshopTests(HospitalFixtures):
                 )
                 self.assertEqual(result.status_code, 400)
             self.assertEqual(len(sent), 1)
+
+    def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        overlaps = {"train_test": 1}
+        test_counts = {"cases": 2, "patients": 1, "missing": 1}
+        report = {
+            "version": 2,
+            "images": 3,
+            "formats": {"2d": 3, "slide": 0, "volume": 0},
+            "dimensions": {"width": [8, 8], "height": [8, 8], "planes": [1, 1]},
+            "annotations": {"masks": 3, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+            "partitions": {
+                "train": {"cases": 3, "patients": 2, "missing": 0},
+                "test": test_counts,
+            },
+            "overlaps": overlaps,
+        }
+        sent = []
+
+        def responder(req):
+            sent.append(json.loads(req.content))
+            return httpx.Response(200, json={"catalog_status": "ok"})
+
+        def post_profile():
+            return member.post(
+                "/modeles/",
+                {
+                    "goal": "segmentation",
+                    "profile": SimpleUploadedFile("summary.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+
+        real = httpx.AsyncClient
+        with patch(
+            "website.imaging_views.httpx.AsyncClient",
+            side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
+        ):
+            result = post_profile()
+            self.assertContains(result, "Training / Test · 1")
+            self.assertContains(result, "Review the shared pseudonyms locally")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            overlaps["train_test"] = 0
+            result = post_profile()
+            self.assertContains(result, "No shared pseudonym was found among the values supplied")
+            self.assertContains(result, "Some cases lack a pseudonym")
+            test_counts.update(patients=0, missing=2)
+            result = post_profile()
+            self.assertContains(result, "Training / Test · Not available")
+            self.assertNotContains(result, "No shared pseudonym")
+            report["patient"] = "private identifier"
+            self.assertEqual(post_profile().status_code, 400)
+        expected = {
+            "goal": "segmentation",
+            "lang": "en",
+            "format": "2d",
+            "annotations": "masks",
+            "data_status": "ready",
+        }
+        self.assertEqual(sent, [expected, expected, expected])
 
     def test_pdf_gateway_failures_and_invalid_profile_cannot_start_a_search(self):
         member = self.login(self.alice, self.alpha_domain.domain)

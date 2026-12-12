@@ -150,6 +150,37 @@ msgstr "No jobs submitted."
 msgid "Lancer un traitement"
 msgstr "Start a job"
 
+msgid "Job archive"
+msgstr "Job archive"
+
+msgid "Job status"
+msgstr "Job status"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "All tasks"
+msgstr "All tasks"
+
+msgid "Job identifier (UUID)"
+msgstr "Job identifier (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filter jobs"
+
+msgid "Job outputs"
+msgstr "Job outputs"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validation card (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "No matching jobs."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
 msgid "Traitement"
 msgstr "Task"
 
@@ -603,8 +634,20 @@ msgstr "Validation history"
 msgid "Reading the results"
 msgstr "Reading the results"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+
+msgid "Not available"
+msgstr "Not available"
+
+msgid "Candidate minus reference"
+msgstr "Candidate minus reference"
+
+msgid "Candidate minus previous candidate"
+msgstr "Candidate minus previous candidate"
+
+msgid "Previous run"
+msgstr "Previous run"
 
 msgid "Device"
 msgstr "Device"
@@ -1258,6 +1301,9 @@ msgstr "Erase part of the mask"
 msgid "Box one object for counting"
 msgstr "Box one object for counting"
 
+msgid "Mask opacity"
+msgstr "Mask opacity"
+
 msgid "Brush diameter in image pixels"
 msgstr "Brush diameter in image pixels"
 
@@ -1422,8 +1468,32 @@ msgstr "Model as published"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Table %(table)s, page %(page)s"
 
+msgid "Box number in export order"
+msgstr "Box number in export order"
+
+msgid "Remove selected box"
+msgstr "Remove selected box"
+
 msgid "Open YOLO counting boxes"
 msgstr "Open YOLO counting boxes"
+
+msgid "Select the files again before submitting."
+msgstr "Select the files again before submitting."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "For segmentation, upload 1 to 64 images and one matching mask per image."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "For counting, upload 1 to 64 images without masks."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
 
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Invalid class-0 YOLO box on line"
@@ -1433,3 +1503,156 @@ msgstr "The YOLO label file must be 8 MiB or smaller."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Replace the unexported counting boxes?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Download the reviewed study card (JSON, English)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patient overlap between partitions"
+
+msgid "Data partition"
+msgstr "Data partition"
+
+msgid "Cases"
+msgstr "Cases"
+
+msgid "Distinct pseudonyms"
+msgstr "Distinct pseudonyms"
+
+msgid "Cases without a pseudonym"
+msgstr "Cases without a pseudonym"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validation"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonyms present in both partitions"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Review the shared pseudonyms locally before interpreting model performance."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "No shared pseudonym was found among the values supplied."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Some cases lack a pseudonym. Their overlap cannot be assessed."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "The mask must contain only opaque grayscale pixels."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Undefined (both masks are empty)"
+
+msgid "Compare two masks"
+msgstr "Compare two masks"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Comparison mask for the same image (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "The working mask has changed. Recalculate to update the comparison."
+
+msgid "Working mask (pixels)"
+msgstr "Working mask (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Comparison mask (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "In both masks (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Only in the working mask (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Only in the comparison mask (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Dice coefficient"
+
+msgid "Recalculate comparison"
+msgstr "Recalculate comparison"
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "This profile does not compare patient pseudonyms across partitions."
+
+msgid "Approved for release"
+msgstr "Approved for release"
+
+msgid "Holdout warnings"
+msgstr "Holdout warnings"
+
+msgid "Quorum reached"
+msgstr "Quorum reached"
+
+msgid "Below quorum"
+msgstr "Below quorum"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Hospital votes (recorded / required)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "This report lists no holdout warning votes."
+
+msgid "The model update exceeded the site's limit."
+msgstr "The model update exceeded the site's limit."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "The reference data were insufficient for evaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "The evaluator could not verify the evidence."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "Performance on this device exceeded the permitted loss."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "The evaluator recorded a corroborated holdout warning."
+
+msgid "Contribution history"
+msgstr "Contribution history"
+
+msgid "Round"
+msgstr "Round"
+
+msgid "Step"
+msgstr "Step"
+
+msgid "Activity"
+msgstr "Activity"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Local training"
+
+msgid "Validation card"
+msgstr "Validation card"
+
+msgid "No contributions recorded yet."
+msgstr "No contributions recorded yet."
+
+msgid "Superseded version"
+msgstr "Superseded version"
+
+msgid "Current version"
+msgstr "Current version"
+
+msgid "Version history"
+msgstr "Version history"
+
+msgid "Displayed version"
+msgstr "Displayed version"
+
+msgid "Version details"
+msgstr "Version details"

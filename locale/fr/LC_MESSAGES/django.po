@@ -150,6 +150,37 @@ msgstr "Aucun traitement lancé."
 msgid "Lancer un traitement"
 msgstr "Lancer un traitement"
 
+msgid "Job archive"
+msgstr "Historique des traitements"
+
+msgid "Job status"
+msgstr "État du traitement"
+
+msgid "All statuses"
+msgstr "Tous les états"
+
+msgid "All tasks"
+msgstr "Tous les traitements"
+
+msgid "Job identifier (UUID)"
+msgstr "Identifiant du traitement (UUID)"
+
+msgid "Filter jobs"
+msgstr "Filtrer les traitements"
+
+msgid "Job outputs"
+msgstr "Résultats du traitement"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Fiche de validation (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Aucun traitement ne correspond à la recherche."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s sur %(total)s"
+
 msgid "Traitement"
 msgstr "Traitement"
 
@@ -603,8 +634,20 @@ msgstr "Historique de validation"
 msgid "Reading the results"
 msgstr "Interpréter les résultats"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Le Dice et le rappel s’améliorent en augmentant. L’erreur absolue moyenne (MAE) s’améliore en diminuant. Les écarts comparent le même profil, le même hôpital, le même appareil et la même politique de validation."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Un Dice ou un rappel plus élevé et une erreur absolue moyenne (MAE) plus faible indiquent de meilleures performances. Les exécutions sont ordonnées par date de création du traitement. La comparaison utilise l’exécution précédente disposant d’une valeur pour le candidat avec les mêmes profil, hôpital, appareil, métrique et politique de validation."
+
+msgid "Not available"
+msgstr "Indisponible"
+
+msgid "Candidate minus reference"
+msgstr "Candidat moins référence"
+
+msgid "Candidate minus previous candidate"
+msgstr "Candidat moins candidat précédent"
+
+msgid "Previous run"
+msgstr "Exécution précédente"
 
 msgid "Device"
 msgstr "Appareil"
@@ -1258,6 +1301,9 @@ msgstr "Effacer une partie du masque"
 msgid "Box one object for counting"
 msgstr "Encadrer un objet à compter"
 
+msgid "Mask opacity"
+msgstr "Opacité du masque"
+
 msgid "Brush diameter in image pixels"
 msgstr "Diamètre du pinceau en pixels de l’image"
 
@@ -1422,8 +1468,32 @@ msgstr "Modèle dans la publication"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tableau %(table)s, page %(page)s"
 
+msgid "Box number in export order"
+msgstr "Numéro du cadre dans l’ordre d’export"
+
+msgid "Remove selected box"
+msgstr "Supprimer le cadre sélectionné"
+
 msgid "Open YOLO counting boxes"
 msgstr "Ouvrir des cadres de comptage YOLO"
+
+msgid "Select the files again before submitting."
+msgstr "Sélectionnez à nouveau les fichiers avant l’envoi."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Choisissez un masque binaire par image. Utilisez le même nom de base, par exemple scan.dcm et scan.png. Vous pouvez envoyer jusqu’à 64 paires."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Déposez jusqu’à 64 images. Le comptage utilise les poids de détection de l’établissement et s’exécute sur le processeur (CPU)."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "Pour la segmentation, déposez de 1 à 64 images avec un masque du même nom de base pour chaque image."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "Pour le comptage, déposez de 1 à 64 images sans masque."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "L’entraînement fédéré utilise l’encodeur resnet18 et le décodeur unet. Les images et les masques de l’étude restent sur le nœud de calcul de l’établissement."
 
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Cadre YOLO de classe 0 invalide à la ligne"
@@ -1433,3 +1503,156 @@ msgstr "Le fichier de libellés YOLO est limité à 8 Mio."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Remplacer les cadres de comptage non exportés ?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Télécharger la fiche d’étude vérifiée (JSON, anglais)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patients communs aux partitions"
+
+msgid "Data partition"
+msgstr "Partition des données"
+
+msgid "Cases"
+msgstr "Cas"
+
+msgid "Distinct pseudonyms"
+msgstr "Pseudonymes distincts"
+
+msgid "Cases without a pseudonym"
+msgstr "Cas sans pseudonyme"
+
+msgid "Training"
+msgstr "Entraînement"
+
+msgid "Validation"
+msgstr "Validation"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonymes présents dans les deux partitions"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Vérifiez sur place les pseudonymes communs avant d’interpréter les performances du modèle."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Aucun pseudonyme commun trouvé parmi les valeurs fournies."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Certains cas n’ont pas de pseudonyme. Leur présence dans plusieurs partitions reste inconnue."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarisez le masque 16 bits dans sa profondeur d’origine, puis enregistrez un PNG 8 bits avec les valeurs 0 et 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Le masque doit contenir uniquement des pixels opaques en niveaux de gris."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Indéfini (les deux masques sont vides)"
+
+msgid "Compare two masks"
+msgstr "Comparer deux masques"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Masque de comparaison pour la même image (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Le masque de travail a changé. Recalculez la comparaison pour la mettre à jour."
+
+msgid "Working mask (pixels)"
+msgstr "Masque de travail (pixels)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Masque de comparaison (pixels)"
+
+msgid "In both masks (pixels)"
+msgstr "Dans les deux masques (pixels)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Uniquement dans le masque de travail (pixels)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Uniquement dans le masque de comparaison (pixels)"
+
+msgid "Dice coefficient"
+msgstr "Coefficient de Dice"
+
+msgid "Recalculate comparison"
+msgstr "Recalculer la comparaison"
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Ce profil ne compare pas les pseudonymes des patients entre partitions."
+
+msgid "Approved for release"
+msgstr "Diffusion autorisée"
+
+msgid "Holdout warnings"
+msgstr "Alertes sur le jeu de validation indépendant"
+
+msgid "Quorum reached"
+msgstr "Quorum atteint"
+
+msgid "Below quorum"
+msgstr "Quorum insuffisant"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Votes des hôpitaux (enregistrés / requis)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Ce rapport ne répertorie aucun vote d’alerte sur le jeu de validation indépendant."
+
+msgid "The model update exceeded the site's limit."
+msgstr "La mise à jour du modèle a dépassé la limite fixée par le site."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Les données de référence étaient insuffisantes pour l’évaluation."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "L’évaluateur n’a pas pu vérifier les éléments du rapport."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "La baisse de performance sur cet appareil a dépassé la limite autorisée."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "L’évaluateur a enregistré une alerte corroborée sur le jeu de validation indépendant."
+
+msgid "Contribution history"
+msgstr "Historique des contributions"
+
+msgid "Round"
+msgstr "Ronde"
+
+msgid "Step"
+msgstr "Étape"
+
+msgid "Activity"
+msgstr "Activité"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Local training"
+msgstr "Entraînement local"
+
+msgid "Validation card"
+msgstr "Fiche de validation"
+
+msgid "No contributions recorded yet."
+msgstr "Aucune contribution enregistrée pour le moment."
+
+msgid "Superseded version"
+msgstr "Version remplacée"
+
+msgid "Current version"
+msgstr "Version actuelle"
+
+msgid "Version history"
+msgstr "Historique des versions"
+
+msgid "Displayed version"
+msgstr "Version affichée"
+
+msgid "Version details"
+msgstr "Détails de la version"

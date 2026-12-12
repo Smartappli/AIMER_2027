@@ -33,6 +33,8 @@ Le décodage DICOM applique la remise à l’échelle de la modalité et tient c
 
 ## Entraîner un modèle de segmentation
 
+Choisissez le traitement avant de renseigner ses paramètres. Chaque lien ouvre le formulaire correspondant, utilisable au clavier et avec JavaScript désactivé. La segmentation demande des paires image–masque. Le comptage accepte des images ou une source Orthanc si elle est activée. L’entraînement du détecteur local demande le nom du jeu enregistré. L’entraînement fédéré utilise les données locales de l’étude. Après un refus, lisez le message au-dessus des champs, corrigez les réglages affichés et sélectionnez à nouveau les fichiers nécessaires. Les consignes auprès des champs et les indications de correction suivent les recommandations de la WAI du W3C. [Consignes de formulaire](https://www.w3.org/WAI/tutorials/forms/instructions/) · [Notifications aux utilisateurs](https://www.w3.org/WAI/tutorials/forms/notifications/)
+
 Dans **Atelier d’imagerie**, choisissez l’entraînement de segmentation, les images, les masques, l’encodeur, le décodeur et le nombre d’époques. Albumentations applique la même transformation spatiale à l’image et au masque, puis normalise l’image. SMP construit le réseau à partir d’un encodeur timm. L’entraînement utilise AdamW et l’entropie croisée binaire sur les logits. Téléchargez les paramètres entraînés au format safetensors. Le formulaire propose les architectures déjà testées. Le catalogue scientifique présente d’autres candidats. [Encodeurs timm](https://huggingface.co/docs/timm/main/reference/models) · [Modèles SMP](https://smp.readthedocs.io/en/latest/models.html) · [Transformations conjointes](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 <a id="train-and-use-an-instance-counter"></a>
@@ -52,6 +54,8 @@ Pour l’inférence, choisissez **Comptage d’instances** et déposez les image
 <a id="follow-a-job"></a>
 
 ## Suivre une tâche
+
+Ouvrez **Historique des traitements** pour retrouver un traitement au-delà des 50 plus récents. Filtrez par type et par état, ou saisissez son UUID complet. Chaque ligne indique la date du dépôt. Un traitement terminé donne accès à son résultat. Un traitement terminé ou en quarantaine donne aussi accès à sa fiche de validation si une revue est enregistrée.
 
 Sur le sous-domaine qui a servi au dépôt, le propriétaire peut suivre la tâche et télécharger le résultat final. Le processus de calcul renouvelle son bail pendant l’exécution. Si le bail expire, un processus peut reprendre la tâche avec une nouvelle tentative et une nouvelle clé de sortie. Dans une étude entre établissements, chaque propriétaire peut également suivre l’avancement des sites participants.
 
