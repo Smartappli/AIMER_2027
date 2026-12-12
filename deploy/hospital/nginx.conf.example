@@ -1,8 +1,12 @@
 # On the portal host, point these paths at the institution's TLS certificate and key.
 # Include the administration, hospital and any team domains in DNS and certificate SANs.
+# Load this file inside the http context so both upstreams use the same access-log fields.
+log_format aimer_{site}.{domain} 'time=$time_iso8601 site={site}.{domain} id=$request_id '
+                                'method=$request_method status=$status bytes=$body_bytes_sent seconds=$request_time';
 server {
     listen 443 ssl;
     server_name {domain} {site}.{domain} *.{site}.{domain};
+    access_log /var/log/nginx/aimer-access.log aimer_{site}.{domain};
     ssl_certificate /etc/nginx/tls/{domain}.fullchain.pem;
     ssl_certificate_key /etc/nginx/tls/{domain}.key;
     client_max_body_size 1g;

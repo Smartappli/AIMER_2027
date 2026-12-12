@@ -23,6 +23,23 @@ class HospitalTeamTests(HospitalFixtures):
     cardio: Client
     foreign: Client
 
+    def test_job_archive_stays_within_the_selected_team(self):
+        hospital_job, team_job = ImagingJob.objects.bulk_create(
+            [
+                ImagingJob(hospital=space, task="count", state="done")
+                for space in (self.alpha, self.radio)
+            ]
+        )
+        team = self.login(self.radio.owner, "radiologie.alpha.localhost")
+        hospital = self.login(self.alice, self.alpha_domain.domain)
+        for owner, visible, hidden in (
+            (team, team_job, hospital_job),
+            (hospital, hospital_job, team_job),
+        ):
+            self.assertContains(owner.get("/workshop/jobs/"), str(visible.pk))
+            found = owner.get("/workshop/jobs/", {"job": hidden.pk})
+            self.assertEqual(list(found.context["page"]), [])
+
     def test_institution_type_follows_the_parent_and_keeps_teams_isolated(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         owner = self.login(self.alice, self.alpha_domain.domain)
@@ -289,7 +306,10 @@ class HospitalTeamTests(HospitalFixtures):
     def test_team_federation_uses_only_its_dedicated_worker(self):
         owner = self.login(self.member, "radiologie.alpha.localhost")
         with override_settings(WORKER_TOKENS={"alpha": "alpha-test"}):
-            self.assertNotContains(owner.get("/workshop/"), 'value="federated"')
+            unavailable = owner.get("/workshop/?task=federated")
+            self.assertNotContains(unavailable, 'href="?task=federated#launch"')
+            self.assertNotContains(unavailable, 'href="?task=train_counter#launch"')
+            self.assertContains(unavailable, 'name="task" value="segment"')
             self.assertEqual(owner.post("/workshop/", {"task": "federated"}).status_code, 400)
         with (
             override_settings(

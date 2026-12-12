@@ -20,6 +20,11 @@
                 </dd>
             {% endfor %}
         </dl>
+        {% if allow_export %}
+            {% with digest=card|reviewed_digest %}
+                {% if digest %}<a href="{% url 'website:study-export' digest %}">{% translate "Download the reviewed study card (JSON, English)" %}</a>{% endif %}
+            {% endwith %}
+        {% endif %}
     </details>
 {% else %}
     <small>{% translate "Study findings have not been reviewed for this model." %}</small>

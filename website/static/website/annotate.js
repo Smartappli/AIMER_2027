@@ -9,9 +9,13 @@
   const original = document.createElement("canvas");
   const layer = overlay.getContext("2d", { willReadFrequently: true });
   const display = frame.getContext("2d");
+  const opacity = element("opacity");
+  const percentage = new Intl.NumberFormat(document.documentElement.lang, { style: "percent" });
   const error = root.querySelector("[role=alert]");
   const undo = element("undo"),
     tool = element("tool");
+  const boxNumber = element("box-number"),
+    removeBox = element("remove-box");
   const workerUrl = new URL("connected-region.js", document.currentScript.src);
   let filename = "",
     marks = [],
@@ -28,24 +32,32 @@
     unsavedMask = false,
     unsavedBoxes = false;
   let generation = 0,
-    labelsGeneration = 0;
+    labelsGeneration = 0,
+    comparisonGeneration = 0,
+    comparisonMask;
   const bounded = (value, min, max) => Math.min(max, Math.max(min, value));
+  const exportedForeground = (alpha) => alpha >= 128;
 
-  function drawStroke(entry) {
+  function drawStroke(entry, fromIndex = 0) {
     layer.save();
     layer.globalCompositeOperation = entry.kind === "erase" ? "destination-out" : "source-over";
     layer.fillStyle = layer.strokeStyle = "#00a69c";
     layer.lineWidth = entry.diameter;
     layer.lineJoin = layer.lineCap = "round";
-    layer.beginPath();
-    const [p, ...rest] = entry.points;
-    if (!rest.length) {
-      layer.arc(p.x + 0.5, p.y + 0.5, entry.diameter / 2, 0, 2 * Math.PI);
-      layer.fill();
-    } else {
-      layer.moveTo(p.x + 0.5, p.y + 0.5);
-      for (const q of rest) layer.lineTo(q.x + 0.5, q.y + 0.5);
-      layer.stroke();
+    // Replay the same dab and individual segments used during the gesture.
+    // A single joined path composites partially covered edge pixels differently.
+    for (let i = fromIndex; i < entry.points.length; i++) {
+      const p = entry.points[i];
+      layer.beginPath();
+      if (i === 0) {
+        layer.arc(p.x + 0.5, p.y + 0.5, entry.diameter / 2, 0, 2 * Math.PI);
+        layer.fill();
+      } else {
+        const previous = entry.points[i - 1];
+        layer.moveTo(previous.x + 0.5, previous.y + 0.5);
+        layer.lineTo(p.x + 0.5, p.y + 0.5);
+        layer.stroke();
+      }
     }
     layer.restore();
   }
@@ -58,9 +70,7 @@
     ].map((value) => value.toFixed(8));
   }
   function rectangle(row) {
-    const [x, y, width, height] = row.map(Number);
-    display.strokeStyle = "#ffca2c";
-    display.lineWidth = Math.max(1, frame.width / 550);
+    const [x, y, width, height] = row;
     display.strokeRect(
       (x - width / 2) * frame.width,
       (y - height / 2) * frame.height,
@@ -69,13 +79,33 @@
     );
   }
   function redraw() {
+    display.clearRect(0, 0, frame.width, frame.height);
     display.drawImage(original, 0, 0);
-    display.globalAlpha = 0.52;
+    display.globalAlpha = opacity.valueAsNumber / 100;
     display.drawImage(overlay, 0, 0);
-    if (regionImage) display.drawImage(regionImage, 0, 0);
+    if (regionImage) {
+      display.globalAlpha = 0.52;
+      display.drawImage(regionImage, 0, 0);
+    }
     display.globalAlpha = 1;
+    display.strokeStyle = "#ffca2c";
+    display.lineWidth = Math.max(1, frame.width / 550);
     boxes.forEach(rectangle);
     if (stroke?.kind === "box") rectangle(drawnBox(stroke));
+    boxNumber.max = String(boxes.length);
+    boxNumber.disabled = !boxes.length;
+    const selected = boxes[boxNumber.valueAsNumber - 1];
+    removeBox.disabled = !selected;
+    if (selected) {
+      display.save();
+      display.lineWidth *= 2;
+      display.strokeStyle = "#151515";
+      rectangle(selected);
+      display.setLineDash([3 * display.lineWidth, 2 * display.lineWidth]);
+      display.strokeStyle = "#fff";
+      rectangle(selected);
+      display.restore();
+    }
     if (cursor && document.activeElement === frame) {
       display.strokeStyle = "#fff";
       display.lineWidth = 1;
@@ -83,15 +113,17 @@
     }
     element("count").value = String(boxes.length);
     undo.disabled = !marks.length;
+    element("compare").disabled = !comparisonMask || (stroke && stroke.kind !== "box");
+  }
+  function isBoxEdit(mark) {
+    return mark.kind === "box" || mark.kind === "boxes" || mark.kind === "remove-box";
   }
   function rebuild() {
     layer.clearRect(0, 0, frame.width, frame.height);
     if (initialMask) layer.drawImage(initialMask, 0, 0);
-    boxes = [];
     for (const mark of marks) {
-      if (mark.kind === "box") boxes.push(mark.row);
-      else if (mark.kind === "boxes") boxes = mark.rows.slice();
-      else if (mark.kind === "region")
+      if (isBoxEdit(mark)) continue;
+      if (mark.kind === "region")
         layer.drawImage(coloredMask(mark.bits, [0, 166, 156, 255], true), 0, 0);
       else drawStroke(mark);
     }
@@ -159,6 +191,7 @@
   function reset(source, name, demo) {
     generation++;
     labelsGeneration++;
+    clearComparison();
     releasePen();
     stroke = null;
     clearProposal();
@@ -177,7 +210,11 @@
     filename = name;
     initialMask = null;
     marks = [];
+    boxes = [];
+    boxNumber.value = "";
     unsavedMask = unsavedBoxes = false;
+    opacity.value = opacity.defaultValue;
+    updateOpacityLabel();
     cursor = { x: Math.floor(frame.width / 2), y: Math.floor(frame.height / 2) };
     frame.hidden = false;
     setImageLoading(false);
@@ -189,7 +226,7 @@
   function replaceable() {
     return !(unsavedMask || unsavedBoxes || pending || stroke) || window.confirm(root.dataset.discard);
   }
-  async function readPNG(file) {
+  async function readPNG(file, mask = false) {
     if (file.size < 33 || file.size > 80 * 1024 * 1024) throw Error(root.dataset.bad);
     const view = new DataView(await file.arrayBuffer());
     if (
@@ -201,6 +238,7 @@
     const w = view.getUint32(16),
       h = view.getUint32(20);
     if (!w || !h || w > 4096 || h > 4096) throw Error(root.dataset.bad);
+    if (mask && view.getUint8(24) === 16) throw Error(root.dataset.maskDepth);
     for (let i = 8; i + 12 <= view.byteLength; ) {
       const length = view.getUint32(i);
       if (i + 12 + length > view.byteLength || view.getUint32(i + 4) === 0x6163544c)
@@ -209,6 +247,92 @@
     }
     return createImageBitmap(file, { imageOrientation: "none" });
   }
+  function readMaskPixels(bmp) {
+    if (bmp.width !== frame.width || bmp.height !== frame.height) throw Error(root.dataset.grid);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bmp, 0, 0);
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const bits = new Uint8Array(canvas.width * canvas.height);
+    for (let i = 0; i < bits.length; i++) {
+      const j = 4 * i;
+      if (rgba[j] !== rgba[j + 1] || rgba[j] !== rgba[j + 2] || rgba[j + 3] !== 255)
+        throw Error(root.dataset.maskPixels);
+      bits[i] = Number(rgba[j] > 0);
+    }
+    return bits;
+  }
+  function fileError(e) {
+    return [root.dataset.grid, root.dataset.maskPixels, root.dataset.maskDepth].includes(e.message)
+      ? e.message
+      : root.dataset.bad;
+  }
+  function clearComparison() {
+    comparisonGeneration++;
+    comparisonMask = null;
+    element("comparison-name").textContent = "";
+    element("comparison-results").hidden = element("comparison-stale").hidden = true;
+    element("compare").disabled = true;
+  }
+  function maskChanged() {
+    if (comparisonMask) {
+      element("comparison-results").hidden = true;
+      element("comparison-stale").hidden = false;
+    }
+  }
+  function compareMasks() {
+    if (!comparisonMask || (stroke && stroke.kind !== "box")) return;
+    const rgba = layer.getImageData(0, 0, frame.width, frame.height).data;
+    let active = 0, other = 0, both = 0;
+    for (let i = 0; i < comparisonMask.length; i++) {
+      const marked = exportedForeground(rgba[4 * i + 3]);
+      if (marked) active++;
+      if (comparisonMask[i]) {
+        other++;
+        if (marked) both++;
+      }
+    }
+    const locale = document.documentElement.lang;
+    const counts = { active, other, both, activeOnly: active - both, otherOnly: other - both };
+    for (const [field, value] of Object.entries(counts)) {
+      element("comparison-" + field).textContent = value.toLocaleString(locale);
+    }
+    let score = root.dataset.emptyDice;
+    if (active + other) {
+      const dice = 2 * both / (active + other);
+      const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+      score = format.format(dice);
+      if (dice < 1 && score === format.format(1)) score = ">" + format.format(0.999);
+      if (dice > 0 && score === format.format(0)) score = "<" + format.format(0.001);
+    }
+    element("dice").textContent = score;
+    element("comparison-results").hidden = false;
+    element("comparison-stale").hidden = true;
+  }
+  element("compare").onclick = compareMasks;
+  element("comparison").onchange = async ({ target }) => {
+    const file = target.files[0];
+    target.value = "";
+    if (!file || editor.disabled) return;
+    const ticket = ++comparisonGeneration;
+    let bmp;
+    try {
+      bmp = await readPNG(file, true);
+      if (ticket !== comparisonGeneration) return;
+      comparisonMask = readMaskPixels(bmp);
+      element("comparison-name").textContent = file.name;
+      error.textContent = "";
+      maskChanged();
+      redraw();
+      compareMasks();
+    } catch (e) {
+      if (ticket === comparisonGeneration) error.textContent = fileError(e);
+    } finally {
+      bmp?.close();
+    }
+  };
   async function openFile(input, mask) {
     const file = input.files[0];
     input.value = "";
@@ -216,6 +340,7 @@
     const ticket = ++generation;
     if (!mask) {
       labelsGeneration++;
+      comparisonGeneration++;
       if (pen !== undefined) {
         finish();
         releasePen();
@@ -224,36 +349,23 @@
     }
     let bmp;
     try {
-      bmp = await readPNG(file);
+      bmp = await readPNG(file, mask);
       if (ticket !== generation) return;
       if (!mask) {
         reset(bmp, file.name.replace(/\.png$/i, ""), false);
         return;
       }
-      if (bmp.width !== frame.width || bmp.height !== frame.height) throw Error(root.dataset.grid);
-      const canvas = document.createElement("canvas");
-      canvas.width = bmp.width;
-      canvas.height = bmp.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(bmp, 0, 0);
-      const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const bits = new Uint8Array(canvas.width * canvas.height);
-      for (let i = 0; i < bits.length; i++) {
-        const j = 4 * i;
-        if (rgba[j] !== rgba[j + 1] || rgba[j] !== rgba[j + 2] || rgba[j + 3] !== 255)
-          throw Error(root.dataset.grid);
-        bits[i] = Number(rgba[j] > 0);
-      }
+      const bits = readMaskPixels(bmp);
       if (unsavedMask && !window.confirm(root.dataset.discard)) return;
       clearProposal();
       initialMask = coloredMask(bits, [0, 166, 156, 255]);
-      marks = marks.filter((m) => m.kind === "box" || m.kind === "boxes");
+      maskChanged();
+      marks = marks.filter(isBoxEdit);
       unsavedMask = false;
       error.textContent = "";
       rebuild();
     } catch (e) {
-      if (ticket === generation)
-        error.textContent = e.message === root.dataset.grid ? e.message : root.dataset.bad;
+      if (ticket === generation) error.textContent = fileError(e);
     } finally {
       if (!mask && ticket === generation) setImageLoading(false);
       bmp?.close();
@@ -297,8 +409,9 @@
       const rows = parseBoxes(text);
       if (unsavedBoxes && !window.confirm(root.dataset.replaceBoxes)) return;
       if (stroke?.kind === "box") stroke = null;
-      marks.push({ kind: "boxes", rows });
-      boxes = rows.slice();
+      marks.push({ kind: "boxes", previous: boxes });
+      boxes = rows;
+      boxNumber.value = "";
       unsavedBoxes = false;
       error.textContent = "";
       redraw();
@@ -354,7 +467,10 @@
             diameter: bounded(Number(element("width").value) || 1, 1, 200),
             points: [p],
           };
-    if (stroke.kind !== "box") drawStroke(stroke);
+    if (stroke.kind !== "box") {
+      maskChanged();
+      drawStroke(stroke);
+    }
     redraw();
   }
   function extend(p) {
@@ -362,9 +478,8 @@
     cursor = p;
     if (stroke.kind === "box") stroke.b = p;
     else {
-      const last = stroke.points.at(-1);
       stroke.points.push(p);
-      drawStroke({ ...stroke, points: [last, p] });
+      drawStroke(stroke, stroke.points.length - 1);
     }
     redraw();
   }
@@ -372,7 +487,7 @@
     if (!stroke) return;
     if (stroke.kind === "box") {
       const row = drawnBox(stroke);
-      marks.push({ kind: "box", row });
+      marks.push({ kind: "box" });
       boxes.push(row);
       unsavedBoxes = true;
     } else {
@@ -435,11 +550,45 @@
     element("width").disabled = !["brush", "erase"].includes(tool.value);
     rebuild();
   };
+  function updateOpacityLabel() {
+    const text = percentage.format(opacity.valueAsNumber / 100);
+    element("opacity-value").textContent = text;
+    opacity.setAttribute("aria-valuetext", text);
+  }
+  opacity.oninput = () => {
+    updateOpacityLabel();
+    redraw();
+  };
+  updateOpacityLabel();
+  boxNumber.oninput = redraw;
+  removeBox.onclick = () => {
+    const index = boxNumber.valueAsNumber - 1;
+    if (!boxes[index]) return;
+    const [row] = boxes.splice(index, 1);
+    marks.push({ kind: "remove-box", index, row });
+    boxNumber.value = "";
+    unsavedBoxes = true;
+    redraw();
+    (boxes.length ? boxNumber : undo).focus();
+  };
   undo.onclick = () => {
     const last = marks.pop();
-    if (last?.kind === "box" || last?.kind === "boxes") unsavedBoxes = true;
-    else unsavedMask = true;
-    rebuild();
+    if (!last) return;
+    if (isBoxEdit(last)) {
+      boxNumber.value = "";
+      if (last.kind === "box") boxes.pop();
+      else if (last.kind === "boxes") boxes = last.previous;
+      else {
+        boxes.splice(last.index, 0, last.row);
+        boxNumber.value = String(last.index + 1);
+      }
+      unsavedBoxes = true;
+      redraw();
+    } else {
+      unsavedMask = true;
+      maskChanged();
+      rebuild();
+    }
   };
   region("cancel").onclick = () => {
     clearProposal();
@@ -453,6 +602,7 @@
     const bits = new Uint8Array(Math.ceil(pending.length / 8));
     for (let i = 0; i < pending.length; i++) if (pending[i]) bits[i >> 3] |= 1 << (i & 7);
     marks.push({ kind: "region", bits });
+    maskChanged();
     layer.drawImage(coloredMask(pending, [0, 166, 156, 255]), 0, 0);
     unsavedMask = true;
     clearProposal();
@@ -471,7 +621,7 @@
     mask.height = frame.height;
     const data = layer.getImageData(0, 0, frame.width, frame.height);
     for (let i = 0; i < data.data.length; i += 4) {
-      const v = data.data[i + 3] >= 128 ? 255 : 0;
+      const v = exportedForeground(data.data[i + 3]) ? 255 : 0;
       data.data.set([v, v, v, 255], i);
     }
     mask.getContext("2d").putImageData(data, 0, 0);

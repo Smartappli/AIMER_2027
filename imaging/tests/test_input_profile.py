@@ -45,11 +45,25 @@ class InputProfileTests(unittest.TestCase):
         nib.save(
             nib.Nifti1Image(np.zeros((7, 5, 3), dtype="uint8"), np.eye(4)), self.root / "volume.nii"
         )
-        report = self.inspect([case, {"image": "volume.nii"}])
+        report = self.inspect(
+            [case, {"image": "volume.nii"}, {"image": case["image"], "mask": "mask.png"}]
+        )
         self.assertEqual(report["dimensions"]["planes"], [1, 3])
         projection = profile_summary.assess(report, "segmentation")
         self.assertEqual(projection["data_status"], "mixed_format")
         self.assertNotIn("format", projection)
+        for task, count, label, issues in (
+            ("segmentation", 2, "Pixel masks", ["mixed_format", "mask_grid", "partial"]),
+            ("classification", 1, "One label per image", ["mixed_format", "partial"]),
+            ("count", 1, "Boxes or polygons per object", ["mixed_format", "partial"]),
+        ):
+            with self.subTest(task=task):
+                descriptors, coverage = profile_summary.assess_with_coverage(report, task)
+                self.assertEqual(descriptors, profile_summary.assess(report, task))
+                self.assertEqual(
+                    coverage,
+                    {"annotation_label": label, "annotated": count, "limitations": issues},
+                )
         advice = adviser.shortlist({"goal": "segmentation", "lang": "fr", **projection}, [])
         self.assertEqual(advice["status"], "needs_data_review")
 
@@ -80,3 +94,100 @@ class InputProfileTests(unittest.TestCase):
                 profile_summary.decode(raw)
         with self.assertRaises(ValueError):
             self.inspect([])
+
+    def test_partition_manifest_comparison_counts_distinct_patients_without_disclosing_them(self):
+        manifests = {}
+        for name, patients in (
+            ("train", [" private A", "private A", "private B", None]),
+            ("validation", ["private A", "private C"]),
+            ("test", ["private B", "private C", "  "]),
+        ):
+            folder = self.root / name
+            folder.mkdir()
+            image = folder / "case.png"
+            if name == "train":
+                Image.new("L", (7, 5)).save(image)
+            else:
+                # The held-out images only need to exist. Their pixels are never profiled.
+                image.write_bytes(b"pixel decoding is not needed for this comparison")
+            manifests[name] = folder / "manifest.json"
+            cases = [{"image": image.name, "patient": p} for p in patients]
+            manifests[name].write_text(json.dumps({"cases": cases}))
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            input_profile.main(
+                [
+                    str(manifests["train"]),
+                    "--validation-manifest",
+                    str(manifests["validation"]),
+                    "--test-manifest",
+                    str(manifests["test"]),
+                ]
+            )
+        for private in ("private", "case.png", "manifest.json"):
+            self.assertNotIn(private, buf.getvalue())
+        report = profile_summary.decode(buf.getvalue())
+        self.assertEqual(report["version"], 2)
+        self.assertEqual(report["images"], 4)
+        self.assertEqual(report["partitions"]["train"], {"cases": 4, "patients": 2, "missing": 1})
+        self.assertEqual(report["partitions"]["test"], {"cases": 3, "patients": 2, "missing": 1})
+        self.assertEqual(
+            report["overlaps"], {"train_validation": 1, "train_test": 1, "validation_test": 1}
+        )
+        for change in (
+            {"partitions": {"train": report["partitions"]["train"]}},
+            {
+                "partitions": {
+                    **report["partitions"],
+                    "test": {"cases": 3, "patients": 0, "missing": 1},
+                }
+            },
+            {
+                "partitions": {
+                    **report["partitions"],
+                    "test": {"cases": 1, "patients": 1, "missing": 0, "patient": "private"},
+                }
+            },
+            {
+                "partitions": {
+                    **report["partitions"],
+                    "train": {"cases": 5, "patients": 2, "missing": 1},
+                }
+            },
+            {"overlaps": {"train_test": 1}},
+            {"overlaps": {**report["overlaps"], "train_test": True}},
+            {"overlaps": {**report["overlaps"], "train_test": 3}},
+            {"overlaps": {"train_test": 2, "train_validation": 2, "validation_test": 0}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                profile_summary.decode(json.dumps({**report, **change}))
+        for path in (manifests["train"], manifests["validation"]):
+            with self.assertRaisesRegex(ValueError, "separate manifest"):
+                input_profile.inspect(
+                    manifests["train"],
+                    validation_manifest=manifests["validation"],
+                    test_manifest=path,
+                )
+
+    def test_optional_partition_and_missing_pseudonyms(self):
+        self.inspect([{"image": "private-case.png", "patient": "local A"}])
+        other = self.root / "other.json"
+
+        def case(value):
+            other.write_text(json.dumps({"cases": [{"image": "private-case.png", **value}]}))
+
+        for value in ({}, {"patient": None}, {"patient": " "}):
+            case(value)
+            report = input_profile.inspect(self.manifest, test_manifest=other)
+            self.assertEqual(report["overlaps"], {"train_test": 0})
+            self.assertEqual(
+                report["partitions"]["test"], {"cases": 1, "patients": 0, "missing": 1}
+            )
+            self.assertEqual(report, profile_summary.decode(json.dumps(report)))
+        case({"patient": 8})
+        with self.assertRaisesRegex(ValueError, "text patient pseudonym"):
+            input_profile.inspect(self.manifest, test_manifest=other)
+        case({"patient": "local B"})
+        report = input_profile.inspect(self.manifest, validation_manifest=other)
+        self.assertEqual(report["overlaps"], {"train_validation": 0})
+        self.assertEqual(report["partitions"]["validation"]["missing"], 0)
