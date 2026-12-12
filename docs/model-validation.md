@@ -92,4 +92,6 @@ For detection, the private counting JSON records each instance's class, confiden
 
 For whole-image classification, the synthetic timm benchmark accepts `--explain-case N` for a held-out field numbered 0–17. It records the original predicted class, probability, reference class and evaluation fingerprint. Each occlusion cell measures the change in probability for that same original class, even if a different class becomes the new prediction. Read the signed map together with the original field and numeric values. This explanation currently applies to the benchmark classifier. [Reproduce the two runs](benchmark.md#compare-training-augmentation-and-explain-a-prediction)
 
+The local file `roi.png` shows the resized mask used for scoring, with included pixels in white. `roi.foreground_pixels` gives its area in pixels. `source_window` locates the tile on the source plane. Map rectangles use model input pixels. For classification use `--explain-grid` and `--explain-baseline`. When comparing replacements, check that `input_tensor.sha256`, `model_state_sha256` and the `target` class match. `evaluation_contrast` describes the field transformation. For segmentation also match the checkpoint and mask fingerprints.
+
 [Three-hospital encrypted aggregation and key custody](secure-aggregation.md).

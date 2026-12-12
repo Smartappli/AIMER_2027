@@ -1,6 +1,7 @@
 """Local occlusion sensitivity for segmentation regions and whole-image classes."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -113,6 +114,21 @@ def class_occlusion(model, image, classes, grid=4, *, baseline="mean"):
     }
 
 
+def tensor_digest(tensor):
+    """Hash dtype:shape and a newline followed by contiguous little-endian C-order bytes."""
+    array = tensor.detach().cpu().contiguous().numpy()
+    array = array.astype(array.dtype.newbyteorder("<"), copy=False)
+    dimensions = ",".join(str(n) for n in array.shape)
+    digest = hashlib.sha256(f"{array.dtype.str}:{dimensions}\n".encode("ascii"))
+    digest.update(array.tobytes(order="C"))
+    return array.dtype.str, digest.digest()
+
+
+def tensor_fingerprint(tensor):
+    dtype, digest = tensor_digest(tensor)
+    return {"sha256": digest.hex(), "dtype": dtype, "shape_chw": list(tensor.shape)}
+
+
 def explain(checkpoint, image, mask, patch, output, *, grid=4, baseline="mean"):
     with safe_open(checkpoint, framework="pt") as f:
         meta = f.metadata() or {}
@@ -125,8 +141,17 @@ def explain(checkpoint, image, mask, patch, output, *, grid=4, baseline="mean"):
         raise ValueError("Patch index outside the image")
     tensor, target = data[patch]
     report, original = occlusion(model, tensor, target, grid=grid, baseline=baseline)
-    report.update(checkpoint_sha256=file_hash(checkpoint), window=list(data.items[patch][1]))
+    window = data.items[patch][1]
+    roi = target.bool().byte()
+    report.update(
+        checkpoint_sha256=file_hash(checkpoint),
+        window=list(window),
+        source_window=dict(zip(("plane", "x", "y", "width", "height"), window, strict=True)),
+        input_tensor=tensor_fingerprint(tensor),
+        roi={**tensor_fingerprint(roi), "foreground_pixels": int(roi.sum())},
+    )
     write_explanation(output, report)
+    Image.fromarray((roi[0] * 255).numpy()).save(output / "roi.png")
     Image.fromarray((original[0] * 255).round().byte().numpy()).save(output / "probability.png")
 
 
