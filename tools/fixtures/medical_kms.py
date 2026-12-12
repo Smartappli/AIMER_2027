@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
 
@@ -55,54 +54,33 @@ class FixtureKMS:
 
     def get_public_key(self, *, KeyId):
         key = self.private(KeyId)
+        data = {"KeyId": KeyId, "PublicKey": der(key)}
+        if isinstance(key, mlkem.MLKEM768PrivateKey):
+            return {
+                **data,
+                "KeySpec": "ML_KEM_768",
+                "KeyUsage": "ENCAPSULATE_DECAPSULATE",
+                "EncapsulationAlgorithms": ["ML_KEM"],
+            }
         return {
-            "KeyId": KeyId,
-            "PublicKey": der(key),
-            "KeySpec": "ML_KEM_768" if isinstance(key, mlkem.MLKEM768PrivateKey) else "ML_DSA_65",
+            **data,
+            "KeySpec": "ML_DSA_65",
+            "KeyUsage": "SIGN_VERIFY",
+            "SigningAlgorithms": ["ML_DSA_SHAKE_256"],
         }
 
     def decapsulate(self, *, KeyId, EncapsulationAlgorithm, SharedSecretCiphertextBlob):
         assert EncapsulationAlgorithm == "ML_KEM"
         return {
             "KeyId": KeyId,
+            "EncapsulationAlgorithm": EncapsulationAlgorithm,
             "SharedSecret": self.private(KeyId).decapsulate(SharedSecretCiphertextBlob),
         }
 
     def sign(self, *, KeyId, SigningAlgorithm, MessageType, Message):
         assert (SigningAlgorithm, MessageType) == ("ML_DSA_SHAKE_256", "RAW")
-        return {"KeyId": KeyId, "Signature": self.private(KeyId).sign(Message)}
-
-
-class PortablePublicOperations:
-    """Independent public-key implementation for Windows tests without the native library."""
-
-    class KeyEncapsulation:
-        def __init__(self, name):
-            assert name == "ML-KEM-768"
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            pass
-
-        def encap_secret(self, raw):
-            secret, ct = mlkem.MLKEM768PublicKey.from_public_bytes(raw).encapsulate()
-            return ct, secret
-
-    class Signature:
-        def __init__(self, name):
-            assert name == "ML-DSA-65"
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            pass
-
-        def verify(self, message, signature, raw):
-            try:
-                mldsa.MLDSA65PublicKey.from_public_bytes(raw).verify(signature, message)
-                return True
-            except InvalidSignature:
-                return False
+        return {
+            "KeyId": KeyId,
+            "SigningAlgorithm": SigningAlgorithm,
+            "Signature": self.private(KeyId).sign(Message),
+        }

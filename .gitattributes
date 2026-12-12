@@ -3,6 +3,7 @@ imaging/tools/check_debian_runtime.sh text eol=lf
 install-hospital.command text eol=lf
 *.mesh binary
 *.webp binary
+tools/fixtures/medical-record-v1.aimer binary
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf

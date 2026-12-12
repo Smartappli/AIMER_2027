@@ -19,7 +19,7 @@ from django.test import SimpleTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from pypdfium2 import PdfDocument  # type: ignore[import-untyped]
 
-from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from tools.fixtures.medical_kms import FixtureKMS, provision
 from tools.fixtures.pdf import two_page_pdf
 
 from . import record_keys, workspace_embeddings, workspace_synthesis
@@ -390,10 +390,6 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
         )
         self.enterContext(patch.object(record_keys, "kms_client", return_value=FixtureKMS(path)))
-        if os.name == "nt" and not os.getenv("OQS_INSTALL_PATH"):
-            self.enterContext(
-                patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations)
-            )
 
     def make_base(self, browser, name, scope, **extra):
         r = browser.post("/modeles/bases/", {"name": name, "scope": scope, **extra})

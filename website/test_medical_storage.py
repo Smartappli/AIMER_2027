@@ -17,7 +17,8 @@ from django.http import StreamingHttpResponse
 from django.test import Client as Browser
 from django.test import override_settings
 
-from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from tools.fixtures import legacy_record
+from tools.fixtures.medical_kms import FixtureKMS, provision
 
 from . import envelope, medical_storage, record_keys
 from .management.commands.site_dataset import restore_files
@@ -76,10 +77,6 @@ class MedicalRecordsTests(HospitalFixtures):
         self.enterContext(
             patch.object(record_keys, "kms_client", return_value=FixtureKMS(self.root))
         )
-        if os.name == "nt" and not os.getenv("OQS_INSTALL_PATH"):
-            self.enterContext(
-                patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations)
-            )
         self.raw = MagicMock()
         self.objects = medical_storage.MedicalStorage(self.raw, "test:alpha")
         self.data: dict[str, bytes] = {}
@@ -96,6 +93,34 @@ class MedicalRecordsTests(HospitalFixtures):
     def read(self, key):
         with self.objects.get_object(Bucket=self.bucket, Key=key)["Body"] as body:
             return body.read()
+
+    def test_reads_archived_v1_record(self):
+        self.data[legacy_record.OBJECT] = legacy_record.VECTOR.read_bytes()
+        with legacy_record.enrolled_test_keys(self.root):
+            self.assertEqual(self.read(legacy_record.OBJECT), legacy_record.PLAINTEXT)
+
+    def test_only_a_signature_for_the_current_document_can_be_published(self):
+        source = b"synthetic annotation"
+        signer = record_keys.KeyService(self.tenant)
+        unrelated_signature = signer.sign(b"unrelated synthetic document")
+        self.assertEqual(len(unrelated_signature), record_keys.SIG_BYTES)
+        with (
+            patch.object(
+                signer.kms,
+                "sign",
+                return_value={
+                    "KeyId": signer.entry["sign"],
+                    "SigningAlgorithm": "ML_DSA_SHAKE_256",
+                    "Signature": unrelated_signature,
+                },
+            ),
+            self.assertRaises(record_keys.UnavailableKey),
+        ):
+            self.objects.upload_fileobj(io.BytesIO(source), self.bucket, self.key)
+        self.raw.upload_fileobj.assert_not_called()
+        self.objects.upload_fileobj(io.BytesIO(source), self.bucket, self.key)
+        self.raw.upload_fileobj.assert_called_once()
+        self.assertEqual(self.read(self.key), source)
 
     def test_institution_local_dataset_recovery(self):
         source = self.root / "hospital"

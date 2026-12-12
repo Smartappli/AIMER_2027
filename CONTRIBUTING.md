@@ -58,6 +58,24 @@ GitHub Actions runs the Django suite and native CPU imaging tests on Ubuntu, mac
 
 With PostgreSQL 19 and Google Chrome installed, run `uv run --locked --group browser python manage.py test tools.browser_queue` from the repository root. Django creates a test database. Chrome signs in as each hospital owner, checks the reported device inventory and queued jobs, then waits for Granian to serve the next progress update. The test verifies that the translated empty state replaces the job rows without a page reload.
 
+### Archived medical record
+
+With the project's PostgreSQL test database configured, run the storage reader against a fixed synthetic record.
+
+```sh
+uv run --locked python manage.py test website.test_medical_storage.MedicalRecordsTests.test_reads_archived_v1_record
+```
+
+The 5,132-byte fixture has SHA-256 `c96ffa78007dcd6b8e10a9c84a2210e3f54f6d62c70282c7b069abc103cae5ee`. The unmodified `envelope.seal` at commit `1e3aca3` wrote it using liboqs 0.16.0 for ML-KEM encapsulation and the disposable KMS for ML-DSA signing. The fixture helper defines the public test seeds, synthetic object name and expected plaintext. The test reads the archived bytes through `MedicalStorage.get_object` and compares its result with that plaintext. Repeating the original sealing operation generates a different valid ciphertext because the writer uses fresh randomness. [Historical writer](https://github.com/Smartappli/AIMER_2027/blob/1e3aca3e07d3e455aa513328e3d84ad28bd88024/website/envelope.py) · [Test keys and content](tools/fixtures/legacy_record.py) · [Archived v1 envelope](tools/fixtures/medical-record-v1.aimer)
+
+CI also opens the archive and seals and opens a fresh record with the code installed in the portal image. Only the synthetic fixtures are mounted. Run this from the checkout after building `aimer-portal:ci`.
+
+```sh
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
+  --mount "type=bind,source=$PWD/tools/fixtures,target=/app/tools/fixtures,readonly" \
+  -e DJANGO_SETTINGS_MODULE=AIMER2027.settings aimer-portal:ci python -m tools.fixtures.legacy_record
+```
+
 ## Coverage
 
 Both the portal and imaging suites require at least **85% of executable lines and 85% of branches**, measured separately before rounding. For the portal, the threshold covers application code, migrations and Django entry points. Tests and the virtual environment are excluded. The badge in the README shows the required threshold. CI artifacts contain the measured values for each commit.
