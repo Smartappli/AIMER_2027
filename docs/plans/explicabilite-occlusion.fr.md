@@ -23,6 +23,41 @@ L'empreinte `input_tensor.sha256` porte sur le tenseur prétraité présenté au
 
 En classification, `evaluation_sha256` identifie le jeu source. `model_state_sha256` porte sur les poids et les tampons persistants du classifieur. Pour chaque nom de son `state_dict`, trié par ordre lexicographique, le calcul SHA-256 reçoit la longueur du nom UTF-8 sur quatre octets en grand-boutiste, le nom, puis les 32 octets de l'empreinte du tenseur. Les [tests de provenance](../../imaging/tests/test_explanation_provenance.py) vérifient un vecteur de référence indépendant, deux régions sur la même tuile et deux conditions de contraste. La CI exporte le champ synthétique nº 1 pour l'évaluation standard et pour celle à contraste réduit.
 
+## Résultats sur le champ synthétique nº 1
+
+L'essai porte sur le [code évalué au commit `1b204c8`](https://github.com/Smartappli/AIMER_2027/tree/1b204c8664d22b213c7f1d0780f4fbd38d77a0bb/imaging) avec PyTorch 2.15.0 sur CPU, timm 1.0.32 et un seul thread de calcul. Le protocole utilise 24 champs d'entraînement et 18 champs d'évaluation. Les graines sont 274 pour l'entraînement, 7331 pour l'évaluation et 41 pour l'initialisation du modèle. La classe de référence du champ nº 1 est `cell`.
+
+| Champ | Grille | Remplissage | Classe expliquée | Probabilité avant occlusion |
+| --- | --- | --- | --- | ---: |
+| Original | 4 × 4 | Moyenne des canaux | `cell` | 0,698683 |
+| Original | 4 × 4 | Zéro | `cell` | 0,698683 |
+| Original | 2 × 2 | Moyenne des canaux | `cell` | 0,698683 |
+| Contraste multiplié par 0,6 autour de 0,5 | 4 × 4 | Moyenne des canaux | `empty` | 0,492420 |
+
+Les quatre essais ont la même empreinte du classifieur, `317485ffae136fe589b2fa7b67f6c79343800cdb91f3f343c4198e9998970007`. L'empreinte du tenseur d'entrée passe de `4180f254983004d94743b507362947d8c2ace93824b62ad85cb6601a0d0ccb8b` à `35f099c5cf244de20bf2ea70e33156ae60dba22cf86b44eb7424aa5df65fd4df` quand le contraste diminue. Cette transformation change aussi la classe expliquée. Comparer directement ces deux cartes mélangerait un changement d'entrée et un changement de cible.
+
+Sur le champ original, chaque cellule ci-dessous donne la variation du score en **points de probabilité**, d'abord avec la moyenne des canaux, puis avec zéro. Les coordonnées sont exprimées en pixels de l'entrée 64 × 64. Les bornes supérieures sont exclues.
+
+| y / x | 0 à 16 | 16 à 32 | 32 à 48 | 48 à 64 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 à 16 | +2,59 / +2,88 | +1,73 / −1,44 | +2,11 / +2,23 | +0,31 / −0,53 |
+| 16 à 32 | −0,62 / +1,22 | −2,04 / −0,44 | **−2,13 / +1,97** | +0,34 / −0,28 |
+| 32 à 48 | −1,38 / −0,28 | −0,21 / −2,68 | −2,00 / +1,32 | +0,37 / −0,25 |
+| 48 à 64 | +0,03 / −0,06 | +0,08 / −0,12 | +0,04 / −0,14 | +0,18 / −0,23 |
+
+Les 16 variations diffèrent de plus de 0,000001 en probabilité, et 11 changent de signe. L'écart maximal entre remplissages vaut 4,0924 points avant arrondi. Avec la moyenne et une grille 2 × 2, la plus grande variation absolue vaut 5,64 points pour la région de 32 × 32 pixels en haut à gauche. Le réglage initial en 4 × 4 reproduit exactement la probabilité et les 16 variations du même essai au commit `03bdc8a` dans cet environnement. Ces observations décrivent un champ synthétique et un classifieur.
+
+### Reproduire les quatre essais
+
+Exécuter depuis `imaging`. Dans chaque répertoire de sortie, `class-explanation/explanation.json` contient les valeurs avant arrondi et `field.png` dans le même sous-répertoire montre le champ utilisé.
+
+```sh
+uv run --locked python -m benchmarks.vision --repeats 1 --explain-case 1 --explain-grid 4 --explain-baseline mean --output reports/xai/mean4
+uv run --locked python -m benchmarks.vision --repeats 1 --explain-case 1 --explain-grid 4 --explain-baseline zero --output reports/xai/zero4
+uv run --locked python -m benchmarks.vision --repeats 1 --explain-case 1 --explain-grid 2 --explain-baseline mean --output reports/xai/mean2
+uv run --locked python -m benchmarks.vision --repeats 1 --explain-case 1 --explain-grid 4 --explain-baseline mean --low-contrast --output reports/xai/lowmean4
+```
+
 ## Appui scientifique
 
 Fong et Vedaldi étudient plusieurs façons de perturber une image et discutent les artefacts induits par la perturbation. Bansal, Agarwal et Nguyen montrent, pour une fenêtre glissante, que le choix de sa taille peut modifier les résultats. Ces travaux motivent le choix explicite du remplissage et de la grille dans AIMER. Le projet utilise des cellules disjointes couvrant l'image. [Fong et Vedaldi, ICCV 2017, § 4](https://openaccess.thecvf.com/content_ICCV_2017/papers/Fong_Interpretable_Explanations_of_ICCV_2017_paper.pdf#page=4) · [Bansal et al., CVPR 2020, § 4.4.1](https://openaccess.thecvf.com/content_CVPR_2020/papers/Bansal_SAM_The_Sensitivity_of_Attribution_Methods_to_Hyperparameters_CVPR_2020_paper.pdf#page=8)
