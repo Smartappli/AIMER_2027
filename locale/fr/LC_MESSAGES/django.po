@@ -1618,6 +1618,9 @@ msgstr "La mise à jour du modèle a dépassé la limite fixée par le site."
 msgid "The reference data were insufficient for evaluation."
 msgstr "Les données de référence étaient insuffisantes pour l’évaluation."
 
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Le même fichier image figure plusieurs fois dans le jeu de validation de l’établissement."
+
 msgid "The evaluator could not verify the evidence."
 msgstr "L’évaluateur n’a pas pu vérifier les éléments du rapport."
 

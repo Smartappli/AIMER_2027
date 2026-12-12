@@ -28,6 +28,9 @@ HOSPITAL_DICE = (("Alpha", 91, 90), ("Beta", 88, 88), ("Gamma", 89, 76))
 RUNS = (("A", "v1", 4, 10), ("B", "v1", 2, 10), ("C", "v2", 1, 8))
 STEPS = ("count", "release", "benchmark")
 REASON_LABELS = {
+    "duplicate_holdout_image": gettext_noop(
+        "The same image file appears more than once in the site's holdout."
+    ),
     "update_norm": gettext_noop("The model update exceeded the site's limit."),
     "insufficient_reference": gettext_noop("The reference data were insufficient for evaluation."),
     "unverifiable": gettext_noop("The evaluator could not verify the evidence."),

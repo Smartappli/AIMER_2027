@@ -329,6 +329,9 @@ class ReleaseTests(HospitalFixtures):
         alpha, beta = report["sites"]["alpha"], report["sites"]["beta"]
         for site in (alpha, beta):
             site["reasons"] = ["insufficient_reference"]
+        report["sites"]["gamma"].update(
+            reasons=["duplicate_holdout_image"], metrics={"relative_update": 0.0}
+        )
         del alpha["policy_digest"], alpha["metrics"]["scanner.dice.reference"]
         beta["policy_digest"] = []
         del beta["metrics"]["scanner.dice.candidate"]
@@ -346,6 +349,8 @@ class ReleaseTests(HospitalFixtures):
         self.assertEqual(reviews.decide(final.pk, reviews.claim()["lease"], report), 200)
         response = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(response, "Not available")
+        self.assertContains(response, "The same image file appears more than once")
+        self.assertContains(response, "<code>duplicate_holdout_image</code>", html=True)
         rows = {(row["job"], row["site"]): row for row in response.context["rows"]}
         self.assertIsNone(rows[partial, "alpha"]["reference"])
         self.assertIsNone(rows[partial, "beta"]["value"])

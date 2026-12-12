@@ -1618,6 +1618,9 @@ msgstr "De modelupdate overschreed de limiet van de locatie."
 msgid "The reference data were insufficient for evaluation."
 msgstr "Er waren onvoldoende referentiegegevens voor de beoordeling."
 
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Hetzelfde afbeeldingsbestand komt meermaals voor in de validatieset van de instelling."
+
 msgid "The evaluator could not verify the evidence."
 msgstr "De beoordelaar kon de onderbouwing niet verifiëren."
 

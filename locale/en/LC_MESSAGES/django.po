@@ -1618,6 +1618,9 @@ msgstr "The model update exceeded the site's limit."
 msgid "The reference data were insufficient for evaluation."
 msgstr "The reference data were insufficient for evaluation."
 
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "The same image file appears more than once in the site's holdout."
+
 msgid "The evaluator could not verify the evidence."
 msgstr "The evaluator could not verify the evidence."
 
