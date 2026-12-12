@@ -4,7 +4,9 @@ import os
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from workshop_ml import ollama, pdf_library, pdf_synthesis, vectors
+from starlette.testclient import TestClient
+
+from workshop_ml import knowledge, ollama, pdf_library, pdf_synthesis, vectors
 from workshop_ml.article_sources import PMC
 
 
@@ -17,6 +19,71 @@ def hit(version="v2", **fields):
         "passage": "A first control sentence. " * 22 + "The external cohort included 85 images.",
         **fields,
     }
+
+
+class ColdRequestTests(unittest.TestCase):
+    def test_first_post_waits_for_preload_and_verification_after_the_retrieval_deadline(self):
+        retrieved = asyncio.Event()
+        finding = "Shifted windows allow connections between local windows."
+        paper = hit(page=1, title="Swin Transformer", passage=finding)
+        reference = hit(page=13, in_references=True, passage="Liu et al. Swin Transformer.")
+        claim = "Les fenêtres décalées permettent des connexions entre fenêtres locales."
+
+        async def preload(*args):
+            await retrieved.wait()
+            await asyncio.sleep(0.03)
+            return True
+
+        async def catalogue(context):
+            self.assertEqual(context["runner_status"], "warming")
+            retrieved.set()
+            return [], {
+                "article_passages": [paper, reference],
+                "graph_status": "ready",
+                "vector_status": "ready",
+            }
+
+        with (
+            patch.dict(os.environ, {"OLLAMA_URL": "http://local", "OLLAMA_PRELOAD": "1"}),
+            patch.object(knowledge, "RAG_RESPONSE_BUDGET", 0.02),
+            patch.object(knowledge.agents, "discovery_providers", return_value=[]),
+            patch.object(knowledge.catalogue_agent, "ainvoke", side_effect=catalogue),
+            patch.object(ollama, "preload", side_effect=preload) as warm,
+            patch.object(
+                ollama,
+                "generate",
+                side_effect=[
+                    (
+                        {
+                            "statements": [
+                                {"text": claim, "sources": [{"id": 0, "support": finding}]}
+                            ]
+                        },
+                        0,
+                    ),
+                    ({"language": "fr", "verdict": "entailed"}, 0),
+                ],
+            ) as model,
+            TestClient(knowledge.app) as api,
+        ):
+            result = api.post(
+                "/recommend",
+                json={
+                    "q": "Pourquoi Swin Transformer utilise-t-il des fenêtres décalées ?",
+                    "lang": "fr",
+                },
+            )
+        self.assertEqual(result.status_code, 200)
+        summary = result.json()["pdf_synthesis"]
+        self.assertEqual(summary["status"], "generated")
+        (statement,) = summary["statements"]
+        (citation,) = statement["citations"]
+        self.assertEqual(statement["text"], claim)
+        self.assertEqual(
+            (citation["quote"], citation["page"], citation["version"]), (finding, 1, "v2")
+        )
+        warm.assert_awaited_once()
+        self.assertEqual(model.await_count, 2)
 
 
 class SummaryTests(unittest.IsolatedAsyncioTestCase):
@@ -295,6 +362,117 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             ["The challenge included six tasks."],
         )
 
+    async def test_cold_portal_job_survives_poll_and_is_shared_with_sync_request(self):
+        release = asyncio.Event()
+        claim = "La cohorte externe comprenait 85 images."
+        rows = [
+            {
+                "text": claim,
+                "sources": [{"id": 0, "support": "external cohort included 85 images"}],
+            },
+            {
+                "text": "Une phrase témoin.",
+                "sources": [{"id": 1, "support": "A first control sentence."}],
+            },
+        ]
+
+        async def preload(*args):
+            await release.wait()
+            return True
+
+        async def verify(row, language):
+            if row["text"] == claim:
+                return True
+            await asyncio.Event().wait()
+
+        with (
+            patch.object(ollama, "configuration", return_value=("http://local", "model")),
+            patch.object(ollama, "preload", side_effect=preload),
+            patch.object(ollama, "generate", return_value=({"statements": rows}, 0)) as model,
+            patch.object(pdf_synthesis, "entailed", side_effect=verify) as judge,
+            patch.object(pdf_synthesis, "GENERATION_TIMEOUT", 0.1),
+        ):
+            resident = ollama.ResidentModel("http://local", "model")
+            self.addAsyncCleanup(resident.close)
+            cold = self.context(runner_status="warming", rag_deadline=0)
+            for _ in range(2):
+                result = await pdf_synthesis.summarize(cold, resident, respond_async=True)
+                self.assertEqual(result["status"], "warming")
+            self.assertEqual(len(resident.rankings), 1)
+            model.assert_not_awaited()
+            release.set()
+            result = await pdf_synthesis.summarize(cold, resident)
+            self.assertEqual(result["status"], "generated")
+            self.assertEqual([row["text"] for row in result["statements"]], [claim])
+            model.assert_awaited_once()
+            self.assertEqual(judge.await_count, 2)
+
+    async def test_pdf_only_polls_follow_preload_retries_and_stop_on_terminal_failure(self):
+        question = knowledge.validate_descriptors(
+            {"q": "Que contient la cohorte externe ?", "lang": "fr"}
+        )
+        finding = "The external cohort included 85 images."
+        diagnostics = {
+            "article_passages": [hit(passage=finding)],
+            "graph_status": "ready",
+            "vector_status": "ready",
+        }
+        statement = {
+            "text": "La cohorte externe comprenait 85 images.",
+            "sources": [{"id": 0, "support": finding}],
+        }
+        for attempts, statuses in (
+            ([None, True], ["warming", "generated"]),
+            ([None, None, None], ["warming", "warming", "extractive"]),
+        ):
+            with (
+                self.subTest(attempts=attempts),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "preload", side_effect=attempts) as preload,
+                patch.object(knowledge.agents, "discovery_providers", return_value=[]),
+                patch.object(knowledge.catalogue_agent, "ainvoke", return_value=([], diagnostics)),
+                patch.object(ollama, "generate", return_value=({"statements": [statement]}, 0)),
+                patch.object(pdf_synthesis, "entailed", return_value=True),
+            ):
+                resident = ollama.ResidentModel("http://local", "model")
+                self.addAsyncCleanup(resident.close)
+                await resident.task
+                for expected in statuses:
+                    result = await knowledge.orchestrate(question, resident, respond_async=True)
+                    self.assertEqual(result["generation_status"], "not_requested")
+                    self.assertEqual(result["pdf_synthesis"]["status"], expected)
+                    resident.next_check = 0  # Elapse the backoff before the next portal poll.
+                self.assertEqual(preload.await_count, len(attempts))
+
+    async def test_stalled_preload_is_bounded_and_can_later_recover(self):
+        release = asyncio.Event()
+
+        async def preload(*args):
+            await release.wait()
+            return True
+
+        with (
+            patch.object(ollama, "configuration", return_value=("http://local", "model")),
+            patch.object(ollama, "preload", side_effect=preload),
+            patch.object(ollama, "generate", return_value=({"statements": []}, 0)) as model,
+            patch.object(pdf_synthesis, "GENERATION_TIMEOUT", 0.03),
+        ):
+            resident = ollama.ResidentModel("http://local", "model")
+            self.addAsyncCleanup(resident.close)
+            cold = self.context(runner_status="warming")
+            first = await asyncio.wait_for(pdf_synthesis.summarize(cold, resident), 1)
+            self.assertEqual(first["status"], "extractive")
+            pending = await asyncio.wait_for(
+                pdf_synthesis.summarize(cold, resident, respond_async=True), 1
+            )
+            self.assertEqual(pending["status"], "warming")
+            self.assertFalse(resident.task.done())
+            model.assert_not_awaited()
+            release.set()
+            await resident.task
+            await pdf_synthesis.summarize(self.context(), resident)
+            model.assert_awaited_once()
+
     async def test_deferred_invalid_or_timed_out_generation_completes_for_subsequent_polls(self):
         for timed_out in (False, True):
             finished = asyncio.Event()
@@ -312,7 +490,9 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             ):
                 resident = ollama.ResidentModel("http://local", "model")
                 self.addAsyncCleanup(resident.close)
-                cold = await pdf_synthesis.summarize(self.context(rag_deadline=0), resident)
+                cold = await pdf_synthesis.summarize(
+                    self.context(rag_deadline=0), resident, respond_async=True
+                )
                 self.assertEqual(cold["status"], "warming")
                 if not timed_out:
                     finished.set()
@@ -335,7 +515,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(cold["statements"])
             resident = MagicMock()
             resident.rank = AsyncMock(return_value=(False, None))
-            result = await pdf_synthesis.summarize(self.context(), resident)
+            result = await pdf_synthesis.summarize(self.context(), resident, respond_async=True)
             self.assertEqual(result["status"], "warming")
             evidence = resident.rank.await_args.args[0]
             old = evidence["citations"][0]
@@ -356,7 +536,9 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.Event().wait()
 
             with patch.object(ollama, "generate", side_effect=block):
-                timed = await pdf_synthesis.summarize(self.context(rag_deadline=0))
+                timed = await pdf_synthesis.summarize(
+                    self.context(rag_deadline=0), respond_async=True
+                )
                 self.assertEqual(timed["status"], "extractive")
 
     def test_exact_publisher_version_and_digest_fallback(self):
