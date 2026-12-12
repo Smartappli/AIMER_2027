@@ -270,6 +270,7 @@ class WorkshopBrowserTests(TransactionTestCase):
         ) as context:
             page = await context.new_page()
             await self.check_keyboard_navigation(page, port)
+            await self.check_language_after_member_error(page, port)
             await self.check_private_sources(page, port)
             await page.goto(f"http://alpha.localhost:{port}/workshop/")
             launch = page.locator("#launch")
@@ -328,6 +329,26 @@ class WorkshopBrowserTests(TransactionTestCase):
             await self.check_input_profile_example(page, port)
             await self.check_evaluation_download(page, port)
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
+
+    async def check_language_after_member_error(self, page, port):
+        dashboard = f"http://alpha.localhost:{port}/"
+        await page.goto(dashboard)
+        await expect(page).to_have_title("Tableau de bord · Alpha · AIMER2027")
+        await page.locator('#main-content input[name="email"]').fill("alpha@example.test")
+        await page.get_by_role("button", name="Ajouter à l’espace").press("Enter")
+        await expect(page.get_by_text("Ce compte est déjà membre de cet espace.")).to_be_visible()
+        language = page.locator("#site-language")
+        apply_language = page.locator("form.language button")
+        await language.select_option("en")
+        await apply_language.press("Enter")
+        await expect(page).to_have_url(dashboard + "#add-title")
+        await expect(page).to_have_title("Dashboard · Alpha · AIMER2027")
+        await expect(page.get_by_role("heading", name="Add a member")).to_be_focused()
+        await page.keyboard.press("Tab")
+        await expect(page.locator('#main-content input[name="email"]')).to_be_focused()
+        await language.select_option("fr")
+        await apply_language.press("Enter")
+        await expect(page.locator("html")).to_have_attribute("lang", "fr")
 
     async def check_input_profile_example(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")

@@ -321,6 +321,25 @@ class TenantInterfaceTests(HospitalFixtures):
         self.assertFalse(self.member.tenants.filter(pk=self.alpha.pk).exists())
         self.assertTrue(self.member.tenants.filter(pk=self.beta.pk).exists())
 
+    def test_language_switch_after_rejected_membership_returns_to_the_form(self):
+        owner = self.login(self.alice, self.alpha_domain.domain)
+        members = (
+            User.objects.filter(tenants=self.alpha).order_by("pk").values_list("pk", flat=True)
+        )
+        members_before = list(members)
+        with self.captureOnCommitCallbacks(execute=True):
+            rejected = owner.post("/membres/ajouter/", {"email": "invalid-address"})
+            self.assertTrue(rejected.context["member_form"].has_error("email"))
+            next_url = rejected.context["language_next"]
+            self.assertEqual(next_url, "/#add-title")
+            self.assertContains(rejected, f'<input type="hidden" name="next" value="{next_url}">')
+            translated = owner.post("/language/", {"language": "en", "next": next_url}, follow=True)
+        self.assertEqual(translated.redirect_chain, [(next_url, 302)])
+        self.assertContains(translated, '<h2 id="add-title" tabindex="-1">Add a member</h2>')
+        self.assertEqual(members_before, list(members.all()))
+        self.assertFalse(self.alpha.invitations.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
     def invite(self, owner, host, email):
         browser = self.login(owner, host)
         with self.captureOnCommitCallbacks(execute=True):
