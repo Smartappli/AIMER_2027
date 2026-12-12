@@ -7,3 +7,4 @@ install-hospital.command text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
 docs/etat-art/experience/held-out-predictions.json text eol=lf
+docs/etat-art/experience/real-colon-false-alerts.json text eol=lf
