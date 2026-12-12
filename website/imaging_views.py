@@ -471,7 +471,7 @@ async def evidence(request):
     selected = None
     submitted = {}
     profile = None
-    profile_state = ""
+    profile_coverage = None
     user = await request.auser()
     bases = [
         b
@@ -524,8 +524,9 @@ async def evidence(request):
                 if not request.FILES:
                     raise ValidationError(_("Choose an aggregate JSON profile to check."))
                 profile = read_input_profile(request.FILES)
-                result = profile_summary.assess(profile, validated["goal"])
-                profile_state = result["data_status"]
+                result, profile_coverage = profile_summary.assess_with_coverage(
+                    profile, validated["goal"]
+                )
                 params.update(result)
             if not inspect_only:
                 submitted = {**params, "base": str(selected) if selected else ""}
@@ -590,7 +591,7 @@ async def evidence(request):
             "input_profile": profile,
             "profile_inspected": inspect_only and profile is not None,
             "partition_audit": partition_display(profile),
-            "profile_state": profile_state,
+            "profile_coverage": profile_coverage,
             "language_next": request.path,
         },
         status=status,

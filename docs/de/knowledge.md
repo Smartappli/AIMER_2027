@@ -40,6 +40,8 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 ### Eingabedaten vor Ort beschreiben
 
+Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Version 2 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
+
 Wählen Sie **Profil ohne Suche prüfen**, um den Bericht im Portal zu lesen. Dabei startet keine Suche im Katalog oder in einer privaten Wissensbasis. Für eine anschließende Suche mit dem Profil wählen Sie die Datei erneut und anschließend **Suchen**.
 
 Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.

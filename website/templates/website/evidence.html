@@ -39,11 +39,18 @@
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
                 {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. To use it in a search, select the file again and choose Search." %}</p>{% endif %}
-                <p>{% translate "Images" %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
+                <p>{% if input_profile.version == 2 %}{% translate "Training images" %}{% else %}{% translate "Profiled images" %}{% endif %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
                 <p>{% translate "Pixel masks" %} · {{ input_profile.annotations.masks }}. {% translate "One label per image" %} · {{ input_profile.annotations.image_labels }}. {% translate "Boxes or polygons per object" %} · {{ input_profile.annotations.instances }}.</p>
-                {% if profile_state == "mask_grid" %}<p role="status">{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</p>
-                {% elif profile_state == "mixed_format" %}<p role="status">{% translate "Split the dataset by image format before choosing a pipeline." %}</p>
-                {% elif profile_state == "partial" or profile_state == "missing" %}<p role="status">{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</p>{% endif %}
+                <p>{% translate "Annotation coverage for the selected task" %} · {% translate profile_coverage.annotation_label %} · {{ profile_coverage.annotated }} / {{ input_profile.images }}</p>
+                {% if profile_coverage.limitations %}
+                    <ul>
+                        {% for limitation in profile_coverage.limitations %}
+                            {% if limitation == "mixed_format" %}<li>{% translate "Split the dataset by image format before choosing a pipeline." %}</li>
+                            {% elif limitation == "mask_grid" %}<li>{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</li>
+                            {% else %}<li>{% translate "Identify the labelled subset or complete the annotations for the selected task." %}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
                 {% if partition_audit %}
                     <h3>{% translate "Patient overlap between partitions" %}</h3>
                     <table>

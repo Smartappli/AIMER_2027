@@ -1827,3 +1827,12 @@ msgstr "Kies een geaggregeerd JSON-profiel om te controleren."
 
 msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
 msgstr "Profiel op dit portaal gecontroleerd. Selecteer het bestand opnieuw en kies Zoeken om het in een zoekopdracht te gebruiken."
+
+msgid "Profiled images"
+msgstr "Geanalyseerde beelden"
+
+msgid "Training images"
+msgstr "Trainingsbeelden"
+
+msgid "Annotation coverage for the selected task"
+msgstr "Annotatiedekking voor de gekozen taak"

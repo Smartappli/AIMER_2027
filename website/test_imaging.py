@@ -823,6 +823,10 @@ class WorkshopTests(HospitalFixtures):
                 "/modeles/", {"goal": "segmentation", "profile": upload}, HTTP_ACCEPT_LANGUAGE="en"
             )
             self.assertContains(result, "Width × height")
+            self.assertContains(result, "Profiled images · 3")
+            self.assertContains(
+                result, "Annotation coverage for the selected task · Pixel masks · 2 / 3"
+            )
             self.assertContains(result, "Identify the labelled subset")
             self.assertContains(result, "This profile does not compare patient pseudonyms")
             self.assertContains(result, path + "#page=2")
@@ -848,12 +852,36 @@ class WorkshopTests(HospitalFixtures):
             self.assertEqual(inline["Content-Disposition"], f'inline; filename="{digest}.pdf"')
             self.assertEqual(member.get("/modeles/articles/invalid.pdf").status_code, 404)
             self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(path).status_code, 302)
+            report.update(formats={"2d": 2, "volume": 1, "slide": 0}, misaligned_masks=1)
+            result = member.post(
+                "/modeles/",
+                {
+                    "goal": "segmentation",
+                    "profile": SimpleUploadedFile("mixed.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            for notice in (
+                "Split the dataset by image format",
+                "Check image and mask alignment",
+                "Identify the labelled subset",
+            ):
+                self.assertContains(result, notice)
+            self.assertEqual(
+                sent[-1],
+                {
+                    "goal": "segmentation",
+                    "lang": "en",
+                    "annotations": "masks",
+                    "data_status": "mixed_format",
+                },
+            )
             for raw in (b"{}", b"x" * 4097):
                 result = member.post(
                     "/modeles/", {"profile": SimpleUploadedFile("invalid.json", raw)}
                 )
                 self.assertEqual(result.status_code, 400)
-            self.assertEqual(len(sent), 1)
+            self.assertEqual(len(sent), 2)
 
     def test_profile_inspection_does_not_start_a_public_or_private_search(self):
         member = self.login(self.alice, self.alpha_domain.domain)
@@ -999,6 +1027,13 @@ class WorkshopTests(HospitalFixtures):
             side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
         ):
             result = post_profile()
+            self.assertContains(result, "Training images · 3")
+            self.assertContains(
+                result, "Annotation coverage for the selected task · Pixel masks · 3 / 3"
+            )
+            self.assertNotContains(result, "Identify the labelled subset")
+            self.assertNotContains(result, "Check image and mask alignment")
+            self.assertNotContains(result, "Split the dataset by image format")
             self.assertContains(result, "Training / Test · 1")
             self.assertContains(result, "Review the shared pseudonyms locally")
             self.assertContains(result, "Some cases lack a pseudonym")

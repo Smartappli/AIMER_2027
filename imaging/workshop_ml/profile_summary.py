@@ -3,7 +3,7 @@
 import json
 from itertools import combinations
 
-from .descriptors import EXPECTED_ANNOTATIONS, FORMATS
+from .descriptors import ANNOTATIONS, EXPECTED_ANNOTATIONS, FORMATS
 
 LABELS = ("masks", "image_labels", "instances")
 DIMENSIONS = ("width", "height", "planes")
@@ -117,20 +117,28 @@ def decode(raw):
 
 
 def assess(report, goal):
+    descriptors, _ = assess_with_coverage(report, goal)
+    return descriptors
+
+
+def assess_with_coverage(report, goal):
+    """Keep local observations separate from the catalogue's coarse descriptors."""
     annotation = EXPECTED_ANNOTATIONS[goal]
     present = report["annotations"][annotation]
     formats = [fmt for fmt, count in report["formats"].items() if count]
     result = {"annotations": annotation if present else "none"}
+    limitations = []
     if len(formats) == 1:
         result["format"] = formats[0]
-    if len(formats) != 1:
-        state = "mixed_format"
-    elif goal == "segmentation" and report["misaligned_masks"]:
-        state = "mask_grid"
-    elif present == 0:
-        state = "missing"
-    elif present != report["images"]:
-        state = "partial"
     else:
-        state = "ready"
-    return {**result, "data_status": state}
+        limitations.append("mixed_format")
+    if goal == "segmentation" and report["misaligned_masks"]:
+        limitations.append("mask_grid")
+    if present < report["images"]:
+        limitations.append("partial" if present else "missing")
+    result["data_status"] = limitations[0] if limitations else "ready"
+    return result, {
+        "limitations": limitations,
+        "annotation_label": ANNOTATIONS[annotation],
+        "annotated": present,
+    }

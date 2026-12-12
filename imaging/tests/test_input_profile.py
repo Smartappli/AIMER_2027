@@ -45,11 +45,25 @@ class InputProfileTests(unittest.TestCase):
         nib.save(
             nib.Nifti1Image(np.zeros((7, 5, 3), dtype="uint8"), np.eye(4)), self.root / "volume.nii"
         )
-        report = self.inspect([case, {"image": "volume.nii"}])
+        report = self.inspect(
+            [case, {"image": "volume.nii"}, {"image": case["image"], "mask": "mask.png"}]
+        )
         self.assertEqual(report["dimensions"]["planes"], [1, 3])
         projection = profile_summary.assess(report, "segmentation")
         self.assertEqual(projection["data_status"], "mixed_format")
         self.assertNotIn("format", projection)
+        for task, count, label, issues in (
+            ("segmentation", 2, "Pixel masks", ["mixed_format", "mask_grid", "partial"]),
+            ("classification", 1, "One label per image", ["mixed_format", "partial"]),
+            ("count", 1, "Boxes or polygons per object", ["mixed_format", "partial"]),
+        ):
+            with self.subTest(task=task):
+                descriptors, coverage = profile_summary.assess_with_coverage(report, task)
+                self.assertEqual(descriptors, profile_summary.assess(report, task))
+                self.assertEqual(
+                    coverage,
+                    {"annotation_label": label, "annotated": count, "limitations": issues},
+                )
         advice = adviser.shortlist({"goal": "segmentation", "lang": "fr", **projection}, [])
         self.assertEqual(advice["status"], "needs_data_review")
 

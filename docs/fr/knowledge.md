@@ -40,6 +40,8 @@ Si la question précise une métrique et demande une validation externe, le tabl
 
 ### Examiner les données d’entrée à l’hôpital
 
+La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
+
 Choisissez **Vérifier le profil sans rechercher** pour afficher le bilan sur le portail. Cette action laisse les recherches publiques et privées en attente de votre décision. Pour rechercher ensuite avec le profil, sélectionnez à nouveau le fichier, puis choisissez **Rechercher**.
 
 Le formulaire accepte un seul profil JSON agrégé v1 ou v2, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.

@@ -1827,3 +1827,12 @@ msgstr "Choisissez un profil JSON agrégé à vérifier."
 
 msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
 msgstr "Profil vérifié sur ce portail. Pour l’utiliser dans une recherche, sélectionnez à nouveau le fichier, puis choisissez Rechercher."
+
+msgid "Profiled images"
+msgstr "Images analysées"
+
+msgid "Training images"
+msgstr "Images d’entraînement"
+
+msgid "Annotation coverage for the selected task"
+msgstr "Couverture des annotations pour la tâche choisie"
