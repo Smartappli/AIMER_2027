@@ -474,9 +474,16 @@ class TenantInterfaceTests(HospitalFixtures):
         email = "new-member@example.test"
         link = self.invite(self.alice, self.alpha_domain.domain, email)
         alpha = Browser(HTTP_HOST=self.alpha_domain.domain)
+        invitation = alpha.get(link)
+        for field in ("new_password1", "new_password2"):
+            help_id = f"id_{field}_helptext"
+            self.assertContains(invitation, f'aria-describedby="{help_id}"')
+            self.assertContains(invitation, f'id="{help_id}"', count=1)
         response = alpha.post(link, {"new_password1": TEST_PASSWORD, "new_password2": "mismatch"})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].has_error("new_password2", "password_mismatch"))
+        self.assertContains(response, 'id="id_new_password2_helptext"', count=1)
+        self.assertContains(response, 'id="id_new_password2_error"', count=1)
         self.assertFalse(User.objects.filter(email=email).exists())
         self.assertTrue(self.alpha.invitations.filter(email=email).exists())
 

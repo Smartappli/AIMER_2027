@@ -572,11 +572,11 @@ msgstr "Een synthetische telling beoordelen"
 msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 msgstr "Elke gevulde cirkel is een geannoteerd object. Het kruis is achtergrond. Een kader markeert een detectie bij de gekozen drempel."
 
-msgid "Synthetic field and detection scores (%)"
-msgstr "Synthetisch veld en detectiescores (%)"
+msgid "Synthetic field and detection scores"
+msgstr "Synthetisch veld en detectiescores"
 
-msgid "Confidence threshold (%)"
-msgstr "Betrouwbaarheidsdrempel (%)"
+msgid "Confidence threshold"
+msgstr "Betrouwbaarheidsdrempel"
 
 msgid "Update detections"
 msgstr "Detecties bijwerken"
@@ -1875,3 +1875,27 @@ msgstr "Voer de zoekopdracht later opnieuw uit om te zien of er bijgewerkte resu
 
 msgid "The displayed results are up to date."
 msgstr "De weergegeven resultaten zijn actueel."
+
+msgid "Box an object by clicking or tapping two corners"
+msgstr "Een object omkaderen door op twee hoeken te klikken of te tikken"
+
+msgid "Choose the first corner."
+msgstr "Kies de eerste hoek."
+
+msgid "Choose the opposite corner or cancel the box."
+msgstr "Kies de tegenoverliggende hoek of annuleer het kader."
+
+msgid "Cancel this box"
+msgstr "Dit kader annuleren"
+
+msgid "Annotated object"
+msgstr "Geannoteerd object"
+
+msgid "Background"
+msgstr "Achtergrond"
+
+msgid "Detected"
+msgstr "Gedetecteerd"
+
+msgid "Not detected"
+msgstr "Niet gedetecteerd"

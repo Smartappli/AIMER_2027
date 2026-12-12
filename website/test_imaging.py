@@ -3,6 +3,7 @@ import io
 import json
 from datetime import timedelta
 from gettext import GNUTranslations
+from html import escape
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -78,6 +79,39 @@ class LiteratureRenderingTests(SimpleTestCase):
 
 
 class StudyCellRenderingTests(SimpleTestCase):
+    def test_only_untranslated_study_text_uses_the_source_language_across_result_views(self):
+        title = 'Fallback title with <em>literal markup</em> & "quotes"'
+        finding = "A 40% result with <b>literal text</b>."
+        population = "30 training sections from larval Drosophila nervous tissue."
+        fields = {
+            "population": {"status": "reported", "value": population},
+            "metrics": {"status": "reported", "value": finding},
+            "annotations": {"status": "reported", "value": ""},
+        }
+        study = {"reviewed": True, "title": title, "fields": fields}
+        answer = {
+            "catalog_status": "ok",
+            "advice": {"candidates": [{"study": study, "focus": fields["metrics"]}]},
+            "metric_comparisons": [{"title": title}],
+        }
+        for language in ("fr", "nl", "de", "en"):
+            with self.subTest(language=language), override(language):
+                html = render_to_string("website/evidence_public.html", {"answer": answer})
+                for source, count in ((title, 3), (finding, 2)):
+                    self.assertEqual(html.count(escape(source)), count)
+                    self.assertEqual(
+                        html.count(f'<span lang="en">{escape(source)}</span>'),
+                        0 if language == "en" else count,
+                    )
+                translated = escape(gettext(population))
+                if language != "en":
+                    self.assertNotEqual(translated, population)
+                self.assertEqual(html.count(translated), 2)
+                self.assertNotIn(f'<span lang="en">{translated}</span>', html)
+                self.assertNotIn('<span lang="en"></span>', html)
+                self.assertNotIn("<em>literal markup</em>", html)
+                self.assertNotIn("<b>literal text</b>", html)
+
     def test_real_percentage_sentences_use_the_same_keys_in_gettext_and_the_portal(self):
         evidence = json.loads(
             (settings.BASE_DIR / "imaging/evidence/study-cards.json").read_text(encoding="utf-8")

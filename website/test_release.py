@@ -544,14 +544,16 @@ class ReleaseTests(HospitalFixtures):
         self.alpha.add_user(self.member)
         browser = self.login(self.member, "alpha.localhost")
         path = "/workshop/demo/"
-        for lang, title in (
-            ("en", "Practice workshop"),
-            ("fr", "Workshop de démonstration"),
-            ("de", "Übungsworkshop"),
-            ("nl", "Oefenworkshop"),
+        for lang, title, caption in (
+            ("en", "Practice workshop", "Synthetic field and detection scores (%)"),
+            ("fr", "Workshop de démonstration", "Champ synthétique et scores de détection (%)"),
+            ("de", "Übungsworkshop", "Synthetisches Bildfeld und Erkennungswerte (%)"),
+            ("nl", "Oefenworkshop", "Synthetisch veld en detectiescores (%)"),
         ):
             browser.post("/language/", {"language": lang})
-            self.assertContains(browser.get(path), title)
+            page = browser.get(path)
+            self.assertContains(page, title)
+            self.assertContains(page, caption)
         self.assertEqual(browser.get("/workshop/validation/").status_code, 403)
         self.assertEqual(
             browser.post(path, {"step": "release", "answer": "hold"}).context["stage"], 0
@@ -562,7 +564,10 @@ class ReleaseTests(HospitalFixtures):
             ],
             False,
         )
-        self.assertEqual(browser.post(path, {"threshold": "35"}).context["detections"], 5)
+        lower_threshold = browser.post(path, {"threshold": "35"})
+        self.assertEqual(lower_threshold.context["detections"], 5)
+        self.assertContains(lower_threshold, "Geannoteerd object · Gedetecteerd", count=4)
+        self.assertContains(lower_threshold, "Achtergrond · Gedetecteerd", count=1)
         for step, answer in (("count", "1"), ("release", "hold"), ("benchmark", "B")):
             self.assertEqual(browser.post(path, {"step": step, "answer": answer}).status_code, 302)
         self.assertEqual(browser.get(path).context["stage"], 3)

@@ -11,7 +11,7 @@
             {% if form %}
                 {% for field in form %}
                     <div>{{ field.label_tag }}{{ field }}{{ field.errors }}
-                        {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+                        {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
                     </div>
                 {% endfor %}
             {% endif %}
