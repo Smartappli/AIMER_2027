@@ -123,3 +123,17 @@ Voor beeldclassificatie accepteert de synthetische timm-benchmark `--explain-cas
 Het lokale bestand `roi.png` toont het geschaalde masker waarmee de score is berekend. De witte pixels behoren tot de regio. `roi.foreground_pixels` geeft de oppervlakte in pixels. `source_window` situeert de tegel in het oorspronkelijke beeldvlak. De rechthoeken van de kaart gebruiken de pixels van de modelinvoer. Gebruik bij classificatie `--explain-grid` en `--explain-baseline`. Controleer bij vergelijking van vervangingswaarden of `input_tensor.sha256`, `model_state_sha256` en de klasse `target` overeenkomen. `evaluation_contrast` beschrijft de transformatie van het beeldveld. Vergelijk bij segmentatie ook de hashes van het checkpoint en het masker.
 
 [Versleutelde aggregatie en sleutelbeheer door drie ziekenhuizen](secure-aggregation.md).
+
+## Twee reeksen binaire maskers lokaal vergelijken
+
+Maak in `imaging/` het bestand `pairs.json` met één rij per apart gehouden beeld of volume. Gebruik per patiënt hetzelfde lokale pseudoniem, één referentiemasker en twee voorspellingen op hetzelfde raster, met waarden 0/1 of 0/255. Vervang de voorbeeldnamen door lokale bestanden.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Elke patiënt telt binnen elke groep even zwaar mee. Een positief verschil in Dice bij aanwezige doelstructuren is gunstig voor het kandidaatmodel. Als het aandeel gevallen met een leeg referentiemasker en toch een voorspelling toeneemt, scoort het oorspronkelijke model beter. Ontbrekende schattingen krijgen de waarde `null`. Bij kleine steekproeven kan het verkennende gepaarde bootstrapinterval onbetrouwbaar zijn. Bewaar het verslag lokaal. De analyse verandert de vrijgavebeslissing niet. [Methode en beperkingen (Frans)](../plans/validation-scientifique.fr.md)

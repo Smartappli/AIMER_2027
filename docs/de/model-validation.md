@@ -123,3 +123,17 @@ Für die Klassifizierung als Ganzes akzeptiert der synthetische timm Referenzwer
 Die lokale Datei `roi.png` zeigt die für die Bewertung verwendete skalierte Maske. Weiße Pixel gehören zur Region. `roi.foreground_pixels` gibt deren Fläche in Pixeln an. `source_window` verortet die Kachel in der ursprünglichen Bildebene. Die Kartenrechtecke verwenden die Pixel der Modelleingabe. Für die Klassifikation stehen `--explain-grid` und `--explain-baseline` zur Verfügung. Beim Vergleich zweier Ersatzwerte müssen `input_tensor.sha256`, `model_state_sha256` und die Klasse `target` übereinstimmen. `evaluation_contrast` beschreibt die Transformation des Bildfelds. Bei der Segmentierung vergleichen Sie auch die Prüfsummen von Checkpoint und Maske.
 
 [Verschlüsselte Aggregation und Schlüsselverwaltung durch drei Kliniken](secure-aggregation.md).
+
+## Zwei Reihen binärer Masken lokal vergleichen
+
+Legen Sie unter `imaging/` eine Datei `pairs.json` mit einem Eintrag pro zurückgehaltenem Bild oder Volumen an. Verwenden Sie pro Person dasselbe lokale Pseudonym, eine Referenzmaske und zwei Vorhersagen im selben Raster mit den Werten 0/1 oder 0/255. Ersetzen Sie die Beispieldateien durch lokale Dateien.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Jede Person hat innerhalb einer Gruppe das gleiche Gewicht. Ein positiver Dice-Unterschied bei vorhandener Zielstruktur spricht für den Kandidaten. Steigt bei leeren Referenzmasken der Anteil der Fälle mit vorhergesagtem Vordergrund, schneidet das Ausgangsmodell besser ab. Fehlende Schätzungen erscheinen als `null`. Bei kleinen Stichproben kann das explorative gepaarte Bootstrap-Intervall unzuverlässig sein. Bewahren Sie den Bericht vor Ort auf. Die Freigabeentscheidung bleibt unverändert. [Methode und Grenzen (Französisch)](../plans/validation-scientifique.fr.md)

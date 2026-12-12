@@ -127,3 +127,17 @@ Pour la classification d’une image entière, le benchmark synthétique timm ac
 Le fichier `roi.png` contient le masque utilisé pour le score, après redimensionnement (blanc pour les pixels inclus). `roi.foreground_pixels` en donne la surface en pixels. `source_window` situe la tuile dans le plan source. Les rectangles de la carte utilisent les pixels de l’entrée du modèle. En classification, utilisez `--explain-grid` et `--explain-baseline`. Pour comparer deux remplissages, vérifiez que `input_tensor.sha256`, `model_state_sha256` et la classe `target` coïncident. `evaluation_contrast` décrit la transformation du champ. En segmentation, comparez aussi les empreintes du point de contrôle et du masque.
 
 [Agrégation chiffrée et garde des clés par trois hôpitaux](secure-aggregation.md).
+
+## Comparer deux séries de masques binaires sur place
+
+Depuis `imaging/`, créez un fichier `pairs.json` avec une entrée par image ou volume du jeu réservé. Utilisez un même pseudonyme local pour tous les examens d’une personne. Placez les trois masques sur la grille de l’image, en 0/1 ou 0/255. L’exemple décrit la structure à compléter avec vos fichiers. Le champ `mask` désigne l’annotation de référence.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Chaque patient pèse autant dans son groupe. Un écart positif de Dice en présence d’une cible favorise le candidat. Un écart positif de la proportion de cas négatifs avec au moins un pixel prédit favorise le modèle initial. Une estimation indisponible vaut `null`. L’intervalle exploratoire obtenu par bootstrap apparié peut être peu fiable sur un petit échantillon. Gardez le rapport sur le site. Cette analyse ne change pas les décisions de diffusion. [Méthode et limites](../plans/validation-scientifique.fr.md)

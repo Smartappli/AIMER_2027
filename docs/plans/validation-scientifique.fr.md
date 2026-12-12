@@ -43,6 +43,20 @@ Le choix de SHA-256 reprend la convention du contrôle de diffusion. Il permet u
 
 Une équipe qui trouve une copie peut reprendre localement les manifestes, contrôler l’origine des images et refaire la répartition avant de figer le jeu de test. L’outil ne reconnaît pas deux encodages différents d’un même cliché, deux coupes voisines ni deux images issues de la même vidéo. L’absence de copie ne prouve donc pas l’indépendance. [Profil détaillé](../fr/knowledge.md)
 
+## Lire la comparaison appariée
+
+L’[outil local](../../imaging/workshop_ml/paired_masks.py) prend les deux prédictions dans la même entrée que l’image et son annotation. Il n’entraîne aucun modèle. Avant de produire les masques, consignez les versions des deux modèles, le prétraitement, les seuils choisis sur les données de développement et la règle d’inclusion. Gardez cette trace et le manifeste dans l’établissement. [Format et commande](../fr/model-validation.md)
+
+Le programme refuse un pseudonyme vide, une image répétée à l’octet près, la réutilisation du fichier de référence comme prédiction et des grilles incompatibles. Il vérifie les dimensions et, lorsqu’elle est fournie par le lecteur, la transformation affine. Ce contrôle ne peut établir à lui seul la correspondance anatomique des images. Une prédiction associée au mauvais examen de même taille peut lui échapper. L’équipe doit contrôler l’appariement.
+
+Pour une référence non vide, le Dice d’un cas est le double du nombre de pixels communs divisé par la somme des deux surfaces. Les tuiles sans recouvrement et les coupes d’un volume participent au même calcul. Pour une référence vide, l’indicateur vaut un si la prédiction contient au moins un pixel positif, zéro sinon. Cette convention sensible au moindre pixel décrit la présence d’une erreur dans un cas. Elle ne mesure pas un nombre d’événements par minute.
+
+Dans chaque groupe, le programme calcule la moyenne des cas d’une personne, puis la moyenne entre personnes. Un même patient peut contribuer aux deux groupes. Le rapport donne donc les deux effectifs et le nombre total de patients distincts. Un groupe vide ne reçoit aucun score. Cette lecture complète le Dice calculé sur l’ensemble des pixels par appareil lors de la revue de diffusion. Les deux valeurs peuvent diverger.
+
+L’écart s’obtient en soustrayant, patient par patient, la moyenne du modèle initial à celle du candidat. Pour rendre l’essai reproductible, le programme trie ces différences, tire avec remise autant de différences que de patients et conserve la moyenne de chaque tirage. Les 2 000 tirages, la graine 2027 et les quantiles linéaires à 2,5 et 97,5 % sont des choix d’implémentation. Le rapport précise la version de NumPy. Le rééchantillonnage conserve les paires et suppose des patients indépendants au sein du site. Il ignore la variabilité liée au réentraînement et au choix de l’établissement.
+
+Avec moins de deux patients ou des écarts tous identiques, le rapport donne la raison de l’absence d’intervalle. Dans les autres cas, l’intervalle à 95 % reste exploratoire. Son niveau nominal ne garantit pas sa couverture effective. Les [tests synthétiques](../../imaging/tests/test_paired_masks.py) contrôlent le calcul, le changement d’ordre des observations et les cas limites. Ils ne valident pas la couverture statistique. Les travaux de Rutter et d’André cités plus haut motivent ces précautions.
+
 ## Étapes à évaluer avec les équipes concernées
 
 | Domaine et point d’appui | Prochaine épreuve | Décision attendue |

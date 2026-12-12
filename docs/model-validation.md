@@ -113,3 +113,17 @@ For whole-image classification, the synthetic timm benchmark accepts `--explain-
 The local file `roi.png` shows the resized mask used for scoring, with included pixels in white. `roi.foreground_pixels` gives its area in pixels. `source_window` locates the tile on the source plane. Map rectangles use model input pixels. For classification use `--explain-grid` and `--explain-baseline`. When comparing replacements, check that `input_tensor.sha256`, `model_state_sha256` and the `target` class match. `evaluation_contrast` describes the field transformation. For segmentation also match the checkpoint and mask fingerprints.
 
 [Three-hospital encrypted aggregation and key custody](secure-aggregation.md).
+
+## Compare two sets of binary masks locally
+
+From `imaging/`, prepare `pairs.json` with one row per held-out image or volume. Use a consistent local pseudonym, one annotation and two predictions on the same grid, encoded as 0/1 or 0/255. The example shows the file layout. Replace these names with local files.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Each patient contributes equally within each group. A positive change in Dice on annotated targets favours the candidate. A positive change in the fraction of empty-reference cases with any predicted foreground favours the baseline. An unavailable estimate is `null`. The exploratory paired bootstrap interval can be unreliable in small samples. Keep the report on site. This analysis does not affect release decisions. [Method and limitations (French)](plans/validation-scientifique.fr.md)
