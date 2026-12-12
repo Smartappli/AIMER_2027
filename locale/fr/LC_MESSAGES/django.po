@@ -1788,3 +1788,6 @@ msgstr "Date d’ouverture de l’évaluation"
 
 msgid "Source edition at opening"
 msgstr "Édition des sources à l’ouverture"
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"

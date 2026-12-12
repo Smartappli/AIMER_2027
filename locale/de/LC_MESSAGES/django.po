@@ -1788,3 +1788,6 @@ msgstr "Bewertung eröffnet am"
 
 msgid "Source edition at opening"
 msgstr "Quellenstand bei Eröffnung"
+
+msgid "Skip to main content"
+msgstr "Zum Hauptinhalt springen"

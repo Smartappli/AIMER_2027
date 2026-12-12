@@ -125,6 +125,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             java_script_enabled=False,
         ) as context:
             page = await context.new_page()
+            await self.check_keyboard_navigation(page, port)
             await self.check_private_sources(page, port)
             await page.goto(f"http://alpha.localhost:{port}/workshop/")
             launch = page.locator("#launch")
@@ -797,6 +798,30 @@ class WorkshopBrowserTests(TransactionTestCase):
         await select.select_option("none")
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
+
+    async def check_keyboard_navigation(self, page, port):
+        with override("fr"):
+            label = gettext("Skip to main content")
+        for path, first_control in (("/workshop/", ".page-heading a"), ("/modeles/", "summary")):
+            await page.goto(f"http://alpha.localhost:{port}{path}")
+            skip = page.get_by_role("link", name=label, exact=True)
+            main = page.get_by_role("main")
+            await page.keyboard.press("Tab")
+            await expect(skip).to_be_focused()
+            await expect(skip).to_be_in_viewport(ratio=1)
+            await page.keyboard.press("Enter")
+            await expect(main).to_be_focused()
+            await page.keyboard.press("Tab")
+            await expect(main.locator(first_control).first).to_be_focused()
+        for code, name in (
+            ("en", "English"),
+            ("fr", "français"),
+            ("nl", "Nederlands"),
+            ("de", "Deutsch"),
+        ):
+            option = page.locator(f'#site-language option[value="{code}"]')
+            await expect(option).to_have_attribute("lang", code)
+            await expect(option).to_have_text(name)
 
     async def check_private_sources(self, page, port):
         hospital = await Client.objects.aget(schema_name="alpha")

@@ -15,6 +15,16 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+.skip-link {
+    position: absolute;
+    inset-block-start: .5rem;
+    inset-inline-start: .5rem;
+    z-index: 1;
+    padding: .5rem .75rem;
+    background: white;
+    color: var(--ink);
+}
+.skip-link:not(:focus) { clip-path: inset(50%); }
 .topbar { background: #103f3d; color: white; }
 .topbar-inner, main { width: min(68rem, 92%); margin-inline: auto; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }

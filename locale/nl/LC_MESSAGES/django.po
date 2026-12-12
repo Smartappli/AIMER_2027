@@ -1788,3 +1788,6 @@ msgstr "Beoordeling geopend op"
 
 msgid "Source edition at opening"
 msgstr "Bronversie bij opening"
+
+msgid "Skip to main content"
+msgstr "Naar de hoofdinhoud"
