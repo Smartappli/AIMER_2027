@@ -244,7 +244,20 @@ async def generate(evidence, *, preload=None):
         # already returned. Otherwise every browser poll can restart the same failure.
         async with asyncio.timeout_at(deadline):
             answer, _ = await ollama.generate(payload, read_timeout=GENERATION_TIMEOUT)
-        return await review(resolve(answer, evidence["citations"]), evidence, deadline=deadline)
+        # Resolve against every original passage so source IDs and uniqueness stay meaningful.
+        summary = resolve(answer, evidence["citations"])
+        rows = answer["statements"]
+        if len(rows) > statements["maxItems"]:
+            raise ValueError("Too many findings for the offered evidence")
+        offered = {(item["id"], support) for item in options for support in item["supports"]}
+        for row in rows:
+            sources = row["sources"]
+            if len(sources) != 1:
+                raise ValueError("A finding must cite exactly one offered source")
+            source = sources[0]
+            if (source["id"], source["support"].strip()) not in offered:
+                raise ValueError("Supporting quote was not offered for this source")
+        return await review(summary, evidence, deadline=deadline)
     except (
         httpx.HTTPError,
         httpx.InvalidURL,

@@ -102,7 +102,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
             "statements": [
                 {
                     "text": "La cohorte externe comprenait 85 images.",
-                    "sources": [{"id": 0, "support": "external cohort included 85 images"}],
+                    "sources": [{"id": 0, "support": "  The external cohort included 85 images. "}],
                 }
             ]
         }
@@ -140,6 +140,85 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
                 "quote": "The external cohort included 85 images.",
             },
         )
+
+    async def test_only_evidence_offered_in_this_generation_can_reach_review(self):
+        duplicated = "A baseline scan was collected."
+        first = "The authors inspected each image."
+        second = "The scans underwent independent review."
+        hidden = "The readers recorded their decisions."
+        context = self.context(
+            article_passages=[
+                hit(page=page, passage=quote)
+                for page, quote in enumerate([duplicated, first, second, duplicated, hidden], 1)
+            ]
+        )
+        claim = "Les auteurs ont inspecté chaque image."
+        source = {"id": 1, "support": first}
+        valid = {"text": claim, "sources": [source]}
+        other = {
+            "text": "Les examens ont été revus indépendamment.",
+            "sources": [{"id": 2, "support": second}],
+        }
+        for case, rows in (
+            ("unoffered source", [valid, {**other, "sources": [{"id": 4, "support": hidden}]}]),
+            (
+                "unoffered substring",
+                [{**valid, "sources": [{"id": 1, "support": "inspected each image"}]}],
+            ),
+            ("repeated source", [{**valid, "sources": [source, source]}]),
+            ("three findings", [valid, other, valid]),
+        ):
+            with (
+                self.subTest(case=case),
+                patch.object(ollama, "configuration", return_value=("http://local", "model")),
+                patch.object(ollama, "generate", return_value=({"statements": rows}, 0)) as model,
+            ):
+                result = await pdf_synthesis.summarize(context)
+                model.assert_awaited_once()
+                menu = json.loads(model.await_args.args[0]["prompt"])["excerpts"]
+                self.assertEqual(
+                    [(o["id"], o["supports"]) for o in menu], [(1, [first]), (2, [second])]
+                )
+                self.assertEqual(result["status"], "extractive")
+                self.assertEqual(
+                    [row["text"] for row in result["statements"]], [duplicated, first, second]
+                )
+                for row in result["statements"]:
+                    self.assertEqual(row["text"], row["citations"][0]["quote"])
+
+        with (
+            patch.object(ollama, "configuration", return_value=("http://local", "model")),
+            patch.object(
+                ollama,
+                "generate",
+                side_effect=[
+                    ({"statements": [valid, other]}, 0),
+                    ({"language": "fr", "verdict": "entailed"}, 0),
+                    ({"language": "fr", "verdict": "entailed"}, 0),
+                ],
+            ) as model,
+        ):
+            result = await pdf_synthesis.summarize(context)
+        self.assertEqual(result["status"], "generated")
+        self.assertEqual(model.await_count, 3)
+        self.assertEqual([row["citations"][0]["page"] for row in result["statements"]], [2, 3])
+
+    async def test_one_offer_limits_the_draft_to_one_finding(self):
+        quote = "The authors inspected each image."
+        row = {
+            "text": "Les auteurs ont inspecté chaque image.",
+            "sources": [{"id": 0, "support": quote}],
+        }
+        with (
+            patch.object(ollama, "configuration", return_value=("http://local", "model")),
+            patch.object(ollama, "generate", return_value=({"statements": [row, row]}, 0)) as model,
+        ):
+            result = await pdf_synthesis.summarize(
+                self.context(article_passages=[hit(passage=quote)])
+            )
+        model.assert_awaited_once()
+        self.assertEqual(result["status"], "extractive")
+        self.assertEqual(result["statements"][0]["text"], quote)
 
     async def test_unrelated_evidence_or_wrong_output_language_recovers_exact_excerpts(self):
         context = self.context()
@@ -299,7 +378,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
         judge.assert_not_awaited()
 
     async def test_fabricated_sources_numbers_and_server_errors_recover_original_excerpts(self):
-        source = {"id": 0, "support": "external cohort included 85 images"}
+        source = {"id": 0, "support": "The external cohort included 85 images."}
         for reply in (
             {"text": "Unsupported result", "sources": [-1]},
             {"text": "Unsupported result", "sources": [source | {"id": True}]},
@@ -368,7 +447,7 @@ class SummaryTests(unittest.IsolatedAsyncioTestCase):
         rows = [
             {
                 "text": claim,
-                "sources": [{"id": 0, "support": "external cohort included 85 images"}],
+                "sources": [{"id": 0, "support": "The external cohort included 85 images."}],
             },
             {
                 "text": "Une phrase témoin.",

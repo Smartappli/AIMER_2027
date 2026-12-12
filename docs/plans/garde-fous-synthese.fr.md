@@ -16,6 +16,10 @@ L'audit porte sur trois décisions prises entre la recherche et l'affichage d'un
 2. **Relire les affirmations privées sur le serveur autorisé.** Appliquer les règles communes de langue et de fidélité au passage, dans le budget de temps du parcours privé. Le relecteur reçoit une affirmation et son passage. Vérifier la conservation d'une affirmation étayée, le rejet d'une affirmation insuffisamment étayée et le retour aux extraits en cas d'indisponibilité.
 3. **Réserver la recherche en base privée aux sources locales.** Faire porter ce choix sur l'appel au service, y compris si un thème générique est disponible. Tester l'absence d'appel bibliographique externe et la présence de résultats locaux. Vérifier aussi qu'une recherche publique explicite conserve l'accès aux fournisseurs configurés.
 
+## Comportement vérifié
+
+**PDF publics.** Le service rapproche chaque affirmation de la liste de preuves envoyée lors de la génération. Une seule preuve proposée autorise une affirmation. Avec plusieurs passages proposés, le maximum est de deux affirmations. Chaque identifiant conserve son rang dans la recherche d'origine, y compris lorsqu'un passage intermédiaire a été écarté. Si le brouillon utilise un autre fragment du même passage, cite deux fois la même source ou dépasse le nombre autorisé, le portail présente les extraits originaux. Les tests de [synthèse PDF](../../imaging/tests/test_pdf_synthesis.py) couvrent aussi la reprise de la génération avec deux affirmations valides.
+
 ## Fondements et limites
 
 Gao et ses collègues évaluent séparément le soutien que les citations apportent aux affirmations et la pertinence de chaque citation. Dans AIMER, l'appartenance du fragment à la sélection peut être vérifiée par le code. L'interprétation de la phrase entière demande une vérification complémentaire. [Gao et al., EMNLP 2023, § 3.3](https://aclanthology.org/2023.emnlp-main.398.pdf#page=4)
