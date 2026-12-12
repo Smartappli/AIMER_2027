@@ -113,6 +113,8 @@ La bibliothèque partagée accepte automatiquement les copies sous licences CC0,
 
 Quand des passages de PDF répondent à la question, le catalogue peut en produire une synthèse. Chaque affirmation donne accès à l’extrait qui l’étaye et à la page correspondante du fichier archivé. La citation indique la version de l’éditeur lorsqu’elle est connue, ou l’empreinte SHA-256 du fichier. Si la génération est indisponible, le catalogue affiche les extraits retrouvés.
 
+Le [plan de vérification des garde-fous documentaires](../plans/garde-fous-synthese.fr.md) décrit les décisions de publication, de repli vers les extraits et de consultation des sources externes.
+
 Dans le catalogue, cherchez un sujet et ouvrez les passages de la bibliothèque de PDF. Chaque extrait donne la page et le lien vers le PDF archivé. Lisez le protocole de l’étude avant de créer une fiche modèle–étude. Les seuls mots-clés d’un article ne permettent pas d’établir la méthode d’annotation, les performances du modèle ou la présence d’une validation externe. Un document sans texte extractible reçoit le statut `no_text`. Sauvegardez ensemble le compartiment RustFS, PostgreSQL et Qdrant. Les requêtes suivantes permettent de suivre l’avancement dans PostgreSQL.
 
 ```sql
