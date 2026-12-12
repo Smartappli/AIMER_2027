@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import tempfile
@@ -168,6 +169,54 @@ class InputProfileTests(unittest.TestCase):
                     validation_manifest=manifests["validation"],
                     test_manifest=path,
                 )
+
+    def test_renamed_copies_are_counted_once_even_without_matching_patients(self):
+        source = self.root / "private-case.png"
+        copied = self.root / "renamed.png"
+        copied.write_bytes(source.read_bytes())
+        self.inspect([{"image": source.name, "patient": "private A"}] * 2)
+        validation = self.root / "validation.json"
+        validation.write_text(
+            json.dumps({"cases": [{"image": copied.name, "patient": "private B"}] * 2})
+        )
+        test = self.root / "test.json"
+        Image.new("L", (7, 5), 1).save(self.root / "different.png")
+        test.write_text(json.dumps({"cases": [{"image": "different.png"}]}))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            input_profile.main(
+                [
+                    str(self.manifest),
+                    "--validation-manifest",
+                    str(validation),
+                    "--test-manifest",
+                    str(test),
+                    "--compare-files",
+                ]
+            )
+        for secret in ("private", "renamed", hashlib.sha256(source.read_bytes()).hexdigest()):
+            self.assertNotIn(secret, out.getvalue())
+        report = profile_summary.decode(out.getvalue())
+        self.assertEqual(report["version"], 3)
+        self.assertFalse(any(report["overlaps"].values()))
+        self.assertEqual(
+            report["file_overlaps"], {"train_validation": 1, "train_test": 0, "validation_test": 0}
+        )
+        for change in (
+            {"version": 2},
+            {"file_overlaps": {}},
+            {"file_overlaps": {**report["file_overlaps"], "train_test": True}},
+            {"file_overlaps": {**report["file_overlaps"], "train_test": 2}},
+            {"file_overlaps": {**report["file_overlaps"], "private": 1}},
+            {"file_overlaps": {"train_validation": 2, "train_test": 1, "validation_test": 0}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                profile_summary.decode(json.dumps(report | change))
+        del report["file_overlaps"]
+        with self.assertRaises(ValueError):
+            profile_summary.decode(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "validation or test"):
+            input_profile.inspect(self.manifest, compare_files=True)
 
     def test_optional_partition_and_missing_pseudonyms(self):
         self.inspect([{"image": "private-case.png", "patient": "local A"}])

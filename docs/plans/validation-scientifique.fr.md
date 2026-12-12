@@ -29,6 +29,20 @@ L’ordre tient compte de ce qu’une équipe peut vérifier seule avant de comp
 
 **Validation entre établissements.** [Zhang et coll., *Patterns*, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11240178/) décrivent les différences de populations, de prévalence et d’effectifs entre sites. Une moyenne fédérée des poids ne répond pas à la question de la performance dans chaque établissement. Le consensus [FUTURE-AI, *BMJ*, 2025](https://www.bmj.com/content/388/bmj-2024-081554) relie notamment traçabilité, robustesse et utilisabilité. Nous en retenons l’intérêt de documenter les conditions de l’essai et les erreurs que l’utilisateur peut observer.
 
+## Vérifications du registre et des partitions
+
+La commande `uv run --locked python tools/check_documentation.py` recompte les fiches, les couples bibliothèque–modèle et les publications représentées. Chaque guide de vérification affiche ces trois nombres en gras sur la ligne qui renvoie au registre. L’essai qui simule sept fiches au lieu de huit signale les quatre langues. Le test vérifie la cohérence des décomptes. La fidélité du passage à l’article relève de la relecture.
+
+Pour le second contrôle, depuis `imaging/`, une équipe peut exécuter la commande suivante sur ses manifestes locaux.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile train/manifest.json --test-manifest test/manifest.json --compare-files > input-profile.json
+```
+
+Le choix de SHA-256 reprend la convention du contrôle de diffusion. Il permet une lecture en flux, y compris pour de grandes lames. L’option reste explicite car la lecture de tous les octets a un coût. Les formats précédents restent utilisables. Le [test du profil](../../imaging/tests/test_input_profile.py) répète la même image sous deux noms et des pseudonymes différents. L’intersection contient un seul contenu et aucun pseudonyme. Le [test du portail](../../website/test_imaging.py) vérifie que le signal persiste même en l’absence de pseudonymes et que les effectifs restent hors de la requête de recherche.
+
+Une équipe qui trouve une copie peut reprendre localement les manifestes, contrôler l’origine des images et refaire la répartition avant de figer le jeu de test. L’outil ne reconnaît pas deux encodages différents d’un même cliché, deux coupes voisines ni deux images issues de la même vidéo. L’absence de copie ne prouve donc pas l’indépendance. [Profil détaillé](../fr/knowledge.md)
+
 ## Étapes à évaluer avec les équipes concernées
 
 | Domaine et point d’appui | Prochaine épreuve | Décision attendue |

@@ -42,11 +42,11 @@ Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de ver
 
 Kies voor een eerste test **Een fictief invoerprofiel downloaden (JSON)**. Voeg het bestand toe en controleer het voor segmentatie. Het verslag toont één masker voor twee trainingsbeelden. Omdat de validatiecasus geen pseudoniem heeft, kan de overlap met de trainingsgroep niet worden beoordeeld.
 
-De dekking geeft aan hoeveel van de geanalyseerde beelden de verwachte annotatie hebben. Bij het tellen gaat het om beelden met objectannotaties. Bij versie 2 hebben de afmetingen en de dekking betrekking op de trainingsbeelden. Verschillende formaten, verkeerd uitgelijnde segmentatiemaskers en ontbrekende annotaties kunnen tegelijk worden gemeld.
+De dekking geeft aan hoeveel van de geanalyseerde beelden de verwachte annotatie hebben. Bij het tellen gaat het om beelden met objectannotaties. Bij versie 2 en 3 hebben de afmetingen en de dekking betrekking op de trainingsbeelden. Verschillende formaten, verkeerd uitgelijnde segmentatiemaskers en ontbrekende annotaties kunnen tegelijk worden gemeld.
 
 Kies **Profiel controleren zonder te zoeken** voordat u zoektekst invoert. Het overzicht verschijnt op het portaal en uw keuzes blijven behouden. Selecteer het profiel opnieuw en voer eventuele zoekwoorden of de modelnaam opnieuw in. Als er een privékennisbank is geselecteerd, voert u de privévraag in en kiest u **Zoeken**.
 
-Het formulier accepteert één geaggregeerd JSON-profiel van versie 1 of 2 en maximaal 4.096 bytes. Bij een geweigerd bestand staat de uitleg naast de bestandskiezer. Uw geldige keuzes blijven geselecteerd terwijl u het bestand vervangt.
+Het formulier accepteert één geaggregeerd JSON-profiel van versie 1, 2 of 3 en maximaal 4.096 bytes. Bij een geweigerd bestand staat de uitleg naast de bestandskiezer. Uw geldige keuzes blijven geselecteerd terwijl u het bestand vervangt.
 
 Maak lokaal een manifest met een `cases`-lijst. Geef per casus een relatief `image`-pad op en eventueel een `mask`, een `label` voor het hele beeld of een `planes`-lijst met referentiekaders in het [formaat van de telbenchmark](benchmark.md#evaluate-a-private-dataset). Voer de opdracht uit in de beeldvormingsomgeving en voeg het JSON-resultaat toe aan het catalogusformulier.
 
@@ -65,6 +65,8 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 ```
 
 De formaten en annotaties in het profiel hebben betrekking op de trainingsbeelden. Het rapport van versie 2 vermeldt per opgegeven partitie het aantal gevallen, het aantal unieke opgegeven pseudoniemen en het aantal gevallen zonder pseudoniem. Voor elk paar partities telt het rapport de gedeelde pseudoniemen. De catalogus toont deze totalen lokaal. Profielen van versie 1 blijven leesbaar.
+
+Voeg `--compare-files` toe aan de opdracht met afzonderlijke manifesten voor een profiel van versie 3. Het programma leest de volledige beeldbestanden lokaal en telt per paar partities de verschillende SHA-256-waarden die beide delen. Alleen de aantallen komen in `file_overlaps`. Controleer kopieën vóór de evaluatie. Nul betekent dat er geen exacte kopie is gevonden. Opnieuw gecodeerde beelden kunnen onopgemerkt blijven. Oudere profielen bevatten deze controle niet.
 
 Twee trainingsbeelden en één testbeeld van patiënt `A` leveren bijvoorbeeld één gedeeld pseudoniem op. Bij een leeg of ontbrekend pseudoniem kan de overlap voor dat geval niet worden beoordeeld. De vergelijking is hoofdlettergevoelig en negeert witruimte aan het begin en het einde. Verschillende pseudoniemen voor dezelfde persoon kunnen overlap verhullen. De controle vergelijkt de opgegeven gegevens. Het studieprotocol bepaalt de indeling en hoe de onafhankelijkheid van de cohorten wordt beoordeeld. CLAIM vraagt te beschrijven op welk niveau de partities gescheiden zijn. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 

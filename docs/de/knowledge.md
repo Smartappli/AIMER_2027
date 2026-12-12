@@ -42,11 +42,11 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 Wählen Sie für einen Probelauf **Fiktives Eingabeprofil herunterladen (JSON)**. Laden Sie die Datei hoch und prüfen Sie sie für die Segmentierung. Der Bericht weist eine Maske für zwei Trainingsbilder aus. Für den Validierungsfall fehlt ein Pseudonym, daher lässt sich seine Überschneidung mit der Trainingsgruppe nicht beurteilen.
 
-Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Version 2 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
+Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Versionen 2 und 3 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
 
 Wählen Sie **Profil ohne Suche prüfen**, bevor Sie Suchtext eingeben. Der Bericht erscheint im Portal und Ihre Auswahl bleibt erhalten. Wählen Sie für eine anschließende Suche das Profil erneut und geben Sie etwaige Suchbegriffe oder den Modellnamen noch einmal ein. Geben Sie bei ausgewählter privater Wissensbasis auch die private Frage ein und wählen Sie **Suchen**.
 
-Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.
+Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1, 2 oder 3 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.
 
 Erstellen Sie ein lokales Manifest mit der Liste `cases`. Jeder Fall enthält einen relativen `image`-Pfad. Optional sind eine `mask`, eine Klasse für das gesamte Bild (`label`) oder Referenzrahmen je Ebene (`planes`) im [Format für den Zählbenchmark](benchmark.md#evaluate-a-private-dataset). Führen Sie den folgenden Befehl in der Bildgebungsumgebung aus und fügen Sie die erzeugte JSON-Datei dem Katalogformular bei.
 
@@ -65,6 +65,8 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 ```
 
 Die Angaben zu Formaten und Annotationen beziehen sich auf die Trainingsbilder. Der Bericht in Version 2 ergänzt für jede angegebene Partition die Anzahl der Fälle, der verschiedenen angegebenen Pseudonyme und der Fälle ohne Pseudonym. Für jedes Partitionspaar zählt er die gemeinsamen Pseudonyme. Der Katalog zeigt diese aggregierten Angaben lokal an. Profile der Version 1 bleiben lesbar.
+
+Ergänzen Sie den Befehl für getrennte Manifeste um `--compare-files`, um ein Profil der Version 3 zu erstellen. Das Werkzeug liest die Bilddateien vor Ort vollständig und zählt für jedes Partitionspaar die unterschiedlichen gemeinsamen SHA-256-Werte. Nur die Anzahlen stehen in `file_overlaps`. Prüfen Sie Kopien vor der Auswertung. Null bedeutet, dass keine exakte Kopie gefunden wurde. Neu kodierte Bilder können unentdeckt bleiben. Bei älteren Profilen fehlt diese Prüfung.
 
 Zwei Trainingsbilder und ein Testbild von Patient `A` ergeben beispielsweise ein gemeinsames Pseudonym. Bei einem fehlenden oder leeren Pseudonym lässt sich die Überschneidung für diesen Fall nicht bestimmen. Der Vergleich unterscheidet Groß- und Kleinschreibung und ignoriert Leerraum am Anfang und Ende. Verschiedene Pseudonyme für dieselbe Person können eine Überschneidung verdecken. Die Prüfung vergleicht die Angaben in den Manifesten. Für die Aufteilung und die Beurteilung der Unabhängigkeit der Kohorten ist das Studienprotokoll maßgeblich. CLAIM verlangt die Angabe der Ebene, auf der die Partitionen voneinander getrennt sind. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 

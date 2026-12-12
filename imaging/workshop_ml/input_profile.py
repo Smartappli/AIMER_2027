@@ -1,6 +1,7 @@
 """Inspect a local study manifest and emit aggregate input characteristics as JSON."""
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -61,15 +62,34 @@ def partition_counts(cases):
     return patients, {"cases": len(cases), "patients": len(patients), "missing": missing}
 
 
-def inspect(manifest, *, validation_manifest=None, test_manifest=None):
+def shared_counts(values):
+    return {f"{a}_{b}": len(values[a] & values[b]) for a, b in partition_pairs(values)}
+
+
+def image_digests(paths):
+    # Keep these fingerprints on the site. Only intersection sizes leave this process.
+    digests = set()
+    for path in paths:
+        with path.open("rb") as stream:
+            digests.add(hashlib.file_digest(stream, "sha256").digest())
+    return digests
+
+
+def inspect(manifest, *, validation_manifest=None, test_manifest=None, compare_files=False):
+    if compare_files and validation_manifest is None and test_manifest is None:
+        raise ValueError("File comparison needs a validation or test manifest")
     root = manifest.parent.resolve()
     cases = read_cases(manifest)
     formats = dict.fromkeys(sorted(FORMATS), 0)
     annotations = dict.fromkeys(LABELS, 0)
     dimensions = {}
     misaligned = 0
+    files = {"train": set()}
     for case in cases:
-        with open_image(local_file(root, case["image"])) as image:
+        path = local_file(root, case["image"])
+        if compare_files:
+            files["train"].add(path)
+        with open_image(path) as image:
             formats[image.format] += 1
             for name in DIMENSIONS:
                 size = int(getattr(image, name))
@@ -110,11 +130,13 @@ def inspect(manifest, *, validation_manifest=None, test_manifest=None):
         manifests.append(path)
         held_out = read_cases(path)
         partition_root = path.parent.resolve()
-        for case in held_out:
-            local_file(partition_root, case.get("image"))
+        files[name] = {local_file(partition_root, case.get("image")) for case in held_out}
         patients[name], partitions[name] = partition_counts(held_out)
-    overlaps = {f"{a}_{b}": len(patients[a] & patients[b]) for a, b in partition_pairs(partitions)}
-    return {**profile, "version": 2, "partitions": partitions, "overlaps": overlaps}
+    profile.update(version=2, partitions=partitions, overlaps=shared_counts(patients))
+    if compare_files:
+        digests = {name: image_digests(paths) for name, paths in files.items()}
+        profile.update(version=3, file_overlaps=shared_counts(digests))
+    return profile
 
 
 def main(argv=None):
@@ -122,11 +144,17 @@ def main(argv=None):
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--validation-manifest", type=Path, help="Local validation cases")
     parser.add_argument("--test-manifest", type=Path, help="Local test cases")
+    parser.add_argument(
+        "--compare-files",
+        action="store_true",
+        help="Count distinct identical image files across partitions",
+    )
     args = parser.parse_args(argv)
     profile = inspect(
         args.manifest,
         validation_manifest=args.validation_manifest,
         test_manifest=args.test_manifest,
+        compare_files=args.compare_files,
     )
     print(json.dumps(profile, indent=2))
 

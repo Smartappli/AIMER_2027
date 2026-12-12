@@ -42,11 +42,11 @@ Si la question précise une métrique et demande une validation externe, le tabl
 
 Pour un premier essai, choisissez **Télécharger un exemple fictif de profil (JSON)**. Joignez le fichier et vérifiez-le avec l’objectif **Segmentation**. Le rapport indique un masque pour deux images d’entraînement. Le cas de validation sans pseudonyme rend le recoupement entre les deux partitions non évaluable.
 
-La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
+La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2 ou v3, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
 
 Choisissez **Vérifier le profil sans rechercher** avant de saisir votre recherche. Le bilan apparaît sur le portail et vos sélections restent en place. Pour rechercher ensuite, sélectionnez à nouveau le profil et ressaisissez vos éventuels mots-clés ou votre modèle. Si une base privée est sélectionnée, saisissez sa question privée, puis choisissez **Rechercher**.
 
-Le formulaire accepte un seul profil JSON agrégé v1 ou v2, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.
+Le formulaire accepte un seul profil JSON agrégé v1, v2 ou v3, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.
 
 Préparez un manifeste local contenant une liste `cases`. Pour chaque cas, indiquez le chemin relatif `image` et, selon la tâche, un `mask`, une étiquette `label` pour l’image entière ou une liste `planes` de boîtes de référence. Lancez la commande dans l’environnement d’imagerie, puis joignez le fichier JSON obtenu au formulaire du catalogue. [Format des références de comptage](benchmark.md#evaluate-a-private-dataset)
 
@@ -65,6 +65,8 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 ```
 
 Les formats et annotations du profil portent sur les images d’entraînement. Pour chaque partition fournie, le rapport de version 2 ajoute les nombres de cas, de pseudonymes distincts et de cas sans pseudonyme. Pour chaque paire de partitions, il compte les pseudonymes communs. Le catalogue affiche ces agrégats localement. Les profils de version 1 restent lisibles.
+
+Pour chercher les copies, ajoutez `--compare-files` à la commande qui compare les manifestes. Le profil de version 3 indique dans `file_overlaps` combien de contenus distincts apparaissent dans chaque paire de partitions. L’outil lit intégralement les fichiers image sur place et conserve leurs empreintes SHA-256 en mémoire le temps du calcul. Examinez les copies avant l’évaluation. Zéro signifie qu’aucune copie exacte n’a été détectée. Un réencodage peut masquer une copie. Les profils antérieurs ne renseignent pas ce contrôle.
 
 Par exemple, deux images d’entraînement du patient `A` et une image de test du patient `A` donnent un pseudonyme commun. Une valeur vide ou absente laisse le cas sans comparaison. La comparaison respecte la casse et ignore les espaces en début et fin de texte. Deux pseudonymes différents pour une même personne peuvent masquer un chevauchement. Le contrôle porte sur les déclarations. L’indépendance des cohortes et la création des partitions relèvent du protocole d’étude. CLAIM demande de préciser à quel niveau les partitions sont disjointes. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
