@@ -116,6 +116,8 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Persoonlijke, groeps- en gedeelde kennisbanken
 
+Als een wijziging wordt geweigerd, blijft het instellingenpaneel open. Ga via de links in het foutenoverzicht naar de betreffende velden, verbeter ze en sla opnieuw op. De eerder opgeslagen toegangsrechten blijven gelden tijdens de correctie.
+
 Kies bij **Onderzoeksbronnen** een formaat en klik op **Bronnen filteren** om de huidige teksten of PDF-edities te bekijken. Elke pagina toont maximaal 20 bronnen op titel. Bij gelijke titels bepaalt de document-ID de volgorde. De links naar de vorige en volgende pagina behouden het gekozen formaat. De lijst gebruikt titels, identificatienummers en PDF-versienummers. Stuur privévragen afzonderlijk via het zoekformulier. Het GOV.UK Design System beveelt links naar de vorige en volgende pagina aan voor het doorlopen van een reeks pagina’s. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
 
 Meld u aan op het subdomein van uw ziekenhuis of team en open **Wetenschappelijke catalogus → Kennisbanken van de werkruimte**. Elk lid kan een kennisbank aanmaken met de zichtbaarheid **Persoonlijk** of **Groep**. Alleen de maker heeft toegang tot een persoonlijke kennisbank. Voor een groepskennisbank kiest de maker lezers uit de actieve leden van de werkruimte. Alleen de huidige eigenaar kan een kennisbank voor de **Hele werkruimte** aanmaken en beheren. Alle leden kunnen die lezen. Wie bij twee ziekenhuizen hoort, heeft in elk ziekenhuis eigen kennisbanken en toegangsrechten.

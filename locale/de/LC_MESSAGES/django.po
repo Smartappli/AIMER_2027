@@ -1791,3 +1791,6 @@ msgstr "Quellenstand bei Eröffnung"
 
 msgid "Skip to main content"
 msgstr "Zum Hauptinhalt springen"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Korrigieren Sie die folgenden Einstellungen der Wissensbasis."

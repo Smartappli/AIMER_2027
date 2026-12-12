@@ -1791,3 +1791,6 @@ msgstr "Bronversie bij opening"
 
 msgid "Skip to main content"
 msgstr "Naar de hoofdinhoud"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Corrigeer de onderstaande instellingen van de kennisbank."

@@ -1791,3 +1791,6 @@ msgstr "Édition des sources à l’ouverture"
 
 msgid "Skip to main content"
 msgstr "Aller au contenu principal"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Corrigez les paramètres de la base de connaissances ci-dessous."
