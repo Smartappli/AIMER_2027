@@ -36,6 +36,10 @@ def check_images(portal_image, parser_image):
             "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
             "--cap-drop=ALL",
             "--security-opt=no-new-privileges",
+            # Use the same resource limits as the parser in compose.storage.yaml.
+            "--memory=512m",
+            "--pids-limit=24",
+            "--cpus=1",
         )
         portal = start_container(
             stack,

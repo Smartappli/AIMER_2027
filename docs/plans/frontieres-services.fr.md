@@ -8,6 +8,7 @@ L’examen part du commit `6660cf7`. Il porte sur les dépendances nécessaires 
 | 2. Contrat de recommandation | La recherche initiale et sa reprise construisent et décodent chacune l’appel à `/recommend`. Un objet JSON contenant `pdf_synthesis: null` peut déclencher une exception lors du calcul de l’état d’attente. | Donner à un adaptateur HTTP la responsabilité des requêtes et des champs d’état. Tester une réponse partielle compatible, une réponse invalide, une reprise en attente et la recherche institutionnelle quand le service public échoue. |
 | 3. Image du parseur | La cible Docker `pdf-parser` hérite de l’environnement du portail. Ses deux fichiers applicatifs utilisent la bibliothèque standard et PDFium via `pypdfium2`. | Installer les dépendances du rôle depuis le verrou du dépôt. Comparer les distributions effectivement installées et vérifier que le portail conserve son mode d’extraction natif. |
 | 4. Recette des images | Les tests Django exécutent le code du dépôt. Le Dockerfile copie individuellement plusieurs modules d’imagerie dans le portail. Une réussite depuis le dépôt ne vérifie donc pas la présence de ces fichiers dans l’image finale. | Construire les cibles de production et les exercer sans monter le code source. Charger les cartes et le profil dans le portail et extraire un PDF fictif via le socket du parseur. Faire exécuter la même recette par la CI. |
+| 5. Conditions d’exécution | La relecture a relevé que la recette du parseur omettait les plafonds de ressources du déploiement. | Répéter l’extraction sous les plafonds de `compose.storage.yaml` de 512 Mio, 24 processus et un CPU. [Docker, limites de ressources](https://docs.docker.com/engine/containers/resource_constraints/) |
 
 ## Motifs et références
 
@@ -24,9 +25,9 @@ L’adaptateur `website.catalogue_client` construit le POST de recommandation et
 | Réponse observée à la frontière | Comportement du portail |
 | --- | --- |
 | Objet JSON compatible, recommandation publique en attente | Le catalogue initial reste consultable et le portail délivre un ticket de suivi. |
-| Réponse publique initiale de forme invalide | La recherche publique seule reçoit HTTP 502. Si une recherche privée autorisée aboutit, le portail présente son résultat avec l’avis d’indisponibilité publique. |
+| À la recherche initiale, JSON illisible, valeur autre qu’un objet ou type invalide pour la synthèse PDF ou un champ d’état | La recherche publique seule reçoit HTTP 502. Si une recherche privée autorisée aboutit, le portail présente son résultat avec l’avis d’indisponibilité publique. |
 | Modèle en préchauffage au moment du suivi | Le portail répond HTTP 202 avec `Retry-After: 3`. Il attend avant de redemander les recommandations. |
-| Reprise indisponible ou réponse de reprise invalide | Le portail répond HTTP 503. Le navigateur conserve la page qu’il affichait. |
+| À la reprise, indisponibilité du service, JSON illisible, valeur autre qu’un objet, état du classement absent ou type invalide pour la synthèse PDF ou un champ d’état | Le portail répond HTTP 503. Le navigateur conserve la page qu’il affichait. |
 
 Le test de contrat utilise le transport simulé de HTTPX pour inspecter les méthodes, les chemins, le JSON, l’en-tête `Prefer: respond-async` et les délais de lecture. Un test Django vérifie séparément le résultat privé lorsque la réponse publique est inutilisable. [HTTPX, transports de test](https://www.python-httpx.org/advanced/transports/#mock-transports)
 
