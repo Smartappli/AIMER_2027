@@ -855,6 +855,9 @@ msgstr "Bewerten Sie jede Empfehlung von 1 (schwach) bis 5 (stark) nach ihrer Re
 msgid "Recommendation"
 msgstr "Empfehlung"
 
+msgid "Download mean scores (CSV)"
+msgstr "Mittelwerte herunterladen (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Durchschnittliche Bewertungen der drei Krankenhäuser"
 

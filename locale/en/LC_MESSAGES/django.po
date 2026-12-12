@@ -855,6 +855,9 @@ msgstr "Score each recommendation from 1 (weak) to 5 (strong) for relevance to t
 msgid "Recommendation"
 msgstr "Recommendation"
 
+msgid "Download mean scores (CSV)"
+msgstr "Download mean scores (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Mean scores from three hospitals"
 

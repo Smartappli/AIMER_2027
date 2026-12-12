@@ -151,6 +151,48 @@ class BlindEvaluationTests(HospitalFixtures):
                 self.assertAlmostEqual(row["relevance"], expected)
                 self.assertAlmostEqual(row["evidence"], expected + 1)
 
+    def test_csv_opens_after_three_submissions_and_agrees_across_hospitals(self):
+        panel = self.create_panel()
+        ballots = [panel.ballots.get(hospital=site) for site in (self.alpha, self.beta, self.gamma)]
+        hospitals = [
+            self.login(user, site.domain)
+            for user, site in (
+                (self.alice, self.alpha_domain),
+                (self.bob, self.beta_domain),
+                (self.carol, self.gamma_domain),
+            )
+        ]
+        paths = [reverse("website:ballot-results", args=[b.pk]) for b in ballots]
+        self.assertEqual(Browser(HTTP_HOST=self.alpha_domain.domain).get(paths[0]).status_code, 302)
+        for i, (browser, ballot) in enumerate(zip(hospitals, ballots, strict=True)):
+            path = reverse("website:ballot", args=[ballot.pk])
+            self.assertNotContains(browser.get(path), paths[i])
+            pending = browser.get(paths[i])
+            self.assertEqual(pending.status_code, 404)
+            self.assertIn("no-store", pending["Cache-Control"])
+            self.assertEqual(browser.post(path, self.scores).status_code, 302)
+
+        lines = ["panel_id,method,hospitals,mean_relevance,mean_evidence"]
+        for arm in ("hybrid", "multiagent"):
+            mean = sum(1 if b.arm_order[0] == arm else 3 for b in ballots) / 3
+            lines.append(f"{panel.pk},{arm},3,{mean:.2f},{mean + 1:.2f}")
+        expected = ("\r\n".join(lines) + "\r\n").encode()
+        for i, (browser, ballot) in enumerate(zip(hospitals, ballots, strict=True)):
+            with self.subTest(ballot=ballot.pk):
+                page = browser.get(reverse("website:ballot", args=[ballot.pk]))
+                self.assertContains(page, f'href="{paths[i]}"')
+                self.assertEqual(browser.get(paths[(i + 1) % 3]).status_code, 404)
+                self.assertEqual(browser.post(paths[i]).status_code, 405)
+                result = browser.get(paths[i], HTTP_ACCEPT_LANGUAGE="fr")
+                self.assertEqual(result.status_code, 200)
+                self.assertEqual(result["Content-Type"], "text/csv; charset=utf-8")
+                self.assertEqual(
+                    result["Content-Disposition"],
+                    f'attachment; filename="aimer-evaluation-{panel.pk}.csv"',
+                )
+                self.assertIn("no-store", result["Cache-Control"])
+                self.assertEqual(result.content, expected)
+
     def test_invitation_filters_are_cumulative_and_scoped_to_the_hospital(self):
         panel = self.create_panel()
         alpha = self.login(self.alice, self.alpha_domain.domain)

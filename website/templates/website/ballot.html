@@ -17,6 +17,7 @@
                 <tbody>{% for row in results %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.method }}</td><td>{{ row.relevance|floatformat:2 }}</td><td>{{ row.evidence|floatformat:2 }}</td></tr>{% endfor %}</tbody>
             </table>
         </section>
+        <p><a href="{% url 'website:ballot-results' ballot_id %}">{% translate "Download mean scores (CSV)" %}</a></p>
     {% elif submitted %}<p role="status">{% translate "Your hospital has submitted. Results open after all three hospitals have scored." %}</p>
     {% else %}<p>{% translate "Score each recommendation from 1 (weak) to 5 (strong) for relevance to the question and support from the cited studies. Each hospital submits once." %}</p>{% endif %}
     {% for label, items in alternatives %}

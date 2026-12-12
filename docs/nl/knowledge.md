@@ -229,6 +229,8 @@ Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblind
 
 Filter de uitnodigingen van uw ziekenhuis op status en doel. **Open voor beoordeling** toont de dossiers waarvoor uw ziekenhuis nog moet stemmen. Na indiening geeft **In afwachting van de andere ziekenhuizen** aan dat de stemming nog loopt. Bij de status **Resultaten beschikbaar** kunt u de vraag openen voor de gemiddelden, het doel, de openingsdatum van de beoordeling en de bronversie die toen is vastgelegd. Zo ziet u al in de uitnodigingenlijst welke actie mogelijk is. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
+Kies na de derde stem **Gemiddelde scores downloaden (CSV)**. Het bestand `aimer-evaluation-<UUID>.csv` bevat één rij per methode. `panel_id` identificeert de beoordeling, `method` bevat de vaste code `hybrid` of `multiagent` en `hospitals` vermeldt het aantal ingediende stembiljetten (3). `mean_relevance` en `mean_evidence` bevatten de gemiddelde scores voor relevantie en onderbouwing op een schaal van 1 tot 5, afgerond op twee decimalen. Alle ziekenhuizen ontvangen dezelfde UTF-8-gegevens met komma’s tussen kolommen en een decimale punt. De vrije vraagtekst, identiteiten en individuele scores blijven in het portaal om de overdracht tot de samengevoegde resultaten te beperken. De kopregel en rijen volgen het gedocumenteerde CSV-formaat. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Een Athena-export onder licentie importeren

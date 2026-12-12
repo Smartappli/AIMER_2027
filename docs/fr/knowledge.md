@@ -233,6 +233,8 @@ Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en av
 
 Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert à l’évaluation** regroupe les dossiers qui attendent votre vote. Après son enregistrement, **En attente des autres hôpitaux** indique que le vote se poursuit. Lorsque le statut indique **Résultats disponibles**, ouvrez la question pour consulter les moyennes, l’objectif, la date d’ouverture de l’évaluation et l’édition des sources figée à cette date. Ces trois statuts permettent de repérer l’action à entreprendre dès la liste des invitations. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
+Après le troisième vote, choisissez **Télécharger les moyennes (CSV)**. Le fichier `aimer-evaluation-<UUID>.csv` contient une ligne par méthode. `panel_id` identifie l’évaluation, `method` vaut `hybrid` ou `multiagent` et `hospitals` indique le nombre de bulletins soumis (3). `mean_relevance` et `mean_evidence` donnent les moyennes des notes de pertinence et d’appui par les sources sur une échelle de 1 à 5, arrondies à deux décimales. Chaque établissement reçoit les mêmes données en UTF-8, avec une virgule entre colonnes et un point décimal. La question en texte libre, les identités et les notes individuelles restent dans le portail pour limiter le transfert aux résultats agrégés. L’en-tête et les lignes suivent le format CSV documenté. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Importer un export Athena sous licence

@@ -1,5 +1,6 @@
 """One blinded, immutable institutional assessment per research panel and hospital."""
 
+import csv
 import secrets
 
 import httpx
@@ -9,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Case, Count, TextChoices, Value, When
+from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.datastructures import MultiValueDict
@@ -181,6 +183,7 @@ def results(ballot):
         rows.append(
             {
                 "label": label,
+                "arm": arm,
                 "method": METHODS[arm],
                 "relevance": sum(scores) / PANEL_SIZE,
                 "evidence": sum(support) / PANEL_SIZE,
@@ -252,6 +255,31 @@ def ballot(request, pk):
             "submitted": vote.submitted_at,
             "results": outcome,
             "closed_panel": vote.panel if outcome else None,
+            "ballot_id": vote.pk,
         },
         status=status,
     )
+
+
+@login_required
+@never_cache
+@require_GET
+def ballot_results(request, pk):
+    vote = hospital_ballots(request).filter(pk=pk).first()
+    if not vote or not (outcome := results(vote)):
+        return HttpResponseNotFound()
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="aimer-evaluation-{vote.panel_id}.csv"'
+    writer = csv.writer(response)
+    writer.writerow(("panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"))
+    for row in sorted(outcome, key=lambda row: row["arm"]):
+        writer.writerow(
+            (
+                vote.panel_id,
+                row["arm"],
+                PANEL_SIZE,
+                f"{row['relevance']:.2f}",
+                f"{row['evidence']:.2f}",
+            )
+        )
+    return response

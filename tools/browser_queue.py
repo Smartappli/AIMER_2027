@@ -2,6 +2,7 @@
 
 import asyncio
 import base64
+import csv
 import json
 import os
 import secrets
@@ -27,8 +28,9 @@ from tenant_users.tenants.utils import create_public_tenant
 from accounts.models import User
 from AIMER2027.asgi import application
 from website import reviews
+from website.evaluations import record_vote
 from website.jobs import claim
-from website.models import ImagingJob
+from website.models import HospitalBallot, ImagingJob, RecommendationPanel
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -37,9 +39,26 @@ class WorkshopBrowserTests(TransactionTestCase):
         create_public_tenant("localhost", "central@example.test")
         self.password = secrets.token_urlsafe(24)
         self.jobs = {}
+        arms = ["hybrid", "multiagent"]
+        panel = RecommendationPanel.objects.create(
+            question="Segmentation",
+            goal="segmentation",
+            edition="browser-test",
+            snapshots={
+                arm: [{"model": "Test", "library": "Test", "references": []}] for arm in arms
+            },
+        )
         for count, site in enumerate(("alpha", "beta", "gamma"), 1):
             owner = User.objects.create_user(f"{site}@example.test", self.password)
             tenant, _ = provision_tenant(site.title(), site, owner, schema_name=site)
+            ballot = HospitalBallot.objects.create(
+                panel=panel, hospital=tenant, arm_order=arms[::-1] if site == "beta" else arms
+            )
+            if site == "alpha":
+                self.ballot = ballot
+            else:
+                ratings = {"a_relevance": 4, "a_evidence": 5, "b_relevance": 1, "b_evidence": 2}
+                self.assertTrue(record_vote(ballot, owner, ratings))
             claim(
                 tenant,
                 {
@@ -158,6 +177,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
             await self.check_citation_download(page, port)
+            await self.check_evaluation_download(page, port)
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
 
     async def check_quarantine_acknowledgement(self, page, port, hospital_id):
@@ -199,6 +219,37 @@ class WorkshopBrowserTests(TransactionTestCase):
         await job.arefresh_from_db()
         self.assertEqual(job.state, ImagingJob.State.QUARANTINE)
         self.assertIsNotNone(job.quarantine_acknowledged_at)
+
+    async def check_evaluation_download(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/")
+        export = page.get_by_role("link", name="Télécharger les moyennes (CSV)")
+        await expect(export).to_have_count(0)
+        for field, score in (
+            ("a_relevance", 4),
+            ("a_evidence", 5),
+            ("b_relevance", 1),
+            ("b_evidence", 2),
+        ):
+            await page.locator(f'input[name="{field}"]').fill(str(score))
+        await page.get_by_role("button", name="Enregistrer les notes de l’hôpital").click()
+        await expect(
+            page.get_by_role("heading", name="Notes moyennes des trois hôpitaux")
+        ).to_be_visible()
+        async with page.expect_download() as downloading:
+            await export.click()
+        download = await downloading.value
+        self.assertEqual(
+            download.suggested_filename, f"aimer-evaluation-{self.ballot.panel_id}.csv"
+        )
+        with (await download.path()).open(encoding="utf-8", newline="") as stream:
+            self.assertEqual(
+                list(csv.reader(stream)),
+                [
+                    ["panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"],
+                    [str(self.ballot.panel_id), "hybrid", "3", "3.00", "4.00"],
+                    [str(self.ballot.panel_id), "multiagent", "3", "2.00", "3.00"],
+                ],
+            )
 
     async def check_citation_download(self, page, port):
         source = {

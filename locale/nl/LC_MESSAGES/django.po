@@ -855,6 +855,9 @@ msgstr "Beoordeel elke aanbeveling van 1 (zwak) tot 5 (sterk) op relevantie voor
 msgid "Recommendation"
 msgstr "Aanbeveling"
 
+msgid "Download mean scores (CSV)"
+msgstr "Gemiddelde scores downloaden (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Gemiddelde scores van drie ziekenhuizen"
 

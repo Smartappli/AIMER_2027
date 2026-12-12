@@ -231,6 +231,8 @@ Wenn Sie eine Studie aufnehmen, ergänzen Sie in `imaging/evidence/study-cards.j
 
 Filtern Sie die Einladungen Ihrer Klinik nach Status und Ziel. **Zur Bewertung freigegeben** zeigt an, dass die Stimme Ihrer Klinik noch aussteht. Nach der Abgabe kennzeichnet **Warten auf die anderen Kliniken** eine noch laufende Abstimmung. Bei **Ergebnisse verfügbar** öffnen Sie die Frage, um die Mittelwerte, das Ziel, das Eröffnungsdatum und den zu diesem Zeitpunkt festgehaltenen Quellenstand einzusehen. So erkennen Sie bereits in der Einladungsliste den nächsten möglichen Schritt. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
 
+Wählen Sie nach der dritten Stimmabgabe **Mittelwerte herunterladen (CSV)**. Die Datei `aimer-evaluation-<UUID>.csv` enthält eine Zeile je Methode. `panel_id` kennzeichnet die Bewertung, `method` enthält den festen Code `hybrid` oder `multiagent` und `hospitals` die Zahl der abgegebenen Stimmzettel (3). `mean_relevance` und `mean_evidence` geben die Mittelwerte für Relevanz und Beleglage auf der Skala von 1 bis 5 mit zwei Nachkommastellen an. Alle Kliniken erhalten dieselben UTF-8-Daten mit Komma als Spaltentrennzeichen und Dezimalpunkt. Die Freitextfrage, Identitäten und Einzelnoten verbleiben im Portal, damit nur aggregierte Ergebnisse übertragen werden. Kopfzeile und Datensätze folgen dem dokumentierten CSV-Format. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Einen lizenzierten Athena-Datenexport importieren
