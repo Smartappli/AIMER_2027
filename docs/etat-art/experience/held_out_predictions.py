@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -180,9 +181,20 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("split_directory", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--save-aggregates", type=Path, help="Keep the three fitted averages in a new directory"
+    )
     args = parser.parse_args()
+    if args.save_aggregates is not None and args.save_aggregates.exists():
+        parser.error("--save-aggregates requires a new directory")
     with TemporaryDirectory() as folder:
         report = run(args.archive, args.split_directory, Path(folder))
+        if args.save_aggregates is not None:
+            # Publish the directory only after all three validated checkpoints have been copied.
+            with TemporaryDirectory(dir=args.save_aggregates.parent) as stage:
+                saved = Path(stage) / "averages"
+                shutil.copytree(Path(folder) / "aggregates", saved)
+                saved.rename(args.save_aggregates)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
