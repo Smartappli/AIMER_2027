@@ -6,6 +6,8 @@ Angenommen, Sie möchten Zellen auf einem Mikroskopbild zählen. In der integrie
 
 ## 1. Den eigenen Arbeitsbereich finden
 
+Drücken Sie in der Werkstatt und im Katalog die Tabulatortaste, um **Zum Hauptinhalt springen** anzuzeigen. Mit der Eingabetaste überspringen Sie die Kopfzeile. Der nächste Tabulatorschritt führt zu einem Bedienelement im Hauptinhalt. Das Sprachmenü zeigt jede Sprache unter ihrem eigenen Namen.
+
 Öffnen Sie die Adresse aus Ihrer Einladung. Melden Sie sich an, wählen Sie Ihre Sprache und prüfen Sie oben den Namen der Einrichtung oder des Teams. Ein Arbeitsbereich (auch *Mandant* oder *Tenant*) bündelt Mitglieder, Berechtigungen und Aufträge. Ohne Konto zeigt der [bebilderte Rundgang](index.html) die Ansichten für Eigentümer und Mitglieder.
 
 ## 2. Die passende Aufgabe wählen

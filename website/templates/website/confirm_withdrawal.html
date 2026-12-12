@@ -1,0 +1,18 @@
+{% extends "website/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Withdraw source" %} · {{ doc.title }}{% endblock %}
+{% block content %}
+    <p>{{ base.name }}</p>
+    <h1>{% translate "Withdraw source" %}</h1>
+    <p><strong>{{ doc.title }}</strong>{% if doc.pdf_version %} · v{{ doc.pdf_version }}{% endif %}</p>
+    {% if doc.pdf_series %}
+        <p>{% translate "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working." %}</p>
+    {% else %}
+        <p>{% translate "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working." %}</p>
+    {% endif %}
+    <form method="post" class="stack">
+        {% csrf_token %}
+        <button type="submit">{% translate "Confirm withdrawal" %}</button>
+        <a href="{{ inventory_url }}">{% translate "Annuler" %}</a>
+    </form>
+{% endblock %}

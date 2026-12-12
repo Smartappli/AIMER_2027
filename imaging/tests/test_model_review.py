@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -6,6 +7,8 @@ from contextlib import closing
 from unittest.mock import patch
 
 import httpx
+import nibabel as nib
+import numpy as np
 import torch
 from mlflow import MlflowClient
 from PIL import Image
@@ -18,6 +21,57 @@ from workshop_ml.quality_data import file_hash, metadata, segmentation_inventory
 
 
 class ReviewIntegrationTests(ThreeHospitalReviewCase):
+    def test_duplicate_holdout_file_across_devices_quarantines_before_scoring(self):
+        path = self.policy("gamma")
+        policy = json.loads(path.read_bytes())
+        first = policy["holdout"][0]
+        copy = path.parent / "another-name.png"
+        copy.write_bytes((path.parent / first["image"]).read_bytes())
+        policy["holdout"].append({**first, "image": copy.name, "device": "another-device"})
+        path.write_text(json.dumps(policy), encoding="utf-8")
+        with patch.object(validation, "measure", wraps=validation.measure) as score:
+            report = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(report["decision"], "quarantine")
+        self.assertEqual(report["sites"]["gamma"]["reasons"], ["duplicate_holdout_image"])
+        self.assertEqual(
+            score.call_count, 4
+        )  # Only alpha and beta score the reference and candidate.
+        for value in (copy.name, first["image_sha256"], first["patient"], "another-device"):
+            self.assertNotIn(value, json.dumps(report))
+
+        Image.new("RGB", (64, 64)).save(copy)
+        report = quality_gate.assess(self.ctx, self.candidate)
+        self.assertEqual(report["sites"]["gamma"]["reasons"], ["reference_integrity"])
+
+    def test_distinct_images_of_one_patient_and_reuse_of_a_multiplane_holdout(self):
+        path = self.policy("alpha")
+        policy = json.loads(path.read_bytes())
+        volume = np.zeros((32, 32, 2), dtype="uint8")
+        volume[:, :, 1] = 128
+        mask = np.zeros_like(volume)
+        mask[8:16, 8:16, 1] = 1
+        for name, pixels in (("image.nii", volume), ("mask.nii", mask)):
+            nib.save(nib.Nifti1Image(pixels, np.eye(4)), path.parent / name)
+        policy["holdout"].append(
+            {
+                **policy["holdout"][0],
+                "device": "volume",
+                "image": "image.nii",
+                "image_sha256": file_hash(path.parent / "image.nii"),
+                "mask": "mask.nii",
+                "mask_sha256": file_hash(path.parent / "mask.nii"),
+            }
+        )
+        path.write_text(json.dumps(policy), encoding="utf-8")
+        for parent in (None, self.seed):
+            with self.subTest(parent=parent):
+                report = quality_gate.assess(self.ctx, self.candidate, parent)
+                self.assertEqual(report["decision"], "approved")
+                metrics = report["sites"]["alpha"]["metrics"]
+                for device in ("instrument", "volume"):
+                    self.assertIn(f"{device}.dice.reference", metrics)
+                    self.assertIn(f"{device}.dice.candidate", metrics)
+
     def test_selected_profile_controls_each_independent_hospital_vote(self):
         losses = {"alpha": 0.04, "beta": 0.04, "gamma": 0}
         policies = {}
@@ -330,12 +384,15 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
     def test_release_aggregate_transfer_and_service_recovery(self):
         ctx = {**self.ctx, "aggregate": True, "origin": "round"}
         approved = {"decision": "approved"}
+        digest = hashlib.sha256(b"fixture").hexdigest()
         job = {
             **ctx,
             "lease": "approved",
             "candidate": "http://objects/candidate",
-            "parent_model": {"url": "http://objects/parent"},
-            "contributions": [{"site": "alpha", "samples": 1, "url": "http://objects/site"}],
+            "parent_model": {"url": "http://objects/parent", "sha256": digest},
+            "contributions": [
+                {"site": "alpha", "samples": 1, "url": "http://objects/site", "sha256": digest}
+            ],
         }
         calls = []
 
@@ -356,6 +413,16 @@ class ReviewIntegrationTests(ThreeHospitalReviewCase):
             self.assertTrue(release.poll(portal, files))
             self.assertEqual(check.call_args.args[3][0]["samples"], 1)
             record.assert_not_called()
+            check.reset_mock()
+            for item in (job["parent_model"], job["contributions"][0]):
+                calls.clear()
+                item["sha256"] = hashlib.sha256(b"other version").hexdigest()
+                with self.assertRaisesRegex(ValueError, "approved artifact"):
+                    release.poll(portal, files)
+                self.assertEqual(calls, [release.QUEUE + "claim/"])
+                check.assert_not_called()
+                record.assert_not_called()
+                item["sha256"] = digest
         with (
             patch.dict(os.environ, {"PORTAL_URL": "http://control", "MODEL_REVIEW_TOKEN": "test"}),
             patch.object(

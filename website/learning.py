@@ -5,18 +5,20 @@ import json
 from asgiref.sync import sync_to_async
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import aget_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from imaging.workshop_ml.review_evidence import (
     DEVICE_SCORE,
     holdout_votes,
     training_fields,
-    valid_policy_digest,
+    valid_sha256,
 )
 
 from .imaging_views import require_owner
@@ -28,6 +30,9 @@ HOSPITAL_DICE = (("Alpha", 91, 90), ("Beta", 88, 88), ("Gamma", 89, 76))
 RUNS = (("A", "v1", 4, 10), ("B", "v1", 2, 10), ("C", "v2", 1, 8))
 STEPS = ("count", "release", "benchmark")
 REASON_LABELS = {
+    "duplicate_holdout_image": gettext_noop(
+        "The same image file appears more than once in the site's holdout."
+    ),
     "update_norm": gettext_noop("The model update exceeded the site's limit."),
     "insufficient_reference": gettext_noop("The reference data were insufficient for evaluation."),
     "unverifiable": gettext_noop("The evaluator could not verify the evidence."),
@@ -112,7 +117,7 @@ def comparisons(jobs):
                 reference = measures.get(f"{device}.{metric}.reference")
                 value = measures.get(f"{device}.{metric}.candidate")
                 prior = None
-                if value is not None and valid_policy_digest(digest):
+                if value is not None and valid_sha256(digest):
                     protocol = (profile, job.review_policy, site, digest, device, metric)
                     prior = previous.get(protocol)
                     previous[protocol] = value, job
@@ -171,6 +176,26 @@ async def history(request):
 
 @login_required
 @never_cache
+@require_POST
+async def acknowledge_quarantine(request, pk):
+    await require_owner(request)
+    user = await request.auser()
+    jobs = ImagingJob.objects.filter(
+        pk=pk,
+        hospital=request.tenant,
+        hospital__owner_id=user.pk,
+        state=ImagingJob.State.QUARANTINE,
+    ).exclude(review={})
+    recorded = await jobs.filter(quarantine_acknowledged_at__isnull=True).aupdate(
+        quarantine_acknowledged_at=timezone.now(), quarantine_acknowledged_by=user
+    )
+    if not recorded and not await jobs.aexists():
+        raise Http404
+    return redirect(reverse("website:history", fragment=f"review-{pk}"))
+
+
+@login_required
+@never_cache
 @require_GET
 async def card(request, pk):
     await require_owner(request)
@@ -202,6 +227,13 @@ async def card(request, pk):
     for field in training_fields(job.task, aggregate=job.aggregate):
         properties["configured local epochs" if field == "epochs" else field] = getattr(job, field)
     task_label = _("Agrégation") if job.aggregate else job.get_task_display()
+    evidence_document = {
+        "@type": "DigitalDocument",
+        "encodingFormat": "application/json",
+        "text": json.dumps(evidence, sort_keys=True),
+    }
+    if job.review_recorded_at is not None:
+        evidence_document["dateCreated"] = job.review_recorded_at.isoformat()
     document = {
         "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
         "@type": "Dataset",
@@ -223,11 +255,7 @@ async def card(request, pk):
             {"@type": "PropertyValue", "name": name, "value": value}
             for name, value in properties.items()
         ],
-        "subjectOf": {
-            "@type": "DigitalDocument",
-            "encodingFormat": "application/json",
-            "text": json.dumps(evidence, sort_keys=True),
-        },
+        "subjectOf": evidence_document,
     }
     parent = job.parent_model
     if parent and parent.review.get("digest"):

@@ -24,6 +24,12 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 
 Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Le registre contient huit couples modèle–étude vérifiés pour quatre modèles et cinq publications. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
 
+### Lire les résultats des recherches publiques
+
+Sous le nom d’une source, ouvrez **Stratégie de recherche** pour consulter l’expression initiale, son éventuel élargissement, les filtres de la source et le résultat de chaque tentative. Une réponse peut provenir du cache. Une sélection vide indique que le portail n’a aucune notice à afficher pour cette tentative. Si la source était occupée ou la réponse indisponible, le nombre de résultats est inconnu. Après une réponse de PubMed, **Poursuivre cette recherche dans PubMed** ouvre l’expression publique enregistrée avec le format d’URL documenté par PubMed. [Aide PubMed, lien permanent](https://pubmed.ncbi.nlm.nih.gov/help/#get-permalink)
+
+Chaque tentative demande jusqu’à quatre notices à la source. La vérification des métadonnées et le dédoublonnage peuvent réduire le nombre affiché. Ce nombre décrit la sélection du portail. L’affichage de l’expression propre à chaque source reprend la recommandation de l’item 8 de PRISMA-S. Pour documenter une recherche systématique, relevez le total des notices identifiées pour chaque source, comme le recommande l’item 15 de PRISMA-S. L’API arXiv distingue le total des correspondances et le nombre de notices de la page renvoyée. [PRISMA-S, items 8 et 15](https://doi.org/10.1186/s13643-020-01542-z) · [Manuel de l’API arXiv, §3.3.1](https://info.arxiv.org/help/api/user-manual.html#331-feed-metadata)
+
 ### Comparer les résultats d’une même étude
 
 Recherchez `unet` dans le catalogue de segmentation. Lorsque deux modèles disposent de valeurs vérifiées dans la même colonne d’un tableau publié pour la même étude, un comparatif apparaît. Il conserve la métrique et les variantes des auteurs. Suivez le lien de la légende du tableau pour lire la page source, puis ouvrez la fiche pour vérifier la population et les limites de validation. ASU–Mayo rapporte l’IoU en pourcentage. CVC-ColonDB distingue le Dice moyen et l’IoU moyenne. [ASU–Mayo, tableau 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, tableau 2](https://arxiv.org/pdf/2006.11392v4#page=7)
@@ -33,6 +39,14 @@ Si la question précise une métrique et demande une validation externe, le tabl
 <a id="profile-the-input-data-on-site"></a>
 
 ### Examiner les données d’entrée à l’hôpital
+
+Pour un premier essai, choisissez **Télécharger un exemple fictif de profil (JSON)**. Joignez le fichier et vérifiez-le avec l’objectif **Segmentation**. Le rapport indique un masque pour deux images d’entraînement. Le cas de validation sans pseudonyme rend le recoupement entre les deux partitions non évaluable.
+
+La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
+
+Choisissez **Vérifier le profil sans rechercher** avant de saisir votre recherche. Le bilan apparaît sur le portail et vos sélections restent en place. Pour rechercher ensuite, sélectionnez à nouveau le profil et ressaisissez vos éventuels mots-clés ou votre modèle. Si une base privée est sélectionnée, saisissez sa question privée, puis choisissez **Rechercher**.
+
+Le formulaire accepte un seul profil JSON agrégé v1 ou v2, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.
 
 Préparez un manifeste local contenant une liste `cases`. Pour chaque cas, indiquez le chemin relatif `image` et, selon la tâche, un `mask`, une étiquette `label` pour l’image entière ou une liste `planes` de boîtes de référence. Lancez la commande dans l’environnement d’imagerie, puis joignez le fichier JSON obtenu au formulaire du catalogue. [Format des références de comptage](benchmark.md#evaluate-a-private-dataset)
 
@@ -110,11 +124,17 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Bases de connaissances de l’espace de travail
 
+Si la modification des paramètres est refusée, le panneau reste ouvert. Utilisez les liens du résumé pour atteindre les champs à corriger, puis enregistrez à nouveau. Les droits précédemment enregistrés continuent de s’appliquer pendant la correction.
+
+Sous **Sources de recherche**, choisissez un format, puis **Filtrer les sources** pour parcourir les textes ou les éditions PDF courantes. Chaque page contient jusqu’à 20 sources, triées par titre puis par identifiant de document lorsque les titres sont identiques. Les liens de pagination conservent le format choisi. La consultation utilise les titres, les identifiants et les numéros de version des PDF. Les questions privées sont envoyées séparément par le formulaire de recherche. Le guide de conception GOV.UK recommande des liens vers les pages précédente et suivante pour parcourir une liste paginée. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Connectez-vous au sous-domaine de votre hôpital ou de votre équipe et ouvrez **Catalogue scientifique → Bases de connaissances de l’espace**. Chaque membre peut créer une base **Personnelle** ou **Groupe**. Seul son créateur peut accéder à une base personnelle. Pour une base de groupe, le créateur choisit ses lecteurs parmi les membres actifs de l’espace. Seul le propriétaire actuel de l’espace peut créer et gérer une base **Tout l’espace**, que tous les membres peuvent consulter. Un utilisateur qui appartient à deux hôpitaux a des bases et des droits distincts dans chacun d’eux.
 
 Vous pouvez aussi importer dans une base de l’espace un PDF doté d’une couche texte (24 Mio maximum). Son remplacement crée une nouvelle version. La recherche porte sur la version courante. Chaque phrase citée renvoie à sa page dans l’original chiffré. Une citation antérieure continue d’ouvrir sa version d’origine tant que le lecteur conserve ses droits.
 
 À côté de la citation d’un PDF, ouvrez **Détails de la version** pour savoir si l’édition citée est actuelle ou remplacée. L’historique donne accès aux éditions disponibles de ce PDF dans la même base. Chaque édition conserve son lien vers la page citée et son empreinte SHA-256. L’historique utilise les métadonnées des documents et sa consultation ne charge aucun autre PDF. Ce choix adapte aux sources privées les recommandations du W3C sur l’identification des versions et leur historique. [Bonne pratique 7 du W3C](https://www.w3.org/TR/dwbp/#VersioningInfo) · [Bonne pratique 8 du W3C](https://www.w3.org/TR/dwbp/#VersionHistory)
+
+Pour citer un extrait depuis la notice, copiez l’adresse du lien **Passage 2** avec le menu du navigateur. Le fragment repère cet extrait dans l’édition consultée. Pour un PDF, **Page 5 du PDF** ouvre la page physique enregistrée lors de l’extraction. La première page physique compte pour 1. Si cette métadonnée manque, la notice indique **Page du PDF indisponible** et garde le lien vers le passage extrait. L’ouverture du lien copié exige un accès à la base. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
 
 Pour générer une synthèse dans une base de l’espace, renseignez `WORKSPACE_SYNTHESIS_URL` avec l’adresse du serveur Ollama de l’établissement et `WORKSPACE_SYNTHESIS_MODEL` avec le nom d’un modèle qui y est installé. Le portail utilise les passages accessibles au lecteur. Avec les paramètres par défaut ou si le modèle est indisponible, la réponse cite les phrases sélectionnées et donne la source de chacune.
 
@@ -128,6 +148,8 @@ Les lecteurs du groupe peuvent interroger la base et ouvrir les sources citées.
 Pour activer la recherche sémantique privée, définissez séparément `WORKSPACE_EMBEDDING_URL` dans le portail. Utilisez l’adresse interne du serveur Ollama de l’établissement où `bge-m3:567m` est installé. Appliquez les migrations, puis lancez `python manage.py sync_workspace_knowledge` dans le portail pour indexer les sources existantes et reprendre les opérations en attente. Avec une adresse vide, la recherche par mots dans PostgreSQL et par trigrammes dans Qdrant reste active. En cas de panne de Qdrant, PostgreSQL peut encore fournir les résultats par mots.
 
 Qdrant conserve des identifiants opaques de sources et de passages, le périmètre d’accès, les trigrammes sous forme de vecteurs creux protégés par clé et, si la fonction est activée, les vecteurs denses BGE-M3 transformés séparément pour chaque base. Protégez ces index comme des données dérivées confidentielles. Une restauration nécessite des sauvegardes cohérentes de PostgreSQL, du registre de clés et des vecteurs. [Extraction étendue](../../website/workspace_search.py) · [Essais d'isolement et de récupération à trois hôpitaux](../../website/test_workspace_knowledge.py)
+
+Dans la liste des sources, **Retirer la source** ouvre une page de confirmation qui affiche la base et le titre. Le retrait concerne la source texte sélectionnée ou toutes les éditions de la série PDF dans cette base. Les liens vers les notices, les passages et les PDF concernés cessent alors de fonctionner. Choisissez **Annuler** pour retrouver la même page et le même filtre de format ou **Confirmer le retrait** pour continuer. Le portail vérifie de nouveau le droit de gestion au moment de la confirmation. Cette étape applique la recommandation du W3C pour la suppression d’enregistrements. [WCAG 2.2, critère 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 <a id="how-retrieval-works"></a>
 
@@ -191,6 +213,12 @@ print(answer["advice"]["status"], [entry["model"] for entry in answer["advice"][
 
 Les comparaisons en aveugle et les benchmarks exigent que toutes les méthodes prévues soient disponibles. Si Qdrant tombe en panne pendant une recherche thématique, le service suspend la comparaison pour ne pas attribuer un résultat partiel à la méthode complète. Pour la télémétrie, consultez séparément la trace dans votre projet Langfuse. [Configuration des traces](observabilite.md#langfuse-traces)
 
+### Exporter les références affichées
+
+Sous une source publique, **Télécharger ces références (CSL-JSON)** enregistre les notices affichées pour cette source. Le fichier est importable dans un gestionnaire bibliographique comme Zotero. Il conserve la précision des dates, les DOI fournis, les identifiants PubMed et les rétractations signalées. Les auteurs et les dates manquants sont omis. Le fichier provient de la réponse déjà affichée, même avec JavaScript désactivé. [CSL-JSON](https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json) · [Zotero](https://www.zotero.org/support/kb/importing_standardized_formats)
+
+arXiv distingue le premier dépôt de la date de la révision consultée. Lorsque la source identifie une version, le portail et le fichier exporté renvoient à cette version. L’export utilise la date du premier dépôt. Pour une ancienne réponse dont la date est ambiguë, il omet cette date. [arXiv API, § 3.3.2.1](https://info.arxiv.org/help/api/user-manual.html#3321-title-id-published-and-updated)
+
 <a id="input-and-output-safeguards"></a>
 
 ## Contrôle des requêtes et des réponses
@@ -218,6 +246,12 @@ Pour documenter une autre étude, ajoutez dans `imaging/evidence/study-cards.jso
 Dans l’administration centrale de Django, ouvrez les évaluations en aveugle, ajoutez une évaluation, saisissez les mots-clés et la tâche, puis sélectionnez trois hôpitaux distincts. Un même instantané PostgreSQL fixe jusqu’à trois candidats par méthode. Une liste combine recherche lexicale et vectorielle, l’autre ajoute le graphe et l’examen des fiches d’étude. Le panel conserve l’édition des sources et les deux listes. La comparaison exclut les découvertes en ligne et le classement par le générateur.
 
 Sur le sous-domaine de leur hôpital, les membres ouvrent les évaluations en aveugle dans le **Catalogue scientifique**. Chaque hôpital voit les listes A et B dans un ordre aléatoire qui reste fixe. Les deux ordres possibles sont représentés parmi les trois hôpitaux. Les évaluateurs voient les modèles, les études et les extraits. Ils notent de 1 à 5 la pertinence et la solidité des sources. Chaque hôpital et chaque évaluateur votent au plus une fois par panel. Après le troisième vote, les établissements participants découvrent les méthodes et leurs moyennes. Ces notes reflètent l’avis des évaluateurs sur les recommandations.
+
+Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert à l’évaluation** regroupe les dossiers qui attendent votre vote. Après son enregistrement, **En attente des autres hôpitaux** indique que le vote se poursuit. Lorsque le statut indique **Résultats disponibles**, ouvrez la question pour consulter les moyennes, l’objectif, la date d’ouverture de l’évaluation et l’édition des sources figée à cette date. Ces trois statuts permettent de repérer l’action à entreprendre dès la liste des invitations. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
+Après le troisième vote, choisissez **Télécharger les moyennes (CSV)**. Le fichier `aimer-evaluation-<UUID>.csv` contient une ligne par méthode. `panel_id` identifie l’évaluation, `method` vaut `hybrid` ou `multiagent` et `hospitals` indique le nombre de bulletins soumis (3). `mean_relevance` et `mean_evidence` donnent les moyennes des notes de pertinence et d’appui par les sources sur une échelle de 1 à 5, arrondies à deux décimales. Chaque établissement reçoit les mêmes données en UTF-8, avec une virgule entre colonnes et un point décimal. La question en texte libre, les identités et les notes individuelles restent dans le portail pour limiter le transfert aux résultats agrégés. L’en-tête et les lignes suivent le format CSV documenté. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
+Pour retrouver l’évaluation à partir du fichier, copiez la valeur de `panel_id` dans **Identifiant de l’évaluation (UUID)** sur la liste des invitations, puis appliquez les filtres. Un hôpital invité retrouve le lien vers son propre bulletin. L’identifiant se combine avec le statut et l’objectif. Les trois établissements utilisent le même UUID pour cette évaluation. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
 <a id="import-a-licensed-athena-dump"></a>
 

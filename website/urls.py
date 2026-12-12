@@ -24,6 +24,11 @@ workshop_urls = [
     path("annotate/", learning.annotate, name="annotate"),
     path("validation/", learning.history, name="history"),
     path("validation/<uuid:pk>/card/", learning.card, name="card"),
+    path(
+        "validation/<uuid:pk>/acknowledge/",
+        learning.acknowledge_quarantine,
+        name="acknowledge-quarantine",
+    ),
     path("etudes/", studies.index, name="studies"),
     path("etudes/<uuid:pk>/", studies.detail, name="study"),
     path("etudes/<uuid:pk>/edit/", studies.index, name="study-edit"),
@@ -68,6 +73,11 @@ urlpatterns = [
     path("atelier/", include(legacy_workshop_urls)),
     path("modeles/evaluations/", evaluations.index, name="evaluations"),
     path("modeles/evaluations/<uuid:pk>/", evaluations.ballot, name="ballot"),
+    path(
+        "modeles/evaluations/<uuid:pk>/results.csv",
+        evaluations.ballot_results,
+        name="ballot-results",
+    ),
     path("modeles/", imaging_views.evidence, name="evidence"),
     path("modeles/fiches/<str:digest>.json", study_exports.download, name="study-export"),
     path("modeles/synthese/", imaging_views.resume_generation, name="resume-generation"),

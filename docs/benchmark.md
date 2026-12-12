@@ -173,3 +173,7 @@ V3 produced 34 fewer false alerts than V2 and detected 19 fewer incidents, inclu
 ```sh
 uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
 ```
+
+Among the 20 panels above, V3 detected fewer incidents than V2 in 10, the same number in 3 and more in 7. V3 raised fewer false alerts in 15 panels, the same number in 3 and more in 2.
+
+In the **Paired changes across panels** table, read V3 versus V2 as the V3 rate minus the V2 rate in each simulated panel. A positive detection difference means more incidents detected. A negative false-alert difference means fewer clean rounds flagged. Each eligible panel counts once for the median and the counts of lower, equal and higher rates. A panel with no eligible rounds is excluded for that outcome. The pooled difference weights panels by the number of eligible rounds. The minimum and maximum describe the observed panels. Adjacent seeds reuse a random stream across different roles, so these observed ranges are descriptive. The per-seed values are available in `run.json` under `panel_deltas_pp`. For the interpretation of repeated simulation results, see [Morris, White and Crowther (2019)](https://doi.org/10.1002/sim.8086). [NumPy on overlapping random streams](https://numpy.org/doc/stable/reference/random/parallel.html#sequence-of-integer-seeds)

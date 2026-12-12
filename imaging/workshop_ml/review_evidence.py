@@ -73,7 +73,7 @@ def release_decision(sites):
     return "approved"
 
 
-def valid_policy_digest(digest):
+def valid_sha256(digest):
     return isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest) is not None
 
 
@@ -104,7 +104,7 @@ def valid_site(entry, required_metrics):
             isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", s)
             for s in entry["reasons"]
         )
-    if not valid_policy_digest(entry.get("policy_digest")) or "relative_update" not in measures:
+    if not valid_sha256(entry.get("policy_digest")) or "relative_update" not in measures:
         return False
     return bool(devices) and all(
         f"{device}.{metric}.{kind}" in measures

@@ -53,9 +53,20 @@ def discovery_providers():
     return [PROVIDERS[s] for s in literature.enabled_sources() if s in PROVIDERS]
 
 
+def empty_discovery(source, status):
+    return {
+        "source": source,
+        "status": status,
+        "publications": [],
+        "limit": literature.MAX_RESULTS,
+        "attempts": [],
+    }
+
+
 async def discover(agent, topic):
+    result = empty_discovery(agent.source, "local_only")
     if not (approved := guardrails.public_topic(topic)):
-        return {"source": agent.source, "status": "local_only", "publications": []}
+        return result
     try:
         async with asyncio.timeout(16):
             stop = {
@@ -84,13 +95,26 @@ async def discover(agent, topic):
                 dict.fromkeys(adviser.ALIASES.get(w, w) for w in approved.split() if w not in stop)
             )
             if not words:
-                return {"source": agent.source, "status": "local_only", "publications": []}
-            result = await literature.search_source(agent.source, agent.precise(words))
-            if result["status"] == "ok" and not result["publications"] and len(words) > 1:
-                result = await literature.search_source(agent.source, agent.broaden(words[:3]))
-            return result
+                return result
+            for strategy in ("precise", "broadened"):
+                query = agent.precise(words) if strategy == "precise" else agent.broaden(words[:3])
+                attempt = {
+                    "strategy": strategy,
+                    **literature.search_criteria(agent.source, query),
+                    "status": "unavailable",
+                }
+                result["attempts"].append(attempt)
+                response = await literature.search_source(agent.source, query)
+                result.update(response)
+                attempt["status"] = response["status"]
+                if response["status"] != "ok":
+                    break
+                attempt["count"] = len(response["publications"])
+                if attempt["count"] or len(words) == 1:
+                    break
     except TimeoutError:
-        return {"source": agent.source, "status": "unavailable", "publications": []}
+        result["status"] = "unavailable"
+    return result
 
 
 async def arxiv_search(topic):

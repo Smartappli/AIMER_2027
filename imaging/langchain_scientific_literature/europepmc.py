@@ -20,16 +20,17 @@ EXCLUDED_TYPES = (
 )
 
 
+def journal_query(query: str) -> str:
+    exclusions = " OR ".join(f'PUB_TYPE:"{kind}"' for kind in EXCLUDED_TYPES)
+    return f'({query}) AND (SRC:MED OR SRC:PMC) AND PUB_TYPE:"Journal Article" NOT ({exclusions})'
+
+
 class EuropePMCRetriever(ScientificRetriever):
     """Search journal articles from PubMed and PubMed Central in Europe PMC."""
 
     def search(self, client: httpx.Client, query: str) -> Iterator[Document]:
-        exclusions = " OR ".join(f'PUB_TYPE:"{kind}"' for kind in EXCLUDED_TYPES)
         params = {
-            "query": (
-                f'({query}) AND (SRC:MED OR SRC:PMC) AND PUB_TYPE:"Journal Article"'
-                f" NOT ({exclusions})"
-            ),
+            "query": journal_query(query),
             "resultType": "core",
             "format": "json",
             "pageSize": self.top_k,

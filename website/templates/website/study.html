@@ -15,6 +15,7 @@
     <div class="members-layout work-area">
         <section>
             <h2>{% translate "Participants" %}</h2>
+            {% include "website/refresh_status.html" with targets="study-progress study-training" only %}
             <div id="study-progress" tabindex="-1">
             <ol class="roster">
                 {% for site in sites %}
@@ -80,5 +81,5 @@
             {% endif %}
         </section>
     </div>
-    <script defer src="{% static 'website/study-progress.js' %}"></script>
+    <script type="module" src="{% static 'website/study-progress.js' %}"></script>
 {% endblock %}
