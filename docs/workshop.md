@@ -45,7 +45,7 @@ For inference, choose **Instance counting** and upload images. The worker tiles 
 
 ## Follow a job
 
-Open **Job archive** to find earlier jobs, including those outside the 50 most recent. Filter by task and status or enter the full job UUID. Each row gives the submission time. Completed jobs link to their output. Completed or quarantined jobs with a review also link to the validation card.
+Open **Job archive** to find earlier jobs, including those outside the 50 most recent. Filter by task and status or enter the full job UUID. Each row gives the submission time. Completed jobs link to their output. For a completed or quarantined job with a review, choose **Read validation report** to jump to its decision and recorded reasons in the portal. **Validation card (JSON-LD)** opens the structured data for the same job. The link labels distinguish the two destinations in the context of the job row. [WCAG 2.2, link purpose in context](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.
 

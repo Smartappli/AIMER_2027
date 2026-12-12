@@ -16,6 +16,8 @@ Pour chaque candidat, l’historique indique quels hôpitaux ont signalé une al
 
 Dans **Historique de validation**, le propriétaire de l’établissement peut choisir **Prendre en charge la quarantaine** après lecture des rapports. Le portail consigne le compte et la date de la première prise en charge. Le modèle reste bloqué. Vérifiez les motifs et la version des données avec les établissements concernés avant de soumettre un candidat corrigé à une nouvelle validation indépendante. Cette trace applique la recommandation du NIST sur la consignation des actions d’investigation. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
 
+Chaque fiche de l’historique indique quand le traitement a été créé et quand le portail a enregistré sa première décision de validation. Dans le JSON-LD, le champ `dateCreated` à la racine indique la création du traitement. Le compte rendu dans `subjectOf` possède sa propre date `dateCreated`, car Schema.org rattache cette propriété à la création d’une œuvre. Un nouvel envoi du même rapport conserve la première date. Pour les rapports anciens, le portail affiche « Indisponible » et omet la date du compte rendu dans l’export. Chaque heure affichée est accompagnée de son fuseau. [Schema.org, dateCreated](https://schema.org/dateCreated) · [Schema.org, DigitalDocument](https://schema.org/DigitalDocument)
+
 <a id="four-release-controls"></a>
 
 ## Quatre contrôles avant la diffusion

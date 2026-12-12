@@ -200,6 +200,9 @@ msgstr "Quarantaine prise en charge le %(date)s."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Examinez les motifs consignés avec les établissements concernés. Soumettez le modèle corrigé à une nouvelle validation indépendante."
 
+msgid "Read validation report"
+msgstr "Lire le compte rendu de validation"
+
 msgid "Traitement"
 msgstr "Traitement"
 
@@ -656,6 +659,12 @@ msgstr "Interpréter les résultats"
 msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 msgstr "Un Dice ou un rappel plus élevé et une erreur absolue moyenne (MAE) plus faible indiquent de meilleures performances. Les exécutions sont ordonnées par date de création du traitement. La comparaison utilise l’exécution précédente disposant d’une valeur pour le candidat avec les mêmes profil, hôpital, appareil, métrique et politique de validation."
 
+msgid "Job created"
+msgstr "Création du traitement"
+
+msgid "Review decision recorded"
+msgstr "Enregistrement de la décision"
+
 msgid "Not available"
 msgstr "Indisponible"
 
@@ -845,6 +854,9 @@ msgstr "Notez chaque recommandation de 1 (faible) à 5 (forte) pour sa pertinenc
 
 msgid "Recommendation"
 msgstr "Recommandation"
+
+msgid "Download mean scores (CSV)"
+msgstr "Télécharger les moyennes (CSV)"
 
 msgid "Mean scores from three hospitals"
 msgstr "Notes moyennes des trois hôpitaux"
@@ -1723,6 +1735,9 @@ msgstr "Résultats disponibles"
 
 msgid "All goals"
 msgstr "Tous les objectifs"
+
+msgid "Evaluation ID (UUID)"
+msgstr "Identifiant de l’évaluation (UUID)"
 
 msgid "Filter evaluations"
 msgstr "Filtrer les évaluations"

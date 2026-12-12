@@ -14,6 +14,8 @@ For each candidate, validation history lists the hospitals that reported a warni
 
 In **Validation history**, the institution owner can select **Acknowledge quarantine** after reading the site reports. The portal records who first acknowledged the case and when. The model stays blocked. Check the recorded reasons and dataset version with the affected sites before submitting a corrected candidate for independent review. This trace implements one aspect of the NIST guidance on recording investigation actions. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
 
+Each card in validation history shows when the job was created and when the portal first recorded its review decision. In JSON-LD the top-level `dateCreated` records job creation. The review document in `subjectOf` has its own `dateCreated` because Schema.org defines this property for the creation of a work. A repeated submission preserves the original time. For older reports the portal displays “Not available” and omits the document’s date. Each time is shown with its time zone. [Schema.org, dateCreated](https://schema.org/dateCreated) · [Schema.org, DigitalDocument](https://schema.org/DigitalDocument)
+
 ## Four release controls
 
 | Control | Evidence and consequence |

@@ -2,17 +2,22 @@
 
 import asyncio
 import base64
+import csv
 import json
 import os
 import secrets
 import socket
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 
 import httpx
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connection
 from django.test import TransactionTestCase
+from django.utils import timezone
 from django.utils.translation import gettext, override
 from granian.constants import Interfaces
 from granian.server.embed import Server
@@ -22,8 +27,10 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from website import reviews
+from website.evaluations import record_vote
 from website.jobs import claim
-from website.models import ImagingJob
+from website.models import HospitalBallot, ImagingJob, RecommendationPanel
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -32,9 +39,26 @@ class WorkshopBrowserTests(TransactionTestCase):
         create_public_tenant("localhost", "central@example.test")
         self.password = secrets.token_urlsafe(24)
         self.jobs = {}
+        arms = ["hybrid", "multiagent"]
+        panel = RecommendationPanel.objects.create(
+            question="Segmentation",
+            goal="segmentation",
+            edition="browser-test",
+            snapshots={
+                arm: [{"model": "Test", "library": "Test", "references": []}] for arm in arms
+            },
+        )
         for count, site in enumerate(("alpha", "beta", "gamma"), 1):
             owner = User.objects.create_user(f"{site}@example.test", self.password)
             tenant, _ = provision_tenant(site.title(), site, owner, schema_name=site)
+            ballot = HospitalBallot.objects.create(
+                panel=panel, hospital=tenant, arm_order=arms[::-1] if site == "beta" else arms
+            )
+            if site == "alpha":
+                self.ballot = ballot
+            else:
+                ratings = {"a_relevance": 4, "a_evidence": 5, "b_relevance": 1, "b_evidence": 2}
+                self.assertTrue(record_vote(ballot, owner, ratings))
             claim(
                 tenant,
                 {
@@ -153,20 +177,41 @@ class WorkshopBrowserTests(TransactionTestCase):
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
             await self.check_citation_download(page, port)
+            await self.check_evaluation_download(page, port)
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
 
     async def check_quarantine_acknowledgement(self, page, port, hospital_id):
+        lease = uuid4()
         job = await ImagingJob.objects.acreate(
             hospital_id=hospital_id,
             task="segment",
-            state="quarantine",
-            review={
-                "decision": "quarantine",
-                "sites": {"alpha": {"metrics": {}, "reasons": ["insufficient_reference"]}},
-            },
+            state="review",
+            review_lease=lease,
+            review_expires=timezone.now() + timedelta(minutes=10),
         )
-        await page.goto(f"http://alpha.localhost:{port}/workshop/validation/")
+        report = {
+            "decision": "quarantine",
+            "policy": job.review_policy,
+            "digest": "a" * 64,
+            "sites": {
+                site: {"metrics": {}, "reasons": ["insufficient_reference"]}
+                for site in settings.MODEL_REVIEW_SITES
+            },
+        }
+        self.assertEqual(await sync_to_async(reviews.decide)(job.pk, str(lease), report), 200)
+        await job.arefresh_from_db()
+        await page.goto(f"http://alpha.localhost:{port}/workshop/jobs/?job={job.pk}")
+        row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name=str(job.pk)))
+        await row.get_by_role("link", name="Lire le compte rendu de validation").click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/workshop/validation/#review-{job.pk}"
+        )
         card = page.locator(f"#review-{job.pk}")
+        await expect(card.get_by_text("Enregistrement de la décision", exact=True)).to_be_visible()
+        self.assertEqual(
+            await card.locator("dl time").evaluate_all("nodes => nodes.map(n => n.dateTime)"),
+            [job.created.isoformat(), job.review_recorded_at.isoformat()],
+        )
         button = card.get_by_role("button", name="Prendre en charge la quarantaine")
         await button.click()
         await expect(card.get_by_text("Quarantaine prise en charge le")).to_be_visible()
@@ -174,6 +219,50 @@ class WorkshopBrowserTests(TransactionTestCase):
         await job.arefresh_from_db()
         self.assertEqual(job.state, ImagingJob.State.QUARANTINE)
         self.assertIsNotNone(job.quarantine_acknowledged_at)
+
+    async def check_evaluation_download(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/")
+        export = page.get_by_role("link", name="Télécharger les moyennes (CSV)")
+        await expect(export).to_have_count(0)
+        for field, score in (
+            ("a_relevance", 4),
+            ("a_evidence", 5),
+            ("b_relevance", 1),
+            ("b_evidence", 2),
+        ):
+            await page.locator(f'input[name="{field}"]').fill(str(score))
+        await page.get_by_role("button", name="Enregistrer les notes de l’hôpital").click()
+        await expect(
+            page.get_by_role("heading", name="Notes moyennes des trois hôpitaux")
+        ).to_be_visible()
+        async with page.expect_download() as downloading:
+            await export.click()
+        download = await downloading.value
+        self.assertEqual(
+            download.suggested_filename, f"aimer-evaluation-{self.ballot.panel_id}.csv"
+        )
+        with (await download.path()).open(encoding="utf-8", newline="") as stream:
+            header, *rows = csv.reader(stream)
+        self.assertEqual(
+            header, ["panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"]
+        )
+        self.assertEqual(
+            rows,
+            [
+                [str(self.ballot.panel_id), "hybrid", "3", "3.00", "4.00"],
+                [str(self.ballot.panel_id), "multiagent", "3", "2.00", "3.00"],
+            ],
+        )
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/")
+        await page.get_by_label("Identifiant de l’évaluation (UUID)").fill(
+            rows[0][header.index("panel_id")]
+        )
+        await page.get_by_role("button", name="Filtrer les évaluations").click()
+        await page.get_by_role("link", name="Segmentation", exact=True).click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/"
+        )
+        await expect(export).to_be_visible()
 
     async def check_citation_download(self, page, port):
         source = {

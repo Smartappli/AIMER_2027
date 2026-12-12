@@ -200,6 +200,9 @@ msgstr "Quarantine acknowledged on %(date)s."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 
+msgid "Read validation report"
+msgstr "Read validation report"
+
 msgid "Traitement"
 msgstr "Task"
 
@@ -656,6 +659,12 @@ msgstr "Reading the results"
 msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 msgstr "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 
+msgid "Job created"
+msgstr "Job created"
+
+msgid "Review decision recorded"
+msgstr "Review decision recorded"
+
 msgid "Not available"
 msgstr "Not available"
 
@@ -845,6 +854,9 @@ msgstr "Score each recommendation from 1 (weak) to 5 (strong) for relevance to t
 
 msgid "Recommendation"
 msgstr "Recommendation"
+
+msgid "Download mean scores (CSV)"
+msgstr "Download mean scores (CSV)"
 
 msgid "Mean scores from three hospitals"
 msgstr "Mean scores from three hospitals"
@@ -1723,6 +1735,9 @@ msgstr "Results available"
 
 msgid "All goals"
 msgstr "All goals"
+
+msgid "Evaluation ID (UUID)"
+msgstr "Evaluation ID (UUID)"
 
 msgid "Filter evaluations"
 msgstr "Filter evaluations"

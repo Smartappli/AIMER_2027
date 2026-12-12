@@ -55,7 +55,7 @@ Kies **Instanties tellen** en upload de beelden. De worker verdeelt grote beelde
 
 ## De voortgang van een taak volgen
 
-Open **Taakgeschiedenis** om ook taken buiten de 50 meest recente terug te vinden. Filter op taaktype en status of voer de volledige UUID in. Elke rij toont het tijdstip van indiening. Voltooide taken hebben een link naar het resultaat. Bij een voltooide taak of een taak in quarantaine met een beoordeling vindt u ook de validatiekaart.
+Open **Taakgeschiedenis** om ook taken buiten de 50 meest recente terug te vinden. Filter op taaktype en status of voer de volledige UUID in. Elke rij toont het tijdstip van indiening. Voltooide taken hebben een link naar het resultaat. Kies **Validatieverslag lezen** bij een beoordeelde taak die is voltooid of in quarantaine staat om direct naar het besluit en de vastgelegde redenen te gaan. **Validatiekaart (JSON-LD)** opent de gestructureerde gegevens van dezelfde taak. De linkteksten geven binnen de taakrij aan waar elke link naartoe leidt. [WCAG 2.2, doel van de link in zijn context](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 De eigenaar kan op hetzelfde subdomein de voortgang volgen en het resultaat downloaden. De worker verlengt tijdens het rekenen de reservering van de taak. Verloopt de reservering, dan kan een worker een nieuwe poging starten met een nieuwe sleutel voor de uitvoer. Bij een gezamenlijke studie ziet elke eigenaar ook de voortgang bij de andere deelnemende instellingen.
 

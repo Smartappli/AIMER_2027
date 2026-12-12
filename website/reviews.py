@@ -175,8 +175,9 @@ def decide(pk, lease, report):
         ):
             return 400
     job.review = report
+    job.review_recorded_at = timezone.now()
     job.state = job.State.QUARANTINE if blocked else job.State.DONE
-    job.save(update_fields=["review", "state"])
+    job.save(update_fields=["review", "review_recorded_at", "state"])
     if not blocked and study and study.mode == ModelStudy.Mode.AVERAGE:
         advance_round(study, job)
     return 200

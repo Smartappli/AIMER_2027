@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from django.test import Client as Browser
 from django.test import override_settings
-from django.utils import timezone
+from django.utils import formats, timezone, translation
 
 from . import imaging_views, reviews
 from .models import ImagingJob, ModelStudy
@@ -227,9 +227,16 @@ class ReleaseTests(HospitalFixtures):
         blocked = copy.deepcopy(report)
         blocked["sites"]["gamma"]["reasons"] = ["regression.scanner.dice"]
         blocked["decision"] = "quarantine"
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.review_recorded_at)
         self.assertEqual(decide(blocked), 200)
+        self.job.refresh_from_db()
+        first_recorded_at = self.job.review_recorded_at
+        self.assertIsNotNone(first_recorded_at)
         self.assertEqual(decide(blocked), 200)
         self.assertEqual(decide(report), 409)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.review_recorded_at, first_recorded_at)
         self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
         self.assertNotContains(self.owner.get("/workshop/etudes/"), f'value="{self.job.pk}"')
         self.assertContains(self.owner.get("/workshop/validation/"), "regression.scanner.dice")
@@ -265,8 +272,19 @@ class ReleaseTests(HospitalFixtures):
         self.assertEqual(reviews.decide(second.pk, lease, changed_policy), 400)
         report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
         report["sites"]["gamma"]["metrics"]["scanner.dice.reference"] = 0.8
-        self.assertEqual(reviews.decide(second.pk, lease, report), 200)
-        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        recorded_at = second.created + timedelta(minutes=1)
+        with patch("website.reviews.timezone.now", return_value=recorded_at):
+            self.assertEqual(reviews.decide(second.pk, lease, report), 200)
+        with timezone.override("Europe/Brussels"), translation.override("en"):
+            history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+            for timestamp in (second.created, recorded_at):
+                local = timezone.localtime(timestamp)
+                shown = formats.date_format(local, "SHORT_DATETIME_FORMAT")
+                self.assertContains(
+                    history,
+                    f'<time datetime="{local.isoformat()}">{shown} {local.tzname()}</time>',
+                    html=True,
+                )
         row = history.context["rows"][0]
         self.assertEqual((row["job"], row["previous_job"]), (second, self.job))
         self.assertAlmostEqual(row["reference_delta"], 0.15)
@@ -277,8 +295,24 @@ class ReleaseTests(HospitalFixtures):
         )
         self.assertContains(history, "0.000")
         card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
+        second.refresh_from_db()
+        self.assertEqual(second.review_recorded_at, recorded_at)
+        self.assertEqual(card["dateCreated"], second.created.isoformat())
+        self.assertEqual(card["subjectOf"]["dateCreated"], recorded_at.isoformat())
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
+
+    def test_replaying_a_legacy_review_leaves_its_recording_time_unknown(self):
+        lease = reviews.claim()["lease"]
+        report = approved()
+        ImagingJob.objects.filter(pk=self.job.pk).update(state=ImagingJob.State.DONE, review=report)
+        self.assertEqual(reviews.decide(self.job.pk, lease, report), 200)
+        card = self.owner.get(f"/workshop/validation/{self.job.pk}/card/").json()
+        self.assertNotIn("dateCreated", card["subjectOf"])
+        self.assertEqual(card["dateCreated"], self.job.created.isoformat())
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(history, "<dt>Review decision recorded</dt>", html=True)
+        self.assertContains(history, "<dd>Not available</dd>", html=True)
 
     def test_card_exports_only_the_training_settings_used_by_each_operation(self):
         architecture = {"encoder": "resnet34", "decoder": "fpn"}
