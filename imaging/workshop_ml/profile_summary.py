@@ -45,23 +45,25 @@ def validate_partitions(partitions, overlaps, training_images):
             or (patients == 0) != (missing == cases)
         ):
             raise ValueError("Inconsistent partition counts")
+    if partitions["train"]["cases"] != training_images:
+        raise ValueError("Invalid training partition size")
+    validate_overlaps(partitions, overlaps, "patients")
+
+
+def validate_overlaps(partitions, overlaps, bound_field):
     pairs = {f"{a}_{b}": (a, b) for a, b in partition_pairs(partitions)}
-    if (
-        partitions["train"]["cases"] != training_images
-        or not isinstance(overlaps, dict)
-        or overlaps.keys() != pairs.keys()
-    ):
+    if not isinstance(overlaps, dict) or overlaps.keys() != pairs.keys():
         raise ValueError("Invalid partition comparison")
     for pair, (a, b) in pairs.items():
         n = overlaps[pair]
-        bound = min(partitions[a]["patients"], partitions[b]["patients"])
+        bound = min(partitions[a][bound_field], partitions[b][bound_field])
         if type(n) is not int or not 0 <= n <= bound:
-            raise ValueError("Invalid patient overlap")
+            raise ValueError("Invalid partition overlap")
     if len(partitions) == 3:
-        # Two intersections inside one partition can only exceed its size by patients in all three.
+        # Elements shared by two intersections must also occur in the third.
         for name, counts in partitions.items():
             intersections = sum(overlaps[key] for key, pair in pairs.items() if name in pair)
-            if intersections - counts["patients"] > min(overlaps.values()):
+            if intersections - counts[bound_field] > min(overlaps.values()):
                 raise ValueError("Inconsistent three-partition overlap")
 
 
@@ -73,11 +75,13 @@ def decode(raw):
     if (
         not isinstance(report, dict)
         or type(report.get("version")) is not int
-        or report["version"] not in (1, 2)
+        or report["version"] not in (1, 2, 3)
     ):
         raise ValueError("Invalid input profile")
-    if report["version"] == 2:
+    if report["version"] >= 2:
         fields.update(("partitions", "overlaps"))
+    if report["version"] == 3:
+        fields.add("file_overlaps")
     if report.keys() != fields:
         raise ValueError("Invalid input profile fields")
     n = report["images"]
@@ -111,8 +115,10 @@ def decode(raw):
         )
     ):
         raise ValueError("Invalid dimension ranges")
-    if report["version"] == 2:
+    if report["version"] >= 2:
         validate_partitions(report["partitions"], report["overlaps"], n)
+    if report["version"] == 3:
+        validate_overlaps(report["partitions"], report["file_overlaps"], "cases")
     return report
 
 

@@ -6,6 +6,8 @@
 
 Open vanuit de kopbalk van uw instelling de **Oefenworkshop**. Elk lid kan de detectiedrempel op synthetische beelden aanpassen, gemiste objecten tellen, een model voor Alpha, Beta en Gamma beoordelen en de telfout in de tijd vergelijken. De oefeningen bewaren de voortgang in uw sessie en maken geen trainingstaken aan. U kunt Engels, Frans, Nederlands of Duits kiezen.
 
+Kies in de eerste oefening 50% en werk de detecties bij. Bekijk welke symbolen een kader hebben. Open **Precisie en sensitiviteit vergelijken** en herhaal de oefening met 60%. Welke detectie verdwijnt? De precisie geeft aan welk deel van de detecties juist is. De sensitiviteit geeft aan welk deel van de geannoteerde objecten is gedetecteerd.
+
 Onder **Validatiegeschiedenis** ziet de modeleigenaar de beoordelingen, quarantaineredenen en JSON-LD-kaarten. Bij een ander modelprofiel, ziekenhuis, apparaat of andere beleidshash begint een nieuwe vergelijkingsreeks. In CI meet een afzonderlijke telbenchmark de prestaties op een vaste synthetische dataset, met een vast checkpoint en protocol. De historische meetwaarden en doorlooptijden blijven bewaard. [Telbenchmark](benchmark.md)
 
 Elke meting verwijst naar de JSON-LD-kaart van de run. **Kandidaat min referentie** vergelijkt twee meetwaarden uit dezelfde beoordeling. **Kandidaat min vorige kandidaat** verwijst naar de voorafgaande run met een kandidaatwaarde in dezelfde reeks. De aanmaaktijd van de taak bepaalt de volgorde. Bij gelijke tijdstippen bepaalt de taak-ID de volgorde. Een ontbrekende meting verschijnt als niet beschikbaar. Een ontbrekende of ongeldige beleidshash sluit een meting uit van historische vergelijkingen. Verschillen staan in de oorspronkelijke eenheid. Een stijging van de Dice-score van 0,80 naar 0,85 bedraagt bijvoorbeeld 0,05.
@@ -123,3 +125,17 @@ Voor beeldclassificatie accepteert de synthetische timm-benchmark `--explain-cas
 Het lokale bestand `roi.png` toont het geschaalde masker waarmee de score is berekend. De witte pixels behoren tot de regio. `roi.foreground_pixels` geeft de oppervlakte in pixels. `source_window` situeert de tegel in het oorspronkelijke beeldvlak. De rechthoeken van de kaart gebruiken de pixels van de modelinvoer. Gebruik bij classificatie `--explain-grid` en `--explain-baseline`. Controleer bij vergelijking van vervangingswaarden of `input_tensor.sha256`, `model_state_sha256` en de klasse `target` overeenkomen. `evaluation_contrast` beschrijft de transformatie van het beeldveld. Vergelijk bij segmentatie ook de hashes van het checkpoint en het masker.
 
 [Versleutelde aggregatie en sleutelbeheer door drie ziekenhuizen](secure-aggregation.md).
+
+## Twee reeksen binaire maskers lokaal vergelijken
+
+Maak in `imaging/` het bestand `pairs.json` met één rij per apart gehouden beeld of volume. Gebruik per patiënt hetzelfde lokale pseudoniem, één referentiemasker en twee voorspellingen op hetzelfde raster, met waarden 0/1 of 0/255. Vervang de voorbeeldnamen door lokale bestanden.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Elke patiënt telt binnen elke groep even zwaar mee. Een positief verschil in Dice bij aanwezige doelstructuren is gunstig voor het kandidaatmodel. Als het aandeel gevallen met een leeg referentiemasker en toch een voorspelling toeneemt, scoort het oorspronkelijke model beter. Ontbrekende schattingen krijgen de waarde `null`. Bij kleine steekproeven kan het verkennende gepaarde bootstrapinterval onbetrouwbaar zijn. Bewaar het verslag lokaal. De analyse verandert de vrijgavebeslissing niet. [Methode en beperkingen (Frans)](../plans/validation-scientifique.fr.md)

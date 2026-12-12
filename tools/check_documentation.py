@@ -1,5 +1,6 @@
 """Verify topic parity, language navigation, diagrams and local links in the workshop guides."""
 
+import json
 import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -14,8 +15,16 @@ def folder(language):
     return DOCS if language == "en" else DOCS / language
 
 
+def study_counts():
+    registry = DOCS.parent / "imaging" / "evidence" / "study-cards.json"
+    papers = json.loads(registry.read_text(encoding="utf-8"))
+    models = [tuple(study["model"]) for paper in papers for study in paper["studies"]]
+    return [len(models), len(set(models)), len({p["id"] for p in papers if p["studies"]})]
+
+
 def check():
     topics = {p.name for p in DOCS.glob("*.md")}
+    expected = study_counts()
     problems = []
     for language in LANGUAGES:
         root = folder(language)
@@ -25,6 +34,13 @@ def check():
         for name in sorted(names & topics):
             path = root / name
             source = path.read_text(encoding="utf-8")
+            if name == "verification.md":
+                rows = [s for s in source.splitlines() if "/evidence/study-cards.json)" in s]
+                if (
+                    len(rows) != 1
+                    or list(map(int, re.findall(r"\*\*(\d+)\*\*", rows[0]))) != expected
+                ):
+                    problems.append(f"{path}: expected cards, models and publications {expected}")
             english = (DOCS / name).read_text(encoding="utf-8")
             if source.count("```mermaid") != english.count("```mermaid") or source.count("```") % 2:
                 problems.append(f"{path}: missing diagram or unclosed code block")

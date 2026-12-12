@@ -4,6 +4,8 @@
 
 Sign in and open **Practice workshop** from the institution header. Any member can adjust a detector threshold, count missed objects, compare a model’s results at Alpha, Beta and Gamma, and track counting errors over time. Progress is saved in the session. These exercises use synthetic data and do not start a training job. Choose English, French, Dutch or German in the language selector.
 
+In the first exercise, select 50% and update the detections. Look at which symbols have a frame. Open **Compare precision and recall**, then try 60%. Which detection disappears? The first fraction counts correct detections among all detections. The second counts detected objects among all annotated objects.
+
 **Validation history** in the imaging workshop shows a model owner's reviews, quarantine reasons and JSON-LD cards. A change in model profile, hospital, device or policy digest starts a different comparison series. The counting benchmark separately measures a pinned synthetic dataset, checkpoint and protocol in CI, with stored historical metrics and execution times. [Counting benchmark](benchmark.md)
 
 Each measurement links to its run’s JSON-LD card. **Candidate minus reference** compares two measurements in the same review. **Candidate minus previous candidate** links to the preceding run with a candidate value in the same series. Runs are ordered by job creation time, then by job identifier if timestamps match. A missing measurement is shown as unavailable. A missing or invalid policy digest excludes a measurement from historical comparisons. Differences retain their sign and use the metric’s original units. For example, a Dice increase from 0.80 to 0.85 is 0.05.
@@ -113,3 +115,17 @@ For whole-image classification, the synthetic timm benchmark accepts `--explain-
 The local file `roi.png` shows the resized mask used for scoring, with included pixels in white. `roi.foreground_pixels` gives its area in pixels. `source_window` locates the tile on the source plane. Map rectangles use model input pixels. For classification use `--explain-grid` and `--explain-baseline`. When comparing replacements, check that `input_tensor.sha256`, `model_state_sha256` and the `target` class match. `evaluation_contrast` describes the field transformation. For segmentation also match the checkpoint and mask fingerprints.
 
 [Three-hospital encrypted aggregation and key custody](secure-aggregation.md).
+
+## Compare two sets of binary masks locally
+
+From `imaging/`, prepare `pairs.json` with one row per held-out image or volume. Use a consistent local pseudonym, one annotation and two predictions on the same grid, encoded as 0/1 or 0/255. The example shows the file layout. Replace these names with local files.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Each patient contributes equally within each group. A positive change in Dice on annotated targets favours the candidate. A positive change in the fraction of empty-reference cases with any predicted foreground favours the baseline. An unavailable estimate is `null`. The exploratory paired bootstrap interval can be unreliable in small samples. Keep the report on site. This analysis does not affect release decisions. [Method and limitations (French)](plans/validation-scientifique.fr.md)

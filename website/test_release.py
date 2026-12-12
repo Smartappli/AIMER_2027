@@ -540,6 +540,57 @@ class ReleaseTests(HospitalFixtures):
                 self.assertEqual(job.state, expected)
                 self.assertEqual(job.review, {} if expected == ImagingJob.State.REVIEW else report)
 
+    def test_detection_exercise_explains_equal_counts_and_undefined_rates(self):
+        self.alpha.add_user(self.member)
+        browser = self.login(self.member, "alpha.localhost")
+        path = "/workshop/demo/"
+        for language, title, warning in (
+            (
+                "en",
+                "Compare precision and recall",
+                "The totals agree. A false detection offsets a missed object.",
+            ),
+            (
+                "fr",
+                "Comparer la précision et le rappel",
+                "Les totaux coïncident. Une fausse détection compense un objet manqué.",
+            ),
+            (
+                "nl",
+                "Precisie en sensitiviteit vergelijken",
+                "De aantallen zijn gelijk. Een foutieve detectie compenseert een gemist object.",
+            ),
+            (
+                "de",
+                "Präzision und Sensitivität vergleichen",
+                "Die Summen stimmen überein. Ein Fehlalarm gleicht ein übersehenes Objekt aus.",
+            ),
+        ):
+            browser.post("/language/", {"language": language})
+            page = browser.post(path, {"threshold": "50"})
+            self.assertContains(page, title)
+            self.assertContains(page, warning)
+            self.assertContains(page, "<dd>3/4 (75 %)</dd>", count=2)
+            self.assertEqual(page.context["stage"], 0)
+        for threshold, precision, recall in (
+            ("35", "4/5 (80 %)", "4/4 (100 %)"),
+            ("60", "3/3 (100 %)", "3/4 (75 %)"),
+            ("80", "2/2 (100 %)", "2/4 (50 %)"),
+        ):
+            page = browser.post(path, {"threshold": threshold})
+            self.assertFalse(page.context["compensating_errors"])
+            self.assertContains(page, f"<dd>{precision}</dd>")
+            self.assertContains(page, f"<dd>{recall}</dd>")
+        browser.post("/language/", {"language": "en"})
+        with patch("website.learning.FIELD", ((1, 1, 10, True),)):
+            page = browser.get(path)
+            self.assertContains(page, "<dd>Not available</dd>", count=1)
+            self.assertContains(page, "<dd>0/1 (0 %)</dd>")
+        with patch("website.learning.FIELD", ((1, 1, 90, False),)):
+            page = browser.get(path)
+            self.assertContains(page, "<dd>Not available</dd>", count=1)
+            self.assertContains(page, "<dd>0/1 (0 %)</dd>")
+
     def test_four_languages_and_exercise_progress_is_separate_from_real_jobs(self):
         self.alpha.add_user(self.member)
         browser = self.login(self.member, "alpha.localhost")

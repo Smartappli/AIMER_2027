@@ -120,6 +120,9 @@ main .quiet { color: var(--ink); border-color: var(--muted); }
 @media (max-width: 42rem) {
     .members-layout, .summary { grid-template-columns: minmax(0, 1fr); }
     main > table :is(th, td), .practice table:not(.phantom) :is(th, td) { overflow-wrap: anywhere; }
+    .phantom { width: min(100%, 24rem); table-layout: fixed; }
+    .phantom td { min-width: 0; padding-inline: 0; }
+    .phantom td > [aria-hidden] { display: block; }
     .summary > div, .summary > div:first-child { padding: .35rem 0; border: none; }
     .account { flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
     .account span { overflow-wrap: anywhere; }

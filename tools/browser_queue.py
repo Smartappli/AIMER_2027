@@ -167,6 +167,29 @@ class WorkshopBrowserTests(TransactionTestCase):
             )
             await page.keyboard.press("Tab")
             await expect(region).not_to_be_focused()
+            await page.goto(f"http://alpha.localhost:{port}/workshop/demo/")
+            await page.locator("select[name=threshold]").select_option("50")
+            await page.get_by_role("button", name="Actualiser les détections").click()
+            await page.get_by_text("Comparer la précision et le rappel").focus()
+            await page.keyboard.press("Enter")
+            rates = page.locator(".practice dd")
+            await expect(rates.first).to_be_visible()
+            await expect(rates).to_have_text(["3/4 (75 %)", "3/4 (75 %)"])
+            await expect(page.get_by_text("Les totaux coïncident.")).to_be_visible()
+            grid = page.locator(".practice .phantom")
+            self.assertTrue(
+                await grid.evaluate("""table => {
+                    const panel = table.parentElement;
+                    const style = getComputedStyle(panel);
+                    const available = panel.clientWidth - parseFloat(style.paddingLeft)
+                        - parseFloat(style.paddingRight);
+                    return table.offsetWidth <= Math.ceil(available)
+                        && [...table.querySelectorAll("td")].every(td => td.scrollWidth <= td.clientWidth);
+                }""")
+            )
+            self.assertTrue(
+                await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            )
 
     async def check_refresh_recovery(self, context, port):
         tenant = await Client.objects.aget(schema_name="alpha")

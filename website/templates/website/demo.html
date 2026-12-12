@@ -25,6 +25,16 @@
                 <button type="submit">{% translate "Update detections" %}</button>
             </form>
             <p>{% translate "Annotated objects" %} {{ truth }} · {% translate "Detections" %} {{ detections }} · {% translate "False positives" %} {{ false }}</p>
+            <details>
+                <summary>{% translate "Compare precision and recall" %}</summary>
+                <dl>
+                    <dt>{% translate "Precision · How many detections match an annotated object?" %}</dt>
+                    <dd>{% if precision is None %}{% translate "Not available" %}{% else %}{{ matched }}/{{ detections }} ({{ precision|floatformat:"0" }} %){% endif %}</dd>
+                    <dt>{% translate "Recall · How many annotated objects were detected?" %}</dt>
+                    <dd>{% if recall is None %}{% translate "Not available" %}{% else %}{{ matched }}/{{ truth }} ({{ recall|floatformat:"0" }} %){% endif %}</dd>
+                </dl>
+                {% if compensating_errors %}<p>{% translate "The totals agree. A false detection offsets a missed object." %}</p>{% endif %}
+            </details>
             <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="step" value="count"><input type="hidden" name="threshold" value="{{ threshold }}">
                 <label>{% translate "How many annotated objects were missed?" %}<input type="number" min="0" max="4" name="answer" required></label>
                 <button type="submit">{% translate "Check answer" %}</button>

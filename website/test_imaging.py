@@ -1123,12 +1123,12 @@ class WorkshopTests(HospitalFixtures):
                 (
                     b"{}",
                     {**private_fields, "intent": "inspect"},
-                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                    "Choose a valid version 1, 2 or 3 aggregate JSON profile",
                 ),
                 (
                     b'{"unknown":"draft value"}',
                     private_fields,
-                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                    "Choose a valid version 1, 2 or 3 aggregate JSON profile",
                 ),
             ):
                 with self.subTest(message=message):
@@ -1258,6 +1258,36 @@ class WorkshopTests(HospitalFixtures):
             result = post_profile()
             self.assertContains(result, "Training / Test · Not available")
             self.assertNotContains(result, "No shared pseudonym")
+            self.assertContains(result, "Files were not compared")
+            file_overlaps = {"train_test": 1}
+            report.update(version=3, file_overlaps=file_overlaps)
+            copied = post_profile()
+            self.assertContains(copied, "Training / Test · Not available")
+            self.assertContains(copied, "Training / Test · 1")
+            self.assertContains(copied, "Check the copies locally")
+            for language, warning in (
+                ("fr", "Vérifiez les copies sur place"),
+                ("nl", "Controleer de kopieën lokaal"),
+                ("de", "Prüfen Sie die Kopien vor Ort"),
+            ):
+                with self.subTest(language=language):
+                    page = member.post(
+                        "/modeles/",
+                        {
+                            "intent": "inspect",
+                            "goal": "segmentation",
+                            "profile": SimpleUploadedFile(
+                                "summary.json", json.dumps(report).encode()
+                            ),
+                        },
+                        HTTP_ACCEPT_LANGUAGE=language,
+                    )
+                    self.assertContains(page, warning)
+            file_overlaps["train_test"] = 0
+            self.assertContains(post_profile(), "No exact copies found")
+            file_overlaps["train_test"] = True
+            self.assertEqual(post_profile().status_code, 400)
+            file_overlaps["train_test"] = 0
             report["patient"] = "private identifier"
             self.assertEqual(post_profile().status_code, 400)
         expected = {
@@ -1267,7 +1297,7 @@ class WorkshopTests(HospitalFixtures):
             "annotations": "masks",
             "data_status": "ready",
         }
-        self.assertEqual(sent, [expected, expected, expected])
+        self.assertEqual(sent, [expected] * 5)
 
     def test_pdf_gateway_failures_and_invalid_profile_cannot_start_a_search(self):
         member = self.login(self.alice, self.alpha_domain.domain)

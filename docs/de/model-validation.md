@@ -4,7 +4,9 @@
 
 [English](../model-validation.md) · [Français](../fr/model-validation.md) · [Nederlands](../nl/model-validation.md) · **Deutsch**
 
-Öffnen Sie nach der Anmeldung den Übungsbereich in der Kopfzeile Ihrer Einrichtung. Alle Mitglieder können an synthetischen Daten die Konfidenzschwelle eines Detektors verändern, übersehene Objekte zählen, ein Modell an den Standorten Alpha, Beta und Gamma bewerten und Zählfehler im Zeitverlauf vergleichen. Der Fortschritt wird in der Sitzung gespeichert. Die Übungen starten keine Trainingsaufträge. Sie stehen auf Deutsch, Englisch, Französisch und Niederländisch zur Verfügung.
+Öffnen Sie nach der Anmeldung den **Übungsworkshop** in der Kopfzeile Ihrer Einrichtung. Alle Mitglieder können an synthetischen Daten die Konfidenzschwelle eines Detektors verändern, übersehene Objekte zählen, ein Modell an den Standorten Alpha, Beta und Gamma bewerten und Zählfehler im Zeitverlauf vergleichen. Der Fortschritt wird in der Sitzung gespeichert. Die Übungen starten keine Trainingsaufträge. Sie stehen auf Deutsch, Englisch, Französisch und Niederländisch zur Verfügung.
+
+Wählen Sie in der ersten Übung 50 % und aktualisieren Sie die Erkennungen. Welche Symbole sind umrahmt? Öffnen Sie **Präzision und Sensitivität vergleichen** und wiederholen Sie den Versuch mit 60 %. Welcher Treffer entfällt? Die Präzision gibt an, welcher Anteil der Treffer korrekt ist. Die Sensitivität zeigt, welcher Anteil der markierten Objekte erkannt wurde.
 
 Im Workshop für Bildgebung finden Eigentümer unter **Validierungshistorie** die Bewertungen ihrer Modelle, Gründe für eine Quarantäne und JSON-LD-Modellkarten. Ändert sich Modellprofil, Klinik, Gerät oder Prüfrichtlinie, beginnt eine neue Vergleichsreihe. Der Zählbenchmark prüft in der CI einen festgelegten synthetischen Datensatz, Checkpoint und Ablauf und speichert Kennzahlen und Laufzeiten im Zeitverlauf. [Benchmark zur Objektzählung](benchmark.md)
 
@@ -123,3 +125,17 @@ Für die Klassifizierung als Ganzes akzeptiert der synthetische timm Referenzwer
 Die lokale Datei `roi.png` zeigt die für die Bewertung verwendete skalierte Maske. Weiße Pixel gehören zur Region. `roi.foreground_pixels` gibt deren Fläche in Pixeln an. `source_window` verortet die Kachel in der ursprünglichen Bildebene. Die Kartenrechtecke verwenden die Pixel der Modelleingabe. Für die Klassifikation stehen `--explain-grid` und `--explain-baseline` zur Verfügung. Beim Vergleich zweier Ersatzwerte müssen `input_tensor.sha256`, `model_state_sha256` und die Klasse `target` übereinstimmen. `evaluation_contrast` beschreibt die Transformation des Bildfelds. Bei der Segmentierung vergleichen Sie auch die Prüfsummen von Checkpoint und Maske.
 
 [Verschlüsselte Aggregation und Schlüsselverwaltung durch drei Kliniken](secure-aggregation.md).
+
+## Zwei Reihen binärer Masken lokal vergleichen
+
+Legen Sie unter `imaging/` eine Datei `pairs.json` mit einem Eintrag pro zurückgehaltenem Bild oder Volumen an. Verwenden Sie pro Person dasselbe lokale Pseudonym, eine Referenzmaske und zwei Vorhersagen im selben Raster mit den Werten 0/1 oder 0/255. Ersetzen Sie die Beispieldateien durch lokale Dateien.
+
+```json
+{"cases":[{"patient":"P1","image":"a.png","mask":"label.png","baseline":"first.png","candidate":"second.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
+```
+
+Jede Person hat innerhalb einer Gruppe das gleiche Gewicht. Ein positiver Dice-Unterschied bei vorhandener Zielstruktur spricht für den Kandidaten. Steigt bei leeren Referenzmasken der Anteil der Fälle mit vorhergesagtem Vordergrund, schneidet das Ausgangsmodell besser ab. Fehlende Schätzungen erscheinen als `null`. Bei kleinen Stichproben kann das explorative gepaarte Bootstrap-Intervall unzuverlässig sein. Bewahren Sie den Bericht vor Ort auf. Die Freigabeentscheidung bleibt unverändert. [Methode und Grenzen (Französisch)](../plans/validation-scientifique.fr.md)
