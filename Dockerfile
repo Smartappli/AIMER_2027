@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 FROM python:3.15.3-slim-trixie AS pqc
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build gcc libc6-dev libssl-dev && rm -rf /var/lib/apt/lists/*
 COPY tools/build_liboqs.sh /build.sh
