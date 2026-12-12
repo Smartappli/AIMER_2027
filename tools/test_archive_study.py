@@ -96,7 +96,7 @@ class ArchiveStudyTests(unittest.TestCase):
         )
         original["recovery"]["revoke_v1"]["outcome"] = "revoked"
         substitute["recovery"]["revoke_v1"]["outcome"] = "exact"
-        with self.assertRaisesRegex(ValueError, "Required object.*not restored"):
+        with self.assertRaisesRegex(ValueError, "disagrees with final version"):
             aggregate([report])
 
     def test_inventory_must_match_the_authenticated_key_version(self):

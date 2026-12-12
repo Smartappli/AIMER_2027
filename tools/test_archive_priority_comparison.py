@@ -88,10 +88,46 @@ class ArchivePriorityComparisonTests(unittest.TestCase):
             if row["strategy"] == "budgeted" and row["key"] in self.required.values()
         ]
         required_rows[0]["recovery"]["revoke_v1"]["outcome"] = "revoked"
-        with self.assertRaisesRegex(ValueError, "not restored"):
+        with self.assertRaisesRegex(ValueError, "disagrees with final version"):
             compare(self.unconstrained, altered)
         required_rows[0]["recovery"]["revoke_v1"]["outcome"] = "exact"
         required_rows[0]["migration"]["bytes_written"] += 1
         required_rows[1]["migration"]["bytes_written"] -= 1
         with self.assertRaisesRegex(ValueError, "measured rewrite cost disagree"):
             compare(self.unconstrained, altered)
+
+    def test_rejects_measurements_exchanged_between_equal_size_records(self):
+        with TemporaryDirectory() as directory:
+            corpus = Path(directory) / "corpus"
+            manifest = json.loads(build_cohort(corpus, replicates=2).read_text(encoding="utf-8"))
+            twins = sorted(
+                (r for r in manifest["records"] if r["version"] == "v1" and r["size"] == 4096),
+                key=lambda r: r["key"],
+            )
+            # This budget buys exactly one of the two cheapest records in each generation.
+            budget = 2 * (corpus / twins[0]["file"]).stat().st_size
+            required = [twins[0]["key"]]
+            unconstrained = run_study(corpus, budget)
+            named = run_study(corpus, budget, required_ids=required)
+        comparison = compare(unconstrained, named)
+        self.assertEqual(
+            comparison["policies"]["unconstrained"]["required_ids_restored_in_both"], required
+        )
+        budgeted = {r["key"]: r for r in unconstrained["rows"] if r["strategy"] == "budgeted"}
+        first, second = [budgeted[twin["key"]] for twin in twins]
+        self.assertEqual((first["final_version"], second["final_version"]), ("v3", "v1"))
+        for field in ("migration", "recovery"):
+            first[field], second[field] = second[field], first[field]
+        with self.assertRaisesRegex(ValueError, "measured rewrite cost disagree"):
+            compare(unconstrained, named)
+
+    def test_rejects_unexpected_final_key_generation(self):
+        altered = deepcopy(self.named)
+        row = next(r for r in altered["rows"] if r["strategy"] == "budgeted")
+        for final in ("v2" if row["version"] == "v1" else "v1", "unregistered"):
+            with (
+                self.subTest(final=final),
+                self.assertRaisesRegex(ValueError, "Unexpected rotation"),
+            ):
+                row["final_version"] = final
+                compare(self.unconstrained, altered)

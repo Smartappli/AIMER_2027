@@ -13,7 +13,13 @@ else:
     from archive_budget import normalize_required_ids
 
 STRATEGIES = ("retain", "selective", "budgeted", "full")
-SCENARIOS = ("baseline", "revoke_v1", "revoke_v2", "revoke_v1_v2")
+REVOKED_GENERATIONS = {
+    "baseline": (),
+    "revoke_v1": ("v1",),
+    "revoke_v2": ("v2",),
+    "revoke_v1_v2": ("v1", "v2"),
+}
+SCENARIOS = tuple(REVOKED_GENERATIONS)
 SINGLE_REVOCATIONS = ("revoke_v1", "revoke_v2")
 COUNTERS = (
     "get_public_key",
@@ -101,11 +107,27 @@ def observations(report):
             or set(row["recovery"]) != set(SCENARIOS)
         ):
             raise ValueError(f"Inconsistent study pair for {key} and {strategy}")
+        source, final = item["version"], row["final_version"]
+        if source not in ("v1", "v2") or final not in (source, "v3"):
+            raise ValueError(
+                f"Unexpected rotation from {source!r} to final version {final!r} for {key}"
+            )
+        expected_write = item["bytes_read"] if final != source else 0
+        if row["migration"]["bytes_written"] != expected_write:
+            raise ValueError(f"Final version and measured rewrite cost disagree for {key}")
         pairs[key, strategy] = row["order"]
-        identity = (item, strategy, row["order"], row["final_version"])
+        identity = (item, strategy, row["order"], final)
         add(*identity, "migration", row["migration"])
-        for scenario in SCENARIOS:
-            add(*identity, scenario, row["recovery"][scenario])
+        for scenario, revoked in REVOKED_GENERATIONS.items():
+            measurement = row["recovery"][scenario]
+            expected_outcome = "revoked" if final in revoked else "exact"
+            outcome = measurement.get("outcome")
+            if outcome != expected_outcome:
+                raise ValueError(
+                    f"Recovery in {scenario} disagrees with final version {final!r} for {key}: "
+                    f"expected {expected_outcome!r}, recorded {outcome!r}"
+                )
+            add(*identity, scenario, measurement)
     expected_orders = set(range(1, len(STRATEGIES) + 1))
     for key in inventory:
         if {pairs.get((key, name)) for name in STRATEGIES} != expected_orders:

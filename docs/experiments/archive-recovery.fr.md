@@ -71,6 +71,8 @@ L’analyse `python -m tools.archive_study_summary passage1.json passage2.json p
 
 Le champ `single_revocation_frontier` fournit le budget minimal calculé pour chaque nombre de dossiers qu’on veut garantir. L’analyse reconstruit ces seuils à partir des tailles réellement lues lors de l’inventaire et confronte le point choisi aux lectures et écritures observées. Les autres points décrivent des garanties calculées sous les mêmes hypothèses. Le plafond s’applique au quatrième bras. Le rescellement intégral fournit un point de comparaison dont le coût peut dépasser ce plafond.
 
+L’analyse vérifie aussi la génération de clé finale de chaque objet. Pour un dossier demeuré sous sa clé source, les octets réécrits doivent être nuls et le retrait de cette clé doit empêcher sa lecture. Pour un dossier passé à `v3`, la réécriture doit correspondre à sa taille et chaque lecture doit réussir. Cette vérification par dossier détecte un échange de mesures entre deux objets de même taille même si les totaux semblent cohérents. [Test d’échange entre deux dossiers](../../tools/test_archive_priority_comparison.py)
+
 ### Rejouer l’expérience complète
 
 Sur un hôte Linux équipé de Git et Docker, partir de la racine du dépôt. Le second argument du script est un nouveau répertoire de résultats situé hors des deux copies du code.

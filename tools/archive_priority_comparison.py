@@ -38,11 +38,6 @@ def measured_policy(report, required):
         for scenario in SINGLE_REVOCATIONS
     }
     common = set.intersection(*recovered.values())
-    for row in budgeted:
-        key = row["key"]
-        expected_write = inventory[key]["bytes_read"] if key in common else 0
-        if row["migration"]["bytes_written"] != expected_write:
-            raise ValueError(f"Recovery and measured rewrite cost disagree for {key}")
     policy = {
         "bytes_written": sum(row["migration"]["bytes_written"] for row in budgeted),
         "exact": {scenario: len(keys) for scenario, keys in recovered.items()},
