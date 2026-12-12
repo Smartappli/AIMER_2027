@@ -17,13 +17,18 @@ export function startLiveUpdates(update, initialDelay, nextDelay) {
     async function poll() {
         const request = new AbortController();
         activeRequest = request;
+        const deadline = window.setTimeout(() => request.abort(), 30_000);
         try {
             const updated = await update(request.signal);
             if (updated && !request.signal.aborted) showStatus("current", status.dataset.restored);
         } catch {
-            if (!request.signal.aborted) showStatus("interrupted", status.dataset.interrupted);
+            if (activeRequest === request) showStatus("interrupted", status.dataset.interrupted);
         } finally {
-            if (!request.signal.aborted) timer = window.setTimeout(poll, nextDelay());
+            window.clearTimeout(deadline);
+            if (activeRequest === request) {
+                activeRequest = null;
+                timer = window.setTimeout(poll, nextDelay());
+            }
         }
     }
 
@@ -33,6 +38,7 @@ export function startLiveUpdates(update, initialDelay, nextDelay) {
         if (paused) {
             window.clearTimeout(timer);
             activeRequest?.abort();
+            activeRequest = null;
             showStatus("paused", "");
         } else {
             void poll();

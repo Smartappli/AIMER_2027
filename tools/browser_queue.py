@@ -123,6 +123,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                         await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
+                                        await self.check_stalled_refresh(browser, context, port)
                                         await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
@@ -1034,6 +1035,52 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(guide).to_have_count(0)
         await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
+
+    async def check_stalled_refresh(self, browser, authenticated_context, port):
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        poll = f"{workshop}progress/?capacity=1"
+        requests = []
+
+        async def hold_alternate_requests(route):
+            requests.append(route)
+            if len(requests) % 2 == 0:
+                await route.continue_()
+
+        async with await browser.new_context(
+            storage_state=await authenticated_context.storage_state(), locale="fr"
+        ) as context:
+            page = await context.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:01:00Z")
+            await page.route(poll, hold_alternate_requests)
+            await page.goto(workshop)
+            status = page.locator("#refresh-status")
+            toggle = page.locator("#refresh-toggle")
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(1500)
+            await page.clock.fast_forward(29_999)
+            await expect(status).to_be_empty()
+            await page.clock.fast_forward(1)
+            await expect(status).to_have_text(await status.get_attribute("data-interrupted"))
+            await requests[0].fulfill(json={"jobs": []})
+            async with page.expect_response(poll):
+                await page.clock.fast_forward(3000)
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(3000)
+            await toggle.press("Enter")
+            paused_status = await status.text_content()
+            previous_jobs = await page.locator("#job-list").inner_text()
+            await requests[2].fulfill(json={"jobs": [{"task": "Stale result", "label": "Old"}]})
+            await page.clock.fast_forward(60_000)
+            self.assertEqual(len(requests), 3)
+            await expect(status).to_have_text(paused_status)
+            self.assertEqual(await page.locator("#job-list").inner_text(), previous_jobs)
+            async with page.expect_response(poll):
+                await toggle.press("Enter")
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+            self.assertEqual(len(requests), 4)
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"

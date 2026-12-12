@@ -22,3 +22,5 @@ Les deux écrans utilisent un module JavaScript commun. Chaque page dispose de s
 ## Complément relevé pendant la recette
 
 **Étape 5. Borner l’attente d’une lecture.** Les tests de l’étape 3 couvrent un serveur qui renvoie une erreur. La relecture du minuteur montre qu’une requête qui reste en attente empêche toute tentative suivante. Le projet retient une limite de 30 secondes pour ces lectures d’état. Le critère de recette est de conserver la dernière vue, de signaler l’interruption, puis de reprendre sur une réponse courante. Une pause volontaire doit toujours suspendre les tentatives.
+
+Le délai de 30 secondes est un choix de l’atelier. L’API du navigateur permet d’annuler une lecture et de vérifier à nouveau le signal avant le rendu. Le minuteur du délai est libéré à la fin de chaque tentative. [MDN, AbortController.abort](https://developer.mozilla.org/en-US/docs/Web/API/AbortController/abort) · [MDN, AbortSignal.throwIfAborted](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/throwIfAborted)
