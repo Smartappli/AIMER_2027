@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/native-platforms.md) · [Nederlands](nl/native-platforms.md) · [Deutsch](de/native-platforms.md)
 
-The **Native platforms** workflow runs a separate **Workshop on …** job on each GitHub-hosted runner below. Pushes and pull requests trigger the matrix. Under **Actions → Native platforms → Run workflow**, the optional `revision` input checks out the specified commit. Open the run for the commit you intend to merge.
+On each push and pull request, **Native platforms** runs the two Ubuntu jobs and the Windows job. **Native macOS (optional)** runs the four Mac jobs independently using the same test steps. A queue or failure on macOS leaves the other workflow free to finish. To reproduce a run, select the relevant workflow in **Actions → Run workflow** and enter the commit in the optional `revision` field.
 
 | Runner | Architecture | Browser and imaging coverage |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ uv run --locked python manage.py test --noinput
 uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
 ```
 
-In the PR’s **Checks** tab, open the exact **Workshop on …** job and its first failing step. A queued job is waiting for a runner. Dependabot’s merge script looks for all seven job names. Branch protection is configured separately in GitHub. [Workflow](../.github/workflows/platforms.yml) · [Dependabot check list](../tools/dependabot_merge.py) · [Verification and deployment status](verification.md)
+In the PR’s **Checks** tab, open the relevant **Workshop on …** job and its first failing step. GitHub requires Ubuntu x86-64 and Windows for `main`, along with the four CI and imaging checks. Dependabot also requires Ubuntu ARM64 and honors any additional checks required by GitHub. All four macOS results are advisory. [Workflow](../.github/workflows/platforms.yml) · [Optional macOS workflow](../.github/workflows/native-macos.yml) · [Dependabot check list](../tools/dependabot_merge.py) · [Verification and deployment status](verification.md)

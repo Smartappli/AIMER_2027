@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 FROM python:3.15.3-slim-trixie AS portal-runtime
 RUN --mount=type=bind,source=imaging/tools/check_debian_runtime.sh,target=/check-runtime.sh \
     apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \

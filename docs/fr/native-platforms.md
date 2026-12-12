@@ -2,7 +2,7 @@
 
 [English](../native-platforms.md) · **Français** · [Nederlands](../nl/native-platforms.md) · [Deutsch](../de/native-platforms.md)
 
-Le workflow **Native platforms** lance un job **Workshop on …** pour chacun des runners GitHub ci-dessous, à chaque push et à chaque pull request. Dans **Actions → Native platforms → Run workflow**, le champ facultatif `revision` permet de vérifier un commit précis. Ouvrez l’exécution qui correspond au commit à fusionner.
+À chaque push et à chaque pull request, **Native platforms** lance les deux jobs Ubuntu et le job Windows. **Native macOS (optional)** exécute les mêmes étapes sur les quatre Mac dans un workflow distinct. Une attente ou un échec sur macOS laisse les autres vérifications se terminer indépendamment. Pour reproduire un test, choisissez le workflow dans **Actions → Run workflow** et indiquez le commit dans le champ facultatif `revision`.
 
 | Runner | Architecture | Couverture du navigateur et de l’imagerie |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ uv run --locked python manage.py test --noinput
 uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
 ```
 
-Dans l’onglet **Checks** de la PR, ouvrez le job **Workshop on …** de la plateforme concernée, puis sa première étape en échec. Un job en file d’attente attend un runner. Le script de fusion de Dependabot vérifie les sept noms de jobs. Les règles de protection de branche se configurent séparément dans GitHub. [Workflow](../../.github/workflows/platforms.yml) · [Contrôles attendus par Dependabot](../../tools/dependabot_merge.py) · [État des vérifications et du déploiement](verification.md)
+Dans l’onglet **Checks** de la PR, ouvrez le job **Workshop on …** concerné, puis sa première étape en échec. Pour `main`, GitHub exige Ubuntu x86-64 et Windows ainsi que les quatre contrôles de CI et d’imagerie. Dependabot exige aussi Ubuntu ARM64 et respecte tout contrôle supplémentaire imposé par GitHub. Les quatre résultats macOS sont indicatifs. [Workflow](../../.github/workflows/platforms.yml) · [Workflow macOS facultatif](../../.github/workflows/native-macos.yml) · [Contrôles attendus par Dependabot](../../tools/dependabot_merge.py) · [État des vérifications et du déploiement](verification.md)

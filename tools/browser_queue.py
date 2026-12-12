@@ -18,6 +18,7 @@ from uuid import uuid4
 import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.contrib import admin
 from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TransactionTestCase, override_settings
@@ -102,8 +103,9 @@ class WorkshopBrowserTests(TransactionTestCase):
             application,
             port=port,
             interface=Interfaces.ASGINL,
-            static_path_route=["/static/website/avatars", "/static"],
+            static_path_route=["/static/admin", "/static/website/avatars", "/static"],
             static_path_mount=[
+                Path(admin.__file__).parent / "static" / "admin",
                 settings.BASE_DIR / "docs" / "avatars" / "assets",
                 settings.BASE_DIR / "website" / "static",
             ],
@@ -116,6 +118,12 @@ class WorkshopBrowserTests(TransactionTestCase):
                         channel=os.getenv("WORKSHOP_BROWSER_CHANNEL", "chrome") or None,
                         args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
                     ) as browser:
+                        async with await browser.new_page() as admin_login:
+                            await admin_login.goto(f"http://localhost:{port}/admin/login/")
+                            await expect(admin_login.locator("#login-form")).to_be_visible()
+                            await expect(admin_login.locator("html")).to_have_attribute(
+                                "data-theme", "auto"
+                            )
                         for site, language in (("alpha", "fr"), ("beta", "en"), ("gamma", "nl")):
                             with self.subTest(site=site, language=language):
                                 async with await browser.new_context(locale=language) as context:
@@ -152,7 +160,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             await page.keyboard.press("Tab")
             await expect(region).to_be_focused()
             await page.keyboard.press("ArrowRight")
-            await page.wait_for_function("document.activeElement.scrollLeft > 0")
+            await expect(region).not_to_have_js_property("scrollLeft", 0)
             self.assertTrue(
                 await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             )
@@ -539,6 +547,8 @@ class WorkshopBrowserTests(TransactionTestCase):
             recommend.assert_awaited_once()
 
     async def check_generation_retry(self, page, port):
+        response = await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        headers = {"Content-Security-Policy": response.headers["content-security-policy"]}
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
         card = next(iter(approved_cards().values()))
         references = [
@@ -597,7 +607,9 @@ class WorkshopBrowserTests(TransactionTestCase):
         initial = '<details id="private" open><summary>Private source</summary></details>' + initial
 
         async def open_results(route):
-            await route.fulfill(content_type="text/html; charset=utf-8", body=initial)
+            await route.fulfill(
+                content_type="text/html; charset=utf-8", headers=headers, body=initial
+            )
 
         async with await page.context.browser.new_page(java_script_enabled=False) as no_js:
             await no_js.route(url, open_results)
@@ -648,9 +660,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                     return original(fn, 0);
                 };
             }""")
-            await page.add_script_tag(
-                path=settings.BASE_DIR / "website/static/website/generation-retry.js"
-            )
+            await page.add_script_tag(url="/static/website/generation-retry.js")
             await expect(status).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
             await expect(export).to_be_focused()

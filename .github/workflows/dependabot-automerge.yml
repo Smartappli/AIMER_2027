@@ -33,7 +33,7 @@ jobs:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with: {version: "0.13.14", python-version: "3.15", enable-cache: false}
+        with: {version: "0.13.15", python-version: "3.15", enable-cache: false}
       - name: Merge the verified revision after the required checks pass
         id: merge
         env:
@@ -47,12 +47,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVISION: ${{ needs.merge.outputs.revision }}
     steps:
       - name: Run post-merge CI on the exact merge commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ needs.merge.outputs.revision }}
         run: |
           for workflow in ci.yml imaging.yml platforms.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main -f "revision=$REVISION"
           done
+      - name: Request the optional macOS checks on the same commit
+        continue-on-error: true
+        run: gh workflow run native-macos.yml --repo "$GITHUB_REPOSITORY" --ref main -f "revision=$REVISION"
