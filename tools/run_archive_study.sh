@@ -39,16 +39,32 @@ run_image() {
         --mount "type=bind,source=$output,target=/results" "$@"
 }
 
-run_image "$reader" python manage.py test tools.test_archive_budget tools.test_archive_study --noinput
+run_image "$reader" python manage.py test tools.test_archive_budget tools.test_archive_study \
+    tools.test_archive_priority_comparison --noinput
 run_image "$writer" python -m tools.archive_cohort /results/corpus
 reports=()
+named_reports=()
+required_options=()
+while IFS= read -r record; do
+    required_options+=(--require-record "$record")
+done < "$study/tools/fixtures/archive_required_records.txt"
+mkdir -- "$output/required-records"
 for repeat in 1 2 3 4 5; do
     report="/results/run-$repeat.json"
     run_image "$reader" python -m tools.archive_migration /results/corpus --output "$report"
     reports+=("$report")
+    named_report="/results/required-records/run-$repeat.json"
+    run_image "$reader" python -m tools.archive_migration /results/corpus \
+        "${required_options[@]}" --output "$named_report"
+    named_reports+=("$named_report")
 done
 run_image "$reader" python -m tools.archive_study_summary "${reports[@]}" \
     --csv /results/observations.csv > "$output/summary.json"
+run_image "$reader" python -m tools.archive_study_summary "${named_reports[@]}" \
+    --csv /results/required-records/observations.csv > "$output/required-records/summary.json"
+run_image "$reader" python -m tools.archive_priority_comparison "${reports[0]}" "${named_reports[0]}" \
+    > "$output/required-records/comparison.json"
 echo ARCHIVE_SUMMARY_START
 cat "$output/summary.json"
 echo ARCHIVE_SUMMARY_END
+cat "$output/required-records/comparison.json"

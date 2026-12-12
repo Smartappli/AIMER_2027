@@ -39,3 +39,15 @@ python -m tools.archive_migration corpus --budget-bytes 8728296 \
 Le rapport enregistre les identifiants retenus dans `required_ids`. Si leur coût dépasse le plafond, le calcul indique le nombre d’octets manquants et s’arrête avant la première rotation. Omettre l’option reproduit le calcul initial. L’analyse peut aussi relire les anciens rapports dépourvus de ce champ. Elle refuse de regrouper des répétitions qui imposent des dossiers différents.
 
 Dans le résumé, `required_rewrite_bytes` est le coût des seuls dossiers imposés. Le premier point de `single_revocation_frontier` commence à ce coût. Les lectures du bras sous budget sont contrôlées par identifiant après chaque retrait, de sorte qu’un autre dossier restitué ne peut compenser l’absence d’un dossier demandé. [Exécution](../../tools/archive_migration.py) · [Analyse](../../tools/archive_study_summary.py)
+
+## Reproduire la comparaison
+
+Le [script de l’étude](../../tools/run_archive_study.sh) produit un seul corpus avec le moteur historique. À chaque répétition, il exécute les deux configurations dans des processus distincts sur les mêmes fichiers chiffrés. Le répertoire de résultats contient les cinq rapports et les observations CSV de l’essai initial à sa racine, puis ceux des dossiers imposés dans `required-records/`. Chaque série de cinq rapports doit s’accorder sur les issues par objet et les compteurs avant la comparaison.
+
+Depuis la racine du dépôt, sur les résultats d’une exécution complète, la commande suivante restitue les identifiants désignés lisibles dans les deux scénarios, les décomptes de récupération et les octets écrits dans chaque configuration. [Analyse appariée](../../tools/archive_priority_comparison.py)
+
+```sh
+python -m tools.archive_priority_comparison \
+    ../aimer-archive-results/run-1.json \
+    ../aimer-archive-results/required-records/run-1.json
+```
