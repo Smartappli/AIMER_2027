@@ -38,7 +38,7 @@ id = "guide-links"
 name = "Workshop guides in four languages"
 language = "system"
 entry = "uv run --locked python tools/check_documentation.py"
-files = '^(docs/|tools/check_documentation\.py$)'
+files = '^(docs/|tools/check_documentation\.py$|imaging/evidence/study-cards\.json$)'
 pass_filenames = false
 
 [[repos.hooks]]

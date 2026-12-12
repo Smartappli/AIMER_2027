@@ -16,6 +16,8 @@
 
 ## Préparer une étude
 
+- [État des connaissances et priorités de l’atelier](../plans/validation-scientifique.fr.md). Suivez un cas de la préparation des données à l’interprétation du résultat.
+
 - [Vérifier le profil des images avant la recherche](../plans/profil-entree-catalogue.fr.md). Retrouvez le parcours d’import et d’interprétation du profil agrégé, ses références et ses critères de recette.
 - [Retrouver, citer et retirer une source privée](../plans/parcours-sources-privees.fr.md). Parcourez les priorités, les décisions techniques et les critères de vérification des bases documentaires.
 - [Consulter un compte rendu et réutiliser les résultats d’un vote](../plans/consulter-et-reutiliser-les-resultats.fr.md). Retrouvez les critères de vérification de la navigation, de la date des décisions et des moyennes exportées.
