@@ -1,0 +1,890 @@
+{
+  "implementation": "12c704563a03712754183a9a54dea7406f51ac91",
+  "protocol": {
+    "version": 1,
+    "scheme": "BGV",
+    "parameters": {
+      "ring_degree": 16384,
+      "slots": 16384,
+      "plaintext_modulus": 1125899904679937,
+      "max_level": 3,
+      "q_bit_lengths": [
+        56,
+        56,
+        56,
+        55
+      ],
+      "p_bit_lengths": [
+        56
+      ]
+    },
+    "packing": {
+      "coordinates": 1,
+      "max_coordinates": 536870912,
+      "chunks": 1
+    },
+    "wire_bytes": {
+      "fixed_point": 16,
+      "ciphertext": 1048584,
+      "decryption_share": 524296
+    },
+    "arithmetic": {
+      "sites": 3,
+      "max_abs_input": 32,
+      "scale": 1048576,
+      "max_weight_per_site": 1000000,
+      "max_total_weight": 3000000,
+      "max_abs_numerator": 100663296000000,
+      "centered_plaintext_limit": 562949952339968,
+      "max_rounding_error": 4.76837158203125e-07
+    }
+  },
+  "order_seed": 20261212,
+  "helper_sha256": "5b076c2db7faca25e9ef03c23b0e97092ee204f939ab79e1a20343b78efe175c",
+  "runtime": {
+    "python": "3.15.2",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "architecture": "x86_64"
+  },
+  "cases": [
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12393065400829073,
+        "encrypt": 0.09294242000032682,
+        "weighted_sum": 0.026357811999332625,
+        "decryption_shares": 0.10197403000347549,
+        "open": 0.02428489700105274
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.13291597399802413,
+        "encrypt": 0.0911332979958388,
+        "weighted_sum": 0.023960992999491282,
+        "decryption_shares": 0.10000106500956463,
+        "open": 0.02555295799538726
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12408689499716274,
+        "encrypt": 0.09774266799649922,
+        "weighted_sum": 0.02364423499966506,
+        "decryption_shares": 0.09429051900224295,
+        "open": 0.024435562998405658
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12253681699803565,
+        "encrypt": 0.09206114999687998,
+        "weighted_sum": 0.024019182004849426,
+        "decryption_shares": 0.09333136699569877,
+        "open": 0.025265045995183755
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.11835339300887426,
+        "encrypt": 0.13064961900090566,
+        "weighted_sum": 0.027766489001805894,
+        "decryption_shares": 0.1302751680050278,
+        "open": 0.02790893400378991
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12542648199450923,
+        "encrypt": 0.09520682499714894,
+        "weighted_sum": 0.024236312994617037,
+        "decryption_shares": 0.11055832500278484,
+        "open": 0.02766454900120152
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.13105852500302717,
+        "encrypt": 0.12329681599658215,
+        "weighted_sum": 0.036087974993279204,
+        "decryption_shares": 0.13000277800892945,
+        "open": 0.03401690300233895
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12358437999500893,
+        "encrypt": 0.09516566801175941,
+        "weighted_sum": 0.024963814998045564,
+        "decryption_shares": 0.09786113699374255,
+        "open": 0.023717112999293022
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.12776060799660627,
+        "encrypt": 0.1187414520099992,
+        "weighted_sum": 0.027601214998867363,
+        "decryption_shares": 0.14211320000322303,
+        "open": 0.028867136999906506
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.11982190499838907,
+        "encrypt": 0.11252031699405052,
+        "weighted_sum": 0.033922248003364075,
+        "decryption_shares": 0.12729305899847532,
+        "open": 0.029707077002967708
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12254837599903112,
+        "encrypt": 0.08859210899390746,
+        "weighted_sum": 0.02311712599475868,
+        "decryption_shares": 0.09825789000751683,
+        "open": 0.02364167400082806
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12056297899835045,
+        "encrypt": 0.0920819439998013,
+        "weighted_sum": 0.02901551700051641,
+        "decryption_shares": 0.09139720300299814,
+        "open": 0.02304849599750014
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12204257599660195,
+        "encrypt": 0.09165701500023715,
+        "weighted_sum": 0.02909744399948977,
+        "decryption_shares": 0.09818438700312981,
+        "open": 0.02557225000055041
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.12344187501003034,
+        "encrypt": 0.1166491920084809,
+        "weighted_sum": 0.029573498999525327,
+        "decryption_shares": 0.1296370290001505,
+        "open": 0.02815454700612463
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12543407701014075,
+        "encrypt": 0.08853542599536013,
+        "weighted_sum": 0.02666972800216172,
+        "decryption_shares": 0.09109609499864746,
+        "open": 0.024442446003376972
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12910660499619553,
+        "encrypt": 0.09170877600263339,
+        "weighted_sum": 0.023062339001626242,
+        "decryption_shares": 0.09263148299942259,
+        "open": 0.0286478830021224
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12959845399018377,
+        "encrypt": 0.11802978000196163,
+        "weighted_sum": 0.027328607000526972,
+        "decryption_shares": 0.09962199300935026,
+        "open": 0.02502203400217695
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.1211566470010439,
+        "encrypt": 0.09385248000035062,
+        "weighted_sum": 0.025093374999414664,
+        "decryption_shares": 0.09779130100650946,
+        "open": 0.02440752300026361
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.1172955199945136,
+        "encrypt": 0.09155449800164206,
+        "weighted_sum": 0.023058695005602203,
+        "decryption_shares": 0.09319681300257798,
+        "open": 0.024070447994745336
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.11936594999860972,
+        "encrypt": 0.11258665800414747,
+        "weighted_sum": 0.027927792994887568,
+        "decryption_shares": 0.1239472070010379,
+        "open": 0.029308965997188352
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.1182657030003611,
+        "encrypt": 0.11297780599852558,
+        "weighted_sum": 0.03105262200551806,
+        "decryption_shares": 0.12693079599557677,
+        "open": 0.029362690998823382
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12040578199957963,
+        "encrypt": 0.10429449899675092,
+        "weighted_sum": 0.02472146899526706,
+        "decryption_shares": 0.09518694700091146,
+        "open": 0.02605293800297659
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12365348399907816,
+        "encrypt": 0.09238323199679144,
+        "weighted_sum": 0.022868380998261273,
+        "decryption_shares": 0.10529558900452685,
+        "open": 0.029293694999068975
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16384,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16384,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131080,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12887768199288985,
+        "encrypt": 0.0921761920035351,
+        "weighted_sum": 0.026401073999295477,
+        "decryption_shares": 0.09153249399969354,
+        "open": 0.025246931007131934
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1,
+        2
+      ],
+      "effective_weights": [
+        3,
+        1,
+        2
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 201326592,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.13859338499605656,
+        "encrypt": 0.12421063099463936,
+        "weighted_sum": 0.028108252998208627,
+        "decryption_shares": 0.13563552399136825,
+        "open": 0.032868961003259756
+      },
+      "max_abs_policy_shift": 1.8436906977967886,
+      "repetition": 3
+    },
+    {
+      "coordinates": 16383,
+      "chunks": 1,
+      "sample_counts": [
+        1,
+        1,
+        1
+      ],
+      "effective_weights": [
+        1,
+        1,
+        1
+      ],
+      "verified_numerators": 16383,
+      "max_abs_verified_numerator": 100663296,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131072,
+        "ciphertext": 1048584,
+        "decryption_share": 524296
+      },
+      "phase_seconds": {
+        "collective_key": 0.12253823500213912,
+        "encrypt": 0.09096252699237084,
+        "weighted_sum": 0.02317699199920753,
+        "decryption_shares": 0.09692191798967542,
+        "open": 0.02681731299526291
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 2
+    },
+    {
+      "coordinates": 16385,
+      "chunks": 2,
+      "sample_counts": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "effective_weights": [
+        1000000,
+        1000000,
+        1000000
+      ],
+      "verified_numerators": 16385,
+      "max_abs_verified_numerator": 100663296000000,
+      "max_abs_mean_error_before_cast": 4.76837158203125e-07,
+      "measured_bytes_per_stream": {
+        "fixed_point": 131088,
+        "ciphertext": 2097160,
+        "decryption_share": 1048584
+      },
+      "phase_seconds": {
+        "collective_key": 0.12229286200454226,
+        "encrypt": 0.11429564400168601,
+        "weighted_sum": 0.02737194500514306,
+        "decryption_shares": 0.13384877600037726,
+        "open": 0.02971063800214324
+      },
+      "max_abs_policy_shift": 0.0,
+      "repetition": 1
+    }
+  ]
+}
