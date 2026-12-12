@@ -57,6 +57,8 @@ Kies **Instanties tellen** en upload de beelden. De worker verdeelt grote beelde
 
 In de wachtrij van het atelier en de deelnemerslijst van een studie verschijnt een bericht als het bijwerken wordt onderbroken. De laatst ontvangen gegevens blijven zichtbaar. Een tweede bericht bevestigt dat het bijwerken weer lukt. De toetsenbordfocus blijft op de resultaatkoppeling zolang het resultaat in de lijst staat.
 
+Kies **Automatisch bijwerken pauzeren** om de weergave vast te zetten terwijl de taken op de server doorlopen. **Automatisch bijwerken hervatten** vraagt meteen de actuele gegevens op. Als JavaScript uitstaat, herlaadt u de pagina voor nieuwe gegevens.
+
 Open **Taakgeschiedenis** om ook taken buiten de 50 meest recente terug te vinden. Filter op taaktype en status of voer de volledige UUID in. Elke rij toont het tijdstip van indiening. Voltooide taken hebben een link naar het resultaat. Kies **Validatieverslag lezen** bij een beoordeelde taak die is voltooid of in quarantaine staat om direct naar het besluit en de vastgelegde redenen te gaan. **Validatiekaart (JSON-LD)** opent de gestructureerde gegevens van dezelfde taak. De linkteksten geven binnen de taakrij aan waar elke link naartoe leidt. [WCAG 2.2, doel van de link in zijn context](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 De eigenaar kan op hetzelfde subdomein de voortgang volgen en het resultaat downloaden. De worker verlengt tijdens het rekenen de reservering van de taak. Verloopt de reservering, dan kan een worker een nieuwe poging starten met een nieuwe sleutel voor de uitvoer. Bij een gezamenlijke studie ziet elke eigenaar ook de voortgang bij de andere deelnemende instellingen.

@@ -47,6 +47,8 @@ For inference, choose **Instance counting** and upload images. The worker tiles 
 
 The workshop queue and study participant list show a message when updates are interrupted. The last data received stay visible. A second message confirms the next successful update. A focused result link keeps keyboard focus while the result is still listed.
 
+Choose **Pause automatic updates** to keep the current view while jobs continue on the server. **Resume automatic updates** retrieves the current state immediately. With JavaScript disabled, reload the page to see new data.
+
 Open **Job archive** to find earlier jobs, including those outside the 50 most recent. Filter by task and status or enter the full job UUID. Each row gives the submission time. Completed jobs link to their output. For a completed or quarantined job with a review, choose **Read validation report** to jump to its decision and recorded reasons in the portal. **Validation card (JSON-LD)** opens the structured data for the same job. The link labels distinguish the two destinations in the context of the job row. [WCAG 2.2, link purpose in context](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 The owner can follow progress and download a completed result from the workshop on the same subdomain. A worker renews its lease during calculation. After an expired lease the job can be claimed again with a fresh attempt and output key. In a cross-hospital study, each owner can also see the participating sites and their progress.

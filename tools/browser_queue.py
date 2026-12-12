@@ -179,6 +179,86 @@ class WorkshopBrowserTests(TransactionTestCase):
                 self.assertEqual(
                     await page.evaluate("window.refreshMessages"), [interrupted, restored]
                 )
+        await self.check_refresh_pause(context, workshop, study_url)
+
+    async def check_refresh_pause(self, context, workshop, study_url):
+        state = await context.storage_state()
+        async with await context.browser.new_context(
+            storage_state=state, locale="fr", java_script_enabled=False
+        ) as without_scripts:
+            page = await without_scripts.new_page()
+            for url in (workshop, study_url):
+                await page.goto(url)
+                await expect(page.locator("#refresh-toggle")).to_be_hidden()
+        async with await context.browser.new_context(storage_state=state, locale="fr") as isolated:
+            page = await isolated.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:00:10Z")
+            body_ready = asyncio.Event()
+            await page.expose_function("bodyReady", body_ready.set)
+            for url, endpoint, selector, method in (
+                (workshop, f"{workshop}progress/?capacity=1", "#compute-summary", "json"),
+                (study_url, study_url, "#study-progress", "text"),
+            ):
+                await page.goto(url)
+                snapshots = iter(("Première lecture", "Données courantes"))
+
+                async def snapshot(route):
+                    label = next(snapshots, "Lecture supplémentaire")
+                    if method == "json":
+                        await route.fulfill(
+                            json={"jobs": [], "capacity": {"summary": label, "devices": []}}
+                        )
+                    else:
+                        await route.fulfill(
+                            content_type="text/html", body=f'<div id="study-progress">{label}</div>'
+                        )
+
+                await page.route(endpoint, snapshot)
+                # Hold the first body after the transport has succeeded, so even aborting
+                # the fetch cannot make this late result disappear from the test.
+                body_ready.clear()
+                await page.evaluate(
+                    """method => {
+                    const fetch = window.fetch;
+                    window.refreshCount = 0;
+                    window.fetch = async (...args) => {
+                        const first = ++window.refreshCount === 1;
+                        const response = await fetch(...args);
+                        if (first) {
+                            const read = response[method].bind(response);
+                            response[method] = async () => {
+                                const value = await read();
+                                await new Promise(resolve => {
+                                    window.releaseBody = resolve;
+                                    window.bodyReady();
+                                });
+                                return value;
+                            };
+                        }
+                        return response;
+                    };
+                }""",
+                    method,
+                )
+                data = page.locator(selector)
+                initial = await data.inner_text()
+                toggle = page.locator("#refresh-toggle")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                await page.clock.fast_forward(6000)
+                await asyncio.wait_for(body_ready.wait(), timeout=8)
+                await toggle.press("Enter")
+                await expect(toggle).to_have_accessible_name("Reprendre l’actualisation")
+                await page.evaluate("window.releaseBody()")
+                await page.clock.fast_forward(60000)
+                self.assertEqual(await data.inner_text(), initial)
+                self.assertEqual(await page.evaluate("window.refreshCount"), 1)
+                await toggle.press("Enter")
+                await page.clock.run_for(1)
+                await expect(data).to_have_text("Données courantes")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                self.assertEqual(await page.evaluate("window.refreshCount"), 2)
+                await page.unroute(endpoint, snapshot)
 
     async def check_task_forms(self, browser, authenticated_context, port):
         async with await browser.new_context(

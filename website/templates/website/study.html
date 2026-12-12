@@ -15,7 +15,7 @@
     <div class="members-layout work-area">
         <section>
             <h2>{% translate "Participants" %}</h2>
-            {% include "website/refresh_status.html" %}
+            {% include "website/refresh_status.html" with targets="study-progress study-training" only %}
             <div id="study-progress" tabindex="-1">
             <ol class="roster">
                 {% for site in sites %}

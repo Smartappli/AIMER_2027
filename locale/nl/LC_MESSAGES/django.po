@@ -1800,3 +1800,9 @@ msgstr "Het bijwerken is onderbroken. De laatst ontvangen gegevens blijven zicht
 
 msgid "Actualisation rétablie. Les données affichées sont à jour."
 msgstr "Het bijwerken is hervat. De getoonde gegevens zijn weer actueel."
+
+msgid "Pause automatic updates"
+msgstr "Automatisch bijwerken pauzeren"
+
+msgid "Resume automatic updates"
+msgstr "Automatisch bijwerken hervatten"

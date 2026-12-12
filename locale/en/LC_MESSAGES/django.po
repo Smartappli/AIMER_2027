@@ -1800,3 +1800,9 @@ msgstr "Updates interrupted. The last data received are still displayed."
 
 msgid "Actualisation rétablie. Les données affichées sont à jour."
 msgstr "Updates restored. The displayed data are up to date."
+
+msgid "Pause automatic updates"
+msgstr "Pause automatic updates"
+
+msgid "Resume automatic updates"
+msgstr "Resume automatic updates"

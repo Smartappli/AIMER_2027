@@ -1800,3 +1800,9 @@ msgstr "Actualisation interrompue. Les dernières données reçues restent affic
 
 msgid "Actualisation rétablie. Les données affichées sont à jour."
 msgstr "Actualisation rétablie. Les données affichées sont à jour."
+
+msgid "Pause automatic updates"
+msgstr "Mettre l’actualisation en pause"
+
+msgid "Resume automatic updates"
+msgstr "Reprendre l’actualisation"

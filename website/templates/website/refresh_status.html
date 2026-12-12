@@ -1,2 +1,3 @@
 {% load i18n %}
+<button id="refresh-toggle" type="button" aria-controls="{{ targets }}" data-resume="{% translate 'Resume automatic updates' %}" hidden>{% translate "Pause automatic updates" %}</button>
 <p id="refresh-status" role="status" aria-atomic="true" data-interrupted="{% translate 'Actualisation interrompue. Les dernières données reçues restent affichées.' %}" data-restored="{% translate 'Actualisation rétablie. Les données affichées sont à jour.' %}"></p>

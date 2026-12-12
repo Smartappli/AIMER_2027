@@ -13,7 +13,7 @@
     <div class="members-layout work-area">
         <section>
             <h2>{% if request.tenant.parent_hospital_id %}{% translate "Traitements de l’équipe" %}{% else %}{% translate "Traitements de l’établissement" %}{% endif %}</h2>
-            {% include "website/refresh_status.html" %}
+            {% include "website/refresh_status.html" with targets="job-list compute-summary compute-devices" only %}
             <h3>{% translate "Compute capacity" %}</h3>
             <p id="compute-summary">{{ capacity.summary }}</p>
             <ul id="compute-devices" data-empty="{% translate 'Waiting for a worker report.' %}">
