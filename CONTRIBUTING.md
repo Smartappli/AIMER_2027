@@ -76,6 +76,8 @@ docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
   -e DJANGO_SETTINGS_MODULE=AIMER2027.settings aimer-portal:ci python -m tools.fixtures.legacy_record
 ```
 
+The paired archive study compares four migration policies on the same historical ciphertexts. It includes a verified inventory, a byte-budget planner, raw observations and a Linux reproduction script. [Protocol, results and commands](docs/experiments/archive-recovery.fr.md)
+
 ## Coverage
 
 Both the portal and imaging suites require at least **85% of executable lines and 85% of branches**, measured separately before rounding. For the portal, the threshold covers application code, migrations and Django entry points. Tests and the virtual environment are excluded. The badge in the README shows the required threshold. CI artifacts contain the measured values for each commit.

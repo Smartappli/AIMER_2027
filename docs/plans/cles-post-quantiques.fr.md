@@ -31,4 +31,6 @@ L’image finale a ouvert cette archive puis scellé et rouvert un nouveau dossi
 
 ## Portée de la protection
 
+Une expérience sur 24 archives synthétiques compare la conservation, le ciblage d’une génération de clés, le rescellement intégral et une allocation sous budget d’écriture. Les mesures distinguent dossiers restitués, octets réécrits et appels KMS. [Protocole, résultats et données](../experiments/archive-recovery.fr.md)
+
 Ces tests couvrent les objets médicaux stockés et leur relecture. Le protocole d’agrégation fédérée signe ses propres messages avec ML-DSA-65 et un contexte distinct. Les liaisons entre établissements utilisent la configuration TLS de leur déploiement. Une évaluation du transport hybride doit relever le groupe négocié par les deux extrémités, par exemple `X25519MLKEM768` pour TLS 1.3. Ce groupe est défini par la RFC 10024. [Signature des messages fédérés](../../imaging/secureagg/main.go) · [Configuration des transports](../fr/federation.md) · [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html)

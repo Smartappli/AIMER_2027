@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "manifest_sha256": "893f8b2084389115c9259e88465e03d9c0b9b7eaf6963dfbd8a7c99997dc0c0b",
+  "budget_bytes": 8728296,
+  "required_ids": [
+    "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+    "hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin",
+    "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin",
+    "hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin"
+  ],
+  "required_rewrite_bytes": 8409040,
+  "writer": {
+    "backend": "liboqs",
+    "backend_version": "0.16.0",
+    "envelope_sha256": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+    "record_keys_sha256": "8070cc3c3441bb6da8142a85a4a4addbcc72dcb1ee175a1e8eec42221d9a9e62"
+  },
+  "environment": {
+    "reader_revision": "9dd91ce04f33986a499c1627666988c8b4f0bbcc",
+    "reader_source_sha256": {
+      "archive_migration": "03150bbae07cc72de3d86e90db26b38b18c725d1d30b2981b68efc6acdaa7a22",
+      "archive_budget": "c396eca3599ef9ca4a263efb2f8e23ce3c5af752aead115e751ac30efe470950",
+      "archive_cohort": "27c82d4fb5807b6639328f6dbdbc28ff6f72788d550b077716359b2dc715fa8e",
+      "medical_kms": "a8b239256597e9e82c20ba1b4dbd988e85d3dfbab54907325aa92abf233e1d24",
+      "envelope": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+      "record_keys": "eb877ce9580c3e66e180513eb027b2205c652270b7031e2684d2ea64d6fc5968",
+      "medical_storage": "418ff955e3fa2a8f84189658a0da49ba5a23eb90a0dddc3530c9131fe36cb7e3",
+      "seal_medical_record": "9edaab55d334eb6d42f3bbdc00d341f9de58d400cfda3e29f016d426cd810855"
+    },
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "kms": "local fixture with real cryptographic operations",
+    "storage": "versioned in-memory object, conditional writes",
+    "audit": "no-op",
+    "clock": "perf_counter_ns"
+  },
+  "runs": 5,
+  "objects_per_run": 24,
+  "single_revocation_frontier": [
+    {
+      "guaranteed_objects": 14,
+      "minimum_bytes": 8409040
+    },
+    {
+      "guaranteed_objects": 15,
+      "minimum_bytes": 8427414
+    },
+    {
+      "guaranteed_objects": 16,
+      "minimum_bytes": 8445788
+    },
+    {
+      "guaranteed_objects": 17,
+      "minimum_bytes": 8464162
+    },
+    {
+      "guaranteed_objects": 18,
+      "minimum_bytes": 8482536
+    },
+    {
+      "guaranteed_objects": 19,
+      "minimum_bytes": 8623790
+    },
+    {
+      "guaranteed_objects": 20,
+      "minimum_bytes": 8765044
+    },
+    {
+      "guaranteed_objects": 21,
+      "minimum_bytes": 8906298
+    },
+    {
+      "guaranteed_objects": 22,
+      "minimum_bytes": 9047552
+    },
+    {
+      "guaranteed_objects": 23,
+      "minimum_bytes": 13252072
+    },
+    {
+      "guaranteed_objects": 24,
+      "minimum_bytes": 17456592
+    }
+  ],
+  "planning_elapsed_ns_by_run": [
+    78800,
+    146200,
+    99900,
+    64400,
+    77800
+  ],
+  "inventory": {
+    "counts_per_run": {
+      "get_public_key": 48,
+      "decapsulate": 24,
+      "sign": 0,
+      "version_checks": 0,
+      "object_gets": 24,
+      "object_puts": 0,
+      "bytes_read": 17456592,
+      "bytes_written": 0
+    },
+    "sum_object_elapsed_ns_by_run": [
+      81072200,
+      106761400,
+      82646700,
+      82368800,
+      81577600
+    ],
+    "median_sum_object_elapsed_ns": 82368800
+  },
+  "strategies": {
+    "retain": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 0,
+          "decapsulate": 0,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 0,
+          "object_puts": 0,
+          "bytes_read": 0,
+          "bytes_written": 0
+        },
+        "sum_object_elapsed_ns_by_run": [
+          5300,
+          4800,
+          5000,
+          6400,
+          5100
+        ],
+        "median_sum_object_elapsed_ns": 5100
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 0,
+          "n": 24,
+          "plaintext_bytes_restored": 0,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "selective": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 72,
+          "decapsulate": 24,
+          "sign": 12,
+          "version_checks": 12,
+          "object_gets": 12,
+          "object_puts": 12,
+          "bytes_read": 8728296,
+          "bytes_written": 8728296
+        },
+        "sum_object_elapsed_ns_by_run": [
+          112327300,
+          115497800,
+          112236300,
+          113732700,
+          110554100
+        ],
+        "median_sum_object_elapsed_ns": 112327300
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "budgeted": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 84,
+          "decapsulate": 28,
+          "sign": 14,
+          "version_checks": 14,
+          "object_gets": 14,
+          "object_puts": 14,
+          "bytes_read": 8623790,
+          "bytes_written": 8623790
+        },
+        "sum_object_elapsed_ns_by_run": [
+          112258500,
+          118017700,
+          120241700,
+          118900800,
+          112766300
+        ],
+        "median_sum_object_elapsed_ns": 118017700
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 19,
+          "n": 24,
+          "plaintext_bytes_restored": 12943462,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 19,
+          "n": 24,
+          "plaintext_bytes_restored": 12943462,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 14,
+          "n": 24,
+          "plaintext_bytes_restored": 8552516,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "full": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 144,
+          "decapsulate": 48,
+          "sign": 24,
+          "version_checks": 24,
+          "object_gets": 24,
+          "object_puts": 24,
+          "bytes_read": 17456592,
+          "bytes_written": 17456592
+        },
+        "sum_object_elapsed_ns_by_run": [
+          214687400,
+          222356100,
+          219094000,
+          222924500,
+          214233400
+        ],
+        "median_sum_object_elapsed_ns": 219094000
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    }
+  },
+  "paired_migration_full_minus_selective": [
+    {
+      "version": "v1",
+      "size": 4096,
+      "objects": 4,
+      "median_object_delta_ns": -993450.0
+    },
+    {
+      "version": "v1",
+      "size": 65536,
+      "objects": 4,
+      "median_object_delta_ns": 310050.0
+    },
+    {
+      "version": "v1",
+      "size": 2097169,
+      "objects": 4,
+      "median_object_delta_ns": -342250.0
+    },
+    {
+      "version": "v2",
+      "size": 4096,
+      "objects": 4,
+      "median_object_delta_ns": 3615600.0
+    },
+    {
+      "version": "v2",
+      "size": 65536,
+      "objects": 4,
+      "median_object_delta_ns": 3904650.0
+    },
+    {
+      "version": "v2",
+      "size": 2097169,
+      "objects": 4,
+      "median_object_delta_ns": 19029250.0
+    }
+  ]
+}

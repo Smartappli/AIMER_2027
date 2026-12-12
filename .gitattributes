@@ -1,9 +1,15 @@
 tools/build_liboqs.sh text eol=lf
+tools/run_archive_study.sh text eol=lf
+tools/fixtures/archive_required_records.txt text eol=lf
 imaging/tools/check_debian_runtime.sh text eol=lf
 install-hospital.command text eol=lf
 *.mesh binary
 *.webp binary
 tools/fixtures/medical-record-v1.aimer binary
+docs/experiments/archive-recovery/*.json text eol=lf
+docs/experiments/archive-recovery/observations.csv text eol=crlf
+docs/experiments/archive-recovery/required-records/*.json text eol=lf
+docs/experiments/archive-recovery/required-records/*.csv text eol=crlf
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
