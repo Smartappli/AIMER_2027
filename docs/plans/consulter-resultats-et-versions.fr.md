@@ -20,6 +20,10 @@ Quatre situations observées sur la base de développement `175c536` orientent c
 
 L’identifiant complet reste lisible et copiable dans le tableau. Sur un écran étroit, le propriétaire peut atteindre le tableau avec la touche Tab et le faire défiler horizontalement. Les filtres et la pagination gardent la largeur de la page. Le test Chrome exerce le formulaire en français avec JavaScript désactivé et contrôle la largeur du document à 320 pixels CSS. Le W3C illustre ce traitement des tableaux dans son explication du critère de redistribution du contenu. [WCAG 2.2, comprendre le critère 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
 
+## Actualisation du suivi d’une étude
+
+Quand une agrégation échoue, l’historique propose un formulaire de reprise. Django génère un nouveau masque pour le jeton CSRF à chaque rendu, y compris lorsque l’étude n’a pas évolué. Le portail actualise le jeton du formulaire sans remplacer le tableau pour ce seul changement. Le lecteur garde ainsi sa sélection de texte et sa position de défilement. Un changement de statut ou de contribution déclenche toujours la mise à jour du tableau. [Django, fonctionnement de la protection CSRF](https://docs.djangoproject.com/en/6.1/ref/csrf/#how-it-works)
+
 ## Reproduire les vérifications
 
 | Parcours | Situation vérifiée | Test du dépôt |
@@ -27,4 +31,5 @@ L’identifiant complet reste lisible et copiable dans le tableau. Sur un écran
 | Décision de diffusion | Trois votes pour la même règle bloquent le téléchargement. Le nombre de votes et le seuil restent consultables dans la fiche. | [Tests de diffusion](../../website/test_release.py) |
 | Archive | Parmi 52 traitements datés à l’identique, la deuxième page conserve les filtres et l’ordre. Le propriétaire retrouve aussi le dernier par UUID. | [Tests de l’archive](../../website/test_job_archive.py) et [parcours Chrome](../../tools/browser_queue.py) |
 | Étude fédérée | Le passage au tour suivant conserve les contributions du tour précédent. Les liens vers les fiches respectent l’établissement propriétaire. | [Tests des études](../../website/test_studies.py) |
+| Actualisation du suivi | Après un échec, le tableau et le focus sur le bouton de reprise sont conservés au renouvellement du jeton. Quand l’agrégation repasse en attente, son statut change et le bouton disparaît. | [Parcours Chrome](../../tools/browser_queue.py) |
 | Notice PDF | Une révision conserve le lien vers la page citée. Une édition retirée et une série identique dans une autre base restent exclues de l’historique. | [Tests des bases documentaires](../../website/test_workspace_knowledge.py) |
