@@ -34,6 +34,8 @@ When a question specifies a metric and external validation, the comparison inclu
 
 ### Profile the input data on site
 
+For a first run, choose **Download a fictional input profile (JSON)**. Attach the file and check it with **Segmentation** selected. The report shows one mask for two training images. The validation case has no pseudonym, so its overlap with the training set cannot be assessed.
+
 Coverage gives the number of images with the expected annotation out of all images profiled. For counting, it refers to images with instance annotations. For version 2 profiles, dimensions and coverage describe the training set. Mixed formats, misaligned segmentation masks and missing annotations can appear together.
 
 Choose **Check profile without searching** to read the report on the portal. This action runs no catalogue or private-library search. To search with the profile afterwards, select the file again and choose **Search**.

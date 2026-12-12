@@ -40,6 +40,8 @@ Si la question précise une métrique et demande une validation externe, le tabl
 
 ### Examiner les données d’entrée à l’hôpital
 
+Pour un premier essai, choisissez **Télécharger un exemple fictif de profil (JSON)**. Joignez le fichier et vérifiez-le avec l’objectif **Segmentation**. Le rapport indique un masque pour deux images d’entraînement. Le cas de validation sans pseudonyme rend le recoupement entre les deux partitions non évaluable.
+
 La couverture donne le nombre d’images avec l’annotation attendue sur le nombre d’images analysées. Pour le comptage, elle porte sur les images avec des annotations d’instances. Pour un profil v2, les dimensions et la couverture concernent uniquement l’entraînement. Les formats mixtes, les masques désalignés en segmentation et les annotations manquantes peuvent apparaître ensemble.
 
 Choisissez **Vérifier le profil sans rechercher** pour afficher le bilan sur le portail. Cette action laisse les recherches publiques et privées en attente de votre décision. Pour rechercher ensuite avec le profil, sélectionnez à nouveau le fichier, puis choisissez **Rechercher**.

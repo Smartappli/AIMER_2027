@@ -21,6 +21,7 @@
             <input id="input-profile" type="file" name="profile" accept=".json,application/json" aria-describedby="{% if profile_error %}profile-error {% endif %}profile-help"{% if profile_error %} aria-invalid="true" autofocus{% endif %}>
             {% if profile_error %}<p id="profile-error" class="error">{{ profile_error }}</p>{% endif %}
             <small id="profile-help">{% blocktranslate with limit=profile_limit %}Attach a version 1 or 2 aggregate JSON profile, up to {{ limit }} bytes, to check image dimensions and annotations.{% endblocktranslate %}</small>
+            <a href="{% static 'website/input-profile-example.json' %}" download="input-profile-example.json">{% translate "Download a fictional input profile (JSON)" %}</a>
             <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
             <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>

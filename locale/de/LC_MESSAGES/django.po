@@ -1836,3 +1836,6 @@ msgstr "Trainingsbilder"
 
 msgid "Annotation coverage for the selected task"
 msgstr "Annotationsabdeckung für die gewählte Aufgabe"
+
+msgid "Download a fictional input profile (JSON)"
+msgstr "Fiktives Eingabeprofil herunterladen (JSON)"

@@ -1836,3 +1836,6 @@ msgstr "Trainingsbeelden"
 
 msgid "Annotation coverage for the selected task"
 msgstr "Annotatiedekking voor de gekozen taak"
+
+msgid "Download a fictional input profile (JSON)"
+msgstr "Een fictief invoerprofiel downloaden (JSON)"

@@ -5,6 +5,7 @@ import base64
 import csv
 import json
 import os
+import re
 import secrets
 import socket
 from datetime import timedelta
@@ -324,8 +325,45 @@ class WorkshopBrowserTests(TransactionTestCase):
                 page.get_by_text("Aucun traitement ne correspond à la recherche.")
             ).to_be_visible()
             await self.check_citation_download(page, port)
+            await self.check_input_profile_example(page, port)
             await self.check_evaluation_download(page, port)
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
+
+    async def check_input_profile_example(self, page, port):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        link = page.get_by_role("link", name="Télécharger un exemple fictif de profil (JSON)")
+        async with page.expect_download() as downloading:
+            await link.click()
+        download = await downloading.value
+        self.assertEqual(download.suggested_filename, "input-profile-example.json")
+        with TemporaryDirectory() as directory:
+            profile = Path(directory) / download.suggested_filename
+            await download.save_as(profile)
+            with patch("website.imaging_views.httpx.AsyncClient.post") as recommend:
+                inspect = page.get_by_role("button", name="Vérifier le profil sans rechercher")
+                await inspect.click()
+                file_input = page.locator("#input-profile")
+                await expect(file_input).to_be_focused()
+                await expect(file_input).to_have_accessible_description(
+                    re.compile("Choisissez un profil JSON agrégé à vérifier")
+                )
+                await file_input.set_input_files(profile)
+                await inspect.click()
+                await expect(
+                    page.get_by_role("heading", name="Profil des données d’entrée")
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text(
+                        "Couverture des annotations pour la tâche choisie · Masques de pixels · 1 / 2"
+                    )
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text("Identifiez le sous-ensemble annoté", exact=False)
+                ).to_be_visible()
+                await expect(
+                    page.get_by_text("Entraînement / Validation · Indisponible")
+                ).to_be_visible()
+                recommend.assert_not_awaited()
 
     async def check_quarantine_acknowledgement(self, page, port, hospital_id):
         lease = uuid4()

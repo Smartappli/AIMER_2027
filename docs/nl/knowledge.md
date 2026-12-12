@@ -40,6 +40,8 @@ Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de ver
 
 ### Beeldgegevens lokaal in kaart brengen
 
+Kies voor een eerste test **Een fictief invoerprofiel downloaden (JSON)**. Voeg het bestand toe en controleer het voor segmentatie. Het verslag toont één masker voor twee trainingsbeelden. Omdat de validatiecasus geen pseudoniem heeft, kan de overlap met de trainingsgroep niet worden beoordeeld.
+
 De dekking geeft aan hoeveel van de geanalyseerde beelden de verwachte annotatie hebben. Bij het tellen gaat het om beelden met objectannotaties. Bij versie 2 hebben de afmetingen en de dekking betrekking op de trainingsbeelden. Verschillende formaten, verkeerd uitgelijnde segmentatiemaskers en ontbrekende annotaties kunnen tegelijk worden gemeld.
 
 Kies **Profiel controleren zonder te zoeken** om het overzicht op het portaal te lezen. Er start dan geen zoekopdracht in de catalogus of een privékennisbank. Selecteer het bestand opnieuw en kies **Zoeken** om het profiel te gebruiken bij een zoekopdracht.

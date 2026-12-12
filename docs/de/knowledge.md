@@ -40,6 +40,8 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 ### Eingabedaten vor Ort beschreiben
 
+Wählen Sie für einen Probelauf **Fiktives Eingabeprofil herunterladen (JSON)**. Laden Sie die Datei hoch und prüfen Sie sie für die Segmentierung. Der Bericht weist eine Maske für zwei Trainingsbilder aus. Für den Validierungsfall fehlt ein Pseudonym, daher lässt sich seine Überschneidung mit der Trainingsgruppe nicht beurteilen.
+
 Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Version 2 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
 
 Wählen Sie **Profil ohne Suche prüfen**, um den Bericht im Portal zu lesen. Dabei startet keine Suche im Katalog oder in einer privaten Wissensbasis. Für eine anschließende Suche mit dem Profil wählen Sie die Datei erneut und anschließend **Suchen**.
