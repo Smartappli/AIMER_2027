@@ -555,6 +555,8 @@ async def evidence(request):
             message = failure.messages[0]
             if field in {"base", "private_query"} and "profile" in request.FILES:
                 message += " " + _("Select the profile file again to include it in the search.")
+            elif field == "profile" and selected and not inspect_only:
+                message += " " + _("Enter a private question for the selected knowledge base.")
             field_errors[field] = message
             status = 400
         except ValueError, RecursionError:

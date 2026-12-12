@@ -980,11 +980,18 @@ class WorkshopTests(HospitalFixtures):
             patch("website.imaging_views.httpx.AsyncClient") as http,
             patch("website.imaging_views.workspace_search.retrieve") as retrieve,
         ):
+            private_fields = {"base": str(base.pk), "private_query": "unsubmitted private draft"}
+            reminder = "Enter a private question for the selected knowledge base."
             for content, extra, message in (
                 (b"x" * 4097, {}, "Choose a profile no larger than 4096 bytes."),
                 (
+                    b"{}",
+                    {**private_fields, "intent": "inspect"},
+                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                ),
+                (
                     b'{"unknown":"draft value"}',
-                    {"base": str(base.pk), "private_query": "private question"},
+                    private_fields,
                     "Choose a valid version 1 or 2 aggregate JSON profile",
                 ),
             ):
@@ -995,6 +1002,10 @@ class WorkshopTests(HospitalFixtures):
                         HTTP_ACCEPT_LANGUAGE="en",
                     )
                     self.assertContains(response, message, status_code=400)
+                    self.assertEqual(
+                        reminder in response.context["field_errors"]["profile"],
+                        extra == private_fields,
+                    )
                     self.assertContains(
                         response,
                         'aria-describedby="profile-error profile-help" aria-invalid="true" autofocus',
@@ -1014,11 +1025,44 @@ class WorkshopTests(HospitalFixtures):
                         "draft question",
                         "draft keywords",
                         "draft value",
-                        "private question",
+                        "unsubmitted private draft",
                     ):
                         self.assertNotContains(response, text, status_code=400)
             http.assert_not_called()
             retrieve.assert_not_called()
+            client = http.return_value.__aenter__.return_value
+            client.post.return_value = httpx.Response(
+                200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+            )
+            retrieve.return_value = {}
+            sample = settings.BASE_DIR / "website/static/website/input-profile-example.json"
+            with sample.open("rb") as profile:
+                corrected = member.post(
+                    "/modeles/",
+                    {
+                        **response.context["submitted"],
+                        "private_query": "question after correction",
+                        "profile": profile,
+                    },
+                    HTTP_ACCEPT_LANGUAGE="en",
+                )
+            self.assertContains(corrected, "Training images")
+            self.assertFalse(corrected.context["field_errors"])
+            client.post.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={
+                    "goal": "classification",
+                    "format": "2d",
+                    "annotations": "none",
+                    "audience": "analyst",
+                    "lang": "en",
+                    "data_status": "missing",
+                },
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(
+                self.alpha, self.alice, base.pk, "question after correction"
+            )
 
     def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
         member = self.login(self.alice, self.alpha_domain.domain)
