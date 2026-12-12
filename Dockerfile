@@ -1,8 +1,4 @@
 FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
-FROM python:3.15.3-slim-trixie AS pqc
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build gcc libc6-dev libssl-dev && rm -rf /var/lib/apt/lists/*
-COPY tools/build_liboqs.sh /build.sh
-RUN sh /build.sh /opt/liboqs
 FROM python:3.15.3-slim-trixie AS portal-runtime
 RUN --mount=type=bind,source=imaging/tools/check_debian_runtime.sh,target=/check-runtime.sh \
     apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
@@ -23,8 +19,6 @@ COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/pdf_text.py imaging/
 USER 65532:65532
 CMD ["python", "-m", "imaging.workshop_ml.private_pdf"]
 FROM portal-dependencies AS portal
-COPY --from=pqc /opt/liboqs /opt/liboqs
-ENV OQS_INSTALL_PATH=/opt/liboqs LD_LIBRARY_PATH=/opt/liboqs/lib
 COPY manage.py ./
 COPY AIMER2027 AIMER2027
 COPY accounts accounts

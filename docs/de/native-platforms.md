@@ -16,7 +16,7 @@ Der Workflow **Native platforms** startet bei jedem Push und Pull Request für j
 
 ## Was jeder Runner prüft
 
-Jeder Job startet PostgreSQL 19, baut liboqs, prüft die Kryptografie für Patientenakten und führt die Django-Tests aus. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser und das grafische Installationsprogramm. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
+Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter Schritt kompiliert liboqs und prüft die Interoperabilität mit `cryptography` für ML-KEM-768 und ML-DSA-65. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser und das grafische Installationsprogramm. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
 
 ## Unterschiede zwischen den Plattformen
 
@@ -26,7 +26,7 @@ Jeder Job startet PostgreSQL 19, baut liboqs, prüft die Kryptografie für Patie
 
 ## Ergebnisse nachvollziehen
 
-Führen Sie die Django- und Browsertests aus dem Stammverzeichnis mit einer konfigurierten PostgreSQL-Instanz und installiertem liboqs aus. Verwenden Sie in `imaging` die Lockdatei für die Bildverarbeitung. Setzen Sie unter Ubuntu ARM und macOS 26 auf Intel `WORKSHOP_BROWSER_CHANNEL=chromium` und führen Sie den Playwright-Installationsschritt aus dem Workflow aus.
+Führen Sie die Django- und Browsertests aus dem Stammverzeichnis mit einer konfigurierten PostgreSQL-Instanz aus. Verwenden Sie in `imaging` die Lockdatei für die Bildverarbeitung. Setzen Sie unter Ubuntu ARM und macOS 26 auf Intel `WORKSHOP_BROWSER_CHANNEL=chromium` und führen Sie den Playwright-Installationsschritt aus dem Workflow aus.
 
 ```sh
 uv run --locked python manage.py test --noinput

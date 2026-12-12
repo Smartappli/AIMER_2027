@@ -46,6 +46,11 @@ jobs:
           docker build --target pdf-parser --tag aimer-pdf-parser:ci .
           docker build --target portal --tag aimer-portal:ci .
           python -m tools.smoke_portal_images aimer-portal:ci aimer-pdf-parser:ci
+      - name: Open an archived record and seal a new one in the packaged portal
+        run: |
+          docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
+            --mount "type=bind,source=$PWD/tools/fixtures,target=/app/tools/fixtures,readonly" \
+            -e DJANGO_SETTINGS_MODULE=AIMER2027.settings aimer-portal:ci python -m tools.fixtures.legacy_record
 
   django:
     name: Tests Django sur trois hôpitaux
@@ -101,10 +106,7 @@ jobs:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
           QDRANT_URL: http://127.0.0.1:${{ job.services.qdrant.ports['6333'] }}
           QDRANT_API_KEY: workspace-integration
-        run: |
-          sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
-          export OQS_INSTALL_PATH="$RUNNER_TEMP/oqs" LD_LIBRARY_PATH="$RUNNER_TEMP/oqs/lib"
-          uv run --locked prek run --stage pre-push --all-files --verbose
+        run: uv run --locked prek run --stage pre-push --all-files --verbose
       - name: Générer les rapports de couverture
         id: reports
         if: ${{ !cancelled() && hashFiles('.coverage') != '' }}

@@ -45,13 +45,12 @@ jobs:
       - name: Set up the Windows C++ toolchain for cryptography and imaging
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
-      - name: Build the native cryptography backend
+      - name: Build the pinned liboqs interoperability reference
         shell: bash
-        run: |
-          sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
-          echo "OQS_INSTALL_PATH=$RUNNER_TEMP/oqs" >> "$GITHUB_ENV"
-      - name: Verify the native medical-record algorithms
-        run: uv run --locked python -m unittest -v tools.check_native_pqc
+        run: sh tools/build_liboqs.sh "$RUNNER_TEMP/oqs"
+      - name: Test post-quantum interoperability with liboqs
+        env: {OQS_INSTALL_PATH: "${{ runner.temp }}/oqs"}
+        run: uv run --locked --group pqc-interop python -m unittest -v tools.check_native_pqc
       - name: Test the Django portal
         run: uv run --locked python manage.py test --noinput
       - name: Install Chromium for Linux Arm

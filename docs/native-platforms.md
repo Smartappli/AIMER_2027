@@ -16,7 +16,7 @@ The **Native platforms** workflow runs a separate **Workshop on …** job on eac
 
 ## What every runner verifies
 
-Each job starts PostgreSQL 19, builds liboqs, checks the medical-record cryptography and runs the Django tests. Browser tests exercise the queues of three hospitals and the graphical installer. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
+Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests exercise the queues of three hospitals and the graphical installer. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
 
 ## Platform differences
 
@@ -26,7 +26,7 @@ Each job starts PostgreSQL 19, builds liboqs, checks the medical-record cryptogr
 
 ## Reproduce and interpret a result
 
-From the repository root, use a configured PostgreSQL instance and a working liboqs installation for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM and Intel macOS 26, set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
+From the repository root, use a configured PostgreSQL instance for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM and Intel macOS 26, set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
 
 ```sh
 uv run --locked python manage.py test --noinput

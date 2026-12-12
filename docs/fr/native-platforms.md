@@ -16,7 +16,7 @@ Le workflow **Native platforms** lance un job **Workshop on …** pour chacun de
 
 ## Ce que vérifie chaque runner
 
-Chaque job démarre PostgreSQL 19, compile liboqs, vérifie la cryptographie des dossiers médicaux et exécute les tests Django. Dans le navigateur, les tests parcourent les files d’attente de trois hôpitaux et l’installateur graphique. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
+Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape distincte compile liboqs et vérifie son interopérabilité avec `cryptography` sur ML-KEM-768 et ML-DSA-65. Dans le navigateur, les tests parcourent les files d’attente de trois hôpitaux et l’installateur graphique. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
 
 ## Particularités des plateformes
 
@@ -26,7 +26,7 @@ Chaque job démarre PostgreSQL 19, compile liboqs, vérifie la cryptographie des
 
 ## Reproduire et interpréter un résultat
 
-Depuis la racine du dépôt, utilisez une instance PostgreSQL configurée et une installation de liboqs pour les tests Django et navigateur. Dans `imaging`, utilisez le fichier de verrouillage de l’imagerie. Sur Ubuntu ARM et macOS 26 Intel, définissez `WORKSHOP_BROWSER_CHANNEL=chromium` et exécutez l’étape d’installation de Playwright du workflow.
+Depuis la racine du dépôt, utilisez une instance PostgreSQL configurée pour les tests Django et navigateur. Dans `imaging`, utilisez le fichier de verrouillage de l’imagerie. Sur Ubuntu ARM et macOS 26 Intel, définissez `WORKSHOP_BROWSER_CHANNEL=chromium` et exécutez l’étape d’installation de Playwright du workflow.
 
 ```sh
 uv run --locked python manage.py test --noinput
