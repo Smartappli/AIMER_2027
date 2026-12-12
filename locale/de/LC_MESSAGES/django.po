@@ -1842,3 +1842,21 @@ msgstr "Fiktives Eingabeprofil herunterladen (JSON)"
 
 msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
 msgstr "Prüfen Sie das Profil vor der Eingabe von Suchtext. Ihre Auswahl bleibt bei der Prüfung erhalten, die Textfelder werden geleert."
+
+msgid "To search a private knowledge base, select it and enter a question of up to 160 characters."
+msgstr "Wählen Sie für die Suche in einer privaten Wissensdatenbank die Datenbank aus und geben Sie eine Frage mit höchstens 160 Zeichen ein."
+
+msgid "Select a knowledge base, then re-enter your private question."
+msgstr "Wählen Sie eine Wissensdatenbank aus und geben Sie Ihre private Frage erneut ein."
+
+msgid "Enter a private question for the selected knowledge base."
+msgstr "Geben Sie eine private Frage für die ausgewählte Wissensdatenbank ein."
+
+msgid "Shorten your private question to 160 characters or fewer and enter it again."
+msgstr "Kürzen Sie Ihre private Frage auf höchstens 160 Zeichen und geben Sie sie erneut ein."
+
+msgid "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+msgstr "Sie haben hier keinen Zugang zu einer privaten Wissensdatenbank. Starten Sie die Suche erneut, um den öffentlichen Katalog zu durchsuchen."
+
+msgid "Select the profile file again to include it in the search."
+msgstr "Wählen Sie die Profildatei erneut aus, um sie in die Suche einzubeziehen."

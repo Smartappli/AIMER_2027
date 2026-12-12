@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import httpx
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -982,6 +983,99 @@ class PrivateKnowledgeTests(HospitalFixtures):
             )
             self.assertEqual(self.reader.get(url + f"sources/{doc.pk}/").status_code, 503)
             self.assertEqual(self.reader.post("/modeles/", params).status_code, 503)
+
+    def test_catalogue_identifies_private_search_errors_and_keeps_structured_choices(self):
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.member, scope="personal", name="My research"
+        )
+        choices = {
+            "goal": "count",
+            "format": "slide",
+            "annotations": "instances",
+            "audience": "analyst",
+        }
+        fields = {
+            **choices,
+            "q": "unsubmitted draft question",
+            "model": "unsubmitted-draft-model",
+            "public_query": "unsubmitted public topic",
+        }
+        lang = {"HTTP_ACCEPT_LANGUAGE": "en"}
+        cases = (
+            ("", "unsubmitted private question", "base-error", "Select a knowledge base, then"),
+            (str(base.pk), "   ", "private-question-error", "Enter a private question for"),
+            (str(base.pk), "x" * 161, "private-question-error", "Shorten your private question"),
+        )
+        with (
+            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch.object(search, "retrieve") as retrieve,
+        ):
+            for base_id, question, target, correction in cases:
+                with self.subTest(target=target, correction=correction):
+                    response = self.reader.post(
+                        "/modeles/", {**fields, "base": base_id, "private_query": question}, **lang
+                    )
+                    self.assertContains(
+                        response, f'id="{target}" class="error">{correction}', status_code=400
+                    )
+                    self.assertContains(
+                        response,
+                        f'aria-describedby="{target} private-search-help" aria-invalid="true" autofocus',
+                        count=1,
+                        status_code=400,
+                    )
+                    self.assertEqual(response.context["submitted"], {**choices, "base": base_id})
+                    for value in (*choices.values(), base_id):
+                        if value:
+                            self.assertContains(
+                                response, f'value="{value}" selected', status_code=400
+                            )
+                    self.assertNotContains(response, "unsubmitted", status_code=400)
+                    self.assertNotContains(response, "x" * 161, status_code=400)
+                    self.assertNotContains(
+                        response, "Select the profile file again", status_code=400
+                    )
+
+            attached = self.reader.post(
+                "/modeles/",
+                {"base": str(base.pk), "profile": SimpleUploadedFile("unsubmitted.json", b"{}")},
+                **lang,
+            )
+            self.assertContains(attached, "Select the profile file again", status_code=400)
+            self.assertNotContains(attached, "unsubmitted.json", status_code=400)
+            unavailable = self.other.post(
+                "/modeles/", {**fields, "private_query": "unsubmitted"}, **lang
+            )
+            self.assertContains(
+                unavailable, "You do not have access to a private knowledge base", status_code=400
+            )
+            self.assertContains(
+                unavailable, 'role="alert" tabindex="-1" autofocus', status_code=400
+            )
+            self.assertNotContains(unavailable, 'name="private_query"', status_code=400)
+            self.assertNotContains(unavailable, "unsubmitted", status_code=400)
+            self.assertEqual(self.other.post("/modeles/", {"base": str(base.pk)}).status_code, 404)
+            self.assertEqual(self.owner.post("/modeles/", {"base": str(base.pk)}).status_code, 404)
+            self.assertEqual(self.reader.get("/modeles/", {"base": str(base.pk)}).status_code, 400)
+            http.assert_not_called()
+            retrieve.assert_not_called()
+
+            question = "x" * 160
+            http.return_value.__aenter__.return_value.post.return_value = httpx.Response(
+                200, json={}, request=httpx.Request("POST", "http://knowledge/recommend")
+            )
+            retrieve.return_value = {}
+            corrected = self.reader.post(
+                "/modeles/", {**fields, "base": str(base.pk), "private_query": question}, **lang
+            )
+            self.assertEqual(corrected.status_code, 200)
+            self.assertFalse(corrected.context["field_errors"])
+            http.return_value.__aenter__.return_value.post.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={**choices, "lang": "en"},
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(self.alpha, self.member, base.pk, question)
 
     def test_source_withdrawal_preview_is_read_only_and_rechecks_management(self):
         url = self.make_base(self.owner, "Working library", "group", members=[self.member.pk])

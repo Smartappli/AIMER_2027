@@ -1842,3 +1842,21 @@ msgstr "Een fictief invoerprofiel downloaden (JSON)"
 
 msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
 msgstr "Controleer het profiel voordat u zoektekst invoert. De controle behoudt uw keuzes en maakt de tekstvelden leeg."
+
+msgid "To search a private knowledge base, select it and enter a question of up to 160 characters."
+msgstr "Selecteer een privékennisbank en voer een vraag van maximaal 160 tekens in om die kennisbank te doorzoeken."
+
+msgid "Select a knowledge base, then re-enter your private question."
+msgstr "Selecteer een kennisbank en voer uw privévraag opnieuw in."
+
+msgid "Enter a private question for the selected knowledge base."
+msgstr "Voer een privévraag in voor de geselecteerde kennisbank."
+
+msgid "Shorten your private question to 160 characters or fewer and enter it again."
+msgstr "Kort uw privévraag in tot maximaal 160 tekens en voer deze opnieuw in."
+
+msgid "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+msgstr "U hebt hier geen toegang tot een privékennisbank. Voer de zoekopdracht opnieuw uit om de openbare catalogus te doorzoeken."
+
+msgid "Select the profile file again to include it in the search."
+msgstr "Selecteer het profielbestand opnieuw om het bij de zoekopdracht te gebruiken."

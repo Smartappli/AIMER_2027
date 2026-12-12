@@ -1045,6 +1045,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             await sync_to_async(workspace_search.store_document)(
                 base, f"Guide {i:02}", "Premier passage.\n\nDeuxième passage."
             )
+        await self.check_private_search_correction(page, port, base)
         inventory = f"http://alpha.localhost:{port}/modeles/bases/{base.pk}/"
         await page.goto(inventory)
         settings_panel = page.locator("details").filter(
@@ -1094,6 +1095,40 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(guide).to_have_count(0)
         await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
+
+    async def check_private_search_correction(self, page, port, base):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        question = page.get_by_label("Question de recherche privée")
+        selected_base = page.get_by_label("Base de connaissances", exact=True)
+        search = page.get_by_role("button", name="Rechercher", exact=True)
+        response = httpx.Response(
+            200, json={}, request=httpx.Request("POST", "http://knowledge/recommend")
+        )
+        with patch(
+            "website.imaging_views.httpx.AsyncClient.post", return_value=response
+        ) as recommend:
+            await question.fill("Premier passage")
+            await search.press("Enter")
+            await expect(selected_base).to_be_focused()
+            await expect(selected_base).to_have_accessible_description(
+                re.compile("Sélectionnez une base")
+            )
+            await expect(question).to_have_value("")
+            await selected_base.select_option(str(base.pk))
+            await search.press("Enter")
+            await expect(question).to_be_focused()
+            await expect(question).to_have_accessible_description(
+                re.compile("Saisissez une question privée")
+            )
+            await expect(selected_base).to_have_value(str(base.pk))
+            recommend.assert_not_awaited()
+            await question.fill("Premier passage")
+            await search.press("Enter")
+            await expect(
+                page.get_by_role("heading", name=f"Réponse de {base.name}")
+            ).to_be_visible()
+            await expect(page.get_by_role("blockquote").first).to_contain_text("Premier passage")
+            recommend.assert_awaited_once()
 
     async def check_stalled_refresh(self, browser, authenticated_context, port):
         workshop = f"http://alpha.localhost:{port}/workshop/"
