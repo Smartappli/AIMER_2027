@@ -6,6 +6,8 @@ La question intéresse le responsable d’une unité d’endoscopie : lorsqu�
 
 ## Conditions de soumission
 
+Le [projet Word](NEJM-AI-endoscopy-release.docx) et sa [version textuelle](nejm-ai-perspective.md) portent sur l’autorisation locale de déployer une mise à jour. Trois publications de la revue éclairent des décisions différentes. La validation silencieuse de Bartsch et ses collègues illustre la portée d’une erreur localement inacceptable. La revue de Feng et ses collègues explicite les choix statistiques de surveillance. Le travail d’Afshar et ses collègues montre comment une équipe a enquêté sur un défaut après modification de son outil documentaire. L’essai de Schöler et ses collègues apporte le comparateur propre à la coloscopie. Les observations cliniques citées proviennent de ces travaux. Les résultats d’AIMER proviennent exclusivement du simulateur de diffusion. [Bartsch et al.](https://doi.org/10.1056/AIoa2500823) · [Feng et al.](https://doi.org/10.1056/AIra2400657) · [Afshar et al.](https://doi.org/10.1056/AIdbp2401267) · [Schöler et al.](https://doi.org/10.1136/bmjgast-2023-001247)
+
 Vérification du 12 décembre 2026. Le lien officiel du groupe éditeur mène au centre des auteurs de *NEJM AI*. Le serveur a renvoyé une page de contrôle d’accès HTTP 403 lors de la consultation directe. Les sources accessibles permettent d’établir les points suivants. [Centre des auteurs](https://ai.nejm.org/author-center) · [Annonce de NEJM Group et contact éditorial](https://www.nejmgroup.org/nejm-ai-to-educate-clinicians-about-artificial-intelligence-applications-in-medicine/)
 
 | Point | Éléments établis et vérifications à faire avant envoi |

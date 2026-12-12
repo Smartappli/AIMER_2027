@@ -26,6 +26,8 @@ Le corpus principal est [`main` à la révision 122df0d](https://github.com/Smar
 
 Les étapes 2 et 3 peuvent se dérouler en parallèle. L’étape 4 dépend de leur achèvement pour toute revendication multisite. L’atelier peut déjà soutenir un article logiciel sur l’audit d’une moyenne chiffrée. Une revendication de bénéfice clinique, de robustesse à la taille des sites ou de supériorité sur une plateforme tierce demanderait un autre ensemble d’observations.
 
-## Projet d’article
+## Projets d’articles
 
 Le [manuscrit Word en anglais](AIMER-encrypted-averaging.docx) vise la rubrique *Machine Learning Open Source Software* du *Journal of Machine Learning Research*. La [version textuelle](manuscript.md) facilite la relecture des chiffres et des citations. Le [dossier éditorial](revues.fr.md) donne les sources officielles sur les frais, les exigences de format et les pièces encore à réunir. L’attribution des auteurs, les affiliations, les financements et les conflits d’intérêts relèvent des futurs signataires. Aucune soumission à une revue n’a été effectuée.
+
+La [Perspective Word pour *NEJM AI*](NEJM-AI-endoscopy-release.docx) se place du côté de l’unité d’endoscopie qui doit accepter ou suspendre une mise à jour. Elle étudie les décisions discordantes de deux règles sur 1 920 tours synthétiques, puis décrit une évaluation prospective en mode silencieux. Le [texte anglais](nejm-ai-perspective.md), le [supplément reproductible](experience/decisions.fr.md) et la [note sur la revue et les frais à confirmer](nejm-ai.fr.md) accompagnent ce second manuscrit.

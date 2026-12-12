@@ -64,3 +64,16 @@ La [note sur les revues](revues.fr.md) cite trois logiciels publiés par JMLR et
 ## Comparateur supplémentaire du manuscrit
 
 Sav et ses collègues décrivent un système de calcul multipartite pour l’apprentissage de réseaux de neurones, sous un modèle d’adversaire passif. Ce trentième travail situe la portée du calcul protégé revendiqué dans l’article de l’atelier. Sinem Sav et al., *POSEIDON: Privacy-Preserving Federated Neural Network Learning*, NDSS, 2021. [Publication](https://doi.org/10.14722/ndss.2021.24119)
+
+## Corpus complémentaire de la Perspective pour NEJM AI
+
+La nouvelle [Perspective](nejm-ai-perspective.md) mobilise trois articles de la revue visée et un essai d’endoscopie publié dans une autre revue. Ils s’ajoutent aux 30 travaux du premier dossier. Les effectifs simulés proviennent du [supplément AIMER](experience/decisions.fr.md).
+
+| Publication | Portée dans la Perspective |
+| --- | --- |
+| Bartsch AM et al., *External Validation of a Commercially Available AI Tool for Nasogastric Tube Position Decision Support in the NHS*, NEJM AI, 2026. [DOI](https://doi.org/10.1056/AIoa2500823) | Validation silencieuse prospective en radiographie. Dix-sept sondes sur les 126 en position dangereuse ont échappé au dispositif. |
+| Schöler J et al., *Impact of AI-aided colonoscopy in clinical practice*, BMJ Open Gastroenterology, 2024. [DOI](https://doi.org/10.1136/bmjgast-2023-001247) | Essai randomisé en coloscopie. Le critère de détection d’adénomes porte sur des patients et des procédures. |
+| Feng J et al., *Not All Clinical AI Monitoring Systems Are Created Equal*, NEJM AI, 2025. [DOI](https://doi.org/10.1056/AIra2400657) | Revue des choix de mesures, de données et de méthodes de surveillance. |
+| Afshar M et al., *A Novel Playbook for Pragmatic Trial Operations to Monitor and Evaluate Ambient Artificial Intelligence in Clinical Practice*, NEJM AI, 2025. [DOI](https://doi.org/10.1056/AIdbp2401267) | Retour d’implémentation sur les mécanismes de gouvernance et le diagnostic d’un changement local de gabarit documentaire. |
+
+L’éditorial sur l’utilisation des modèles de langage est cité dans la [note de soumission](nejm-ai.fr.md) au titre de la politique éditoriale. [Koller et al., NEJM AI](https://doi.org/10.1056/AIe2300128)
