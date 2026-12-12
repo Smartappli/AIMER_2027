@@ -1,0 +1,526 @@
+{
+  "revision": "122df0dcea942350c85af94b49abab5c3ad9dec9",
+  "unit": "synthetic three-site round with four candidates",
+  "columns": [
+    "both_positive",
+    "v2_only",
+    "v3_only",
+    "neither_positive"
+  ],
+  "definitions": {
+    "incident": "Positive if the aggregate or a local candidate of an affected site was quarantined.",
+    "clean": "Positive if any of the four candidates was quarantined.",
+    "subtle_incident": "Generator-labelled subset of incident rounds."
+  },
+  "normalized_input_sha256": {
+    "observations.csv": "d26b8c6df78536feac65b23a6d159b0fb26d7f5b45480070c00b41364f171f4d",
+    "adjudication.csv": "98f2f5b1f169ba9389d49c0f91ca47d40404b4283f9dabc374a117c71278c252",
+    "policy-corroborated.json": "b72553c438b5cc8923678cfa4dda7f7f497f48bf46b49a6753573bb63f0d83dd",
+    "policy-concordance.json": "74e2840e658546643650754e36b393fd43b72daf259fb71f6227d0833fb570d4"
+  },
+  "historical": {
+    "seed": 20270411,
+    "counts": {
+      "incident": [
+        36,
+        0,
+        1,
+        11
+      ],
+      "clean": [
+        6,
+        2,
+        0,
+        40
+      ],
+      "subtle_incident": [
+        24,
+        0,
+        1,
+        11
+      ]
+    }
+  },
+  "replications": [
+    {
+      "seed": 937100,
+      "counts": {
+        "incident": [
+          34,
+          3,
+          0,
+          11
+        ],
+        "clean": [
+          4,
+          4,
+          0,
+          40
+        ],
+        "subtle_incident": [
+          22,
+          3,
+          0,
+          11
+        ]
+      }
+    },
+    {
+      "seed": 937101,
+      "counts": {
+        "incident": [
+          31,
+          3,
+          0,
+          14
+        ],
+        "clean": [
+          3,
+          1,
+          0,
+          44
+        ],
+        "subtle_incident": [
+          19,
+          3,
+          0,
+          14
+        ]
+      }
+    },
+    {
+      "seed": 937102,
+      "counts": {
+        "incident": [
+          30,
+          2,
+          0,
+          16
+        ],
+        "clean": [
+          3,
+          3,
+          1,
+          41
+        ],
+        "subtle_incident": [
+          19,
+          1,
+          0,
+          16
+        ]
+      }
+    },
+    {
+      "seed": 937103,
+      "counts": {
+        "incident": [
+          38,
+          2,
+          0,
+          8
+        ],
+        "clean": [
+          7,
+          0,
+          1,
+          40
+        ],
+        "subtle_incident": [
+          26,
+          2,
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "seed": 937104,
+      "counts": {
+        "incident": [
+          31,
+          3,
+          4,
+          10
+        ],
+        "clean": [
+          3,
+          4,
+          2,
+          39
+        ],
+        "subtle_incident": [
+          19,
+          3,
+          4,
+          10
+        ]
+      }
+    },
+    {
+      "seed": 937105,
+      "counts": {
+        "incident": [
+          30,
+          2,
+          3,
+          13
+        ],
+        "clean": [
+          1,
+          3,
+          3,
+          41
+        ],
+        "subtle_incident": [
+          19,
+          2,
+          3,
+          12
+        ]
+      }
+    },
+    {
+      "seed": 937106,
+      "counts": {
+        "incident": [
+          37,
+          0,
+          0,
+          11
+        ],
+        "clean": [
+          1,
+          4,
+          2,
+          41
+        ],
+        "subtle_incident": [
+          25,
+          0,
+          0,
+          11
+        ]
+      }
+    },
+    {
+      "seed": 937107,
+      "counts": {
+        "incident": [
+          34,
+          2,
+          3,
+          9
+        ],
+        "clean": [
+          3,
+          1,
+          1,
+          43
+        ],
+        "subtle_incident": [
+          22,
+          2,
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "seed": 937108,
+      "counts": {
+        "incident": [
+          35,
+          1,
+          1,
+          11
+        ],
+        "clean": [
+          4,
+          1,
+          2,
+          41
+        ],
+        "subtle_incident": [
+          24,
+          1,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "seed": 937109,
+      "counts": {
+        "incident": [
+          31,
+          2,
+          3,
+          12
+        ],
+        "clean": [
+          4,
+          4,
+          0,
+          40
+        ],
+        "subtle_incident": [
+          19,
+          2,
+          3,
+          12
+        ]
+      }
+    },
+    {
+      "seed": 937110,
+      "counts": {
+        "incident": [
+          33,
+          0,
+          1,
+          14
+        ],
+        "clean": [
+          5,
+          3,
+          2,
+          38
+        ],
+        "subtle_incident": [
+          21,
+          0,
+          1,
+          14
+        ]
+      }
+    },
+    {
+      "seed": 937111,
+      "counts": {
+        "incident": [
+          30,
+          1,
+          1,
+          16
+        ],
+        "clean": [
+          4,
+          2,
+          0,
+          42
+        ],
+        "subtle_incident": [
+          18,
+          1,
+          1,
+          16
+        ]
+      }
+    },
+    {
+      "seed": 937112,
+      "counts": {
+        "incident": [
+          33,
+          5,
+          0,
+          10
+        ],
+        "clean": [
+          3,
+          2,
+          1,
+          42
+        ],
+        "subtle_incident": [
+          21,
+          5,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "seed": 937113,
+      "counts": {
+        "incident": [
+          36,
+          1,
+          0,
+          11
+        ],
+        "clean": [
+          2,
+          1,
+          1,
+          44
+        ],
+        "subtle_incident": [
+          25,
+          1,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "seed": 937114,
+      "counts": {
+        "incident": [
+          37,
+          4,
+          0,
+          7
+        ],
+        "clean": [
+          3,
+          7,
+          0,
+          38
+        ],
+        "subtle_incident": [
+          26,
+          4,
+          0,
+          6
+        ]
+      }
+    },
+    {
+      "seed": 937115,
+      "counts": {
+        "incident": [
+          40,
+          2,
+          0,
+          6
+        ],
+        "clean": [
+          3,
+          1,
+          0,
+          44
+        ],
+        "subtle_incident": [
+          28,
+          2,
+          0,
+          6
+        ]
+      }
+    },
+    {
+      "seed": 937116,
+      "counts": {
+        "incident": [
+          36,
+          2,
+          4,
+          6
+        ],
+        "clean": [
+          5,
+          4,
+          1,
+          38
+        ],
+        "subtle_incident": [
+          24,
+          2,
+          4,
+          6
+        ]
+      }
+    },
+    {
+      "seed": 937117,
+      "counts": {
+        "incident": [
+          34,
+          3,
+          1,
+          10
+        ],
+        "clean": [
+          2,
+          1,
+          0,
+          45
+        ],
+        "subtle_incident": [
+          22,
+          3,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "seed": 937118,
+      "counts": {
+        "incident": [
+          34,
+          3,
+          0,
+          11
+        ],
+        "clean": [
+          0,
+          4,
+          1,
+          43
+        ],
+        "subtle_incident": [
+          22,
+          3,
+          0,
+          11
+        ]
+      }
+    },
+    {
+      "seed": 937119,
+      "counts": {
+        "incident": [
+          32,
+          2,
+          3,
+          11
+        ],
+        "clean": [
+          4,
+          4,
+          2,
+          38
+        ],
+        "subtle_incident": [
+          20,
+          2,
+          3,
+          11
+        ]
+      }
+    }
+  ],
+  "pooled_replications": {
+    "incident": [
+      676,
+      43,
+      24,
+      217
+    ],
+    "clean": [
+      64,
+      54,
+      20,
+      822
+    ],
+    "subtle_incident": [
+      441,
+      42,
+      24,
+      213
+    ]
+  }
+}
