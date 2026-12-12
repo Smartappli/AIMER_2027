@@ -47,6 +47,10 @@ Sur le champ original, chaque cellule ci-dessous donne la variation du score en 
 
 Les 16 variations diffèrent de plus de 0,000001 en probabilité, et 11 changent de signe. L'écart maximal entre remplissages vaut 4,0924 points avant arrondi. Avec la moyenne et une grille 2 × 2, la plus grande variation absolue vaut 5,64 points pour la région de 32 × 32 pixels en haut à gauche. Le réglage initial en 4 × 4 reproduit exactement la probabilité et les 16 variations du même essai au commit `03bdc8a` dans cet environnement. Ces observations décrivent un champ synthétique et un classifieur.
 
+### Comparaison avec un second environnement
+
+La CI du commit `ca2a3a5` a produit les cartes 4 × 4 avec remplissage moyen sur le champ original et le champ à contraste réduit. Les deux archives contiennent les mêmes empreintes d'entrée que les essais locaux. En CI, l'empreinte du classifieur vaut `9f248c1c6c9af14d55c80a30a86ebe676b570f5a68fd4260521151d989fa3904` pour ces deux conditions. Elle diffère de l'empreinte locale. La classe expliquée reste `cell` sur l'original et `empty` sous contraste réduit. Cellule par cellule, l'écart maximal entre un export CI et son équivalent local est de 0,00000011921 en probabilité, sans changement de signe sur ces deux cartes. L'origine de l'écart entre les états entraînés n'a pas été isolée. [Exécution imagerie](https://github.com/Smartappli/AIMER_2027/actions/runs/48942273224) · [Archive du champ original](https://github.com/Smartappli/AIMER_2027/actions/runs/48942273224/artifacts/16603330997) · [Archive à contraste réduit](https://github.com/Smartappli/AIMER_2027/actions/runs/48942273224/artifacts/16602823734)
+
 ### Reproduire les quatre essais
 
 Exécuter depuis `imaging`. Dans chaque répertoire de sortie, `class-explanation/explanation.json` contient les valeurs avant arrondi et `field.png` dans le même sous-répertoire montre le champ utilisé.
