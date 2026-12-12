@@ -285,6 +285,12 @@ def document(request, pk, doc_id):
         parts = search.read_document(doc)
     except search.SourceUnavailable:
         return unavailable(request)
+    pages = (
+        dict(doc.passages.filter(page__gt=0).values_list("ordinal", "page"))
+        if doc.pdf_version
+        else {}
+    )
+    passages = [(text, pages.get(ordinal)) for ordinal, text in enumerate(parts, 1)]
     versions = None
     if doc.pdf_version and doc.pdf_series:
         versions = (
@@ -293,7 +299,9 @@ def document(request, pk, doc_id):
             .values("pk", "pdf_version", "title", "superseded")
         )
     return render(
-        request, "website/library_document.html", {"doc": doc, "parts": parts, "versions": versions}
+        request,
+        "website/library_document.html",
+        {"doc": doc, "passages": passages, "versions": versions},
     )
 
 

@@ -26,14 +26,14 @@ from .models import KnowledgeBase, KnowledgeDocument
 from .tests import HospitalFixtures
 
 
-def two_page_pdf(statement):
+def two_page_pdf(statement, introduction="Reference introduction."):
     """Make a versioned two-page scientific fixture with a real text layer and xref."""
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Count 2 /Kids [4 0 R 6 0 R] >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
-    for content_id, text in ((5, "Reference introduction."), (7, statement)):
+    for content_id, text in ((5, introduction), (7, statement)):
         objects.append(
             (
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] "
@@ -488,6 +488,8 @@ class PrivateKnowledgeTests(HospitalFixtures):
             self.assertFalse(any('"sealed_pdf"' in query["sql"] for query in queries))
             self.assertContains(previous, "<strong>Superseded version</strong>", html=True)
             self.assertContains(previous, f'href="{old_link}"')
+            self.assertContains(previous, f'href="{old_link}#page=2"')
+            self.assertNotContains(previous, f'href="{new_link}#page=2"')
             self.assertContains(previous, f'href="{new_notice}"')
             self.assertContains(previous, "Calibration requires two samples.")
             self.assertEqual([v["pk"] for v in previous.context["versions"]], [latest.pk, doc.pk])
@@ -624,14 +626,39 @@ class PrivateKnowledgeTests(HospitalFixtures):
         self.assertEqual(self.reader.get(other_url + f"sources/{hidden.pk}/").status_code, 404)
         self.assertEqual(self.reader.get(url + f"sources/{hidden.pk}/").status_code, 404)
 
-        text = self.add(self.owner, url, "Text note", "Text body.")
-        note = self.reader.get(url + f"sources/{text.pk}/", HTTP_ACCEPT_LANGUAGE="en")
-        self.assertContains(note, 'id="passage-1"')
+        text = self.add(self.owner, url, "Text note", "First paragraph.\n\nSecond paragraph.")
+        note_url = url + f"sources/{text.pk}/"
+        note = self.reader.get(note_url, HTTP_ACCEPT_LANGUAGE="en")
+        for number in (1, 2):
+            self.assertContains(note, f'id="passage-{number}"')
+            self.assertContains(
+                note, f'<a href="{note_url}#passage-{number}">Passage {number}</a>', html=True
+            )
+        self.assertNotContains(note, "#page=")
         self.assertNotContains(note, "Version history")
         base.documents.filter(pk=doc.pk).update(pdf_series=None)
         legacy = self.reader.get(url + f"sources/{doc.pk}/", HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(legacy, f'href="{url}sources/{doc.pk}/{doc.pdf_sha256}.pdf"')
         self.assertNotContains(legacy, "Version history")
+
+    def test_pdf_passage_links_use_the_recorded_physical_page(self):
+        url = self.make_base(self.owner, "Protocols", "group", members=[self.member.pk])
+        base = KnowledgeBase.objects.get(name="Protocols")
+        raw = two_page_pdf("Page two with text.", introduction="")
+        doc = search.store_pdf(base, "Protocol", raw, search.pdf_passages(raw), None)
+        notice_url = url + f"sources/{doc.pk}/"
+        pdf_url = notice_url + doc.pdf_sha256 + ".pdf"
+        page = self.reader.get(notice_url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(page, f'<a href="{notice_url}#passage-1">Passage 1</a>', html=True)
+        self.assertContains(page, f'<a href="{pdf_url}#page=2">PDF page 2</a>', html=True)
+        self.assertNotContains(page, "#page=1")
+        doc.passages.update(page=None)
+        missing = self.reader.get(notice_url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(missing, f'href="{notice_url}#passage-1"')
+        self.assertContains(missing, "Page two with text.")
+        self.assertContains(missing, "PDF page unavailable")
+        self.assertNotContains(missing, "#page=")
+        self.assertEqual(self.other.get(notice_url).status_code, 404)
 
     def test_invalid_pdf_uploads_do_not_enter_the_index(self):
         url = self.make_base(self.owner, "Validated uploads", "personal")

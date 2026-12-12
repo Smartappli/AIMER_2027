@@ -1691,6 +1691,17 @@ msgstr "Version history"
 msgid "Displayed version"
 msgstr "Displayed version"
 
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Passage %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "PDF page %(number)s"
+
+msgid "PDF page unavailable"
+msgstr "PDF page unavailable"
+
 msgid "Version details"
 msgstr "Version details"
 

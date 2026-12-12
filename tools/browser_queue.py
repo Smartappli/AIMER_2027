@@ -740,6 +740,11 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
         guide = page.get_by_role("link", name="Guide 20", exact=True)
         await expect(guide).to_be_visible()
+        await guide.click()
+        notice = page.url
+        await page.get_by_role("link", name="Passage 2", exact=True).click()
+        await expect(page).to_have_url(f"{notice}#passage-2")
+        await expect(page.locator("p:target")).to_contain_text("Deuxième passage.")
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"
