@@ -1,7 +1,9 @@
-"""Exercise the medical-record algorithms against the installed native backend."""
+"""Exercise the medical-record algorithms across cryptography and the pinned liboqs."""
 
 import hmac
 import unittest
+
+from cryptography.hazmat.primitives.asymmetric import mldsa, mlkem
 
 from website.record_keys import KEM, SIGN, oqs_backend
 
@@ -12,15 +14,23 @@ class NativeMedicalCryptographyTests(unittest.TestCase):
 
     def test_encapsulation(self):
         oqs = oqs_backend()
-        with oqs.KeyEncapsulation(KEM) as hospital, oqs.KeyEncapsulation(KEM) as sender:
-            ciphertext, shared_secret = sender.encap_secret(hospital.generate_keypair())
-            self.assertEqual(len(shared_secret), 32)
-            self.assertTrue(hmac.compare_digest(hospital.decap_secret(ciphertext), shared_secret))
+        recipient = mlkem.MLKEM768PrivateKey.generate()
+        with oqs.KeyEncapsulation(KEM) as reference:
+            ciphertext, secret = reference.encap_secret(recipient.public_key().public_bytes_raw())
+            self.assertEqual(len(secret), 32)
+            self.assertTrue(hmac.compare_digest(recipient.decapsulate(ciphertext), secret))
+            peer = mlkem.MLKEM768PublicKey.from_public_bytes(reference.generate_keypair())
+            secret, ciphertext = peer.encapsulate()
+            self.assertTrue(hmac.compare_digest(reference.decap_secret(ciphertext), secret))
 
     def test_signature(self):
         oqs = oqs_backend()
-        with oqs.Signature(SIGN) as hospital, oqs.Signature(SIGN) as verifier:
-            public_key = hospital.generate_keypair()
-            signature = hospital.sign(b"synthetic record")
-            self.assertTrue(verifier.verify(b"synthetic record", signature, public_key))
-            self.assertFalse(verifier.verify(b"changed record", signature, public_key))
+        message = b"synthetic record"
+        signer = mldsa.MLDSA65PrivateKey.generate()
+        with oqs.Signature(SIGN) as reference:
+            signature = signer.sign(message)
+            public_key = signer.public_key().public_bytes_raw()
+            self.assertTrue(reference.verify(message, signature, public_key))
+            self.assertFalse(reference.verify(b"changed record", signature, public_key))
+            verifier = mldsa.MLDSA65PublicKey.from_public_bytes(reference.generate_keypair())
+            verifier.verify(reference.sign(message), message)

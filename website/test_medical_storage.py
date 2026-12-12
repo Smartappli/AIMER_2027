@@ -17,6 +17,7 @@ from django.http import StreamingHttpResponse
 from django.test import Client as Browser
 from django.test import override_settings
 
+from tools.fixtures import legacy_record
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 
 from . import envelope, medical_storage, record_keys
@@ -96,6 +97,11 @@ class MedicalRecordsTests(HospitalFixtures):
     def read(self, key):
         with self.objects.get_object(Bucket=self.bucket, Key=key)["Body"] as body:
             return body.read()
+
+    def test_reads_archived_v1_record(self):
+        self.data[legacy_record.OBJECT] = legacy_record.VECTOR.read_bytes()
+        with legacy_record.enrolled_test_keys(self.root):
+            self.assertEqual(self.read(legacy_record.OBJECT), legacy_record.PLAINTEXT)
 
     def test_institution_local_dataset_recovery(self):
         source = self.root / "hospital"
