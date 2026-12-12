@@ -200,6 +200,9 @@ msgstr "Quarantäne am %(date)s übernommen."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Prüfen Sie die dokumentierten Gründe mit den beteiligten Einrichtungen. Lassen Sie das korrigierte Modell erneut unabhängig prüfen."
 
+msgid "Read validation report"
+msgstr "Validierungsbericht lesen"
+
 msgid "Traitement"
 msgstr "Aufgabe"
 

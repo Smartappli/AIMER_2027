@@ -200,6 +200,9 @@ msgstr "Quarantaine prise en charge le %(date)s."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Examinez les motifs consignés avec les établissements concernés. Soumettez le modèle corrigé à une nouvelle validation indépendante."
 
+msgid "Read validation report"
+msgstr "Lire le compte rendu de validation"
+
 msgid "Traitement"
 msgstr "Traitement"
 

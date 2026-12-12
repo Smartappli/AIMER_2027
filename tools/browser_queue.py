@@ -165,7 +165,12 @@ class WorkshopBrowserTests(TransactionTestCase):
                 "sites": {"alpha": {"metrics": {}, "reasons": ["insufficient_reference"]}},
             },
         )
-        await page.goto(f"http://alpha.localhost:{port}/workshop/validation/")
+        await page.goto(f"http://alpha.localhost:{port}/workshop/jobs/?job={job.pk}")
+        row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name=str(job.pk)))
+        await row.get_by_role("link", name="Lire le compte rendu de validation").click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/workshop/validation/#review-{job.pk}"
+        )
         card = page.locator(f"#review-{job.pk}")
         button = card.get_by_role("button", name="Prendre en charge la quarantaine")
         await button.click()

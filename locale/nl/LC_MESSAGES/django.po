@@ -200,6 +200,9 @@ msgstr "Quarantaine in behandeling genomen op %(date)s."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Bespreek de vastgelegde redenen met de betrokken instellingen. Dien het gecorrigeerde model in voor een nieuwe onafhankelijke beoordeling."
 
+msgid "Read validation report"
+msgstr "Validatieverslag lezen"
+
 msgid "Traitement"
 msgstr "Taak"
 
