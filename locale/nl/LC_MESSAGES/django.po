@@ -1019,6 +1019,21 @@ msgstr "Lezers van de groep"
 msgid "Select readers only for a group knowledge base."
 msgstr "Selecteer alleen lezers voor een groepskennisbank."
 
+msgid "Source format"
+msgstr "Bronformaat"
+
+msgid "All formats"
+msgstr "Alle formaten"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Filter sources"
+msgstr "Bronnen filteren"
+
+msgid "No sources match this format."
+msgstr "Er zijn geen bronnen in dit formaat."
+
 msgid "Source title"
 msgstr "Titel van de bron"
 
@@ -1057,6 +1072,15 @@ msgstr "Deze kennisbank doorzoeken"
 
 msgid "Research sources"
 msgstr "Onderzoeksbronnen"
+
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "Alle versies in deze reeks worden uit deze kennisbank ingetrokken. Links naar deze versies en hun passages werken daarna niet meer."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "Deze bron wordt uit deze kennisbank ingetrokken. Links naar de bron en haar passages werken daarna niet meer."
+
+msgid "Confirm withdrawal"
+msgstr "Intrekking bevestigen"
 
 msgid "Withdraw source"
 msgstr "Bron intrekken"
@@ -1687,6 +1711,17 @@ msgstr "Versiegeschiedenis"
 
 msgid "Displayed version"
 msgstr "Weergegeven versie"
+
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Passage %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "PDF-pagina %(number)s"
+
+msgid "PDF page unavailable"
+msgstr "PDF-pagina niet beschikbaar"
 
 msgid "Version details"
 msgstr "Versiegegevens"

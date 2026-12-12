@@ -1019,6 +1019,21 @@ msgstr "Lecteurs du groupe"
 msgid "Select readers only for a group knowledge base."
 msgstr "Sélectionnez des lecteurs uniquement pour une base de groupe."
 
+msgid "Source format"
+msgstr "Format de la source"
+
+msgid "All formats"
+msgstr "Tous les formats"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Filter sources"
+msgstr "Filtrer les sources"
+
+msgid "No sources match this format."
+msgstr "Aucune source ne correspond à ce format."
+
 msgid "Source title"
 msgstr "Titre de la source"
 
@@ -1057,6 +1072,15 @@ msgstr "Interroger cette base de connaissances"
 
 msgid "Research sources"
 msgstr "Sources de recherche"
+
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "Toutes les versions de cette série seront retirées de cette base de connaissances. Les liens vers ces versions et leurs passages cesseront de fonctionner."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "Cette source sera retirée de cette base de connaissances. Les liens vers la source et ses passages cesseront de fonctionner."
+
+msgid "Confirm withdrawal"
+msgstr "Confirmer le retrait"
 
 msgid "Withdraw source"
 msgstr "Retirer la source"
@@ -1687,6 +1711,17 @@ msgstr "Historique des versions"
 
 msgid "Displayed version"
 msgstr "Version affichée"
+
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Passage %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "Page %(number)s du PDF"
+
+msgid "PDF page unavailable"
+msgstr "Page du PDF indisponible"
 
 msgid "Version details"
 msgstr "Détails de la version"

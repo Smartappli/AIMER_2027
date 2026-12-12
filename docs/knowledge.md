@@ -106,6 +106,8 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Workspace knowledge bases
 
+Under **Research sources**, choose a format and select **Filter sources** to browse the current text notes or PDF editions. Each page shows up to 20 sources in title order, with the document ID resolving ties. Previous and next links preserve the chosen format. Browsing uses titles, identifiers and PDF version numbers. Private questions are submitted separately in the search form. The GOV.UK Design System recommends previous and next links for navigating a series of pages. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Sign in on the hospital or team subdomain that owns the base. Open **Scientific catalogue → Workspace knowledge bases** and choose who should be able to read it. Membership and permissions are independent in each workspace.
 
 | Visibility | Who can create and manage it? | Who can read and search it? |
@@ -118,12 +120,16 @@ You can also upload a PDF with searchable text (up to 24 MiB) to a workspace bas
 
 Beside a PDF citation, open **Version details** to see whether the cited edition is current or superseded. The history links to the available editions of that PDF in the same knowledge base. Each edition keeps its own page link and SHA-256 digest. The history reads document metadata so browsing it never opens other PDF files. This adapts the W3C guidance on identifying versions and listing their history to private workspace sources. [W3C Best Practice 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C Best Practice 8](https://www.w3.org/TR/dwbp/#VersionHistory)
 
+To cite a passage from the document view, copy the address of **Passage 2** using your browser’s link menu. The fragment identifies the passage within that edition. For a PDF, **PDF page 5** opens the physical page recorded during extraction. The first physical page counts as page 1. An edition with missing page metadata displays **PDF page unavailable** and keeps the link to the extracted passage. Opening a copied link requires access to the knowledge base. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
+
 To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` to the institution’s Ollama server and `WORKSPACE_SYNTHESIS_MODEL` to a model installed there. The portal uses passages the current reader can open. With the default settings or when the model is unavailable, the answer quotes the selected sentences and links each one to its source.
 
 1. Name the base and choose its visibility. To grant or revoke group access later, open **Knowledge base settings → Group readers**, change the list and save. The change applies on the reader’s next request, including searches and direct links to citations, even if they are already signed in.
 2. Choose **Add research source**. Give the source a non-identifying title and enter up to 16,000 characters of research text you have permission to share. A source can contain up to 64 passages. Before adding the first source, provision the institutional keys used for medical objects. PostgreSQL stores the encrypted text alongside its metadata. The institutional envelope binds each immutable document to its tenant, base and UUID. Copying ciphertext to a different base causes verification to fail. [Encryption and signature verification](architecture.md#how-medical-records-are-encrypted-and-signed)
 3. Ask a question inside the base or select the base in the scientific catalogue. Search combines words, character trigrams and, when enabled, BGE-M3 semantic matches using reciprocal rank fusion. The answer quotes up to three sentences from sources you can open. Follow a citation to read the passage in context.
 4. Withdraw a source when it should no longer be shared. It disappears immediately from reading, citations and word search. Once pending withdrawals have been processed, you can remove an empty base.
+
+In the research sources list, **Withdraw source** opens a confirmation page showing the base and source title. A withdrawal removes the selected text source or every edition of the selected PDF series in that base. Links to the affected notices, passages and PDFs then stop working. Choose **Cancel** to return to the same inventory page and format or **Confirm withdrawal** to proceed. The portal checks management rights again when the form is submitted. The confirmation follows the W3C guidance for deleting stored records. [WCAG 2.2, criterion 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 ### Private search and index recovery
 

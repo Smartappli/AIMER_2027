@@ -7,14 +7,16 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import FileResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods
 
 from . import workspace_search as search
 from .models import KnowledgeBase, KnowledgeDocument
@@ -70,6 +72,22 @@ class DocumentForm(forms.Form):
 
 class QueryForm(forms.Form):
     query = forms.CharField(max_length=160, label=gettext_lazy("Private research question"))
+
+
+class SourceFilterForm(forms.Form):
+    format = forms.ChoiceField(
+        required=False,
+        label=gettext_lazy("Source format"),
+        choices=[
+            ("", gettext_lazy("All formats")),
+            ("text", gettext_lazy("Text")),
+            ("pdf", "PDF"),
+        ],
+    )
+
+
+class SourcePositionForm(SourceFilterForm):
+    page = forms.IntegerField(required=False, min_value=1)
 
 
 class PDFForm(forms.Form):
@@ -221,6 +239,24 @@ def detail(request, pk):
                     return redirect("website:libraries")
         else:
             return HttpResponseBadRequest()
+    inventory = request.GET if request.method == "GET" else {}
+    source_filter = SourceFilterForm(inventory)
+    documents = None
+    pagination_params = {}
+    if source_filter.is_valid():
+        sources = base.documents.filter(withdrawn=False, superseded=False)
+        if source_format := source_filter.cleaned_data["format"]:
+            sources = (
+                sources.filter(pdf_version=0)
+                if source_format == "text"
+                else sources.filter(pdf_version__gt=0)
+            )
+            pagination_params["format"] = source_format
+        documents = Paginator(
+            sources.only("title", "pdf_version").order_by("title", "id"), 20
+        ).get_page(inventory.get("page"))
+    else:
+        status = 400
     return render(
         request,
         "website/library.html",
@@ -232,9 +268,13 @@ def detail(request, pk):
             "pdf_form": pdf_form,
             "query": query,
             "answer": answer,
-            "documents": base.documents.filter(withdrawn=False, superseded=False)
-            .defer("sealed", "sealed_pdf")
-            .order_by("title", "id"),
+            "documents": documents,
+            "source_filter": source_filter,
+            "pagination_params": pagination_params,
+            "inventory_position": pagination_params
+            | (
+                {"page": documents.number} if documents is not None and documents.number > 1 else {}
+            ),
         },
         status=status,
     )
@@ -255,6 +295,12 @@ def document(request, pk, doc_id):
         parts = search.read_document(doc)
     except search.SourceUnavailable:
         return unavailable(request)
+    pages = (
+        dict(doc.passages.filter(page__gt=0).values_list("ordinal", "page"))
+        if doc.pdf_version
+        else {}
+    )
+    passages = [(text, pages.get(ordinal)) for ordinal, text in enumerate(parts, 1)]
     versions = None
     if doc.pdf_version and doc.pdf_series:
         versions = (
@@ -263,7 +309,9 @@ def document(request, pk, doc_id):
             .values("pk", "pdf_version", "title", "superseded")
         )
     return render(
-        request, "website/library_document.html", {"doc": doc, "parts": parts, "versions": versions}
+        request,
+        "website/library_document.html",
+        {"doc": doc, "passages": passages, "versions": versions},
     )
 
 
@@ -295,7 +343,7 @@ def pdf(request, pk, doc_id, sha256):
 
 @login_required
 @never_cache
-@require_POST
+@require_http_methods(["GET", "POST"])
 def remove(request, pk, doc_id):
     base = get_object_or_404(search.visible_bases(request.tenant, request.user), pk=pk)
     if not search.can_manage(base, request.user, request.tenant):
@@ -306,6 +354,17 @@ def remove(request, pk, doc_id):
         pk=doc_id,
         withdrawn=False,
     )
+    position = SourcePositionForm(request.GET)
+    params = {k: v for k, v in position.cleaned_data.items() if v} if position.is_valid() else {}
+    inventory_url = reverse(
+        "website:library", args=[base.pk], query=params, fragment="sources" if params else None
+    )
+    if request.method == "GET":
+        return render(
+            request,
+            "website/confirm_withdrawal.html",
+            {"base": base, "doc": doc, "inventory_url": inventory_url},
+        )
     for pk_to_purge in search.withdraw(doc):
         search.sync_document(pk_to_purge)
-    return redirect("website:library", pk=pk)
+    return redirect(inventory_url)
