@@ -289,7 +289,10 @@ class HospitalTeamTests(HospitalFixtures):
     def test_team_federation_uses_only_its_dedicated_worker(self):
         owner = self.login(self.member, "radiologie.alpha.localhost")
         with override_settings(WORKER_TOKENS={"alpha": "alpha-test"}):
-            self.assertNotContains(owner.get("/workshop/"), 'value="federated"')
+            unavailable = owner.get("/workshop/?task=federated")
+            self.assertNotContains(unavailable, 'href="?task=federated#launch"')
+            self.assertNotContains(unavailable, 'href="?task=train_counter#launch"')
+            self.assertContains(unavailable, 'name="task" value="segment"')
             self.assertEqual(owner.post("/workshop/", {"task": "federated"}).status_code, 400)
         with (
             override_settings(

@@ -7,6 +7,17 @@ from collections import Counter
 DEVICE_SCORE = re.compile(r"([A-Za-z0-9_-]{1,80})\.(dice|mae|recall)\.(reference|candidate)")
 
 
+def training_fields(task, *, aggregate):
+    """Names of job settings used for local training in this operation."""
+    if aggregate:
+        return ()
+    if task in {"segment", "federated"}:
+        return ("epochs", "encoder", "decoder")
+    if task == "train_counter":
+        return ("epochs",)
+    return ()
+
+
 def valid_warnings(warnings, required_metrics):
     allowed = {*required_metrics, *(f"three_sites.{metric}" for metric in required_metrics)}
     return (
@@ -43,6 +54,10 @@ def release_decision(sites):
     return "approved"
 
 
+def valid_policy_digest(digest):
+    return isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest) is not None
+
+
 def valid_site(entry, required_metrics):
     if not isinstance(entry, dict) or not isinstance(entry.get("reasons"), list):
         return False
@@ -70,12 +85,7 @@ def valid_site(entry, required_metrics):
             isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", s)
             for s in entry["reasons"]
         )
-    digest = entry.get("policy_digest")
-    if (
-        not isinstance(digest, str)
-        or not re.fullmatch("[0-9a-f]{64}", digest)
-        or "relative_update" not in measures
-    ):
+    if not valid_policy_digest(entry.get("policy_digest")) or "relative_update" not in measures:
         return False
     return bool(devices) and all(
         f"{device}.{metric}.{kind}" in measures

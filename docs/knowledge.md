@@ -18,7 +18,7 @@ The reading perspective changes the follow-up question and highlights one field 
 | Retrieve studies | Local search accepts the full research question. PubMed searches approved terms in titles and abstracts. arXiv searches them in abstracts. Each agent can broaden an empty result once. Privately scoped sources use their own access-controlled passage search. |
 | Compare candidates | The optional local generator uses a task-specific comparison prompt with supplied public records. The server verifies cited identifiers. A shortlist entry requires a model-bound, reviewed study. The adviser checks whether the requested annotation type fits the task. It looks for recognised subject terms in the study title, reported annotations and population taken together. Open the study card to check both the population and the annotations yourself. A term can appear only in the title or annotation text, and a candidate can have an undocumented annotation field. Unrecognised topics and unmatched populations can still return bibliography for investigation. |
 
-The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. Seven reviewed model–study pairs currently cover four models. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
+The presentations share one evidence policy. A paper found in a user’s live search appears in that response. The separate background watch builds the indexed reading list from its configured topics. A reviewed model–study link is required before its findings can support a candidate. The registry contains eight reviewed model–study pairs across four models and five papers. The shortlist expresses suitability for a research comparison. Its order does not establish superiority on a new cohort.
 
 ### Compare results from the same study
 
@@ -35,6 +35,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 ```
 
 The site profiler measures image counts, format, ranges of width, height and slice count, annotation coverage and image–mask grid alignment. It uses the same image readers and alignment check as segmentation training. The uploaded summary accepts only the versioned schema and numeric aggregates. The portal sends the derived image format, annotation category and review status to the catalogue. A mixed format, incomplete reference labels or misaligned masks prompts a data review before suggesting training candidates. Class names, paths, pixels and DICOM identifiers stay on site. Label correctness and cohort independence require separate assessment.
+
+#### Compare declared patient groups before modelling
+
+Use a separate manifest for each partition. Give each case a local text pseudonym in the `patient` field. Use the same pseudonym for the same person across all compared files. Supply either or both optional manifests.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Only the training images contribute to the existing format and annotation profile. For every supplied partition, the version 2 report adds the number of cases, distinct supplied pseudonyms and cases without a pseudonym. For each pair it counts the pseudonyms present in both. The catalogue displays these aggregates locally. Version 1 profiles remain readable.
+
+For example, two training images from patient `A` and one test image from `A` yield one shared pseudonym. A blank or absent pseudonym leaves the corresponding case unassessed. Matching is case-sensitive and ignores surrounding whitespace. Different pseudonyms for one person can hide overlap. This check compares declarations and does not establish cohort independence or create partitions. CLAIM asks authors to state the level at which data partitions are disjoint. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 ## Watch, retrieve and index research PDFs
 
@@ -183,7 +195,9 @@ Only phrases composed entirely of approved scientific terms can reach the public
 
 ## Study evidence
 
-Expand **Study evidence** below a publication to see annotations, population, reported metrics and external validation for that exact model and study. Each reported finding links to a short source passage, publication version and PDF page. The first release contains seven reviewed model–study pairs from five papers. It includes separate datasets in the same paper and separate model results on the same dataset. An unreviewed relationship or an undocumented field is marked explicitly. A benchmark on an unseen dataset establishes only the scope described in its source.
+Expand **Study evidence** below a publication to see annotations, population, reported metrics and external validation for that exact model and study. Each reported finding links to a short source passage, publication version and PDF page. It includes separate datasets in the same paper and separate model results on the same dataset. An unreviewed relationship or an undocumented field is marked explicitly. A benchmark on an unseen dataset establishes only the scope described in its source.
+
+Download a reviewed card from its expanded panel in the scientific catalogue. The UTF-8 JSON file contains the English source findings, including missing-field status, cited passages and page links. Metric values preserve the precision of the published table. The SHA-256 digest in the download URL identifies the exported file. The `pdf_sha256` value inside it identifies the source PDF. Keep the file with the protocol if you need to reproduce a citation after a catalogue update.
 
 To curate another study, add its publication version, page locators, short excerpts, exact catalogue model, study identifier and four fields to `imaging/evidence/study-cards.json`. Use `null` for a field missing from the reviewed passages. Rebuild the catalogue with `python -m workshop_ml.catalog` in the knowledge environment. PostgreSQL binds each card to its model and publication and includes it in the catalogue fingerprint. For example, the CVC-ColonDB cards identify the separate U-Net and U-Net++ baseline rows. [PraNet, Table 2](https://arxiv.org/pdf/2006.11392v4#page=7)
 

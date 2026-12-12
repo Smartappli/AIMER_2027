@@ -3,10 +3,34 @@
 {% block title %}{% translate "Validation history" %}{% endblock %}
 {% block content %}
     <header class="page-heading"><a href="{% url 'website:workshop' %}">{% translate "Imaging workshop" %}</a><h1>{% translate "Validation history" %}</h1></header>
-    <details><summary>{% translate "Reading the results" %}</summary><p>{% translate "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy." %}</p></details>
-    <table><thead><tr><th>{% translate "Run" %}</th><th>{% translate "Hospital" %}</th><th>{% translate "Device" %}</th><th>{% translate "Metric" %}</th><th>{% translate "Reference" %}</th><th>{% translate "Candidate" %}</th><th>Δ</th></tr></thead>
-        <tbody>{% for row in rows %}<tr><th>{{ row.job.created|date:"SHORT_DATETIME_FORMAT" }} · {{ row.profile }}</th><td>{{ row.site }}</td><td>{{ row.device }}</td><td>{{ row.metric }}</td><td>{{ row.reference|floatformat:3 }}</td><td>{{ row.value|floatformat:3 }}</td><td>{{ row.delta|floatformat:3|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "No comparable measurements yet." %}</td></tr>{% endfor %}</tbody>
-    </table>
+    <details><summary>{% translate "Reading the results" %}</summary><p>{% translate "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy." %}</p></details>
+    {% translate "Not available" as unavailable %}
+    <div class="history-measurements">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Run" %}</th><th scope="col">{% translate "Hospital" %}</th>
+                    <th scope="col">{% translate "Device" %}</th><th scope="col">{% translate "Metric" %}</th>
+                    <th scope="col">{% translate "Reference" %}</th><th scope="col">{% translate "Candidate" %}</th>
+                    <th scope="col">{% translate "Candidate minus reference" %}</th>
+                    <th scope="col">{% translate "Candidate minus previous candidate" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <th scope="row"><a href="{% url 'website:card' row.job.pk %}">{{ row.job.created|date:"SHORT_DATETIME_FORMAT" }} · {{ row.profile }}</a></th>
+                        <td>{{ row.site }}</td><td>{{ row.device }}</td><td>{{ row.metric }}</td>
+                        <td>{{ row.reference|floatformat:3|default:unavailable }}</td><td>{{ row.value|floatformat:3|default:unavailable }}</td>
+                        <td>{{ row.reference_delta|floatformat:3|default:unavailable }}</td>
+                        <td>{{ row.delta|floatformat:3|default:unavailable }}
+                            {% if row.previous_job %}<a href="{% url 'website:card' row.previous_job.pk %}">{% translate "Previous run" %}</a>{% endif %}
+                        </td>
+                    </tr>
+                {% empty %}<tr><td colspan="8">{% translate "No comparable measurements yet." %}</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
     <h2>{% translate "Model cards" %}</h2>
     <ul class="roster">{% for job in jobs %}<li><div><a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a><small>{{ job.get_state_display }} · {{ job.review_policy }}</small>
         {% for site, item in job.review.sites.items %}{% if item.reasons %}<p>{{ site }} · {{ item.reasons|join:", " }}</p>{% endif %}{% endfor %}</div></li>{% endfor %}</ul>

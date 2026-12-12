@@ -7,8 +7,11 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import aget_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
+
+from imaging.workshop_ml.review_evidence import DEVICE_SCORE, training_fields, valid_policy_digest
 
 from .imaging_views import require_owner
 from .models import ImagingJob
@@ -86,24 +89,22 @@ async def demo(request):
 
 
 def comparisons(jobs):
-    previous: dict[tuple, float] = {}
+    previous: dict[tuple, tuple[float, ImagingJob]] = {}
     rows = []
     for job in jobs:
         profile = "count" if job.task == job.Task.TRAIN_COUNTER else f"{job.decoder}-{job.encoder}"
         for site, review in sorted(job.review["sites"].items()):
-            for name, value in sorted(review["metrics"].items()):
-                if not name.endswith(".candidate"):
-                    continue
-                device, metric, _ = name.split(".")
-                protocol = (
-                    profile,
-                    job.review_policy,
-                    site,
-                    review["policy_digest"],
-                    device,
-                    metric,
-                )
-                last = previous.get(protocol)
+            measures = review["metrics"]
+            pairs = {(m[1], m[2]) for name in measures if (m := DEVICE_SCORE.fullmatch(name))}
+            digest = review.get("policy_digest")
+            for device, metric in sorted(pairs):
+                reference = measures.get(f"{device}.{metric}.reference")
+                value = measures.get(f"{device}.{metric}.candidate")
+                prior = None
+                if value is not None and valid_policy_digest(digest):
+                    protocol = (profile, job.review_policy, site, digest, device, metric)
+                    prior = previous.get(protocol)
+                    previous[protocol] = value, job
                 rows.append(
                     {
                         "job": job,
@@ -112,11 +113,14 @@ def comparisons(jobs):
                         "device": device,
                         "metric": metric,
                         "value": value,
-                        "reference": review["metrics"].get(f"{device}.{metric}.reference"),
-                        "delta": value - last if last is not None else None,
+                        "reference": reference,
+                        "reference_delta": value - reference
+                        if value is not None and reference is not None
+                        else None,
+                        "previous_job": prior[1] if prior else None,
+                        "delta": value - prior[0] if prior else None,
                     }
                 )
-                previous[protocol] = value
     return list(reversed(rows))
 
 
@@ -161,11 +165,18 @@ async def card(request, pk):
             }
             | {"site": site}
         )
+    properties = {
+        "release decision": report["decision"],
+        "operation": "aggregation" if job.aggregate else job.task,
+    }
+    for field in training_fields(job.task, aggregate=job.aggregate):
+        properties["configured local epochs" if field == "epochs" else field] = getattr(job, field)
+    task_label = _("Agrégation") if job.aggregate else job.get_task_display()
     document = {
         "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
         "@type": "Dataset",
         "@id": "urn:sha256:" + report["digest"],
-        "name": f"{job.get_task_display()} · {job.pk}",
+        "name": f"{task_label} · {job.pk}",
         "identifier": str(job.pk),
         "dateCreated": job.created.isoformat(),
         "version": report["digest"],
@@ -179,7 +190,8 @@ async def card(request, pk):
             for name, value in entry["metrics"].items()
         ],
         "additionalProperty": [
-            {"@type": "PropertyValue", "name": "release decision", "value": report["decision"]}
+            {"@type": "PropertyValue", "name": name, "value": value}
+            for name, value in properties.items()
         ],
         "subjectOf": {
             "@type": "DigitalDocument",

@@ -603,8 +603,20 @@ msgstr "Validierungsverlauf"
 msgid "Reading the results"
 msgstr "Ergebnisse interpretieren"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Höhere Dice-Werte und Sensitivität sind besser. Ein niedrigerer mittlerer absoluter Fehler (MAE) ist besser. Änderungen beziehen sich auf dasselbe Modellprofil, Krankenhaus, Gerät und dieselbe Prüfrichtlinie."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Höhere Dice-Werte und höherer Recall sowie ein niedrigerer mittlerer absoluter Fehler (MAE) sprechen für eine bessere Leistung. Die Reihenfolge richtet sich nach dem Erstellungszeitpunkt des Auftrags. Der Vergleich verwendet den vorangegangenen Lauf mit einem Kandidatenwert für dasselbe Profil, Krankenhaus, Gerät, dieselbe Metrik und dieselbe Prüfrichtlinie."
+
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+msgid "Candidate minus reference"
+msgstr "Kandidat minus Referenz"
+
+msgid "Candidate minus previous candidate"
+msgstr "Kandidat minus vorheriger Kandidat"
+
+msgid "Previous run"
+msgstr "Vorheriger Lauf"
 
 msgid "Device"
 msgstr "Gerät"
@@ -1425,6 +1437,24 @@ msgstr "Tabelle %(table)s, Seite %(page)s"
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-Zählrahmen öffnen"
 
+msgid "Select the files again before submitting."
+msgstr "Wählen Sie die Dateien vor dem Absenden erneut aus."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Wählen Sie für jedes Bild eine Binärmaske. Verwenden Sie denselben Dateinamenstamm, zum Beispiel scan.dcm und scan.png. Sie können bis zu 64 Paare hochladen."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Laden Sie bis zu 64 Bilder hoch. Die Zählung verwendet die Detektionsgewichte der Einrichtung und läuft auf der CPU."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "Laden Sie für die Segmentierung 1 bis 64 Bilder mit jeweils einer Maske mit gleichem Dateinamenstamm hoch."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "Laden Sie für die Zählung 1 bis 64 Bilder ohne Masken hoch."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "Das föderierte Training verwendet den Encoder resnet18 und den Decoder unet. Die Bilder und Masken der Studie bleiben auf dem Rechenknoten der Einrichtung."
+
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Ungültiger YOLO-Rahmen der Klasse 0 in Zeile"
 
@@ -1433,3 +1463,45 @@ msgstr "Die YOLO-Labeldatei darf höchstens 8 MiB groß sein."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Geprüfte Studienkarte herunterladen (JSON, Englisch)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patienten in mehreren Partitionen"
+
+msgid "Data partition"
+msgstr "Datenpartition"
+
+msgid "Cases"
+msgstr "Fälle"
+
+msgid "Distinct pseudonyms"
+msgstr "Verschiedene Pseudonyme"
+
+msgid "Cases without a pseudonym"
+msgstr "Fälle ohne Pseudonym"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validierung"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonyme in beiden Partitionen"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Prüfen Sie die gemeinsamen Pseudonyme vor Ort, bevor Sie die Modellleistung interpretieren."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Unter den angegebenen Werten wurde kein gemeinsames Pseudonym gefunden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Für einige Fälle fehlt ein Pseudonym. Ihre Überschneidung lässt sich nicht prüfen."
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dieses Profil vergleicht keine Patientenpseudonyme zwischen Partitionen."

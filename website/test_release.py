@@ -201,12 +201,100 @@ class ReleaseTests(HospitalFixtures):
         changed_policy["sites"]["gamma"]["policy_digest"] = "0" * 64
         self.assertEqual(reviews.decide(second.pk, lease, changed_policy), 400)
         report["sites"]["gamma"]["metrics"]["scanner.dice.candidate"] = 0.95
+        report["sites"]["gamma"]["metrics"]["scanner.dice.reference"] = 0.8
         self.assertEqual(reviews.decide(second.pk, lease, report), 200)
-        rows = self.owner.get("/workshop/validation/").context["rows"]
-        self.assertAlmostEqual(rows[0]["delta"], 0.05)
+        history = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        row = history.context["rows"][0]
+        self.assertEqual((row["job"], row["previous_job"]), (second, self.job))
+        self.assertAlmostEqual(row["reference_delta"], 0.15)
+        self.assertAlmostEqual(row["delta"], 0.05)
+        self.assertContains(history, "Candidate minus reference")
+        self.assertContains(
+            history, f'<a href="/workshop/validation/{self.job.pk}/card/">Previous run</a>'
+        )
+        self.assertContains(history, "0.000")
         card = self.owner.get(f"/workshop/validation/{second.pk}/card/").json()
         self.assertEqual(card["@id"], card["prov:wasDerivedFrom"]["@id"])
         self.assertNotIn("objects.invalid", str(card))
+
+    def test_card_exports_only_the_training_settings_used_by_each_operation(self):
+        architecture = {"encoder": "resnet34", "decoder": "fpn"}
+        epochs = {"configured local epochs": 7}
+        for task, aggregate, expected in (
+            ("segment", False, {**epochs, **architecture}),
+            ("federated", False, {**epochs, **architecture}),
+            ("train_counter", False, epochs),
+            ("count", False, {}),
+            ("segment", True, {}),
+            ("train_counter", True, {}),
+        ):
+            with self.subTest(task=task, aggregate=aggregate):
+                job = ImagingJob.objects.create(
+                    hospital=self.alpha,
+                    task=task,
+                    state="done",
+                    aggregate=aggregate,
+                    epochs=7,
+                    **architecture,
+                    review=approved(count=task == "train_counter"),
+                    dataset="private-dataset",
+                    inputs=[{"image": {"key": "private-image"}}],
+                )
+                card = self.owner.get(
+                    f"/workshop/validation/{job.pk}/card/", HTTP_ACCEPT_LANGUAGE="en"
+                ).json()
+                properties = {p["name"]: p["value"] for p in card["additionalProperty"]}
+                operation = "aggregation" if aggregate else task
+                self.assertEqual(
+                    properties, {"operation": operation, "release decision": "approved", **expected}
+                )
+                self.assertNotIn("private-", str(card))
+                if aggregate:
+                    self.assertEqual(card["name"], f"Aggregation · {job.pk}")
+
+    def test_partial_quarantine_renders_missing_values_and_keeps_comparable_runs_separate(self):
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], approved()), 200)
+        partial = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        report = approved()
+        report["decision"] = "quarantine"
+        alpha, beta = report["sites"]["alpha"], report["sites"]["beta"]
+        for site in (alpha, beta):
+            site["reasons"] = ["insufficient_reference"]
+        del alpha["policy_digest"], alpha["metrics"]["scanner.dice.reference"]
+        beta["policy_digest"] = []
+        del beta["metrics"]["scanner.dice.candidate"]
+        self.assertEqual(reviews.decide(partial.pk, reviews.claim()["lease"], report), 200)
+
+        final = ImagingJob.objects.create(
+            hospital=self.alpha,
+            task="segment",
+            state="review",
+            lease=uuid4(),
+            checkpoint_shared=True,
+        )
+        report = approved()
+        report["sites"]["gamma"]["policy_digest"] = "0" * 64
+        self.assertEqual(reviews.decide(final.pk, reviews.claim()["lease"], report), 200)
+        response = self.owner.get("/workshop/validation/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(response, "Not available")
+        rows = {(row["job"], row["site"]): row for row in response.context["rows"]}
+        self.assertIsNone(rows[partial, "alpha"]["reference"])
+        self.assertIsNone(rows[partial, "beta"]["value"])
+        for site in ("alpha", "beta"):
+            self.assertIsNone(rows[partial, site]["reference_delta"])
+            self.assertIsNone(rows[partial, site]["previous_job"])
+            self.assertIsNone(rows[partial, site]["delta"])
+            self.assertEqual(rows[final, site]["previous_job"], self.job)
+        self.assertIsNone(rows[final, "gamma"]["delta"])
+        self.assertNotContains(
+            self.login(self.bob, "beta.localhost").get("/workshop/validation/"), str(partial.pk)
+        )
 
     def test_aggregate_requires_a_study_and_counts_from_the_same_reviewed_round(self):
         seed = ImagingJob.objects.create(

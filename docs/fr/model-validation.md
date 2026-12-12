@@ -8,6 +8,10 @@ Après connexion, ouvrez **Atelier pratique** dans l’en-tête de l’établiss
 
 Dans l’atelier d’imagerie, **Historique de validation** donne au propriétaire accès aux examens de ses modèles, aux motifs de quarantaine et aux fiches JSON-LD. Une modification du profil, de l’hôpital, de l’appareil ou de l’empreinte de la politique ouvre une nouvelle série de comparaisons. En parallèle, la CI mesure les résultats et la durée du benchmark de comptage sur un jeu synthétique, un point de contrôle et un protocole dont les versions sont fixées. [Référence de comptage](benchmark.md).
 
+Chaque mesure renvoie à la fiche JSON-LD de son exécution. **Candidat moins référence** compare deux valeurs du même examen. **Candidat moins candidat précédent** renvoie à l’exécution précédente disposant d’une valeur du candidat dans la même série. L’ordre suit la date de création du traitement, puis son identifiant lorsque les dates coïncident. Une mesure manquante apparaît comme indisponible. Une empreinte de politique absente ou invalide exclut la mesure des comparaisons historiques. Les écarts sont exprimés dans l’unité de la métrique. Par exemple, un Dice qui passe de 0,80 à 0,85 augmente de 0,05.
+
+La fiche JSON-LD reprend les réglages enregistrés pour la tâche. Pour la segmentation locale ou fédérée, elle indique l’encodeur, le décodeur et le nombre d’époques locales configuré. Pour l’entraînement du détecteur, elle indique le nombre d’époques configuré. Elle distingue l’agrégation et le comptage par inférence, deux opérations sans entraînement local. Lorsque le suivi MLflow est activé, son champ `operation` et ses paramètres suivent la même distinction. Le nombre d’époques demandé figure dans la configuration. Vérifier combien ont été achevées demande d’examiner l’exécution. L’item 25 de CLAIM demande de décrire la procédure d’entraînement et ses hyperparamètres. [CLAIM 2024, item 25](https://rsna.github.io/claim/item-25.html)
+
 <a id="four-release-controls"></a>
 
 ## Quatre contrôles avant la diffusion

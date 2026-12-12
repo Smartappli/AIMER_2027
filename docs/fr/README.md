@@ -13,6 +13,7 @@
 
 ## Préparer une étude
 
+- [Parcours de modélisation](../plans/parcours-modelisation.fr.md). Vérifiez la séparation des patients et les entrées attendues pour lancer un traitement.
 - [Plan fonctionnel du catalogue et de l’éditeur](../plans/parcours-fonctionnels.fr.md). Retrouvez les critères de comparaison des résultats publiés et de reprise des annotations.
 - [Trouver un modèle dans la littérature](knowledge.md). Vérifiez citations, populations étudiées, bases privées et comparaisons à l’aveugle.
 - [Lire les tableaux et les pages numérisées](pdf-extraction.md). Retrouvez la page, la ligne et la colonne d’une mesure publiée.

@@ -22,7 +22,7 @@ Le point de vue choisi influe sur la question suivante et sur les informations m
 | Retrouver les études | La recherche locale reçoit la question complète. PubMed recherche les termes publics approuvés dans les titres et résumés, arXiv dans les résumés. Chaque agent peut élargir une fois sa recherche si elle ne donne aucun résultat. La recherche dans les sources privées respecte les droits du lecteur sur les passages. |
 | Comparer les candidats | Le générateur local, s’il est activé, compare les résultats publics selon la tâche. Le serveur vérifie chaque identifiant cité. Pour retenir un modèle, il exige une fiche examinée pour ce modèle précis. Il recherche les termes reconnus dans le titre, la description des annotations et celle de la population pris ensemble. Il vérifie séparément que le type d’annotation demandé convient à la tâche. Consultez la fiche pour vérifier si la population convient à votre étude et quelles annotations ont été utilisées. Certaines informations peuvent manquer. Si aucun candidat ne convient, la bibliographie reste consultable. |
 
-Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Les sept couples modèle–étude vérifiés couvrent quatre modèles. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
+Un article découvert en ligne apparaît dans les références de la réponse. La veille alimente séparément la collection de PDF. Pour proposer un modèle à la comparaison, le catalogue exige aussi un lien vérifié entre l’article, l’étude et ce modèle précis. Le registre contient huit couples modèle–étude vérifiés pour quatre modèles et cinq publications. Leur ordre dans la liste ne permet pas de prédire lequel sera le plus performant sur votre cohorte.
 
 ### Comparer les résultats d’une même étude
 
@@ -41,6 +41,18 @@ uv run --locked python -m workshop_ml.input_profile /site/study/manifest.json > 
 ```
 
 L’outil local mesure le nombre d’images, leurs formats, les plages de dimensions et de nombres de coupes, la couverture des annotations et l’alignement des masques sur les images. Il utilise les mêmes lecteurs et contrôles d’alignement que l’entraînement de segmentation. Le résumé transmis n’accepte que le schéma versionné et des données numériques agrégées. Le portail envoie au catalogue l’état `data_status` et la catégorie d’annotation déduite du profil, qui remplace celle du formulaire. Il remplace aussi le format du formulaire si le profil contient un seul format d’image. Des formats hétérogènes, des annotations incomplètes ou des masques mal alignés imposent d’examiner les données avant de recommander un modèle à entraîner. Les noms de classes, chemins de fichiers, pixels et identifiants DICOM restent sur place. L’exactitude des annotations et l’indépendance de la cohorte nécessitent des vérifications distinctes.
+
+#### Comparer les groupes de patients avant la modélisation
+
+Préparez un manifeste distinct par partition. Dans le champ `patient` de chaque cas, indiquez un pseudonyme local sous forme de texte. Employez le même pseudonyme pour une personne dans tous les fichiers comparés. Fournissez l’un des deux manifestes facultatifs ou les deux.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --validation-manifest /site/validation/manifest.json --test-manifest /site/test/manifest.json > input-profile.json
+```
+
+Les formats et annotations du profil portent sur les images d’entraînement. Pour chaque partition fournie, le rapport de version 2 ajoute les nombres de cas, de pseudonymes distincts et de cas sans pseudonyme. Pour chaque paire de partitions, il compte les pseudonymes communs. Le catalogue affiche ces agrégats localement. Les profils de version 1 restent lisibles.
+
+Par exemple, deux images d’entraînement du patient `A` et une image de test du patient `A` donnent un pseudonyme commun. Une valeur vide ou absente laisse le cas sans comparaison. La comparaison respecte la casse et ignore les espaces en début et fin de texte. Deux pseudonymes différents pour une même personne peuvent masquer un chevauchement. Le contrôle porte sur les déclarations. L’indépendance des cohortes et la création des partitions relèvent du protocole d’étude. CLAIM demande de préciser à quel niveau les partitions sont disjointes. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
@@ -189,7 +201,9 @@ Seules les phrases composées entièrement de termes scientifiques approuvés pe
 
 ## Vérifier les résultats d’une étude
 
-Sous une publication, dépliez la fiche d’étude pour consulter les annotations, la population, les mesures rapportées et la validation externe du modèle concerné. Chaque résultat renvoie à un court extrait, à la version de la publication et à la page du PDF. La première édition couvre sept couples modèle–étude dans cinq articles. Elle distingue les jeux de données au sein d’un même article et les modèles évalués sur un même jeu. Les relations non vérifiées et les champs non documentés sont signalés. Pour interpréter un résultat sur un jeu de test indépendant de l’entraînement, vérifiez la portée que lui donne la source.
+Sous une publication, dépliez la fiche d’étude pour consulter les annotations, la population, les mesures rapportées et la validation externe du modèle concerné. Chaque résultat renvoie à un court extrait, à la version de la publication et à la page du PDF. Elle distingue les jeux de données au sein d’un même article et les modèles évalués sur un même jeu. Les relations non vérifiées et les champs non documentés sont signalés. Pour interpréter un résultat sur un jeu de test indépendant de l’entraînement, vérifiez la portée que lui donne la source.
+
+Dans le catalogue scientifique, dépliez la fiche revue et utilisez son lien de téléchargement. Le fichier JSON UTF-8 conserve le texte anglais du registre, le statut des champs manquants, les passages cités et leurs pages. Les valeurs gardent la précision du tableau publié. L’empreinte SHA-256 dans l’adresse du téléchargement identifie le fichier exporté. La valeur `pdf_sha256` à l’intérieur identifie le PDF source. Conservez le fichier avec votre protocole pour pouvoir retrouver la citation après une mise à jour du catalogue.
 
 Pour les quatre fiches de segmentation en coloscopie, le champ population reprend le sujet explicite du jeu de données. Le tableau 1 de Zhou et al. relie la ligne des polypes du côlon à ASU–Mayo. Fan et al. classent CVC-ColonDB parmi les jeux de segmentation de polypes, puis précisent le nombre de séquences. Le classement peut ainsi retrouver les polypes dans ces cohortes, tout en laissant le nombre de patients non documenté. Les scores restent associés au modèle, à la mesure et au tableau d’origine. [Zhou et al., p. 5 et 7](https://arxiv.org/pdf/1807.10165v1#page=5) · [Fan et al., p. 5 à 7](https://arxiv.org/pdf/2006.11392v4#page=5)
 

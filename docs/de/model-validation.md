@@ -8,6 +8,10 @@
 
 Im Workshop für Bildgebung finden Eigentümer unter **Validierungshistorie** die Bewertungen ihrer Modelle, Gründe für eine Quarantäne und JSON-LD-Modellkarten. Ändert sich Modellprofil, Klinik, Gerät oder Prüfrichtlinie, beginnt eine neue Vergleichsreihe. Der Zählbenchmark prüft in der CI einen festgelegten synthetischen Datensatz, Checkpoint und Ablauf und speichert Kennzahlen und Laufzeiten im Zeitverlauf. [Benchmark zur Objektzählung](benchmark.md)
 
+Jede Messung verweist auf die JSON-LD-Karte des Laufs. **Kandidat minus Referenz** vergleicht zwei Messwerte derselben Prüfung. **Kandidat minus vorheriger Kandidat** verweist auf den vorangegangenen Lauf mit einem Kandidatenwert in derselben Reihe. Maßgeblich ist der Erstellungszeitpunkt des Auftrags. Bei gleichem Zeitpunkt entscheidet die Auftragskennung. Fehlende Messwerte erscheinen als nicht verfügbar. Bei fehlendem oder ungültigem Hash der Prüfrichtlinie wird ein Messwert aus dem zeitlichen Vergleich ausgeschlossen. Differenzen haben die ursprüngliche Maßeinheit. Ein Anstieg des Dice-Werts von 0,80 auf 0,85 beträgt beispielsweise 0,05.
+
+Die JSON-LD-Karte zeigt die für den Auftrag gespeicherten Einstellungen. Für die lokale oder föderierte Segmentierung enthält sie Encoder, Decoder und die eingestellte Anzahl lokaler Epochen. Für das Detektortraining nennt sie die eingestellte Epochenzahl. Aggregation und Instanzzählung durch Inferenz sind als eigene Vorgänge ohne lokales Training gekennzeichnet. Bei aktiviertem MLflow-Tracking folgen das Feld `operation` und die Trainingsparameter derselben Unterscheidung. Wie viele der angeforderten Epochen abgeschlossen wurden, lässt sich anhand der Ausführungsdaten prüfen. CLAIM-Punkt 25 verlangt eine Beschreibung des Trainingsverfahrens und seiner Hyperparameter. [CLAIM 2024, Punkt 25](https://rsna.github.io/claim/item-25.html)
+
 <a id="four-release-controls"></a>
 
 ## Vier Freigabekontrollen

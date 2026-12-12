@@ -29,29 +29,52 @@
                 {% empty %}<li>{{ empty_jobs }}</li>{% endfor %}
             </ul>
         </section>
-        <section class="add-panel">
-            <h2>{% translate "Lancer un traitement" %}</h2>
-            <form method="post" enctype="multipart/form-data" class="stack">
+        <section class="add-panel" id="launch" aria-labelledby="launch-title" tabindex="-1">
+            <h2 id="launch-title">{% translate "Lancer un traitement" %}</h2>
+            <nav aria-label="{% translate 'Traitement' %}">
+                <ul>
+                    {% for value, label in tasks %}
+                        <li>{% if value == selected_task %}<strong aria-current="page">{{ label }}</strong>{% else %}<a href="?task={{ value }}#launch">{{ label }}</a>{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            <form method="post" action="{% url 'website:workshop' %}" enctype="multipart/form-data" class="stack">
                 {% csrf_token %}
-                {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-                <label>{% translate "Traitement" %}<select name="task">{% for value, label in tasks %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
-                <label>{% translate "Training device" %}<select name="compute_preference">{% for value, label in compute_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label>
-                <small>{% translate "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU." %}</small>
-                <label>{% translate "Images" %}<input type="file" name="images" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs"></label>
-                {% if orthanc %}
+                <input type="hidden" name="task" value="{{ selected_task }}">
+                {% if error %}
+                    <div class="error" role="alert" tabindex="-1" autofocus>{{ error }}
+                        {% if reselect_files %}<p>{% translate "Select the files again before submitting." %}</p>{% endif %}
+                    </div>
+                {% endif %}
+                {% if selected_task == "segment" %}
+                    <p id="file-guide">{% translate "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs." %}</p>
+                {% elif selected_task == "count" %}
+                    <p id="file-guide">{% translate "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU." %}</p>
+                {% elif selected_task == "train_counter" %}
+                    <label>{% translate "Jeu de données local pour entraîner le modèle de comptage" %}<input name="dataset" maxlength="80" required value="{{ submitted.dataset }}" placeholder="histologie"></label>
+                {% elif selected_task == "federated" %}
+                    <p>{% if study %}{% translate "Étude fédérée" %} · {{ study }}. {% endif %}{% translate "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker." %}</p>
+                {% endif %}
+                {% if selected_task == "segment" or selected_task == "count" %}
+                    <label>{% translate "Images" %}<input type="file" name="images" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs" aria-describedby="file-guide" {% if selected_task == "segment" or not orthanc %}required{% endif %}></label>
+                {% endif %}
+                {% if selected_task == "count" and orthanc %}
                     <fieldset><legend>Orthanc</legend>
-                        <label>{% translate "Resource" %}<select name="orthanc_resource"><option value="instance">{% translate "DICOM instance" %}</option><option value="series">{% translate "DICOM series" %}</option></select></label>
-                        <label>{% translate "Orthanc identifier" %}<input name="orthanc_id" maxlength="44" autocomplete="off"></label>
-                        <p>{% translate "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker." %}</p>
+                        <label>{% translate "Resource" %}<select name="orthanc_resource"><option value="instance">{% translate "DICOM instance" %}</option><option value="series" {% if submitted.orthanc_resource == "series" %}selected{% endif %}>{% translate "DICOM series" %}</option></select></label>
+                        <label>{% translate "Orthanc identifier" %}<input name="orthanc_id" maxlength="44" autocomplete="off" value="{{ submitted.orthanc_id }}" aria-describedby="orthanc-guide"></label>
+                        <p id="orthanc-guide">{% translate "For counting, enter the local Orthanc identifier and leave the upload fields empty. The images stay on the institution's worker." %}</p>
                     </fieldset>
                 {% endif %}
-                <label>{% translate "Masques binaires" %}<input type="file" name="masks" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs"></label>
-                <label>{% translate "Jeu de données local pour entraîner le modèle de comptage" %}<input name="dataset" maxlength="80" placeholder="histologie"></label>
-                <p>{% translate "Pour entraîner un modèle, fournissez un masque par image avec le même nom de base. Le comptage utilise les poids de détection de votre établissement." %}</p>
-                <label>{% translate "Encodeur de segmentation" %}<select name="encoder">{% for name in encoders %}<option>{{ name }}</option>{% endfor %}</select></label>
-                <label>{% translate "Décodeur de segmentation" %}<select name="decoder">{% for name in decoders %}<option>{{ name }}</option>{% endfor %}</select></label>
-                {% if study %}<p>{% translate "Étude fédérée" %} · {{ study }}. {% translate "Les images et les masques de cette étude restent sur le serveur de votre établissement. Utilisez resnet18 / unet et laissez les fichiers vides." %}</p>{% endif %}
-                <label>{% translate "Époques locales" %}<input type="number" name="epochs" min="1" max="100" value="1" required></label>
+                {% if selected_task == "segment" %}
+                    <label>{% translate "Masques binaires" %}<input type="file" name="masks" multiple accept=".png,.dcm,.nii,.gz,.tif,.tiff,.svs" aria-describedby="file-guide" required></label>
+                    <label>{% translate "Encodeur de segmentation" %}<select name="encoder">{% for name in encoders %}<option {% if submitted.encoder == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+                    <label>{% translate "Décodeur de segmentation" %}<select name="decoder">{% for name in decoders %}<option {% if submitted.decoder == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+                {% endif %}
+                {% if selected_task != "count" %}
+                    <label>{% translate "Training device" %}<select name="compute_preference" aria-describedby="device-guide">{% for value, label in compute_choices %}<option value="{{ value }}" {% if submitted.compute_preference == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+                    <small id="device-guide">{% translate "Automatic prefers an accelerator. A GPU or NPU request waits for a compatible training slot. Counting reports and aggregation use the CPU." %}</small>
+                    <label>{% translate "Époques locales" %}<input type="number" name="epochs" min="1" max="100" value="{{ submitted.epochs|default:'1' }}" required></label>
+                {% endif %}
                 <button type="submit">{% translate "Lancer" %}</button>
             </form>
         </section>
