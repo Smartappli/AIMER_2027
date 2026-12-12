@@ -943,7 +943,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             "annotations": "masks",
             "audience": "researcher",
         }
-        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+        with patch("website.catalogue_client.AsyncClient") as factory:
             factory.return_value.__aenter__.return_value = http
             r = self.reader.post("/modeles/", params)
             self.assertContains(r, "Use twelve slices per synthetic field.")
@@ -961,10 +961,18 @@ class PrivateKnowledgeTests(HospitalFixtures):
                     "audience": "researcher",
                 },
             )
-            http.post.side_effect = httpx.ConnectError("public catalogue offline")
-            partial = self.reader.post("/modeles/", params)
-            self.assertContains(partial, "Use twelve slices per synthetic field.")
-            self.assertContains(partial, "indisponible")
+            http.post.side_effect = [
+                httpx.ConnectError("public catalogue offline"),
+                httpx.Response(
+                    200, json={"pdf_synthesis": None}, request=http.post.return_value.request
+                ),
+            ]
+            for failure in ("offline", "invalid recommendation"):
+                with self.subTest(failure=failure):
+                    partial = self.reader.post("/modeles/", params)
+                    self.assertContains(partial, "Use twelve slices per synthetic field.")
+                    self.assertContains(partial, "indisponible")
+                    self.assertFalse(partial.context["generation_ticket"])
             http.post.reset_mock()
             self.assertEqual(self.other.post("/modeles/", params).status_code, 404)
             self.assertEqual(self.reader.get("/modeles/", params).status_code, 400)
@@ -1007,7 +1015,7 @@ class PrivateKnowledgeTests(HospitalFixtures):
             (str(base.pk), "x" * 161, "private-question-error", "Shorten your private question"),
         )
         with (
-            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.catalogue_client.AsyncClient") as http,
             patch.object(search, "retrieve") as retrieve,
         ):
             for base_id, question, target, correction in cases:

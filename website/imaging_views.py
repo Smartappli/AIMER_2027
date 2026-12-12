@@ -30,7 +30,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from imaging.workshop_ml import profile_summary
 from imaging.workshop_ml.descriptors import ANNOTATIONS, AUDIENCES, descriptors
 
-from . import compute, jobs, storage, workspace_search
+from . import catalogue_client, compute, jobs, storage, workspace_search
 from .forms import JobArchiveForm, LocalTrainingForm
 from .models import ComputeNode, ImagingJob, PresenterPreference
 
@@ -412,15 +412,6 @@ async def presenter_preference(request):
     return redirect("website:evidence")
 
 
-def generation_pending(answer):
-    # A methods guide can still be loading when the fallback has no models to rank.
-    return (
-        answer.get("generation_status") == "warming"
-        or answer.get("cag_status") == "warming"
-        or answer.get("pdf_synthesis", {}).get("status") == "warming"
-    )
-
-
 def partition_display(profile):
     if not profile or "partitions" not in profile:
         return None
@@ -464,7 +455,7 @@ def read_input_profile(files):
 @require_http_methods(["GET", "POST"])
 @sensitive_post_parameters("private_query", "q")
 async def evidence(request):
-    answer, error = None, ""
+    recommendation, error = None, ""
     field_errors = {}
     status = 200
     workspace_answer = None
@@ -563,24 +554,9 @@ async def evidence(request):
             error, status = _("Use research descriptors without personal identifiers."), 400
         if status == 200 and not inspect_only:
             try:
-                async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
-                    response = await session.post(
-                        f"{settings.KNOWLEDGE_URL}/recommend",
-                        json=params,
-                        headers={"Prefer": "respond-async"},
-                    )
-                    response.raise_for_status()
-                    result = response.json()
-                    if not isinstance(result, dict):
-                        raise ValueError("Expected a recommendation object")
-                    answer = result
-            except httpx.RequestError:
-                status = 503
-            except httpx.HTTPStatusError as failure:
-                status = 503 if failure.response.is_server_error else 502
-            except ValueError, RecursionError:
-                status = 502
-            if status != 200:
+                recommendation = await catalogue_client.recommend(params)
+            except catalogue_client.CatalogueError as failure:
+                status = failure.status_code
                 error = _("Le catalogue est temporairement indisponible.")
             if selected:
                 try:
@@ -594,13 +570,13 @@ async def evidence(request):
         request,
         "website/evidence.html",
         {
-            "answer": answer,
+            "answer": recommendation.answer if recommendation else None,
             "generation_ticket": signing.dumps(
                 [str(request.tenant.pk), str(user.pk), params],
                 salt="research-generation",
                 compress=True,
             )
-            if answer and generation_pending(answer)
+            if recommendation and recommendation.pending
             else "",
             "error": error,
             "field_errors": field_errors,
@@ -639,30 +615,16 @@ async def resume_generation(request):
     if tenant_id != str(request.tenant.pk) or user_id != str((await request.auser()).pk):
         raise PermissionDenied
     try:
-        async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
-            state = await session.get(f"{settings.KNOWLEDGE_URL}/generation/status", timeout=3)
-            state.raise_for_status()
-            status = state.json()["status"]
-            if status == "warming":
-                return HttpResponse(status=202, headers={"Retry-After": "3"})
-            if status != "ready":
-                return HttpResponse(status=503)
-            reply = await session.post(
-                f"{settings.KNOWLEDGE_URL}/recommend",
-                json=params,
-                headers={"Prefer": "respond-async"},
-            )
-            reply.raise_for_status()
-            answer = reply.json()
-            if not isinstance(answer, dict) or "generation_status" not in answer:
-                return HttpResponse(status=503)
-            if generation_pending(answer):
-                return HttpResponse(status=202, headers={"Retry-After": "3"})
-    except httpx.HTTPError, KeyError, TypeError, ValueError, RecursionError:
+        recommendation = await catalogue_client.recommend(params, resume=True)
+    except catalogue_client.CatalogueError:
         return HttpResponse(status=503)
+    if recommendation.pending:
+        return HttpResponse(status=202, headers={"Retry-After": "3"})
     with override(params["lang"]):
         response = await sync_to_async(render)(
-            request, "website/evidence_public.html", {"answer": answer, "submitted": params}
+            request,
+            "website/evidence_public.html",
+            {"answer": recommendation.answer, "submitted": params},
         )
     response["Content-Language"] = params["lang"]
     return response
