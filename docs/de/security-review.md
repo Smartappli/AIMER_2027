@@ -18,6 +18,12 @@
 | Interne Anfragen an Katalog und Generator übernahmen die Proxy-Einstellungen der Prozessumgebung. | Für Suche und verblindete Vergleiche verbindet sich Django direkt mit dem konfigurierten Wissensdienst. Der Generatorclient verbindet sich direkt mit dem konfigurierten Ollama-Server. Die am 8. Dezember geprüfte Gesamtfrist von zehn Sekunden galt für `generate` mit der voreingestellten Lesefrist von acht Sekunden und zwei zusätzlichen Sekunden für den gesamten Aufruf. CAG fordert eine Lesefrist von 25 Sekunden an. Die übergeordnete Anfrage erlaubt dafür höchstens 25 Sekunden innerhalb des verbleibenden Zeitbudgets. |
 | Bei einer Unterbrechung von Qdrant gingen verwertbare lokale Treffer verloren. Der Status der Suche war schwer erkennbar. | Interaktive Abfragen melden den Status der Vektorsuche und liefern weiterhin Worttreffer und verfügbare Graphtreffer. Verblindete thematische Vergleiche werden bei Ausfall eines erforderlichen Vektorzweigs abgebrochen. Der Suchbenchmark meldet den Fehler. |
 
+## HTTP-Caching privater Antworten
+
+Das Krankenhaus-Dashboard zeigt Mitglieder und Einladungen an. Das Portal ergänzt den Header `Cache-Control` bei Antworten von Krankenhäusern und Teams um `no-store` und `private`. Dies gilt auch für Weiterleitungen zur Anmeldung und Fehlerseiten. Auf der zentralen Domain gilt die Regel für Anfragen mit Sitzungscookie oder `Authorization`-Header sowie für Antworten, die ein Sitzungscookie setzen. Django ergänzt die Header nach der Sitzungsverarbeitung und erhält den Header `Vary`. Für die anonyme zentrale Weiterleitung und die von Granian ausgelieferten statischen Dateien gilt die jeweilige Cache-Regel. [Cache-Funktionen von Django 6.1](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+Das separate Objekt-Gateway verwendet Djangos Dekorator `never_cache` für signierte Uploads und gestreamte Downloads. Die Direktive `no-store` untersagt privaten und gemeinsam genutzten HTTP-Caches die Speicherung. Absichtlich lokal gespeicherte Dateien liegen außerhalb des Geltungsbereichs von HTTP-Caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP zur Sitzungsverwaltung](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
 <a id="checks-and-boundaries"></a>
 
 ## Kontrollen und Grenzen

@@ -18,6 +18,12 @@
 | Interne catalogus- en generatieverzoeken namen de proxy-instellingen van het proces over. | Django maakt voor zoekopdrachten en geblindeerde vergelijkingen rechtstreeks verbinding met de ingestelde kennisdienst. De controle betrof een rechtstreekse oproep van de Ollama-client met de standaardleestijd van acht seconden en een totale tijdslimiet van tien seconden. De CAG-route stelt de leestijd in op 25 seconden. De dienst geeft deze stap in totaal maximaal 25 seconden. |
 | Bij uitval van Qdrant gingen bruikbare lokale resultaten verloren en was onduidelijk welke zoekmethoden beschikbaar waren. | Bij interactieve zoekopdrachten toont de dienst de status van vectorzoeken en behoudt hij de resultaten uit tekst en graaf. Een geblindeerde thematische vergelijking wordt geweigerd als vectorzoeken mislukt. Ook de zoekbenchmark meldt de fout. |
 
+## HTTP-caching van privéantwoorden
+
+Het ziekenhuisdashboard toont leden en uitnodigingen. Het portaal voegt `no-store` en `private` toe aan de `Cache-Control`-header van antwoorden voor ziekenhuizen en teams, ook bij doorverwijzingen naar de aanmeldpagina en bij foutmeldingen. Op het centrale domein geldt dit voor verzoeken met een sessiecookie of een `Authorization`-header en voor antwoorden die een sessiecookie instellen. Django voegt deze instructies na de sessieverwerking toe en behoudt de `Vary`-header. De anonieme doorverwijzing op het centrale domein en de statische bestanden die Granian levert, behouden hun eigen cachebeleid. [Cachefuncties van Django 6.1](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+De afzonderlijke objectgateway gebruikt de Django-decorator `never_cache` voor ondertekende uploads en gestreamde downloads. De instructie `no-store` verbiedt opslag in privé- en gedeelde HTTP-caches. Bestanden die een gebruiker bewust lokaal opslaat, vallen buiten het bereik van HTTP-caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP over sessiebeheer](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
 <a id="checks-and-boundaries"></a>
 
 ## Controles en grenzen

@@ -16,6 +16,12 @@
 | Internal catalogue and generator requests inherited proxy settings from the process environment. | Django now connects directly to the configured knowledge origin for searches and blinded panels. The Ollama client connects directly to its configured origin. A call to `generate()` with its default eight-second read timeout has a ten-second total deadline. RAG ranking supplies its own timeout. CAG requests a 25-second read timeout and the enclosing CAG step allows at most 25 seconds. |
 | A Qdrant interruption discarded usable local evidence and could make retrieval availability unclear. | Interactive searches expose vector availability and retain lexical and available graph results. Blinded panels reject a topical comparison when a vector branch failed. The retrieval benchmark propagates the failure. |
 
+## HTTP caching of private responses
+
+The hospital dashboard lists members and invitations. The portal adds `Cache-Control: no-store, private` among its cache directives on hospital and team responses, including sign-in redirects and error pages. On the central domain, the same policy covers requests carrying a session cookie or an `Authorization` header and responses setting a session cookie. Django applies these directives after session processing and preserves the `Vary` header. The anonymous central redirect and static files served by Granian keep their own cache policy. [Django 6.1 cache utilities](https://docs.djangoproject.com/en/6.1/ref/utils/#django.utils.cache.add_never_cache_headers)
+
+The separate object gateway applies Django’s `never_cache` decorator to signed uploads and streamed downloads. The directive instructs private and shared HTTP caches to forgo storage. Files a user deliberately saves are outside the scope of HTTP caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
+
 ## Checks and boundaries
 
 - On 8 December, GitHub reported zero open Dependabot alerts. The `uv audit --locked` check found no known vulnerability in the 63 portal packages or the 185 imaging packages audited. It flagged **langchain-community as archived**. The project tests the locked arXiv and PubMed integrations with recorded responses and bounded timeouts. Review the integrations’ maintenance status when updating the lockfiles.
