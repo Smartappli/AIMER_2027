@@ -10,8 +10,8 @@
     <div class="members-layout work-area">
         <form class="stack add-panel" method="post" enctype="multipart/form-data" action="{% url 'website:evidence' %}">
             {% csrf_token %}
-            <label>{% translate "What do you want to measure or predict?" %}<input name="q" maxlength="160" autocomplete="off" value="{{ submitted.q }}"></label>
-            <small>{% translate "Describe the research objective without patient identifiers. Your question stays in the local search." %}</small>
+            <label>{% translate "What do you want to measure or predict?" %}<input name="q" maxlength="160" autocomplete="off" value="{{ submitted.q }}" aria-describedby="local-question-help"></label>
+            <small id="local-question-help">{% translate "Describe the research objective without patient identifiers. Your question stays in the local search." %}</small>
             <label>{% translate "Objectif" %}<select name="goal">
                 <option value="segmentation">{% translate "Segmentation" %}</option><option value="count" {% if submitted.goal == "count" %}selected{% endif %}>{% translate "Comptage d’instances" %}</option><option value="classification" {% if submitted.goal == "classification" %}selected{% endif %}>{% translate "Classification" %}</option>
             </select></label>
@@ -24,8 +24,8 @@
             <a href="{% static 'website/input-profile-example.json' %}" download="input-profile-example.json">{% translate "Download a fictional input profile (JSON)" %}</a>
             <label>{% translate "Reading perspective" %}<select name="audience">{% for value,label in audience_choices %}<option value="{{ value }}" {% if submitted.audience == value %}selected{% endif %}>{% translate label %}</option>{% endfor %}</select></label>
             <label>{% translate "Architecture ou variante" %}<input name="model" maxlength="80" placeholder="resnet18" value="{{ submitted.model }}"></label>
-            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}"></label>
-            <small>{% translate "Only approved research keywords can be sent to the configured literature services." %}</small>
+            <label>{% translate "Public research keywords" %}<input name="public_query" maxlength="160" value="{{ submitted.public_query }}" aria-describedby="public-keywords-help"></label>
+            <small id="public-keywords-help">{% translate "Only approved research keywords can be sent to the configured literature services." %}</small>
             {% if bases %}
                 <fieldset class="stack"><legend>{% translate "Workspace knowledge bases" %}</legend>
                     <small id="private-search-help">{% translate "To search a private knowledge base, select it and enter a question of up to 160 characters." %}</small>
