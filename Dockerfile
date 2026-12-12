@@ -31,7 +31,7 @@ COPY accounts accounts
 COPY website website
 COPY docs/avatars/assets docs/avatars/assets
 COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/descriptors.py imaging/workshop_ml/review_evidence.py imaging/workshop_ml/profile_summary.py imaging/workshop_ml/pdf_text.py imaging/workshop_ml/synthesis_format.py imaging/workshop_ml/
-COPY imaging/workshop_ml/study_cards.py imaging/workshop_ml/
+COPY imaging/workshop_ml/study_cards.py imaging/workshop_ml/synthesis_review.py imaging/workshop_ml/
 COPY imaging/evidence/study-cards.json imaging/evidence/
 COPY locale locale
 RUN python manage.py collectstatic --noinput
