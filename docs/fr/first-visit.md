@@ -6,6 +6,8 @@ Pour découvrir l’atelier, essayez de compter des cellules sur une image de mi
 
 ## 1. Trouver votre espace
 
+Dans l’atelier et le catalogue, appuyez sur Tab pour afficher **Aller au contenu principal**, puis sur Entrée pour passer l’en-tête. La tabulation suivante atteint une commande du contenu. Le menu de langue affiche chaque langue sous son nom propre.
+
 Ouvrez l’adresse figurant dans votre invitation. Connectez-vous, choisissez votre langue et vérifiez le nom de l’établissement ou de l’équipe en haut de page. Un espace (ou *tenant*) regroupe ses membres, leurs droits et leurs traitements. Sans compte, la [visite en images](index.html) montre les écrans du propriétaire et du membre.
 
 ## 2. Choisir ce que vous voulez mesurer

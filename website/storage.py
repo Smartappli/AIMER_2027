@@ -9,6 +9,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
+from imaging.workshop_ml.review_evidence import valid_sha256
+
 
 def client(actor="service:portal"):
     from .medical_storage import MedicalStorage
@@ -56,7 +58,9 @@ def pair_uploads(images, masks, training):
         or (not training and labels)
     ):
         raise ValidationError(
-            _("Associez chaque image à un masque de même nom pour la segmentation.")
+            _("For segmentation, upload 1 to 64 images and one matching mask per image.")
+            if training
+            else _("For counting, upload 1 to 64 images without masks.")
         )
     return [(inputs[key], labels.get(key)) for key in sorted(inputs)]
 
@@ -115,6 +119,13 @@ def signed(s3, method, key):
     )
 
 
+def reviewed_checkpoint(s3, job):
+    digest = job.review.get("digest")
+    if job.review.get("decision") != "approved" or not valid_sha256(digest):
+        return {"sha256": None, "url": ""}
+    return {"sha256": digest, "url": signed(s3, "get_object", checkpoint_key(job))}
+
+
 def assignment(job, actor=None):
     s3 = client(actor or f"worker:{(job.hospital.parent_hospital or job.hospital).schema_name}")
     return {
@@ -140,8 +151,8 @@ def assignment(job, actor=None):
         "contributions": [
             {
                 "site": site_job.hospital.review_site,
-                "url": signed(s3, "get_object", checkpoint_key(site_job)),
-                "samples": site_job.review["samples"],
+                **reviewed_checkpoint(s3, site_job),
+                "samples": site_job.review.get("samples"),
             }
             for site_job in job.model_study.training_jobs.filter(
                 iteration=job.iteration, aggregate=False, state=job.State.DONE
@@ -154,7 +165,7 @@ def assignment(job, actor=None):
         "parent_model": (
             {
                 "id": str(job.parent_model_id),
-                "url": signed(s3, "get_object", checkpoint_key(job.parent_model)),
+                **reviewed_checkpoint(s3, job.parent_model),
             }
             if job.parent_model_id
             else None

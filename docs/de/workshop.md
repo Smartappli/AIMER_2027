@@ -33,6 +33,8 @@ Der DICOM-Decoder berücksichtigt die modalitätsspezifische Skalierung und MONO
 
 ## Segmentierungsmodell trainieren
 
+Wählen Sie im Workshop zuerst die Aufgabe. Jeder Link öffnet das zugehörige Formular. Die Auswahl funktioniert mit der Tastatur und bei deaktiviertem JavaScript. Für die Segmentierung laden Sie Bild-Masken-Paare hoch. Zur Zählung verwenden Sie Bilder oder eine freigeschaltete Orthanc-Quelle. Das lokale Detektortraining erfordert den Namen des registrierten Datensatzes. Das föderierte Training verwendet die lokalen Studiendaten. Lesen Sie bei einer abgelehnten Eingabe die Meldung über den Feldern, korrigieren Sie die angezeigten Einstellungen und wählen Sie benötigte Dateien erneut aus. Die Hinweise an den Feldern und die Rückmeldungen zur Korrektur folgen den Empfehlungen der W3C WAI. [Formularhinweise](https://www.w3.org/WAI/tutorials/forms/instructions/) · [Rückmeldungen](https://www.w3.org/WAI/tutorials/forms/notifications/)
+
 Wählen Sie im **Workshop für Bildgebung** das Segmentierungstraining und geben Sie Bilder, Masken, Encoder, Decoder und Epochenzahl an. Albumentations transformiert Bild und Maske gemeinsam und normalisiert das Bild. SMP erstellt das Netz mit einem timm-Encoder. Das Training verwendet AdamW und binäre Kreuzentropie mit Logits. Die trainierten Parameter können Sie als State Dictionary im safetensors-Format herunterladen. Das Formular bietet die getesteten Trainingsarchitekturen. Im wissenschaftlichen Katalog finden Sie weitere Kandidaten. [timm-Encoder](https://huggingface.co/docs/timm/main/reference/models) · [SMP-Modelle](https://smp.readthedocs.io/en/latest/models.html) · [Gemeinsame Transformation von Bild und Maske](https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/)
 
 <a id="train-and-use-an-instance-counter"></a>
@@ -52,6 +54,14 @@ Wählen Sie für die Inferenz die Objektzählung und laden Sie die Bilder hoch. 
 <a id="follow-a-job"></a>
 
 ## Fortschritt eines Auftrags verfolgen
+
+Die Warteschlange der Werkstatt und die Teilnehmerliste einer Studie melden eine unterbrochene Aktualisierung. Die zuletzt empfangenen Daten bleiben sichtbar. Eine zweite Meldung bestätigt die nächste erfolgreiche Aktualisierung. Der Tastaturfokus bleibt auf dem Ergebnislink, solange das Ergebnis in der Liste steht.
+
+Dauert eine Abfrage länger als 30 Sekunden, bricht der Browser sie ab. Die letzten Daten bleiben sichtbar. Im nächsten Zyklus versucht der Browser es erneut. Mit der Pausentaste setzen Sie diese Versuche aus.
+
+Mit **Automatische Aktualisierung pausieren** halten Sie die Ansicht an. Die Aufträge laufen auf dem Server weiter. **Automatische Aktualisierung fortsetzen** ruft sofort den aktuellen Stand ab. Bei deaktiviertem JavaScript laden Sie die Seite neu, um aktuelle Daten zu sehen.
+
+Öffnen Sie den **Auftragsverlauf**, um Aufträge jenseits der letzten 50 zu finden. Filtern Sie nach Aufgabe und Status oder geben Sie die vollständige UUID ein. Jede Zeile zeigt den Einreichungszeitpunkt. Abgeschlossene Aufträge verlinken auf das Ergebnis. Liegt für einen abgeschlossenen oder unter Quarantäne gestellten Auftrag eine Bewertung vor, führt **Validierungsbericht lesen** zur Entscheidung und zu den dokumentierten Gründen im Portal. **Validierungskarte (JSON-LD)** öffnet die strukturierten Daten desselben Auftrags. Die Linktexte unterscheiden die Ziele innerhalb der Auftragszeile. [WCAG 2.2, Linkzweck im Kontext](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 Auf der Subdomain, auf der ein Auftrag eingereicht wurde, kann der Eigentümer den Fortschritt im Workshop verfolgen und das fertige Ergebnis abrufen. Während der Berechnung verlängert der Worker die Reservierung für den Auftrag. Läuft sie ab, kann ein Worker den Auftrag mit neuer Versuchskennung und neuem Ausgabeschlüssel übernehmen. Bei einer gemeinsamen Studie sieht jeder Standorteigentümer auch den Fortschritt der anderen Standorte.
 

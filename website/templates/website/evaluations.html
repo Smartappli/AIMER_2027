@@ -4,11 +4,17 @@
 {% block content %}
     <p><a href="{% url 'website:evidence' %}">{% translate "Catalogue scientifique" %}</a></p>
     <h1>{% translate "Blinded recommendation evaluations" %}</h1>
-    <ul class="roster">
-        {% for ballot in ballots %}
-            <li><a href="{% url 'website:ballot' ballot.pk %}">{{ ballot.panel.question }}</a> · {{ ballot.panel.get_goal_display }}
-                {% if ballot.submitted_at %}{% translate "Submitted" %}{% else %}{% translate "Open for scoring" %}{% endif %}
-            </li>
-        {% empty %}<li>{% translate "No evaluations assigned to your hospital." %}</li>{% endfor %}
-    </ul>
+    <form method="get" class="stack">
+        {{ form.as_div }}
+        <button type="submit">{% translate "Filter evaluations" %}</button>
+    </form>
+    {% if filtered or form.errors %}<p><a href="{% url 'website:evaluations' %}">{% translate "Clear filters" %}</a></p>{% endif %}
+    {% if not form.errors %}
+        <ul class="roster">
+            {% for ballot, status in rows %}
+                <li><div><strong><a href="{% url 'website:ballot' ballot.pk %}">{{ ballot.panel.question }}</a></strong>
+                    <small>{{ ballot.panel.get_goal_display }} · {{ status }}</small></div></li>
+            {% empty %}<li>{% if filtered %}{% translate "No evaluations match these filters." %}{% else %}{% translate "No evaluations assigned to your hospital." %}{% endif %}</li>{% endfor %}
+        </ul>
+    {% endif %}
 {% endblock %}

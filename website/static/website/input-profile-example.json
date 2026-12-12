@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "images": 2,
+  "formats": {"2d": 2, "slide": 0, "volume": 0},
+  "dimensions": {"width": [64, 64], "height": [64, 64], "planes": [1, 1]},
+  "annotations": {"masks": 1, "image_labels": 0, "instances": 0},
+  "misaligned_masks": 0,
+  "partitions": {
+    "train": {"cases": 2, "patients": 2, "missing": 0},
+    "validation": {"cases": 1, "patients": 0, "missing": 1}
+  },
+  "overlaps": {"train_validation": 0}
+}

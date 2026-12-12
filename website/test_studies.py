@@ -5,6 +5,8 @@ from uuid import uuid4
 from botocore.exceptions import ClientError
 from django.contrib import admin
 from django.test import override_settings
+from django.urls import reverse
+from django.utils.translation import gettext
 
 from . import jobs, reviews, storage
 from .admin import ModelStudyAdmin, StudySiteInline
@@ -56,7 +58,7 @@ class StudyTests(HospitalFixtures):
     def join(self, browser, url, data="private-cases"):
         return browser.post(url, {"dataset": data, "epochs": 1})
 
-    def finish(self, tenant, job, success=True, *, veto=None):
+    def finish(self, tenant, job, success=True, *, veto=None, digest="a" * 64):
         self.assertEqual(
             jobs.update(
                 tenant,
@@ -75,6 +77,7 @@ class StudyTests(HospitalFixtures):
             report = approved(
                 assignment["origin"], baseline="a" * 64, aggregate=assignment["aggregate"]
             )
+            report["digest"] = digest
             chosen = ModelStudy.objects.get(training_jobs__pk=job["id"]).poisoning_profile
             if chosen:
                 self.assertEqual(assignment["poisoning_profile"], chosen)
@@ -128,6 +131,7 @@ class StudyTests(HospitalFixtures):
             jobs.update(self.beta, work["id"], {"lease": work["lease"], "action": "done"})[0], 200
         )
         assignment = reviews.claim()
+        self.assertEqual(assignment["parent_model"]["sha256"], self.seed.review["digest"])
         self.assertEqual(assignment["poisoning_profile"], "v3")
         report = approved("beta", baseline="a" * 64)
         lease = assignment["lease"]
@@ -151,6 +155,25 @@ class StudyTests(HospitalFixtures):
         self.assertEqual(self.join(self.b, url).status_code, 302)
         self.finish(self.beta, jobs.claim(self.beta))
         self.assertEqual(study.training_jobs.get().state, ImagingJob.State.DONE)
+
+    def test_assignment_withholds_the_parent_url_without_a_reviewed_digest(self):
+        study, url = self.start("individual")
+        self.join(self.b, url)
+        job = study.training_jobs.get()
+        for record in (
+            {},
+            {"decision": "approved", "digest": 1},
+            {"decision": "quarantine", "digest": "a" * 64},
+        ):
+            with self.subTest(record=record):
+                self.seed.review = record
+                self.seed.save(update_fields=["review"])
+                self.s3.generate_presigned_url.reset_mock()
+                assignment = storage.assignment(ImagingJob.objects.get(pk=job.pk))
+                self.assertEqual(
+                    assignment["parent_model"], {"id": str(self.seed.pk), "sha256": None, "url": ""}
+                )
+                self.s3.generate_presigned_url.assert_not_called()
 
     def test_independent_models_authorization_retry_and_lineage(self):
         study, url = self.start("individual")
@@ -195,15 +218,35 @@ class StudyTests(HospitalFixtures):
         b = jobs.claim(self.beta)
         self.assertEqual(b["parent_model"]["id"], a["id"])
         self.finish(self.beta, b)
-        self.assertContains(self.a.get(url), "Télécharger le modèle commun")
+        page = self.a.get(url)
+        self.assertContains(page, "Télécharger le modèle commun")
+        self.assertContains(page, f'<th scope="col">{gettext("Step")}</th>', html=True)
+        self.assertNotContains(page, f'<th scope="col">{gettext("Round")}</th>', html=True)
+        self.assertEqual([position for _, position in page.context["contributions"]], [1, 2])
         for browser in (self.a, self.b):
             self.assertEqual(browser.get(url + "result/").status_code, 200)
         self.assertEqual(self.c.get(url + "result/").status_code, 404)
 
+    def test_contribution_card_requires_a_review_and_a_consultable_local_job(self):
+        study, url = self.start("individual")
+        self.join(self.b, url)
+        job = study.training_jobs.get()
+        card = reverse("website:card", args=[job.pk])
+        for state, review in ((ImagingJob.State.DONE, {}), (ImagingJob.State.REVIEW, approved())):
+            with self.subTest(state=state):
+                study.training_jobs.update(state=state, review=review)
+                self.assertNotContains(self.b.get(url), card)
+                self.assertEqual(self.b.get(card).status_code, 404)
+        study.training_jobs.update(state=ImagingJob.State.DONE)
+        self.assertContains(self.b.get(url), f'href="{card}"', count=1)
+        self.assertNotContains(self.a.get(url), card)
+        self.assertEqual(self.c.get(url).status_code, 404)
+
     def test_flower_rounds_wait_for_all_three_sites_and_resume_after_failure(self):
         study, url = self.start(
-            "average", rounds="2", participants="alpha.localhost,beta.localhost,gamma.localhost"
+            "average", rounds="2", participants="gamma.localhost,beta.localhost,alpha.localhost"
         )
+        self.assertNotContains(self.a.get(url), '<table aria-labelledby="contribution-heading">')
         for browser in (self.a, self.b, self.c):
             self.assertEqual(self.join(browser, url).status_code, 302)
         for iteration in (1, 2):
@@ -232,7 +275,33 @@ class StudyTests(HospitalFixtures):
                 aggregate = jobs.claim(self.alpha)
             self.finish(self.alpha, aggregate)
         self.assertEqual(study.training_jobs.count(), 8)
-        for browser in (self.a, self.b, self.c):
+        round_order = [
+            (False, self.gamma.pk),
+            (False, self.beta.pk),
+            (False, self.alpha.pk),
+            (True, self.alpha.pk),
+        ]
+        for browser, hospital in ((self.a, self.alpha), (self.b, self.beta), (self.c, self.gamma)):
+            page = browser.get(url)
+            rows = [job for job, _ in page.context["contributions"]]
+            self.assertEqual(
+                [(job.iteration, job.aggregate, job.hospital_id) for job in rows],
+                [
+                    (iteration, aggregate, site)
+                    for iteration in (1, 2)
+                    for aggregate, site in round_order
+                ],
+            )
+            for index, job in enumerate(rows, start=1):
+                self.assertContains(
+                    page, f'<td id="stage-{index}">{job.iteration}/2</td>', count=1, html=True
+                )
+                href = reverse("website:card", args=[job.pk])
+                self.assertContains(
+                    page, f'href="{href}"', count=int(job.hospital_id == hospital.pk)
+                )
+            self.assertNotContains(page, "private-cases")
+            self.assertNotContains(page, "private-patient")
             self.assertEqual(browser.get(url + "result/").status_code, 200)
         self.assertIsNone(jobs.claim(self.alpha))
 
@@ -245,11 +314,16 @@ class StudyTests(HospitalFixtures):
         participants = ((self.a, self.alpha), (self.b, self.beta), (self.c, self.gamma))
         for browser, _ in participants:
             self.assertEqual(self.join(browser, url).status_code, 302)
+        digests = {
+            hospital.review_site: str(i) * 64 for i, (_, hospital) in enumerate(participants, 1)
+        }
         for _, hospital in participants:
-            self.finish(hospital, jobs.claim(hospital))
+            self.finish(hospital, jobs.claim(hospital), digest=digests[hospital.review_site])
 
         aggregate = jobs.claim(self.alpha)
-        self.assertEqual(len(aggregate["contributions"]), 3)
+        self.assertEqual(
+            {item["site"]: item["sha256"] for item in aggregate["contributions"]}, digests
+        )
         pk = aggregate["id"]
         self.finish(self.alpha, aggregate, veto=("beta", "aggregation_mismatch"))
         reviewed = study.training_jobs.get(pk=pk)
@@ -260,6 +334,13 @@ class StudyTests(HospitalFixtures):
         self.s3.reset_mock()
         for browser, hospital in participants:
             with self.subTest(hospital=hospital.schema_name):
+                page = browser.get(url)
+                card = reverse("website:card", args=[pk])
+                self.assertContains(page, f'href="{card}"', count=int(hospital == self.alpha))
+                self.assertEqual(
+                    browser.get(card).status_code, 200 if hospital == self.alpha else 404
+                )
+                self.assertNotContains(page, '>2/2</td>')
                 self.assertIsNone(jobs.claim(hospital))
                 self.assertEqual(browser.get(url + "result/").status_code, 404)
                 self.assertEqual(browser.get(f"/workshop/result/{pk}/").status_code, 404)
@@ -337,7 +418,12 @@ class StudyTests(HospitalFixtures):
             jobs.update(self.beta, job["id"], {"lease": job["lease"], "action": "heartbeat"})[0],
             409,
         )
-        self.assertContains(self.a.get(url), "Étude annulée")
+        cancelled = self.b.get(url)
+        self.assertContains(cancelled, "Étude annulée")
+        self.assertContains(cancelled, ImagingJob.State.CANCELLED.label)
+        self.assertNotContains(cancelled, 'value="retry-aggregate"')
+        self.assertNotContains(cancelled, reverse("website:card", args=[job["id"]]))
+        self.assertNotContains(cancelled, f'<th scope="col">{gettext("Round")}</th>', html=True)
         self.assertEqual(
             self.a.post(
                 "/workshop/", {"task": "train_counter", "dataset": "slides", "epochs": 1}

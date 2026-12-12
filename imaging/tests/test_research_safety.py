@@ -80,17 +80,39 @@ class ResearchGuardTests(unittest.TestCase):
             with patch.object(literature, "search_source", new_callable=AsyncMock) as fetch:
                 restricted = asyncio.run(agent.ainvoke("polyp private-cohort-alias"))
                 self.assertEqual(restricted["status"], "local_only")
+                self.assertEqual(restricted["attempts"], [])
                 fetch.assert_not_awaited()
                 fetch.side_effect = [empty, hit]
-                self.assertEqual(asyncio.run(agent.ainvoke("Polyp Segmentation")), hit)
+                result = asyncio.run(agent.ainvoke("Polyp Segmentation"))
+                self.assertEqual(result["publications"], hit["publications"])
+                self.assertEqual(result["limit"], 4)
+                self.assertEqual(
+                    result["attempts"],
+                    [
+                        {
+                            "strategy": strategy,
+                            "query": query,
+                            "filters": [],
+                            "status": "ok",
+                            "count": count,
+                        }
+                        for strategy, query, count in (
+                            ("precise", expanded.replace(" OR ", " AND "), 0),
+                            ("broadened", expanded, 1),
+                        )
+                    ],
+                )
                 self.assertEqual(
                     [x.args for x in fetch.await_args_list],
                     [(source, expanded.replace(" OR ", " AND ")), (source, expanded)],
                 )
-            with patch.object(literature, "search_source", side_effect=TimeoutError):
-                self.assertEqual(
-                    asyncio.run(agent.ainvoke("medical image"))["status"], "unavailable"
-                )
+            with patch.object(literature, "search_source", side_effect=[empty, TimeoutError]):
+                interrupted = asyncio.run(agent.ainvoke("medical image"))
+                self.assertEqual(interrupted["status"], "unavailable")
+                precise, pending = interrupted["attempts"]
+                self.assertEqual((precise["status"], precise["count"]), ("ok", 0))
+                self.assertEqual(pending["status"], "unavailable")
+                self.assertNotIn("count", pending)
         self.assertFalse(guardrails.public_topic("polyp " * 17))
         with (
             patch.object(
@@ -108,6 +130,46 @@ class ResearchGuardTests(unittest.TestCase):
             self.assertTrue(all(s["status"] == "local_only" for s in data["literature"]))
             self.assertNotIn("private-cohort-alias", str(data))
             fetch.assert_not_awaited()
+
+    def test_default_provider_queries_match_the_arxiv_search_and_pubmed_esearch(self):
+        searches = []
+        requests_seen = []
+
+        def arxiv_results(search):
+            searches.append(search)
+            return []
+
+        def pubmed_response(request):
+            requests_seen.append(request.url.params)
+            if "esearch" in request.url.path:
+                return httpx.Response(200, json={"esearchresult": {"idlist": ["123"]}})
+            return httpx.Response(
+                200,
+                text="<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID>"
+                "<Article><ArticleTitle>Example</ArticleTitle></Article></MedlineCitation>"
+                "</PubmedArticle></PubmedArticleSet>",
+            )
+
+        literature.citations.cache_clear()
+        self.addCleanup(literature.citations.cache_clear)
+        with patch.object(literature.arxiv_client(), "results", side_effect=arxiv_results):
+            result = asyncio.run(agents.arxiv_agent.ainvoke("polyp segmentation"))
+        self.assertEqual(len(searches), 2)
+        for search, attempt in zip(searches, result["attempts"], strict=True):
+            self.assertEqual(search.query, attempt["query"])
+            self.assertEqual(search.max_results, result["limit"])
+        with patch.object(
+            httpx,
+            "Client",
+            return_value=httpx.Client(transport=httpx.MockTransport(pubmed_response)),
+        ):
+            result = asyncio.run(agents.pubmed_agent.ainvoke("polyp segmentation"))
+        esearch, efetch = requests_seen
+        (attempt,) = result["attempts"]
+        self.assertEqual((attempt["strategy"], attempt["count"]), ("precise", 1))
+        self.assertEqual(attempt["query"], esearch["term"])
+        self.assertEqual(str(result["limit"]), esearch["retmax"])
+        self.assertEqual(efetch["id"], "123")
 
     def test_public_transports_bound_the_feed_before_parsing(self):
         response = requests.Response()
@@ -136,6 +198,37 @@ class ResearchGuardTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             list(literature.PublicPubMed().lazy_load("microscopy"))
+
+    def test_arxiv_atom_first_submission_and_revision_dates_stay_distinct(self):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b"""<feed xmlns="http://www.w3.org/2005/Atom"
+            xmlns:arxiv="http://arxiv.org/schemas/atom">
+            <entry><id>https://arxiv.org/abs/2401.12345v3</id>
+            <published>2024-01-03T11:00:00Z</published><updated>2025-02-04T15:00:00Z</updated>
+            <title>Segmentation study</title><summary>Test abstract.</summary>
+            <author><name>Example author</name></author><arxiv:doi>10.1234/example</arxiv:doi>
+            </entry></feed>"""
+        client = literature.arxiv.Client(delay_seconds=0, num_retries=0)
+        literature.citations.cache_clear()
+        self.addCleanup(literature.citations.cache_clear)
+        with (
+            patch.object(literature, "arxiv_client", return_value=client),
+            patch.object(client._session, "get", return_value=response) as get,
+        ):
+            for recent in (False, True):
+                (paper,) = literature.citations("arxiv", 'abs:"segmentation"', 1, recent=recent)
+                self.assertEqual(paper["id"], "2401.12345")
+                self.assertEqual(paper["published"], "2024-01-03")
+                self.assertEqual(paper["first_submitted"], "2024-01-03")
+                self.assertEqual(paper["updated"], "2025-02-04")
+                self.assertEqual(paper["revision"], "v3")
+                self.assertEqual(paper["revision_url"], "https://arxiv.org/abs/2401.12345v3")
+                if recent:
+                    self.assertEqual(paper["doi"], "10.1234/example")
+                    self.assertIn("sortBy=lastUpdatedDate", get.call_args.args[0])
+                else:
+                    self.assertIn("sortBy=relevance", get.call_args.args[0])
 
     def test_output_is_bound_to_the_exact_model_study_and_versioned_passages(self):
         key = ("smp", "unet", "2006.11392", "colondb")

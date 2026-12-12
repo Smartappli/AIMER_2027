@@ -150,6 +150,59 @@ msgstr "Keine Aufträge gestartet."
 msgid "Lancer un traitement"
 msgstr "Auftrag starten"
 
+msgid "Job archive"
+msgstr "Auftragsverlauf"
+
+msgid "Job status"
+msgstr "Auftragsstatus"
+
+msgid "All statuses"
+msgstr "Alle Statuswerte"
+
+msgid "All tasks"
+msgstr "Alle Aufgaben"
+
+msgid "Job identifier (UUID)"
+msgstr "Auftragskennung (UUID)"
+
+msgid "Filter jobs"
+msgstr "Aufträge filtern"
+
+msgid "Job outputs"
+msgstr "Auftragsergebnisse"
+
+msgid "Validation card (JSON-LD)"
+msgstr "Validierungskarte (JSON-LD)"
+
+msgid "No matching jobs."
+msgstr "Keine passenden Aufträge gefunden."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Seite %(number)s von %(total)s"
+
+msgid "First submitted"
+msgstr "Ersteinreichung"
+
+msgid "Last revision"
+msgstr "Letzte Überarbeitung"
+
+msgid "Download these references (CSL-JSON)"
+msgstr "Diese Literaturangaben herunterladen (CSL-JSON)"
+
+msgid "Acknowledge quarantine"
+msgstr "Quarantäne übernehmen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantäne am %(date)s übernommen."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Prüfen Sie die dokumentierten Gründe mit den beteiligten Einrichtungen. Lassen Sie das korrigierte Modell erneut unabhängig prüfen."
+
+msgid "Read validation report"
+msgstr "Validierungsbericht lesen"
+
 msgid "Traitement"
 msgstr "Aufgabe"
 
@@ -603,8 +656,26 @@ msgstr "Validierungsverlauf"
 msgid "Reading the results"
 msgstr "Ergebnisse interpretieren"
 
-msgid "Dice and recall improve as they rise. Mean absolute error (MAE) improves as it falls. Changes are computed within the same model profile, hospital, device and validation policy."
-msgstr "Höhere Dice-Werte und Sensitivität sind besser. Ein niedrigerer mittlerer absoluter Fehler (MAE) ist besser. Änderungen beziehen sich auf dasselbe Modellprofil, Krankenhaus, Gerät und dieselbe Prüfrichtlinie."
+msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
+msgstr "Höhere Dice-Werte und höherer Recall sowie ein niedrigerer mittlerer absoluter Fehler (MAE) sprechen für eine bessere Leistung. Die Reihenfolge richtet sich nach dem Erstellungszeitpunkt des Auftrags. Der Vergleich verwendet den vorangegangenen Lauf mit einem Kandidatenwert für dasselbe Profil, Krankenhaus, Gerät, dieselbe Metrik und dieselbe Prüfrichtlinie."
+
+msgid "Job created"
+msgstr "Auftrag erstellt"
+
+msgid "Review decision recorded"
+msgstr "Prüfentscheidung erfasst"
+
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+msgid "Candidate minus reference"
+msgstr "Kandidat minus Referenz"
+
+msgid "Candidate minus previous candidate"
+msgstr "Kandidat minus vorheriger Kandidat"
+
+msgid "Previous run"
+msgstr "Vorheriger Lauf"
 
 msgid "Device"
 msgstr "Gerät"
@@ -784,6 +855,9 @@ msgstr "Bewerten Sie jede Empfehlung von 1 (schwach) bis 5 (stark) nach ihrer Re
 msgid "Recommendation"
 msgstr "Empfehlung"
 
+msgid "Download mean scores (CSV)"
+msgstr "Mittelwerte herunterladen (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Durchschnittliche Bewertungen der drei Krankenhäuser"
 
@@ -945,6 +1019,21 @@ msgstr "Lesezugriff für Gruppenmitglieder"
 msgid "Select readers only for a group knowledge base."
 msgstr "Wählen Sie Leseberechtigte nur für eine Gruppenwissensbasis aus."
 
+msgid "Source format"
+msgstr "Quellenformat"
+
+msgid "All formats"
+msgstr "Alle Formate"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter sources"
+msgstr "Quellen filtern"
+
+msgid "No sources match this format."
+msgstr "Keine Quellen in diesem Format."
+
 msgid "Source title"
 msgstr "Titel der Quelle"
 
@@ -983,6 +1072,15 @@ msgstr "Diese Wissensbasis durchsuchen"
 
 msgid "Research sources"
 msgstr "Forschungsquellen"
+
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "Alle Versionen dieser Reihe werden aus dieser Wissensbasis zurückgezogen. Links zu diesen Versionen und ihren Textstellen funktionieren anschließend nicht mehr."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "Diese Quelle wird aus dieser Wissensbasis zurückgezogen. Links zur Quelle und ihren Textstellen funktionieren anschließend nicht mehr."
+
+msgid "Confirm withdrawal"
+msgstr "Rücknahme bestätigen"
 
 msgid "Withdraw source"
 msgstr "Quelle zurückziehen"
@@ -1258,6 +1356,9 @@ msgstr "Einen Teil der Maske löschen"
 msgid "Box one object for counting"
 msgstr "Ein zu zählendes Objekt einrahmen"
 
+msgid "Mask opacity"
+msgstr "Deckkraft der Maske"
+
 msgid "Brush diameter in image pixels"
 msgstr "Pinseldurchmesser in Bildpixeln"
 
@@ -1422,8 +1523,32 @@ msgstr "Modellbezeichnung in der Publikation"
 msgid "Table %(table)s, page %(page)s"
 msgstr "Tabelle %(table)s, Seite %(page)s"
 
+msgid "Box number in export order"
+msgstr "Rahmennummer in der Exportreihenfolge"
+
+msgid "Remove selected box"
+msgstr "Ausgewählten Rahmen entfernen"
+
 msgid "Open YOLO counting boxes"
 msgstr "YOLO-Zählrahmen öffnen"
+
+msgid "Select the files again before submitting."
+msgstr "Wählen Sie die Dateien vor dem Absenden erneut aus."
+
+msgid "Choose one binary mask per image. Match the filename stems, for example scan.dcm and scan.png. You can upload up to 64 pairs."
+msgstr "Wählen Sie für jedes Bild eine Binärmaske. Verwenden Sie denselben Dateinamenstamm, zum Beispiel scan.dcm und scan.png. Sie können bis zu 64 Paare hochladen."
+
+msgid "Upload up to 64 images. Counting uses the institution’s detection weights and runs on the CPU."
+msgstr "Laden Sie bis zu 64 Bilder hoch. Die Zählung verwendet die Detektionsgewichte der Einrichtung und läuft auf der CPU."
+
+msgid "For segmentation, upload 1 to 64 images and one matching mask per image."
+msgstr "Laden Sie für die Segmentierung 1 bis 64 Bilder mit jeweils einer Maske mit gleichem Dateinamenstamm hoch."
+
+msgid "For counting, upload 1 to 64 images without masks."
+msgstr "Laden Sie für die Zählung 1 bis 64 Bilder ohne Masken hoch."
+
+msgid "Federated training uses the resnet18 encoder and unet decoder. The study images and masks stay on the institution’s worker."
+msgstr "Das föderierte Training verwendet den Encoder resnet18 und den Decoder unet. Die Bilder und Masken der Studie bleiben auf dem Rechenknoten der Einrichtung."
 
 msgid "Invalid class-0 YOLO box on line"
 msgstr "Ungültiger YOLO-Rahmen der Klasse 0 in Zeile"
@@ -1433,3 +1558,287 @@ msgstr "Die YOLO-Labeldatei darf höchstens 8 MiB groß sein."
 
 msgid "Replace the unexported counting boxes?"
 msgstr "Die noch nicht exportierten Zählrahmen ersetzen?"
+
+msgid "Download the reviewed study card (JSON, English)"
+msgstr "Geprüfte Studienkarte herunterladen (JSON, Englisch)"
+
+msgid "Patient overlap between partitions"
+msgstr "Patienten in mehreren Partitionen"
+
+msgid "Data partition"
+msgstr "Datenpartition"
+
+msgid "Cases"
+msgstr "Fälle"
+
+msgid "Distinct pseudonyms"
+msgstr "Verschiedene Pseudonyme"
+
+msgid "Cases without a pseudonym"
+msgstr "Fälle ohne Pseudonym"
+
+msgid "Training"
+msgstr "Training"
+
+msgid "Validation"
+msgstr "Validierung"
+
+msgid "Test"
+msgstr "Test"
+
+msgid "Pseudonyms present in both partitions"
+msgstr "Pseudonyme in beiden Partitionen"
+
+msgid "Review the shared pseudonyms locally before interpreting model performance."
+msgstr "Prüfen Sie die gemeinsamen Pseudonyme vor Ort, bevor Sie die Modellleistung interpretieren."
+
+msgid "No shared pseudonym was found among the values supplied."
+msgstr "Unter den angegebenen Werten wurde kein gemeinsames Pseudonym gefunden."
+
+msgid "Some cases lack a pseudonym. Their overlap cannot be assessed."
+msgstr "Für einige Fälle fehlt ein Pseudonym. Ihre Überschneidung lässt sich nicht prüfen."
+
+msgid "Binarize the 16-bit mask at its original depth, then save an 8-bit PNG with values 0 and 255."
+msgstr "Binarisieren Sie die 16-Bit-Maske in ihrer ursprünglichen Farbtiefe und speichern Sie sie als 8-Bit-PNG mit den Werten 0 und 255."
+
+msgid "The mask must contain only opaque grayscale pixels."
+msgstr "Die Maske darf nur deckende Graustufenpixel enthalten."
+
+msgid "Undefined (both masks are empty)"
+msgstr "Undefiniert (beide Masken sind leer)"
+
+msgid "Compare two masks"
+msgstr "Zwei Masken vergleichen"
+
+msgid "Comparison mask for the same image (PNG)"
+msgstr "Vergleichsmaske für dasselbe Bild (PNG)"
+
+msgid "The working mask has changed. Recalculate to update the comparison."
+msgstr "Die Arbeitsmaske hat sich geändert. Berechnen Sie den Vergleich erneut."
+
+msgid "Working mask (pixels)"
+msgstr "Arbeitsmaske (Pixel)"
+
+msgid "Comparison mask (pixels)"
+msgstr "Vergleichsmaske (Pixel)"
+
+msgid "In both masks (pixels)"
+msgstr "In beiden Masken (Pixel)"
+
+msgid "Only in the working mask (pixels)"
+msgstr "Nur in der Arbeitsmaske (Pixel)"
+
+msgid "Only in the comparison mask (pixels)"
+msgstr "Nur in der Vergleichsmaske (Pixel)"
+
+msgid "Dice coefficient"
+msgstr "Dice-Koeffizient"
+
+msgid "Recalculate comparison"
+msgstr "Vergleich neu berechnen"
+
+msgid "This profile does not compare patient pseudonyms across partitions."
+msgstr "Dieses Profil vergleicht keine Patientenpseudonyme zwischen Partitionen."
+
+msgid "Approved for release"
+msgstr "Zur Freigabe zugelassen"
+
+msgid "Holdout warnings"
+msgstr "Warnungen auf dem unabhängigen Validierungsdatensatz"
+
+msgid "Quorum reached"
+msgstr "Quorum erreicht"
+
+msgid "Below quorum"
+msgstr "Quorum nicht erreicht"
+
+msgid "Hospital votes (recorded / required)"
+msgstr "Klinikstimmen (erfasst / erforderlich)"
+
+msgid "This report lists no holdout warning votes."
+msgstr "Dieser Bericht enthält keine Stimmen zu Warnungen auf dem unabhängigen Validierungsdatensatz."
+
+msgid "The model update exceeded the site's limit."
+msgstr "Die Modellaktualisierung überschritt den Grenzwert des Standorts."
+
+msgid "The reference data were insufficient for evaluation."
+msgstr "Für die Bewertung waren zu wenige Referenzdaten vorhanden."
+
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Dieselbe Bilddatei kommt im zurückgehaltenen Prüfdatensatz der Einrichtung mehrfach vor."
+
+msgid "The evaluator could not verify the evidence."
+msgstr "Die Prüfstelle konnte die Nachweise nicht verifizieren."
+
+msgid "Performance on this device exceeded the permitted loss."
+msgstr "Der Leistungsabfall auf diesem Gerät überschritt den zulässigen Grenzwert."
+
+msgid "The evaluator recorded a corroborated holdout warning."
+msgstr "Die Prüfstelle hat eine bestätigte Warnung auf dem unabhängigen Validierungsdatensatz erfasst."
+
+msgid "Contribution history"
+msgstr "Beitragsverlauf"
+
+msgid "Round"
+msgstr "Runde"
+
+msgid "Step"
+msgstr "Schritt"
+
+msgid "Activity"
+msgstr "Aktivität"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Local training"
+msgstr "Lokales Training"
+
+msgid "Validation card"
+msgstr "Validierungskarte"
+
+msgid "No contributions recorded yet."
+msgstr "Es wurden noch keine Beiträge erfasst."
+
+msgid "Superseded version"
+msgstr "Ersetzte Version"
+
+msgid "Current version"
+msgstr "Aktuelle Version"
+
+msgid "Version history"
+msgstr "Versionsverlauf"
+
+msgid "Displayed version"
+msgstr "Angezeigte Version"
+
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Textstelle %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "PDF-Seite %(number)s"
+
+msgid "PDF page unavailable"
+msgstr "PDF-Seite nicht verfügbar"
+
+msgid "Version details"
+msgstr "Versionsdetails"
+
+msgid "Publications displayed"
+msgstr "Angezeigte Publikationen"
+
+msgid "Limit per source"
+msgstr "Höchstzahl pro Quelle"
+
+msgid "There are no publications to show in this selection."
+msgstr "In dieser Auswahl sind keine Publikationen verfügbar."
+
+msgid "Another search is using this source. Try again shortly."
+msgstr "Eine andere Suche nutzt diese Quelle. Versuchen Sie es in Kürze erneut."
+
+msgid "Search strategy"
+msgstr "Suchstrategie"
+
+msgid "Initial search"
+msgstr "Erste Suche"
+
+msgid "Broadened search"
+msgstr "Erweiterte Suche"
+
+msgid "Provider filters"
+msgstr "Filter der Quelle"
+
+msgid "Publications retained"
+msgstr "In die Auswahl übernommene Publikationen"
+
+msgid "Continue this search in PubMed"
+msgstr "Diese Suche in PubMed fortsetzen"
+
+msgid "Skipped because the source was busy."
+msgstr "Übersprungen, da die Quelle belegt war."
+
+msgid "No response was available for this search."
+msgstr "Für diese Suche lag keine Antwort vor."
+
+msgid "Waiting for other hospitals"
+msgstr "Warten auf die anderen Kliniken"
+
+msgid "Results available"
+msgstr "Ergebnisse verfügbar"
+
+msgid "All goals"
+msgstr "Alle Ziele"
+
+msgid "Evaluation ID (UUID)"
+msgstr "Bewertungs-ID (UUID)"
+
+msgid "Filter evaluations"
+msgstr "Bewertungen filtern"
+
+msgid "Clear filters"
+msgstr "Filter zurücksetzen"
+
+msgid "No evaluations match these filters."
+msgstr "Keine Bewertung entspricht diesen Filtern."
+
+msgid "Evaluation opened"
+msgstr "Bewertung eröffnet am"
+
+msgid "Source edition at opening"
+msgstr "Quellenstand bei Eröffnung"
+
+msgid "Skip to main content"
+msgstr "Zum Hauptinhalt springen"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Korrigieren Sie die folgenden Einstellungen der Wissensbasis."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Die Aktualisierung ist unterbrochen. Die zuletzt empfangenen Daten bleiben sichtbar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Die Aktualisierung funktioniert wieder. Die angezeigten Daten sind aktuell."
+
+msgid "Pause automatic updates"
+msgstr "Automatische Aktualisierung pausieren"
+
+msgid "Resume automatic updates"
+msgstr "Automatische Aktualisierung fortsetzen"
+
+msgid "Choose a single aggregate JSON profile file."
+msgstr "Wählen Sie eine einzelne JSON-Datei mit einem aggregierten Profil."
+
+msgid "Choose a profile no larger than %(limit)d bytes."
+msgstr "Wählen Sie ein Profil mit höchstens %(limit)d Byte."
+
+msgid "Choose a valid version 1 or 2 aggregate JSON profile generated by the local profiling tool."
+msgstr "Wählen Sie ein gültiges aggregiertes JSON-Profil der Version 1 oder 2, das mit dem lokalen Werkzeug erstellt wurde."
+
+msgid "Attach a version 1 or 2 aggregate JSON profile, up to %(limit)s bytes, to check image dimensions and annotations."
+msgstr "Laden Sie ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens %(limit)s Byte hoch, um Bildabmessungen und Annotationen zu prüfen."
+
+msgid "Check profile without searching"
+msgstr "Profil ohne Suche prüfen"
+
+msgid "Choose an aggregate JSON profile to check."
+msgstr "Wählen Sie ein aggregiertes JSON-Profil zur Prüfung aus."
+
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profil in diesem Portal geprüft. Für eine Suche wählen Sie die Datei erneut und geben etwaige Suchbegriffe noch einmal ein. Eine private Wissensbasis erfordert zusätzlich eine private Frage."
+
+msgid "Profiled images"
+msgstr "Analysierte Bilder"
+
+msgid "Training images"
+msgstr "Trainingsbilder"
+
+msgid "Annotation coverage for the selected task"
+msgstr "Annotationsabdeckung für die gewählte Aufgabe"
+
+msgid "Download a fictional input profile (JSON)"
+msgstr "Fiktives Eingabeprofil herunterladen (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Prüfen Sie das Profil vor der Eingabe von Suchtext. Ihre Auswahl bleibt bei der Prüfung erhalten, die Textfelder werden geleert."
