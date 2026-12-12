@@ -67,11 +67,44 @@ La [vérification du calcul](../../website/test_release.py) couvre les quatre se
 
 Sur un écran de 320 pixels CSS, la largeur minimale des huit colonnes et les marges intérieures pouvaient repousser le bord de la grille hors de la page. La [feuille de style](../../website/static/website/portal.css) conserve les huit positions et place le symbole au-dessus du score sur petit écran. Le test vérifie que la grille tient dans son panneau et que les cellules restent lisibles sans débordement horizontal. Le [critère 1.4.10 des WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) motive le choix de la largeur de test. Il prévoit une exception pour les éléments dont le sens exige deux dimensions. Dans cet exercice, on peut préserver les positions sans imposer de défilement horizontal. Cette vérification ciblée ne suffit pas à établir la conformité du portail.
 
+## Accord entre deux lecteurs
+
+Le [guide d’annotation](../fr/image-annotation.md#mesurer-laccord-entre-deux-lecteurs-indépendants) et le [programme local](../../imaging/workshop_ml/reader_agreement.py) complètent la comparaison d’une image dans l’éditeur. Pour un même lot, il faut distinguer deux questions. Les deux personnes ont-elles repéré quelque chose ? Lorsqu’elles ont toutes deux tracé une région, leurs tracés couvrent-ils les mêmes pixels ?
+
+### Préparer la double lecture
+
+Avant de commencer, consignez le recrutement des lecteurs, leur expérience, le choix des cas, le nombre prévu de patients, les informations accessibles à chacun et les règles de tracé. Choisissez aussi la procédure à suivre en cas de désaccord. Distribuez la même version des images dans deux espaces séparés. Conservez les lectures initiales avant tout échange ou arbitrage. Une préannotation commune peut rapprocher les tracés. Documentez-la et ne présentez pas une correction du premier tracé comme une seconde lecture indépendante. Les recommandations [GRRAS de Kottner et coll., 2011](https://pubmed.ncbi.nlm.nih.gov/21130355/) et les items 15 à 18 de [CLAIM 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) motivent ces précautions.
+
+La personne qui rassemble les fichiers doit vérifier l’identité du cas, la coupe et l’orientation. Le logiciel exige deux codes distincts et une déclaration d’indépendance. Il vérifie la grille, l’encodage binaire et l’absence de répétition exacte d’une image. Il refuse que les deux lecteurs désignent le même fichier pour un cas. Des copies distinctes peuvent être identiques. Aucun de ces contrôles ne prouve l’indépendance des lecteurs.
+
+Le manifeste garde une entrée par cas prévu. Une lecture manquante doit être signalée par `null`. Un champ oublié ou un chemin erroné interrompt le calcul. Un masque vide est une lecture négative. Le rapport donne les effectifs prévus, les trois motifs de paire incomplète et les dénominateurs analysés. Conservez localement le motif de chaque absence. Une proportion élevée de cas difficiles parmi les lectures manquantes peut biaiser l’accord.
+
+### Lire les deux résultats
+
+Dans `presence_by_case`, chaque paire complète compte une fois, même si plusieurs examens proviennent de la même personne. Une cible est présente dès qu’un pixel est positif. Le tableau fictif ci-dessous correspond au [test de symétrie](../../imaging/tests/test_reader_agreement.py).
+
+| Lecture A | B a tracé une région | B a rendu un masque vide |
+| --- | ---: | ---: |
+| Région tracée | a = 3 | b = 2 |
+| Masque vide | c = 1 | d = 4 |
+
+Sur les dix cas, les lecteurs s’accordent sept fois. L’accord observé vaut `(a+d)/n`, l’accord positif `2a/(2a+b+c)` et l’accord négatif `2d/(2d+b+c)`. Ici les deux derniers valent 6/9 et 8/11. L’accord attendu à partir des marges est `Pe = ((a+b)(a+c)+(c+d)(b+d))/n²`. Le kappa de Cohen vaut `(accord observé − Pe)/(1 − Pe)`, soit 0,40. Si les deux lecteurs répondent toujours « présent », l’accord observé vaut 1 tandis que l’accord négatif et le kappa restent indéfinis. [Barbara et coll., 2011](https://pmc.ncbi.nlm.nih.gov/articles/PMC3114683/) et [Vanbelle et coll., 2025](https://doi.org/10.1002/sim.70299) expliquent pourquoi présenter les accords spécifiques et les marges en complément du kappa.
+
+Dans `dice_both_positive_by_patient`, seules les paires de la cellule a contribuent. Deux régions sans pixel commun donnent un Dice de zéro et alimentent le compteur `disjoint_cases`. Les autres cellules ne reçoivent aucun score de contour. Pour chaque patient, on calcule la moyenne de ses Dice éligibles, puis la moyenne entre patients. Cela empêche les patients qui ont davantage d’images de peser davantage dans le résultat spatial. Une forte valeur conditionnelle peut coexister avec de nombreux désaccords de présence. Le Dice mesure le recouvrement, sans mesurer la distance entre les contours ni déterminer qui a raison. Ces choix s’appuient sur [Metrics Reloaded](https://pmc.ncbi.nlm.nih.gov/articles/PMC11182665/) et l’analyse des masques vides de [Reinke et coll.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11181963/).
+
+### Quantifier l’incertitude et relire les désaccords
+
+Les intervalles exploratoires à 95 % utilisent les mêmes paramètres de tirage que la comparaison appariée. Pour la présence, chaque tirage sélectionne des patients avec remise et additionne leurs tableaux entiers. Pour le Dice, il rééchantillonne les moyennes des seuls patients qui ont au moins une double lecture positive. [Kang et coll., 2013](https://pubmed.ncbi.nlm.nih.gov/23533082/) étudient le bootstrap du kappa sur des réponses regroupées. Le choix du patient comme groupe est ici lié aux examens répétés. Deux lecteurs fixes ne permettent pas d’estimer la variabilité dans la population des lecteurs.
+
+Le programme renvoie `null` et précise le motif si la mesure est indéfinie, s’il reste moins de deux patients, si un tirage rend la mesure indéfinie ou si les tirages donnent tous la même valeur. Cette règle prudente évite d’écarter silencieusement les tirages gênants. Un intervalle absent ne signifie pas une incertitude nulle.
+
+Pour l’arbitrage, `--by-case` ajoute le rang de chaque entrée à partir de 1, sa catégorie et son éventuel Dice. Les noms, pseudonymes, empreintes et chemins ne figurent pas dans le JSON. Gardez aussi les rangs et les petits effectifs sur le site. Vérifiez d’abord les paires incomplètes, puis les désaccords de présence et les tracés disjoints. Consignez la décision d’arbitrage séparément, sans remplacer les lectures initiales. Aucun seuil automatique ne décide de la qualité d’une annotation ou de la diffusion d’un modèle.
+
 ## Étapes à évaluer avec les équipes concernées
 
 | Domaine et point d’appui | Prochaine épreuve | Décision attendue |
 | --- | --- | --- |
-| [Annotation](relecture-annotations.fr.md) | Faire relire un lot défini à l’avance par deux lecteurs indépendants. Distinguer contours divergents et désaccord sur la présence de la cible. | Documenter les compétences, les consignes, le mode d’arbitrage et le nombre de cas exclus avant de retenir la référence. |
+| [Double lecture](#accord-entre-deux-lecteurs) | Appliquer la mesure locale à un lot défini à l’avance, comprenant des cibles présentes et absentes. | Documenter les compétences, les consignes, les absences de lecture et les décisions d’arbitrage avant de retenir la référence. |
 | [Recherche documentaire](garde-fous-synthese.fr.md) | Sur des questions publiques figées, faire coter à l’aveugle le soutien de chaque affirmation par le passage cité et relever les affirmations sans preuve. | Rapporter séparément les citations justifiées et les affirmations couvertes, avec les désaccords des lecteurs. |
 | [Explication par occlusion](explicabilite-occlusion.fr.md) | À entrée, cible et découpage constants, comparer la carte du modèle à celle obtenue après réinitialisation de couches. | Documenter la sensibilité à la référence et aux poids avant toute étude de l’utilité pour le lecteur. |
 | [Fédération](../fr/federation.md), [agrégation chiffrée](agregation-homomorphe.fr.md) et [quarantaine](detection-et-mitigation-empoisonnement.fr.md) | Figer les versions des modèles et la politique. Comparer sur chaque site l’évolution des erreurs et des mises en quarantaine avec et sans incident simulé. | Rapporter les écarts par site, les refus et les résultats manquants. Une somme exacte ne garantit pas la qualité des contributions. |

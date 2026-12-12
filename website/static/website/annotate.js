@@ -291,6 +291,14 @@
       element("comparison-stale").hidden = false;
     }
   }
+  function agreementMessage(active, other, both) {
+    const labels = element("agreement").dataset;
+    if (!active && !other) return labels.empty;
+    if (!active) return labels.otherOnly;
+    if (!other) return labels.activeOnly;
+    if (!both) return labels.disjoint;
+    return active === both && other === both ? labels.identical : labels.partial;
+  }
   function compareMasks() {
     if (!comparisonMask || (stroke && stroke.kind !== "box")) return;
     const rgba = layer.getImageData(0, 0, frame.width, frame.height).data;
@@ -316,6 +324,7 @@
       if (dice < 1 && score === format.format(1)) score = ">" + format.format(0.999);
       if (dice > 0 && score === format.format(0)) score = "<" + format.format(0.001);
     }
+    element("agreement").textContent = agreementMessage(active, other, both);
     element("dice").textContent = score;
     element("comparison-results").hidden = false;
     element("comparison-stale").hidden = true;

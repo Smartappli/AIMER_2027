@@ -5,6 +5,18 @@ from .tests import HospitalFixtures
 
 
 class ScientificPresenterTests(HospitalFixtures):
+    def test_mask_agreement_explanations_are_localized(self):
+        browser = self.login(self.alice, "alpha.localhost")
+        for language, explanation in (
+            ("en", "The marked regions overlap in part."),
+            ("fr", "Les régions tracées se recouvrent en partie."),
+            ("nl", "De gemarkeerde gebieden overlappen elkaar gedeeltelijk."),
+            ("de", "Die markierten Bereiche überlappen sich teilweise."),
+        ):
+            browser.post("/language/", {"language": language})
+            page = browser.get("/workshop/annotate/")
+            self.assertContains(page, f'data-partial="{explanation}"')
+
     def test_annotation_requires_membership_of_the_current_workspace(self):
         url = "/workshop/annotate/"
         self.assertEqual(Browser(HTTP_HOST="alpha.localhost").get(url).status_code, 302)

@@ -51,18 +51,28 @@
             </div>
             <details>
                 <summary>{% translate "Compare two masks" %}</summary>
+                <p>{% translate "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask." %}</p>
                 <label>{% translate "Comparison mask for the same image (PNG)" %}<input id="annotation-comparison" type="file" accept="image/png,.png"></label>
                 <div aria-live="polite">
                     <span id="annotation-comparison-name"></span>
                     <p id="annotation-comparison-stale" hidden>{% translate "The working mask has changed. Recalculate to update the comparison." %}</p>
-                    <dl id="annotation-comparison-results" hidden>
-                        <dt>{% translate "Working mask (pixels)" %}</dt><dd id="annotation-comparison-active"></dd>
-                        <dt>{% translate "Comparison mask (pixels)" %}</dt><dd id="annotation-comparison-other"></dd>
-                        <dt>{% translate "In both masks (pixels)" %}</dt><dd id="annotation-comparison-both"></dd>
-                        <dt>{% translate "Only in the working mask (pixels)" %}</dt><dd id="annotation-comparison-activeOnly"></dd>
-                        <dt>{% translate "Only in the comparison mask (pixels)" %}</dt><dd id="annotation-comparison-otherOnly"></dd>
-                        <dt>{% translate "Dice coefficient" %}</dt><dd id="annotation-dice"></dd>
-                    </dl>
+                    <div id="annotation-comparison-results" hidden>
+                        <p id="annotation-agreement"
+                           data-empty="{% translate 'Both masks are empty. Check that both readings were completed.' %}"
+                           data-active-only="{% translate 'Only the working mask contains a region.' %}"
+                           data-other-only="{% translate 'Only the comparison mask contains a region.' %}"
+                           data-disjoint="{% translate 'Both masks contain a region but share no pixels. Check the image and its orientation.' %}"
+                           data-partial="{% translate 'The marked regions overlap in part.' %}"
+                           data-identical="{% translate 'The two masks mark exactly the same pixels.' %}"></p>
+                        <dl>
+                            <dt>{% translate "Working mask (pixels)" %}</dt><dd id="annotation-comparison-active"></dd>
+                            <dt>{% translate "Comparison mask (pixels)" %}</dt><dd id="annotation-comparison-other"></dd>
+                            <dt>{% translate "In both masks (pixels)" %}</dt><dd id="annotation-comparison-both"></dd>
+                            <dt>{% translate "Only in the working mask (pixels)" %}</dt><dd id="annotation-comparison-activeOnly"></dd>
+                            <dt>{% translate "Only in the comparison mask (pixels)" %}</dt><dd id="annotation-comparison-otherOnly"></dd>
+                            <dt>{% translate "Dice coefficient" %}</dt><dd id="annotation-dice"></dd>
+                        </dl>
+                    </div>
                 </div>
                 <button type="button" class="quiet" id="annotation-compare" disabled>{% translate "Recalculate comparison" %}</button>
             </details>

@@ -1,7 +1,6 @@
 """Compare two sets of binary masks locally on the same cases, with equal patient weights."""
 
 import argparse
-import hashlib
 import json
 from collections import defaultdict
 from contextlib import ExitStack
@@ -10,37 +9,21 @@ from statistics import fmean
 
 import numpy as np
 
-from .images import binary_mask, open_image, windows
+from .images import open_image
 from .input_profile import local_file, read_cases
-
-SEED = 2027
-RESAMPLES = 2000
+from .mask_metrics import (
+    RESAMPLES,
+    SEED,
+    checked_image,
+    overlap_counts,
+    percentile_interval,
+    resampled_means,
+)
 
 
 def case_scores(image, reference, baseline, candidate):
     """Compute one score per case across all native tiles and planes."""
-    masks = (reference, baseline, candidate)
-    if min(image.width, image.height, image.planes) < 1 or not all(
-        image.same_grid(mask) for mask in masks
-    ):
-        raise ValueError("Image and masks must share a non-empty grid")
-    encodings = [set() for _ in masks]
-    truth = 0
-    intersections = [0, 0]
-    predicted = [0, 0]
-    for window in windows(image):
-        tiles = []
-        for mask, levels in zip(masks, encodings, strict=True):
-            pixels = mask.region(*window)
-            levels.update(np.unique(pixels).tolist())
-            if not (levels <= {0, 1} or levels <= {0, 255}):
-                raise ValueError("Expected binary masks encoded as 0/1 or 0/255")
-            tiles.append(binary_mask(pixels))
-        expected, *outputs = tiles
-        truth += int(expected.sum())
-        for i, output in enumerate(outputs):
-            predicted[i] += int(output.sum())
-            intersections[i] += int((output & expected).sum())
+    truth, predicted, intersections = overlap_counts(image, reference, baseline, candidate)
     if not truth:
         return "negative", [int(area > 0) for area in predicted]
     return "positive", [
@@ -54,10 +37,7 @@ def paired_interval(differences):
         return None, "fewer_than_two_patients"
     if min(differences) == max(differences):
         return None, "constant_paired_difference"
-    values = np.asarray(sorted(differences))
-    rng = np.random.default_rng(SEED)
-    distribution = [rng.choice(values, size=values.size).mean() for _ in range(RESAMPLES)]
-    return np.quantile(distribution, [0.025, 0.975], method="linear").tolist(), None
+    return percentile_interval(resampled_means(differences)), None
 
 
 def summarize(group):
@@ -84,15 +64,7 @@ def compare(manifest):
     groups = {"positive": defaultdict(list), "negative": defaultdict(list)}
     seen = set()
     for case in cases:
-        patient = case.get("patient")
-        if not isinstance(patient, str) or not patient.strip():
-            raise ValueError("Every case requires a patient pseudonym")
-        path = local_file(root, case.get("image"))
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").digest()
-        if digest in seen:
-            raise ValueError("Repeated input image in evaluation set")
-        seen.add(digest)
+        patient, path = checked_image(root, case, seen)
         with ExitStack() as stack:
             image = stack.enter_context(open_image(path))
             paths = [local_file(root, case.get(key)) for key in ("mask", "baseline", "candidate")]
@@ -100,7 +72,7 @@ def compare(manifest):
                 raise ValueError("Do not reuse the reference mask as a prediction")
             masks = [stack.enter_context(open_image(file, mask=True)) for file in paths]
             stratum, scores = case_scores(image, *masks)
-        groups[stratum][patient.strip()].append(scores)
+        groups[stratum][patient].append(scores)
 
     return {
         "version": 1,

@@ -1923,3 +1923,24 @@ msgstr "Rappel · Combien d’objets annotés ont été détectés ?"
 
 msgid "The totals agree. A false detection offsets a missed object."
 msgstr "Les totaux coïncident. Une fausse détection compense un objet manqué."
+
+msgid "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask."
+msgstr "Pour une double lecture indépendante, terminez les deux tracés séparément avant de les comparer. Une lecture manquante ne vaut pas un masque vide."
+
+msgid "Both masks are empty. Check that both readings were completed."
+msgstr "Les deux masques sont vides. Vérifiez que les deux lectures ont été effectuées."
+
+msgid "Only the working mask contains a region."
+msgstr "Seul le masque de travail contient une région."
+
+msgid "Only the comparison mask contains a region."
+msgstr "Seul le masque de comparaison contient une région."
+
+msgid "Both masks contain a region but share no pixels. Check the image and its orientation."
+msgstr "Les deux masques contiennent une région sans aucun pixel commun. Vérifiez l’image et son orientation."
+
+msgid "The marked regions overlap in part."
+msgstr "Les régions tracées se recouvrent en partie."
+
+msgid "The two masks mark exactly the same pixels."
+msgstr "Les deux masques couvrent exactement les mêmes pixels."

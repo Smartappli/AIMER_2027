@@ -27,6 +27,25 @@ Pas bij een 16-bits masker de voorgrondregel toe op de oorspronkelijke bitdiepte
 
 De Dice-coëfficiënt is tweemaal het aantal gemeenschappelijke pixels gedeeld door de som van beide aantallen voorgrondpixels. Bij twee maskers van elk twee pixels met één gemeenschappelijke pixel bedraagt de Dice-coëfficiënt 0,5. Bij twee lege maskers is de noemer nul en wordt de uitkomst als ongedefinieerd weergegeven. Dice meet de overlap op dit raster. Bekijk voor de interpretatie van een verschil de bronafbeelding en de annotatie-instructies. De Dice-score wordt met maximaal drie decimalen weergegeven. De tekens < en > onderscheiden een kleine positieve overlap van nul en een bijna volledige overlap van één. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+Een Dice van nul kan betekenen dat één masker leeg is of dat beide maskers een gebied markeren zonder gemeenschappelijke pixels. De melding boven de aantallen maakt dit onderscheid op basis van de pixels, vóór afronding. Bij de berekening voor een reeks beelden telt alleen het tweede geval mee als een overlap van nul tussen twee gemarkeerde gebieden.
+
+## Overeenstemming tussen twee onafhankelijke beoordelaars meten
+
+Leg de beelden en instructies vooraf vast. Laat beide beoordelaars dezelfde beelden bekijken zonder elkaars maskers te zien. Noteer hun ervaring, de gebruikte hulpmiddelen en de afspraken voor het oplossen van meningsverschillen. Bewaar de oorspronkelijke maskers. Maak in een afgeschermde map buiten de repository het bestand `readings.json` met één vermelding per gepland geval. Gebruik voor alle onderzoeken van dezelfde patiënt dezelfde code. Zet `independent` alleen op `true` bij onafhankelijke beoordelingen.
+
+```json
+{"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
+```
+
+Voer deze opdrachten uit vanuit de hoofdmap van de repository. Vervang `/private/study` door de afgeschermde map. De paden naar de beelden en maskers zijn relatief ten opzichte van de map van het manifest. Kies een nieuwe bestandsnaam om een eerder rapport te behouden.
+
+```sh
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
+```
+
+Gebruik maskers met waarden 0/1 of 0/255 op het oorspronkelijke raster. Een leeg masker betekent dat de beoordelaar geen doelstructuur zag. Vul `null` in als een beoordeling ontbreekt. Het rapport telt onvolledige paren apart en vergelijkt de aanwezigheid van de doelstructuur per volledig paar. De gemiddelde Dice per patiënt omvat alleen gevallen waarin beide beoordelaars een gebied markeerden. Voeg `--by-case` toe om de gevallen in de volgorde van het manifest te bekijken. Bewaar alle bestanden lokaal. [Methode en beperkingen in het Frans](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
+
 ## Oefening met drie kunstmatige objecten
 
 1. Kies **Voorbeeld proberen**. U ziet drie lichte schijven met een donkerder midden op een donkere achtergrond. Het beeld is 192 × 128 pixels. Beslis vooraf of het midden bij het object hoort en pas die regel op alle drie toe.

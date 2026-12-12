@@ -1923,3 +1923,24 @@ msgstr "Sensitiviteit · Hoeveel geannoteerde objecten zijn gedetecteerd?"
 
 msgid "The totals agree. A false detection offsets a missed object."
 msgstr "De aantallen zijn gelijk. Een foutieve detectie compenseert een gemist object."
+
+msgid "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask."
+msgstr "Rond beide beoordelingen onafhankelijk af voordat u de maskers vergelijkt. Een ontbrekende beoordeling is iets anders dan een leeg masker."
+
+msgid "Both masks are empty. Check that both readings were completed."
+msgstr "Beide maskers zijn leeg. Controleer of beide beoordelingen zijn afgerond."
+
+msgid "Only the working mask contains a region."
+msgstr "Alleen het werkmasker bevat een gemarkeerd gebied."
+
+msgid "Only the comparison mask contains a region."
+msgstr "Alleen het vergelijkingsmasker bevat een gemarkeerd gebied."
+
+msgid "Both masks contain a region but share no pixels. Check the image and its orientation."
+msgstr "Beide maskers bevatten een gemarkeerd gebied, maar delen geen pixels. Controleer het beeld en de oriëntatie."
+
+msgid "The marked regions overlap in part."
+msgstr "De gemarkeerde gebieden overlappen elkaar gedeeltelijk."
+
+msgid "The two masks mark exactly the same pixels."
+msgstr "De twee maskers markeren precies dezelfde pixels."

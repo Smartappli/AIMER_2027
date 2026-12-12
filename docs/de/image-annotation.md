@@ -27,6 +27,25 @@ Wenden Sie bei einer 16-Bit-Maske die Vordergrundregel in der ursprünglichen Fa
 
 Der Dice-Koeffizient ist das Doppelte der gemeinsamen Pixelzahl geteilt durch die Summe der beiden Vordergrundpixelzahlen. Bei zwei Masken mit jeweils zwei Pixeln und einem gemeinsamen Pixel beträgt er 0,5. Sind beide Masken leer, ist der Nenner null und das Ergebnis wird als undefiniert angezeigt. Dice misst die Überlappung auf diesem Raster. Für die Beurteilung einer Abweichung sind das Ausgangsbild und die Annotationsvorgaben maßgeblich. Der Dice-Wert erscheint mit höchstens drei Nachkommastellen. Die Zeichen < und > unterscheiden eine kleine positive Überlappung von null und eine fast vollständige Überlappung von eins. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+Ein Dice-Wert von null kann zwei Gründe haben. Entweder ist eine Maske leer oder die beiden markierten Bereiche haben kein gemeinsames Pixel. Der Hinweis über den Anzahlen unterscheidet diese Fälle anhand der Pixel vor der Rundung. Bei der Auswertung einer Serie geht nur der zweite Fall mit einem Wert von null in die Überlappung beidseits markierter Bereiche ein.
+
+## Übereinstimmung zweier unabhängiger Befunder messen
+
+Legen Sie Fälle und Anweisungen vorab fest. Beide Personen beurteilen dieselben Bilder, ohne die Masken der anderen Person zu sehen. Halten Sie Erfahrung, Hilfsmittel und das Verfahren zur Klärung von Abweichungen fest. Bewahren Sie beide Originale auf. Erstellen Sie die Datei `readings.json` in einem geschützten Ordner außerhalb des Repositorys mit einem Eintrag pro geplantem Fall. Verwenden Sie für alle Untersuchungen einer Person dasselbe Pseudonym. Setzen Sie `independent` nur bei unabhängigen Befundungen auf `true`.
+
+```json
+{"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
+```
+
+Starten Sie die Befehle im Stammverzeichnis des Repositorys. Ersetzen Sie `/private/study` durch den geschützten Ordner. Pfade zu Bildern und Masken beziehen sich auf den Ordner der Manifestdatei. Wählen Sie einen neuen Dateinamen, um einen früheren Bericht zu erhalten.
+
+```sh
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
+```
+
+Verwenden Sie Masken mit Werten von 0/1 oder 0/255 im ursprünglichen Bildraster. Eine leere Maske bedeutet, dass die Person keine Zielstruktur erkannt hat. Geben Sie bei fehlender Befundung `null` an. Der Bericht zählt unvollständige Paare gesondert. Er vergleicht das Vorliegen der Zielstruktur für jedes vollständige Paar. In den mittleren Dice-Wert je Patient gehen nur Fälle ein, bei denen beide Personen einen Bereich markiert haben. Für die Nachprüfung in der Reihenfolge des Manifests ergänzen Sie `--by-case`. Behalten Sie die Dateien vor Ort. [Methode und Grenzen auf Französisch](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
+
 ## Übung mit drei künstlichen Objekten
 
 1. Wählen Sie **Beispiel ausprobieren**. Sie sehen drei helle Scheiben mit dunklerem Zentrum auf dunklem Hintergrund. Das Bild ist 192 × 128 Pixel groß. Legen Sie vorher fest, ob das Zentrum zum Objekt gehört, und wenden Sie die Regel auf alle drei Scheiben an.

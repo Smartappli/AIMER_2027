@@ -27,6 +27,25 @@ For a 16-bit mask, apply the foreground rule at the original depth and save a PN
 
 Dice equals twice the number of shared foreground pixels divided by the sum of the two foreground counts. For two masks of two pixels each with one shared pixel, Dice is 0.5. If both masks are empty, the denominator is zero and the editor shows the result as undefined. Dice measures overlap on this grid. Interpreting a disagreement requires reviewing the source image and the annotation instructions. The displayed Dice uses up to three decimals. The signs < and > distinguish a small positive overlap from zero and a near-perfect overlap from one. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+A Dice of zero has two possible readings here. One mask may be empty, or both may mark regions that share no pixels. The message above the counts distinguishes them using the original pixel counts. For a batch, only the second situation contributes a zero to the overlap among pairs where both readers marked a region.
+
+## Measure agreement between two independent readers
+
+Fix the cases and instructions before either reader starts. Give both readers the same images and keep their files separate until both have finished. Record their experience, any assistance and how disagreements will be resolved. Keep the two original masks. Create `readings.json` in a private study directory outside the repository with one row per planned case and the same patient code for repeated examinations. Set `independent` to `true` only if the two readings were independent.
+
+```json
+{"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
+```
+
+Run these commands from the repository root. Replace `/private/study` with that directory. Image and mask paths are relative to the manifest. Choose a new report filename to avoid overwriting an earlier result.
+
+```sh
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
+```
+
+Use 0/1 or 0/255 masks on the original grid. An empty mask records an explicit absence. Use `null` for a missing reading. The report counts incomplete pairs separately. It compares presence per complete case and averages Dice per patient only for cases where both masks contain foreground. Add `--by-case` for local review in manifest order. Keep the files on site. [Method and limitations in French](plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
+
 ## Exercise with three artificial objects
 
 1. Choose **Try a sample**. You should see three light discs with darker centres on a dark background. The sample is 192 × 128 pixels. Decide whether the centre belongs to the object before drawing. Use the same rule for all three discs.

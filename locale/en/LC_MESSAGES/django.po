@@ -1923,3 +1923,24 @@ msgstr "Recall · How many annotated objects were detected?"
 
 msgid "The totals agree. A false detection offsets a missed object."
 msgstr "The totals agree. A false detection offsets a missed object."
+
+msgid "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask."
+msgstr "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask."
+
+msgid "Both masks are empty. Check that both readings were completed."
+msgstr "Both masks are empty. Check that both readings were completed."
+
+msgid "Only the working mask contains a region."
+msgstr "Only the working mask contains a region."
+
+msgid "Only the comparison mask contains a region."
+msgstr "Only the comparison mask contains a region."
+
+msgid "Both masks contain a region but share no pixels. Check the image and its orientation."
+msgstr "Both masks contain a region but share no pixels. Check the image and its orientation."
+
+msgid "The marked regions overlap in part."
+msgstr "The marked regions overlap in part."
+
+msgid "The two masks mark exactly the same pixels."
+msgstr "The two masks mark exactly the same pixels."
