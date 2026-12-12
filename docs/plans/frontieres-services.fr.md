@@ -41,3 +41,9 @@ Le portail et le parseur dérivent d’un même étage Python et Debian. La cibl
 | Taille de l’image selon `docker image inspect`, en Mo décimaux | 547,6 | 236,7 |
 
 Les deux constructions locales ont utilisé la même image de base avec les racines de certificats du poste pour vérifier TLS. La taille indiquée décrit les images locales. Les couches partagées, le cache et la compression du registre influent sur l’espace supplémentaire et le volume de téléchargement.
+
+## Vérification des livrables
+
+La recette `tools.smoke_portal_images` lance les deux commandes de démarrage des images avec un volume de socket temporaire. Elle vérifie le profil d’exemple servi par Granian en HTTP, le rendu des quatre fiches françaises depuis les ressources embarquées et les empreintes des exports. Le portail obtient les deux pages attendues d’un PDF fictif par le socket puis par son extracteur natif. La CI construit les deux cibles depuis le Dockerfile du dépôt avant d’exécuter cette recette. [Commandes de recette](../../CONTRIBUTING.md#platform-tests)
+
+Une migration sur une base PostgreSQL 19 vierge a enregistré `0019_review_recorded_at`. Dans le projet Compose isolé, seuls `postgres` et la tâche achevée `portal-db-roles` figuraient dans les services après la migration. Après reconstruction du catalogue de test, Chrome a également affiché les quatre fiches U-Net et U-Net++ pour ASU–Mayo et CVC-ColonDB. Leurs passages et les informations signalées comme manquantes ont été comparés aux exports JSON anglais.

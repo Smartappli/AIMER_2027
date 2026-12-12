@@ -44,6 +44,16 @@ From the repository root, `uv run --locked python tools/smoke_workshop.py` start
 
 ## Platform tests
 
+The CI job that runs prek also builds the production portal and private PDF parser. Run its image checks from the repository root with Docker and Python.
+
+```sh
+docker build --target pdf-parser --tag aimer-pdf-parser:ci .
+docker build --target portal --tag aimer-portal:ci .
+python -m tools.smoke_portal_images aimer-portal:ci aimer-pdf-parser:ci
+```
+
+The check starts both image entry points with an isolated socket volume. It reads the example JSON profile over HTTP, renders four French catalogue cards from packaged resources, verifies their export digests, and extracts two pages from a synthetic PDF through both the socket and the portal's native parser. [Service boundaries and acceptance criteria (French)](docs/plans/frontieres-services.fr.md)
+
 GitHub Actions runs the Django suite and native CPU imaging tests on Ubuntu, macOS (Apple Silicon) and Windows. The imaging checks exercise segmentation, classification, counting, augmentation, site training and worker scheduling. The Linux imaging workflow also runs the service integrations and historical benchmarks. [Native platform runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/platforms.yml)
 
 With PostgreSQL 19 and Google Chrome installed, run `uv run --locked --group browser python manage.py test tools.browser_queue` from the repository root. Django creates a test database. Chrome signs in as each hospital owner, checks the reported device inventory and queued jobs, then waits for Granian to serve the next progress update. The test verifies that the translated empty state replaces the job rows without a page reload.
