@@ -2,15 +2,16 @@
 {% load i18n %}
 {% block title %}{{ base.name }}{% endblock %}
 {% block content %}
+    {% url 'website:library' base.pk as library_url %}
     <p><a href="{% url 'website:libraries' %}">{% translate "Workspace knowledge bases" %}</a></p>
     <h1>{{ base.name }}</h1>
     <p>{{ base.get_scope_display }}</p>
-    <form method="post" class="stack add-panel">{% csrf_token %}{{ query.as_p }}
+    <form method="post" action="{{ library_url }}" class="stack add-panel">{% csrf_token %}{{ query.as_p }}
         <button type="submit" name="action" value="search">{% translate "Search this knowledge base" %}</button>
     </form>
     {% if answer %}{% include "website/library_citations.html" with answer=answer only %}{% endif %}
     <h2 id="sources">{% translate "Research sources" %}</h2>
-    <form method="get" action="{% url 'website:library' base.pk %}#sources" class="stack">
+    <form method="get" action="{{ library_url }}#sources" class="stack">
         {{ source_filter.as_p }}
         <button type="submit">{% translate "Filter sources" %}</button>
     </form>
@@ -30,16 +31,16 @@
         {% endif %}
     {% endif %}
     {% if manager %}
-        <form method="post" class="stack add-panel">{% csrf_token %}{{ source.as_p }}
+        <form method="post" action="{{ library_url }}" class="stack add-panel">{% csrf_token %}{{ source.as_p }}
             <small>{% translate "Use research text you may share with these readers. Exclude patient identifiers." %}</small>
             <button type="submit" name="action" value="add">{% translate "Add research source" %}</button>
         </form>
-        <form method="post" enctype="multipart/form-data" class="stack add-panel">{% csrf_token %}{{ pdf_form.as_p }}
+        <form method="post" action="{{ library_url }}" enctype="multipart/form-data" class="stack add-panel">{% csrf_token %}{{ pdf_form.as_p }}
             <button type="submit" name="action" value="add-pdf">{% translate "Index PDF" %}</button>
         </form>
         <details><summary>{% translate "Knowledge base settings" %}</summary>
-            <form method="post" class="stack">{% csrf_token %}{{ edit.as_p }}<button type="submit" name="action" value="settings">{% translate "Save settings" %}</button></form>
-            <form method="post">{% csrf_token %}<button type="submit" name="action" value="delete-base" class="quiet">{% translate "Delete empty knowledge base" %}</button></form>
+            <form method="post" action="{{ library_url }}" class="stack">{% csrf_token %}{{ edit.as_p }}<button type="submit" name="action" value="settings">{% translate "Save settings" %}</button></form>
+            <form method="post" action="{{ library_url }}">{% csrf_token %}<button type="submit" name="action" value="delete-base" class="quiet">{% translate "Delete empty knowledge base" %}</button></form>
         </details>
     {% endif %}
 {% endblock %}

@@ -602,6 +602,26 @@ class PrivateKnowledgeTests(HospitalFixtures):
         empty = self.owner.get(other_url, {"format": "text"}, HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(empty, "No sources match this format.")
 
+    def test_invalid_inventory_filter_does_not_change_post_actions(self):
+        url = self.make_base(self.owner, "Independent forms", "personal")
+        self.add(self.owner, url, "Calibration protocol", "Calibration requires two samples.")
+        filtered = url + "?format=unknown&page=25"
+        invalid = self.owner.get(filtered)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertContains(
+            invalid, f'<form method="post" action="{url}"', count=5, status_code=400
+        )
+
+        answer = self.owner.post(filtered, {"action": "search", "query": "Calibration"})
+        self.assertContains(answer, "Calibration requires two samples.")
+        self.assertFalse(answer.context["source_filter"].errors)
+        self.assertEqual(answer.context["documents"].number, 1)
+        missing = self.owner.post(filtered, {"action": "search", "query": ""})
+        self.assertEqual(missing.status_code, 400)
+        self.assertIn("query", missing.context["query"].errors)
+        self.assertFalse(missing.context["source_filter"].errors)
+        self.assertEqual(self.owner.post(filtered, {"action": "delete-base"}).status_code, 409)
+
     def test_pdf_history_filters_base_series_format_and_withdrawal(self):
         url = self.make_base(self.owner, "Protocols", "group", members=[self.member.pk])
         other_url = self.make_base(self.owner, "Private protocols", "personal")

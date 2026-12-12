@@ -239,7 +239,8 @@ def detail(request, pk):
                     return redirect("website:libraries")
         else:
             return HttpResponseBadRequest()
-    source_filter = SourceFilterForm(request.GET)
+    inventory = request.GET if request.method == "GET" else {}
+    source_filter = SourceFilterForm(inventory)
     documents = None
     pagination_params = {}
     if source_filter.is_valid():
@@ -253,7 +254,7 @@ def detail(request, pk):
             pagination_params["format"] = source_format
         documents = Paginator(
             sources.only("title", "pdf_version").order_by("title", "id"), 20
-        ).get_page(request.GET.get("page"))
+        ).get_page(inventory.get("page"))
     else:
         status = 400
     return render(
