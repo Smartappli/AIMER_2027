@@ -242,14 +242,27 @@ class WorkshopBrowserTests(TransactionTestCase):
             download.suggested_filename, f"aimer-evaluation-{self.ballot.panel_id}.csv"
         )
         with (await download.path()).open(encoding="utf-8", newline="") as stream:
-            self.assertEqual(
-                list(csv.reader(stream)),
-                [
-                    ["panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"],
-                    [str(self.ballot.panel_id), "hybrid", "3", "3.00", "4.00"],
-                    [str(self.ballot.panel_id), "multiagent", "3", "2.00", "3.00"],
-                ],
-            )
+            header, *rows = csv.reader(stream)
+        self.assertEqual(
+            header, ["panel_id", "method", "hospitals", "mean_relevance", "mean_evidence"]
+        )
+        self.assertEqual(
+            rows,
+            [
+                [str(self.ballot.panel_id), "hybrid", "3", "3.00", "4.00"],
+                [str(self.ballot.panel_id), "multiagent", "3", "2.00", "3.00"],
+            ],
+        )
+        await page.goto(f"http://alpha.localhost:{port}/modeles/evaluations/")
+        await page.get_by_label("Identifiant de l’évaluation (UUID)").fill(
+            rows[0][header.index("panel_id")]
+        )
+        await page.get_by_role("button", name="Filtrer les évaluations").click()
+        await page.get_by_role("link", name="Segmentation", exact=True).click()
+        await expect(page).to_have_url(
+            f"http://alpha.localhost:{port}/modeles/evaluations/{self.ballot.pk}/"
+        )
+        await expect(export).to_be_visible()
 
     async def check_citation_download(self, page, port):
         source = {

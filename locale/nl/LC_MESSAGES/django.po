@@ -1736,6 +1736,9 @@ msgstr "Resultaten beschikbaar"
 msgid "All goals"
 msgstr "Alle doelen"
 
+msgid "Evaluation ID (UUID)"
+msgstr "Beoordelings-ID (UUID)"
+
 msgid "Filter evaluations"
 msgstr "Beoordelingen filteren"
 

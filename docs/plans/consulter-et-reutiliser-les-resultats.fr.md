@@ -1,6 +1,6 @@
 # Consulter et réutiliser les résultats du portail
 
-L’examen du portail au commit `3331281` fait ressortir trois opérations qui demandent de chercher à nouveau un résultat ou de le recopier. Les deux premières concernent le propriétaire qui suit un modèle. La troisième concerne les membres des hôpitaux invités à évaluer des recommandations.
+L’examen du portail au commit `3331281` a fait ressortir les trois premières opérations. Les deux premières concernent le propriétaire qui suit un modèle. Les deux suivantes permettent aux membres des hôpitaux invités de réutiliser les résultats d’une évaluation. La quatrième est apparue en vérifiant le retour du fichier exporté vers le tableau du portail.
 
 | Priorité | Situation observée | Critère de recette |
 | --- | --- | --- |
@@ -18,3 +18,8 @@ L’examen du portail au commit `3331281` fait ressortir trois opérations qui d
 **Réutilisation.** La bonne pratique 12 du W3C recommande les formats standardisés lisibles par machine. La RFC 4180 décrit la structure des enregistrements CSV et le type `text/csv`. Dans AIMER, l’export du tableau clos reprend le calcul existant, utilise les identifiants stables des méthodes et précise le nombre d’hôpitaux. Ce périmètre permet de vérifier les moyennes en conservant la confidentialité des bulletins. [W3C, Data on the Web Best Practices](https://www.w3.org/TR/dwbp/#MachineReadable) · [IETF, RFC 4180, sections 2 et 3](https://www.rfc-editor.org/rfc/rfc4180)
 
 **Retour à l’original.** La RFC 9562 précise qu’un UUID ne doit pas servir de preuve d’autorisation. Le portail recherche donc l’identifiant du CSV parmi les évaluations déjà accessibles au site connecté. Le même fichier peut servir aux trois établissements, chacun retrouvant son propre bulletin. [IETF, RFC 9562, section 8](https://www.rfc-editor.org/rfc/rfc9562#section-8)
+
+## Reproduire les vérifications
+
+- Dans le parcours Chrome en français, le propriétaire suit le lien d’un modèle en quarantaine depuis l’archive. Le test compare les deux dates de la fiche aux dates enregistrées dans la base. Pour les rapports anciens, le test Django vérifie que renvoyer le rapport conserve l’heure inconnue. [Parcours Chrome](../../tools/browser_queue.py) · [Tests de diffusion](../../website/test_release.py)
+- Pour l’évaluation, le test Chrome soumet le troisième bulletin, lit le CSV téléchargé et utilise l’identifiant du fichier pour retrouver le tableau, avec JavaScript désactivé. Les tests Django comparent les octets reçus par les trois sites et vérifient le refus des accès extérieurs. [Tests des évaluations](../../website/test_evaluations.py)

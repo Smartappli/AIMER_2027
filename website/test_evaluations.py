@@ -1,4 +1,6 @@
+from datetime import timedelta
 from unittest.mock import patch
+from uuid import uuid4
 
 import httpx
 from django.db import connection
@@ -192,9 +194,16 @@ class BlindEvaluationTests(HospitalFixtures):
                 )
                 self.assertIn("no-store", result["Cache-Control"])
                 self.assertEqual(result.content, expected)
+                index = browser.get(
+                    reverse("website:evaluations"), {"panel": panel.pk, "status": "ready"}
+                )
+                self.assertEqual([b.pk for b, _ in index.context["rows"]], [ballot.pk])
 
     def test_invitation_filters_are_cumulative_and_scoped_to_the_hospital(self):
         panel = self.create_panel()
+        RecommendationPanel.objects.filter(pk=panel.pk).update(
+            created=panel.created - timedelta(days=365)
+        )
         alpha = self.login(self.alice, self.alpha_domain.domain)
         index = reverse("website:evaluations")
         lang = {"HTTP_ACCEPT_LANGUAGE": "en"}
@@ -217,6 +226,9 @@ class BlindEvaluationTests(HospitalFixtures):
             self.assertIn("ratings", ballot.get_deferred_fields())
             self.assertIn("snapshots", ballot.panel.get_deferred_fields())
         for query, visible, hidden in (
+            ({"panel": panel.pk}, panel, other),
+            ({"panel": panel.pk, "goal": "segmentation", "status": "waiting"}, panel, other),
+            ({"panel": other.pk, "status": "open"}, other, panel),
             ({"status": "waiting"}, panel, other),
             ({"goal": "classification"}, other, panel),
             ({"goal": "segmentation", "status": "waiting"}, panel, other),
@@ -228,9 +240,19 @@ class BlindEvaluationTests(HospitalFixtures):
                 self.assertNotContains(page, hidden.question)
                 self.assertNotContains(page, foreign.question)
                 self.assertNotContains(page, self.bob.email)
-        empty = alpha.get(index, {"status": "waiting", "goal": "classification"}, **lang)
-        self.assertContains(empty, "No evaluations match these filters.")
-        for query in ({"goal": "unknown"}, {"status": "invalid"}):
+        for query in (
+            {"status": "waiting", "goal": "classification"},
+            {"panel": panel.pk, "goal": "classification"},
+            {"panel": panel.pk, "status": "open"},
+            {"panel": foreign.pk},
+            {"panel": uuid4()},
+        ):
+            with self.subTest(query=query):
+                empty = alpha.get(index, query, **lang)
+                self.assertContains(empty, "No evaluations match these filters.")
+                self.assertContains(empty, "Clear filters")
+                self.assertNotContains(empty, foreign.question)
+        for query in ({"goal": "unknown"}, {"status": "invalid"}, {"panel": "invalid"}):
             invalid = alpha.get(index, query, **lang)
             self.assertEqual(invalid.status_code, 400)
             self.assertNotContains(invalid, panel.question, status_code=400)

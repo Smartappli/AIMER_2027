@@ -1736,6 +1736,9 @@ msgstr "Results available"
 msgid "All goals"
 msgstr "All goals"
 
+msgid "Evaluation ID (UUID)"
+msgstr "Evaluation ID (UUID)"
+
 msgid "Filter evaluations"
 msgstr "Filter evaluations"
 

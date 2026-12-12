@@ -235,6 +235,8 @@ Filtrez les invitations de votre hôpital par statut et par objectif. **Ouvert �
 
 Après le troisième vote, choisissez **Télécharger les moyennes (CSV)**. Le fichier `aimer-evaluation-<UUID>.csv` contient une ligne par méthode. `panel_id` identifie l’évaluation, `method` vaut `hybrid` ou `multiagent` et `hospitals` indique le nombre de bulletins soumis (3). `mean_relevance` et `mean_evidence` donnent les moyennes des notes de pertinence et d’appui par les sources sur une échelle de 1 à 5, arrondies à deux décimales. Chaque établissement reçoit les mêmes données en UTF-8, avec une virgule entre colonnes et un point décimal. La question en texte libre, les identités et les notes individuelles restent dans le portail pour limiter le transfert aux résultats agrégés. L’en-tête et les lignes suivent le format CSV documenté. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
 
+Pour retrouver l’évaluation à partir du fichier, copiez la valeur de `panel_id` dans **Identifiant de l’évaluation (UUID)** sur la liste des invitations, puis appliquez les filtres. Un hôpital invité retrouve le lien vers son propre bulletin. L’identifiant se combine avec le statut et l’objectif. Les trois établissements utilisent le même UUID pour cette évaluation. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
+
 <a id="import-a-licensed-athena-dump"></a>
 
 ## Importer un export Athena sous licence

@@ -35,6 +35,7 @@ class EvaluationStatus(TextChoices):
 
 
 class EvaluationFilterForm(forms.Form):
+    panel = forms.UUIDField(required=False, label=_("Evaluation ID (UUID)"))
     status = forms.ChoiceField(
         required=False,
         label=_("Status"),
@@ -212,6 +213,8 @@ def index(request):
         )
         .order_by("-panel__created", "pk")
     )
+    if panel := form.cleaned_data["panel"]:
+        ballots = ballots.filter(panel_id=panel)
     if goal := form.cleaned_data["goal"]:
         ballots = ballots.filter(panel__goal=goal)
     if status := form.cleaned_data["status"]:
@@ -220,7 +223,7 @@ def index(request):
     return render(
         request,
         "website/evaluations.html",
-        {"form": form, "rows": rows, "filtered": bool(goal or status)},
+        {"form": form, "rows": rows, "filtered": bool(panel or goal or status)},
     )
 
 
