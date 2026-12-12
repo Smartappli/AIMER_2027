@@ -367,7 +367,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "document_width": 320
       }
     ],
     "80ce85f": [
@@ -708,7 +709,8 @@
         "state": "invitation-invalid-confirmation",
         "width": 320,
         "violations": [],
-        "incomplete": []
+        "incomplete": [],
+        "document_width": 320
       }
     ]
   },
@@ -719,10 +721,10 @@
     "unchanged_rule_results_or_widths": {
       "violations": 31,
       "incomplete": 31,
-      "document_width": 30
+      "document_width": 31
     },
-    "observations_with_document_width": 30,
-    "notes": "The separate invalid-confirmation invitation check recorded axe violations and incomplete arrays. It did not independently record a document width.",
+    "observations_with_document_width": 31,
+    "notes": "The invalid-confirmation invitation was also checked at 320 CSS pixels on all three server revisions.",
     "final_automated_violations": 0,
     "final_incomplete_rule_nodes": 15,
     "natively_tabbed_control_observations": 248
