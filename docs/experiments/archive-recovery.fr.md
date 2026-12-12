@@ -8,6 +8,8 @@ Valbusa et ses collègues décrivent une construction qui permet de mettre à jo
 
 ## Résultats de l’expérience de référence
 
+Une extension étudie le cas où l’opérateur désigne à l’avance des dossiers qui doivent rester lisibles quelle que soit la clé retirée. Elle reprend le même budget et le même corpus. [Protocole des dossiers désignés](archive-required-records.fr.md)
+
 Sur les 24 archives historiques, **chaque scénario de révocation simple a permis de restituer 21 dossiers** avec 4 843 032 octets réécrits sur un plafond de 8 728 296. Parmi ces dossiers, 18 identifiants sont communs aux deux scénarios. L’identité des trois autres dépend de la génération qui reste lisible. Les cinq processus ont obtenu les mêmes résultats de récupération et les mêmes compteurs. Tous les dossiers étaient lisibles avant révocation dans les quatre bras. [Résultats complets](archive-recovery/summary.json) · [2 520 observations par objet, phase et répétition](archive-recovery/observations.csv)
 
 | Politique | Octets réécrits | Signatures demandées | Dossiers restitués après révocation de v1 | De v2 | Des deux | Temps cumulé de transformation, médiane des cinq passages |

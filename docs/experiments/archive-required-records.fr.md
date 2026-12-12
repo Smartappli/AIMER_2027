@@ -1,0 +1,24 @@
+# Garantir la récupération de dossiers désignés avant la rotation des clés
+
+Sur les 24 archives de l’étude de référence, le plan sous budget a permis de relire 21 dossiers après le retrait de chacune des deux clés sources. Seuls 18 identifiants figuraient dans les deux ensembles. Que coûte l’exigence de retrouver des dossiers précis dans les deux cas ? [Étude de référence](archive-recovery.fr.md)
+
+Le NIST recommande de définir les priorités de reprise des ressources d’un système à partir des activités qu’elles soutiennent et de l’impact d’une interruption. Ici, l’opérateur désigne explicitement les dossiers à protéger. L’expérience mesure le coût de ce choix sur des données synthétiques. La sélection ci-dessous sert uniquement à reproduire l’essai. [NIST SP 800-34 Rev. 1, § 3.2.3](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf#page=33)
+
+## Sélection fixée avant les mesures
+
+Dans chaque génération source, on retient les deux premiers identifiants par ordre lexicographique parmi les quatre dossiers de 2 097 169 octets de clair. Choisir la plus grande taille rend visible la concurrence entre ces réécritures et la sauvegarde de plusieurs petits dossiers. Le tri départage les dossiers de même taille de façon reproductible. [Manifeste des 24 objets](archive-recovery/manifest.json)
+
+| Génération source | Identifiant complet du dossier à protéger |
+| --- | --- |
+| v1 | `hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin` |
+| v1 | `hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin` |
+| v2 | `hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin` |
+| v2 | `hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin` |
+
+## Allocation et vérification
+
+Le plafond est fixé à 8 728 296 octets réécrits, comme dans l’étude de référence. La clé de destination `v3` reste disponible. Le planificateur réserve le coût de rescellement des dossiers désignés par `required_ids`. Si leur coût dépasse le plafond, la demande est irréalisable. Avec le solde, il maximise le nombre de dossiers lisibles dans le pire des deux retraits possibles. À garantie égale, il minimise les octets réécrits.
+
+Après réservation, si une génération compte encore `n` dossiers sans protection et qu’on tolère au plus `L` pertes, il suffit d’en resceller les `max(0, n − L)` moins coûteux. L’énumération de tous les sous-ensembles sur de petits inventaires permet de vérifier indépendamment le calcul. [Planificateur](../../tools/archive_budget.py) · [Tests par énumération](../../tools/test_archive_budget.py)
+
+Le critère principal est la restitution exacte des **quatre dossiers désignés** après le retrait de `v1` seule puis, dans un scénario distinct, de `v2` seule. Pour chaque objet relu par l’application, le banc d’essai vérifie la taille du contenu et son empreinte SHA-256. À corpus et plafond identiques, on compare les plans avec et sans dossiers imposés sur les octets effectivement écrits, le nombre de dossiers restitués dans chaque scénario et le nombre d’identifiants communs. Le modèle donne le même poids à chaque dossier dans le décompte et porte sur la version courante des objets.
