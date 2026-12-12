@@ -44,6 +44,8 @@ Le programme `python -m tools.archive_migration DOSSIER --output passage.json` m
 
 L’analyse `python -m tools.archive_study_summary passage1.json passage2.json passage3.json passage4.json passage5.json --csv observations.csv` produit le résumé JSON sur la sortie standard et les mesures brutes dans le CSV. Un écart de corpus, de budget, d’issue ou de compteurs entre processus interrompt l’agrégation. Les tableaux de récupération utilisent le nombre d’objets distincts. La somme des temps de transformation par passage exclut la préparation du KMS de test, le calcul du plan et les lectures indépendantes de contrôle. Le calcul du plan a sa propre mesure. [Agrégation et export](../../tools/archive_study_summary.py)
 
+Le champ `single_revocation_frontier` fournit le budget minimal calculé pour chaque nombre de dossiers qu’on veut garantir. L’analyse reconstruit ces seuils à partir des tailles réellement lues lors de l’inventaire et confronte le point choisi aux lectures et écritures observées. Les autres points décrivent des garanties calculées sous les mêmes hypothèses. Les quatre politiques sont exécutées au plafond de référence.
+
 ### Rejouer l’expérience complète
 
 Sur un hôte Linux équipé de Git et Docker, partir de la racine du dépôt. Le second argument du script est un nouveau répertoire de résultats situé hors des deux copies du code.

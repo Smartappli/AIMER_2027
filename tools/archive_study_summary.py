@@ -21,6 +21,25 @@ COUNTERS = (
 )
 
 
+def single_loss_frontier(inventory):
+    """Reconstruct the minimum rewrite cost of each guarantee from the verified inventory."""
+    generations = defaultdict(list)
+    for record in inventory:
+        generations[record["version"]].append(record["bytes_read"])
+    highest_loss = max(map(len, generations.values()))
+    marginal_bytes = [0] * highest_loss
+    for sizes in generations.values():
+        for rank, size in enumerate(sorted(sizes), start=1):
+            # Buying the next cheapest member reduces this group's maximum loss by one.
+            marginal_bytes[len(sizes) - rank] += size
+    frontier = [{"guaranteed_objects": len(inventory) - highest_loss, "minimum_bytes": 0}]
+    cost = 0
+    for losses in reversed(range(highest_loss)):
+        cost += marginal_bytes[losses]
+        frontier.append({"guaranteed_objects": len(inventory) - losses, "minimum_bytes": cost})
+    return frontier
+
+
 def observations(report):
     """Validate the paired design before collecting any times or counts."""
     inventory = {item["key"]: item for item in report["inventory"]}
@@ -144,6 +163,14 @@ def aggregate(reports):
             "recovery": recoveries,
         }
 
+    frontier = single_loss_frontier(reference["inventory"])
+    feasible = [point for point in frontier if point["minimum_bytes"] <= reference["budget_bytes"]]
+    allocation = strategies["budgeted"]
+    guaranteed = min(allocation["recovery"][s]["exact"] for s in ("revoke_v1", "revoke_v2"))
+    rewritten = allocation["migration"]["counts_per_run"]["bytes_written"]
+    if feasible[-1] != {"guaranteed_objects": guaranteed, "minimum_bytes": rewritten}:
+        raise ValueError("Measured recovery and write volume differ from the inventory frontier")
+
     paired = defaultdict(list)
     for run in samples:
         times = {
@@ -162,6 +189,7 @@ def aggregate(reports):
         "environment": reference["environment"],
         "runs": len(samples),
         "objects_per_run": n,
+        "single_revocation_frontier": frontier,
         "planning_elapsed_ns_by_run": [report["planning_elapsed_ns"] for report in reports],
         "inventory": measured_phase("", "inventory"),
         "strategies": strategies,

@@ -43,6 +43,10 @@ class ArchiveStudyTests(unittest.TestCase):
         self.assertEqual(written["selective"], report["budget_bytes"])
         self.assertLess(written["budgeted"], report["budget_bytes"])
         self.assertEqual(written["full"], 2 * report["budget_bytes"])
+        self.assertEqual(
+            summary["single_revocation_frontier"][-1],
+            {"guaranteed_objects": 6, "minimum_bytes": written["full"]},
+        )
         double_loss = results["budgeted"]["recovery"]["revoke_v1_v2"]
         self.assertEqual(double_loss["plaintext_bytes_restored"], 2 * (4096 + 65536))
         self.assertEqual(double_loss["plaintext_bytes_total"], 2 * (4096 + 65536 + 2097169))
