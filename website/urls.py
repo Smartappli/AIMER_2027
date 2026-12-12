@@ -73,6 +73,11 @@ urlpatterns = [
     path("atelier/", include(legacy_workshop_urls)),
     path("modeles/evaluations/", evaluations.index, name="evaluations"),
     path("modeles/evaluations/<uuid:pk>/", evaluations.ballot, name="ballot"),
+    path(
+        "modeles/evaluations/<uuid:pk>/results.csv",
+        evaluations.ballot_results,
+        name="ballot-results",
+    ),
     path("modeles/", imaging_views.evidence, name="evidence"),
     path("modeles/fiches/<str:digest>.json", study_exports.download, name="study-export"),
     path("modeles/synthese/", imaging_views.resume_generation, name="resume-generation"),

@@ -14,6 +14,7 @@
 ## Préparer une étude
 
 - [Retrouver, citer et retirer une source privée](../plans/parcours-sources-privees.fr.md). Parcourez les priorités, les décisions techniques et les critères de vérification des bases documentaires.
+- [Consulter un compte rendu et réutiliser les résultats d’un vote](../plans/consulter-et-reutiliser-les-resultats.fr.md). Retrouvez les critères de vérification de la navigation, de la date des décisions et des moyennes exportées.
 - [Détecter et contenir un risque d’empoisonnement](../plans/detection-et-mitigation-empoisonnement.fr.md). Suivez les contrôles d’intégrité, la qualité du jeu de validation, les quarantaines et l’interprétation des mesures.
 - [Vérifier une recherche et retrouver une évaluation](../plans/recherche-bibliographique-et-evaluations.fr.md). Suivez les critères de vérification des requêtes publiques, de la sélection des références et des résultats de vote.
 - [Retrouver un résultat et comprendre son historique](../plans/consulter-resultats-et-versions.fr.md). Consultez les priorités et les critères de vérification des traitements, décisions de diffusion, tours fédérés et éditions de PDF.

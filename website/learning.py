@@ -227,6 +227,13 @@ async def card(request, pk):
     for field in training_fields(job.task, aggregate=job.aggregate):
         properties["configured local epochs" if field == "epochs" else field] = getattr(job, field)
     task_label = _("Agrégation") if job.aggregate else job.get_task_display()
+    evidence_document = {
+        "@type": "DigitalDocument",
+        "encodingFormat": "application/json",
+        "text": json.dumps(evidence, sort_keys=True),
+    }
+    if job.review_recorded_at is not None:
+        evidence_document["dateCreated"] = job.review_recorded_at.isoformat()
     document = {
         "@context": {"@vocab": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#"},
         "@type": "Dataset",
@@ -248,11 +255,7 @@ async def card(request, pk):
             {"@type": "PropertyValue", "name": name, "value": value}
             for name, value in properties.items()
         ],
-        "subjectOf": {
-            "@type": "DigitalDocument",
-            "encodingFormat": "application/json",
-            "text": json.dumps(evidence, sort_keys=True),
-        },
+        "subjectOf": evidence_document,
     }
     parent = job.parent_model
     if parent and parent.review.get("digest"):

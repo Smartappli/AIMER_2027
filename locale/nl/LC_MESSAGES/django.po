@@ -200,6 +200,9 @@ msgstr "Quarantaine in behandeling genomen op %(date)s."
 msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
 msgstr "Bespreek de vastgelegde redenen met de betrokken instellingen. Dien het gecorrigeerde model in voor een nieuwe onafhankelijke beoordeling."
 
+msgid "Read validation report"
+msgstr "Validatieverslag lezen"
+
 msgid "Traitement"
 msgstr "Taak"
 
@@ -656,6 +659,12 @@ msgstr "Resultaten interpreteren"
 msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 msgstr "Hogere waarden voor Dice en recall en een lagere gemiddelde absolute fout (MAE) wijzen op betere prestaties. De aanmaaktijd van de taak bepaalt de volgorde. De vergelijking gebruikt de voorafgaande run met een kandidaatwaarde voor hetzelfde profiel, ziekenhuis, apparaat, dezelfde metriek en hetzelfde validatiebeleid."
 
+msgid "Job created"
+msgstr "Taak aangemaakt"
+
+msgid "Review decision recorded"
+msgstr "Beoordelingsbesluit vastgelegd"
+
 msgid "Not available"
 msgstr "Niet beschikbaar"
 
@@ -845,6 +854,9 @@ msgstr "Beoordeel elke aanbeveling van 1 (zwak) tot 5 (sterk) op relevantie voor
 
 msgid "Recommendation"
 msgstr "Aanbeveling"
+
+msgid "Download mean scores (CSV)"
+msgstr "Gemiddelde scores downloaden (CSV)"
 
 msgid "Mean scores from three hospitals"
 msgstr "Gemiddelde scores van drie ziekenhuizen"
@@ -1758,6 +1770,9 @@ msgstr "Resultaten beschikbaar"
 
 msgid "All goals"
 msgstr "Alle doelen"
+
+msgid "Evaluation ID (UUID)"
+msgstr "Beoordelings-ID (UUID)"
 
 msgid "Filter evaluations"
 msgstr "Beoordelingen filteren"
