@@ -40,6 +40,8 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 ### Eingabedaten vor Ort beschreiben
 
+Wählen Sie **Profil ohne Suche prüfen**, um den Bericht im Portal zu lesen. Dabei startet keine Suche im Katalog oder in einer privaten Wissensbasis. Für eine anschließende Suche mit dem Profil wählen Sie die Datei erneut und anschließend **Suchen**.
+
 Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.
 
 Erstellen Sie ein lokales Manifest mit der Liste `cases`. Jeder Fall enthält einen relativen `image`-Pfad. Optional sind eine `mask`, eine Klasse für das gesamte Bild (`label`) oder Referenzrahmen je Ebene (`planes`) im [Format für den Zählbenchmark](benchmark.md#evaluate-a-private-dataset). Führen Sie den folgenden Befehl in der Bildgebungsumgebung aus und fügen Sie die erzeugte JSON-Datei dem Katalogformular bei.

@@ -480,11 +480,16 @@ async def evidence(request):
         )
     ]
     data = request.POST if request.method == "POST" else request.GET
+    inspect_only = request.method == "POST" and data.get("intent") == "inspect"
     if data or request.method == "POST":
         params = {k: v for k, v in data.items() if k != "csrfmiddlewaretoken"}
         try:
             if any(len(values) != 1 for _, values in data.lists()):
                 raise ValueError
+            if "intent" in params:
+                if not inspect_only:
+                    raise ValueError
+                del params["intent"]
             # Django treats a multipart upload with filename="" as an empty text field.
             if (
                 request.method == "POST"
@@ -494,34 +499,41 @@ async def evidence(request):
                 del params["profile"]
             base_id = params.pop("base", "")
             private_query = params.pop("private_query", "").strip()
-            if base_id or private_query:
+            if inspect_only:
+                for key in ("q", "model", "public_query"):
+                    params.pop(key, None)
+            elif base_id or private_query:
                 if request.method != "POST" or not base_id or not 1 <= len(private_query) <= 160:
                     raise ValueError
-                selected = UUID(base_id)
-                if all(base.pk != selected for base in bases):
-                    raise Http404
                 params = {
                     k: v
                     for k, v in params.items()
                     if k in {"goal", "format", "annotations", "audience"}
                 }
+            if base_id:
+                selected = UUID(base_id)
+                if all(base.pk != selected for base in bases):
+                    raise Http404
             params["lang"] = get_language() or "fr"
             if "data_status" in params:
                 raise ValueError
             validated = descriptors(params)
-            if request.FILES:
+            if request.FILES or inspect_only:
                 submitted = {k: validated[k] for k in ("goal", "format", "annotations", "audience")}
                 submitted["base"] = str(selected) if selected else ""
+                if not request.FILES:
+                    raise ValidationError(_("Choose an aggregate JSON profile to check."))
                 profile = read_input_profile(request.FILES)
                 result = profile_summary.assess(profile, validated["goal"])
                 profile_state = result["data_status"]
                 params.update(result)
-            submitted = {**params, "base": str(selected) if selected else ""}
+            if not inspect_only:
+                submitted = {**params, "base": str(selected) if selected else ""}
         except ValidationError as failure:
             profile_error, status = failure.messages[0], 400
         except ValueError, RecursionError:
             error, status = _("Use research descriptors without personal identifiers."), 400
-        else:
+        if status == 200 and not inspect_only:
             try:
                 async with httpx.AsyncClient(timeout=45, trust_env=False) as session:
                     response = await session.post(
@@ -576,6 +588,7 @@ async def evidence(request):
             "audience_choices": AUDIENCES.items(),
             "submitted": submitted,
             "input_profile": profile,
+            "profile_inspected": inspect_only and profile is not None,
             "partition_audit": partition_display(profile),
             "profile_state": profile_state,
             "language_next": request.path,

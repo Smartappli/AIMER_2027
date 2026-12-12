@@ -34,6 +34,8 @@ When a question specifies a metric and external validation, the comparison inclu
 
 ### Profile the input data on site
 
+Choose **Check profile without searching** to read the report on the portal. This action runs no catalogue or private-library search. To search with the profile afterwards, select the file again and choose **Search**.
+
 The form accepts one aggregate JSON profile, version 1 or 2, up to 4,096 bytes. If the file is rejected, the message beside the file picker explains how to correct it. Valid structured choices stay selected while you replace the file.
 
 Prepare a local manifest with a `cases` list. Each case has a relative `image` path and optionally a `mask`, an image-level `label`, or a `planes` list of reference boxes in the [counting benchmark format](benchmark.md#evaluate-a-private-dataset). Run this command in the imaging environment and attach the resulting JSON to the scientific catalogue form.

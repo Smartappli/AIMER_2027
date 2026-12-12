@@ -40,6 +40,8 @@ Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de ver
 
 ### Beeldgegevens lokaal in kaart brengen
 
+Kies **Profiel controleren zonder te zoeken** om het overzicht op het portaal te lezen. Er start dan geen zoekopdracht in de catalogus of een privékennisbank. Selecteer het bestand opnieuw en kies **Zoeken** om het profiel te gebruiken bij een zoekopdracht.
+
 Het formulier accepteert één geaggregeerd JSON-profiel van versie 1 of 2 en maximaal 4.096 bytes. Bij een geweigerd bestand staat de uitleg naast de bestandskiezer. Uw geldige keuzes blijven geselecteerd terwijl u het bestand vervangt.
 
 Maak lokaal een manifest met een `cases`-lijst. Geef per casus een relatief `image`-pad op en eventueel een `mask`, een `label` voor het hele beeld of een `planes`-lijst met referentiekaders in het [formaat van de telbenchmark](benchmark.md#evaluate-a-private-dataset). Voer de opdracht uit in de beeldvormingsomgeving en voeg het JSON-resultaat toe aan het catalogusformulier.

@@ -33,10 +33,12 @@
                 </fieldset>
             {% endif %}
             <button type="submit">{% translate "Rechercher" %}</button>
+            <button type="submit" name="intent" value="inspect">{% translate "Check profile without searching" %}</button>
         </form>
         <section aria-live="polite">
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
+                {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. To use it in a search, select the file again and choose Search." %}</p>{% endif %}
                 <p>{% translate "Images" %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
                 <p>{% translate "Pixel masks" %} · {{ input_profile.annotations.masks }}. {% translate "One label per image" %} · {{ input_profile.annotations.image_labels }}. {% translate "Boxes or polygons per object" %} · {{ input_profile.annotations.instances }}.</p>
                 {% if profile_state == "mask_grid" %}<p role="status">{% translate "Check image and mask alignment before comparing segmentation models." %} ({{ input_profile.misaligned_masks }})</p>

@@ -1818,3 +1818,12 @@ msgstr "Choisissez un profil JSON agrégé valide, de version 1 ou 2, généré 
 
 msgid "Attach a version 1 or 2 aggregate JSON profile, up to %(limit)s bytes, to check image dimensions and annotations."
 msgstr "Joignez un profil JSON agrégé de version 1 ou 2, de %(limit)s octets au maximum, pour vérifier les dimensions des images et les annotations."
+
+msgid "Check profile without searching"
+msgstr "Vérifier le profil sans rechercher"
+
+msgid "Choose an aggregate JSON profile to check."
+msgstr "Choisissez un profil JSON agrégé à vérifier."
+
+msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
+msgstr "Profil vérifié sur ce portail. Pour l’utiliser dans une recherche, sélectionnez à nouveau le fichier, puis choisissez Rechercher."

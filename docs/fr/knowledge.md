@@ -40,6 +40,8 @@ Si la question précise une métrique et demande une validation externe, le tabl
 
 ### Examiner les données d’entrée à l’hôpital
 
+Choisissez **Vérifier le profil sans rechercher** pour afficher le bilan sur le portail. Cette action laisse les recherches publiques et privées en attente de votre décision. Pour rechercher ensuite avec le profil, sélectionnez à nouveau le fichier, puis choisissez **Rechercher**.
+
 Le formulaire accepte un seul profil JSON agrégé v1 ou v2, de 4 096 octets au maximum. Si le fichier est refusé, le message près du sélecteur indique la correction à apporter. Les choix structurés valides restent sélectionnés pendant que vous remplacez le fichier.
 
 Préparez un manifeste local contenant une liste `cases`. Pour chaque cas, indiquez le chemin relatif `image` et, selon la tâche, un `mask`, une étiquette `label` pour l’image entière ou une liste `planes` de boîtes de référence. Lancez la commande dans l’environnement d’imagerie, puis joignez le fichier JSON obtenu au formulaire du catalogue. [Format des références de comptage](benchmark.md#evaluate-a-private-dataset)

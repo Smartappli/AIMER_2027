@@ -855,6 +855,53 @@ class WorkshopTests(HospitalFixtures):
                 self.assertEqual(result.status_code, 400)
             self.assertEqual(len(sent), 1)
 
+    def test_profile_inspection_does_not_start_a_public_or_private_search(self):
+        member = self.login(self.alice, self.alpha_domain.domain)
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="My research"
+        )
+        report = {
+            "version": 1,
+            "images": 1,
+            "formats": {"2d": 1, "slide": 0, "volume": 0},
+            "dimensions": {"width": [8, 8], "height": [8, 8], "planes": [1, 1]},
+            "annotations": {"masks": 1, "image_labels": 0, "instances": 0},
+            "misaligned_masks": 0,
+        }
+        fields = {
+            "base": str(base.pk),
+            "private_query": "unsubmitted private question",
+            "public_query": "unsubmitted public topic",
+            "intent": "inspect",
+        }
+        with (
+            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.imaging_views.workspace_search.retrieve") as retrieve,
+        ):
+            response = member.post(
+                "/modeles/",
+                {
+                    **fields,
+                    "profile": SimpleUploadedFile("local.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            self.assertContains(response, "Profile checked on this portal.")
+            self.assertEqual(response.context["input_profile"], report)
+            self.assertEqual(response.context["submitted"]["base"], str(base.pk))
+            self.assertNotContains(response, "unsubmitted")
+            self.assertFalse(response.context["generation_ticket"])
+            missing = member.post("/modeles/", fields, HTTP_ACCEPT_LANGUAGE="en")
+            self.assertContains(
+                missing, "Choose an aggregate JSON profile to check.", status_code=400
+            )
+            self.assertEqual(member.get("/modeles/", {"intent": "inspect"}).status_code, 400)
+            self.assertEqual(
+                member.post("/modeles/", {**fields, "intent": "other"}).status_code, 400
+            )
+            http.assert_not_called()
+            retrieve.assert_not_called()
+
     def test_profile_errors_identify_the_file_and_keep_only_validated_selections(self):
         member = self.login(self.alice, self.alpha_domain.domain)
         base = KnowledgeBase.objects.create(
