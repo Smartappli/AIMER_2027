@@ -1,0 +1,159 @@
+\documentclass[twoside,11pt]{article}
+
+\usepackage[preprint]{jmlr2e}
+
+\usepackage{mathptmx}
+
+\hypersetup{pdftitle={AIMER: Auditing the Reference Mean in Encrypted Federated Model Averaging}, pdfsubject={MLOSS manuscript draft}}
+
+\ShortHeadings{Auditing Encrypted Model Averaging}{Author information pending}
+
+\firstpageno{1}
+
+\begin{document}
+
+\title{AIMER: Auditing the Reference Mean in Encrypted Federated Model Averaging}
+
+\author{\name Author information pending confirmation}
+
+\maketitle
+
+\thispagestyle{plain}
+
+\begin{abstract}%
+
+\href{https://github.com/Smartappli/AIMER_2027}{AIMER} traces how site weighting and encrypted addition affect a federated model and its predicted mask. In 27 synthetic rounds, all 442,368 opened coordinates matched the integer reference. All 147,456 parameters in nine further rounds were correctly rounded on storage. Across three training seeds, clear and encrypted averages with identical capped weights differed at zero to three thresholded pixels per 120 held-out Kvasir-SEG images. At an independent center, the two capped models flagged the same 115, 120 and 117 of 120 sampled negative frames across the three seeds. On 110 positive frames from 11 other patients, the first seed's capped models touched a lesion box on 93 frames. Their highest-scoring pixel fell in a box on 20 frames, compared with 19 for a fixed center point. The software makes it possible to test arithmetic, decision agreement and spatial localization on the same checkpoints.
+
+\end{abstract}
+
+\begin{keywords}
+
+Federated learning, secure aggregation, research software, numerical reproducibility, medical imaging
+
+\end{keywords}
+
+\section{Which average should a hospital expect?}
+
+Suppose one hospital supplies nearly all the examples but receives at most half the weight. If sites disagree on a coordinate, comparing the encrypted result with the conventional sample-weighted mean can make an exact computation look wrong. Balanced tests can miss the discrepancy.
+
+FedLab exposes communication and optimization as configurable components \citep{zeng2023}. FATE implements several forms of secure collaborative computation \citep{liu2021}. FAMHE demonstrated multiparty encrypted analysis on survival and genome-wide association tasks \citep{froelicher2021}. POSEIDON protects training and evaluation of a distributed neural network \citep{sav2021}. AIMER hospitals train in cleartext and encrypt contributions to the aggregate. A reviewer can reproduce the intended mean, check the opened integer, measure storage when one more coordinate requires a second ciphertext, and compare the resulting masks on held-out images.
+
+\section{From a local update to a released model}
+
+AIMER separates the hospital trainer, its evaluator and a coordinator. All three authorized evaluators can read the three candidate checkpoints in a private exchange and check the proposed aggregate. The coordinator receives encrypted contributions and combines them without access to that exchange. Opening the sum requires a share from each of the three evaluators. The release service checks the signed record and candidate digest before publication. The coordinator therefore sees less than the evaluators, and all three are needed to open the sum. Multiparty lattice protocols and their assumptions are described by \citet{mouchet2021}.
+
+\section{Reference values for a released parameter}
+
+Let $n_i$ be the positive number of examples reported by site $i$, and let $x_i$ denote one coordinate before quantization. Sample weighting in federated averaging gives a coefficient proportional to $n_i$ \citep{mcmahan2017}. AIMER instead assigns the integer weight $w_i=\min(n_i,\sum_{j\ne i} n_j)$. Write $\mu_n$ and $\mu_w$ for the real-valued means under the respective weights. Both are defined on exactly the same three coordinates.
+
+With scale $S=2^{20}$, site $i$ encodes $q_i=\mathrm{roundEven}(Sx_i)$. The BGV helper evaluates a sum of products by public integer weights, a shallow use of leveled homomorphic encryption \citep{brakerski2012}. The primary test checks that the opened numerator equals $\sum_i w_iq_i$ coordinate by coordinate. Before casting back to the model's parameter type, its normalized value differs from $\mu_w$ by at most $1/(2S)$, because the normalized weights are nonnegative and sum to one. The bound assumes representable inputs and an integer sum inside the centered plaintext interval. In the audited profile the largest permitted absolute numerator is 100,663,296,000,000, below the centered limit of 562,949,952,339,968. Comparing $\mu_w$ with $\mu_n$ before quantization measures the effect of site weighting in model-coordinate units. For the stored parameter we also compute the nearest representable binary32 value to the exact normalized sum, with ties rounded to even \citep{boldo2023}.
+
+\section{A crossed experiment}
+
+The existing three-case fixture in AIMER varied the site counts together with the vector length. We crossed these factors so that the effect of either could be read while holding the other fixed. The lengths were 16,383, 16,384 and 16,385 coordinates. Each was tested under the three count profiles in Table~\ref{tab:1}. The deterministic inputs include positive and negative half steps, ties and values of magnitude 32. We repeated all nine conditions three times in a shuffled order, generating fresh collective key material for each round. Within each condition the input coordinates and public parameters are fixed. Each execution draws fresh cryptographic randomness. We used one Linux x86-64 host with CPU PyTorch 2.15.0, NumPy 2.5.5 and a Go helper compiled from revision 12c7045. No training examples or patient records entered this experiment.
+
+In a separate experiment, we generated fresh keys once per condition and opened a new encrypted sum. We supplied the production exporter with the opened numerator and three synthetic candidate checkpoints, then reloaded the tensor from its safetensors file. For each coordinate, an independent rational calculation computed the nearest binary32 value to the exact mean of the quantized inputs. We compared the stored value with this reference and, separately, with the exact capped mean of the original inputs.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\hline
+\textbf{Reported counts} & \textbf{Effective weights} & \textbf{Policy} & \textbf{Rounding} \\
+\hline
+1 / 1 / 1 & 1 / 1 / 1 & 0 & $2^{-21}$ \\
+1,000,000 / 1 / 2 & 3 / 1 / 2 & 1.843691 & $2^{-21}$ \\
+1,000,000 at each site & 1,000,000 at each site & 0 & $2^{-21}$ \\
+\hline
+\end{tabular}
+\caption{Maximum absolute coordinate differences over the three lengths and three key generations per length. ``Policy'' compares the two means before rounding. ``Rounding'' compares the opened mean with the capped mean before rounding.}\label{tab:1}
+\end{table}
+
+\section{What the checks reveal}
+
+All 442,368 opened numerators agreed with an independently calculated integer reference. This count includes repeated coordinates under fresh keys. The ties in the fixture attained the half-step bound in every round. The larger difference in Table~\ref{tab:1} has a direct explanation. With counts (1,000,000, 1, 2), the first site's share falls from 1,000,000/1,000,003 to one half. Its loss of influence matters wherever its coordinate differs from the weighted mean of the other two. Thus the observed 1.843691 depends jointly on the input values and the chosen cap. It is neither a universal error bound nor an estimate of a change in segmentation accuracy.
+
+The nine saved checkpoints contained 147,456 coordinates. Every stored value matched the binary32 reference. Conversion changed the exact normalized value at 85,380 positions. Against the capped mean before input quantization, the largest error in the balanced conditions remained $2^{-21}$. In the imbalanced condition it reached $13/12$ of that half step. At each of the three lengths, 322 positions exceeded the half step. The recurring positions reflect the shared synthetic fixture. A tolerance appropriate for the opened sum would therefore reject correctly stored parameters.
+
+At 16,384 coordinates one ciphertext occupied 1,048,584 bytes. At 16,385 it occupied 2,097,160 bytes. A single opening share grew from 524,296 to 1,048,584 bytes. All three count profiles gave the same sizes. A site sizing a shared directory can inspect this boundary with \texttt{aimer-fhe profile 16385} before generating keys or loading a model. These are serialized file sizes. Key exchange, transport, replication and the time spent waiting for other hospitals require separate measurements.
+
+\section{Paired predictions on two endoscopy datasets}
+
+We held out the 120 validation images in the MediaEval split of Kvasir-SEG, a Norwegian collection with expert-reviewed polyp masks \citep{jha2020}. Each held-out mask contained foreground. Of the 880 training images, 128 served to fit a shared U-Net \citep{ronneberger2015} with a ResNet-18 encoder \citep{he2016} for two epochs. Three simulated sites then trained for one epoch each on disjoint sets of 528, 160 and 64 images. Each run comprised 128 shared and 264, 80 and 32 local AdamW updates, respectively. Seeds 41, 42 and 43 varied initialization and batch order while holding the split fixed. For each seed we aggregated the same 14,328,209 local parameters using raw counts in cleartext or capped weights (224, 160, 64) in cleartext and with BGV. The aggregates retained the shared normalization buffers. The local models used their own buffers. Inference used full frames resized to $96\times96$ pixels. A logit strictly above zero marked foreground.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\hline
+\textbf{Model} & \textbf{Seed 41} & \textbf{Seed 42} & \textbf{Seed 43} \\
+\hline
+Site A & 0.2533 / 70 & 0.3126 / 80 & 0.3196 / 83 \\
+Site B & 0.3190 / 78 & 0.2324 / 95 & 0.0754 / 24 \\
+Site C & 0.3350 / 90 & 0.3606 / 113 & 0.1830 / 82 \\
+Clear sample-weighted & 0.3718 / 115 & 0.3246 / 120 & 0.3184 / 115 \\
+Clear capped & 0.3855 / 115 & 0.3460 / 120 & 0.3832 / 117 \\
+BGV capped & 0.3855 / 115 & 0.3460 / 120 & 0.3832 / 117 \\
+\hline
+\end{tabular}
+\caption{Mean image Dice on 120 Kvasir-SEG images and number of frames with a false alert among 120 reference-negative REAL-Colon frames, reported as Dice / alerts. Within a column all models saw the same test images.}\label{tab:2}
+\end{table}
+
+The two capped models disagreed on 0, 2 and 3 of 1,105,920 Kvasir-SEG pixels across the respective seeds. At seed 41 changing the cleartext weights changed 64,476 pixels. At seed 42 the site C model scored 0.3606 Dice, above the clear capped aggregate's 0.3460. Aggregation improved Dice on 52 images and reduced it on 68 relative to C. The split lacks patient identifiers for quantifying between-patient uncertainty.
+
+At Nuovo Regina Margherita in Rome we used all 15 procedures in REAL-Colon cohort 002 \citep{biffi2024}. We sampled 30 frames across the central 80\% of each of four procedures with no recorded lesions and verified that all their frame annotations were empty. Any foreground pixel on a sampled frame counted as a false alert. Clear and encrypted capped models flagged exactly the same frames within each seed (Table~\ref{tab:2}). At seed 41, the four procedures contributed 28, 29, 29 and 29 flagged frames out of 30. Training seeds reuse these four patients.
+
+At seed 41 we also evaluated ten box-positive frames from each of the 11 remaining patients, stratified by temporal rank among annotated frames. The 110 frames contained 113 boxes representing 43 of the 46 recorded lesions. A foreground mask touched a box on 91, 93 and 93 frames under sample weighting, clear capped weighting and BGV capped weighting, respectively. They touched 93, 94 and 94 of the 113 box instances. Only one pixel changed class between capped models, outside the boxes.
+
+The highest-logit pixel for each model fell inside a box on 15, 20 and 20 frames. A fixed center pixel hit a box on 19. The clear capped peak hit ten frames missed by the center and missed nine hit by the center. Its advantage of 0.91 percentage points had a post hoc 95\% percentile bootstrap interval of $-7.27$ to 10.00 points, resampling whole procedures. Boxes covered 4.33\% of the grid and 91.20\% of capped foreground pixels lay outside them. The spatial control shows how frequently a central prediction can coincide with a box in this sample.
+
+Box annotations and discontinuous sampling leave contour accuracy, detection during a complete examination and alert duration unresolved. This experiment covers one training round and one external center. Its fixed threshold measures reproducible changes in the masks. The effect of repeated rounding over many rounds requires separate study. For example, the convergence analysis of \citet{philippenko2024} assumes unbiased stochastic compression for least-squares learning.
+
+\textbf{Availability.} AIMER is distributed under the GNU AGPL v3. The \href{https://github.com/Smartappli/AIMER_2027/tree/12c704563a03712754183a9a54dea7406f51ac91}{audited implementation} and \href{https://github.com/Smartappli/AIMER_2027/tree/dc21f011ee23ab97168748582bc028ca2a1e8184/docs/etat-art/experience}{protocols, paired measurements and reproduction commands} have separate version identifiers. The source data are available from the \href{https://datasets.simula.no/kvasir-seg/}{Kvasir-SEG authors} and the \href{https://doi.org/10.25452/figshare.plus.22202866.v2}{REAL-Colon version 2 release}.
+
+\paragraph{Draft preparation.} A language model assisted with the literature search and drafting. Authorship, affiliations, funding and competing interests await confirmation by the prospective authors.
+
+\clearpage
+
+\begin{thebibliography}{13}
+
+\bibitem[Biffi et al.(2024)]{biffi2024}
+Carlo Biffi, Giulio Antonelli, Sebastian Bernhofer, Cesare Hassan, Daizen Hirata, Mineo Iwatate, Andreas Maieron, Pietro Salvagnini, and Andrea Cherubini. \href{https://doi.org/10.1038/s41597-024-03359-0}{REAL-Colon: A dataset for developing real-world AI applications in colonoscopy}. \emph{Scientific Data}, 11:539, 2024.
+
+\bibitem[Boldo et al.(2023)]{boldo2023}
+Sylvie Boldo, Claude-Pierre Jeannerod, Guillaume Melquiond, and Jean-Michel Muller. \href{https://doi.org/10.1017/S0962492922000101}{Floating-point arithmetic}. \emph{Acta Numerica}, 32:203--290, 2023.
+
+\bibitem[Brakerski et al.(2012)]{brakerski2012}
+Zvika Brakerski, Craig Gentry, and Vinod Vaikuntanathan. \href{https://doi.org/10.1145/2090236.2090262}{(Leveled) fully homomorphic encryption without bootstrapping}. In \emph{Proceedings of ITCS}, pages 309--325, 2012.
+
+\bibitem[Froelicher et al.(2021)]{froelicher2021}
+David Froelicher, Juan R. Troncoso-Pastoriza, Jean Louis Raisaro, Michel A. Cuendet, Joao Sa Sousa, Hyunghoon Cho, Bonnie Berger, Jacques Fellay, and Jean-Pierre Hubaux. \href{https://doi.org/10.1038/s41467-021-25972-y}{Truly privacy-preserving federated analytics for precision medicine with multiparty homomorphic encryption}. \emph{Nature Communications}, 12:5910, 2021.
+
+\bibitem[He et al.(2016)]{he2016}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. \href{https://doi.org/10.1109/CVPR.2016.90}{Deep residual learning for image recognition}. In \emph{Proceedings of CVPR}, pages 770--778, 2016.
+
+\bibitem[Jha et al.(2020)]{jha2020}
+Debesh Jha, Pia H. Smedsrud, Michael A. Riegler, Pål Halvorsen, Thomas de Lange, Dag Johansen, and Håvard D. Johansen. \href{https://doi.org/10.1007/978-3-030-37734-2_37}{Kvasir-SEG: A segmented polyp dataset}. In \emph{MultiMedia Modeling}, LNCS 11962, pages 451--462, 2020.
+
+\bibitem[Liu et al.(2021)]{liu2021}
+Yang Liu, Tao Fan, Tianjian Chen, Qian Xu, and Qiang Yang. \href{https://jmlr.org/papers/v22/20-815.html}{FATE: An industrial grade platform for collaborative learning with data protection}. \emph{Journal of Machine Learning Research}, 22(226):1--6, 2021.
+
+\bibitem[McMahan et al.(2017)]{mcmahan2017}
+Brendan McMahan, Eider Moore, Daniel Ramage, Seth Hampson, and Blaise Agüera y Arcas. \href{https://proceedings.mlr.press/v54/mcmahan17a.html}{Communication-efficient learning of deep networks from decentralized data}. In \emph{Proceedings of AISTATS}, PMLR 54:1273--1282, 2017.
+
+\bibitem[Mouchet et al.(2021)]{mouchet2021}
+Christian Mouchet, Juan Troncoso-Pastoriza, Jean-Philippe Bossuat, and Jean-Pierre Hubaux. \href{https://doi.org/10.2478/popets-2021-0071}{Multiparty homomorphic encryption from ring-learning-with-errors}. \emph{Proceedings on Privacy Enhancing Technologies}, 2021(4):291--311, 2021.
+
+\bibitem[Philippenko and Dieuleveut(2024)]{philippenko2024}
+Constantin Philippenko and Aymeric Dieuleveut. \href{https://jmlr.org/papers/v25/23-1040.html}{Compressed and distributed least-squares regression: convergence rates with applications to federated learning}. \emph{Journal of Machine Learning Research}, 25(288):1--80, 2024.
+
+\bibitem[Ronneberger et al.(2015)]{ronneberger2015}
+Olaf Ronneberger, Philipp Fischer, and Thomas Brox. \href{https://doi.org/10.1007/978-3-319-24574-4_28}{U-Net: Convolutional networks for biomedical image segmentation}. In \emph{Proceedings of MICCAI}, LNCS 9351, pages 234--241, 2015.
+
+\bibitem[Sav et al.(2021)]{sav2021}
+Sinem Sav, Apostolos Pyrgelis, Juan Ramón Troncoso-Pastoriza, David Froelicher, Jean-Philippe Bossuat, Joao Sa Sousa, and Jean-Pierre Hubaux. \href{https://www.ndss-symposium.org/ndss-paper/poseidon-privacy-preserving-federated-neural-network-learning/}{POSEIDON: Privacy-preserving federated neural network learning}. In \emph{Proceedings of NDSS}, 2021.
+
+\bibitem[Zeng et al.(2023)]{zeng2023}
+Dun Zeng, Siqi Liang, Xiangjing Hu, Hui Wang, and Zenglin Xu. \href{https://jmlr.org/papers/v24/22-0440.html}{FedLab: A flexible federated learning framework}. \emph{Journal of Machine Learning Research}, 24(100):1--7, 2023.
+
+\end{thebibliography}
+
+\end{document}
