@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import re
 import time
 import zipfile
@@ -21,8 +22,6 @@ TABLES = {
 
 
 def connect():
-    import os
-
     return psycopg.connect(
         os.environ.get("KNOWLEDGE_DATABASE_URL", ""),
         dbname=os.environ.get("PGDATABASE") or None,
@@ -32,7 +31,8 @@ def connect():
 
 def begin_update(db):
     db.execute("SELECT pg_advisory_xact_lock(16755933)")
-    db.execute(Path(__file__).with_name("knowledge.sql").read_text(encoding="utf-8"))
+    if os.environ.get("KNOWLEDGE_SCHEMA_MANAGED") != "1":
+        db.execute(Path(__file__).with_name("knowledge.sql").read_text(encoding="utf-8"))
 
 
 def phrases(text):

@@ -24,6 +24,12 @@ Die gewählte Perspektive bestimmt die Anschlussfrage und hebt ein Feld derselbe
 
 Für alle Ansichten gelten dieselben Anforderungen an die Belege. Treffer einer Live-Recherche erscheinen in der Antwort zur jeweiligen Anfrage. Die gemeinsame Literaturbibliothek wird separat über die konfigurierten Themen der Literaturüberwachung gepflegt. Erst wenn die Zuordnung zwischen Studie und Modell geprüft ist, können die Ergebnisse einen Modellvorschlag stützen. Sieben geprüfte Modell-Studien-Paare decken derzeit vier Modelle ab. Die Reihenfolge kennzeichnet Kandidaten für einen Vergleich in der Forschung. Welches Modell bei einer neuen Kohorte besser abschneidet, muss die Studie zeigen.
 
+### Ergebnisse derselben Studie vergleichen
+
+Suchen Sie im Segmentierungskatalog nach `unet`. Wenn für zwei Modelle geprüfte Werte in derselben Spalte einer veröffentlichten Tabelle zur selben Studie vorliegen, erscheint ein Vergleich. Die Tabelle übernimmt das Maß und die Modellvarianten der Autoren. Folgen Sie dem Link in der Tabellenüberschrift zur Quellseite und öffnen Sie die Studienkarte für Angaben zur Population und zu den Grenzen der Validierung. ASU–Mayo gibt die IoU in Prozent an. CVC-ColonDB weist den mittleren Dice-Wert und die mittlere IoU getrennt aus. [ASU–Mayo, Tabelle 3](https://arxiv.org/pdf/1807.10165v1#page=7) · [CVC-ColonDB, Tabelle 2](https://arxiv.org/pdf/2006.11392v4#page=7)
+
+Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleich nur dieses Maß aus den dafür ausgewählten Studien.
+
 <a id="profile-the-input-data-on-site"></a>
 
 ### Eingabedaten vor Ort beschreiben
@@ -203,7 +209,7 @@ Sie benötigen einen institutionellen Athena-Export mit SNOMED CT. Eine berechti
 
 Der Import prüft die Spaltenüberschriften und das Vorhandensein eines datierten, aktiven SNOMED-Vokabulars. In einer PostgreSQL-Transaktion protokolliert er Version und SHA-256-Fingerabdruck und baut die Verweise auf Begriffe in öffentlichen Publikationen neu auf. Bei einem Fehler bleibt der bisherige Stand erhalten. Andere klinische Tabellen und Vokabulartabellen aus dem Export gehören nicht zum Suchschema. Die Sprachkennungen bleiben in `omop.concept_synonym` erhalten. Welche Sprachen abgedeckt sind, hängt vom Export ab. [OHDSI CDM 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) · [Athena](https://athena.ohdsi.org/) · [SNOMED-Lizenz](https://www.snomed.org/get-snomed)
 
-Hinterlegen Sie für `KNOWLEDGE_DB_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` jeweils ein eigenes Geheimnis in der Bereitstellungsumgebung. Die Wissensdienste können ohne das Portal starten. Verwenden Sie beim späteren Start des gesamten Workshops denselben Compose-Projektnamen.
+Hinterlegen Sie für `KNOWLEDGE_DB_PASSWORD`, `KNOWLEDGE_APP_PASSWORD`, `QDRANT_API_KEY` und `NEO4J_PASSWORD` jeweils ein eigenes Geheimnis in der Bereitstellungsumgebung. Die Wissensdienste können ohne das Portal starten. Verwenden Sie beim späteren Start des gesamten Workshops denselben Compose-Projektnamen.
 
 ```sh
 docker compose -p aimer -f compose.knowledge.yaml up -d --build knowledge-graph-index

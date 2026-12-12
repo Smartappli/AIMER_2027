@@ -105,6 +105,10 @@ class PDFForm(forms.Form):
         raw = upload.read(search.MAX_PDF_BYTES + 1)
         try:
             return raw, search.pdf_passages(raw)
+        except search.SourceUnavailable as exc:
+            raise forms.ValidationError(
+                _("The institutional source could not be verified.")
+            ) from exc
         except search.InvalidPDF as exc:
             raise forms.ValidationError(
                 _("The PDF could not be indexed. Upload a PDF with searchable text.")

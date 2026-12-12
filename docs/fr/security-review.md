@@ -4,6 +4,8 @@
 
 [English](../security-review.md) · **Français** · [Nederlands](../nl/security-review.md) · [Deutsch](../de/security-review.md)
 
+Le suivi de décembre décrit les décisions, leurs références et les critères de recette du catalogue et du portail. [Plan de sécurisation hospitalier](../../deploy/hospital/SECURITY.fr.md)
+
 **Audit du 8 décembre 2026.** Les évaluateurs ont suivi une image depuis l’établissement ou son serveur Orthanc jusqu’au nœud de calcul, au stockage RustFS, au coordinateur de diffusion et au journal d’audit. Ils ont examiné Django, les services d’imagerie, la séparation entre comptes et espaces, Flower, les identifiants de service, la télémétrie de recherche et GitHub Actions. Les essais ont utilisé des dossiers synthétiques et des instances temporaires de PostgreSQL 19, RustFS et Orthanc. Le service de clés de test a exécuté de vraies opérations ML-KEM et ML-DSA.
 
 | Constatation | Changement et vérification |
