@@ -13,10 +13,34 @@ from .quality_data import file_hash
 from .training import Patches, network
 
 
-def occluded_cells(image, grid, score, original):
-    if not 1 <= grid <= min(image.shape[-2:]):
+def occlusion_protocol(image, grid, baseline):
+    if image.ndim != 3 or min(image.shape) < 1 or not image.is_floating_point():
+        raise ValueError("Expected a channel-first floating-point image")
+    if not torch.isfinite(image).all():
+        raise ValueError("Expected finite input pixels")
+    if type(grid) is not int or not 1 <= grid <= min(image.shape[-2:]):
         raise ValueError("Select a valid occlusion grid size")
-    mean = image.mean(dim=(-2, -1), keepdim=True)
+    if baseline == "mean":
+        fill = image.mean(dim=(-2, -1), keepdim=True)
+    elif baseline == "zero":
+        fill = image.new_zeros((image.shape[0], 1, 1))
+    else:
+        raise ValueError("Select a mean or zero occlusion baseline")
+    return fill, {
+        "method": f"{baseline}-filled patch occlusion",
+        "grid": grid,
+        "baseline": baseline,
+        "fill_values": fill.flatten().tolist(),
+        "box_convention": "xyxy_half_open",
+        "cell_coordinate_space": "model_input_pixels",
+        "probability_drop_definition": "original_minus_occluded",
+        "size_wh": [image.shape[-1], image.shape[-2]],
+    }
+
+
+def occluded_cells(image, grid, score, original, *, fill=None):
+    if fill is None:
+        fill, _ = occlusion_protocol(image, grid, "mean")
     height, width = image.shape[-2:]
     cells = []
     for row in range(grid):
@@ -24,7 +48,7 @@ def occluded_cells(image, grid, score, original):
             x0, x1 = width * col // grid, width * (col + 1) // grid
             y0, y1 = height * row // grid, height * (row + 1) // grid
             modified = image.clone()
-            modified[:, y0:y1, x0:x1] = mean
+            modified[:, y0:y1, x0:x1] = fill
             cells.append(
                 {
                     "box_xyxy": [x0, y0, x1, y1],
@@ -35,34 +59,39 @@ def occluded_cells(image, grid, score, original):
 
 
 @torch.inference_mode()
-def occlusion(model, image, mask, grid=4):
+def occlusion(model, image, mask, grid=4, *, baseline="mean"):
     """Report signed changes in mean foreground probability inside the annotated ROI."""
     model.eval()
+    fill, protocol = occlusion_protocol(image, grid, baseline)
+    if mask.shape != (1, *image.shape[-2:]) or not torch.isfinite(mask).all():
+        raise ValueError("Expected a finite foreground mask aligned with the input")
     roi = mask.bool()
     if not roi.any():
         raise ValueError("Select a patch with foreground")
 
     def probability(x):
-        values = model(x.unsqueeze(0))[0].sigmoid()
-        if values.shape != roi.shape or not torch.isfinite(values).all():
+        logits = model(x.unsqueeze(0))
+        if logits.shape != (1, *roi.shape) or not torch.isfinite(logits).all():
             raise ValueError("Invalid segmentation prediction")
-        return values
+        return logits[0].sigmoid()
 
     original = probability(image)
     score = original[roi].mean().item()
     return {
-        "method": "mean-filled patch occlusion",
+        **protocol,
         "target": "mean foreground probability in annotated ROI",
         "probability": score,
-        "size_wh": [image.shape[-1], image.shape[-2]],
-        "cells": occluded_cells(image, grid, lambda x: probability(x)[roi].mean().item(), score),
+        "cells": occluded_cells(
+            image, grid, lambda x: probability(x)[roi].mean().item(), score, fill=fill
+        ),
     }, original
 
 
 @torch.inference_mode()
-def class_occlusion(model, image, classes, grid=4):
+def class_occlusion(model, image, classes, grid=4, *, baseline="mean"):
     """Keep the original predicted class fixed while occluding each input region."""
     model.eval()
+    fill, protocol = occlusion_protocol(image, grid, baseline)
 
     def probabilities(x):
         logits = model(x.unsqueeze(0))
@@ -74,16 +103,17 @@ def class_occlusion(model, image, classes, grid=4):
     index = original.argmax().item()
     score = original[index].item()
     return {
-        "method": "mean-filled patch occlusion",
+        **protocol,
         "target": classes[index],
         "probability": score,
         "class_probabilities": dict(zip(classes, original.tolist(), strict=True)),
-        "size_wh": [image.shape[-1], image.shape[-2]],
-        "cells": occluded_cells(image, grid, lambda x: probabilities(x)[index].item(), score),
+        "cells": occluded_cells(
+            image, grid, lambda x: probabilities(x)[index].item(), score, fill=fill
+        ),
     }
 
 
-def explain(checkpoint, image, mask, patch, output):
+def explain(checkpoint, image, mask, patch, output, *, grid=4, baseline="mean"):
     with safe_open(checkpoint, framework="pt") as f:
         meta = f.metadata() or {}
     if meta.get("task") != "binary-segmentation":
@@ -94,7 +124,7 @@ def explain(checkpoint, image, mask, patch, output):
     if not 0 <= patch < len(data):
         raise ValueError("Patch index outside the image")
     tensor, target = data[patch]
-    report, original = occlusion(model, tensor, target)
+    report, original = occlusion(model, tensor, target, grid=grid, baseline=baseline)
     report.update(checkpoint_sha256=file_hash(checkpoint), window=list(data.items[patch][1]))
     write_explanation(output, report)
     Image.fromarray((original[0] * 255).round().byte().numpy()).save(output / "probability.png")
@@ -124,8 +154,18 @@ def main():
     for name in ("checkpoint", "image", "mask", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--patch", type=int, default=0)
+    parser.add_argument("--grid", type=int, default=4, help="Number of rows and columns")
+    parser.add_argument("--baseline", choices=("mean", "zero"), default="mean")
     args = parser.parse_args()
-    explain(args.checkpoint, args.image, args.mask, args.patch, args.output)
+    explain(
+        args.checkpoint,
+        args.image,
+        args.mask,
+        args.patch,
+        args.output,
+        grid=args.grid,
+        baseline=args.baseline,
+    )
 
 
 if __name__ == "__main__":
