@@ -7,10 +7,23 @@ from pathlib import Path
 
 FIELDS = ("annotations", "population", "metrics", "external_validation")
 ARXIV_ID = re.compile(r"[0-9]{4}\.[0-9]{4,5}")
+# A full stop belongs to the number only when followed by a digit.
+METRIC_NUMBER = re.compile(r"(?<![\d.+-])[+-]?\d+(?:\.\d+)?(?!\d|\.\d)")
 SOURCES = Path(__file__).resolve().parents[1] / "evidence" / "study-cards.json"
 
 
+def _validate_pdf_digest(digest):
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Invalid source PDF SHA-256")
+
+
 def metric_cells(study, passages, digest):
+    """Validate a standalone study outside the publication loader."""
+    _validate_pdf_digest(digest)
+    return _metric_cells(study, passages)
+
+
+def _metric_cells(study, passages):
     cells = []
     seen = set()
     claim = study["fields"]["metrics"]
@@ -27,12 +40,10 @@ def metric_cells(study, passages, digest):
             not source
             or not claim
             or cell["anchor"] not in claim[1]
-            or not re.fullmatch(r"[a-f0-9]{64}", digest)
             or not all(type(n) is int and n > 0 for n in locations)
             or not all(isinstance(s, str) and s.strip() for s in labels)
-            or not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", cell["value"])
-            or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", source["quote"])
-            or not re.search(r"(?<![\d.])" + re.escape(cell["value"]) + r"(?!\d)", claim[0])
+            or cell["value"] not in METRIC_NUMBER.findall(source["quote"])
+            or cell["value"] not in METRIC_NUMBER.findall(claim[0])
         ):
             raise ValueError("Invalid reviewed metric cell")
         key = (source["page"], cell["table"], cell["row"], cell["column"])
@@ -53,6 +64,7 @@ def read_cards(papers, models, path=SOURCES):
         pid, version = paper["id"], paper["version"]
         if not ARXIV_ID.fullmatch(pid) or not re.fullmatch(r"v[1-9][0-9]*", version):
             raise ValueError("A versioned arXiv publication is required")
+        _validate_pdf_digest(paper.get("pdf_sha256"))
         url = f"https://arxiv.org/abs/{pid}"
         papers.setdefault(
             pid, {"title": paper["title"], "url": url, "source": "arxiv", "version": version}
@@ -101,7 +113,7 @@ def read_cards(papers, models, path=SOURCES):
                 "fields": fields,
                 "pdf_sha256": paper["pdf_sha256"],
             }
-            cells = metric_cells(study, passages, paper["pdf_sha256"])
+            cells = _metric_cells(study, passages)
             if cells:
                 fields["metrics"]["cells"] = cells
     return cards

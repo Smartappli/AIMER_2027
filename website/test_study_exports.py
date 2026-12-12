@@ -80,5 +80,8 @@ class StudyExportAccessTests(HospitalFixtures):
         owner = self.login(self.alice, "alpha.localhost")
         self.assertEqual(owner.get(url).status_code, 200)
         self.assertEqual(Browser(HTTP_HOST="alpha.localhost").get(url).status_code, 302)
-        reader.defaults["HTTP_HOST"] = "beta.localhost"
-        self.assertIn(reader.get(url).status_code, (302, 403, 404))
+        for host in ("beta.localhost", "gamma.localhost"):
+            with self.subTest(host=host):
+                reader = self.login(self.member, "alpha.localhost")
+                self.assertEqual(reader.get(url).status_code, 200)
+                self.assertIn(reader.get(url, HTTP_HOST=host).status_code, (302, 403, 404))
