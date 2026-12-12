@@ -28,6 +28,12 @@ The administration interface, the 3D presenter and the annotation editor load th
 
 Django applies this header centrally and preserves the `sandbox` header that the catalogue and private library already set on PDFs. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
 
+## Production exception reports
+
+With `DEBUG=False`, the portal’s Django exception report records the exception class, the resolved route name when available, and the module, function and line of each traceback frame. These fields help maintainers locate a failure without collecting private search terms, upload names, account details or tokens from the request. Exception messages and local variables can also contain those values. OWASP recommends excluding access tokens and sensitive personal data from logs. [Django 6.1 error reports](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django’s administrator email handler also uses the log message in the subject and body. The portal gives that handler a copy containing a summary. Run `python manage.py test website.test_diagnostics` to check the subject, plain text and optional HTML with synthetic inputs and an in-memory mailbox. Reverse proxies, application servers and external telemetry have separate logging configurations. [Django 6.1 administrator email handler](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 ## Checks and boundaries
 
 - On 8 December, GitHub reported zero open Dependabot alerts. The `uv audit --locked` check found no known vulnerability in the 63 portal packages or the 185 imaging packages audited. It flagged **langchain-community as archived**. The project tests the locked arXiv and PubMed integrations with recorded responses and bounded timeouts. Review the integrations’ maintenance status when updating the lockfiles.

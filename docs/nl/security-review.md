@@ -32,6 +32,14 @@ De beheerinterface, de 3D-presentator en de annotatie-editor laden hun JavaScrip
 
 Django stelt deze header centraal in en behoudt de `sandbox`-header die de catalogus en de privébibliotheken al aan hun pdf-bestanden toevoegen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
 
+<a id="production-exception-reports"></a>
+
+## Foutrapporten in productie
+
+Met `DEBUG=False` vermeldt het Django-foutrapport van het portaal de uitzonderingsklasse, de naam van de route als die bekend is en de module, functie en regel van elke aanroep in de traceback. Daarmee kunnen beheerders de fout lokaliseren zonder privézoektermen, namen van geüploade bestanden, accountgegevens of tokens uit het verzoek te verzamelen. Ook foutmeldingen en lokale variabelen kunnen zulke gegevens bevatten. OWASP adviseert om toegangstokens en gevoelige persoonsgegevens uit logs te houden. [Foutrapporten in Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [Logrichtlijnen van OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django neemt het logbericht ook op in het onderwerp en de tekst van e-mails aan beheerders. Het portaal geeft de e-mailhandler een kopie met een samenvatting. Met `python manage.py test website.test_diagnostics` controleer je het onderwerp, de platte tekst en de optionele HTML met synthetische gegevens en een postvak in het geheugen. Reverseproxy’s, applicatieservers en externe telemetriediensten hebben eigen loginstellingen. [E-mailhandler van Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Controles en grenzen

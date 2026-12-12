@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 
 from django.utils.csp import CSP
+from django.utils.log import DEFAULT_LOGGING as django_logging
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,6 +37,19 @@ if not LOCAL_DOMAIN and (DEBUG or len(SECRET_KEY) < 50):
     raise RuntimeError(
         "External deployments require disabled debug and a strong Django signing key"
     )
+
+if not DEBUG:
+    DEFAULT_EXCEPTION_REPORTER = "AIMER2027.diagnostics.PrivateExceptionReporter"
+    LOGGING = {
+        **django_logging,
+        "handlers": {
+            **django_logging["handlers"],
+            "mail_admins": {
+                **django_logging["handlers"]["mail_admins"],
+                "class": "AIMER2027.diagnostics.PrivateAdminEmailHandler",
+            },
+        },
+    }
 
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not LOCAL_DOMAIN
 SECURE_HSTS_SECONDS = 0 if LOCAL_DOMAIN else 31536000

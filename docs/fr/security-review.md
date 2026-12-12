@@ -34,6 +34,14 @@ L’administration, le présentateur 3D et l’éditeur d’annotations chargent
 
 Django applique cet en-tête de façon centralisée et conserve l’en-tête `sandbox` que le catalogue et les bibliothèques privées définissent déjà sur leurs PDF. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
 
+<a id="production-exception-reports"></a>
+
+## Rapports d’exception en production
+
+Avec `DEBUG=False`, le rapport d’exception Django du portail contient la classe de l’exception, le nom de la route si elle a été identifiée, ainsi que le module, la fonction et la ligne de chaque appel dans la trace. Ces éléments permettent de localiser une erreur sans collecter les recherches privées, les noms de fichiers envoyés, les renseignements sur le compte ou les jetons présents dans la requête. Le message d’exception et les variables locales peuvent aussi contenir ces données. L’OWASP recommande d’exclure des journaux les jetons d’accès et les données personnelles sensibles. [Rapports d’erreur de Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [Recommandations de l’OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django reprend aussi le message du journal dans l’objet et le corps du courriel aux administrateurs. Le portail transmet au gestionnaire de courriels une copie qui contient un résumé. La commande `python manage.py test website.test_diagnostics` vérifie l’objet, le texte et la version HTML facultative avec des données synthétiques et une boîte de réception en mémoire. Les mandataires inverses, les serveurs d’application et les services de télémétrie externes ont leurs propres réglages de journalisation. [Gestionnaire de courriels de Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Contrôles et limites

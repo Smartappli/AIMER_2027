@@ -32,6 +32,14 @@ Die Verwaltung, die 3D-Präsentation und der Annotationseditor laden ihr JavaScr
 
 Django setzt den Header zentral und behält den `sandbox`-Header bei, den der Katalog und die privaten Bibliotheken bereits für PDF-Dateien setzen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
 
+<a id="production-exception-reports"></a>
+
+## Fehlerberichte im Produktivbetrieb
+
+Mit `DEBUG=False` erfasst der Django-Fehlerbericht des Portals die Ausnahmeklasse, den Namen der aufgelösten Route, sofern vorhanden, sowie Modul, Funktion und Zeile jedes Aufrufs im Traceback. So lässt sich die Fehlerstelle finden, ohne private Suchbegriffe, Namen hochgeladener Dateien, Kontodaten oder Token aus der Anfrage zu erfassen. Auch Fehlermeldungen und lokale Variablen können solche Daten enthalten. OWASP empfiehlt, Zugriffstoken und sensible personenbezogene Daten von der Protokollierung auszunehmen. [Fehlerberichte in Django 6.1](https://docs.djangoproject.com/en/6.1/howto/error-reporting/#custom-error-reports) · [OWASP zur Protokollierung](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+Django verwendet den Protokolltext auch im Betreff und im Text von E-Mails an die Administration. Das Portal übergibt dem E-Mail-Handler eine Kopie mit einer Zusammenfassung. Der Befehl `python manage.py test website.test_diagnostics` prüft Betreff, Klartext und optionale HTML-Fassung mit synthetischen Daten und einem Postfach im Arbeitsspeicher. Für Reverse-Proxys, Anwendungsserver und externe Telemetriedienste gelten eigene Protokollierungseinstellungen. [E-Mail-Handler in Django 6.1](https://github.com/django/django/blob/6.1.4/django/utils/log.py#L121-L164)
+
 <a id="checks-and-boundaries"></a>
 
 ## Kontrollen und Grenzen
