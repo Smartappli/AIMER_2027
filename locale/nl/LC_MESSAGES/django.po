@@ -1007,6 +1007,21 @@ msgstr "Lezers van de groep"
 msgid "Select readers only for a group knowledge base."
 msgstr "Selecteer alleen lezers voor een groepskennisbank."
 
+msgid "Source format"
+msgstr "Bronformaat"
+
+msgid "All formats"
+msgstr "Alle formaten"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Filter sources"
+msgstr "Bronnen filteren"
+
+msgid "No sources match this format."
+msgstr "Er zijn geen bronnen in dit formaat."
+
 msgid "Source title"
 msgstr "Titel van de bron"
 

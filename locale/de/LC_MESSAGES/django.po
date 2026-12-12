@@ -1007,6 +1007,21 @@ msgstr "Lesezugriff für Gruppenmitglieder"
 msgid "Select readers only for a group knowledge base."
 msgstr "Wählen Sie Leseberechtigte nur für eine Gruppenwissensbasis aus."
 
+msgid "Source format"
+msgstr "Quellenformat"
+
+msgid "All formats"
+msgstr "Alle Formate"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter sources"
+msgstr "Quellen filtern"
+
+msgid "No sources match this format."
+msgstr "Keine Quellen in diesem Format."
+
 msgid "Source title"
 msgstr "Titel der Quelle"
 

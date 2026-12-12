@@ -9,12 +9,26 @@
         <button type="submit" name="action" value="search">{% translate "Search this knowledge base" %}</button>
     </form>
     {% if answer %}{% include "website/library_citations.html" with answer=answer only %}{% endif %}
-    <h2>{% translate "Research sources" %}</h2>
-    <ul class="roster">
-        {% for doc in documents %}<li><a href="{% url 'website:library-document' base.pk doc.pk %}">{{ doc.title }}</a>
-            {% if manager %}<form method="post" action="{% url 'website:withdraw-source' base.pk doc.pk %}">{% csrf_token %}<button type="submit" class="quiet">{% translate "Withdraw source" %}</button></form>{% endif %}</li>
-        {% empty %}<li>{% translate "No sources yet." %}</li>{% endfor %}
-    </ul>
+    <h2 id="sources">{% translate "Research sources" %}</h2>
+    <form method="get" action="{% url 'website:library' base.pk %}#sources" class="stack">
+        {{ source_filter.as_p }}
+        <button type="submit">{% translate "Filter sources" %}</button>
+    </form>
+    {% if documents != None %}
+        <ul class="roster">
+            {% for doc in documents %}<li><a href="{% url 'website:library-document' base.pk doc.pk %}">{{ doc.title }}</a>
+                <small>{% if doc.pdf_version %}PDF · v{{ doc.pdf_version }}{% else %}{% translate "Text" %}{% endif %}</small>
+                {% if manager %}<form method="post" action="{% url 'website:withdraw-source' base.pk doc.pk %}">{% csrf_token %}<button type="submit" class="quiet">{% translate "Withdraw source" %}</button></form>{% endif %}</li>
+            {% empty %}<li>{% if pagination_params %}{% translate "No sources match this format." %}{% else %}{% translate "No sources yet." %}{% endif %}</li>{% endfor %}
+        </ul>
+        {% if documents.has_other_pages %}
+            <nav aria-labelledby="sources">
+                {% if documents.has_previous %}<a rel="prev" href="{% querystring pagination_params page=documents.previous_page_number %}#sources">{% translate "Previous page" %}</a>{% endif %}
+                {% blocktranslate with number=documents.number total=documents.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
+                {% if documents.has_next %}<a rel="next" href="{% querystring pagination_params page=documents.next_page_number %}#sources">{% translate "Next page" %}</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
     {% if manager %}
         <form method="post" class="stack add-panel">{% csrf_token %}{{ source.as_p }}
             <small>{% translate "Use research text you may share with these readers. Exclude patient identifiers." %}</small>

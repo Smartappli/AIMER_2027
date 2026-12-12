@@ -7,12 +7,14 @@ import os
 import secrets
 import socket
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import httpx
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connection
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from django.utils.translation import gettext, override
 from granian.constants import Interfaces
 from granian.server.embed import Server
@@ -22,8 +24,10 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
+from website import record_keys, workspace_search
 from website.jobs import claim
-from website.models import ImagingJob
+from website.models import Client, ImagingJob, KnowledgeBase
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -99,6 +103,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             java_script_enabled=False,
         ) as context:
             page = await context.new_page()
+            await self.check_private_sources(page, port)
             await page.goto(f"http://alpha.localhost:{port}/workshop/")
             launch = page.locator("#launch")
             fields = {
@@ -705,6 +710,36 @@ class WorkshopBrowserTests(TransactionTestCase):
         await select.select_option("none")
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
+
+    async def check_private_sources(self, page, port):
+        hospital = await Client.objects.aget(schema_name="alpha")
+        base = await KnowledgeBase.objects.acreate(
+            tenant=hospital, owner_id=hospital.owner_id, name="Protocoles de test", scope="personal"
+        )
+        key_dir = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(
+            override_settings(
+                MEDICAL_KEYRING=str(provision(key_dir, [str(hospital.pk)])), WORKSPACE_QDRANT_URL=""
+            )
+        )
+        self.enterContext(patch.object(record_keys, "kms_client", return_value=FixtureKMS(key_dir)))
+        if os.name == "nt" and not os.getenv("OQS_INSTALL_PATH"):
+            self.enterContext(
+                patch.object(record_keys, "oqs_backend", return_value=PortablePublicOperations)
+            )
+        for i in range(21):
+            await sync_to_async(workspace_search.store_document)(
+                base, f"Guide {i:02}", "Premier passage.\n\nDeuxième passage."
+            )
+        inventory = f"http://alpha.localhost:{port}/modeles/bases/{base.pk}/"
+        await page.goto(inventory)
+        await page.get_by_label("Format de la source").select_option("text")
+        await page.get_by_role("button", name="Filtrer les sources").click()
+        await expect(page.get_by_role("link", name="Guide 20", exact=True)).to_have_count(0)
+        await page.get_by_role("link", name="Page suivante").click()
+        await expect(page.get_by_label("Format de la source")).to_have_value("text")
+        guide = page.get_by_role("link", name="Guide 20", exact=True)
+        await expect(guide).to_be_visible()
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"

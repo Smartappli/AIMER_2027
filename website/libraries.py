@@ -7,6 +7,7 @@ from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import FileResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -70,6 +71,18 @@ class DocumentForm(forms.Form):
 
 class QueryForm(forms.Form):
     query = forms.CharField(max_length=160, label=gettext_lazy("Private research question"))
+
+
+class SourceFilterForm(forms.Form):
+    format = forms.ChoiceField(
+        required=False,
+        label=gettext_lazy("Source format"),
+        choices=[
+            ("", gettext_lazy("All formats")),
+            ("text", gettext_lazy("Text")),
+            ("pdf", "PDF"),
+        ],
+    )
 
 
 class PDFForm(forms.Form):
@@ -221,6 +234,23 @@ def detail(request, pk):
                     return redirect("website:libraries")
         else:
             return HttpResponseBadRequest()
+    source_filter = SourceFilterForm(request.GET)
+    documents = None
+    pagination_params = {}
+    if source_filter.is_valid():
+        sources = base.documents.filter(withdrawn=False, superseded=False)
+        if source_format := source_filter.cleaned_data["format"]:
+            sources = (
+                sources.filter(pdf_version=0)
+                if source_format == "text"
+                else sources.filter(pdf_version__gt=0)
+            )
+            pagination_params["format"] = source_format
+        documents = Paginator(
+            sources.only("title", "pdf_version").order_by("title", "id"), 20
+        ).get_page(request.GET.get("page"))
+    else:
+        status = 400
     return render(
         request,
         "website/library.html",
@@ -232,9 +262,9 @@ def detail(request, pk):
             "pdf_form": pdf_form,
             "query": query,
             "answer": answer,
-            "documents": base.documents.filter(withdrawn=False, superseded=False)
-            .defer("sealed", "sealed_pdf")
-            .order_by("title", "id"),
+            "documents": documents,
+            "source_filter": source_filter,
+            "pagination_params": pagination_params,
         },
         status=status,
     )

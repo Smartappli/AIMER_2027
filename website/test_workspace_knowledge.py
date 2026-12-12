@@ -548,6 +548,54 @@ class PrivateKnowledgeTests(HospitalFixtures):
             self.assertEqual(self.owner.get(old_notice).status_code, 404)
             self.assertEqual(self.owner.get(new_notice).status_code, 404)
 
+    def test_browse_active_source_formats_by_page_without_loading_document_content(self):
+        url = self.make_base(self.owner, "Inventory", "group", members=[self.member.pk])
+        base = KnowledgeBase.objects.get(name="Inventory")
+        other_url = self.make_base(self.owner, "Personal library", "personal")
+        private = KnowledgeBase.objects.get(name="Personal library")
+        pdfs = KnowledgeDocument.objects.bulk_create(
+            [
+                KnowledgeDocument(
+                    base=base, title="Manual", pdf_version=2, sealed=b"", sealed_pdf=b""
+                )
+                for _ in range(21)
+            ]
+        )
+        note = base.documents.create(title="Note", sealed=b"")
+        for title, collection, removed, replaced in (
+            ("Withdrawn file", base, True, False),
+            ("Old edition", base, False, True),
+            ("Another library", private, False, False),
+        ):
+            collection.documents.create(
+                title=title, pdf_version=1, sealed=b"", withdrawn=removed, superseded=replaced
+            )
+        with CaptureQueriesContext(connection) as queries:
+            page = self.reader.get(
+                url, {"format": "pdf", "unused": "unexpected"}, HTTP_ACCEPT_LANGUAGE="en"
+            )
+        self.assertFalse(
+            any('"sealed"' in query["sql"] or '"sealed_pdf"' in query["sql"] for query in queries)
+        )
+        ordered_ids = sorted(doc.pk for doc in pdfs)
+        self.assertEqual([doc.pk for doc in page.context["documents"]], ordered_ids[:20])
+        self.assertContains(page, 'href="?format=pdf&amp;page=2#sources"')
+        self.assertContains(page, "PDF · v2")
+        for hidden in ("Old edition", "Withdrawn file", "Another library"):
+            self.assertNotContains(page, hidden)
+        second = self.reader.get(url, {"format": "pdf", "page": 2})
+        self.assertEqual([doc.pk for doc in second.context["documents"]], ordered_ids[20:])
+        self.assertContains(second, 'href="?format=pdf&amp;page=1#sources"')
+        text_page = self.reader.get(url, {"format": "text", "page": 2})
+        self.assertEqual([doc.pk for doc in text_page.context["documents"]], [note.pk])
+        self.assertEqual(self.reader.get(url).context["documents"].paginator.count, 22)
+        self.assertEqual(self.reader.get(url, {"format": "arbitrary"}).status_code, 400)
+        self.assertEqual(self.reader.get(other_url, {"format": "pdf"}).status_code, 404)
+        base.members.remove(self.member)
+        self.assertEqual(self.reader.get(url, {"format": "pdf", "page": 2}).status_code, 404)
+        empty = self.owner.get(other_url, {"format": "text"}, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(empty, "No sources match this format.")
+
     def test_pdf_history_filters_base_series_format_and_withdrawal(self):
         url = self.make_base(self.owner, "Protocols", "group", members=[self.member.pk])
         other_url = self.make_base(self.owner, "Private protocols", "personal")

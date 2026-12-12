@@ -1007,6 +1007,21 @@ msgstr "Group readers"
 msgid "Select readers only for a group knowledge base."
 msgstr "Select readers only for a group knowledge base."
 
+msgid "Source format"
+msgstr "Source format"
+
+msgid "All formats"
+msgstr "All formats"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter sources"
+msgstr "Filter sources"
+
+msgid "No sources match this format."
+msgstr "No sources match this format."
+
 msgid "Source title"
 msgstr "Source title"
 
