@@ -1,7 +1,7 @@
 {% load i18n evidence_i18n %}
 <div id="public-evidence" data-route="{{ answer.route }}" data-generation-status="{{ answer.generation_status }}">
     {% if generation_ticket %}
-        <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-ready="{% translate 'Updated results are available.' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
+        <form id="generation-retry" method="post" action="{% url 'website:resume-generation' %}" data-ready="{% translate 'Updated results are available.' %}" data-current="{% translate 'The displayed results are up to date.' %}" data-unavailable="{% translate 'The private generator is unavailable. Catalogue rankings are shown.' %}">
             {% csrf_token %}
             <input type="hidden" name="ticket" value="{{ generation_ticket }}">
             <p role="status">{% translate "The current results are available while the local synthesis is pending." %}</p>

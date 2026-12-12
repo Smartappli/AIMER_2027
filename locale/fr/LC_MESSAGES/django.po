@@ -1872,3 +1872,6 @@ msgstr "Afficher les résultats actualisés"
 
 msgid "Run the search again later to check for updated results."
 msgstr "Relancez la recherche plus tard pour consulter les résultats actualisés."
+
+msgid "The displayed results are up to date."
+msgstr "Les résultats affichés sont à jour."

@@ -20,7 +20,7 @@ from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpRespon
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -660,6 +660,9 @@ async def resume_generation(request):
                 return HttpResponse(status=202, headers={"Retry-After": "3"})
     except httpx.HTTPError, KeyError, TypeError, ValueError, RecursionError:
         return HttpResponse(status=503)
-    return await sync_to_async(render)(
-        request, "website/evidence_public.html", {"answer": answer, "submitted": params}
-    )
+    with override(params["lang"]):
+        response = await sync_to_async(render)(
+            request, "website/evidence_public.html", {"answer": answer, "submitted": params}
+        )
+    response["Content-Language"] = params["lang"]
+    return response

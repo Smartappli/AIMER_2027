@@ -10,6 +10,19 @@ function showUnavailable() {
     if (retryHint) retryHint.hidden = false;
 }
 
+function readingContent(result) {
+    const snapshot = document.createDocumentFragment();
+    for (const child of result.childNodes) {
+        if (child.id === "generation-retry") continue;
+        if (child.nodeType === Node.TEXT_NODE && !child.textContent.trim()) continue;
+        snapshot.append(child.cloneNode(true));
+    }
+    for (const disclosure of snapshot.querySelectorAll("details[open]")) {
+        disclosure.open = false;
+    }
+    return snapshot;
+}
+
 function scheduleRetry(transient = false) {
     const delay = transient ? failureDelay : pollDelay;
     failureDelay = transient ? Math.min(15000, delay * 2) : pollDelay;
@@ -43,13 +56,21 @@ async function resumeGeneration() {
             const result = page.getElementById("public-evidence");
             const heading = result?.querySelector(":scope > h2");
             if (heading && !result.querySelector("#generation-retry")) {
+                const current = retryForm.parentElement;
+                const status = retryForm.querySelector("[role=status]");
+                if (readingContent(current).isEqualNode(readingContent(result))) {
+                    current.dataset.generationStatus = result.dataset.generationStatus;
+                    current.dataset.route = result.dataset.route;
+                    status.textContent = retryForm.dataset.current;
+                    return;
+                }
                 updateButton.addEventListener("click", () => {
-                    document.getElementById("public-evidence").replaceWith(result);
+                    current.replaceWith(result);
                     heading.tabIndex = -1;
                     heading.focus();
                 }, {once: true});
                 updateButton.hidden = false;
-                retryForm.querySelector("[role=status]").textContent = retryForm.dataset.ready;
+                status.textContent = retryForm.dataset.ready;
                 return;
             }
         }

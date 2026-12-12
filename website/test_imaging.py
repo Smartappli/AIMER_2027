@@ -306,9 +306,15 @@ class WorkshopTests(HospitalFixtures):
             factory.return_value.__aenter__.return_value = client
             page = self.owner.post("/modeles/", {"q": "scanner sites"})
             self.assertContains(page, 'id="generation-retry"')
+            self.assertContains(page, '<html lang="fr">')
+            self.owner.post("/language/", {"language": "en", "next": "/modeles/"})
+            self.assertContains(self.owner.get("/modeles/"), '<html lang="en">')
             final = self.owner.post(
                 "/modeles/synthese/", {"ticket": page.context["generation_ticket"]}
             )
+            self.assertEqual(final["Content-Language"], "fr")
+            self.assertContains(final, "Synthèse des PDF cités")
+            self.assertEqual(client.post.await_args_list[-1].kwargs["json"]["lang"], "fr")
             self.assertContains(final, summary_text)
             self.assertContains(final, quote)
             self.assertContains(final, f"/modeles/articles/{digest}.pdf?view=1#page=7")

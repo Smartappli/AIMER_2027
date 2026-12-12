@@ -1872,3 +1872,6 @@ msgstr "Bijgewerkte resultaten tonen"
 
 msgid "Run the search again later to check for updated results."
 msgstr "Voer de zoekopdracht later opnieuw uit om te zien of er bijgewerkte resultaten zijn."
+
+msgid "The displayed results are up to date."
+msgstr "De weergegeven resultaten zijn actueel."

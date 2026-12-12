@@ -515,28 +515,50 @@ class WorkshopBrowserTests(TransactionTestCase):
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
         card = next(iter(approved_cards().values()))
+        references = [
+            {"title": "First article", "url": "/article/1/"},
+            {"title": "Second article", "url": "/article/2/"},
+        ]
+        answer = {
+            "generation_status": "warming",
+            "catalog_status": "ok",
+            "advice": {
+                "candidates": [{"study": card, "model": card["model"], "library": card["library"]}]
+            },
+            "matches": [{"model": card["model"], "references": references}],
+        }
         with override("fr"):
+            template = "website/evidence_public.html"
             initial = render_to_string(
-                "website/evidence_public.html",
+                template, {"generation_ticket": "test", "csrf_token": "test", "answer": answer}
+            )
+            terminal = {**answer, "generation_status": "no_selection"}
+            unchanged = render_to_string(template, {"answer": terminal})
+
+            def result_with_references(items):
+                matches = [{"model": card["model"], "references": items}]
+                return render_to_string(template, {"answer": {**terminal, "matches": matches}})
+
+            link_changed = result_with_references(
+                [{**references[0], "url": "/revised/"}, references[1]]
+            )
+            reordered = result_with_references(list(reversed(references)))
+            updated = render_to_string(
+                template,
                 {
-                    "generation_ticket": "test",
-                    "csrf_token": "test",
+                    "submitted": {"q": "What is Dice?"},
                     "answer": {
-                        "generation_status": "warming",
-                        "catalog_status": "ok",
-                        "advice": {
-                            "candidates": [
-                                {"study": card, "model": card["model"], "library": card["library"]}
-                            ]
+                        "route": "cag",
+                        "generation_status": "applied",
+                        "guide": {
+                            "title": "Methods guide",
+                            "passages": [{"text": "Dice measures overlap."}],
                         },
                     },
                 },
             )
-            updated = render_to_string(
-                "website/evidence_public.html",
-                {"answer": {"generation_status": "applied", "guidance": "Updated ranking"}},
-            )
             ready = gettext("Updated results are available.")
+            current = gettext("The displayed results are up to date.")
             pending = gettext(
                 "The current results are available while the local synthesis is pending."
             )
@@ -558,8 +580,6 @@ class WorkshopBrowserTests(TransactionTestCase):
             await expect(no_js.get_by_text(fallback)).to_be_visible()
             await expect(no_js.get_by_role("button", name=action)).to_have_count(0)
         await page.route(url, open_results)
-        statuses = iter([0, 503, 202, 200, 403, 200])
-        replies = iter([updated, "<main>Unexpected response</main>"])
 
         async def respond(route):
             status = next(statuses)
@@ -569,15 +589,19 @@ class WorkshopBrowserTests(TransactionTestCase):
                 await route.fulfill(
                     status=status,
                     content_type="text/html; charset=utf-8",
-                    body=next(replies) if status == 200 else "",
+                    body=reply if status == 200 else "",
                 )
 
         await page.route("**/modeles/synthese/", respond)
-        for expected, delays in (
-            (ready, [3000, 3000, 6000, 3000]),
-            (unavailable, [3000]),
-            (unavailable, [3000]),
+        for expected, reply, codes, delays in (
+            (ready, updated, [0, 503, 202, 200], [3000, 3000, 6000, 3000]),
+            (current, unchanged, [200], [3000]),
+            (ready, link_changed, [200], [3000]),
+            (ready, reordered, [200], [3000]),
+            (unavailable, "", [403], [3000]),
+            (unavailable, "<main>Unexpected response</main>", [200], [3000]),
         ):
+            statuses = iter(codes)
             await page.goto(url)
             status = page.locator("#generation-retry").get_by_role("status")
             button = page.get_by_role("button", name=action)
@@ -605,7 +629,9 @@ class WorkshopBrowserTests(TransactionTestCase):
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
             await expect(export).to_be_focused()
             await expect(page.locator("#public-evidence details")).to_have_js_property("open", True)
-            await expect(page.get_by_text("Updated ranking")).to_have_count(0)
+            await expect(page.get_by_text("Dice measures overlap.")).to_have_count(0)
+            first_article = page.get_by_role("link", name="First article")
+            await expect(first_article).to_have_attribute("href", "/article/1/")
             if expected == ready:
                 await expect(page.get_by_text(fallback)).to_be_hidden()
                 await disclosure.focus()
@@ -613,11 +639,25 @@ class WorkshopBrowserTests(TransactionTestCase):
                 await expect(button).to_be_focused()
                 await page.keyboard.press("Enter")
                 await expect(page.locator("#public-evidence-heading")).to_be_focused()
-                await expect(page.get_by_text("Updated ranking")).to_be_visible()
                 await expect(status).to_have_count(0)
+                if reply == updated:
+                    await expect(page.get_by_role("heading", name="What is Dice?")).to_be_focused()
+                    await expect(page.get_by_text("Dice measures overlap.")).to_be_visible()
+                elif reply == link_changed:
+                    await expect(first_article).to_have_attribute("href", "/revised/")
+                else:
+                    await expect(page.locator("#public-evidence .roster a")).to_have_text(
+                        ["Second article", "First article"]
+                    )
             else:
                 await expect(button).to_be_hidden()
-                await expect(page.get_by_text(fallback)).to_be_visible()
+                if expected == current:
+                    await expect(page.locator("#public-evidence")).to_have_attribute(
+                        "data-generation-status", "no_selection"
+                    )
+                    await expect(page.get_by_text(fallback)).to_be_hidden()
+                else:
+                    await expect(page.get_by_text(fallback)).to_be_visible()
             await expect(page.locator("#private")).to_have_js_property("open", True)
 
     async def check_mask_opacity(self, page):
