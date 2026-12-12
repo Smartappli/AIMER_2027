@@ -168,7 +168,7 @@ jobs:
           args=()
           history="$RUNNER_TEMP/benchmark-low-contrast/history.json"
           if test -s "$history"; then args+=(--history "$history"); fi
-          uv run --locked --extra rag python -m benchmarks.vision --low-contrast \
+          uv run --locked --extra rag python -m benchmarks.vision --low-contrast --explain-case 1 \
             --baseline benchmarks/contrast_reference.json --output reports/imaging-challenges/low-contrast "${args[@]}"
       - name: Benchmark tiled counting and bounding-box localization
         if: ${{ !cancelled() && steps.imaging_env.outcome == 'success' }}
