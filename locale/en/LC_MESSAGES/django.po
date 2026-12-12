@@ -572,11 +572,11 @@ msgstr "Inspect a synthetic count"
 msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 msgstr "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 
-msgid "Synthetic field and detection scores (%)"
-msgstr "Synthetic field and detection scores (%)"
+msgid "Synthetic field and detection scores"
+msgstr "Synthetic field and detection scores"
 
-msgid "Confidence threshold (%)"
-msgstr "Confidence threshold (%)"
+msgid "Confidence threshold"
+msgstr "Confidence threshold"
 
 msgid "Update detections"
 msgstr "Update detections"
@@ -1842,3 +1842,60 @@ msgstr "Download a fictional input profile (JSON)"
 
 msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
 msgstr "Check the profile before entering search text. The check keeps your selections and clears text fields."
+
+msgid "To search a private knowledge base, select it and enter a question of up to 160 characters."
+msgstr "To search a private knowledge base, select it and enter a question of up to 160 characters."
+
+msgid "Select a knowledge base, then re-enter your private question."
+msgstr "Select a knowledge base, then re-enter your private question."
+
+msgid "Enter a private question for the selected knowledge base."
+msgstr "Enter a private question for the selected knowledge base."
+
+msgid "Shorten your private question to 160 characters or fewer and enter it again."
+msgstr "Shorten your private question to 160 characters or fewer and enter it again."
+
+msgid "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+msgstr "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+
+msgid "Select the profile file again to include it in the search."
+msgstr "Select the profile file again to include it in the search."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "The current results are available while the local synthesis is pending."
+
+msgid "Updated results are available."
+msgstr "Updated results are available."
+
+msgid "Show updated results"
+msgstr "Show updated results"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Run the search again later to check for updated results."
+
+msgid "The displayed results are up to date."
+msgstr "The displayed results are up to date."
+
+msgid "Box an object by clicking or tapping two corners"
+msgstr "Box an object by clicking or tapping two corners"
+
+msgid "Choose the first corner."
+msgstr "Choose the first corner."
+
+msgid "Choose the opposite corner or cancel the box."
+msgstr "Choose the opposite corner or cancel the box."
+
+msgid "Cancel this box"
+msgstr "Cancel this box"
+
+msgid "Annotated object"
+msgstr "Annotated object"
+
+msgid "Background"
+msgstr "Background"
+
+msgid "Detected"
+msgstr "Detected"
+
+msgid "Not detected"
+msgstr "Not detected"

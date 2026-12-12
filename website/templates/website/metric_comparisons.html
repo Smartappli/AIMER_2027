@@ -4,7 +4,7 @@
     {% for group in comparisons %}
         <table>
             <caption>
-                {% translate group.title %} · {{ group.metric }}
+                {{ group.title|evidence_text }} · {{ group.metric }}
                 {% if group.group_label %} · {{ group.group_label }}{% endif %}{% if group.column_label and group.column_label != group.metric %} · {{ group.column_label }}{% endif %} ·
                 <a href="{{ group.url }}">{{ group.publication }} · {% blocktranslate with table=group.table page=group.page %}Table {{ table }}, page {{ page }}{% endblocktranslate %}</a>
             </caption>

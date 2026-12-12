@@ -4,6 +4,7 @@ import asyncio
 import base64
 import csv
 import json
+import math
 import os
 import re
 import secrets
@@ -18,6 +19,7 @@ import httpx
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connection
+from django.template.loader import render_to_string
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from django.utils.translation import gettext, override
@@ -29,6 +31,7 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from imaging.workshop_ml.study_cards import approved_cards
 from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, provision
 from website import record_keys, reviews, workspace_search
 from website.evaluations import record_vote
@@ -119,6 +122,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     page = await context.new_page()
                                     await self.check_queue(page, site, port, language)
                                     if site == "alpha":
+                                        await self.check_narrow_portal(context, port)
                                         await self.check_task_forms(browser, context, port)
                                         await self.check_annotation(page, port)
                                         await self.check_mask_comparison(page, port)
@@ -128,6 +132,32 @@ class WorkshopBrowserTests(TransactionTestCase):
                                         await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
+
+    async def check_narrow_portal(self, context, port):
+        async with await context.new_page() as page:
+            await page.set_viewport_size({"width": 320, "height": 800})
+            await page.goto(f"http://alpha.localhost:{port}/modeles/")
+            for name, help_id in (
+                ("q", "local-question-help"),
+                ("public_query", "public-keywords-help"),
+            ):
+                help_text = await page.locator(f"#{help_id}").inner_text()
+                self.assertTrue(help_text.strip())
+                await expect(page.locator(f'input[name="{name}"]')).to_have_accessible_description(
+                    help_text
+                )
+            await page.goto(f"http://alpha.localhost:{port}/workshop/validation/")
+            region = page.get_by_role("region", name="Historique de validation")
+            await page.locator("main details summary").focus()
+            await page.keyboard.press("Tab")
+            await expect(region).to_be_focused()
+            await page.keyboard.press("ArrowRight")
+            await page.wait_for_function("document.activeElement.scrollLeft > 0")
+            self.assertTrue(
+                await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            )
+            await page.keyboard.press("Tab")
+            await expect(region).not_to_be_focused()
 
     async def check_refresh_recovery(self, context, port):
         tenant = await Client.objects.aget(schema_name="alpha")
@@ -270,6 +300,7 @@ class WorkshopBrowserTests(TransactionTestCase):
         ) as context:
             page = await context.new_page()
             await self.check_keyboard_navigation(page, port)
+            await self.check_language_after_member_error(page, port)
             await self.check_private_sources(page, port)
             await page.goto(f"http://alpha.localhost:{port}/workshop/")
             launch = page.locator("#launch")
@@ -328,6 +359,26 @@ class WorkshopBrowserTests(TransactionTestCase):
             await self.check_input_profile_example(page, port)
             await self.check_evaluation_download(page, port)
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
+
+    async def check_language_after_member_error(self, page, port):
+        dashboard = f"http://alpha.localhost:{port}/"
+        await page.goto(dashboard)
+        await expect(page).to_have_title("Tableau de bord · Alpha · AIMER2027")
+        await page.locator('#main-content input[name="email"]').fill("alpha@example.test")
+        await page.get_by_role("button", name="Ajouter à l’espace").press("Enter")
+        await expect(page.get_by_text("Ce compte est déjà membre de cet espace.")).to_be_visible()
+        language = page.locator("#site-language")
+        apply_language = page.locator("form.language button")
+        await language.select_option("en")
+        await apply_language.press("Enter")
+        await expect(page).to_have_url(dashboard + "#add-title")
+        await expect(page).to_have_title("Dashboard · Alpha · AIMER2027")
+        await expect(page.get_by_role("heading", name="Add a member")).to_be_focused()
+        await page.keyboard.press("Tab")
+        await expect(page.locator('#main-content input[name="email"]')).to_be_focused()
+        await language.select_option("fr")
+        await apply_language.press("Enter")
+        await expect(page.locator("html")).to_have_attribute("lang", "fr")
 
     async def check_input_profile_example(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")
@@ -491,9 +542,72 @@ class WorkshopBrowserTests(TransactionTestCase):
 
     async def check_generation_retry(self, page, port):
         url = f"http://alpha.localhost:{port}/generation-retry-fixture/"
-        form = '<section id="public-evidence"><form id="generation-retry" action="/modeles/synthese/" data-unavailable="Unavailable"><span role="status">Bibliography</span></form></section>'
-        await page.route(url, lambda route: route.fulfill(content_type="text/html", body=form))
-        statuses = iter([0, 503, 202, 200, 403])
+        card = next(iter(approved_cards().values()))
+        references = [
+            {"title": "First article", "url": "/article/1/"},
+            {"title": "Second article", "url": "/article/2/"},
+        ]
+        answer = {
+            "generation_status": "warming",
+            "catalog_status": "ok",
+            "advice": {
+                "candidates": [{"study": card, "model": card["model"], "library": card["library"]}]
+            },
+            "matches": [{"model": card["model"], "references": references}],
+        }
+        with override("fr"):
+            template = "website/evidence_public.html"
+            initial = render_to_string(
+                template, {"generation_ticket": "test", "csrf_token": "test", "answer": answer}
+            )
+            terminal = {**answer, "generation_status": "no_selection"}
+            unchanged = render_to_string(template, {"answer": terminal})
+
+            def result_with_references(items):
+                matches = [{"model": card["model"], "references": items}]
+                return render_to_string(template, {"answer": {**terminal, "matches": matches}})
+
+            link_changed = result_with_references(
+                [{**references[0], "url": "/revised/"}, references[1]]
+            )
+            reordered = result_with_references(list(reversed(references)))
+            updated = render_to_string(
+                template,
+                {
+                    "submitted": {"q": "What is Dice?"},
+                    "answer": {
+                        "route": "cag",
+                        "generation_status": "applied",
+                        "guide": {
+                            "title": "Methods guide",
+                            "passages": [{"text": "Dice measures overlap."}],
+                        },
+                    },
+                },
+            )
+            ready = gettext("Updated results are available.")
+            current = gettext("The displayed results are up to date.")
+            pending = gettext(
+                "The current results are available while the local synthesis is pending."
+            )
+            unavailable = gettext(
+                "The private generator is unavailable. Catalogue rankings are shown."
+            )
+            action = gettext("Show updated results")
+            fallback = gettext("Run the search again later to check for updated results.")
+            export_label = gettext("Download the reviewed study card (JSON, English)")
+        initial = '<details id="private" open><summary>Private source</summary></details>' + initial
+
+        async def open_results(route):
+            await route.fulfill(content_type="text/html; charset=utf-8", body=initial)
+
+        async with await page.context.browser.new_page(java_script_enabled=False) as no_js:
+            await no_js.route(url, open_results)
+            await no_js.goto(url)
+            await expect(no_js.get_by_role("status")).to_have_text(pending)
+            await expect(no_js.get_by_text(fallback)).to_be_visible()
+            await expect(no_js.get_by_role("button", name=action)).to_have_count(0)
+        await page.route(url, open_results)
 
         async def respond(route):
             status = next(statuses)
@@ -502,13 +616,31 @@ class WorkshopBrowserTests(TransactionTestCase):
             else:
                 await route.fulfill(
                     status=status,
-                    content_type="text/html",
-                    body='<section id="public-evidence">Complete</section>',
+                    content_type="text/html; charset=utf-8",
+                    body=reply if status == 200 else "",
                 )
 
         await page.route("**/modeles/synthese/", respond)
-        for expected, delays in (("Complete", [3000, 3000, 6000, 3000]), ("Unavailable", [3000])):
+        for expected, reply, codes, delays in (
+            (ready, updated, [0, 503, 202, 200], [3000, 3000, 6000, 3000]),
+            (current, unchanged, [200], [3000]),
+            (ready, link_changed, [200], [3000]),
+            (ready, reordered, [200], [3000]),
+            (unavailable, "", [403], [3000]),
+            (unavailable, "<main>Unexpected response</main>", [200], [3000]),
+        ):
+            statuses = iter(codes)
             await page.goto(url)
+            status = page.locator("#generation-retry").get_by_role("status")
+            button = page.get_by_role("button", name=action)
+            await expect(status).to_have_text(pending)
+            await expect(button).to_be_hidden()
+            disclosure = page.locator("#public-evidence summary")
+            await disclosure.focus()
+            await page.keyboard.press("Enter")
+            export = page.get_by_role("link", name=export_label)
+            await export.focus()
+            await expect(export).to_be_focused()
             await page.evaluate("""() => {
                 const original = window.setTimeout.bind(window);
                 window.retryDelays = [];
@@ -521,8 +653,40 @@ class WorkshopBrowserTests(TransactionTestCase):
             await page.add_script_tag(
                 path=settings.BASE_DIR / "website/static/website/generation-retry.js"
             )
-            await expect(page.locator("#public-evidence")).to_have_text(expected)
+            await expect(status).to_have_text(expected)
             self.assertEqual(await page.evaluate("window.retryDelays"), delays)
+            await expect(export).to_be_focused()
+            await expect(page.locator("#public-evidence details")).to_have_js_property("open", True)
+            await expect(page.get_by_text("Dice measures overlap.")).to_have_count(0)
+            first_article = page.get_by_role("link", name="First article")
+            await expect(first_article).to_have_attribute("href", "/article/1/")
+            if expected == ready:
+                await expect(page.get_by_text(fallback)).to_be_hidden()
+                await disclosure.focus()
+                await page.keyboard.press("Shift+Tab")
+                await expect(button).to_be_focused()
+                await page.keyboard.press("Enter")
+                await expect(page.locator("#public-evidence-heading")).to_be_focused()
+                await expect(status).to_have_count(0)
+                if reply == updated:
+                    await expect(page.get_by_role("heading", name="What is Dice?")).to_be_focused()
+                    await expect(page.get_by_text("Dice measures overlap.")).to_be_visible()
+                elif reply == link_changed:
+                    await expect(first_article).to_have_attribute("href", "/revised/")
+                else:
+                    await expect(page.locator("#public-evidence .roster a")).to_have_text(
+                        ["Second article", "First article"]
+                    )
+            else:
+                await expect(button).to_be_hidden()
+                if expected == current:
+                    await expect(page.locator("#public-evidence")).to_have_attribute(
+                        "data-generation-status", "no_selection"
+                    )
+                    await expect(page.get_by_text(fallback)).to_be_hidden()
+                else:
+                    await expect(page.get_by_text(fallback)).to_be_visible()
+            await expect(page.locator("#private")).to_have_js_property("open", True)
 
     async def check_mask_opacity(self, page):
         source = await page.evaluate("""() => {
@@ -711,6 +875,79 @@ class WorkshopBrowserTests(TransactionTestCase):
         dismiss = False
         await self.check_annotation_file_race(page, png)
         await self.check_single_box_removal(page, png)
+        async with await page.context.browser.new_context(
+            storage_state=await page.context.storage_state(), has_touch=True, locale="fr"
+        ) as touch_context:
+            touch_page = await touch_context.new_page()
+            await touch_page.goto(f"http://alpha.localhost:{port}/workshop/annotate/")
+            await self.check_box_corners(touch_page)
+
+    async def check_box_corners(self, page):
+        tool = page.locator("#annotation-tool")
+        canvas = page.locator("#annotation canvas")
+        status = page.locator("#annotation-corner-status")
+        cancel = page.locator("#annotation-cancel-box")
+        count = page.locator("#annotation-count")
+        boxes = page.locator("#annotation-boxes")
+        first = {"x": 20, "y": 17}
+        opposite = {"x": 52, "y": 38}
+
+        async def screen_point(pixel):
+            await canvas.scroll_into_view_if_needed()
+            bounds = await canvas.bounding_box()
+            # Chrome reports integer click positions. Pick a screen pixel inside the
+            # same image pixel even after the corner controls move the canvas.
+            return (
+                math.ceil(bounds["x"] + pixel["x"] * bounds["width"] / 192),
+                math.ceil(bounds["y"] + pixel["y"] * bounds["height"] / 128),
+            )
+
+        async def export_box():
+            async with page.expect_download() as downloading:
+                await boxes.click()
+            return Path(await (await downloading.value).path()).read_bytes()
+
+        page.on("dialog", lambda dialog: dialog.accept())
+        await page.locator("#annotation-sample").click()
+        await tool.select_option("box")
+        await page.mouse.move(*await screen_point(first))
+        await page.mouse.down()
+        await page.mouse.move(*await screen_point(opposite))
+        await page.mouse.up()
+        await expect(count).to_have_text("1")
+        dragged = await export_box()
+        await page.locator("#annotation-undo").click()
+
+        await tool.select_option("box-corners")
+        for action in (page.mouse.click, page.touchscreen.tap):
+            await action(*await screen_point(first))
+            await expect(count).to_have_text("0")
+            await expect(status).to_contain_text("coin opposé")
+            await expect(boxes).to_be_disabled()
+            await action(*await screen_point(opposite))
+            await expect(count).to_have_text("1")
+            self.assertEqual(await export_box(), dragged)
+            await page.locator("#annotation-undo").click()
+
+        # A partial box can be cancelled by touch, by Escape, or by changing image.
+        await canvas.tap(position=first)
+        await cancel.tap()
+        await expect(canvas).to_be_focused()
+        await canvas.tap(position=first)
+        await canvas.press("Escape")
+        await expect(cancel).to_be_disabled()
+        await canvas.click(position=first)
+        await page.locator("#annotation-sample").click()
+        await expect(count).to_have_text("0")
+        await expect(status).to_contain_text("premier coin")
+
+        # Finishing a pointer-started box with Space preserves a single image pixel.
+        await canvas.tap(position=first)
+        await canvas.press("Space")
+        await expect(count).to_have_text("1")
+        _, _, _, width, height = (await export_box()).split()
+        self.assertAlmostEqual(float(width), 1 / 192)
+        self.assertAlmostEqual(float(height), 1 / 128)
 
     async def check_single_box_removal(self, page, png):
         async def export(control):
@@ -962,6 +1199,7 @@ class WorkshopBrowserTests(TransactionTestCase):
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        await self.check_secondary_button_contrast(page)
         select = page.locator("#presenter-choice")
         self.assertEqual(await select.locator("option").count(), 8)
         for person in ("nora", "malik", "lin", "asha", "amara", "youssef", "salma"):
@@ -979,6 +1217,34 @@ class WorkshopBrowserTests(TransactionTestCase):
         await select.select_option("none")
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
+
+    async def check_secondary_button_contrast(self, page):
+        def luminance(rgb):
+            channels = [int(value) / 255 for value in re.findall(r"\d+", rgb)]
+            linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+            return sum(w * v for w, v in zip((0.2126, 0.7152, 0.0722), linear, strict=True))
+
+        def contrast(first, second):
+            darker, lighter = sorted((luminance(first), luminance(second)))
+            return (lighter + 0.05) / (darker + 0.05)
+
+        for selector in ("#presenter form button", ".topbar .language button"):
+            button = page.locator(selector)
+            await page.mouse.move(0, 0)
+            for state in ("rest", "hover"):
+                with self.subTest(selector=selector, state=state):
+                    if state == "hover":
+                        await button.hover()
+                    text, background, border = await button.evaluate("""button => {
+                        const style = getComputedStyle(button);
+                        let surface = button;
+                        while (getComputedStyle(surface).backgroundColor === "rgba(0, 0, 0, 0)") {
+                            surface = surface.parentElement;
+                        }
+                        return [style.color, getComputedStyle(surface).backgroundColor, style.borderTopColor];
+                    }""")
+                    self.assertGreaterEqual(contrast(text, background), 4.5)
+                    self.assertGreaterEqual(contrast(border, background), 3)
 
     async def check_keyboard_navigation(self, page, port):
         with override("fr"):
@@ -1024,6 +1290,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             await sync_to_async(workspace_search.store_document)(
                 base, f"Guide {i:02}", "Premier passage.\n\nDeuxième passage."
             )
+        await self.check_private_search_correction(page, port, base)
         inventory = f"http://alpha.localhost:{port}/modeles/bases/{base.pk}/"
         await page.goto(inventory)
         settings_panel = page.locator("details").filter(
@@ -1073,6 +1340,40 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(guide).to_have_count(0)
         await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
+
+    async def check_private_search_correction(self, page, port, base):
+        await page.goto(f"http://alpha.localhost:{port}/modeles/")
+        question = page.get_by_label("Question de recherche privée")
+        selected_base = page.get_by_label("Base de connaissances", exact=True)
+        search = page.get_by_role("button", name="Rechercher", exact=True)
+        response = httpx.Response(
+            200, json={}, request=httpx.Request("POST", "http://knowledge/recommend")
+        )
+        with patch(
+            "website.imaging_views.httpx.AsyncClient.post", return_value=response
+        ) as recommend:
+            await question.fill("Premier passage")
+            await search.press("Enter")
+            await expect(selected_base).to_be_focused()
+            await expect(selected_base).to_have_accessible_description(
+                re.compile("Sélectionnez une base")
+            )
+            await expect(question).to_have_value("")
+            await selected_base.select_option(str(base.pk))
+            await search.press("Enter")
+            await expect(question).to_be_focused()
+            await expect(question).to_have_accessible_description(
+                re.compile("Saisissez une question privée")
+            )
+            await expect(selected_base).to_have_value(str(base.pk))
+            recommend.assert_not_awaited()
+            await question.fill("Premier passage")
+            await search.press("Enter")
+            await expect(
+                page.get_by_role("heading", name=f"Réponse de {base.name}")
+            ).to_be_visible()
+            await expect(page.get_by_role("blockquote").first).to_contain_text("Premier passage")
+            recommend.assert_awaited_once()
 
     async def check_stalled_refresh(self, browser, authenticated_context, port):
         workshop = f"http://alpha.localhost:{port}/workshop/"

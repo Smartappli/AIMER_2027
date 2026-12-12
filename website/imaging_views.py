@@ -20,7 +20,7 @@ from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpRespon
 from django.shortcuts import aget_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -465,7 +465,7 @@ def read_input_profile(files):
 @sensitive_post_parameters("private_query", "q")
 async def evidence(request):
     answer, error = None, ""
-    profile_error = ""
+    field_errors = {}
     status = 200
     workspace_answer = None
     selected = None
@@ -499,17 +499,14 @@ async def evidence(request):
                 del params["profile"]
             base_id = params.pop("base", "")
             private_query = params.pop("private_query", "").strip()
+            structured_fields = ("goal", "format", "annotations", "audience")
             if inspect_only:
                 for key in ("q", "model", "public_query"):
                     params.pop(key, None)
             elif base_id or private_query:
-                if request.method != "POST" or not base_id or not 1 <= len(private_query) <= 160:
+                if request.method != "POST":
                     raise ValueError
-                params = {
-                    k: v
-                    for k, v in params.items()
-                    if k in {"goal", "format", "annotations", "audience"}
-                }
+                params = {k: v for k, v in params.items() if k in structured_fields}
             if base_id:
                 selected = UUID(base_id)
                 if all(base.pk != selected for base in bases):
@@ -518,9 +515,32 @@ async def evidence(request):
             if "data_status" in params:
                 raise ValueError
             validated = descriptors(params)
+            submitted = {k: validated[k] for k in structured_fields}
+            submitted["base"] = str(selected) if selected else ""
+            if not inspect_only and (selected or private_query):
+                if not selected:
+                    message = (
+                        _("Select a knowledge base, then re-enter your private question.")
+                        if bases
+                        else _(
+                            "You do not have access to a private knowledge base here. "
+                            "Submit the search again to use the public catalogue."
+                        )
+                    )
+                    raise ValidationError(message, code="base")
+                if not private_query:
+                    raise ValidationError(
+                        _("Enter a private question for the selected knowledge base."),
+                        code="private_query",
+                    )
+                if len(private_query) > 160:
+                    raise ValidationError(
+                        _(
+                            "Shorten your private question to 160 characters or fewer and enter it again."
+                        ),
+                        code="private_query",
+                    )
             if request.FILES or inspect_only:
-                submitted = {k: validated[k] for k in ("goal", "format", "annotations", "audience")}
-                submitted["base"] = str(selected) if selected else ""
                 if not request.FILES:
                     raise ValidationError(_("Choose an aggregate JSON profile to check."))
                 profile = read_input_profile(request.FILES)
@@ -531,7 +551,14 @@ async def evidence(request):
             if not inspect_only:
                 submitted = {**params, "base": str(selected) if selected else ""}
         except ValidationError as failure:
-            profile_error, status = failure.messages[0], 400
+            field = failure.code or "profile"
+            message = failure.messages[0]
+            if field in {"base", "private_query"} and "profile" in request.FILES:
+                message += " " + _("Select the profile file again to include it in the search.")
+            elif field == "profile" and selected and not inspect_only:
+                message += " " + _("Enter a private question for the selected knowledge base.")
+            field_errors[field] = message
+            status = 400
         except ValueError, RecursionError:
             error, status = _("Use research descriptors without personal identifiers."), 400
         if status == 200 and not inspect_only:
@@ -576,7 +603,7 @@ async def evidence(request):
             if answer and generation_pending(answer)
             else "",
             "error": error,
-            "profile_error": profile_error,
+            "field_errors": field_errors,
             "profile_limit": profile_summary.MAX_PROFILE_BYTES,
             "bases": bases,
             "workspace_answer": workspace_answer,
@@ -633,6 +660,9 @@ async def resume_generation(request):
                 return HttpResponse(status=202, headers={"Retry-After": "3"})
     except httpx.HTTPError, KeyError, TypeError, ValueError, RecursionError:
         return HttpResponse(status=503)
-    return await sync_to_async(render)(
-        request, "website/evidence_public.html", {"answer": answer, "submitted": params}
-    )
+    with override(params["lang"]):
+        response = await sync_to_async(render)(
+            request, "website/evidence_public.html", {"answer": answer, "submitted": params}
+        )
+    response["Content-Language"] = params["lang"]
+    return response

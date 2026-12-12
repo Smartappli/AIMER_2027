@@ -23,6 +23,23 @@ class HospitalTeamTests(HospitalFixtures):
     cardio: Client
     foreign: Client
 
+    def test_dashboard_and_team_forms_have_distinct_localized_titles(self):
+        owner = self.login(self.alice, self.alpha_domain.domain)
+        for language, dashboard, create, manage in (
+            ("fr", "Tableau de bord", "Créer une équipe", "Gérer l’équipe"),
+            ("en", "Dashboard", "Create a team", "Manage team"),
+        ):
+            for path, label in (
+                ("/", dashboard),
+                ("/equipes/ajouter/", create),
+                (f"/equipes/{self.radio.pk}/", f"{manage} · {self.radio.name}"),
+            ):
+                with self.subTest(path=path, language=language):
+                    page = owner.get(path, HTTP_ACCEPT_LANGUAGE=language)
+                    self.assertContains(
+                        page, f"<title>{label} · {self.alpha.name} · AIMER2027</title>"
+                    )
+
     def test_job_archive_stays_within_the_selected_team(self):
         hospital_job, team_job = ImagingJob.objects.bulk_create(
             [

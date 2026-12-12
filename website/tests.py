@@ -321,6 +321,25 @@ class TenantInterfaceTests(HospitalFixtures):
         self.assertFalse(self.member.tenants.filter(pk=self.alpha.pk).exists())
         self.assertTrue(self.member.tenants.filter(pk=self.beta.pk).exists())
 
+    def test_language_switch_after_rejected_membership_returns_to_the_form(self):
+        owner = self.login(self.alice, self.alpha_domain.domain)
+        members = (
+            User.objects.filter(tenants=self.alpha).order_by("pk").values_list("pk", flat=True)
+        )
+        members_before = list(members)
+        with self.captureOnCommitCallbacks(execute=True):
+            rejected = owner.post("/membres/ajouter/", {"email": "invalid-address"})
+            self.assertTrue(rejected.context["member_form"].has_error("email"))
+            next_url = rejected.context["language_next"]
+            self.assertEqual(next_url, "/#add-title")
+            self.assertContains(rejected, f'<input type="hidden" name="next" value="{next_url}">')
+            translated = owner.post("/language/", {"language": "en", "next": next_url}, follow=True)
+        self.assertEqual(translated.redirect_chain, [(next_url, 302)])
+        self.assertContains(translated, '<h2 id="add-title" tabindex="-1">Add a member</h2>')
+        self.assertEqual(members_before, list(members.all()))
+        self.assertFalse(self.alpha.invitations.exists())
+        self.assertEqual(len(mail.outbox), 0)
+
     def invite(self, owner, host, email):
         browser = self.login(owner, host)
         with self.captureOnCommitCallbacks(execute=True):
@@ -455,9 +474,16 @@ class TenantInterfaceTests(HospitalFixtures):
         email = "new-member@example.test"
         link = self.invite(self.alice, self.alpha_domain.domain, email)
         alpha = Browser(HTTP_HOST=self.alpha_domain.domain)
+        invitation = alpha.get(link)
+        for field in ("new_password1", "new_password2"):
+            help_id = f"id_{field}_helptext"
+            self.assertContains(invitation, f'aria-describedby="{help_id}"')
+            self.assertContains(invitation, f'id="{help_id}"', count=1)
         response = alpha.post(link, {"new_password1": TEST_PASSWORD, "new_password2": "mismatch"})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].has_error("new_password2", "password_mismatch"))
+        self.assertContains(response, 'id="id_new_password2_helptext"', count=1)
+        self.assertContains(response, 'id="id_new_password2_error"', count=1)
         self.assertFalse(User.objects.filter(email=email).exists())
         self.assertTrue(self.alpha.invitations.filter(email=email).exists())
 

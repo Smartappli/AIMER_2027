@@ -1,7 +1,7 @@
 {% load i18n evidence_i18n %}
 {% if card.reviewed %}
     <details>
-        <summary>{% translate "Study evidence" %} · {% translate card.title %}</summary>
+        <summary>{% translate "Study evidence" %} · {{ card.title|evidence_text }}</summary>
         <dl>
             {% for key, field in card.fields.items %}
                 <dt>{% if key == "annotations" %}{% translate "Annotations" %}{% elif key == "population" %}{% translate "Study population" %}{% elif key == "metrics" %}{% translate "Reported metrics" %}{% else %}{% translate "External validation" %}{% endif %}</dt>

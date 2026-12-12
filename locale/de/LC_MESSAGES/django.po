@@ -572,11 +572,11 @@ msgstr "Eine synthetische Zählung prüfen"
 msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 msgstr "Jeder ausgefüllte Kreis ist ein annotiertes Objekt. Das Kreuz gehört zum Hintergrund. Ein Rahmen kennzeichnet eine Erkennung beim gewählten Schwellenwert."
 
-msgid "Synthetic field and detection scores (%)"
-msgstr "Synthetisches Bildfeld und Erkennungswerte (%)"
+msgid "Synthetic field and detection scores"
+msgstr "Synthetisches Bildfeld und Erkennungswerte"
 
-msgid "Confidence threshold (%)"
-msgstr "Konfidenzschwelle (%)"
+msgid "Confidence threshold"
+msgstr "Konfidenzschwelle"
 
 msgid "Update detections"
 msgstr "Erkennungen aktualisieren"
@@ -1842,3 +1842,60 @@ msgstr "Fiktives Eingabeprofil herunterladen (JSON)"
 
 msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
 msgstr "Prüfen Sie das Profil vor der Eingabe von Suchtext. Ihre Auswahl bleibt bei der Prüfung erhalten, die Textfelder werden geleert."
+
+msgid "To search a private knowledge base, select it and enter a question of up to 160 characters."
+msgstr "Wählen Sie für die Suche in einer privaten Wissensdatenbank die Datenbank aus und geben Sie eine Frage mit höchstens 160 Zeichen ein."
+
+msgid "Select a knowledge base, then re-enter your private question."
+msgstr "Wählen Sie eine Wissensdatenbank aus und geben Sie Ihre private Frage erneut ein."
+
+msgid "Enter a private question for the selected knowledge base."
+msgstr "Geben Sie eine private Frage für die ausgewählte Wissensdatenbank ein."
+
+msgid "Shorten your private question to 160 characters or fewer and enter it again."
+msgstr "Kürzen Sie Ihre private Frage auf höchstens 160 Zeichen und geben Sie sie erneut ein."
+
+msgid "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+msgstr "Sie haben hier keinen Zugang zu einer privaten Wissensdatenbank. Starten Sie die Suche erneut, um den öffentlichen Katalog zu durchsuchen."
+
+msgid "Select the profile file again to include it in the search."
+msgstr "Wählen Sie die Profildatei erneut aus, um sie in die Suche einzubeziehen."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "Sie können die aktuellen Ergebnisse lesen, während die lokale Zusammenfassung erstellt wird."
+
+msgid "Updated results are available."
+msgstr "Die aktualisierten Ergebnisse sind verfügbar."
+
+msgid "Show updated results"
+msgstr "Aktualisierte Ergebnisse anzeigen"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Wiederholen Sie die Suche später, um zu prüfen, ob aktualisierte Ergebnisse vorliegen."
+
+msgid "The displayed results are up to date."
+msgstr "Die angezeigten Ergebnisse sind auf dem neuesten Stand."
+
+msgid "Box an object by clicking or tapping two corners"
+msgstr "Ein Objekt durch Klicken oder Tippen auf zwei Ecken einrahmen"
+
+msgid "Choose the first corner."
+msgstr "Wählen Sie die erste Ecke."
+
+msgid "Choose the opposite corner or cancel the box."
+msgstr "Wählen Sie die gegenüberliegende Ecke oder brechen Sie den Rahmen ab."
+
+msgid "Cancel this box"
+msgstr "Diesen Rahmen verwerfen"
+
+msgid "Annotated object"
+msgstr "Annotiertes Objekt"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Detected"
+msgstr "Erkannt"
+
+msgid "Not detected"
+msgstr "Nicht erkannt"

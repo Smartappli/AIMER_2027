@@ -3,6 +3,7 @@ import io
 import json
 from datetime import timedelta
 from gettext import GNUTranslations
+from html import escape
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -78,6 +79,39 @@ class LiteratureRenderingTests(SimpleTestCase):
 
 
 class StudyCellRenderingTests(SimpleTestCase):
+    def test_only_untranslated_study_text_uses_the_source_language_across_result_views(self):
+        title = 'Fallback title with <em>literal markup</em> & "quotes"'
+        finding = "A 40% result with <b>literal text</b>."
+        population = "30 training sections from larval Drosophila nervous tissue."
+        fields = {
+            "population": {"status": "reported", "value": population},
+            "metrics": {"status": "reported", "value": finding},
+            "annotations": {"status": "reported", "value": ""},
+        }
+        study = {"reviewed": True, "title": title, "fields": fields}
+        answer = {
+            "catalog_status": "ok",
+            "advice": {"candidates": [{"study": study, "focus": fields["metrics"]}]},
+            "metric_comparisons": [{"title": title}],
+        }
+        for language in ("fr", "nl", "de", "en"):
+            with self.subTest(language=language), override(language):
+                html = render_to_string("website/evidence_public.html", {"answer": answer})
+                for source, count in ((title, 3), (finding, 2)):
+                    self.assertEqual(html.count(escape(source)), count)
+                    self.assertEqual(
+                        html.count(f'<span lang="en">{escape(source)}</span>'),
+                        0 if language == "en" else count,
+                    )
+                translated = escape(gettext(population))
+                if language != "en":
+                    self.assertNotEqual(translated, population)
+                self.assertEqual(html.count(translated), 2)
+                self.assertNotIn(f'<span lang="en">{translated}</span>', html)
+                self.assertNotIn('<span lang="en"></span>', html)
+                self.assertNotIn("<em>literal markup</em>", html)
+                self.assertNotIn("<b>literal text</b>", html)
+
     def test_real_percentage_sentences_use_the_same_keys_in_gettext_and_the_portal(self):
         evidence = json.loads(
             (settings.BASE_DIR / "imaging/evidence/study-cards.json").read_text(encoding="utf-8")
@@ -306,9 +340,15 @@ class WorkshopTests(HospitalFixtures):
             factory.return_value.__aenter__.return_value = client
             page = self.owner.post("/modeles/", {"q": "scanner sites"})
             self.assertContains(page, 'id="generation-retry"')
+            self.assertContains(page, '<html lang="fr">')
+            self.owner.post("/language/", {"language": "en", "next": "/modeles/"})
+            self.assertContains(self.owner.get("/modeles/"), '<html lang="en">')
             final = self.owner.post(
                 "/modeles/synthese/", {"ticket": page.context["generation_ticket"]}
             )
+            self.assertEqual(final["Content-Language"], "fr")
+            self.assertContains(final, "Synthèse des PDF cités")
+            self.assertEqual(client.post.await_args_list[-1].kwargs["json"]["lang"], "fr")
             self.assertContains(final, summary_text)
             self.assertContains(final, quote)
             self.assertContains(final, f"/modeles/articles/{digest}.pdf?view=1#page=7")
@@ -716,7 +756,9 @@ class WorkshopTests(HospitalFixtures):
                 },
             }
             page = member.post("/modeles/", {"q": "What is Dice?"}, HTTP_ACCEPT_LANGUAGE="en")
-            self.assertContains(page, "<h2>What is Dice?</h2>", html=True)
+            self.assertContains(
+                page, '<h2 id="public-evidence-heading" tabindex="-1">What is Dice?</h2>', html=True
+            )
             self.assertContains(page, "Dice measures overlap.")
             self.assertContains(page, "https://doi.org/10.1186/s12880-015-0068-x")
             self.assertNotContains(page, "Models to compare")
@@ -978,11 +1020,18 @@ class WorkshopTests(HospitalFixtures):
             patch("website.imaging_views.httpx.AsyncClient") as http,
             patch("website.imaging_views.workspace_search.retrieve") as retrieve,
         ):
+            private_fields = {"base": str(base.pk), "private_query": "unsubmitted private draft"}
+            reminder = "Enter a private question for the selected knowledge base."
             for content, extra, message in (
                 (b"x" * 4097, {}, "Choose a profile no larger than 4096 bytes."),
                 (
+                    b"{}",
+                    {**private_fields, "intent": "inspect"},
+                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                ),
+                (
                     b'{"unknown":"draft value"}',
-                    {"base": str(base.pk), "private_query": "private question"},
+                    private_fields,
                     "Choose a valid version 1 or 2 aggregate JSON profile",
                 ),
             ):
@@ -993,6 +1042,10 @@ class WorkshopTests(HospitalFixtures):
                         HTTP_ACCEPT_LANGUAGE="en",
                     )
                     self.assertContains(response, message, status_code=400)
+                    self.assertEqual(
+                        reminder in response.context["field_errors"]["profile"],
+                        extra == private_fields,
+                    )
                     self.assertContains(
                         response,
                         'aria-describedby="profile-error profile-help" aria-invalid="true" autofocus',
@@ -1012,11 +1065,44 @@ class WorkshopTests(HospitalFixtures):
                         "draft question",
                         "draft keywords",
                         "draft value",
-                        "private question",
+                        "unsubmitted private draft",
                     ):
                         self.assertNotContains(response, text, status_code=400)
             http.assert_not_called()
             retrieve.assert_not_called()
+            client = http.return_value.__aenter__.return_value
+            client.post.return_value = httpx.Response(
+                200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+            )
+            retrieve.return_value = {}
+            sample = settings.BASE_DIR / "website/static/website/input-profile-example.json"
+            with sample.open("rb") as profile:
+                corrected = member.post(
+                    "/modeles/",
+                    {
+                        **response.context["submitted"],
+                        "private_query": "question after correction",
+                        "profile": profile,
+                    },
+                    HTTP_ACCEPT_LANGUAGE="en",
+                )
+            self.assertContains(corrected, "Training images")
+            self.assertFalse(corrected.context["field_errors"])
+            client.post.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={
+                    "goal": "classification",
+                    "format": "2d",
+                    "annotations": "none",
+                    "audience": "analyst",
+                    "lang": "en",
+                    "data_status": "missing",
+                },
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(
+                self.alpha, self.alice, base.pk, "question after correction"
+            )
 
     def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
         member = self.login(self.alice, self.alpha_domain.domain)
