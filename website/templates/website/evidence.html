@@ -34,12 +34,13 @@
                 </fieldset>
             {% endif %}
             <button type="submit">{% translate "Rechercher" %}</button>
-            <button type="submit" name="intent" value="inspect">{% translate "Check profile without searching" %}</button>
+            <button type="submit" name="intent" value="inspect" aria-describedby="inspect-help">{% translate "Check profile without searching" %}</button>
+            <small id="inspect-help">{% translate "Check the profile before entering search text. The check keeps your selections and clears text fields." %}</small>
         </form>
         <section aria-live="polite">
             {% if input_profile %}
                 <h2>{% translate "Input data profile" %}</h2>
-                {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. To use it in a search, select the file again and choose Search." %}</p>{% endif %}
+                {% if profile_inspected %}<p role="status">{% translate "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question." %}</p>{% endif %}
                 <p>{% if input_profile.version == 2 %}{% translate "Training images" %}{% else %}{% translate "Profiled images" %}{% endif %} · {{ input_profile.images }}. {% translate "Width × height in pixels" %} · {{ input_profile.dimensions.width.0 }}–{{ input_profile.dimensions.width.1 }} × {{ input_profile.dimensions.height.0 }}–{{ input_profile.dimensions.height.1 }}. {% translate "Planes per image" %} · {{ input_profile.dimensions.planes.0 }}–{{ input_profile.dimensions.planes.1 }}.</p>
                 <p>{% translate "Pixel masks" %} · {{ input_profile.annotations.masks }}. {% translate "One label per image" %} · {{ input_profile.annotations.image_labels }}. {% translate "Boxes or polygons per object" %} · {{ input_profile.annotations.instances }}.</p>
                 <p>{% translate "Annotation coverage for the selected task" %} · {% translate profile_coverage.annotation_label %} · {{ profile_coverage.annotated }} / {{ input_profile.images }}</p>

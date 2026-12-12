@@ -1825,8 +1825,8 @@ msgstr "Check profile without searching"
 msgid "Choose an aggregate JSON profile to check."
 msgstr "Choose an aggregate JSON profile to check."
 
-msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
-msgstr "Profile checked on this portal. To use it in a search, select the file again and choose Search."
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
 
 msgid "Profiled images"
 msgstr "Profiled images"
@@ -1839,3 +1839,6 @@ msgstr "Annotation coverage for the selected task"
 
 msgid "Download a fictional input profile (JSON)"
 msgstr "Download a fictional input profile (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Check the profile before entering search text. The check keeps your selections and clears text fields."

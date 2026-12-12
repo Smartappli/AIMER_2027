@@ -1825,8 +1825,8 @@ msgstr "Vérifier le profil sans rechercher"
 msgid "Choose an aggregate JSON profile to check."
 msgstr "Choisissez un profil JSON agrégé à vérifier."
 
-msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
-msgstr "Profil vérifié sur ce portail. Pour l’utiliser dans une recherche, sélectionnez à nouveau le fichier, puis choisissez Rechercher."
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profil vérifié sur ce portail. Pour rechercher, sélectionnez à nouveau le fichier et ressaisissez vos éventuels termes de recherche. Une base privée nécessite aussi une question privée."
 
 msgid "Profiled images"
 msgstr "Images analysées"
@@ -1839,3 +1839,6 @@ msgstr "Couverture des annotations pour la tâche choisie"
 
 msgid "Download a fictional input profile (JSON)"
 msgstr "Télécharger un exemple fictif de profil (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Vérifiez le profil avant de saisir votre recherche. La vérification conserve vos sélections et vide les champs de texte."

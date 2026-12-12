@@ -38,7 +38,7 @@ For a first run, choose **Download a fictional input profile (JSON)**. Attach th
 
 Coverage gives the number of images with the expected annotation out of all images profiled. For counting, it refers to images with instance annotations. For version 2 profiles, dimensions and coverage describe the training set. Mixed formats, misaligned segmentation masks and missing annotations can appear together.
 
-Choose **Check profile without searching** to read the report on the portal. This action runs no catalogue or private-library search. To search with the profile afterwards, select the file again and choose **Search**.
+Choose **Check profile without searching** before entering your search text. The portal displays the report and keeps your selections. To search afterwards, select the profile again and re-enter any keywords or model name. If a private knowledge base is selected, enter its private question and choose **Search**.
 
 The form accepts one aggregate JSON profile, version 1 or 2, up to 4,096 bytes. If the file is rejected, the message beside the file picker explains how to correct it. Valid structured choices stay selected while you replace the file.
 

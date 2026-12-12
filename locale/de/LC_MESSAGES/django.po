@@ -1825,8 +1825,8 @@ msgstr "Profil ohne Suche prüfen"
 msgid "Choose an aggregate JSON profile to check."
 msgstr "Wählen Sie ein aggregiertes JSON-Profil zur Prüfung aus."
 
-msgid "Profile checked on this portal. To use it in a search, select the file again and choose Search."
-msgstr "Profil in diesem Portal geprüft. Um es für eine Suche zu verwenden, wählen Sie die Datei erneut und anschließend Suchen."
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profil in diesem Portal geprüft. Für eine Suche wählen Sie die Datei erneut und geben etwaige Suchbegriffe noch einmal ein. Eine private Wissensbasis erfordert zusätzlich eine private Frage."
 
 msgid "Profiled images"
 msgstr "Analysierte Bilder"
@@ -1839,3 +1839,6 @@ msgstr "Annotationsabdeckung für die gewählte Aufgabe"
 
 msgid "Download a fictional input profile (JSON)"
 msgstr "Fiktives Eingabeprofil herunterladen (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Prüfen Sie das Profil vor der Eingabe von Suchtext. Ihre Auswahl bleibt bei der Prüfung erhalten, die Textfelder werden geleert."

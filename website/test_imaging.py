@@ -915,6 +915,9 @@ class WorkshopTests(HospitalFixtures):
                 HTTP_ACCEPT_LANGUAGE="en",
             )
             self.assertContains(response, "Profile checked on this portal.")
+            self.assertContains(
+                response, "A private knowledge base also requires a private question."
+            )
             self.assertEqual(response.context["input_profile"], report)
             self.assertEqual(response.context["submitted"]["base"], str(base.pk))
             self.assertNotContains(response, "unsubmitted")
@@ -929,6 +932,33 @@ class WorkshopTests(HospitalFixtures):
             )
             http.assert_not_called()
             retrieve.assert_not_called()
+
+        recommendation = httpx.Response(
+            200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+        )
+        with (
+            patch(
+                "website.imaging_views.httpx.AsyncClient.post", return_value=recommendation
+            ) as call,
+            patch("website.imaging_views.workspace_search.retrieve", return_value={}) as retrieve,
+        ):
+            search = member.post(
+                "/modeles/",
+                {
+                    "base": str(base.pk),
+                    "private_query": "re-entered question",
+                    "profile": SimpleUploadedFile("local.json", json.dumps(report).encode()),
+                },
+                HTTP_ACCEPT_LANGUAGE="en",
+            )
+            self.assertEqual(search.status_code, 200)
+            self.assertFalse(search.context["profile_inspected"])
+            call.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={"lang": "en", "annotations": "masks", "format": "2d", "data_status": "ready"},
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(self.alpha, self.alice, base.pk, "re-entered question")
 
     def test_profile_errors_identify_the_file_and_keep_only_validated_selections(self):
         member = self.login(self.alice, self.alpha_domain.domain)
