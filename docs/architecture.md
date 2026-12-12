@@ -170,6 +170,8 @@ The background watch hands publication IDs to the PDF retrieval worker through P
 
 ## Operations and verification
 
+In the central Compose deployment, schema migration waits for the database roles. The portal also waits for the PDF parser and private vector index to pass their health checks. The object gateway can start once migration completes. [Compose service dependencies](../compose.yaml)
+
 The main Compose file includes the knowledge stack. The `migrate` job prepares schemas before the portal starts. The five long-running knowledge services use `unless-stopped`. The `vocabulary` profile runs the one-shot Athena import, and the `tracking` profile supplies an optional MLflow server. Back up the portal database, encrypted RustFS objects and key registry under the institutional recovery policy. For scientific search, back up PostgreSQL and the corresponding Qdrant collection together. The Neo4j projection can be rebuilt from the published catalogue and vocabulary. [Operational runbook](exploitation.md) · [Knowledge recovery](knowledge.md#neo4j-projection-and-recovery)
 
 CI checks tenant isolation, image processing, model quarantine and cross-hospital training on synthetic data. Coverage is measured for lines and branches. The imaging workflow retains benchmark results by commit, including a paired augmentation experiment and a case-level classifier occlusion map. [Imaging benchmarks](benchmark.md) · [Verification and deployment status](verification.md) · [Coverage gates](../CONTRIBUTING.md#coverage) · [Security review](security-review.md) · [EU research governance](governance.md)

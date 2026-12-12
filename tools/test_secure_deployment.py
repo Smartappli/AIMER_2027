@@ -62,6 +62,21 @@ class SecureDeploymentTests(unittest.TestCase):
                 return json.loads(result.stdout)["services"]
 
             central = rendered(ROOT / "compose.yaml", DEPLOY / "secure-coordinator.yaml")
+            migrations = central["migrate"]["depends_on"]
+            self.assertEqual(
+                migrations["portal-db-roles"]["condition"], "service_completed_successfully"
+            )
+            for consumer in ("portal", "object-gateway"):
+                self.assertEqual(
+                    central[consumer]["depends_on"]["migrate"]["condition"],
+                    "service_completed_successfully",
+                )
+            for service in ("pdf-parser", "workspace-qdrant"):
+                self.assertNotIn(service, migrations)
+                self.assertNotIn(service, central["object-gateway"]["depends_on"])
+                self.assertEqual(
+                    central["portal"]["depends_on"][service]["condition"], "service_healthy"
+                )
             self.assertEqual(
                 central["portal"]["environment"]["WORKSPACE_QDRANT_API_KEY"], "test-private"
             )
