@@ -140,7 +140,9 @@ When RAG cannot match the target to a reviewed study population, the ranker rece
 
 After a cold start, keep the catalogue page open if it shows `warming`. The portal sends `Prefer: respond-async`. With preloading enabled it waits up to one second for ranking, displays the available bibliography and polls the same public-evidence job. The signed continuation at `/modeles/synthese/` is bound to the user and tenant. It refreshes the public answer while preserving private KB results. Repeat the search if the ticket expires after 300 seconds.
 
-The 40-second ranking budget applies to each synchronous API call. Background inference has a 90-second limit. Total time to synthesis also includes model loading. If Ollama restarts during the readiness check, the service retries after three seconds, up to twice. A third consecutive failure reports `unavailable`. [Installation, diagnostics and the cold-start test](hospital-installation.md#local-inference)
+The 40-second ranking budget applies to each synchronous API call. Background catalogue ranking has a 90-second limit. Total time to synthesis also includes model loading. If Ollama restarts during the readiness check, the service retries after three seconds, up to twice. A third consecutive failure reports `unavailable`. [Installation, diagnostics and the cold-start test](hospital-installation.md#local-inference)
+
+A synchronous `POST /recommend` with PDF evidence can return the synthesis in its first response even when the model starts cold. After retrieval, the service allows up to 240 seconds to load the model, write the answer and check each claim against its cited passage.
 
 ## Verify a running search
 
@@ -154,7 +156,7 @@ query = {
     "goal": "segmentation", "format": "2d", "annotations": "masks", "audience": "researcher",
     "lang": "en", "public_query": "polyp segmentation colonoscopy",
 }
-response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=45)
+response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=httpx.Timeout(300, connect=5))
 response.raise_for_status()
 answer = response.json()
 print({key: answer[key] for key in ("catalog_status", "vector_status", "graph_status", "generation_status")})
