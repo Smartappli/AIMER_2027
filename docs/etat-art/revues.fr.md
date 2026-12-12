@@ -11,7 +11,7 @@ Ces deux voies relèvent de l’accès ouvert diamant. Aucune dispense de frais 
 
 ## JMLR pour le logiciel
 
-Le fil conducteur proposé est une question qu’un autre laboratoire pourrait poser après un tour fédéré. Quels sites ont contribué au modèle et quels éléments permettent de comprendre la décision de le diffuser ? Une figure du trajet d’une mise à jour, les commandes qui reproduisent un exemple minimal et une comparaison ciblée avec un outil existant serviront mieux ce propos qu’un inventaire des écrans. La question a un point d’appui dans l’implémentation et dans les scénarios de test du dépôt. [Études](../../website/studies.py) · [Tests de diffusion](../../website/test_release.py)
+Le [manuscrit rédigé pour MLOSS](manuscript.md) suit une difficulté qu’un laboratoire rencontre en vérifiant une moyenne fédérée. Une forte différence avec la moyenne attendue vient-elle du calcul chiffré ou simplement des poids approuvés pour les trois hôpitaux ? Le texte décrit les rôles qui peuvent accéder aux modèles candidats, les références de calcul, les résultats sur 27 tours et la commande qui permet de dimensionner un fichier chiffré. Le logiciel et les données de l’expérience sont accessibles par des liens de révision immuables. [Expérience reproductible](experience/README.md)
 
 Trois précédents éditoriaux permettent de préciser ce que l’article devra apporter.
 
@@ -32,3 +32,5 @@ Le dépôt se prépare en PDF avec le modèle LaTeX de TMLR. Le manuscrit et ses
 ## Originalité et responsabilité des auteurs
 
 Le projet de manuscrit a bénéficié d’une assistance par modèle de langage pour la recherche documentaire et la rédaction. Avant signature, les coauteurs devront vérifier les attributions, contrôler les chiffres contre les artefacts correspondants et consigner leur contribution effective. Pour vérifier l’originalité d’un passage, on peut le comparer au texte de la source, citer les emprunts littéraux et attribuer les idées reformulées. Un score de détection automatique constitue une preuve fragile de la provenance d’un texte. Liang et al. ont notamment observé des faux positifs sur un corpus d’écrits en anglais d’auteurs non anglophones. [Politique de JMLR sur le plagiat](https://www.jmlr.org/author-info.html) · [Liang et al., *Patterns*, 2023](https://doi.org/10.1016/j.patter.2023.100779)
+
+Un contrôle local a comparé le texte du manuscrit, du résumé à la disponibilité du code, aux pages en ligne des sept travaux cités (éditeurs, actes ou version d’auteur). Après normalisation Unicode et de la casse, aucun groupe identique de neuf mots consécutifs n’a été relevé. Ce contrôle porte sur les pages accessibles consultées et sur la reprise littérale. Il ne couvre ni l’ensemble des textes publiés ni les emprunts d’idées. La vérification des attributions par les signataires reste nécessaire.

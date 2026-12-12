@@ -13,6 +13,8 @@
 
 ## Préparer une étude
 
+- [État de l’art, plan d’amélioration et projet d’article](../etat-art/README.md). Découvrez ce qui a été mesuré dans l’atelier et le protocole proposé pour une évaluation indépendante.
+
 - [Plan fonctionnel du catalogue et de l’éditeur](../plans/parcours-fonctionnels.fr.md). Retrouvez les critères de comparaison des résultats publiés et de reprise des annotations.
 - [Trouver un modèle dans la littérature](knowledge.md). Vérifiez citations, populations étudiées, bases privées et comparaisons à l’aveugle.
 - [Lire les tableaux et les pages numérisées](pdf-extraction.md). Retrouvez la page, la ligne et la colonne d’une mesure publiée.
