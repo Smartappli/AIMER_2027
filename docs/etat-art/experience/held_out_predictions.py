@@ -94,21 +94,26 @@ def state_digest(path):
     return digest.hexdigest()
 
 
-def fit_candidates(root, groups, examples):
-    torch.manual_seed(SEEDS["parent"])
+def fit_candidates(root, groups, examples, *, seeds=SEEDS, local_directory=None):
+    torch.manual_seed(seeds["parent"])
     model = network()
     paths = {}
-    for group in SEEDS:
+    for group in seeds:
         ids = groups[group]
         images, targets = zip(*(examples[uid] for uid in ids), strict=True)
         dataset = TensorDataset(torch.stack(images), torch.stack(targets).unsqueeze(1).float())
         if group != "parent":
             model.load_state_dict(load_file(paths["parent"]), strict=True)
-            torch.manual_seed(SEEDS[group])
+            torch.manual_seed(seeds[group])
         print(f"Fitting {group} on {len(ids)} images", flush=True)
         train(model, dataset, 2 if group == "parent" else 1, lambda *_: None)
         state = model.state_dict()
         if group != "parent":
+            if local_directory is not None:
+                # Local inference uses the site's trained normalization buffers.
+                save_model_state(
+                    state, local_directory / f"{group}.safetensors", "resnet18", "unet", len(ids)
+                )
             # The protected workshop round transfers trainable tensors with frozen parent buffers.
             state = load_file(paths["parent"])
             state.update(dict(model.named_parameters()))
