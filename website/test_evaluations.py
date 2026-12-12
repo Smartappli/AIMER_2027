@@ -300,7 +300,7 @@ class BlindEvaluationTests(HospitalFixtures):
 
     def test_catalogue_rejects_personal_input_before_internal_http_and_requires_csrf(self):
         browser = self.login(self.alice, self.alpha_domain.domain)
-        with patch("website.imaging_views.httpx.AsyncClient") as knowledge:
+        with patch("website.catalogue_client.AsyncClient") as knowledge:
             for method in (browser.post, browser.get):
                 rejected = method(
                     "/modeles/",

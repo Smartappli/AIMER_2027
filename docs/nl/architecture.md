@@ -77,7 +77,7 @@ Het portaal en de objectgateway verzegelen elk geüpload beeld, masker, telrappo
 
 De gateway controleert ook het tijdelijke toegangsbewijs voor het object en de HTTP-methode van de aanvrager. Die controle staat los van de verificatie van de opgeslagen envelop. Tijdens de verwerking zijn de inhoud en de werksleutels tijdelijk in leesbare vorm beschikbaar. Beveilig daarom bij een productie-installatie ook uploadbuffers, tijdelijke volumes en netwerktransport. [Gateway configuratie en implementatie](medical-records.md#trust-and-access)
 
-**Sleutelrotatie en herstel.** Nieuwe dossiers gebruiken de actieve sleutelversie. Met een buiten gebruik gestelde versie kunnen bestaande dossiers worden geopend om ze opnieuw te verzegelen. Een ingetrokken versie wordt ook voor oude back-ups geweigerd. AWS KMS voert private decapsulatie en ondertekening uit. De vastgelegde liboqs-versie verzorgt de publieke encapsulatie en handtekeningcontrole. De instelling beheert KMS-rechten, back-ups en bewaartermijnen. Voor herstel hebt u het bijbehorende register en de juiste private sleutelversie nodig. Beveilig ook PostgreSQL-metadata, transport, back-ups en werkvolumes. Integratietests met een test-KMS toetsen onder meer ontsleuteling, manipulatie, verwisseling van tenants, sleutelrotatie, intrekking en herstel. [Terughalen runbook](medical-records.md) · [Integratietests](../../website/test_medical_storage.py)
+**Sleutelrotatie en herstel.** Nieuwe dossiers gebruiken de actieve sleutelversie. Met een buiten gebruik gestelde versie kunnen bestaande dossiers worden geopend om ze opnieuw te verzegelen. Een ingetrokken versie wordt ook voor oude back-ups geweigerd. AWS KMS voert private decapsulatie en ondertekening uit. Het portaal gebruikt de publieke sleutels uit `cryptography` voor ML-KEM-encapsulatie en ML-DSA-handtekeningcontrole. De instelling beheert KMS-rechten, back-ups en bewaartermijnen. Voor herstel hebt u het bijbehorende register en de juiste private sleutelversie nodig. Beveilig ook PostgreSQL-metadata, transport, back-ups en werkvolumes. Integratietests met een test-KMS toetsen onder meer ontsleuteling, manipulatie, verwisseling van tenants, sleutelrotatie, intrekking en herstel. [Terughalen runbook](medical-records.md) · [Integratietests](../../website/test_medical_storage.py)
 
 <a id="tenants-and-authority"></a>
 
@@ -187,6 +187,8 @@ De achtergrondmonitor geeft publicatie-ID’s via PostgreSQL door aan de worker 
 <a id="operations-and-verification"></a>
 
 ## Beheer en verificatie
+
+In de centrale Compose-installatie wacht de schemamigratie tot de databankrollen zijn aangemaakt. Het portaal wacht ook tot de PDF-parser en de private vectorindex gereed zijn. De objectgateway kan starten zodra de migratie is voltooid. [Serviceafhankelijkheden in Compose](../../compose.yaml)
 
 Het hoofdbestand van Compose bevat ook de kennisdiensten. De taak `migrate` bereidt de schema’s voor voordat het portaal start. De vijf doorlopende kennisdiensten gebruiken `unless-stopped`. Het profiel `vocabulary` voert een eenmalige Athena-import uit. `tracking` start een optionele MLflow-server. Maak volgens het instellingsbeleid back-ups van de portaaldatabase, de versleutelde RustFS-objecten en het sleutelregister. Bewaar voor wetenschappelijke zoekopdrachten de PostgreSQL-database en de bijbehorende Qdrant-collectie samen. De Neo4j-projectie kan worden herbouwd uit de gepubliceerde catalogus en terminologie. [Operationeel runbook](exploitation.md) · [Knowledge recovery](knowledge.md#neo4j-projection-and-recovery)
 

@@ -26,7 +26,11 @@
     <form id="settings" class="panel" hidden>
       <h2 tabindex="-1" id="form-title"></h2>
       <div class="fields">
-        <label class="wide"><span id="dir-label"></span><span class="path"><input required name="directory" id="directory"><button type="button" class="secondary picker" data-field="directory" data-i="browse"></button></span><small id="dir-help"></small></label>
+        <div class="wide path-field">
+          <label for="directory" id="dir-label"></label>
+          <div class="path"><input required name="directory" id="directory" aria-describedby="dir-help"><button type="button" id="browse-directory" class="secondary picker" data-field="directory" data-i="browse" aria-labelledby="browse-directory dir-label"></button></div>
+          <small id="dir-help"></small>
+        </div>
         <label data-for="standalone"><span data-i="name"></span><input name="name" maxlength="100" placeholder="Hôpital du Nord" required></label>
         <label data-for="standalone node"><span data-i="slug"></span><input name="site" placeholder="north-hospital" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="50" required><small data-i="slugHelp"></small></label>
         <label class="wide" data-for="standalone"><span data-i="domain"></span><input name="domain" placeholder="research.hospital.example" required><small data-i="domainHelp"></small></label>
@@ -37,8 +41,14 @@
       </div>
       <details data-for="standalone node"><summary data-i="advanced"></summary><div class="fields">
         <label><span data-i="nodeId"></span><input name="node_id" placeholder="scanner-01" maxlength="48"></label>
-        <label class="wide"><span data-i="data"></span><span class="path"><input id="data_dir" name="data_dir"><button type="button" class="secondary picker" data-field="data_dir" data-i="browse"></button></span></label>
-        <label class="wide"><span data-i="ca"></span><span class="path"><input id="ca_file" name="ca_file"><button type="button" class="secondary picker" data-field="ca_file" data-i="browse"></button></span></label>
+        <div class="wide path-field">
+          <label for="data_dir" id="data-label" data-i="data"></label>
+          <div class="path"><input id="data_dir" name="data_dir"><button type="button" id="browse-data" class="secondary picker" data-field="data_dir" data-i="browse" aria-labelledby="browse-data data-label"></button></div>
+        </div>
+        <div class="wide path-field">
+          <label for="ca_file" id="ca-label" data-i="ca"></label>
+          <div class="path"><input id="ca_file" name="ca_file"><button type="button" id="browse-ca" class="secondary picker" data-field="ca_file" data-i="browse" aria-labelledby="browse-ca ca-label"></button></div>
+        </div>
         <label data-for="standalone"><span data-i="port"></span><input type="number" name="port" min="1" max="65535" value="8000" required></label>
         <label data-for="standalone"><span data-i="gatewayPort"></span><input type="number" name="gateway_port" min="1" max="65535" value="8002" required></label>
       </div></details>

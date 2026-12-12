@@ -1,0 +1,50 @@
+name: Archive recovery study
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/archive-recovery.yml
+      - tools/run_archive_study.sh
+      - tools/archive_*.py
+      - tools/test_archive_*.py
+      - tools/fixtures/medical_kms.py
+      - tools/fixtures/archive_required_records.txt
+      - website/envelope.py
+      - website/record_keys.py
+      - website/medical_storage.py
+      - website/management/commands/seal_medical_record.py
+      - Dockerfile
+      - pyproject.toml
+      - uv.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive-recovery:
+    name: Reproduce the paired archive recovery study
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the reader and study tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: study
+          persist-credentials: false
+      - name: Check out the historical archive writer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: historical
+          ref: 1e3aca3e07d3e455aa513328e3d84ad28bd88024
+          persist-credentials: false
+      - name: Test the planner and run five paired measurements with each set of requirements
+        run: bash study/tools/run_archive_study.sh historical "$RUNNER_TEMP/archive-study"
+      - name: Publish the synthetic corpus, measurements and analysis
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-recovery-study
+          path: ${{ runner.temp }}/archive-study/
+          retention-days: 90
+          if-no-files-found: error
+          compression-level: 0

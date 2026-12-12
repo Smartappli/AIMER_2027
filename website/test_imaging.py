@@ -3,6 +3,7 @@ import io
 import json
 from datetime import timedelta
 from gettext import GNUTranslations
+from html import escape
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -10,6 +11,7 @@ import httpx
 from asgiref.sync import async_to_sync
 from botocore.exceptions import ClientError
 from django.conf import settings
+from django.core import signing
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.template.loader import render_to_string
@@ -78,6 +80,39 @@ class LiteratureRenderingTests(SimpleTestCase):
 
 
 class StudyCellRenderingTests(SimpleTestCase):
+    def test_only_untranslated_study_text_uses_the_source_language_across_result_views(self):
+        title = 'Fallback title with <em>literal markup</em> & "quotes"'
+        finding = "A 40% result with <b>literal text</b>."
+        population = "30 training sections from larval Drosophila nervous tissue."
+        fields = {
+            "population": {"status": "reported", "value": population},
+            "metrics": {"status": "reported", "value": finding},
+            "annotations": {"status": "reported", "value": ""},
+        }
+        study = {"reviewed": True, "title": title, "fields": fields}
+        answer = {
+            "catalog_status": "ok",
+            "advice": {"candidates": [{"study": study, "focus": fields["metrics"]}]},
+            "metric_comparisons": [{"title": title}],
+        }
+        for language in ("fr", "nl", "de", "en"):
+            with self.subTest(language=language), override(language):
+                html = render_to_string("website/evidence_public.html", {"answer": answer})
+                for source, count in ((title, 3), (finding, 2)):
+                    self.assertEqual(html.count(escape(source)), count)
+                    self.assertEqual(
+                        html.count(f'<span lang="en">{escape(source)}</span>'),
+                        0 if language == "en" else count,
+                    )
+                translated = escape(gettext(population))
+                if language != "en":
+                    self.assertNotEqual(translated, population)
+                self.assertEqual(html.count(translated), 2)
+                self.assertNotIn(f'<span lang="en">{translated}</span>', html)
+                self.assertNotIn('<span lang="en"></span>', html)
+                self.assertNotIn("<em>literal markup</em>", html)
+                self.assertNotIn("<b>literal text</b>", html)
+
     def test_real_percentage_sentences_use_the_same_keys_in_gettext_and_the_portal(self):
         evidence = json.loads(
             (settings.BASE_DIR / "imaging/evidence/study-cards.json").read_text(encoding="utf-8")
@@ -222,7 +257,7 @@ class WorkshopTests(HospitalFixtures):
                 "matches": [],
             },
         )
-        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+        with patch("website.catalogue_client.AsyncClient") as factory:
             client = AsyncMock()
             client.post.return_value = response
             factory.return_value.__aenter__.return_value = client
@@ -277,6 +312,44 @@ class WorkshopTests(HospitalFixtures):
             self.assertTrue(journal.filter(status=403).exists())
             self.assertTrue(journal.filter(status=200).exists())
 
+    def test_private_and_pre_upgrade_tickets_resume_with_local_literature(self):
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="Research notes"
+        )
+        endpoint = httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+        with (
+            patch("website.catalogue_client.AsyncClient") as factory,
+            patch("website.imaging_views.workspace_search.retrieve", return_value={}),
+        ):
+            client = factory.return_value.__aenter__.return_value
+            client.post.return_value = httpx.Response(
+                200, json={"generation_status": "warming"}, request=endpoint
+            )
+            page = self.owner.post(
+                "/modeles/",
+                {
+                    "base": str(base.pk),
+                    "private_query": "scanner sites",
+                    "literature_scope": "public",
+                },
+            )
+            self.assertContains(page, 'id="generation-retry"')
+            local = {"lang": "fr", "literature_scope": "local"}
+            self.assertEqual(client.post.await_args.kwargs["json"], local)
+            legacy = signing.dumps(
+                [str(self.alpha.pk), str(self.alice.pk), {"lang": "fr"}], salt="research-generation"
+            )
+            client.get.return_value = httpx.Response(
+                200, json={"status": "ready"}, request=endpoint
+            )
+            client.post.return_value = httpx.Response(
+                200, json={"generation_status": "no_selection"}, request=endpoint
+            )
+            for ticket in (page.context["generation_ticket"], legacy):
+                resumed = self.owner.post("/modeles/synthese/", {"ticket": ticket})
+                self.assertEqual(resumed.status_code, 200)
+                self.assertEqual(client.post.await_args.kwargs["json"], local)
+
     def test_portal_polls_for_pdf_synthesis_after_catalogue_ranking_finishes(self):
         digest = "f" * 64
         quote = "The two sites used different scanners."
@@ -291,7 +364,7 @@ class WorkshopTests(HospitalFixtures):
         catalogue = {"route": "rag", "catalog_status": "ok", "generation_status": "no_selection"}
         statement = {"text": summary_text, "citations": [citation]}
         endpoint = httpx.Request("POST", "http://knowledge/recommend")
-        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+        with patch("website.catalogue_client.AsyncClient") as factory:
             client = AsyncMock()
             client.get.return_value = httpx.Response(
                 200, request=endpoint, json={"status": "ready"}
@@ -306,9 +379,15 @@ class WorkshopTests(HospitalFixtures):
             factory.return_value.__aenter__.return_value = client
             page = self.owner.post("/modeles/", {"q": "scanner sites"})
             self.assertContains(page, 'id="generation-retry"')
+            self.assertContains(page, '<html lang="fr">')
+            self.owner.post("/language/", {"language": "en", "next": "/modeles/"})
+            self.assertContains(self.owner.get("/modeles/"), '<html lang="en">')
             final = self.owner.post(
                 "/modeles/synthese/", {"ticket": page.context["generation_ticket"]}
             )
+            self.assertEqual(final["Content-Language"], "fr")
+            self.assertContains(final, "Synthèse des PDF cités")
+            self.assertEqual(client.post.await_args_list[-1].kwargs["json"]["lang"], "fr")
             self.assertContains(final, summary_text)
             self.assertContains(final, quote)
             self.assertContains(final, f"/modeles/articles/{digest}.pdf?view=1#page=7")
@@ -329,7 +408,7 @@ class WorkshopTests(HospitalFixtures):
             "guide": {"title": "Methods guide", "passages": [{"text": "Dice measures overlap."}]},
         }
         upstream = httpx.Request("POST", "http://knowledge/recommend")
-        with patch("website.imaging_views.httpx.AsyncClient") as factory:
+        with patch("website.catalogue_client.AsyncClient") as factory:
             client = AsyncMock()
             client.get.return_value = httpx.Response(
                 200, request=upstream, json={"status": "ready"}
@@ -627,7 +706,7 @@ class WorkshopTests(HospitalFixtures):
             )
             self.assertEqual(response.status_code, 400)
         self.assertContains(member.get("/modeles/"), "Catalogue")
-        with patch("website.imaging_views.httpx.AsyncClient") as client:
+        with patch("website.catalogue_client.AsyncClient") as client:
             response = MagicMock()
             response.json.return_value = {
                 "guidance": "Test evidence",
@@ -716,7 +795,9 @@ class WorkshopTests(HospitalFixtures):
                 },
             }
             page = member.post("/modeles/", {"q": "What is Dice?"}, HTTP_ACCEPT_LANGUAGE="en")
-            self.assertContains(page, "<h2>What is Dice?</h2>", html=True)
+            self.assertContains(
+                page, '<h2 id="public-evidence-heading" tabindex="-1">What is Dice?</h2>', html=True
+            )
             self.assertContains(page, "Dice measures overlap.")
             self.assertContains(page, "https://doi.org/10.1186/s12880-015-0068-x")
             self.assertNotContains(page, "Models to compare")
@@ -730,12 +811,60 @@ class WorkshopTests(HospitalFixtures):
             (httpx.Response(503, request=req), 503),
             (httpx.Response(200, content=b"invalid JSON", request=req), 502),
             (httpx.Response(200, json=[], request=req), 502),
+            (httpx.Response(200, json={"pdf_synthesis": None}, request=req), 502),
+            (httpx.Response(200, json={"cag_status": []}, request=req), 502),
+            (httpx.Response(200, json={"pdf_synthesis": {"status": []}}, request=req), 502),
         ):
-            with self.subTest(reply=reply), patch("website.imaging_views.httpx.AsyncClient") as api:
+            with self.subTest(reply=reply), patch("website.catalogue_client.AsyncClient") as api:
                 api.return_value.__aenter__.return_value.post = AsyncMock(return_value=reply)
                 self.assertContains(
                     self.owner.get("/modeles/?goal=count"), "indisponible", status_code=status
                 )
+
+    def test_catalogue_http_contract_during_continuation(self):
+        requests = []
+        state = {"status": "ready"}
+        recommendation: dict = {"pdf_synthesis": {"status": "warming"}}
+
+        def respond(request):
+            requests.append((request.method, request.url.path))
+            if request.url.path == "/generation/status":
+                self.assertEqual(request.extensions["timeout"]["read"], 3)
+                return httpx.Response(200, json=state)
+            self.assertEqual(request.extensions["timeout"]["read"], 45)
+            self.assertEqual(request.headers["Prefer"], "respond-async")
+            self.assertEqual(json.loads(request.content), {"goal": "count", "lang": "fr"})
+            return httpx.Response(200, json=recommendation)
+
+        real = httpx.AsyncClient
+        with patch(
+            "website.catalogue_client.AsyncClient",
+            side_effect=lambda **kw: real(transport=httpx.MockTransport(respond), **kw),
+        ):
+            first = self.owner.get("/modeles/?goal=count")
+            self.assertContains(first, 'id="generation-retry"')
+            ticket = {"ticket": first.context["generation_ticket"]}
+            url = "/modeles/synthese/"
+            state["status"] = "warming"
+            waiting = self.owner.post(url, ticket)
+            self.assertEqual(waiting.status_code, 202)
+            self.assertEqual(waiting["Retry-After"], "3")
+            self.assertEqual(requests, [("POST", "/recommend"), ("GET", "/generation/status")])
+            state["status"] = "unavailable"
+            self.assertEqual(self.owner.post(url, ticket).status_code, 503)
+            state["status"] = "ready"
+            for recommendation in (
+                {},
+                {"generation_status": None},
+                {"generation_status": "applied", "pdf_synthesis": []},
+            ):
+                with self.subTest(recommendation=recommendation):
+                    self.assertEqual(self.owner.post(url, ticket).status_code, 503)
+                    self.assertEqual(
+                        requests[-2:], [("GET", "/generation/status"), ("POST", "/recommend")]
+                    )
+            recommendation = {"generation_status": "applied"}
+            self.assertContains(self.owner.post(url, ticket), 'data-generation-status="applied"')
 
     def test_catalogue_accepts_a_multipart_form_with_no_profile_selected(self):
         body = (
@@ -743,7 +872,7 @@ class WorkshopTests(HospitalFixtures):
             '--form\r\nContent-Disposition: form-data; name="profile"; filename=""\r\n'
             'Content-Type: application/octet-stream\r\n\r\n\r\n--form--\r\n'
         ).encode()
-        with patch("website.imaging_views.httpx.AsyncClient") as api:
+        with patch("website.catalogue_client.AsyncClient") as api:
             post = AsyncMock(
                 return_value=httpx.Response(
                     200,
@@ -813,9 +942,13 @@ class WorkshopTests(HospitalFixtures):
             return httpx.Response(200, content=pdf)
 
         real = httpx.AsyncClient
-        with patch(
-            "website.imaging_views.httpx.AsyncClient",
-            side_effect=lambda **kwargs: real(transport=httpx.MockTransport(responder), **kwargs),
+
+        def client(**kwargs):
+            return real(transport=httpx.MockTransport(responder), **kwargs)
+
+        with (
+            patch("website.catalogue_client.AsyncClient", side_effect=client),
+            patch("website.imaging_views.httpx.AsyncClient", side_effect=client),
         ):
             path = f"/modeles/articles/{digest}.pdf"
             upload = SimpleUploadedFile("summary.json", json.dumps(report).encode())
@@ -904,7 +1037,7 @@ class WorkshopTests(HospitalFixtures):
             "intent": "inspect",
         }
         with (
-            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.catalogue_client.AsyncClient") as http,
             patch("website.imaging_views.workspace_search.retrieve") as retrieve,
         ):
             response = member.post(
@@ -938,9 +1071,7 @@ class WorkshopTests(HospitalFixtures):
             200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
         )
         with (
-            patch(
-                "website.imaging_views.httpx.AsyncClient.post", return_value=recommendation
-            ) as call,
+            patch("website.catalogue_client.AsyncClient.post", return_value=recommendation) as call,
             patch("website.imaging_views.workspace_search.retrieve", return_value={}) as retrieve,
         ):
             search = member.post(
@@ -956,7 +1087,13 @@ class WorkshopTests(HospitalFixtures):
             self.assertFalse(search.context["profile_inspected"])
             call.assert_awaited_once_with(
                 f"{settings.KNOWLEDGE_URL}/recommend",
-                json={"lang": "en", "annotations": "masks", "format": "2d", "data_status": "ready"},
+                json={
+                    "lang": "en",
+                    "annotations": "masks",
+                    "format": "2d",
+                    "data_status": "ready",
+                    "literature_scope": "local",
+                },
                 headers={"Prefer": "respond-async"},
             )
             retrieve.assert_called_once_with(self.alpha, self.alice, base.pk, "re-entered question")
@@ -976,14 +1113,21 @@ class WorkshopTests(HospitalFixtures):
             "public_query": "draft keywords",
         }
         with (
-            patch("website.imaging_views.httpx.AsyncClient") as http,
+            patch("website.catalogue_client.AsyncClient") as http,
             patch("website.imaging_views.workspace_search.retrieve") as retrieve,
         ):
+            private_fields = {"base": str(base.pk), "private_query": "unsubmitted private draft"}
+            reminder = "Enter a private question for the selected knowledge base."
             for content, extra, message in (
                 (b"x" * 4097, {}, "Choose a profile no larger than 4096 bytes."),
                 (
+                    b"{}",
+                    {**private_fields, "intent": "inspect"},
+                    "Choose a valid version 1 or 2 aggregate JSON profile",
+                ),
+                (
                     b'{"unknown":"draft value"}',
-                    {"base": str(base.pk), "private_query": "private question"},
+                    private_fields,
                     "Choose a valid version 1 or 2 aggregate JSON profile",
                 ),
             ):
@@ -994,6 +1138,10 @@ class WorkshopTests(HospitalFixtures):
                         HTTP_ACCEPT_LANGUAGE="en",
                     )
                     self.assertContains(response, message, status_code=400)
+                    self.assertEqual(
+                        reminder in response.context["field_errors"]["profile"],
+                        extra == private_fields,
+                    )
                     self.assertContains(
                         response,
                         'aria-describedby="profile-error profile-help" aria-invalid="true" autofocus',
@@ -1013,11 +1161,45 @@ class WorkshopTests(HospitalFixtures):
                         "draft question",
                         "draft keywords",
                         "draft value",
-                        "private question",
+                        "unsubmitted private draft",
                     ):
                         self.assertNotContains(response, text, status_code=400)
             http.assert_not_called()
             retrieve.assert_not_called()
+            client = http.return_value.__aenter__.return_value
+            client.post.return_value = httpx.Response(
+                200, json={}, request=httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+            )
+            retrieve.return_value = {}
+            sample = settings.BASE_DIR / "website/static/website/input-profile-example.json"
+            with sample.open("rb") as profile:
+                corrected = member.post(
+                    "/modeles/",
+                    {
+                        **response.context["submitted"],
+                        "private_query": "question after correction",
+                        "profile": profile,
+                    },
+                    HTTP_ACCEPT_LANGUAGE="en",
+                )
+            self.assertContains(corrected, "Training images")
+            self.assertFalse(corrected.context["field_errors"])
+            client.post.assert_awaited_once_with(
+                f"{settings.KNOWLEDGE_URL}/recommend",
+                json={
+                    "goal": "classification",
+                    "format": "2d",
+                    "annotations": "none",
+                    "audience": "analyst",
+                    "lang": "en",
+                    "data_status": "missing",
+                    "literature_scope": "local",
+                },
+                headers={"Prefer": "respond-async"},
+            )
+            retrieve.assert_called_once_with(
+                self.alpha, self.alice, base.pk, "question after correction"
+            )
 
     def test_partition_audit_is_rendered_locally_and_never_sent_to_the_search_service(self):
         member = self.login(self.alice, self.alpha_domain.domain)
@@ -1054,7 +1236,7 @@ class WorkshopTests(HospitalFixtures):
 
         real = httpx.AsyncClient
         with patch(
-            "website.imaging_views.httpx.AsyncClient",
+            "website.catalogue_client.AsyncClient",
             side_effect=lambda **kw: real(transport=httpx.MockTransport(responder), **kw),
         ):
             result = post_profile()
@@ -1111,7 +1293,7 @@ class WorkshopTests(HospitalFixtures):
         ):
             for expected in [404, 503, 502, 502, 502]:
                 self.assertEqual(member.get(path).status_code, expected)
-        with patch("website.imaging_views.httpx.AsyncClient") as http:
+        with patch("website.catalogue_client.AsyncClient") as http:
             for payload in (
                 {"data_status": "ready"},
                 {"images": SimpleUploadedFile("file.png", b"data")},

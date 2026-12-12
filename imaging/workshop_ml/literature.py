@@ -269,6 +269,6 @@ async def search_source(source, query):
 
 
 def public_query(descriptors):
-    if os.getenv("LITERATURE_LIVE", "1") != "1":
+    if descriptors.get("literature_scope") == "local" or os.getenv("LITERATURE_LIVE", "1") != "1":
         return ""
     return descriptors.get("public_query", "") or TOPICS.get(descriptors["goal"], "")

@@ -84,8 +84,16 @@ class InstallerBrowserTests(TestCase):
         page.locator("[name=owner_email]").fill("owner@example.test")
         expect(page.locator("#preview")).to_contain_text("owner@example.test")
         expect(page.locator("#action-effect")).to_contain_text("secrets")
+        page.locator("#result-title").evaluate("""heading => {
+            heading.addEventListener("focus", () => {
+                heading.dataset.titleAtFocus = heading.textContent;
+            }, {once: true});
+        }""")
         page.locator("#prepare").click()
         expect(page.locator("#result-title")).to_have_text("Configuration prête")
+        expect(page.locator("#result-title")).to_have_attribute(
+            "data-title-at-focus", "Configuration prête"
+        )
         initial = (state / install_hospital.vault.VAULT).read_bytes()
         page.reload()
         expect(page.locator("#result-title")).to_have_text("Configuration prête")
@@ -106,16 +114,39 @@ class InstallerBrowserTests(TestCase):
 
     def test_connect_node_with_folder_picker_and_masked_token(self):
         page = self.page
+        page.set_viewport_size({"width": 320, "height": 844})
         page.get_by_role("radio", name="Nœud de calcul", exact=True).check()
-        page.get_by_role("button", name="Continuer").click()
+        page.get_by_role("button", name="Continuer").press("Enter")
+        expect(page.locator("#form-title")).to_be_focused()
+        expect(page.locator("#form-title")).to_have_css("outline-style", "solid")
         expect(page.locator("[name=admin_email]")).to_be_hidden()
         page.locator("[name=site]").fill("north-hospital")
         department = self.root / ("radiologyresearch" * 4)
         department.mkdir()
-        page.locator("#directory").fill(str(department))
-        page.locator("[data-field=directory]").click()
-        expect(page.get_by_role("dialog")).to_be_visible()
-        page.locator("#select").click()
+        page.locator("summary").press("Enter")
+        for field_id, label_id in (
+            ("directory", "dir-label"),
+            ("data_dir", "data-label"),
+            ("ca_file", "ca-label"),
+        ):
+            label = page.locator(f"#{label_id}").inner_text()
+            expect(page.locator(f"#{field_id}")).to_have_accessible_name(label)
+            expect(page.locator(f"[data-field={field_id}]")).to_have_accessible_name(
+                f"Parcourir… {label}"
+            )
+        directory = page.get_by_role("textbox", name="Dossier privé à créer", exact=True)
+        expect(directory).to_have_accessible_description(page.locator("#dir-help").inner_text())
+        directory.fill(str(self.root))
+        page.get_by_role("button", name="Parcourir… Dossier privé à créer").press("Enter")
+        dialog = page.get_by_role("dialog")
+        expect(dialog).to_be_visible()
+        for area in (dialog, page.locator("#entries")):
+            self.assertTrue(area.evaluate("el => el.scrollWidth <= el.clientWidth"))
+        page.get_by_role("button", name=department.name + "/", exact=True).press("Enter")
+        expect(page.locator("#location")).to_have_value(str(department))
+        expect(page.locator("#location")).to_be_focused()
+        page.locator("#select").press("Enter")
+        expect(directory).to_be_focused()
         state = department / "aimer-north-hospital"
         expect(page.locator("#directory")).to_have_value(str(state))
         page.locator("[name=portal]").fill("http://north-hospital.example")

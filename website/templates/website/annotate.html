@@ -23,6 +23,7 @@
                 <option value="region">{% translate "Select a connected region" %}</option>
                 <option value="erase">{% translate "Erase part of the mask" %}</option>
                 <option value="box">{% translate "Box one object for counting" %}</option>
+                <option value="box-corners">{% translate "Box an object by clicking or tapping two corners" %}</option>
             </select></label>
             <div class="annotation-tools">
                 <label>{% translate "Brush diameter in image pixels" %}<input id="annotation-width" type="number" value="8" min="1" max="200"></label>
@@ -37,8 +38,12 @@
                 <button type="button" class="quiet" id="region-cancel" disabled>{% translate "Discard proposal" %}</button>
                 <p>{% translate "Click inside the area. A larger tolerance may include neighbouring tissue. Inspect the yellow proposal before adding it." %} <output id="region-area"></output></p>
             </div>
-            <p>{% translate "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box." %}</p>
-            <canvas tabindex="0" aria-label="{% translate 'Image annotation canvas' %}" width="1" height="1" hidden></canvas>
+            <p id="annotation-gesture-help">{% translate "Drag to paint or draw a box. With the canvas focused, use the arrows to move and Space to mark. Press Space twice to set opposite corners of a box." %}</p>
+            <div id="annotation-corner-tools" hidden>
+                <p id="annotation-corner-status" role="status" data-first="{% translate 'Choose the first corner.' %}" data-second="{% translate 'Choose the opposite corner or cancel the box.' %}"></p>
+                <button type="button" class="quiet" id="annotation-cancel-box" disabled>{% translate "Cancel this box" %}</button>
+            </div>
+            <canvas tabindex="0" aria-label="{% translate 'Image annotation canvas' %}" aria-describedby="annotation-gesture-help" width="1" height="1" hidden></canvas>
             <p><span id="annotation-size"></span> · {% translate "Objects marked" %} <output id="annotation-count">0</output></p>
             <div class="annotation-tools">
                 <label>{% translate "Box number in export order" %}<input type="number" id="annotation-box-number" min="1" step="1" disabled></label>

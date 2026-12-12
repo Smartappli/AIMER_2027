@@ -6,6 +6,8 @@
 
 ## Travailler avec les images et les modèles
 
+- [Audit WCAG 2.2 du portail](../plans/audit-wcag-22.fr.md). Retrouvez les écarts reproduits, les corrections et les conditions de vérification.
+
 - [Accéder au contenu, corriger une saisie et suivre un traitement](../plans/navigation-et-suivi-des-traitements.fr.md). Consultez le plan, les critères de recette et les références W3C.
 - [Dessiner un masque, segmenter une zone et compter des objets](image-annotation.md). Essayez l’éditeur sur trois disques fictifs avant d’ouvrir votre propre image.
 - [Préparer les images, entraîner et suivre un traitement](workshop.md). Découvrez les formats acceptés, les droits du propriétaire et la file d’attente.

@@ -572,11 +572,11 @@ msgstr "Een synthetische telling beoordelen"
 msgid "Each filled circle is an annotated object. The cross is background. A frame marks a detection at the selected confidence threshold."
 msgstr "Elke gevulde cirkel is een geannoteerd object. Het kruis is achtergrond. Een kader markeert een detectie bij de gekozen drempel."
 
-msgid "Synthetic field and detection scores (%)"
-msgstr "Synthetisch veld en detectiescores (%)"
+msgid "Synthetic field and detection scores"
+msgstr "Synthetisch veld en detectiescores"
 
-msgid "Confidence threshold (%)"
-msgstr "Betrouwbaarheidsdrempel (%)"
+msgid "Confidence threshold"
+msgstr "Betrouwbaarheidsdrempel"
 
 msgid "Update detections"
 msgstr "Detecties bijwerken"
@@ -1842,3 +1842,60 @@ msgstr "Een fictief invoerprofiel downloaden (JSON)"
 
 msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
 msgstr "Controleer het profiel voordat u zoektekst invoert. De controle behoudt uw keuzes en maakt de tekstvelden leeg."
+
+msgid "To search a private knowledge base, select it and enter a question of up to 160 characters."
+msgstr "Selecteer een privékennisbank en voer een vraag van maximaal 160 tekens in om die kennisbank te doorzoeken."
+
+msgid "Select a knowledge base, then re-enter your private question."
+msgstr "Selecteer een kennisbank en voer uw privévraag opnieuw in."
+
+msgid "Enter a private question for the selected knowledge base."
+msgstr "Voer een privévraag in voor de geselecteerde kennisbank."
+
+msgid "Shorten your private question to 160 characters or fewer and enter it again."
+msgstr "Kort uw privévraag in tot maximaal 160 tekens en voer deze opnieuw in."
+
+msgid "You do not have access to a private knowledge base here. Submit the search again to use the public catalogue."
+msgstr "U hebt hier geen toegang tot een privékennisbank. Voer de zoekopdracht opnieuw uit om de openbare catalogus te doorzoeken."
+
+msgid "Select the profile file again to include it in the search."
+msgstr "Selecteer het profielbestand opnieuw om het bij de zoekopdracht te gebruiken."
+
+msgid "The current results are available while the local synthesis is pending."
+msgstr "U kunt de huidige resultaten bekijken terwijl de lokale synthese wordt voorbereid."
+
+msgid "Updated results are available."
+msgstr "De bijgewerkte resultaten zijn beschikbaar."
+
+msgid "Show updated results"
+msgstr "Bijgewerkte resultaten tonen"
+
+msgid "Run the search again later to check for updated results."
+msgstr "Voer de zoekopdracht later opnieuw uit om te zien of er bijgewerkte resultaten zijn."
+
+msgid "The displayed results are up to date."
+msgstr "De weergegeven resultaten zijn actueel."
+
+msgid "Box an object by clicking or tapping two corners"
+msgstr "Een object omkaderen door op twee hoeken te klikken of te tikken"
+
+msgid "Choose the first corner."
+msgstr "Kies de eerste hoek."
+
+msgid "Choose the opposite corner or cancel the box."
+msgstr "Kies de tegenoverliggende hoek of annuleer het kader."
+
+msgid "Cancel this box"
+msgstr "Dit kader annuleren"
+
+msgid "Annotated object"
+msgstr "Geannoteerd object"
+
+msgid "Background"
+msgstr "Achtergrond"
+
+msgid "Detected"
+msgstr "Gedetecteerd"
+
+msgid "Not detected"
+msgstr "Niet gedetecteerd"
