@@ -18,7 +18,12 @@ from PIL import Image, ImageDraw
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from workshop_ml.explain import class_occlusion, write_explanation
+from workshop_ml.explain import (
+    class_occlusion,
+    tensor_digest,
+    tensor_fingerprint,
+    write_explanation,
+)
 from workshop_ml.resources import ProcessResources
 from workshop_ml.training import Patches, network, train
 
@@ -184,7 +189,28 @@ def boundary_f1(prediction, reference):
     return (2 * precision * recall / (precision + recall).clamp(min=1e-12)).item()
 
 
-def evaluate(repeats, *, augmentation=False, explain_case=None, output=None, low_contrast=False):
+def model_state_sha256(model):
+    """Bind the sorted parameter and persistent buffer names to their tensor digests."""
+    digest = hashlib.sha256()
+    for name, value in sorted(model.state_dict().items()):
+        encoded = name.encode("utf-8")
+        digest.update(len(encoded).to_bytes(4, "big"))
+        digest.update(encoded)
+        _, value_digest = tensor_digest(value)
+        digest.update(value_digest)
+    return digest.hexdigest()
+
+
+def evaluate(
+    repeats,
+    *,
+    augmentation=False,
+    explain_case=None,
+    explain_grid=4,
+    explain_baseline="mean",
+    output=None,
+    low_contrast=False,
+):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     with TemporaryDirectory() as tmp:
@@ -208,11 +234,20 @@ def evaluate(repeats, *, augmentation=False, explain_case=None, output=None, low
     commit = commit_id()
     if explain_case is not None:
         field = test_x[explain_case]
-        report = class_occlusion(classifier, field, CLASSES)
+        report = class_occlusion(
+            classifier, field, CLASSES, grid=explain_grid, baseline=explain_baseline
+        )
         report.update(
             field=explain_case,
             truth=CLASSES[test_labels[explain_case]],
             evaluation_sha256=test_hash,
+            input_tensor=tensor_fingerprint(field),
+            model_state_sha256=model_state_sha256(classifier),
+            evaluation_contrast=(
+                {"variant": "low-contrast", "factor": CONTRAST_FACTOR, "midpoint": 0.5}
+                if low_contrast
+                else {"variant": "original"}
+            ),
             commit=commit,
             augmentation=augmentation,
         )
@@ -349,6 +384,8 @@ def main():
         type=int,
         help="Export class occlusion for a synthetic evaluation field (0–17)",
     )
+    parser.add_argument("--explain-grid", type=int, default=4, help="Occlusion cells per axis")
+    parser.add_argument("--explain-baseline", choices=("mean", "zero"), default="mean")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("Use a positive number of inference repeats")
@@ -365,6 +402,8 @@ def main():
             args.repeats,
             augmentation=args.augmentation,
             explain_case=args.explain_case,
+            explain_grid=args.explain_grid,
+            explain_baseline=args.explain_baseline,
             output=args.output,
             low_contrast=args.low_contrast,
         )
