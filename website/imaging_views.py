@@ -503,7 +503,7 @@ async def evidence(request):
                 if all(base.pk != selected for base in bases):
                     raise Http404
             params["lang"] = get_language() or "fr"
-            if "data_status" in params:
+            if "data_status" in params or "literature_scope" in params:
                 raise ValueError
             validated = descriptors(params)
             submitted = {k: validated[k] for k in structured_fields}
@@ -553,6 +553,8 @@ async def evidence(request):
         except ValueError, RecursionError:
             error, status = _("Use research descriptors without personal identifiers."), 400
         if status == 200 and not inspect_only:
+            if selected:
+                params["literature_scope"] = "local"
             try:
                 recommendation = await catalogue_client.recommend(params)
             except catalogue_client.CatalogueError as failure:
@@ -572,7 +574,7 @@ async def evidence(request):
         {
             "answer": recommendation.answer if recommendation else None,
             "generation_ticket": signing.dumps(
-                [str(request.tenant.pk), str(user.pk), params],
+                [str(request.tenant.pk), str(user.pk), {"literature_scope": "public", **params}],
                 salt="research-generation",
                 compress=True,
             )
@@ -614,6 +616,9 @@ async def resume_generation(request):
         raise PermissionDenied from None
     if tenant_id != str(request.tenant.pk) or user_id != str((await request.auser()).pk):
         raise PermissionDenied
+    # Older tickets do not record whether the initial search used a private base.
+    if params.pop("literature_scope", None) != "public":
+        params["literature_scope"] = "local"
     try:
         recommendation = await catalogue_client.recommend(params, resume=True)
     except catalogue_client.CatalogueError:

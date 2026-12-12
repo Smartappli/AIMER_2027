@@ -10,6 +10,7 @@ import httpx
 from asgiref.sync import async_to_sync
 from botocore.exceptions import ClientError
 from django.conf import settings
+from django.core import signing
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.template.loader import render_to_string
@@ -276,6 +277,44 @@ class WorkshopTests(HospitalFixtures):
             self.assertFalse(journal.filter(status=202).exists())
             self.assertTrue(journal.filter(status=403).exists())
             self.assertTrue(journal.filter(status=200).exists())
+
+    def test_private_and_pre_upgrade_tickets_resume_with_local_literature(self):
+        base = KnowledgeBase.objects.create(
+            tenant=self.alpha, owner=self.alice, scope="personal", name="Research notes"
+        )
+        endpoint = httpx.Request("POST", f"{settings.KNOWLEDGE_URL}/recommend")
+        with (
+            patch("website.catalogue_client.AsyncClient") as factory,
+            patch("website.imaging_views.workspace_search.retrieve", return_value={}),
+        ):
+            client = factory.return_value.__aenter__.return_value
+            client.post.return_value = httpx.Response(
+                200, json={"generation_status": "warming"}, request=endpoint
+            )
+            page = self.owner.post(
+                "/modeles/",
+                {
+                    "base": str(base.pk),
+                    "private_query": "scanner sites",
+                    "literature_scope": "public",
+                },
+            )
+            self.assertContains(page, 'id="generation-retry"')
+            local = {"lang": "fr", "literature_scope": "local"}
+            self.assertEqual(client.post.await_args.kwargs["json"], local)
+            legacy = signing.dumps(
+                [str(self.alpha.pk), str(self.alice.pk), {"lang": "fr"}], salt="research-generation"
+            )
+            client.get.return_value = httpx.Response(
+                200, json={"status": "ready"}, request=endpoint
+            )
+            client.post.return_value = httpx.Response(
+                200, json={"generation_status": "no_selection"}, request=endpoint
+            )
+            for ticket in (page.context["generation_ticket"], legacy):
+                resumed = self.owner.post("/modeles/synthese/", {"ticket": ticket})
+                self.assertEqual(resumed.status_code, 200)
+                self.assertEqual(client.post.await_args.kwargs["json"], local)
 
     def test_portal_polls_for_pdf_synthesis_after_catalogue_ranking_finishes(self):
         digest = "f" * 64
@@ -1013,7 +1052,13 @@ class WorkshopTests(HospitalFixtures):
             self.assertFalse(search.context["profile_inspected"])
             call.assert_awaited_once_with(
                 f"{settings.KNOWLEDGE_URL}/recommend",
-                json={"lang": "en", "annotations": "masks", "format": "2d", "data_status": "ready"},
+                json={
+                    "lang": "en",
+                    "annotations": "masks",
+                    "format": "2d",
+                    "data_status": "ready",
+                    "literature_scope": "local",
+                },
                 headers={"Prefer": "respond-async"},
             )
             retrieve.assert_called_once_with(self.alpha, self.alice, base.pk, "re-entered question")
@@ -1113,6 +1158,7 @@ class WorkshopTests(HospitalFixtures):
                     "audience": "analyst",
                     "lang": "en",
                     "data_status": "missing",
+                    "literature_scope": "local",
                 },
                 headers={"Prefer": "respond-async"},
             )
