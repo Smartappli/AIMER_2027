@@ -40,6 +40,14 @@ Vraagt u naar een specifieke uitkomstmaat en externe validatie, dan toont de ver
 
 ### Beeldgegevens lokaal in kaart brengen
 
+Kies voor een eerste test **Een fictief invoerprofiel downloaden (JSON)**. Voeg het bestand toe en controleer het voor segmentatie. Het verslag toont één masker voor twee trainingsbeelden. Omdat de validatiecasus geen pseudoniem heeft, kan de overlap met de trainingsgroep niet worden beoordeeld.
+
+De dekking geeft aan hoeveel van de geanalyseerde beelden de verwachte annotatie hebben. Bij het tellen gaat het om beelden met objectannotaties. Bij versie 2 hebben de afmetingen en de dekking betrekking op de trainingsbeelden. Verschillende formaten, verkeerd uitgelijnde segmentatiemaskers en ontbrekende annotaties kunnen tegelijk worden gemeld.
+
+Kies **Profiel controleren zonder te zoeken** voordat u zoektekst invoert. Het overzicht verschijnt op het portaal en uw keuzes blijven behouden. Selecteer het profiel opnieuw en voer eventuele zoekwoorden of de modelnaam opnieuw in. Als er een privékennisbank is geselecteerd, voert u de privévraag in en kiest u **Zoeken**.
+
+Het formulier accepteert één geaggregeerd JSON-profiel van versie 1 of 2 en maximaal 4.096 bytes. Bij een geweigerd bestand staat de uitleg naast de bestandskiezer. Uw geldige keuzes blijven geselecteerd terwijl u het bestand vervangt.
+
 Maak lokaal een manifest met een `cases`-lijst. Geef per casus een relatief `image`-pad op en eventueel een `mask`, een `label` voor het hele beeld of een `planes`-lijst met referentiekaders in het [formaat van de telbenchmark](benchmark.md#evaluate-a-private-dataset). Voer de opdracht uit in de beeldvormingsomgeving en voeg het JSON-resultaat toe aan het catalogusformulier.
 
 ```sh
@@ -116,11 +124,17 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Persoonlijke, groeps- en gedeelde kennisbanken
 
+Als een wijziging wordt geweigerd, blijft het instellingenpaneel open. Ga via de links in het foutenoverzicht naar de betreffende velden, verbeter ze en sla opnieuw op. De eerder opgeslagen toegangsrechten blijven gelden tijdens de correctie.
+
+Kies bij **Onderzoeksbronnen** een formaat en klik op **Bronnen filteren** om de huidige teksten of PDF-edities te bekijken. Elke pagina toont maximaal 20 bronnen op titel. Bij gelijke titels bepaalt de document-ID de volgorde. De links naar de vorige en volgende pagina behouden het gekozen formaat. De lijst gebruikt titels, identificatienummers en PDF-versienummers. Stuur privévragen afzonderlijk via het zoekformulier. Het GOV.UK Design System beveelt links naar de vorige en volgende pagina aan voor het doorlopen van een reeks pagina’s. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Meld u aan op het subdomein van uw ziekenhuis of team en open **Wetenschappelijke catalogus → Kennisbanken van de werkruimte**. Elk lid kan een kennisbank aanmaken met de zichtbaarheid **Persoonlijk** of **Groep**. Alleen de maker heeft toegang tot een persoonlijke kennisbank. Voor een groepskennisbank kiest de maker lezers uit de actieve leden van de werkruimte. Alleen de huidige eigenaar kan een kennisbank voor de **Hele werkruimte** aanmaken en beheren. Alle leden kunnen die lezen. Wie bij twee ziekenhuizen hoort, heeft in elk ziekenhuis eigen kennisbanken en toegangsrechten.
 
 U kunt ook een PDF met doorzoekbare tekst (tot 24 MiB) uploaden naar een kennisbank van de werkruimte. Vervanging maakt een nieuwe versie aan. Zoekopdrachten gebruiken de huidige versie. Elke geciteerde zin verwijst naar de pagina in het versleutelde origineel. Eerdere citaten blijven hun oorspronkelijke versie openen zolang de lezer toegang heeft.
 
 Klik naast een PDF-citaat op **Versiegegevens** om te zien of de geciteerde versie actueel of vervangen is. De versiegeschiedenis verwijst naar de beschikbare versies van die PDF in dezelfde kennisbank. Elke versie behoudt haar eigen link naar de geciteerde pagina en haar SHA-256-hash. Het overzicht gebruikt documentmetadata en laadt geen andere PDF’s. Deze aanpak past de W3C-aanbevelingen voor versieaanduidingen en versiegeschiedenis toe op bronnen in besloten werkruimten. [W3C-aanbeveling 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C-aanbeveling 8](https://www.w3.org/TR/dwbp/#VersionHistory)
+
+Wilt u een fragment uit de bronbeschrijving citeren, kopieer dan het adres van **Passage 2** via het linkmenu van de browser. Het fragment verwijst naar de passage in de geopende versie. Bij een PDF opent **PDF-pagina 5** de fysieke pagina die bij de extractie is vastgelegd. De eerste fysieke pagina telt als pagina 1. Bij ontbrekende paginagegevens verschijnt **PDF-pagina niet beschikbaar** en blijft de link naar de uitgelezen passage beschikbaar. Voor het openen van de gekopieerde link is toegang tot de kennisbank vereist. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
 
 Voor een gegenereerde synthese binnen een kennisbank stelt u `WORKSPACE_SYNTHESIS_URL` in op de Ollama-server van de instelling en `WORKSPACE_SYNTHESIS_MODEL` op een model dat daar is geïnstalleerd. Het portaal gebruikt passages die de lezer mag openen. Met de standaardinstellingen of als het model niet beschikbaar is, toont het de geselecteerde zinnen met hun bron.
 
@@ -134,6 +148,8 @@ Groepslezers kunnen de kennisbank doorzoeken en geciteerde bronnen openen. De ma
 Schakel semantisch zoeken in privébronnen afzonderlijk in met `WORKSPACE_EMBEDDING_URL` op het portaal. Gebruik het interne adres van de institutionele Ollama-server waarop `bge-m3:567m` is geïnstalleerd. Pas de migraties toe en voer in het portaal `python manage.py sync_workspace_knowledge` uit om bestaande bronnen te indexeren en openstaande bewerkingen te hervatten. Bij een leeg adres blijven zoeken op woorden in PostgreSQL en op trigrammen in Qdrant actief. Bij uitval van Qdrant kan PostgreSQL nog steeds woordtreffers leveren.
 
 Qdrant bewaart ondoorzichtige bron- en passage-ID’s, toegangsbereiken, met een sleutel afgeleide sparse trigramvectoren en, indien ingeschakeld, dichte BGE-M3-vectoren met coördinaten die per kennisbank worden getransformeerd. Bescherm de indexen als vertrouwelijke afgeleide gegevens. Gebruik bij herstel bij elkaar horende back-ups van de database, het sleutelregister en de vectoren. [Zoeken met toegangscontrole](../../website/workspace_search.py) · [Isolatie- en hersteltests met drie ziekenhuizen](../../website/test_workspace_knowledge.py)
+
+In de bronnenlijst opent **Bron intrekken** een bevestigingspagina met de kennisbank en de titel. U trekt de geselecteerde tekstbron in of alle edities van de gekozen PDF-reeks in die kennisbank. Links naar de betrokken bronpagina’s, passages en PDF’s werken daarna niet meer. Kies **Annuleren** om met hetzelfde formaatfilter naar de vorige lijstpagina terug te keren of **Intrekking bevestigen** om door te gaan. Het portaal controleert de beheerrechten opnieuw bij de bevestiging. Deze stap volgt de W3C-richtlijn voor het verwijderen van opgeslagen gegevens. [WCAG 2.2, criterium 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 <a id="how-retrieval-works"></a>
 
@@ -228,6 +244,10 @@ Open als beheerder **Geblindeerde beoordelingen van aanbevelingen** in Django, k
 Leden openen op hun eigen subdomein de **Wetenschappelijke catalogus → Geblindeerde beoordelingen van aanbevelingen**. Elk ziekenhuis ziet A en B in een vaste, willekeurig gekozen volgorde. Over de drie toewijzingen komen beide volgorden voor. Beoordelaars zien modelnamen, studies en passages. Ze geven de relevantie en onderbouwing elk een score van 1 tot 5. Per panel mag elk ziekenhuis en elke beoordelaar één keer indienen. Na de derde inzending zien de deelnemende ziekenhuizen de methoden en de gemiddelde scores. Die scores geven het oordeel van de beoordelaars over de aanbevelingen weer.
 
 Filter de uitnodigingen van uw ziekenhuis op status en doel. **Open voor beoordeling** toont de dossiers waarvoor uw ziekenhuis nog moet stemmen. Na indiening geeft **In afwachting van de andere ziekenhuizen** aan dat de stemming nog loopt. Bij de status **Resultaten beschikbaar** kunt u de vraag openen voor de gemiddelden, het doel, de openingsdatum van de beoordeling en de bronversie die toen is vastgelegd. Zo ziet u al in de uitnodigingenlijst welke actie mogelijk is. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
+Kies na de derde stem **Gemiddelde scores downloaden (CSV)**. Het bestand `aimer-evaluation-<UUID>.csv` bevat één rij per methode. `panel_id` identificeert de beoordeling, `method` bevat de vaste code `hybrid` of `multiagent` en `hospitals` vermeldt het aantal ingediende stembiljetten (3). `mean_relevance` en `mean_evidence` bevatten de gemiddelde scores voor relevantie en onderbouwing op een schaal van 1 tot 5, afgerond op twee decimalen. Alle ziekenhuizen ontvangen dezelfde UTF-8-gegevens met komma’s tussen kolommen en een decimale punt. De vrije vraagtekst, identiteiten en individuele scores blijven in het portaal om de overdracht tot de samengevoegde resultaten te beperken. De kopregel en rijen volgen het gedocumenteerde CSV-formaat. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
+Kopieer `panel_id` uit het bestand naar **Beoordelings-ID (UUID)** in de uitnodigingenlijst en pas de filters toe. Een uitgenodigd ziekenhuis ziet de link naar zijn eigen stembiljet. De beoordelings-ID werkt samen met de filters voor status en doel. Alle drie de ziekenhuizen gebruiken dezelfde UUID voor deze beoordeling. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
 <a id="import-a-licensed-athena-dump"></a>
 

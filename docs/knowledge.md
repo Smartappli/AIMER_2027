@@ -34,6 +34,14 @@ When a question specifies a metric and external validation, the comparison inclu
 
 ### Profile the input data on site
 
+For a first run, choose **Download a fictional input profile (JSON)**. Attach the file and check it with **Segmentation** selected. The report shows one mask for two training images. The validation case has no pseudonym, so its overlap with the training set cannot be assessed.
+
+Coverage gives the number of images with the expected annotation out of all images profiled. For counting, it refers to images with instance annotations. For version 2 profiles, dimensions and coverage describe the training set. Mixed formats, misaligned segmentation masks and missing annotations can appear together.
+
+Choose **Check profile without searching** before entering your search text. The portal displays the report and keeps your selections. To search afterwards, select the profile again and re-enter any keywords or model name. If a private knowledge base is selected, enter its private question and choose **Search**.
+
+The form accepts one aggregate JSON profile, version 1 or 2, up to 4,096 bytes. If the file is rejected, the message beside the file picker explains how to correct it. Valid structured choices stay selected while you replace the file.
+
 Prepare a local manifest with a `cases` list. Each case has a relative `image` path and optionally a `mask`, an image-level `label`, or a `planes` list of reference boxes in the [counting benchmark format](benchmark.md#evaluate-a-private-dataset). Run this command in the imaging environment and attach the resulting JSON to the scientific catalogue form.
 
 ```sh
@@ -106,6 +114,10 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Workspace knowledge bases
 
+If a settings change is rejected, the panel stays open. Use the links in the error summary to reach the affected fields, correct them and save again. The previously saved access permissions apply while you make corrections.
+
+Under **Research sources**, choose a format and select **Filter sources** to browse the current text notes or PDF editions. Each page shows up to 20 sources in title order, with the document ID resolving ties. Previous and next links preserve the chosen format. Browsing uses titles, identifiers and PDF version numbers. Private questions are submitted separately in the search form. The GOV.UK Design System recommends previous and next links for navigating a series of pages. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Sign in on the hospital or team subdomain that owns the base. Open **Scientific catalogue → Workspace knowledge bases** and choose who should be able to read it. Membership and permissions are independent in each workspace.
 
 | Visibility | Who can create and manage it? | Who can read and search it? |
@@ -118,12 +130,16 @@ You can also upload a PDF with searchable text (up to 24 MiB) to a workspace bas
 
 Beside a PDF citation, open **Version details** to see whether the cited edition is current or superseded. The history links to the available editions of that PDF in the same knowledge base. Each edition keeps its own page link and SHA-256 digest. The history reads document metadata so browsing it never opens other PDF files. This adapts the W3C guidance on identifying versions and listing their history to private workspace sources. [W3C Best Practice 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C Best Practice 8](https://www.w3.org/TR/dwbp/#VersionHistory)
 
+To cite a passage from the document view, copy the address of **Passage 2** using your browser’s link menu. The fragment identifies the passage within that edition. For a PDF, **PDF page 5** opens the physical page recorded during extraction. The first physical page counts as page 1. An edition with missing page metadata displays **PDF page unavailable** and keeps the link to the extracted passage. Opening a copied link requires access to the knowledge base. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
+
 To generate a synthesis inside a workspace base, set `WORKSPACE_SYNTHESIS_URL` to the institution’s Ollama server and `WORKSPACE_SYNTHESIS_MODEL` to a model installed there. The portal uses passages the current reader can open. With the default settings or when the model is unavailable, the answer quotes the selected sentences and links each one to its source.
 
 1. Name the base and choose its visibility. To grant or revoke group access later, open **Knowledge base settings → Group readers**, change the list and save. The change applies on the reader’s next request, including searches and direct links to citations, even if they are already signed in.
 2. Choose **Add research source**. Give the source a non-identifying title and enter up to 16,000 characters of research text you have permission to share. A source can contain up to 64 passages. Before adding the first source, provision the institutional keys used for medical objects. PostgreSQL stores the encrypted text alongside its metadata. The institutional envelope binds each immutable document to its tenant, base and UUID. Copying ciphertext to a different base causes verification to fail. [Encryption and signature verification](architecture.md#how-medical-records-are-encrypted-and-signed)
 3. Ask a question inside the base or select the base in the scientific catalogue. Search combines words, character trigrams and, when enabled, BGE-M3 semantic matches using reciprocal rank fusion. The answer quotes up to three sentences from sources you can open. Follow a citation to read the passage in context.
 4. Withdraw a source when it should no longer be shared. It disappears immediately from reading, citations and word search. Once pending withdrawals have been processed, you can remove an empty base.
+
+In the research sources list, **Withdraw source** opens a confirmation page showing the base and source title. A withdrawal removes the selected text source or every edition of the selected PDF series in that base. Links to the affected notices, passages and PDFs then stop working. Choose **Cancel** to return to the same inventory page and format or **Confirm withdrawal** to proceed. The portal checks management rights again when the form is submitted. The confirmation follows the W3C guidance for deleting stored records. [WCAG 2.2, criterion 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 ### Private search and index recovery
 
@@ -222,6 +238,10 @@ In the central Django administration open **Blinded recommendation evaluations**
 Hospital members open **Scientific catalogue → Blinded recommendation evaluations** on their own subdomain. Each hospital sees A and B in a stable, randomized order. The three assignments include both possible orders. Reviewers see model names, studies and passages. They score relevance and evidence support from 1 to 5. Each hospital and each reviewer can submit once per panel. After the third submission, each participating hospital sees the methods and their mean scores. These scores measure the reviewers’ assessment of the recommendations.
 
 Filter your hospital’s invitations by status and goal. **Open for scoring** shows evaluations awaiting your hospital’s vote. After you submit, **Waiting for other hospitals** identifies evaluations that still need votes. When the status is **Results available**, open the question to see the mean scores, the goal, the date the evaluation was created and the source edition captured at opening. These three statuses make the next action visible from the invitation list. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
+After the third submission, choose **Download mean scores (CSV)**. The file `aimer-evaluation-<UUID>.csv` contains one row per method. `panel_id` identifies the evaluation, `method` is the stable code `hybrid` or `multiagent`, and `hospitals` gives the number of submitted ballots (3). `mean_relevance` and `mean_evidence` give the means of the 1–5 scores for relevance and evidence support, rounded to two decimal places. Every hospital receives the same UTF-8 data with comma-separated columns and a decimal point. Keeping the free-text question, identities and individual scores in the portal limits the transfer to the aggregate results. The header and record layout follow the documented CSV format. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
+To reopen the evaluation from this file, copy its `panel_id` into **Evaluation ID (UUID)** in the invitations list and apply the filters. An invited hospital then sees the link to its own ballot. The evaluation ID also works with the status and goal filters. It is the same persistent UUID for all three hospitals. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
 ## Import a licensed Athena dump
 

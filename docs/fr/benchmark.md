@@ -184,3 +184,7 @@ Par rapport à V2, V3 produit 34 fausses alertes de moins et détecte 19 inciden
 ```sh
 uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
 ```
+
+Sur ces 20 séries, V3 a détecté moins d’incidents que V2 dans 10 séries, autant dans 3 et davantage dans 7. V3 a produit moins de fausses alertes dans 15 séries, autant dans 3 et davantage dans 2.
+
+Dans le tableau **Paired changes across panels**, l’écart V3 contre V2 est le taux de V3 moins celui de V2 dans chaque série simulée. Un écart positif de détection correspond à davantage d’incidents détectés. Un écart négatif de fausses alertes correspond à moins de tours sains signalés. Chaque série admissible compte une fois dans la médiane et dans le décompte des baisses, égalités et hausses. Les séries sans tour admissible sont exclues pour cet indicateur. L’écart agrégé pondère les séries selon leur nombre de tours admissibles. Le minimum et le maximum décrivent les séries observées. Deux graines successives réutilisent un flux aléatoire dans des rôles différents, ce qui justifie de donner à cette étendue une interprétation descriptive. Les écarts par graine figurent sous `panel_deltas_pp` dans `run.json`. Pour l’interprétation des simulations répétées, voir [Morris, White et Crowther (2019)](https://doi.org/10.1002/sim.8086). [NumPy et le chevauchement des flux aléatoires](https://numpy.org/doc/stable/reference/random/parallel.html#sequence-of-integer-seeds)

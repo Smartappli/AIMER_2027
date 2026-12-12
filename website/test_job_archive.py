@@ -32,6 +32,7 @@ class JobArchiveTests(HospitalFixtures):
         self.assertEqual([job.pk for job in found.context["page"]], [target])
         self.assertContains(found, f"/workshop/result/{target}/")
         self.assertNotContains(found, f"/validation/{target}/card/")
+        self.assertNotContains(found, f"#review-{target}")
         self.assertContains(self.owner.get("/workshop/"), self.url)
 
     def test_filter_effective_queue_state_and_aggregation_and_expose_reviewed_outputs(self):
@@ -60,14 +61,21 @@ class JobArchiveTests(HospitalFixtures):
         card = f"/workshop/validation/{aggregate.pk}/card/"
         self.assertContains(response, card)
         self.assertEqual(self.owner.get(card).json()["identifier"], str(aggregate.pk))
+        self.assertContains(response, f'href="/workshop/validation/#review-{aggregate.pk}"')
+        history = self.owner.get("/workshop/validation/")
+        self.assertContains(history, f'id="review-{aggregate.pk}"')
+        self.assertContains(history, "<code>update_norm</code>", html=True)
         self.assertNotContains(response, f"/workshop/result/{aggregate.pk}/")
 
     def test_scope_and_invalid_filters(self):
-        other = ImagingJob.objects.create(hospital=self.beta, task="count", state="done")
+        other = ImagingJob.objects.create(
+            hospital=self.beta, task="segment", state="done", review=approved()
+        )
         for candidate in (other.pk, uuid4()):
             response = self.owner.get(self.url, {"job": candidate})
             self.assertEqual(list(response.context["page"]), [])
             self.assertNotContains(response, f"/workshop/result/{candidate}/")
+            self.assertNotContains(response, f"#review-{candidate}")
         for field in ("job", "task", "state"):
             response = self.owner.get(self.url, {field: "invalid"})
             self.assertEqual(response.status_code, 400)
@@ -77,3 +85,21 @@ class JobArchiveTests(HospitalFixtures):
         member = self.login(self.member, self.alpha_domain.domain)
         self.assertEqual(member.get(self.url).status_code, 403)
         self.assertEqual(self.owner.post(self.url).status_code, 405)
+
+    def test_only_finalized_reviews_link_to_the_matching_html_report(self):
+        reviewed = ImagingJob.objects.create(
+            hospital=self.alpha, task="segment", state="done", review=approved()
+        )
+        pending = ImagingJob.objects.create(
+            hospital=self.alpha, task="segment", state="review", review=approved()
+        )
+        page = self.owner.get(self.url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(
+            page,
+            f'<a href="/workshop/validation/#review-{reviewed.pk}">Read validation report</a>',
+            html=True,
+        )
+        self.assertNotContains(page, f"#review-{pending.pk}")
+        history = self.owner.get("/workshop/validation/")
+        self.assertContains(history, f'id="review-{reviewed.pk}"')
+        self.assertNotContains(history, f'id="review-{pending.pk}"')

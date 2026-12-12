@@ -6,6 +6,8 @@ Wilt u cellen leren tellen op een microscoopbeeld? Met een ledenaccount kunt u d
 
 ## 1. Vind uw werkruimte
 
+Druk in het atelier en de catalogus op Tab om **Naar de hoofdinhoud** te tonen. Druk op Enter om de kop over te slaan. Met de volgende Tab bereikt u een bedieningselement in de hoofdinhoud. Elke taal staat onder haar eigen naam in het taalmenu.
+
 Open het adres uit uw uitnodiging. Meld u aan, kies uw taal en controleer bovenaan de naam van de instelling of het team. Een werkruimte (ook *tenant* genoemd) groepeert leden, rechten en taken. Hebt u nog geen account, bekijk dan in de [rondleiding met afbeeldingen](index.html) wat een eigenaar en een lid zien.
 
 ## 2. Kies wat u wilt meten

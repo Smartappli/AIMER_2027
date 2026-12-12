@@ -184,3 +184,7 @@ V3 geeft 34 valse alarmen minder dan V2 en detecteert 19 incidenten minder, waar
 ```sh
 uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
 ```
+
+V3 spoorde in 10 van de 20 reeksen minder incidenten op dan V2, in 3 evenveel en in 7 meer. V3 gaf in 15 reeksen minder valse alarmen, in 3 evenveel en in 2 meer.
+
+De tabel **Paired changes across panels** toont voor elke gesimuleerde reeks het percentage van V3 min dat van V2. Een positief verschil bij detectie betekent meer opgespoorde incidenten. Een negatief verschil bij valse alarmen betekent dat minder schone rondes zijn gemeld. Elke evalueerbare reeks telt één keer mee voor de mediaan en voor het aantal lagere, gelijke of hogere percentages. Reeksen zonder evalueerbare rondes tellen voor die uitkomst niet mee. Het gepoolde verschil weegt elke reeks naar haar aantal evalueerbare rondes. Het minimum en maximum beschrijven de waargenomen reeksen. Opeenvolgende startwaarden hergebruiken een toevalsstroom voor verschillende onderdelen van de simulatie. De spreiding heeft daarom een beschrijvende betekenis. De verschillen per startwaarde staan in `run.json` onder `panel_deltas_pp`. Zie voor de interpretatie van herhaalde simulaties [Morris, White en Crowther (2019)](https://doi.org/10.1002/sim.8086). [NumPy over overlappende toevalsstromen](https://numpy.org/doc/stable/reference/random/parallel.html#sequence-of-integer-seeds)

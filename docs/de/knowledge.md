@@ -40,6 +40,14 @@ Wenn die Frage ein Maß und eine externe Validierung vorgibt, zeigt der Vergleic
 
 ### Eingabedaten vor Ort beschreiben
 
+Wählen Sie für einen Probelauf **Fiktives Eingabeprofil herunterladen (JSON)**. Laden Sie die Datei hoch und prüfen Sie sie für die Segmentierung. Der Bericht weist eine Maske für zwei Trainingsbilder aus. Für den Validierungsfall fehlt ein Pseudonym, daher lässt sich seine Überschneidung mit der Trainingsgruppe nicht beurteilen.
+
+Die Abdeckung gibt an, wie viele der analysierten Bilder die erwartete Annotation besitzen. Bei der Zählung sind das Bilder mit Objektannotationen. Bei Profilen der Version 2 beziehen sich Bildabmessungen und Abdeckung auf die Trainingsbilder. Gemischte Formate, falsch ausgerichtete Segmentierungsmasken und fehlende Annotationen können gemeinsam auftreten.
+
+Wählen Sie **Profil ohne Suche prüfen**, bevor Sie Suchtext eingeben. Der Bericht erscheint im Portal und Ihre Auswahl bleibt erhalten. Wählen Sie für eine anschließende Suche das Profil erneut und geben Sie etwaige Suchbegriffe oder den Modellnamen noch einmal ein. Geben Sie bei ausgewählter privater Wissensbasis auch die private Frage ein und wählen Sie **Suchen**.
+
+Das Formular akzeptiert ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens 4.096 Byte. Bei einem abgelehnten Upload erklärt die Meldung neben der Dateiauswahl, wie Sie die Eingabe korrigieren können. Gültige Auswahlwerte bleiben beim Austausch der Datei ausgewählt.
+
 Erstellen Sie ein lokales Manifest mit der Liste `cases`. Jeder Fall enthält einen relativen `image`-Pfad. Optional sind eine `mask`, eine Klasse für das gesamte Bild (`label`) oder Referenzrahmen je Ebene (`planes`) im [Format für den Zählbenchmark](benchmark.md#evaluate-a-private-dataset). Führen Sie den folgenden Befehl in der Bildgebungsumgebung aus und fügen Sie die erzeugte JSON-Datei dem Katalogformular bei.
 
 ```sh
@@ -116,11 +124,17 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Wissensbasen im Arbeitsbereich
 
+Bei einer ungültigen Eingabe bleibt der Einstellungsbereich geöffnet. Über die Links in der Fehlerübersicht gelangen Sie zu den betroffenen Feldern. Korrigieren Sie diese und speichern Sie erneut. Während der Korrektur gelten die zuvor gespeicherten Zugriffsrechte.
+
+Wählen Sie unter **Forschungsquellen** ein Format und dann **Quellen filtern**, um die aktuellen Texte oder PDF-Ausgaben anzuzeigen. Jede Seite enthält bis zu 20 Quellen, sortiert nach Titel und bei gleichem Titel nach Dokument-ID. Die Links zur vorigen und zur nächsten Seite behalten das gewählte Format bei. Die Liste verwendet Titel, Kennungen und PDF-Versionsnummern. Private Fragen werden getrennt über das Suchformular gesendet. Das GOV.UK Design System empfiehlt Links zur vorigen und nächsten Seite für die Navigation durch mehrere Seiten. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
+
 Melden Sie sich auf der Subdomain Ihres Krankenhauses oder Teams an und öffnen Sie **Wissenschaftlicher Katalog → Wissensbasen des Arbeitsbereichs**. Jedes Mitglied kann eine Wissensbasis mit der Sichtbarkeit **Persönlich** oder **Gruppe** erstellen. Nur der Ersteller hat Zugriff auf eine persönliche Wissensbasis. Für eine Gruppenbasis wählt der Ersteller die Leser aus den aktiven Mitgliedern des Arbeitsbereichs aus. Nur der aktuelle Eigentümer kann eine Wissensbasis mit der Sichtbarkeit **Gesamter Arbeitsbereich** erstellen und verwalten. Alle Mitglieder können sie lesen. Wer zwei Krankenhäusern angehört, hat in jedem eigene Wissensbasen und Zugriffsrechte.
 
 Sie können auch ein PDF mit durchsuchbarem Text (bis zu 24 MiB) in eine Wissensbasis des Arbeitsbereichs hochladen. Beim Ersetzen entsteht eine neue Version. Die Suche verwendet die aktuelle Version. Jeder zitierte Satz verlinkt auf die Seite im verschlüsselten Original. Frühere Belege öffnen weiterhin ihre ursprüngliche Version, solange der Leser Zugriff hat.
 
 Öffnen Sie neben einem PDF-Zitat die **Versionsdetails**. Dort sehen Sie, ob die zitierte Fassung aktuell ist oder ersetzt wurde. Der Versionsverlauf verlinkt die verfügbaren Fassungen dieser PDF-Datei in derselben Wissensbasis. Jede Fassung behält ihren Link zur zitierten Seite und ihren SHA-256-Prüfwert. Der Verlauf greift auf Dokumentmetadaten zu und lädt keine weiteren PDF-Dateien. Damit übertragen wir die W3C-Empfehlungen zur Versionskennzeichnung und zum Versionsverlauf auf Quellen in privaten Arbeitsbereichen. [W3C-Empfehlung 7](https://www.w3.org/TR/dwbp/#VersioningInfo) · [W3C-Empfehlung 8](https://www.w3.org/TR/dwbp/#VersionHistory)
+
+Um eine Textstelle aus der Quellenansicht zu zitieren, kopieren Sie die Adresse des Links **Textstelle 2** über das Kontextmenü des Browsers. Das Fragment bezeichnet die Textstelle in der geöffneten Fassung. Bei einer PDF-Datei öffnet **PDF-Seite 5** die beim Einlesen erfasste physische Seite. Die erste physische Seite zählt als Seite 1. Fehlt die Seitenangabe, erscheint **PDF-Seite nicht verfügbar** und der Link zur extrahierten Textstelle bleibt zugänglich. Zum Öffnen des kopierten Links ist Zugriff auf die Wissensbasis erforderlich. [RFC 3986, § 3.5](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) · [RFC 8118, § 3](https://www.rfc-editor.org/rfc/rfc8118#section-3)
 
 Für eine generierte Zusammenfassung innerhalb einer Wissensbasis setzen Sie `WORKSPACE_SYNTHESIS_URL` auf den Ollama-Server der Einrichtung und `WORKSPACE_SYNTHESIS_MODEL` auf ein dort installiertes Modell. Das Portal verwendet Textstellen, auf die der Leser Zugriff hat. Bei Standardeinstellungen oder wenn das Modell nicht erreichbar ist, zeigt es die ausgewählten Sätze mit dem jeweiligen Quellenbeleg.
 
@@ -134,6 +148,8 @@ Gruppenleser können die Wissensbasis durchsuchen und zitierte Quellen öffnen. 
 Aktivieren Sie die private semantische Suche unabhängig von der Textgenerierung über `WORKSPACE_EMBEDDING_URL` im Portal. Tragen Sie die interne Adresse des institutionellen Ollama-Servers ein, auf dem `bge-m3:567m` installiert ist. Wenden Sie die Migrationen an und führen Sie im Portal `python manage.py sync_workspace_knowledge` aus, um bestehende Quellen zu indexieren und ausstehende Vorgänge fortzusetzen. Bei leerer Adresse bleiben die Wortsuche in PostgreSQL und die Trigrammsuche in Qdrant aktiv. Fällt Qdrant aus, kann PostgreSQL weiterhin Worttreffer liefern.
 
 Qdrant speichert undurchsichtige Quellen- und Passagenkennungen, Zugriffsbereiche, schlüsselabhängige dünn besetzte Trigrammvektoren und optional dichte BGE-M3-Vektoren mit je Wissensbasis transformierten Koordinaten. Schützen Sie die Indizes als vertrauliche abgeleitete Daten. Zur Wiederherstellung benötigen Sie zusammengehörige Sicherungen von Datenbank, Schlüsselregister und Vektoren. [Eingeschränkter Abruf](../../website/workspace_search.py) · [Drei-Krankenhaus-Isolations- und Erholungstests](../../website/test_workspace_knowledge.py)
+
+In der Quellenliste öffnet **Quelle zurückziehen** eine Bestätigungsseite mit der Wissensbasis und dem Titel. Die Rücknahme betrifft die gewählte Textquelle oder sämtliche Ausgaben der PDF-Reihe in dieser Wissensbasis. Links zu den betroffenen Quelleneinträgen, Textstellen und PDFs funktionieren danach nicht mehr. Wählen Sie **Abbrechen**, um mit demselben Formatfilter zur vorherigen Listenseite zurückzukehren, oder **Rücknahme bestätigen**, um fortzufahren. Das Portal prüft die Verwaltungsrechte bei der Bestätigung erneut. Dieser Schritt folgt der W3C-Empfehlung zum Löschen gespeicherter Datensätze. [WCAG 2.2, Kriterium 3.3.4](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html)
 
 <a id="how-retrieval-works"></a>
 
@@ -230,6 +246,10 @@ Wenn Sie eine Studie aufnehmen, ergänzen Sie in `imaging/evidence/study-cards.j
 Öffnen Sie auf der Subdomain Ihrer Klinik im wissenschaftlichen Katalog **Verblindete Bewertungen von Empfehlungen**. Die Listen A und B erscheinen für jede Klinik in einer zufällig zugewiesenen, dann festen Reihenfolge. Über die drei Kliniken hinweg kommen beide Reihenfolgen vor. Die Prüfenden sehen Modellnamen, Studien und Textpassagen. Sie bewerten auf einer Skala von 1 bis 5, wie relevant und wie gut belegt die Empfehlungen sind. Pro Vergleich ist nur eine Abgabe je Klinik und je prüfender Person möglich. Nach der dritten Abgabe können alle drei Kliniken die Methoden und deren mittlere Bewertungen einsehen.
 
 Filtern Sie die Einladungen Ihrer Klinik nach Status und Ziel. **Zur Bewertung freigegeben** zeigt an, dass die Stimme Ihrer Klinik noch aussteht. Nach der Abgabe kennzeichnet **Warten auf die anderen Kliniken** eine noch laufende Abstimmung. Bei **Ergebnisse verfügbar** öffnen Sie die Frage, um die Mittelwerte, das Ziel, das Eröffnungsdatum und den zu diesem Zeitpunkt festgehaltenen Quellenstand einzusehen. So erkennen Sie bereits in der Einladungsliste den nächsten möglichen Schritt. [Harley, Visibility of System Status, Nielsen Norman Group, 2018](https://www.nngroup.com/articles/visibility-system-status/)
+
+Wählen Sie nach der dritten Stimmabgabe **Mittelwerte herunterladen (CSV)**. Die Datei `aimer-evaluation-<UUID>.csv` enthält eine Zeile je Methode. `panel_id` kennzeichnet die Bewertung, `method` enthält den festen Code `hybrid` oder `multiagent` und `hospitals` die Zahl der abgegebenen Stimmzettel (3). `mean_relevance` und `mean_evidence` geben die Mittelwerte für Relevanz und Beleglage auf der Skala von 1 bis 5 mit zwei Nachkommastellen an. Alle Kliniken erhalten dieselben UTF-8-Daten mit Komma als Spaltentrennzeichen und Dezimalpunkt. Die Freitextfrage, Identitäten und Einzelnoten verbleiben im Portal, damit nur aggregierte Ergebnisse übertragen werden. Kopfzeile und Datensätze folgen dem dokumentierten CSV-Format. [RFC 4180, § 2](https://www.rfc-editor.org/rfc/rfc4180#section-2)
+
+Kopieren Sie `panel_id` aus der Datei in das Feld **Bewertungs-ID (UUID)** der Einladungsliste und wenden Sie die Filter an. Eine eingeladene Klinik erhält den Link zu ihrem eigenen Stimmzettel. Die Bewertungs-ID lässt sich mit Status und Ziel kombinieren. Alle drei Kliniken verwenden dieselbe UUID für diese Bewertung. [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562)
 
 <a id="import-a-licensed-athena-dump"></a>
 

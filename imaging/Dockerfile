@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 FROM golang:1.27.5-trixie AS secure-aggregation
 WORKDIR /src
 COPY secureagg/go.mod secureagg/go.sum ./

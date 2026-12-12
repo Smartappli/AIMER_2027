@@ -30,7 +30,10 @@
                             <td>{% if job.waiting %}{% translate "En attente" %}{% else %}{{ job.get_state_display }}{% endif %}</td>
                             <td>
                                 {% if job.state == "done" %}<a href="{% url 'website:result' job.pk %}">{% translate "Télécharger le résultat" %}</a>{% endif %}
-                                {% if job.has_card %}<a href="{% url 'website:card' job.pk %}">{% translate "Validation card (JSON-LD)" %}</a>{% endif %}
+                                {% if job.has_card %}
+                                    <a href="{% url 'website:history' %}#review-{{ job.pk }}">{% translate "Read validation report" %}</a>
+                                    <a href="{% url 'website:card' job.pk %}">{% translate "Validation card (JSON-LD)" %}</a>
+                                {% endif %}
                             </td>
                         </tr>
                     {% empty %}<tr><td colspan="5">{% translate "No matching jobs." %}</td></tr>{% endfor %}

@@ -184,3 +184,7 @@ V3 löste 34 Fehlalarme weniger aus als V2 und erkannte 19 Vorfälle weniger, da
 ```sh
 uv run --locked python -m benchmarks.poisoning_replications --first-seed 937100 --replications 20 --tracking-uri sqlite:///poisoning-comparison.sqlite
 ```
+
+V3 erkannte in 10 der 20 Testreihen weniger Vorfälle als V2, in 3 gleich viele und in 7 mehr. V3 löste in 15 Testreihen weniger Fehlalarme aus, in 3 gleich viele und in 2 mehr.
+
+Die Tabelle **Paired changes across panels** zeigt für jede simulierte Testreihe die Rate von V3 abzüglich der Rate von V2. Ein positiver Unterschied bei der Erkennung bedeutet mehr erkannte Vorfälle. Ein negativer Unterschied bei den Fehlalarmen bedeutet weniger gemeldete unauffällige Runden. Jede auswertbare Testreihe zählt einmal für den Median und für die Anzahl der niedrigeren, gleichen und höheren Raten. Testreihen ohne auswertbare Runden entfallen für diese Kennzahl. Der Gesamtunterschied gewichtet die Testreihen nach der Anzahl auswertbarer Runden. Minimum und Maximum beschreiben die beobachteten Testreihen. Bei aufeinanderfolgenden Startwerten wird ein Zufallsstrom in unterschiedlichen Rollen wiederverwendet. Die Spannweite ist deshalb deskriptiv zu lesen. Die Werte nach Startwert stehen in `run.json` unter `panel_deltas_pp`. Zur Interpretation wiederholter Simulationen siehe [Morris, White und Crowther (2019)](https://doi.org/10.1002/sim.8086). [NumPy zu überlappenden Zufallsströmen](https://numpy.org/doc/stable/reference/random/parallel.html#sequence-of-integer-seeds)

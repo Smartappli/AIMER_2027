@@ -276,6 +276,7 @@ def evaluate(context, candidate, parent, site, root):
         check_update(result, relative_update(candidate, baseline), limits["relative_update"])
         training_patients = {p for ds in datasets.values() for p in ds["patients"]}
         training_images = {h for ds in datasets.values() for h in ds["image_hashes"]}
+        holdout_images = set()
         groups = collections.defaultdict(list)
         for record in config["holdout"]:
             if (
@@ -285,6 +286,10 @@ def evaluate(context, candidate, parent, site, root):
             ):
                 raise ReviewFailure("patient_overlap")
             case = {"image": reference_file(folder, record, "image")}
+            image_digest = record["image_sha256"]
+            if image_digest in holdout_images:
+                raise ReviewFailure("duplicate_holdout_image")
+            holdout_images.add(image_digest)
             if profile == "count":
                 case["planes"] = record["planes"]
             else:

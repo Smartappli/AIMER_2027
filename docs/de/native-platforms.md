@@ -2,7 +2,7 @@
 
 [English](../native-platforms.md) · [Français](../fr/native-platforms.md) · [Nederlands](../nl/native-platforms.md) · **Deutsch**
 
-Der Workflow **Native platforms** startet bei jedem Push und Pull Request für jeden der folgenden GitHub-Runner einen eigenen Job **Workshop on …**. Unter **Actions → Native platforms → Run workflow** lässt sich mit dem optionalen Feld `revision` ein bestimmter Commit prüfen. Öffnen Sie den Lauf für den Commit, den Sie zusammenführen möchten.
+Bei jedem Push und Pull Request startet **Native platforms** die beiden Ubuntu-Jobs und den Windows-Job. **Native macOS (optional)** führt dieselben Schritte auf den vier Macs in einem eigenen Workflow aus. Wartezeiten oder Fehler auf macOS verzögern die übrigen Prüfungen nicht. Wählen Sie unter **Actions → Run workflow** den passenden Workflow aus und tragen Sie den gewünschten Commit in das optionale Feld `revision` ein.
 
 | Runner | Architektur | Browser- und Bildverarbeitungstests |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ uv run --locked python manage.py test --noinput
 uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
 ```
 
-Öffnen Sie auf der Registerkarte **Checks** des PR den betreffenden Job **Workshop on …** und dessen ersten fehlgeschlagenen Schritt. Ein Job in der Warteschlange wartet auf einen Runner. Das Merge-Skript für Dependabot prüft alle sieben Jobnamen. Der Branchschutz wird separat in GitHub konfiguriert. [Workflow](../../.github/workflows/platforms.yml) · [Prüfliste für Dependabot](../../tools/dependabot_merge.py) · [Stand der Verifizierung und Bereitstellung](verification.md)
+Öffnen Sie auf der Registerkarte **Checks** des PR den betreffenden Job **Workshop on …** und dessen ersten fehlgeschlagenen Schritt. Für `main` verlangt GitHub Ubuntu x86-64 und Windows sowie die vier Prüfungen für CI und Bildverarbeitung. Dependabot verlangt zusätzlich Ubuntu ARM64 und berücksichtigt alle weiteren von GitHub vorgeschriebenen Prüfungen. Die vier macOS-Ergebnisse dienen zur Information. [Workflow](../../.github/workflows/platforms.yml) · [Optionaler macOS-Workflow](../../.github/workflows/native-macos.yml) · [Prüfliste für Dependabot](../../tools/dependabot_merge.py) · [Stand der Verifizierung und Bereitstellung](verification.md)

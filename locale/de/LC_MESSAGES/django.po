@@ -190,6 +190,19 @@ msgstr "Letzte Überarbeitung"
 msgid "Download these references (CSL-JSON)"
 msgstr "Diese Literaturangaben herunterladen (CSL-JSON)"
 
+msgid "Acknowledge quarantine"
+msgstr "Quarantäne übernehmen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantäne am %(date)s übernommen."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Prüfen Sie die dokumentierten Gründe mit den beteiligten Einrichtungen. Lassen Sie das korrigierte Modell erneut unabhängig prüfen."
+
+msgid "Read validation report"
+msgstr "Validierungsbericht lesen"
+
 msgid "Traitement"
 msgstr "Aufgabe"
 
@@ -646,6 +659,12 @@ msgstr "Ergebnisse interpretieren"
 msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 msgstr "Höhere Dice-Werte und höherer Recall sowie ein niedrigerer mittlerer absoluter Fehler (MAE) sprechen für eine bessere Leistung. Die Reihenfolge richtet sich nach dem Erstellungszeitpunkt des Auftrags. Der Vergleich verwendet den vorangegangenen Lauf mit einem Kandidatenwert für dasselbe Profil, Krankenhaus, Gerät, dieselbe Metrik und dieselbe Prüfrichtlinie."
 
+msgid "Job created"
+msgstr "Auftrag erstellt"
+
+msgid "Review decision recorded"
+msgstr "Prüfentscheidung erfasst"
+
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
@@ -836,6 +855,9 @@ msgstr "Bewerten Sie jede Empfehlung von 1 (schwach) bis 5 (stark) nach ihrer Re
 msgid "Recommendation"
 msgstr "Empfehlung"
 
+msgid "Download mean scores (CSV)"
+msgstr "Mittelwerte herunterladen (CSV)"
+
 msgid "Mean scores from three hospitals"
 msgstr "Durchschnittliche Bewertungen der drei Krankenhäuser"
 
@@ -997,6 +1019,21 @@ msgstr "Lesezugriff für Gruppenmitglieder"
 msgid "Select readers only for a group knowledge base."
 msgstr "Wählen Sie Leseberechtigte nur für eine Gruppenwissensbasis aus."
 
+msgid "Source format"
+msgstr "Quellenformat"
+
+msgid "All formats"
+msgstr "Alle Formate"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Filter sources"
+msgstr "Quellen filtern"
+
+msgid "No sources match this format."
+msgstr "Keine Quellen in diesem Format."
+
 msgid "Source title"
 msgstr "Titel der Quelle"
 
@@ -1035,6 +1072,15 @@ msgstr "Diese Wissensbasis durchsuchen"
 
 msgid "Research sources"
 msgstr "Forschungsquellen"
+
+msgid "All versions in this series will be withdrawn from this knowledge base. Links to these versions and their passages will stop working."
+msgstr "Alle Versionen dieser Reihe werden aus dieser Wissensbasis zurückgezogen. Links zu diesen Versionen und ihren Textstellen funktionieren anschließend nicht mehr."
+
+msgid "This source will be withdrawn from this knowledge base. Links to the source and its passages will stop working."
+msgstr "Diese Quelle wird aus dieser Wissensbasis zurückgezogen. Links zur Quelle und ihren Textstellen funktionieren anschließend nicht mehr."
+
+msgid "Confirm withdrawal"
+msgstr "Rücknahme bestätigen"
 
 msgid "Withdraw source"
 msgstr "Quelle zurückziehen"
@@ -1618,6 +1664,9 @@ msgstr "Die Modellaktualisierung überschritt den Grenzwert des Standorts."
 msgid "The reference data were insufficient for evaluation."
 msgstr "Für die Bewertung waren zu wenige Referenzdaten vorhanden."
 
+msgid "The same image file appears more than once in the site's holdout."
+msgstr "Dieselbe Bilddatei kommt im zurückgehaltenen Prüfdatensatz der Einrichtung mehrfach vor."
+
 msgid "The evaluator could not verify the evidence."
 msgstr "Die Prüfstelle konnte die Nachweise nicht verifizieren."
 
@@ -1662,6 +1711,17 @@ msgstr "Versionsverlauf"
 
 msgid "Displayed version"
 msgstr "Angezeigte Version"
+
+#, python-format
+msgid "Passage %(number)s"
+msgstr "Textstelle %(number)s"
+
+#, python-format
+msgid "PDF page %(number)s"
+msgstr "PDF-Seite %(number)s"
+
+msgid "PDF page unavailable"
+msgstr "PDF-Seite nicht verfügbar"
 
 msgid "Version details"
 msgstr "Versionsdetails"
@@ -1711,6 +1771,9 @@ msgstr "Ergebnisse verfügbar"
 msgid "All goals"
 msgstr "Alle Ziele"
 
+msgid "Evaluation ID (UUID)"
+msgstr "Bewertungs-ID (UUID)"
+
 msgid "Filter evaluations"
 msgstr "Bewertungen filtern"
 
@@ -1725,3 +1788,57 @@ msgstr "Bewertung eröffnet am"
 
 msgid "Source edition at opening"
 msgstr "Quellenstand bei Eröffnung"
+
+msgid "Skip to main content"
+msgstr "Zum Hauptinhalt springen"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Korrigieren Sie die folgenden Einstellungen der Wissensbasis."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Die Aktualisierung ist unterbrochen. Die zuletzt empfangenen Daten bleiben sichtbar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Die Aktualisierung funktioniert wieder. Die angezeigten Daten sind aktuell."
+
+msgid "Pause automatic updates"
+msgstr "Automatische Aktualisierung pausieren"
+
+msgid "Resume automatic updates"
+msgstr "Automatische Aktualisierung fortsetzen"
+
+msgid "Choose a single aggregate JSON profile file."
+msgstr "Wählen Sie eine einzelne JSON-Datei mit einem aggregierten Profil."
+
+msgid "Choose a profile no larger than %(limit)d bytes."
+msgstr "Wählen Sie ein Profil mit höchstens %(limit)d Byte."
+
+msgid "Choose a valid version 1 or 2 aggregate JSON profile generated by the local profiling tool."
+msgstr "Wählen Sie ein gültiges aggregiertes JSON-Profil der Version 1 oder 2, das mit dem lokalen Werkzeug erstellt wurde."
+
+msgid "Attach a version 1 or 2 aggregate JSON profile, up to %(limit)s bytes, to check image dimensions and annotations."
+msgstr "Laden Sie ein aggregiertes JSON-Profil der Version 1 oder 2 mit höchstens %(limit)s Byte hoch, um Bildabmessungen und Annotationen zu prüfen."
+
+msgid "Check profile without searching"
+msgstr "Profil ohne Suche prüfen"
+
+msgid "Choose an aggregate JSON profile to check."
+msgstr "Wählen Sie ein aggregiertes JSON-Profil zur Prüfung aus."
+
+msgid "Profile checked on this portal. For a search, select the file again and re-enter any search terms. A private knowledge base also requires a private question."
+msgstr "Profil in diesem Portal geprüft. Für eine Suche wählen Sie die Datei erneut und geben etwaige Suchbegriffe noch einmal ein. Eine private Wissensbasis erfordert zusätzlich eine private Frage."
+
+msgid "Profiled images"
+msgstr "Analysierte Bilder"
+
+msgid "Training images"
+msgstr "Trainingsbilder"
+
+msgid "Annotation coverage for the selected task"
+msgstr "Annotationsabdeckung für die gewählte Aufgabe"
+
+msgid "Download a fictional input profile (JSON)"
+msgstr "Fiktives Eingabeprofil herunterladen (JSON)"
+
+msgid "Check the profile before entering search text. The check keeps your selections and clears text fields."
+msgstr "Prüfen Sie das Profil vor der Eingabe von Suchtext. Ihre Auswahl bleibt bei der Prüfung erhalten, die Textfelder werden geleert."
