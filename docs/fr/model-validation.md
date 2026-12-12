@@ -96,6 +96,8 @@ Le benchmark à trois hôpitaux relève des faux positifs lorsque la composition
 
 ## Expliquer un résultat sur le site
 
+Le [plan de vérification des cartes d'occlusion](../plans/explicabilite-occlusion.fr.md) détaille les paramètres, les tests et les publications qui motivent les choix du projet.
+
 Dans l’environnement d’imagerie, exécutez `python -m workshop_ml.explain reviewed.safetensors image.png annotation.png private-output --patch 0` avec un modèle de segmentation binaire déjà évalué, une image et son masque aligné. La commande produit une carte de probabilité du premier plan, une carte de sensibilité à l’occlusion avec valeurs signées et un fichier JSON contenant les coordonnées de la fenêtre d’entrée, l’empreinte du point de contrôle et les valeurs observées. Chaque cellule de la grille est remplacée tour à tour par la moyenne de chaque canal. La carte montre comment varie alors la probabilité moyenne du premier plan dans la région annotée. Le rouge indique une baisse et le bleu une hausse. L’interprétation dépend de la région, de la perturbation et du prétraitement. Examinez les artefacts d’acquisition avec des spécialistes du domaine. Une telle carte ne suffit pas à établir une relation causale ou diagnostique.
 
 Pour la détection, le rapport JSON privé indique la classe, le score de confiance et le cadre de chaque instance dans les coordonnées en pixels du plan d’origine. Comparez les détections aux annotations et examinez les faux positifs et les objets manqués. Les images, les cartes et les rapports individuels restent dans l’environnement approuvé par l’établissement.

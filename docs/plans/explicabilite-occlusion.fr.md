@@ -1,0 +1,20 @@
+# Explicabilité par occlusion en imagerie
+
+## Ce que mesure le projet
+
+L'audit du commit `03bdc8a` porte sur deux parcours. En segmentation, la commande locale mesure la probabilité moyenne du premier plan dans l'annotation. En classification, le benchmark suit la probabilité de la classe prédite sur le champ synthétique initial. Dans les deux cas, le logiciel remplace une cellule, repasse l'image dans le modèle et soustrait le nouveau score au score original. Une valeur négative signifie que le score augmente après remplacement.
+
+## Plan d'action et critères de vérification
+
+| Écart observé | Changement retenu | Vérification prévue |
+| --- | --- | --- |
+| Les deux commandes utilisent quatre cellules par axe et la moyenne de chaque canal. Le rapport donne les rectangles, sans les valeurs de remplacement. | Permettre le choix de la grille et du remplissage. Enregistrer leurs valeurs avec la définition du signe. | Comparer les résultats à un calcul connu, y compris sur une image non carrée. Un modèle à score constant doit donner des variations nulles. |
+| La segmentation applique la sigmoïde avant de vérifier que la sortie est finie. Un logit infini peut ainsi donner une probabilité de 0 ou 1. | Contrôler les entrées et les prédictions avant de produire une explication. | Vérifier le rejet du cas non fini, à la prédiction initiale comme après perturbation. |
+| En segmentation, le rapport donne la fenêtre source et l'empreinte du modèle. En classification, il donne l'empreinte du jeu d'évaluation constituée avant l'éventuelle réduction du contraste. | Identifier le tenseur effectivement expliqué, rendre la région de calcul vérifiable et préciser ses coordonnées. Conserver les identifiants historiques. | Changer seulement l'annotation, puis seulement le contraste. Vérifier quelles empreintes changent et quelle région sert réellement au calcul. |
+| Une seule carte du benchmark ne renseigne pas sur l'effet du choix de remplissage. | Refaire l'explication pour la même prédiction sur le même champ synthétique avec deux remplissages et publier les observations. | Vérifier l'égalité du champ, de la classe et du score original avant de comparer cellule par cellule les variations signées. |
+
+## Appui scientifique
+
+Fong et Vedaldi étudient plusieurs façons de perturber une image et discutent les artefacts induits par la perturbation. Bansal, Agarwal et Nguyen montrent, pour une fenêtre glissante, que le choix de sa taille peut modifier les résultats. Ces travaux motivent le choix explicite du remplissage et de la grille dans AIMER. Le projet utilise des cellules disjointes couvrant l'image. [Fong et Vedaldi, ICCV 2017, § 4](https://openaccess.thecvf.com/content_ICCV_2017/papers/Fong_Interpretable_Explanations_of_ICCV_2017_paper.pdf#page=4) · [Bansal et al., CVPR 2020, § 4.4.1](https://openaccess.thecvf.com/content_CVPR_2020/papers/Bansal_SAM_The_Sensitivity_of_Attribution_Methods_to_Hyperparameters_CVPR_2020_paper.pdf#page=8)
+
+L'item 31 de CLAIM 2024 demande de décrire la méthode d'explicabilité, ses paramètres et sa validation dans l'étude. Adebayo et ses collègues proposent de tester si les cartes dépendent des paramètres appris. Les témoins analytiques d'AIMER vérifient le calcul sur des modèles au comportement connu. La localisation d'une lésion et l'utilité clinique demandent une évaluation indépendante sur les populations et les usages concernés. [CLAIM 2024, item 31](https://pmc.ncbi.nlm.nih.gov/articles/PMC11304031/) · [Adebayo et al., NeurIPS 2018](https://proceedings.neurips.cc/paper/2018/hash/294a8ed24b1ad22ec2e7efea049b8737-Abstract.html)
