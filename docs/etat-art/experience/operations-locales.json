@@ -1,0 +1,132 @@
+{
+  "measured_on": "2026-12-12",
+  "portal_revision": "122df0dcea942350c85af94b49abab5c3ad9dec9",
+  "environment": "One local Docker host, internal network, no published ports. Synthetic job and mocked object storage.",
+  "container_images": {
+    "portal": "sha256:7bb6fd466b1ee967e846841454b1a9995cd8b151702e72d7c2c5af8ad47b2980",
+    "postgres": "sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e",
+    "nginx": "sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849"
+  },
+  "integration_tests": {
+    "passed": 2,
+    "elapsed_seconds": 8.701,
+    "names": [
+      "website.test_compute.ConcurrentClaimsTests.test_two_simultaneous_workers_reserve_one_gpu_once",
+      "website.test_imaging.WorkshopTests.test_expiry_retry_cannot_overwrite_another_attempt_or_site"
+    ]
+  },
+  "queue": [
+    {
+      "workers": 1,
+      "jobs_completed": 8,
+      "seconds": 0.3496608400018886,
+      "jobs_per_worker": [
+        8
+      ]
+    },
+    {
+      "workers": 4,
+      "jobs_completed": 8,
+      "seconds": 0.2786424959995202,
+      "jobs_per_worker": [
+        3,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "workers": 8,
+      "jobs_completed": 8,
+      "seconds": 0.35735317999933613,
+      "jobs_per_worker": [
+        0,
+        0,
+        3,
+        3,
+        0,
+        0,
+        0,
+        2
+      ]
+    }
+  ],
+  "lease": {
+    "database": "PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "database_session_tls": false,
+    "jobs_completed": 1,
+    "attempts": 2,
+    "refused_late_updates": 1,
+    "seconds_from_first_claim_to_reassignment": 300.71760416399775,
+    "seconds_for_claim_after_wait": 0.6997325889969943,
+    "messages": [
+      {
+        "action": "claim",
+        "worker_to_portal_body_bytes": 29,
+        "portal_to_worker_body_bytes": 474,
+        "status": 200
+      },
+      {
+        "action": "claim",
+        "worker_to_portal_body_bytes": 29,
+        "portal_to_worker_body_bytes": 13,
+        "status": 200
+      },
+      {
+        "action": "claim",
+        "worker_to_portal_body_bytes": 29,
+        "portal_to_worker_body_bytes": 474,
+        "status": 200
+      },
+      {
+        "action": "done",
+        "worker_to_portal_body_bytes": 67,
+        "portal_to_worker_body_bytes": 2,
+        "status": 409
+      },
+      {
+        "action": "progress",
+        "worker_to_portal_body_bytes": 99,
+        "portal_to_worker_body_bytes": 2,
+        "status": 200
+      },
+      {
+        "action": "output",
+        "worker_to_portal_body_bytes": 69,
+        "portal_to_worker_body_bytes": 124,
+        "status": 200
+      },
+      {
+        "action": "done",
+        "worker_to_portal_body_bytes": 67,
+        "portal_to_worker_body_bytes": 2,
+        "status": 200
+      }
+    ]
+  },
+  "tls": {
+    "client": "OpenSSL 3.5.10",
+    "server": "nginx 1.30.9, OpenSSL 3.5.10",
+    "certificate": "temporary self-signed RSA 3072, SAN DNS:atelier.test",
+    "verified_peer": "atelier.test",
+    "verification": "OK",
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "group": "X25519MLKEM768",
+    "signature": "rsa_pss_rsae_sha256",
+    "upstream_responses": [
+      {
+        "path": "/",
+        "upstream": "http://127.0.0.1:8000",
+        "status": 200,
+        "body": "portal-fixture"
+      },
+      {
+        "path": "/api/v1/medical-objects/",
+        "upstream": "http://127.0.0.1:8001",
+        "status": 200,
+        "body": "gateway-fixture"
+      }
+    ]
+  }
+}

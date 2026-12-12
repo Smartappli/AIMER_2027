@@ -1,0 +1,268 @@
+{
+  "source_manifest_sha256": "9cbdd04a167c978d7be038403c1f2a5721c019aa5398b87e1fdf6dc58d06afb0",
+  "writer": {
+    "backend": "liboqs",
+    "backend_version": "0.16.0",
+    "envelope_sha256": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+    "record_keys_sha256": "8070cc3c3441bb6da8142a85a4a4addbcc72dcb1ee175a1e8eec42221d9a9e62"
+  },
+  "required_ids": [
+    "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+    "hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin",
+    "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin",
+    "hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin"
+  ],
+  "budget_bytes": 8728296,
+  "subsets": {
+    "full": {
+      "subset_manifest_sha256": "745164ec8bc9bca1a82d1ed8248771ce7a4bd35b8bee87de7fa13a8fe4115222",
+      "versions": {
+        "v1": 12,
+        "v2": 12
+      },
+      "payload_sizes": {
+        "4096": 8,
+        "65536": 8,
+        "2097169": 8
+      },
+      "migration": {
+        "get_public_key": 84,
+        "decapsulate": 28,
+        "sign": 14,
+        "version_checks": 14,
+        "object_gets": 14,
+        "object_puts": 14,
+        "bytes_read": 8623790,
+        "bytes_written": 8623790
+      },
+      "recovery": {
+        "baseline": {
+          "exact_objects": 24,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 231486900,
+          "get_public_key": 48,
+          "decapsulate": 24,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 24,
+          "object_puts": 0,
+          "bytes_read": 17456592,
+          "bytes_written": 0
+        },
+        "revoke_v1": {
+          "exact_objects": 19,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 174508700,
+          "get_public_key": 38,
+          "decapsulate": 19,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 24,
+          "object_puts": 0,
+          "bytes_read": 13049021,
+          "bytes_written": 0
+        },
+        "revoke_v2": {
+          "exact_objects": 19,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 168410500,
+          "get_public_key": 38,
+          "decapsulate": 19,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 24,
+          "object_puts": 0,
+          "bytes_read": 13049021,
+          "bytes_written": 0
+        },
+        "revoke_v1_v2": {
+          "exact_objects": 14,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 123809300,
+          "get_public_key": 28,
+          "decapsulate": 14,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 24,
+          "object_puts": 0,
+          "bytes_read": 8641450,
+          "bytes_written": 0
+        }
+      }
+    },
+    "omit_small_v1": {
+      "subset_manifest_sha256": "eb11117839256340e7d4175d7e6fea084bf464d8fdd1872fa61074793732d043",
+      "versions": {
+        "v1": 8,
+        "v2": 12
+      },
+      "payload_sizes": {
+        "4096": 4,
+        "65536": 8,
+        "2097169": 8
+      },
+      "migration": {
+        "get_public_key": 72,
+        "decapsulate": 24,
+        "sign": 12,
+        "version_checks": 12,
+        "object_gets": 12,
+        "object_puts": 12,
+        "bytes_read": 8728296,
+        "bytes_written": 8728296
+      },
+      "recovery": {
+        "baseline": {
+          "exact_objects": 20,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 209093600,
+          "get_public_key": 40,
+          "decapsulate": 20,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 20,
+          "object_puts": 0,
+          "bytes_read": 17419844,
+          "bytes_written": 0
+        },
+        "revoke_v1": {
+          "exact_objects": 16,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 163827800,
+          "get_public_key": 32,
+          "decapsulate": 16,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 20,
+          "object_puts": 0,
+          "bytes_read": 13081134,
+          "bytes_written": 0
+        },
+        "revoke_v2": {
+          "exact_objects": 16,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 166086800,
+          "get_public_key": 32,
+          "decapsulate": 16,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 20,
+          "object_puts": 0,
+          "bytes_read": 13081134,
+          "bytes_written": 0
+        },
+        "revoke_v1_v2": {
+          "exact_objects": 12,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 120626100,
+          "get_public_key": 24,
+          "decapsulate": 12,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 20,
+          "object_puts": 0,
+          "bytes_read": 8742424,
+          "bytes_written": 0
+        }
+      }
+    },
+    "omit_medium_and_nonpriority_large_v2": {
+      "subset_manifest_sha256": "1eb8d5922cc73b6f396635a88a63953c16b0d3dd022540a19e7588644a1ed310",
+      "versions": {
+        "v1": 12,
+        "v2": 6
+      },
+      "payload_sizes": {
+        "4096": 8,
+        "65536": 4,
+        "2097169": 6
+      },
+      "migration": {
+        "get_public_key": 72,
+        "decapsulate": 24,
+        "sign": 12,
+        "version_checks": 12,
+        "object_gets": 12,
+        "object_puts": 12,
+        "bytes_read": 8666856,
+        "bytes_written": 8666856
+      },
+      "recovery": {
+        "baseline": {
+          "exact_objects": 18,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 157471100,
+          "get_public_key": 36,
+          "decapsulate": 18,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 18,
+          "object_puts": 0,
+          "bytes_read": 12969564,
+          "bytes_written": 0
+        },
+        "revoke_v1": {
+          "exact_objects": 15,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 116449500,
+          "get_public_key": 30,
+          "decapsulate": 15,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 18,
+          "object_puts": 0,
+          "bytes_read": 8699715,
+          "bytes_written": 0
+        },
+        "revoke_v2": {
+          "exact_objects": 15,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 148856400,
+          "get_public_key": 30,
+          "decapsulate": 15,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 18,
+          "object_puts": 0,
+          "bytes_read": 12947301,
+          "bytes_written": 0
+        },
+        "revoke_v1_v2": {
+          "exact_objects": 12,
+          "missing_required_ids": [],
+          "sum_object_elapsed_ns": 123005000,
+          "get_public_key": 24,
+          "decapsulate": 12,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 18,
+          "object_puts": 0,
+          "bytes_read": 8677452,
+          "bytes_written": 0
+        }
+      }
+    }
+  },
+  "reader": {
+    "reader_revision": "adbf2db4e866e2a89c946d896e5544283a18fde1",
+    "reader_source_sha256": {
+      "archive_migration": "03150bbae07cc72de3d86e90db26b38b18c725d1d30b2981b68efc6acdaa7a22",
+      "archive_budget": "c396eca3599ef9ca4a263efb2f8e23ce3c5af752aead115e751ac30efe470950",
+      "archive_cohort": "27c82d4fb5807b6639328f6dbdbc28ff6f72788d550b077716359b2dc715fa8e",
+      "medical_kms": "a8b239256597e9e82c20ba1b4dbd988e85d3dfbab54907325aa92abf233e1d24",
+      "envelope": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+      "record_keys": "eb877ce9580c3e66e180513eb027b2205c652270b7031e2684d2ea64d6fc5968",
+      "medical_storage": "418ff955e3fa2a8f84189658a0da49ba5a23eb90a0dddc3530c9131fe36cb7e3",
+      "seal_medical_record": "9edaab55d334eb6d42f3bbdc00d341f9de58d400cfda3e29f016d426cd810855"
+    },
+    "python": "3.15.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "kms": "local fixture with real cryptographic operations",
+    "storage": "versioned in-memory object, conditional writes",
+    "audit": "no-op",
+    "clock": "perf_counter_ns"
+  }
+}
