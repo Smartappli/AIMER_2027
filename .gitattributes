@@ -5,6 +5,8 @@ install-hospital.command text eol=lf
 *.mesh binary
 *.webp binary
 tools/fixtures/medical-record-v1.aimer binary
+docs/experiments/archive-recovery/*.json text eol=lf
+docs/experiments/archive-recovery/observations.csv text eol=crlf
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf

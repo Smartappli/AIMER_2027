@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "writer": {
+    "backend": "liboqs",
+    "backend_version": "0.16.0",
+    "envelope_sha256": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+    "record_keys_sha256": "8070cc3c3441bb6da8142a85a4a4addbcc72dcb1ee175a1e8eec42221d9a9e62"
+  },
+  "records": [
+    {
+      "key": "hospitals/71/b0ce1651-363a-51ec-8b15-067f0bf5fd31/synthetic.bin",
+      "version": "v1",
+      "size": 4096,
+      "file": "b0ce1651-363a-51ec-8b15-067f0bf5fd31.aimer",
+      "plaintext_sha256": "9961b1edcbf58d87e82f128aa85dac23788e137ab83929b94b2f36d01b92a033",
+      "ciphertext_sha256": "a275ffb2cf526b053ce42d3d9722dee20d0252955a3da0d4fdb1541ce7220521"
+    },
+    {
+      "key": "hospitals/71/339d5597-361c-5cf9-a650-da566f66ca0e/synthetic.bin",
+      "version": "v1",
+      "size": 4096,
+      "file": "339d5597-361c-5cf9-a650-da566f66ca0e.aimer",
+      "plaintext_sha256": "8ac00499463c05aad9c27c53e8863f87eaecbd1363c4fdeacf7e876630a5eae9",
+      "ciphertext_sha256": "0ec085eb4ef09dbc20db6b9db37f8dc261f564fd23970fc4ec361035c96d6b7c"
+    },
+    {
+      "key": "hospitals/71/afa149c3-4762-5585-96d4-9d0bf8fd5693/synthetic.bin",
+      "version": "v1",
+      "size": 4096,
+      "file": "afa149c3-4762-5585-96d4-9d0bf8fd5693.aimer",
+      "plaintext_sha256": "3a5b1cda20d48383513194324f4c169f0313078749d54719d6bb043f6e342446",
+      "ciphertext_sha256": "e0c795d2eff1e7266eb49828b60a7165e70a013c40611294b39093dfddff2895"
+    },
+    {
+      "key": "hospitals/71/6ec9a66e-5028-5838-8444-aae4acd89de4/synthetic.bin",
+      "version": "v1",
+      "size": 4096,
+      "file": "6ec9a66e-5028-5838-8444-aae4acd89de4.aimer",
+      "plaintext_sha256": "2661f38689fcc1463fdc1370d54a12d578c49a2e1bdab41c681654b584a82564",
+      "ciphertext_sha256": "a3ec5531bd9927c1c94439094cc919bfadd77382a6e4bd3fda62f5af4ab2468a"
+    },
+    {
+      "key": "hospitals/71/9e227b8b-ce39-5bf6-9058-6ad849af0fe0/synthetic.bin",
+      "version": "v1",
+      "size": 65536,
+      "file": "9e227b8b-ce39-5bf6-9058-6ad849af0fe0.aimer",
+      "plaintext_sha256": "b6831b748b42751cc03b31c20685770e7c66b08fbd8f42d0de93c2f192feab34",
+      "ciphertext_sha256": "9f2c98f0925b5c53f2ebe528eeaa0e323a90c7d9b5484783c907730f8fcbb18d"
+    },
+    {
+      "key": "hospitals/71/c72ae0c9-ec80-5ca7-8434-09f7b3bdb4a9/synthetic.bin",
+      "version": "v1",
+      "size": 65536,
+      "file": "c72ae0c9-ec80-5ca7-8434-09f7b3bdb4a9.aimer",
+      "plaintext_sha256": "c3f1d42d6accf604b0f0ee934784681d313f54b56c2c9b1316fd93757ea96f40",
+      "ciphertext_sha256": "f77b7663073754e52d09e8463cd8e0a7dcc8f043aacefee13b894f1f5e5ea5ee"
+    },
+    {
+      "key": "hospitals/71/5f1d204d-b0c0-5586-9817-1992593f0f2a/synthetic.bin",
+      "version": "v1",
+      "size": 65536,
+      "file": "5f1d204d-b0c0-5586-9817-1992593f0f2a.aimer",
+      "plaintext_sha256": "a0dee0f85d133789e738fd41570cb6afc730968c74dde8d7137b7d0af56f5734",
+      "ciphertext_sha256": "e9533f6ab6792376a187e21bddbacbaba13296e34672adddbc0b2a2899bf9485"
+    },
+    {
+      "key": "hospitals/71/33bdedfd-8f26-57f9-ad08-04540b3f5fa3/synthetic.bin",
+      "version": "v1",
+      "size": 65536,
+      "file": "33bdedfd-8f26-57f9-ad08-04540b3f5fa3.aimer",
+      "plaintext_sha256": "d225b72649165cea5ce91227c114800543d6b1886a839cda6a4261c97808e593",
+      "ciphertext_sha256": "cab991aad618052a44728fcd87ea533e91aa65f05407e99e8e3ca7015bc4a2b1"
+    },
+    {
+      "key": "hospitals/71/c7517a57-aa1d-5978-b9a3-9405030226a0/synthetic.bin",
+      "version": "v1",
+      "size": 2097169,
+      "file": "c7517a57-aa1d-5978-b9a3-9405030226a0.aimer",
+      "plaintext_sha256": "ac933ff15603199cd6c49e96d278c72689e3bb5a1a2dfaa8e4578b09620c5995",
+      "ciphertext_sha256": "6f9dc8733bd5b22fe435c231cd835c3709492bd2bab2a442765cc98a87dd9a69"
+    },
+    {
+      "key": "hospitals/71/9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c/synthetic.bin",
+      "version": "v1",
+      "size": 2097169,
+      "file": "9ea82e91-6e6e-5aec-8b0a-478d52f4ca4c.aimer",
+      "plaintext_sha256": "678dab13c60a1d640d661d5712c861e0cd8f7cc7cea2c3467ca31480329a7661",
+      "ciphertext_sha256": "164eed1ee1ec64e83d1dec6a333310240d34a5ada3038ea9f8ab7894d7a9b3c8"
+    },
+    {
+      "key": "hospitals/71/c6f52f1a-019f-5bbc-adcc-e766e295210d/synthetic.bin",
+      "version": "v1",
+      "size": 2097169,
+      "file": "c6f52f1a-019f-5bbc-adcc-e766e295210d.aimer",
+      "plaintext_sha256": "d762ba07d61aff2c29d4da4ff864e8444f337aa091a10bc0b386818877de746a",
+      "ciphertext_sha256": "cef15e30ff06fa92e342a6b40b75178599552ebfbf1bea4f0e3217acfe4a7051"
+    },
+    {
+      "key": "hospitals/71/d0c5a881-e7c3-57d0-9490-9a529b3d44a5/synthetic.bin",
+      "version": "v1",
+      "size": 2097169,
+      "file": "d0c5a881-e7c3-57d0-9490-9a529b3d44a5.aimer",
+      "plaintext_sha256": "4a4c4b0f624ce65b28b1e617e12499e635d93f23a6ed3959ed21a33ffb52f7b2",
+      "ciphertext_sha256": "dfdff11abb3a07d2ecffff3030cba0f57f462138b4105525222d7c0b8efb774e"
+    },
+    {
+      "key": "hospitals/71/3624b83d-ae71-5e37-a8bb-f830029d653a/synthetic.bin",
+      "version": "v2",
+      "size": 4096,
+      "file": "3624b83d-ae71-5e37-a8bb-f830029d653a.aimer",
+      "plaintext_sha256": "f85437a75a8be9a67413607f00e7c148696f1518033b94fbecb4c48789d25c6a",
+      "ciphertext_sha256": "6e92c38f028cac7028f789c7b39bb917e545aa652f8428e546acaa8e1ed7902e"
+    },
+    {
+      "key": "hospitals/71/1581cb38-4641-5eed-83e5-1c1ee306b1fc/synthetic.bin",
+      "version": "v2",
+      "size": 4096,
+      "file": "1581cb38-4641-5eed-83e5-1c1ee306b1fc.aimer",
+      "plaintext_sha256": "07261368160ebd2788192c7887482565146c859b18f6ab8d05c2c88ada788f95",
+      "ciphertext_sha256": "f02cd7553a2db7877ed0509e348729b9a1731d6ea1390b176775e7cd9116f9d2"
+    },
+    {
+      "key": "hospitals/71/b2676c70-4952-5cd3-88f3-e4195be02333/synthetic.bin",
+      "version": "v2",
+      "size": 4096,
+      "file": "b2676c70-4952-5cd3-88f3-e4195be02333.aimer",
+      "plaintext_sha256": "54f52364c0393d75a61c1d364a87a693cec41d2a69ae52087a4e9e87ec345636",
+      "ciphertext_sha256": "753fdf4345c54b43d149e58df1034e4658e01d0db3156a539d28935b9dcd2299"
+    },
+    {
+      "key": "hospitals/71/b8def584-8be0-50e4-937a-c5f285f4870e/synthetic.bin",
+      "version": "v2",
+      "size": 4096,
+      "file": "b8def584-8be0-50e4-937a-c5f285f4870e.aimer",
+      "plaintext_sha256": "dd2ee44be7389bd2f8625d1a39888ceae2ff158595cc5115eb5ed53f3f816c17",
+      "ciphertext_sha256": "04fa05d44b8ecdfce0a377cff16d35e496a2f9bcb52520a516c6fec924a8f474"
+    },
+    {
+      "key": "hospitals/71/4f0faed1-e09f-5398-982d-8a1d38346d5d/synthetic.bin",
+      "version": "v2",
+      "size": 65536,
+      "file": "4f0faed1-e09f-5398-982d-8a1d38346d5d.aimer",
+      "plaintext_sha256": "b9c86131a05751ad91b921b2aa90ca85860e47ef2d973a951605ebd4bcfb192b",
+      "ciphertext_sha256": "0932d4ec2ef4e6260f76990deec7d259752dcce55bd04d737ff861b1ca2ddf18"
+    },
+    {
+      "key": "hospitals/71/8d50cdab-0d87-5df0-b8cc-eea40a5d18c4/synthetic.bin",
+      "version": "v2",
+      "size": 65536,
+      "file": "8d50cdab-0d87-5df0-b8cc-eea40a5d18c4.aimer",
+      "plaintext_sha256": "8e3b9c4b415becd41bb8cf7f1a10b4b06306bdf77a82e6253258ad3ca59558a8",
+      "ciphertext_sha256": "8088f32525552b4eb256342b9f697076ba3880679be0d934d32134588f40a9ec"
+    },
+    {
+      "key": "hospitals/71/e06b8ba4-4484-527c-8871-a2666b48d2b0/synthetic.bin",
+      "version": "v2",
+      "size": 65536,
+      "file": "e06b8ba4-4484-527c-8871-a2666b48d2b0.aimer",
+      "plaintext_sha256": "469d30388fe4b260607e6ed5a8a5b8b7e7016ed5f17199e9c821af981ed21122",
+      "ciphertext_sha256": "665f854e1ac5bcf71f2d04bf01c0c173561f0dd109cc0be200bbcc787dd0ce34"
+    },
+    {
+      "key": "hospitals/71/cf87021d-b9eb-5870-8188-3e8ed1922049/synthetic.bin",
+      "version": "v2",
+      "size": 65536,
+      "file": "cf87021d-b9eb-5870-8188-3e8ed1922049.aimer",
+      "plaintext_sha256": "356de23bbba132a045001c61e8ad1f4b4c5cacd84152e6f3ace85acf94b83d63",
+      "ciphertext_sha256": "0d26166434fb3ad7498d79e223beaa9615167088163900f8a95c9522ea2efded"
+    },
+    {
+      "key": "hospitals/71/a74b5c4a-806c-55af-8180-8415d4708d22/synthetic.bin",
+      "version": "v2",
+      "size": 2097169,
+      "file": "a74b5c4a-806c-55af-8180-8415d4708d22.aimer",
+      "plaintext_sha256": "cb49a945c19a95c9e25374a765469c50ee05444795188853b0ef4ede8c8879ef",
+      "ciphertext_sha256": "7de8019e70bc8cf36cc2d63249035797f67cdc5ad97d90e913704b8372ba7815"
+    },
+    {
+      "key": "hospitals/71/267df9ee-b28d-5269-9dda-4161066ca552/synthetic.bin",
+      "version": "v2",
+      "size": 2097169,
+      "file": "267df9ee-b28d-5269-9dda-4161066ca552.aimer",
+      "plaintext_sha256": "e2ddb91e0f35c15b0e0cbf7f543f3a1226f0a2b855d78a045593b7fc563c03b7",
+      "ciphertext_sha256": "0dcc21dbcf4ccfe52fafd5ddc3c1ced59988e5bf75dd1eca39e7c4d1085e4bdb"
+    },
+    {
+      "key": "hospitals/71/7774da46-b085-5cc6-9c4d-3246958f9a64/synthetic.bin",
+      "version": "v2",
+      "size": 2097169,
+      "file": "7774da46-b085-5cc6-9c4d-3246958f9a64.aimer",
+      "plaintext_sha256": "0db022b3ee80552e0accc2339ac72b0f0e2fd85b13810cef96dd50d55070ff12",
+      "ciphertext_sha256": "448c63cbf651d68ede7a3641eea2b3f80e7916e701e3efcb069a080d2b36ad36"
+    },
+    {
+      "key": "hospitals/71/414a3e81-2bcd-5302-ba31-8798ca0283b5/synthetic.bin",
+      "version": "v2",
+      "size": 2097169,
+      "file": "414a3e81-2bcd-5302-ba31-8798ca0283b5.aimer",
+      "plaintext_sha256": "08fd4bda8633155ce94a884f91b72a6bb37a359a9fd9409575bb23a49ed9c378",
+      "ciphertext_sha256": "482001b4601522022f83975f79a1549fb992d829997194a4586cfdead34abdae"
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "schema": 1,
+  "manifest_sha256": "893f8b2084389115c9259e88465e03d9c0b9b7eaf6963dfbd8a7c99997dc0c0b",
+  "budget_bytes": 8728296,
+  "writer": {
+    "backend": "liboqs",
+    "backend_version": "0.16.0",
+    "envelope_sha256": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+    "record_keys_sha256": "8070cc3c3441bb6da8142a85a4a4addbcc72dcb1ee175a1e8eec42221d9a9e62"
+  },
+  "environment": {
+    "reader_revision": null,
+    "reader_source_sha256": {
+      "archive_migration": "0ee68f31565afd4fc5282fdbb77ab0e5321b28c916afefb04d8c98ebb796c905",
+      "archive_budget": "0774b18cf25ebd2bc3f2aa86e890f21a3171accef8ab697a3d5d938f01bd6454",
+      "archive_cohort": "27c82d4fb5807b6639328f6dbdbc28ff6f72788d550b077716359b2dc715fa8e",
+      "medical_kms": "a8b239256597e9e82c20ba1b4dbd988e85d3dfbab54907325aa92abf233e1d24",
+      "envelope": "230dd7263e416d7617bbb5fee6d60d1ea76d3726fb08f3ddad59e65f520f5ec8",
+      "record_keys": "eb877ce9580c3e66e180513eb027b2205c652270b7031e2684d2ea64d6fc5968",
+      "medical_storage": "418ff955e3fa2a8f84189658a0da49ba5a23eb90a0dddc3530c9131fe36cb7e3",
+      "seal_medical_record": "9edaab55d334eb6d42f3bbdc00d341f9de58d400cfda3e29f016d426cd810855"
+    },
+    "python": "3.15.3",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cryptography": "51.0.1",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026",
+    "kms": "local fixture with real cryptographic operations",
+    "storage": "versioned in-memory object, conditional writes",
+    "audit": "no-op",
+    "clock": "perf_counter_ns"
+  },
+  "runs": 5,
+  "objects_per_run": 24,
+  "single_revocation_frontier": [
+    {
+      "guaranteed_objects": 12,
+      "minimum_bytes": 0
+    },
+    {
+      "guaranteed_objects": 13,
+      "minimum_bytes": 18374
+    },
+    {
+      "guaranteed_objects": 14,
+      "minimum_bytes": 36748
+    },
+    {
+      "guaranteed_objects": 15,
+      "minimum_bytes": 55122
+    },
+    {
+      "guaranteed_objects": 16,
+      "minimum_bytes": 73496
+    },
+    {
+      "guaranteed_objects": 17,
+      "minimum_bytes": 214750
+    },
+    {
+      "guaranteed_objects": 18,
+      "minimum_bytes": 356004
+    },
+    {
+      "guaranteed_objects": 19,
+      "minimum_bytes": 497258
+    },
+    {
+      "guaranteed_objects": 20,
+      "minimum_bytes": 638512
+    },
+    {
+      "guaranteed_objects": 21,
+      "minimum_bytes": 4843032
+    },
+    {
+      "guaranteed_objects": 22,
+      "minimum_bytes": 9047552
+    },
+    {
+      "guaranteed_objects": 23,
+      "minimum_bytes": 13252072
+    },
+    {
+      "guaranteed_objects": 24,
+      "minimum_bytes": 17456592
+    }
+  ],
+  "planning_elapsed_ns_by_run": [
+    56678,
+    58549,
+    57554,
+    59561,
+    73735
+  ],
+  "inventory": {
+    "counts_per_run": {
+      "get_public_key": 48,
+      "decapsulate": 24,
+      "sign": 0,
+      "version_checks": 0,
+      "object_gets": 24,
+      "object_puts": 0,
+      "bytes_read": 17456592,
+      "bytes_written": 0
+    },
+    "sum_object_elapsed_ns_by_run": [
+      104368416,
+      100040504,
+      100543748,
+      100930969,
+      98803083
+    ],
+    "median_sum_object_elapsed_ns": 100543748
+  },
+  "strategies": {
+    "retain": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 0,
+          "decapsulate": 0,
+          "sign": 0,
+          "version_checks": 0,
+          "object_gets": 0,
+          "object_puts": 0,
+          "bytes_read": 0,
+          "bytes_written": 0
+        },
+        "sum_object_elapsed_ns_by_run": [
+          7297,
+          7101,
+          6878,
+          6811,
+          6839
+        ],
+        "median_sum_object_elapsed_ns": 6878
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 0,
+          "n": 24,
+          "plaintext_bytes_restored": 0,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "selective": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 72,
+          "decapsulate": 24,
+          "sign": 12,
+          "version_checks": 12,
+          "object_gets": 12,
+          "object_puts": 12,
+          "bytes_read": 8728296,
+          "bytes_written": 8728296
+        },
+        "sum_object_elapsed_ns_by_run": [
+          117264850,
+          118369854,
+          117361365,
+          119750480,
+          115893685
+        ],
+        "median_sum_object_elapsed_ns": 117361365
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 12,
+          "n": 24,
+          "plaintext_bytes_restored": 8667204,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "budgeted": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 108,
+          "decapsulate": 36,
+          "sign": 18,
+          "version_checks": 18,
+          "object_gets": 18,
+          "object_puts": 18,
+          "bytes_read": 4843032,
+          "bytes_written": 4843032
+        },
+        "sum_object_elapsed_ns_by_run": [
+          85682440,
+          87824741,
+          87495864,
+          89834290,
+          86889776
+        ],
+        "median_sum_object_elapsed_ns": 87495864
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 21,
+          "n": 24,
+          "plaintext_bytes_restored": 11042901,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 21,
+          "n": 24,
+          "plaintext_bytes_restored": 11042901,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 18,
+          "n": 24,
+          "plaintext_bytes_restored": 4751394,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    },
+    "full": {
+      "migration": {
+        "counts_per_run": {
+          "get_public_key": 144,
+          "decapsulate": 48,
+          "sign": 24,
+          "version_checks": 24,
+          "object_gets": 24,
+          "object_puts": 24,
+          "bytes_read": 17456592,
+          "bytes_written": 17456592
+        },
+        "sum_object_elapsed_ns_by_run": [
+          233145945,
+          235026199,
+          231369995,
+          233545298,
+          230356042
+        ],
+        "median_sum_object_elapsed_ns": 233145945
+      },
+      "recovery": {
+        "baseline": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v2": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        },
+        "revoke_v1_v2": {
+          "exact": 24,
+          "n": 24,
+          "plaintext_bytes_restored": 17334408,
+          "plaintext_bytes_total": 17334408
+        }
+      }
+    }
+  },
+  "paired_migration_full_minus_selective": [
+    {
+      "version": "v1",
+      "size": 4096,
+      "objects": 4,
+      "median_object_delta_ns": -70904.0
+    },
+    {
+      "version": "v1",
+      "size": 65536,
+      "objects": 4,
+      "median_object_delta_ns": 115897.0
+    },
+    {
+      "version": "v1",
+      "size": 2097169,
+      "objects": 4,
+      "median_object_delta_ns": 45676.0
+    },
+    {
+      "version": "v2",
+      "size": 4096,
+      "objects": 4,
+      "median_object_delta_ns": 2079255.0
+    },
+    {
+      "version": "v2",
+      "size": 65536,
+      "objects": 4,
+      "median_object_delta_ns": 2616995.0
+    },
+    {
+      "version": "v2",
+      "size": 2097169,
+      "objects": 4,
+      "median_object_delta_ns": 24176478.5
+    }
+  ]
+}
