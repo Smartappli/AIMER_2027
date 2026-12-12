@@ -1184,8 +1184,23 @@ class WorkshopBrowserTests(TransactionTestCase):
         await page.locator("details").filter(has=compare_file).locator("summary").click()
         await compare_file.set_input_files(other)
         results = page.locator("#annotation-comparison-results")
+        agreement = results.locator("#annotation-agreement")
         values = results.locator("dd")
         await expect(values).to_have_text(["2", "2", "1", "1", "1", "0,5"])
+        await expect(agreement).to_have_text("Les régions tracées se recouvrent en partie.")
+        await compare_file.set_input_files(work)
+        await expect(agreement).to_have_text(
+            "Les deux masques couvrent exactement les mêmes pixels."
+        )
+        await compare_file.set_input_files(empty)
+        await expect(agreement).to_have_text("Seul le masque de travail contient une région.")
+        await compare_file.set_input_files(await png("disjoint.png", [0, 0, 255, 0]))
+        await expect(agreement).to_have_text(
+            "Les deux masques contiennent une région sans aucun pixel commun. Vérifiez l’image et son orientation."
+        )
+        await expect(page.locator("#annotation-dice")).to_have_text("0")
+        await compare_file.set_input_files(other)
+        await expect(agreement).to_have_text("Les régions tracées se recouvrent en partie.")
         self.assertEqual(await exported_mask(), before)
         # Comparing did not add an undo entry, so undo removes the imported box.
         await page.locator("#annotation-undo").click()
@@ -1199,7 +1214,11 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(page.locator("#annotation-comparison-stale")).to_be_visible()
         await page.locator("#annotation-compare").click()
         await expect(values).to_have_text(["0", "2", "0", "0", "2", "0"])
+        await expect(agreement).to_have_text("Seul le masque de comparaison contient une région.")
         await compare_file.set_input_files(empty)
+        await expect(agreement).to_have_text(
+            "Les deux masques sont vides. Vérifiez que les deux lectures ont été effectuées."
+        )
         await expect(values).to_have_text(
             ["0", "0", "0", "0", "0", "Indéfini (les deux masques sont vides)"]
         )
@@ -1259,8 +1278,10 @@ class WorkshopBrowserTests(TransactionTestCase):
         )
         await compare_file.set_input_files(await png("shorter.png", [255] * 2047 + [0] * 2049))
         await expect(page.locator("#annotation-dice")).to_have_text(">0,999")
+        await expect(agreement).to_have_text("Les régions tracées se recouvrent en partie.")
         await compare_file.set_input_files(await png("right.png", [0] * 2047 + [255] * 2049))
         await expect(page.locator("#annotation-dice")).to_have_text("<0,001")
+        await expect(agreement).to_have_text("Les régions tracées se recouvrent en partie.")
 
     async def check_presenters(self, page, port):
         await page.goto(f"http://alpha.localhost:{port}/modeles/")

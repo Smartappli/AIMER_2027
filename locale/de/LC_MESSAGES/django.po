@@ -1923,3 +1923,24 @@ msgstr "Sensitivität · Wie viele markierte Objekte wurden erkannt?"
 
 msgid "The totals agree. A false detection offsets a missed object."
 msgstr "Die Summen stimmen überein. Ein Fehlalarm gleicht ein übersehenes Objekt aus."
+
+msgid "For independent review, finish both readings separately before comparing. A missing reading is different from an empty mask."
+msgstr "Schließen Sie beide Befundungen getrennt ab, bevor Sie die Masken vergleichen. Eine fehlende Befundung ist etwas anderes als eine leere Maske."
+
+msgid "Both masks are empty. Check that both readings were completed."
+msgstr "Beide Masken sind leer. Prüfen Sie, ob beide Befundungen abgeschlossen sind."
+
+msgid "Only the working mask contains a region."
+msgstr "Nur die Arbeitsmaske enthält einen markierten Bereich."
+
+msgid "Only the comparison mask contains a region."
+msgstr "Nur die Vergleichsmaske enthält einen markierten Bereich."
+
+msgid "Both masks contain a region but share no pixels. Check the image and its orientation."
+msgstr "Beide Masken enthalten einen markierten Bereich, haben aber keine gemeinsamen Pixel. Prüfen Sie Bild und Ausrichtung."
+
+msgid "The marked regions overlap in part."
+msgstr "Die markierten Bereiche überlappen sich teilweise."
+
+msgid "The two masks mark exactly the same pixels."
+msgstr "Beide Masken markieren genau dieselben Pixel."

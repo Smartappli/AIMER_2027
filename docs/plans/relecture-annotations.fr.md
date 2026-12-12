@@ -21,4 +21,10 @@ Pour deux ensembles de pixels de premier plan A et B, le Dice vaut deux fois le 
 
 Le PNG autorise des échantillons de 16 bits. L’éditeur utilise un tampon RGBA à 8 bits par composante pour examiner les masques. Dans Chrome, une faible valeur positive d’un masque 16 bits peut devenir zéro à la lecture. Le lecteur refuse donc ces masques et demande de les binariser à leur profondeur d’origine avant la conversion en PNG 8 bits. Cette règle concerne les masques de travail et de comparaison. [W3C, format PNG](https://www.w3.org/TR/png-3/#11IHDR) · [MDN, lecture des pixels du canevas](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData)
 
+### Relire une paire après deux lectures indépendantes
+
+La [mesure sur un lot](validation-scientifique.fr.md#accord-entre-deux-lecteurs) distingue l’accord sur la présence du recouvrement entre deux tracés. L’éditeur conserve le Dice par image pour permettre de vérifier le calcul. Un même zéro peut signaler une absence de tracé dans un seul masque ou deux tracés disjoints. Dans le premier cas, vérifiez que les deux lecteurs ont bien terminé. Dans le second, commencez par contrôler la coupe et l’orientation.
+
+Le [message de l’éditeur](../../website/static/website/annotate.js) dépend des nombres entiers de pixels, avant l’arrondi du Dice. Il signale aussi les masques tous deux vides, les recouvrements partiels et les tracés identiques. Il disparaît avec les chiffres périmés en cas de retouche. Le [test dans Chrome](../../tools/browser_queue.py) vérifie notamment qu’un unique pixel commun reste signalé même lorsque le Dice est inférieur à 0,001.
+
 Les quatre versions du [guide d’annotation](../fr/image-annotation.md) accompagnent les commandes de l’éditeur. Les essais utilisent des images synthétiques pour vérifier le calcul, la conservation des données et la manipulation au clavier.

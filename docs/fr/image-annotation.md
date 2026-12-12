@@ -27,6 +27,8 @@ Pour un masque 16 bits, appliquez la règle de premier plan dans sa profondeur d
 
 Le coefficient de Dice vaut deux fois le nombre de pixels communs divisé par la somme des effectifs des deux premiers plans. Pour deux masques de deux pixels chacun partageant un pixel, le Dice vaut 0,5. Si les deux masques sont vides, le dénominateur est nul et le résultat est affiché comme indéfini. Le Dice mesure le recouvrement sur cette grille. Pour interpréter un désaccord, examinez l’image source et la consigne d’annotation. L’affichage à trois décimales au maximum utilise <0,001 et >0,999 lorsque l’arrondi masquerait la différence avec zéro ou un. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+Un Dice nul peut avoir deux explications. Un seul masque contient une région, ou les deux lecteurs ont tracé des régions sans pixel commun. Le message au-dessus des effectifs les distingue à partir des pixels, avant tout arrondi. Dans la mesure par lot, seul le second cas contribue pour zéro au recouvrement des paires où les deux lecteurs ont tracé une région.
+
 ## Mesurer l’accord entre deux lecteurs indépendants
 
 Fixez le lot et les consignes avant la première lecture. Confiez les mêmes images aux deux lecteurs, sans leur donner accès aux tracés de l’autre. Documentez leur expérience, les aides utilisées et la règle d’arbitrage. Conservez les deux originaux. Depuis `imaging/`, préparez un fichier local `readings.json` avec une entrée par cas prévu. Gardez le même pseudonyme pour les examens d’une personne. N’indiquez `independent` à `true` que si les lectures étaient indépendantes.
