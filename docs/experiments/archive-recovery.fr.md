@@ -8,7 +8,7 @@ Valbusa et ses collègues décrivent une construction qui permet de mettre à jo
 
 ## Résultats de l’expérience de référence
 
-Sur les 24 archives historiques, **21 dossiers ont été restitués quelle que soit la génération révoquée individuellement**, avec 4 843 032 octets réécrits sur un plafond de 8 728 296. Les cinq processus ont obtenu les mêmes résultats de récupération et les mêmes compteurs. Tous les dossiers étaient lisibles avant révocation dans les quatre bras. [Résultats complets](archive-recovery/summary.json) · [2 520 observations par objet, phase et répétition](archive-recovery/observations.csv)
+Sur les 24 archives historiques, **chaque scénario de révocation simple a permis de restituer 21 dossiers** avec 4 843 032 octets réécrits sur un plafond de 8 728 296. Parmi ces dossiers, 18 identifiants sont communs aux deux scénarios. L’identité des trois autres dépend de la génération qui reste lisible. Les cinq processus ont obtenu les mêmes résultats de récupération et les mêmes compteurs. Tous les dossiers étaient lisibles avant révocation dans les quatre bras. [Résultats complets](archive-recovery/summary.json) · [2 520 observations par objet, phase et répétition](archive-recovery/observations.csv)
 
 | Politique | Octets réécrits | Signatures demandées | Dossiers restitués après révocation de v1 | De v2 | Des deux | Temps cumulé de transformation, médiane des cinq passages |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -27,7 +27,9 @@ Si l’opérateur connaît la clé qui sera retirée, le ciblage de cette géné
 
 Le producteur historique utilisait liboqs 0.16.0. Le lecteur de la CI utilisait Python 3.15.3, `cryptography` 51.0.1 et OpenSSL 4.1.1 sous Linux x86-64. Le code du lecteur a été testé sur la révision d’intégration de la PR enregistrée dans la provenance. Les temps sont descriptifs de cet environnement synthétique. Le nombre d’appels n’est pas une estimation de facturation. [Provenance des images](archive-recovery/provenance.json) · [Manifeste des 24 objets](archive-recovery/manifest.json) · [Exécution de référence](https://github.com/Smartappli/AIMER_2027/actions/runs/48932567742) · [Artefact avec les chiffrés exacts et les cinq rapports](https://github.com/Smartappli/AIMER_2027/actions/runs/48932567742/artifacts/16598049681)
 
-## Protocole fixé avant la mesure
+## Protocole initial à trois politiques
+
+Ce premier protocole a été publié dans le commit `84a060a`. L’extension décrite plus bas ajoute une quatrième politique et porte à quatre le nombre de lectures par politique.
 
 Le producteur historique du commit `1e3aca3` scelle 24 contenus synthétiques distincts. Chaque génération institutionnelle (`v1` et `v2`) comprend quatre objets de chacune des trois tailles de clair, 4 096, 65 536 et 2 097 169 octets. La dernière taille dépasse le bloc de traitement d’un Mio. Le manifeste consigne les identifiants, les générations et les empreintes des contenus et des enveloppes. Les mêmes octets chiffrés servent à toutes les stratégies et aux cinq exécutions dans des processus distincts. La génération est exclue des mesures. [Format et traitement par blocs](../../website/envelope.py)
 
