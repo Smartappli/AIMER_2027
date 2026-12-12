@@ -4,7 +4,9 @@
 
 [English](../model-validation.md) · [Français](../fr/model-validation.md) · [Nederlands](../nl/model-validation.md) · **Deutsch**
 
-Öffnen Sie nach der Anmeldung den Übungsbereich in der Kopfzeile Ihrer Einrichtung. Alle Mitglieder können an synthetischen Daten die Konfidenzschwelle eines Detektors verändern, übersehene Objekte zählen, ein Modell an den Standorten Alpha, Beta und Gamma bewerten und Zählfehler im Zeitverlauf vergleichen. Der Fortschritt wird in der Sitzung gespeichert. Die Übungen starten keine Trainingsaufträge. Sie stehen auf Deutsch, Englisch, Französisch und Niederländisch zur Verfügung.
+Öffnen Sie nach der Anmeldung den **Übungsworkshop** in der Kopfzeile Ihrer Einrichtung. Alle Mitglieder können an synthetischen Daten die Konfidenzschwelle eines Detektors verändern, übersehene Objekte zählen, ein Modell an den Standorten Alpha, Beta und Gamma bewerten und Zählfehler im Zeitverlauf vergleichen. Der Fortschritt wird in der Sitzung gespeichert. Die Übungen starten keine Trainingsaufträge. Sie stehen auf Deutsch, Englisch, Französisch und Niederländisch zur Verfügung.
+
+Wählen Sie in der ersten Übung 50 % und aktualisieren Sie die Erkennungen. Welche Symbole sind umrahmt? Öffnen Sie **Präzision und Sensitivität vergleichen** und wiederholen Sie den Versuch mit 60 %. Welcher Treffer entfällt? Die Präzision gibt an, welcher Anteil der Treffer korrekt ist. Die Sensitivität zeigt, welcher Anteil der markierten Objekte erkannt wurde.
 
 Im Workshop für Bildgebung finden Eigentümer unter **Validierungshistorie** die Bewertungen ihrer Modelle, Gründe für eine Quarantäne und JSON-LD-Modellkarten. Ändert sich Modellprofil, Klinik, Gerät oder Prüfrichtlinie, beginnt eine neue Vergleichsreihe. Der Zählbenchmark prüft in der CI einen festgelegten synthetischen Datensatz, Checkpoint und Ablauf und speichert Kennzahlen und Laufzeiten im Zeitverlauf. [Benchmark zur Objektzählung](benchmark.md)
 

@@ -4,7 +4,9 @@
 
 [English](../model-validation.md) · **Français** · [Nederlands](../nl/model-validation.md) · [Deutsch](../de/model-validation.md)
 
-Après connexion, ouvrez **Atelier pratique** dans l’en-tête de l’établissement. Chaque membre peut ajuster le seuil d’un détecteur, compter les objets manqués, comparer les résultats d’Alpha, Beta et Gamma et suivre l’évolution des erreurs de comptage. La progression est conservée dans la session. Ces exercices utilisent des données synthétiques, sans lancer d’entraînement. Vous pouvez choisir le français, l’anglais, le néerlandais ou l’allemand.
+Après connexion, ouvrez **Workshop de démonstration** dans l’en-tête de l’établissement. Chaque membre peut ajuster le seuil d’un détecteur, compter les objets manqués, comparer les résultats d’Alpha, Beta et Gamma et suivre l’évolution des erreurs de comptage. La progression est conservée dans la session. Ces exercices utilisent des données synthétiques, sans lancer d’entraînement. Vous pouvez choisir le français, l’anglais, le néerlandais ou l’allemand.
+
+Dans le premier exercice, choisissez 50 % et actualisez les détections. Repérez les symboles encadrés. Ouvrez **Comparer la précision et le rappel**, puis refaites l’essai à 60 %. Quelle détection disparaît ? La précision indique la part des détections correctes parmi toutes les détections. Le rappel indique la part des objets détectés parmi tous les objets annotés.
 
 Dans l’atelier d’imagerie, **Historique de validation** donne au propriétaire accès aux examens de ses modèles, aux motifs de quarantaine et aux fiches JSON-LD. Une modification du profil, de l’hôpital, de l’appareil ou de l’empreinte de la politique ouvre une nouvelle série de comparaisons. En parallèle, la CI mesure les résultats et la durée du benchmark de comptage sur un jeu synthétique, un point de contrôle et un protocole dont les versions sont fixées. [Référence de comptage](benchmark.md).
 

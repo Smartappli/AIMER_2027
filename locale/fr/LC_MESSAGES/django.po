@@ -1911,3 +1911,15 @@ msgstr "Aucune copie exacte détectée. Une image réencodée peut passer inaper
 
 msgid "Files were not compared. Run the profiler with --compare-files to check for copies."
 msgstr "Les fichiers n’ont pas été comparés. Relancez l’outil de profilage avec --compare-files pour rechercher des copies."
+
+msgid "Compare precision and recall"
+msgstr "Comparer la précision et le rappel"
+
+msgid "Precision · How many detections match an annotated object?"
+msgstr "Précision · Combien de détections correspondent à un objet annoté ?"
+
+msgid "Recall · How many annotated objects were detected?"
+msgstr "Rappel · Combien d’objets annotés ont été détectés ?"
+
+msgid "The totals agree. A false detection offsets a missed object."
+msgstr "Les totaux coïncident. Une fausse détection compense un objet manqué."

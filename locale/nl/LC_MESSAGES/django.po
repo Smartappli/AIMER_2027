@@ -1911,3 +1911,15 @@ msgstr "Geen exacte kopieën gevonden. Opnieuw gecodeerde beelden kunnen onopgem
 
 msgid "Files were not compared. Run the profiler with --compare-files to check for copies."
 msgstr "De bestanden zijn niet vergeleken. Voer de profielanalyse uit met --compare-files om kopieën op te sporen."
+
+msgid "Compare precision and recall"
+msgstr "Precisie en sensitiviteit vergelijken"
+
+msgid "Precision · How many detections match an annotated object?"
+msgstr "Precisie · Hoeveel detecties komen overeen met een geannoteerd object?"
+
+msgid "Recall · How many annotated objects were detected?"
+msgstr "Sensitiviteit · Hoeveel geannoteerde objecten zijn gedetecteerd?"
+
+msgid "The totals agree. A false detection offsets a missed object."
+msgstr "De aantallen zijn gelijk. Een foutieve detectie compenseert een gemist object."

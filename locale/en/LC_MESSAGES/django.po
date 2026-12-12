@@ -1911,3 +1911,15 @@ msgstr "No exact copies found. Re-encoded images can go undetected."
 
 msgid "Files were not compared. Run the profiler with --compare-files to check for copies."
 msgstr "Files were not compared. Run the profiler with --compare-files to check for copies."
+
+msgid "Compare precision and recall"
+msgstr "Compare precision and recall"
+
+msgid "Precision · How many detections match an annotated object?"
+msgstr "Precision · How many detections match an annotated object?"
+
+msgid "Recall · How many annotated objects were detected?"
+msgstr "Recall · How many annotated objects were detected?"
+
+msgid "The totals agree. A false detection offsets a missed object."
+msgstr "The totals agree. A false detection offsets a missed object."

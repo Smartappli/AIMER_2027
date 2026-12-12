@@ -57,6 +57,14 @@ L’écart s’obtient en soustrayant, patient par patient, la moyenne du modèl
 
 Avec moins de deux patients ou des écarts tous identiques, le rapport donne la raison de l’absence d’intervalle. Dans les autres cas, l’intervalle à 95 % reste exploratoire. Son niveau nominal ne garantit pas sa couverture effective. Les [tests synthétiques](../../imaging/tests/test_paired_masks.py) contrôlent le calcul, le changement d’ordre des observations et les cas limites. Ils ne valident pas la couverture statistique. Les travaux de Rutter et d’André cités plus haut motivent ces précautions.
 
+## Comprendre le comptage dans l’exercice
+
+Dans la partie consacrée à la détection d’objets, [Maier-Hein et coll.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11182665/) recommandent de définir la localisation et l’appariement avant de choisir les mesures. Dans la [grille de l’exercice](../../website/templates/website/demo.html), chaque case contient au plus un objet et une détection. Une détection est correcte si le cadre entoure un cercle. Cette règle suffit ici. Un détecteur produisant plusieurs boîtes autour d’un même objet demanderait une règle d’attribution distincte.
+
+Au seuil de 50 %, on compte quatre cadres et quatre cercles. Un cadre entoure pourtant la croix, et le cercle dont le score est de 36 % reste sans cadre. La précision et le rappel valent tous deux 3/4. À 60 %, la croix perd son cadre. La précision passe à 3/3 et le rappel reste à 3/4. Les deux dénominateurs rendent ce changement visible.
+
+La [vérification du calcul](../../website/test_release.py) couvre les quatre seuils, les quatre langues et les dénominateurs nuls. Le [parcours dans Chrome](../../tools/browser_queue.py) permet de contrôler l’ouverture au clavier et la lecture sur un écran étroit. Les seuils de la grille sont des exemples pédagogiques. Ils ne servent pas à choisir le seuil d’un modèle de recherche.
+
 ## Étapes à évaluer avec les équipes concernées
 
 | Domaine et point d’appui | Prochaine épreuve | Décision attendue |

@@ -63,7 +63,8 @@ async def demo(request):
     detections = sum(score >= threshold for _, _, score, _ in FIELD)
     truth = sum(label for _, _, _, label in FIELD)
     missed = sum(label and score < threshold for _, _, score, label in FIELD)
-    false = detections - (truth - missed)
+    matched = truth - missed
+    false = detections - matched
     feedback = None
     if request.method == "POST":
         if request.POST.get("action") == "reset":
@@ -97,6 +98,10 @@ async def demo(request):
             "detections": detections,
             "false": false,
             "truth": truth,
+            "matched": matched,
+            "precision": 100 * matched / detections if detections else None,
+            "recall": 100 * matched / truth if truth else None,
+            "compensating_errors": detections == truth and false > 0,
             "feedback": feedback,
             "hospital_scores": HOSPITAL_DICE,
             "runs": RUNS,

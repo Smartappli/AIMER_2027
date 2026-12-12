@@ -1911,3 +1911,15 @@ msgstr "Keine exakten Kopien gefunden. Neu kodierte Bilder können unentdeckt bl
 
 msgid "Files were not compared. Run the profiler with --compare-files to check for copies."
 msgstr "Die Dateien wurden nicht verglichen. Führen Sie die Profilanalyse mit --compare-files aus, um Kopien zu erkennen."
+
+msgid "Compare precision and recall"
+msgstr "Präzision und Sensitivität vergleichen"
+
+msgid "Precision · How many detections match an annotated object?"
+msgstr "Präzision · Wie viele Treffer entsprechen einem markierten Objekt?"
+
+msgid "Recall · How many annotated objects were detected?"
+msgstr "Sensitivität · Wie viele markierte Objekte wurden erkannt?"
+
+msgid "The totals agree. A false detection offsets a missed object."
+msgstr "Die Summen stimmen überein. Ein Fehlalarm gleicht ein übersehenes Objekt aus."
