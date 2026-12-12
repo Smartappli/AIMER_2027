@@ -25,6 +25,10 @@ import (
 const modulus = 1125899904679937
 const maxCoordinates = 1 << 29
 const quantization = 1 << 20
+const siteCount = 3
+const maxAbsInput = 32
+const maxSiteWeight = 1_000_000
+const maxFixedValue = maxAbsInput * quantization
 
 // Exit code 2 lets the release worker distinguish a rejected signature from an I/O failure.
 var errInvalidSignature = errors.New("invalid hospital signature")
@@ -178,7 +182,7 @@ func openStream(path string) *stream {
 	check(err)
 	s := &stream{file: f, reader: bufio.NewReaderSize(f, 1<<18)}
 	fixed(s.reader, &s.count)
-	require(s.count > 0 && s.count <= maxCoordinates, "invalid parameter count")
+	checkCount(s.count)
 	return s
 }
 func transform(paths []string, destination string, slots uint64, op func([]*stream, io.Writer, int)) {
@@ -209,6 +213,11 @@ func operate(op string, a []string) {
 		return
 	}
 	p := params()
+	if op == "profile" {
+		require(len(a) == 1, "profile COUNT")
+		writeProfile(os.Stdout, p, a[0])
+		return
+	}
 	if op == "keyshare" || op == "collect-key" {
 		keys(p, op, a)
 		return
@@ -225,7 +234,7 @@ func operate(op string, a []string) {
 			v := make([]int64, n)
 			fixed(s[0].reader, v)
 			for _, x := range v {
-				require(x >= -32*quantization && x <= 32*quantization, "fixed-point value out of bounds")
+				require(x >= -maxFixedValue && x <= maxFixedValue, "fixed-point value out of bounds")
 			}
 			pt := bgv.NewPlaintext(p, p.MaxLevel())
 			check(encoder.Encode(v, pt))
@@ -236,19 +245,20 @@ func operate(op string, a []string) {
 	case "sum":
 		require(len(a) == 5, "sum WEIGHTS CIPHER1 CIPHER2 CIPHER3 OUTPUT")
 		parts := strings.Split(a[0], ",")
-		require(len(parts) == 3, "three weights required")
-		weights := make([]int64, 3)
+		require(len(parts) == siteCount, "three weights required")
+		weights := make([]int64, siteCount)
 		var total int64
 		for i, v := range parts {
 			n, err := strconv.ParseInt(v, 10, 64)
 			check(err)
-			require(n >= 1 && n <= 1000000, "invalid sample weight")
+			require(n >= 1 && n <= maxSiteWeight, "invalid sample weight")
 			weights[i] = n
 			total += n
 		}
 		for _, n := range weights {
 			require(n <= total-n, "uncapped hospital weight")
 		}
+		weightedNumeratorBound(p, uint64(total))
 		eval := bgv.NewEvaluator(p, nil)
 		transform(a[1:4], a[4], slots, func(s []*stream, w io.Writer, n int) {
 			var sum *rlwe.Ciphertext
