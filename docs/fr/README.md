@@ -27,6 +27,7 @@
 
 ## Installer et exploiter le service
 
+- [Protéger les réponses HTTP et les diagnostics](../plans/confidentialite-http-et-diagnostics.fr.md). Consultez les choix et les vérifications pour le proxy, le cache, le navigateur et les rapports d’erreur.
 - [Choisir un mode d’installation](hospital-installation.md). Créez un portail autonome ou raccordez un nœud de calcul.
 - [Comprendre l’architecture](architecture.md) et [exploiter les services](exploitation.md). Suivez le trajet d’une image ou d’une question bibliographique sur les schémas.
 - [Protéger les dossiers médicaux et les clés](medical-records.md). Enregistrez les clés, testez la restauration et planifiez leur rotation.
