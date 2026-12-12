@@ -11,7 +11,7 @@ Le réseau entraîné provient de la moyenne plafonnée en clair du premier essa
 | Moyen / zéro, réseau entraîné | 0,672 | 525 | 94 |
 | Moyen / zéro, réseau initial | 0,728 | 498 | 82 |
 
-Aucune des 480 cartes n’était constante. Avec le remplissage moyen, les deux réseaux conservent une cellule maximale commune dans 64 images, alors que le classement des seize cellules varie sensiblement. Sur le seul réseau entraîné, changer le remplissage suffit à inverser le signe de 525 effets. Une carte présentée à un lecteur doit donc préciser comment les zones ont été masquées. L’expérience porte sur une initialisation témoin et sur des lésions dont le masque est fourni. Déterminer si la carte aide un endoscopiste à repérer une lésion demanderait une étude de lecture indépendante.
+Deux exécutions ont produit le même rapport à l’octet près (SHA-256 `7d5840fe159ca089e7c63d7c3b940de8ee3ed6982cc25b7c330f59e776b47e86`). Aucune des 480 cartes n’était constante. Avec le remplissage moyen, les deux réseaux conservent une cellule maximale commune dans 64 images, alors que le classement des seize cellules varie sensiblement. Sur le seul réseau entraîné, changer le remplissage suffit à inverser le signe de 525 effets. Une carte présentée à un lecteur doit donc préciser comment les zones ont été masquées. L’expérience porte sur une initialisation témoin et sur des lésions dont le masque est fourni. Déterminer si la carte aide un endoscopiste à repérer une lésion demanderait une étude de lecture indépendante.
 
 ## Reproduction
 

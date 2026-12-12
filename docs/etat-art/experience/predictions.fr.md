@@ -12,7 +12,7 @@ Chaque vue complète est ramenée à 96 × 96 pixels. Le redimensionnement RGB u
 
 ## Résultats sur les images réservées
 
-Les trois modèles ont prédit les mêmes 120 masques de référence, tous non vides après redimensionnement. La grille d’évaluation comprend 1 105 920 pixels. Le moteur a chiffré les 14 328 209 paramètres de chaque contribution et vérifié les numérateurs ouverts avant de produire le modèle final. Le rapport contient les empreintes des sept états numériques (parent, trois sites, trois moyennes), les partitions et les observations par image. [Rapport JSON](held-out-predictions.json) · [Programme de comparaison](prediction_comparison.py) · [Entraînement et données](held_out_predictions.py)
+Les trois modèles ont été évalués sur les mêmes 120 images. Tous les masques de référence contenaient du premier plan après redimensionnement. La grille d’évaluation comprend 1 105 920 pixels. Le moteur a chiffré les 14 328 209 paramètres de chaque contribution et vérifié les numérateurs ouverts avant de produire le modèle final. Le rapport contient les empreintes des sept états numériques (parent, trois sites, trois moyennes), les partitions et les observations par image. [Rapport JSON](held-out-predictions.json) · [Programme de comparaison](prediction_comparison.py) · [Entraînement et données](held_out_predictions.py)
 
 | Comparaison sur les mêmes images | Masques modifiés | Pixels reclassés | Écart maximal de probabilité | Variation moyenne du Dice par image |
 | --- | ---: | ---: | ---: | ---: |
@@ -25,6 +25,8 @@ Le Dice moyen par image vaut **0,371815** pour la moyenne par effectif, **0,3854
 À poids plafonnés identiques, les probabilités en binaire32 diffèrent à 1 081 336 positions, avec un écart absolu moyen de 0,0000008535 sur l’ensemble de la grille. Aucune de ces différences ne change la décision au seuil fixé. La comparaison couvre un entraînement et un tour, trois groupes simulés et des vues redimensionnées. Les 120 références contiennent un polype. Une [évaluation indépendante à Rome](centre-externe.fr.md) décrit les fausses alertes par image sur des examens sans lésion annotée. Les conséquences pour les patients restent à étudier.
 
 Deux exécutions complètes en conteneurs distincts, depuis l’initialisation jusqu’à l’inférence, ont produit des rapports identiques octet par octet. Chaque exécution a généré de nouvelles clés BGV. L’empreinte SHA-256 du rapport au format UTF-8 avec fins de ligne LF est `7586962e09eaa742a1687abd1c0bb7325f18170e7bbba9039dfb9133274109ed`. Les valeurs décrivent cette configuration CPU.
+
+Les [trois entraînements appariés](graines-entrainement.fr.md) reprennent ce protocole et incluent les trois modèles locaux comme témoins. Les deux volets de Rome documentent séparément les [fausses alertes sur des images négatives](centre-externe.fr.md) et la [localisation sur les images positives](centre-positif.fr.md).
 
 ## Reproduire la comparaison
 

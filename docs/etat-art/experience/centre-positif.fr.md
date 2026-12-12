@@ -26,7 +26,7 @@ Quand les poids passent des effectifs bruts aux poids plafonnés, 62 076 cellu
 
 ### Incertitude entre examens
 
-Une analyse descriptive secondaire, décidée après le calcul principal, rééchantillonne les **onze procédures entières** avec remise. Chacune apporte dix trames. Pour chaque contraste, on prend les onze différences de comptes par procédure et on forme la distribution de la somme de onze tirages indépendants parmi elles. Les quantiles de rang 2,5 % et 97,5 % de cette distribution discrète, divisés par 110, donnent l’intervalle bootstrap percentile. La distribution a été calculée par convolution entière, sans tirage Monte-Carlo.
+Une analyse descriptive secondaire, décidée après le calcul principal, rééchantillonne les **onze procédures entières** avec remise. Chacune apporte dix trames. Pour chaque contraste, on prend les onze différences de comptes par procédure et on calcule par convolution entière la distribution de leur somme sur les 11¹¹ = 285 311 670 611 échantillons ordonnés possibles. Chaque échantillon comprend onze tirages indépendants de procédures. Ce calcul exhaustif ne nécessite aucune graine aléatoire. Pour chaque borne (2,5 % et 97,5 %), on prend la plus petite somme dont la fréquence cumulée atteint ou dépasse le percentile demandé. Diviser cette somme par 110 donne la différence de fréquence.
 
 | Différence appariée de fréquence | Écart observé (points de pourcentage) | Intervalle bootstrap (points) |
 | --- | ---: | ---: |
