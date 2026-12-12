@@ -370,7 +370,7 @@
         ]
       }
     ],
-    "59ba4e1": [
+    "80ce85f": [
       {
         "state": "login",
         "width": 1280,
@@ -712,54 +712,87 @@
       }
     ]
   },
-  "installer_at_320_css_px": [
-    {
-      "branch": "baseline",
-      "screen": "choose",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 23
+  "final_recheck": {
+    "previous": "59ba4e1",
+    "final": "80ce85f0861b36a2d5b47b7e406e5c7f0978370b",
+    "observations": 31,
+    "unchanged_rule_results_or_widths": {
+      "violations": 31,
+      "incomplete": 31,
+      "document_width": 30
     },
-    {
-      "branch": "baseline",
-      "screen": "settings",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 23
+    "observations_with_document_width": 30,
+    "notes": "The separate invalid-confirmation invitation check recorded axe violations and incomplete arrays. It did not independently record a document width.",
+    "final_automated_violations": 0,
+    "final_incomplete_rule_nodes": 15,
+    "natively_tabbed_control_observations": 248
+  },
+  "mixed_version_unet": {
+    "before_6660cf7": {
+      "route": "rag",
+      "page_lang": "fr",
+      "candidate_rows": 2,
+      "population_occurrences": 6,
+      "population_language": "fr",
+      "french_annotation_and_titles_language": "fr",
+      "quotation_languages": [
+        "en"
+      ],
+      "expanded_card_320px": {
+        "violations": [],
+        "incomplete": [],
+        "width": 320
+      }
     },
-    {
-      "branch": "baseline",
-      "screen": "picker",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 17
-    },
-    {
-      "branch": "fixed",
-      "screen": "choose",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 23
-    },
-    {
-      "branch": "fixed",
-      "screen": "settings",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 24
-    },
-    {
-      "branch": "fixed",
-      "screen": "picker",
-      "engine": "4.14.1",
-      "violations": [],
-      "incomplete": [],
-      "passes": 16
+    "after_80ce85f": {
+      "route": "rag",
+      "page_lang": "fr",
+      "candidate_rows": 2,
+      "population_occurrences": 6,
+      "population_language": "en",
+      "french_annotation_and_titles_language": "fr",
+      "quotation_languages": [
+        "en"
+      ],
+      "expanded_card_320px": {
+        "violations": [],
+        "incomplete": [],
+        "width": 320
+      }
     }
-  ]
+  },
+  "installer": {
+    "before": {
+      "states": [
+        "advanced",
+        "choose",
+        "config",
+        "picker"
+      ],
+      "viewport_widths_css_px": [
+        320,
+        1280
+      ],
+      "scans": 8,
+      "violations": 0,
+      "incomplete": 0,
+      "document_overflow": 0
+    },
+    "after": {
+      "states": [
+        "advanced",
+        "choose",
+        "config",
+        "picker"
+      ],
+      "viewport_widths_css_px": [
+        320,
+        1280
+      ],
+      "scans": 8,
+      "violations": 0,
+      "incomplete": 0,
+      "document_overflow": 0
+    }
+  }
 }
