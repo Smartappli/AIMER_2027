@@ -1,0 +1,25 @@
+# Récupération d’un fonds médical lors d’un changement de moteur post-quantique
+
+## Question expérimentale
+
+Sur un même fonds déjà chiffré, combien d’objets reste-t-il possible de restaurer lorsqu’une ancienne clé devient indisponible ? Quel coût faut-il supporter avant ce retrait pour les conserver ? L’étude porte sur les versions courantes d’objets `AIMERREC` v1 et sur un changement de bibliothèque à algorithmes constants (ML-KEM-768 et ML-DSA-65).
+
+Valbusa et ses collègues décrivent une construction qui permet de mettre à jour l’encapsulation en conservant le contenu chiffré. L’enveloppe AIMER v1 lie l’en-tête au contenu par AES-GCM et couvre les deux par une signature. Notre comparaison utilise les opérations disponibles dans ce format. Albalwy étudie la remise de clés pour des dossiers médicaux et identifie le rescellement complet et la migration d’un fonds parmi les questions non évaluées. La contribution proposée ici est un protocole apparié qui mesure la récupération et le coût de trois politiques dans une application disponible en source. La portée du terme « agilité cryptographique » est précisée dans le document de référence du NIST. [Valbusa et al., SECRYPT 2025](https://www.scitepress.org/PublishedPapers/2025/136410/) · [Albalwy, Electronics 2026, sections 9.3 et 9.4](https://www.mdpi.com/2079-9292/15/21/4984) · [NIST CSWP 39, révision de juin 2026](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final)
+
+## Protocole fixé avant la mesure
+
+Le producteur historique du commit `1e3aca3` scelle 24 contenus synthétiques distincts. Chaque génération institutionnelle (`v1` et `v2`) comprend quatre objets de chacune des trois tailles de clair, 4 096, 65 536 et 2 097 169 octets. La dernière taille dépasse le bloc de traitement d’un Mio. Le manifeste consigne les identifiants, les générations et les empreintes des contenus et des enveloppes. Les mêmes octets chiffrés servent à toutes les stratégies et aux cinq exécutions dans des processus distincts. La génération est exclue des mesures. [Format et traitement par blocs](../../website/envelope.py)
+
+Au début de la migration, les deux anciennes clés sont retirées des écritures et disponibles en lecture. La clé `v3` est active. Chaque stratégie part d’une copie logique du même objet.
+
+| Politique | Action avant retrait des clés | Hypothèse après révocation de v1 | Hypothèse après révocation de v1 et v2 |
+| --- | --- | ---: | ---: |
+| Conservation | Conserver les octets et la version de clé | 12/24 | 0/24 |
+| Rescellement ciblé | Exécuter la commande de rotation pour les seuls objets de v1 | 24/24 | 12/24 |
+| Rescellement intégral | Exécuter la même commande pour chaque objet | 24/24 | 24/24 |
+
+Avant révocation, les trois politiques doivent restituer 24/24 contenus. Le critère principal est la restitution du nombre d’octets attendu avec l’empreinte SHA-256 attendue. Un refus par le registre est enregistré séparément. Une divergence de contenu ou une erreur imprévue invalide l’exécution. Le scénario de retrait des deux clés évalue la conséquence d’un retrait plus large que celui anticipé par le ciblage. Les versions historiques et sauvegardes conservées par un stockage versionné gardent leurs propres dépendances de clés.
+
+Les mesures distinguent l’inventaire vérifié, la transformation et chacune des trois lectures. L’inventaire ouvre chaque objet et vérifie son contenu ainsi que la génération de son en-tête authentifié. Nous publions à la fois le coût des décisions avec inventaire disponible et le coût supplémentaire d’un inventaire à reconstruire pour le ciblage. Les accès au service de clés, les opérations et les octets du stockage sont comptés aux interfaces. La véritable commande de rotation comprend une vérification du nouvel objet avant l’écriture conditionnelle. [Commande de rescellement](../../website/management/commands/seal_medical_record.py) · [Lecture du dossier](../../website/medical_storage.py)
+
+L’ordre des trois politiques varie entre objets. Les temps proviennent d’une horloge monotone. Les cinq répétitions partagent le corpus et servent à observer la variabilité locale. Les objets constituent les unités appariées. Nous publions les observations brutes, les comptes par passage, la médiane des durées cumulées de transformation et les différences appariées. Les résultats décrivent une exécution séquentielle avec clés synthétiques, stockage simulé, appels KMS locaux et journal d’accès simulé. La disponibilité d’un service en charge, les délais réseau, la facturation AWS et le comportement d’un établissement réel demandent des mesures distinctes.
