@@ -1,6 +1,7 @@
 """Three independent hospital authorities authorize and open one encrypted Flower sum."""
 
 import argparse
+import json
 import os
 import struct
 from contextlib import ExitStack
@@ -22,7 +23,7 @@ from .review_evidence import (
     valid_site,
     valid_warnings,
 )
-from .secure_protocol import Exchange, crypto, digest, enroll, publish, roster
+from .secure_protocol import Exchange, crypto, digest, enroll, protocol_profile, publish, roster
 from .training import network, save_model_state
 from .validation import evaluate
 
@@ -47,6 +48,18 @@ def fixed(tensor):
 
 def layout(model):
     return {k: v for k, v in model.named_parameters() if v.is_floating_point() and ".dfl." not in k}
+
+
+def model_plan():
+    """Describe the enrolled architecture without loading or allocating model weights."""
+    with torch.device("meta"):
+        parameters = layout(network())
+    coordinates = sum(parameter.numel() for parameter in parameters.values())
+    return {
+        "model_profile": PROFILE,
+        "tensor_count": len(parameters),
+        "profile": protocol_profile(coordinates),
+    }
 
 
 def identity(source):
@@ -560,6 +573,7 @@ def peer():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("plan", help="Estimate encrypted round file sizes for the study model")
     init = commands.add_parser("identity", help="Create this hospital's signing identity")
     init.add_argument("state", type=Path)
     register = commands.add_parser("enroll", help="Pin three hospital keys, baseline and policies")
@@ -578,7 +592,9 @@ def main():
     )
     commands.add_parser("peer", help="Run the authorized reviewer at this hospital")
     args = parser.parse_args()
-    if args.action == "peer":
+    if args.action == "plan":
+        print(json.dumps(model_plan(), indent=2))
+    elif args.action == "peer":
         peer()
     elif args.action == "identity":
         args.state.mkdir(mode=0o700, parents=True, exist_ok=True)

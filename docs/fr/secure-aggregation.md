@@ -25,6 +25,8 @@ Choisissez **Entraînement fédéré** pour la segmentation Flower avec l’enco
 
 ## Mise en place par l’équipe informatique
 
+Avant l'enrôlement, exécutez `python -m workshop_ml.secure_round plan` dans l'environnement d'imagerie. Le plan compte les paramètres fédérés de U-Net ResNet-18 à partir de leurs formes puis appelle le binaire installé. Il affiche sur la sortie standard le nombre de tenseurs, de coordonnées et de blocs ainsi que les octets par contribution chiffrée, par somme et par part d'ouverture. Une contribution et la somme ont la même taille. Pour une longueur connue, utilisez directement `aimer-fhe profile 16385`. Cette estimation hors ligne concerne les fichiers du protocole. Prévoyez séparément les copies temporaires, les clés et le transport.
+
 Le [plan de dimensionnement et de vérification du circuit BGV](../plans/agregation-homomorphe.fr.md) décrit les quantités à comparer, le rôle des évaluateurs et les références scientifiques vérifiées.
 
 1. Déployez l’image du service d’imagerie, qui contient `aimer-fhe`. Pour compiler sur un poste, utilisez Go 1.27.5 dans `imaging/secureagg` et les commandes ci-dessous. Si nécessaire, donnez à `AIMER_FHE_BIN` le chemin absolu de l’exécutable. Chaque hôpital crée une fois son identité de signature sur la machine de son évaluateur. Protégez le dossier privé et authentifiez les clés publiques et les empreintes des politiques par un canal indépendant.

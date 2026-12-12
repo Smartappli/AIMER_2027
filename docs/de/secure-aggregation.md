@@ -25,6 +25,8 @@ Verwenden Sie **Föderiertes Training** für die native Flower-Segmentierung mit
 
 ## Einrichtung durch die IT
 
+Führen Sie vor der Registrierung `python -m workshop_ml.secure_round plan` in der Bildgebungsumgebung aus. Der Befehl zählt die föderierten Parameter des U-Net mit ResNet-18 anhand ihrer Dimensionen und fragt das installierte Hilfsprogramm ab. Die Standardausgabe enthält die Anzahl der Tensoren, Koordinaten und Blöcke sowie die Bytezahl pro verschlüsseltem Beitrag, gewichteter Summe und Entschlüsselungsanteil. Ein Beitrag und die Summe haben die gleiche Größe. Für eine bekannte Anzahl von Koordinaten können Sie direkt `aimer-fhe profile 16385` ausführen. Die Offline-Schätzung gilt für Protokolldateien. Planen Sie temporäre Kopien, Schlüssel und Übertragung gesondert ein.
+
 1. Verwenden Sie das Image des Bildgebungsdienstes mit `aimer-fhe`. Zum lokalen Bauen verwenden Sie Go 1.27.5 im Ordner `imaging/secureagg` mit folgenden Befehlen. Geben Sie bei Bedarf den absoluten Programmpfad in `AIMER_FHE_BIN` an. Jede Klinik erstellt einmal ihre eigene Signaturidentität auf ihrem Prüfrechner. Schützen Sie das private Verzeichnis und bestätigen Sie öffentliche Schlüssel und Richtlinienprüfsummen über einen unabhängigen Kanal.
 
 ```sh

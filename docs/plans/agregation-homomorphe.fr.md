@@ -22,6 +22,12 @@ Le format de fichier commence par un compteur sur 8 octets. Chaque bloc chiffré
 
 Au maximum, trois poids effectifs de 1 000 000, une valeur absolue de 32 et l'échelle 2²⁰ donnent un numérateur de 100 663 296 000 000 en valeur absolue. La limite centrée est de 562 949 952 339 968. L'opération de somme vérifie que le poids total effectif permet de rester dans cette limite pour toute entrée admise. L'arrondi à l'entier le plus proche induit au plus 2⁻²¹ d'erreur sur chaque entrée remise à l'échelle. La moyenne pondérée de ces erreurs respecte la même borne puisque les poids sont positifs. Une conversion ultérieure vers le type numérique du modèle peut introduire son propre arrondi. [Tests des limites et du format binaire](../../imaging/secureagg/profile_test.go)
 
+## Préparer un tour du modèle fédéré
+
+Depuis l'environnement d'imagerie, `python -m workshop_ml.secure_round plan` construit l'architecture sur le périphérique PyTorch `meta` pour accéder aux formes des paramètres. Il utilise la même sélection que l'évaluateur. Les tampons privés sont exclus du compte. Cette commande locale fonctionne sans clé d'étude, image médicale ou checkpoint entraîné. Le nombre de tenseurs figure dans `tensor_count` et le profil Go dans `profile`. [Commande opérateur](../../imaging/workshop_ml/secure_round.py) · [Test avec le binaire installé](../../imaging/tests/test_secure_round_plan.py)
+
+Pour U-Net ResNet-18, le plan mesuré compte **92 tenseurs et 14 328 209 coordonnées**, soit 875 blocs. Un flux chiffré occupe **917 504 008 octets**, une part d'ouverture 458 752 008 octets et le flux d'entiers 114 625 680 octets. Trois contributions chiffrées représentent à elles seules 2 752 512 024 octets avant la somme. Ce dimensionnement utilise les formes du vrai modèle et le format du binaire. Les essais chiffrés sur vecteurs synthétiques ci-dessous contrôlent le résultat pour un et deux blocs.
+
 ## Justification des choix
 
 Brakerski, Gentry et Vaikuntanathan décrivent une construction homomorphe par niveaux. Pour le calcul demandé dans AIMER, la profondeur se limite aux produits par des poids publics et aux additions. L'essai porte sur le circuit déjà déployé, sans opération de rafraîchissement par bootstrapping. [Brakerski et al., article original](https://eprint.iacr.org/2011/277)

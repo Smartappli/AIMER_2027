@@ -29,6 +29,18 @@ def digest(value):
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
+def protocol_profile(coordinates):
+    """Read the installed helper's public profile for a fixed number of coordinates."""
+    profile = json.loads(
+        subprocess.check_output(
+            [os.environ.get("AIMER_FHE_BIN", "aimer-fhe"), "profile", str(coordinates)]
+        )
+    )
+    if profile["packing"]["coordinates"] != coordinates:
+        raise ValueError("Helper profile does not match the coordinate count")
+    return profile
+
+
 def crypto(operation, *files):
     try:
         subprocess.run(

@@ -25,6 +25,8 @@ Gebruik **Federatief trainen** voor Flower-segmentatie met de timm ResNet-18-enc
 
 ## Configuratie voor beheerders
 
+Voer vóór de inschrijving `python -m workshop_ml.secure_round plan` uit in de beeldvormingsomgeving. Het programma telt de federatieve parameters van U-Net met ResNet-18 op basis van hun vorm en vraagt het geïnstalleerde hulpprogramma om het profiel. De standaarduitvoer vermeldt het aantal tensoren, coördinaten en blokken en het aantal bytes per versleutelde bijdrage, gewogen som en ontsleutelingsaandeel. Een bijdrage en de som zijn even groot. Gebruik bij een bekend aantal coördinaten rechtstreeks `aimer-fhe profile 16385`. Deze offline schatting betreft de protocolbestanden. Begroot tijdelijke kopieën, sleutels en transport afzonderlijk.
+
 1. Gebruik de container van de beeldvormingsdienst met `aimer-fhe`. Bouw desgewenst lokaal met Go 1.27.5 in `imaging/secureagg` met de onderstaande opdrachten. Zet `AIMER_FHE_BIN` op het absolute pad als het programma buiten het zoekpad staat. Elk ziekenhuis maakt één eigen ondertekeningsidentiteit op de beoordelingsmachine. Beveilig de privémap en verifieer publieke sleutels en vingerafdrukken van beleid langs een onafhankelijk kanaal.
 
 ```sh
