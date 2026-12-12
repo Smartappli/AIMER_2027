@@ -8,6 +8,8 @@ install-hospital.command text eol=lf
 tools/fixtures/medical-record-v1.aimer binary
 docs/experiments/archive-recovery/*.json text eol=lf
 docs/experiments/archive-recovery/observations.csv text eol=crlf
+docs/experiments/archive-recovery/required-records/*.json text eol=lf
+docs/experiments/archive-recovery/required-records/*.csv text eol=crlf
 *.go text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
