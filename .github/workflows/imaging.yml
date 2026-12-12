@@ -109,6 +109,22 @@ jobs:
           uv run --locked --extra rag coverage combine
           uv run --locked --extra rag python ../.github/scripts/coverage_quality.py
           uv run --locked --extra rag coverage html
+      - name: Measure exact three-hospital BGV sums and packed stream sizes
+        run: |
+          export AIMER_FHE_BIN="$RUNNER_TEMP/aimer-fhe"
+          mkdir -p reports/secure-aggregation
+          uv run --locked --extra rag python -m workshop_ml.secure_round plan > reports/secure-aggregation/model-plan.json
+          uv run --locked --extra rag python -m benchmarks.secure_aggregation --output reports/secure-aggregation/run.json
+      - name: Publish the BGV capacity plan and synthetic measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-secure-aggregation
+          path: |
+            imaging/reports/secure-aggregation/model-plan.json
+            imaging/reports/secure-aggregation/run.json
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
       - name: Retrouver les mesures de la branche de référence
         env:
           GH_TOKEN: ${{ github.token }}
