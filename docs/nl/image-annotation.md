@@ -31,14 +31,17 @@ Een Dice van nul kan betekenen dat één masker leeg is of dat beide maskers een
 
 ## Overeenstemming tussen twee onafhankelijke beoordelaars meten
 
-Leg de beelden en instructies vooraf vast. Laat beide beoordelaars dezelfde beelden bekijken zonder elkaars maskers te zien. Noteer hun ervaring, de gebruikte hulpmiddelen en de afspraken voor het oplossen van meningsverschillen. Bewaar de oorspronkelijke maskers. Maak in `imaging/` een lokaal bestand `readings.json` met één vermelding per gepland geval. Gebruik voor alle onderzoeken van dezelfde patiënt dezelfde code. Zet `independent` alleen op `true` bij onafhankelijke beoordelingen.
+Leg de beelden en instructies vooraf vast. Laat beide beoordelaars dezelfde beelden bekijken zonder elkaars maskers te zien. Noteer hun ervaring, de gebruikte hulpmiddelen en de afspraken voor het oplossen van meningsverschillen. Bewaar de oorspronkelijke maskers. Maak in een afgeschermde map buiten de repository het bestand `readings.json` met één vermelding per gepland geval. Gebruik voor alle onderzoeken van dezelfde patiënt dezelfde code. Zet `independent` alleen op `true` bij onafhankelijke beoordelingen.
 
 ```json
 {"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
 ```
 
+Voer deze opdrachten uit vanuit de hoofdmap van de repository. Vervang `/private/study` door de afgeschermde map. De paden naar de beelden en maskers zijn relatief ten opzichte van de map van het manifest. Kies een nieuwe bestandsnaam om een eerder rapport te behouden.
+
 ```sh
-uv run --locked python -m workshop_ml.reader_agreement readings.json > agreement.json
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
 ```
 
 Gebruik maskers met waarden 0/1 of 0/255 op het oorspronkelijke raster. Een leeg masker betekent dat de beoordelaar geen doelstructuur zag. Vul `null` in als een beoordeling ontbreekt. Het rapport telt onvolledige paren apart en vergelijkt de aanwezigheid van de doelstructuur per volledig paar. De gemiddelde Dice per patiënt omvat alleen gevallen waarin beide beoordelaars een gebied markeerden. Voeg `--by-case` toe om de gevallen in de volgorde van het manifest te bekijken. Bewaar alle bestanden lokaal. [Methode en beperkingen in het Frans](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)

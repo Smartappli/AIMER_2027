@@ -31,14 +31,17 @@ A Dice of zero has two possible readings here. One mask may be empty, or both ma
 
 ## Measure agreement between two independent readers
 
-Fix the cases and instructions before either reader starts. Give both readers the same images and keep their files separate until both have finished. Record their experience, any assistance and how disagreements will be resolved. Keep the two original masks. From `imaging/`, use a local `readings.json` with one row per planned case and the same patient code for repeated examinations. Set `independent` to `true` only if the two readings were independent.
+Fix the cases and instructions before either reader starts. Give both readers the same images and keep their files separate until both have finished. Record their experience, any assistance and how disagreements will be resolved. Keep the two original masks. Create `readings.json` in a private study directory outside the repository with one row per planned case and the same patient code for repeated examinations. Set `independent` to `true` only if the two readings were independent.
 
 ```json
 {"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
 ```
 
+Run these commands from the repository root. Replace `/private/study` with that directory. Image and mask paths are relative to the manifest. Choose a new report filename to avoid overwriting an earlier result.
+
 ```sh
-uv run --locked python -m workshop_ml.reader_agreement readings.json > agreement.json
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
 ```
 
 Use 0/1 or 0/255 masks on the original grid. An empty mask records an explicit absence. Use `null` for a missing reading. The report counts incomplete pairs separately. It compares presence per complete case and averages Dice per patient only for cases where both masks contain foreground. Add `--by-case` for local review in manifest order. Keep the files on site. [Method and limitations in French](plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)

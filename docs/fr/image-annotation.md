@@ -31,14 +31,17 @@ Un Dice nul peut avoir deux explications. Un seul masque contient une région, o
 
 ## Mesurer l’accord entre deux lecteurs indépendants
 
-Fixez le lot et les consignes avant la première lecture. Confiez les mêmes images aux deux lecteurs, sans leur donner accès aux tracés de l’autre. Documentez leur expérience, les aides utilisées et la règle d’arbitrage. Conservez les deux originaux. Depuis `imaging/`, préparez un fichier local `readings.json` avec une entrée par cas prévu. Gardez le même pseudonyme pour les examens d’une personne. N’indiquez `independent` à `true` que si les lectures étaient indépendantes.
+Fixez le lot et les consignes avant la première lecture. Confiez les mêmes images aux deux lecteurs, sans leur donner accès aux tracés de l’autre. Documentez leur expérience, les aides utilisées et la règle d’arbitrage. Conservez les deux originaux. Dans un dossier privé hors du dépôt, créez `readings.json` avec une entrée par cas prévu. Gardez le même pseudonyme pour les examens d’une personne. Utilisez `"independent": true` uniquement si les deux lectures ont été effectuées séparément.
 
 ```json
 {"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
 ```
 
+Exécutez ces commandes depuis la racine du dépôt. Remplacez `/private/study` par ce dossier privé. Les chemins des images et des masques sont relatifs au dossier du manifeste. Choisissez un nouveau nom de rapport pour préserver un résultat antérieur.
+
 ```sh
-uv run --locked python -m workshop_ml.reader_agreement readings.json > agreement.json
+cd imaging
+uv run --locked --no-dev python -m workshop_ml.reader_agreement "/private/study/readings.json" > "/private/study/agreement.json"
 ```
 
 Les masques doivent suivre la grille de l’image, avec des valeurs 0/1 ou 0/255. Un masque vide signifie que le lecteur a constaté l’absence de cible. Utilisez `null` pour une lecture manquante. Le rapport dénombre les paires incomplètes à part. Il compare la présence de la cible sur chaque paire complète et calcule le Dice moyen par patient pour les paires où les deux lecteurs ont tracé une région. Ajoutez `--by-case` pour retrouver les cas à relire dans l’ordre du manifeste. Gardez les fichiers sur le site. [Méthode et limites](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
