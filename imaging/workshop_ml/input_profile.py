@@ -40,12 +40,16 @@ def valid_boxes(planes, image):
     return True
 
 
-def read_cases(manifest):
+def read_manifest(manifest):
     record = json.loads(manifest.read_bytes(), object_pairs_hook=unique_fields)
     cases = record.get("cases") if isinstance(record, dict) else None
     if not isinstance(cases, list) or not cases or not all(isinstance(c, dict) for c in cases):
         raise ValueError("Expected at least one local image")
-    return cases
+    return record
+
+
+def read_cases(manifest):
+    return read_manifest(manifest)["cases"]
 
 
 def partition_counts(cases):

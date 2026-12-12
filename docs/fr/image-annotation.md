@@ -27,6 +27,20 @@ Pour un masque 16 bits, appliquez la règle de premier plan dans sa profondeur d
 
 Le coefficient de Dice vaut deux fois le nombre de pixels communs divisé par la somme des effectifs des deux premiers plans. Pour deux masques de deux pixels chacun partageant un pixel, le Dice vaut 0,5. Si les deux masques sont vides, le dénominateur est nul et le résultat est affiché comme indéfini. Le Dice mesure le recouvrement sur cette grille. Pour interpréter un désaccord, examinez l’image source et la consigne d’annotation. L’affichage à trois décimales au maximum utilise <0,001 et >0,999 lorsque l’arrondi masquerait la différence avec zéro ou un. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+## Mesurer l’accord entre deux lecteurs indépendants
+
+Fixez le lot et les consignes avant la première lecture. Confiez les mêmes images aux deux lecteurs, sans leur donner accès aux tracés de l’autre. Documentez leur expérience, les aides utilisées et la règle d’arbitrage. Conservez les deux originaux. Depuis `imaging/`, préparez un fichier local `readings.json` avec une entrée par cas prévu. Gardez le même pseudonyme pour les examens d’une personne. N’indiquez `independent` à `true` que si les lectures étaient indépendantes.
+
+```json
+{"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.reader_agreement readings.json > agreement.json
+```
+
+Les masques doivent suivre la grille de l’image, avec des valeurs 0/1 ou 0/255. Un masque vide signifie que le lecteur a constaté l’absence de cible. Utilisez `null` pour une lecture manquante. Le rapport dénombre les paires incomplètes à part. Il compare la présence de la cible sur chaque paire complète et calcule le Dice moyen par patient pour les paires où les deux lecteurs ont tracé une région. Ajoutez `--by-case` pour retrouver les cas à relire dans l’ordre du manifeste. Gardez les fichiers sur le site. [Méthode et limites](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
+
 ## Exercice avec trois objets fictifs
 
 1. Choisissez **Essayer un exemple**. Vous voyez trois disques clairs au centre plus sombre sur un fond foncé. L’image mesure 192 × 128 pixels. Décidez avant de tracer si le centre fait partie de l’objet et appliquez la même règle aux trois disques.

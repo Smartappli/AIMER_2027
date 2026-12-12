@@ -27,6 +27,20 @@ Wenden Sie bei einer 16-Bit-Maske die Vordergrundregel in der ursprünglichen Fa
 
 Der Dice-Koeffizient ist das Doppelte der gemeinsamen Pixelzahl geteilt durch die Summe der beiden Vordergrundpixelzahlen. Bei zwei Masken mit jeweils zwei Pixeln und einem gemeinsamen Pixel beträgt er 0,5. Sind beide Masken leer, ist der Nenner null und das Ergebnis wird als undefiniert angezeigt. Dice misst die Überlappung auf diesem Raster. Für die Beurteilung einer Abweichung sind das Ausgangsbild und die Annotationsvorgaben maßgeblich. Der Dice-Wert erscheint mit höchstens drei Nachkommastellen. Die Zeichen < und > unterscheiden eine kleine positive Überlappung von null und eine fast vollständige Überlappung von eins. [ITK, LabelOverlapMeasuresImageFilter](https://docs.itk.org/projects/doxygen/en/stable/classitk_1_1LabelOverlapMeasuresImageFilter.html) · [Maier-Hein et al., Metrics Reloaded, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/)
 
+## Übereinstimmung zweier unabhängiger Befunder messen
+
+Legen Sie Fälle und Anweisungen vorab fest. Beide Personen beurteilen dieselben Bilder, ohne die Masken der anderen Person zu sehen. Halten Sie Erfahrung, Hilfsmittel und das Verfahren zur Klärung von Abweichungen fest. Bewahren Sie beide Originale auf. Erstellen Sie in `imaging/` eine lokale Datei `readings.json` mit einem Eintrag pro geplantem Fall. Verwenden Sie für alle Untersuchungen einer Person dasselbe Pseudonym. Setzen Sie `independent` nur bei unabhängigen Befundungen auf `true`.
+
+```json
+{"readers":{"a":"R1","b":"R2"},"independent":true,"cases":[{"patient":"P1","image":"image.png","a":"a.png","b":"b.png"}]}
+```
+
+```sh
+uv run --locked python -m workshop_ml.reader_agreement readings.json > agreement.json
+```
+
+Verwenden Sie Masken mit Werten von 0/1 oder 0/255 im ursprünglichen Bildraster. Eine leere Maske bedeutet, dass die Person keine Zielstruktur erkannt hat. Geben Sie bei fehlender Befundung `null` an. Der Bericht zählt unvollständige Paare gesondert. Er vergleicht das Vorliegen der Zielstruktur für jedes vollständige Paar. In den mittleren Dice-Wert je Patient gehen nur Fälle ein, bei denen beide Personen einen Bereich markiert haben. Für die Nachprüfung in der Reihenfolge des Manifests ergänzen Sie `--by-case`. Behalten Sie die Dateien vor Ort. [Methode und Grenzen auf Französisch](../plans/validation-scientifique.fr.md#accord-entre-deux-lecteurs)
+
 ## Übung mit drei künstlichen Objekten
 
 1. Wählen Sie **Beispiel ausprobieren**. Sie sehen drei helle Scheiben mit dunklerem Zentrum auf dunklem Hintergrund. Das Bild ist 192 × 128 Pixel groß. Legen Sie vorher fest, ob das Zentrum zum Objekt gehört, und wenden Sie die Regel auf alle drei Scheiben an.
