@@ -105,6 +105,27 @@ class TenantInterfaceTests(HospitalFixtures):
             self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
             self.assertIn("no-store", response["Cache-Control"].split(", "))
 
+    def test_browser_policy_on_public_admin_and_tenant_editor(self):
+        admin = self.login(self.operator, "localhost", "/admin/login/")
+        portal = self.login(self.alice, self.alpha_domain.domain)
+        expected = {
+            "base-uri 'none'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+            "object-src 'none'",
+            "script-src 'self'",
+            "worker-src 'self'",
+        }
+        for browser, path in (
+            (admin, "/admin/website/client/add/"),
+            (portal, "/workshop/annotate/"),
+        ):
+            with self.subTest(path=path):
+                response = browser.get(path)
+                self.assertEqual(response.status_code, 200)
+                directives = response.headers["Content-Security-Policy"].split(";")
+                self.assertEqual({value.strip() for value in directives}, expected)
+
     def test_public_admin_creates_an_account_and_a_routable_tenant(self):
         admin = self.login(self.operator, "localhost", "/admin/login/")
         self.assertEqual(admin.get("/admin/website/client/add/").status_code, 200)

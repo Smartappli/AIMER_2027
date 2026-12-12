@@ -26,6 +26,14 @@ Le tableau de bord de l’hôpital affiche les membres et les invitations. Le po
 
 La passerelle d’objets distincte utilise le décorateur Django `never_cache` pour les dépôts signés et les téléchargements en flux. La directive `no-store` demande aux caches HTTP privés et partagés de s’abstenir de stocker ces échanges. Les fichiers qu’un utilisateur enregistre volontairement sur son poste sortent du périmètre du cache HTTP. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [Gestion des sessions selon l’OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
 
+<a id="portal-browser-policy"></a>
+
+## Politique de sécurité du navigateur pour le portail
+
+L’administration, le présentateur 3D et l’éditeur d’annotations chargent leur JavaScript depuis l’origine du portail. L’éditeur y charge aussi son worker. Le portail fixe donc `script-src`, `worker-src` et `form-action` à `'self'`. Le navigateur bloque les scripts intégrés au HTML et ceux provenant d’autres origines. La directive `base-uri 'none'` empêche une page de redéfinir son URL de base, `object-src 'none'` bloque les contenus de plug-ins et `frame-ancestors 'none'` empêche une autre page d’afficher le portail dans un cadre. Les styles, les images et les connexions réseau restent hors du périmètre de cette politique. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django applique cet en-tête de façon centralisée et conserve l’en-tête `sandbox` que le catalogue et les bibliothèques privées définissent déjà sur leurs PDF. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
 <a id="checks-and-boundaries"></a>
 
 ## Contrôles et limites

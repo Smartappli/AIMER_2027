@@ -24,6 +24,14 @@ Das Krankenhaus-Dashboard zeigt Mitglieder und Einladungen an. Das Portal ergän
 
 Das separate Objekt-Gateway verwendet Djangos Dekorator `never_cache` für signierte Uploads und gestreamte Downloads. Die Direktive `no-store` untersagt privaten und gemeinsam genutzten HTTP-Caches die Speicherung. Absichtlich lokal gespeicherte Dateien liegen außerhalb des Geltungsbereichs von HTTP-Caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP zur Sitzungsverwaltung](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
 
+<a id="portal-browser-policy"></a>
+
+## Sicherheitsrichtlinie für den Portalbrowser
+
+Die Verwaltung, die 3D-Präsentation und der Annotationseditor laden ihr JavaScript vom Ursprung des Portals. Der Editor lädt auch seinen Worker von dort. Deshalb setzt das Portal `script-src`, `worker-src` und `form-action` auf `'self'`. Der Browser blockiert in HTML eingebettete Skripte und Skripte von anderen Ursprüngen. `base-uri 'none'` verhindert das Überschreiben der Basis-URL, `object-src 'none'` blockiert eingebettete Plug-in-Inhalte und `frame-ancestors 'none'` verhindert, dass eine andere Seite das Portal in einen Frame einbettet. Stile, Bilder und Netzwerkverbindungen liegen außerhalb des Geltungsbereichs dieser Richtlinie. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django setzt den Header zentral und behält den `sandbox`-Header bei, den der Katalog und die privaten Bibliotheken bereits für PDF-Dateien setzen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
 <a id="checks-and-boundaries"></a>
 
 ## Kontrollen und Grenzen

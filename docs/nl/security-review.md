@@ -24,6 +24,14 @@ Het ziekenhuisdashboard toont leden en uitnodigingen. Het portaal voegt `no-stor
 
 De afzonderlijke objectgateway gebruikt de Django-decorator `never_cache` voor ondertekende uploads en gestreamde downloads. De instructie `no-store` verbiedt opslag in privé- en gedeelde HTTP-caches. Bestanden die een gebruiker bewust lokaal opslaat, vallen buiten het bereik van HTTP-caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP over sessiebeheer](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
 
+<a id="portal-browser-policy"></a>
+
+## Browserbeveiliging voor het portaal
+
+De beheerinterface, de 3D-presentator en de annotatie-editor laden hun JavaScript vanaf de oorsprong van het portaal. De editor laadt zijn worker ook vanaf die oorsprong. Het portaal stelt `script-src`, `worker-src` en `form-action` daarom in op `'self'`. De browser blokkeert scripts in de HTML en scripts van andere oorsprongen. De richtlijn `base-uri 'none'` voorkomt dat een pagina haar basis-URL wijzigt, `object-src 'none'` blokkeert ingesloten plug-ininhoud en `frame-ancestors 'none'` voorkomt dat een andere pagina het portaal in een frame weergeeft. Stijlen, afbeeldingen en netwerkverbindingen vallen buiten het bereik van dit beleid. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django stelt deze header centraal in en behoudt de `sandbox`-header die de catalogus en de privébibliotheken al aan hun pdf-bestanden toevoegen. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
 <a id="checks-and-boundaries"></a>
 
 ## Controles en grenzen

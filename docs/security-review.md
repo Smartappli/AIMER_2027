@@ -22,6 +22,12 @@ The hospital dashboard lists members and invitations. The portal adds `Cache-Con
 
 The separate object gateway applies Django’s `never_cache` decorator to signed uploads and streamed downloads. The directive instructs private and shared HTTP caches to forgo storage. Files a user deliberately saves are outside the scope of HTTP caching. [RFC 9111 §5.2.2.5](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5) · [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching-and-clear-site-data)
 
+## Portal browser policy
+
+The administration interface, the 3D presenter and the annotation editor load their JavaScript from the portal origin. The editor also starts its worker there. The portal therefore sets `script-src`, `worker-src` and `form-action` to `'self'`. Inline scripts and scripts from other origins are blocked. `base-uri 'none'` prevents a page from redefining its base URL, `object-src 'none'` blocks embedded plug-in content and `frame-ancestors 'none'` prevents another page from framing the portal. This policy leaves styles, images and network connections outside its scope. [W3C CSP Level 3](https://www.w3.org/TR/CSP3/)
+
+Django applies this header centrally and preserves the `sandbox` header that the catalogue and private library already set on PDFs. [Django 6.1, SECURE_CSP](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-csp)
+
 ## Checks and boundaries
 
 - On 8 December, GitHub reported zero open Dependabot alerts. The `uv audit --locked` check found no known vulnerability in the 63 portal packages or the 185 imaging packages audited. It flagged **langchain-community as archived**. The project tests the locked arXiv and PubMed integrations with recorded responses and bounded timeouts. Review the integrations’ maintenance status when updating the lockfiles.
