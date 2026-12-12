@@ -7,3 +7,17 @@ L’audit du 12 décembre 2026 prend pour référence les critères A et AA de W
 Sur l’invitation, les deux champs de mot de passe exposaient `aria-describedby` mais aucun des deux identifiants de consigne ne figurait dans la page. En navigation de champ en champ, les règles de création du mot de passe et la consigne de confirmation manquaient dans la description accessible. Les éléments qui affichent ces textes portent désormais les identifiants générés par Django. Après une confirmation erronée, le champ garde sa consigne et le message d’erreur associé. [WCAG 1.3.1, information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)
 
 Dans le catalogue, les consignes de confidentialité de la question locale et des mots-clés destinés aux services bibliographiques étaient affichées sous les champs. Chacun possède désormais une description accessible distincte qui reprend sa propre consigne visible. Pour vérifier ce point, placer le focus sur chaque champ et examiner sa description dans l’arbre d’accessibilité. [Technique ARIA1 du W3C](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA1)
+
+## Contraste, clavier et largeur de lecture
+
+| État contrôlé | Avant | Après |
+| --- | --- | --- |
+| Contour du focus sur blanc / sur le fond clair du portail | 2,84:1 / 2,66:1 | 6,64:1 / 6,23:1 |
+| Bord d’un champ de saisie vide sur blanc | 2,88:1 | 4,38:1 |
+| Largeur de la page pour une fenêtre de 320 pixels CSS, formulaire d’une source documentaire | 350 px | 320 px |
+| Même mesure, exercice de comparaison des trois essais | 340 px | 320 px |
+| Même mesure, activité avec une action d’étude et son horodatage | 339 px | 320 px |
+
+Les rapports de contraste sont calculés à partir des couleurs sRGB. L’indicateur garde sa couleur ambre dans l’en-tête sombre, où le rapport atteint 4,11:1. À faible largeur, les colonnes des formulaires peuvent rétrécir et les longues valeurs des tableaux simples passent à la ligne. Les tableaux de mesures qui nécessitent deux dimensions conservent leur défilement local. [WCAG 1.4.11, contraste non textuel](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) · [WCAG 1.4.10, redistribution](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+
+Dans l’historique de validation vide, le tableau mesurait 533 pixels pour une région visible de 294 pixels. axe signalait une zone défilante sans point d’entrée clavier explicite. Chrome 156 permettait déjà de l’atteindre par tabulation. Le conteneur possède désormais un nom accessible et un point de tabulation HTML explicite, également repris pour l’historique des contributions à une étude. Au clavier, atteindre la région avec Tab, utiliser les flèches horizontales pour consulter les dernières colonnes, puis poursuivre avec Tab. [WCAG 2.1.1, clavier](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)

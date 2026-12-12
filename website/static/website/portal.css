@@ -12,9 +12,22 @@
     --ink: #144c49;
     --muted: #4a6360;
     --line: #cdd8d2;
+    --focus-ring: #80530d;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+.topbar, .skip-link { --focus-ring: #ce8c28; }
 .skip-link {
     position: absolute;
     inset-block-start: .5rem;
@@ -55,9 +68,10 @@ dd { font-weight: 650; font-size: 1.1rem; margin-top: .25rem; }
 .add-panel p { font-size: .95rem; }
 .login-panel { max-width: 28rem; margin: 3vh auto; }
 .login-panel h1 { font-size: 2.5rem; }
-.stack { display: grid; gap: 1rem; margin-top: 1.4rem; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.4rem; }
+.stack :is(select, textarea) { max-width: 100%; }
 label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: .4rem; }
-input:not([type=hidden]) { width: 100%; padding: .7rem .8rem; border: 1px solid #879d95; border-radius: .4rem; font: inherit; background: white; color: inherit; }
+input:not([type=hidden]) { width: 100%; padding: .7rem .8rem; border: 1px solid #657e74; border-radius: .4rem; font: inherit; background: white; color: inherit; }
 button { cursor: pointer; border: 1px solid transparent; border-radius: .4rem; background: var(--ink); color: white; padding: .65rem 1rem; font: inherit; font-weight: 600; }
 button:hover { background: #0c3937; }
 .quiet, .remove { background: transparent; padding: .45rem .7rem; font-size: .85rem; }
@@ -69,7 +83,7 @@ main .quiet { color: var(--ink); border-color: var(--muted); }
 .secondary { color: var(--ink); background: transparent; padding: .45rem .7rem; border-color: var(--line); font-size: .85rem; }
 .secondary:hover, main .quiet:hover { background: #e4ede6; }
 .field-help { color: var(--muted); font-size: .85rem; }
-:focus-visible { outline: 3px solid #ce8c28; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .language, .workshop-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .language label { margin: 0; }
 .topbar-inner { flex-wrap: wrap; padding-block: .6rem; }
@@ -104,7 +118,8 @@ main .quiet { color: var(--ink); border-color: var(--muted); }
 .error, .errorlist { color: #852d2b; background: #fff0ef; }
 .errorlist { list-style: none; font-size: .88rem; margin: .4rem 0 0; }
 @media (max-width: 42rem) {
-    .members-layout, .summary { grid-template-columns: 1fr; }
+    .members-layout, .summary { grid-template-columns: minmax(0, 1fr); }
+    main > table :is(th, td), .practice table:not(.phantom) :is(th, td) { overflow-wrap: anywhere; }
     .summary > div, .summary > div:first-child { padding: .35rem 0; border: none; }
     .account { flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
     .account span { overflow-wrap: anywhere; }
@@ -129,7 +144,8 @@ main .quiet { color: var(--ink); border-color: var(--muted); }
 .presenter [hidden], .presenter-status:empty { display: none; }
 .annotation-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-block: 1rem; }
 #annotation fieldset { min-width: 0; margin-top: 1.4rem; border: 1px solid #879e95; padding: 1rem; }
-#annotation label { display: grid; gap: .3rem; }
+#annotation label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+#annotation select { max-width: 100%; }
 #annotation canvas { display: block; max-width: 100%; max-height: 76vh; width: auto; height: auto; touch-action: none; cursor: crosshair; }
 #annotation [hidden] { display: none; }
 #annotation canvas:focus-visible { outline: 3px solid #126453; }
