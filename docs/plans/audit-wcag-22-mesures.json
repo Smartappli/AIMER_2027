@@ -1,0 +1,765 @@
+{
+  "date": "2026-12-12",
+  "locale": "fr",
+  "browser": "Chrome 156.0.8078.76",
+  "engine": "axe-core 4.14.1",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa"
+  ],
+  "npm_integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
+  "viewport_height_css_px": 800,
+  "results": {
+    "6660cf7": [
+      {
+        "state": "login",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "invitation",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "aria-valid-attr-value",
+            "nodes": [
+              [
+                "#id_new_password1"
+              ],
+              [
+                "#id_new_password2"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "dashboard",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "practice",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 12,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "workshop",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "history",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 8,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation-sample",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "login",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "invitation",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "aria-valid-attr-value",
+            "nodes": [
+              [
+                "#id_new_password1"
+              ],
+              [
+                "#id_new_password2"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "dashboard",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "practice",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "caption"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 12,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "workshop",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "history",
+        "width": 320,
+        "document_width": 320,
+        "violations": [
+          {
+            "rule": "scrollable-region-focusable",
+            "nodes": [
+              [
+                ".history-measurements"
+              ]
+            ]
+          }
+        ],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "th:nth-child(6)"
+              ],
+              [
+                "th:nth-child(7)"
+              ],
+              [
+                "th:nth-child(8)"
+              ],
+              [
+                "td"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation-sample",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue-result",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "knowledge-bases",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "evaluations",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "studies",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "job-archive",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "activity",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "catalogue-result",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "knowledge-bases",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "evaluations",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "studies",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "job-archive",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "th:nth-child(4)"
+              ],
+              [
+                "th:nth-child(5)"
+              ],
+              [
+                "td"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "state": "activity",
+        "width": 320,
+        "document_width": 351,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "invitation-invalid-confirmation",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "aria-valid-attr-value",
+            "nodes": [
+              [
+                "#id_new_password1"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "59ba4e1": [
+      {
+        "state": "login",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "invitation",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "dashboard",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "practice",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "tr:nth-child(2) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "tr:nth-child(3) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "tr:nth-child(5) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "td:nth-child(2) > span[aria-hidden=\"true\"]"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 12,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "workshop",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "history",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation-sample",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "login",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "invitation",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 7,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "dashboard",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "practice",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "tr:nth-child(2) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "tr:nth-child(3) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "tr:nth-child(5) > .detected > span[aria-hidden=\"true\"]"
+              ],
+              [
+                "td:nth-child(2) > span[aria-hidden=\"true\"]"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 12,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "workshop",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 22,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "history",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "th:nth-child(6)"
+              ],
+              [
+                "th:nth-child(7)"
+              ],
+              [
+                "th:nth-child(8)"
+              ],
+              [
+                "td"
+              ]
+            ]
+          }
+        ],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 9,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "annotation-sample",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [],
+        "tab_stops": 18,
+        "fully_obscured_observations": [],
+        "target_spacing_conflicts": []
+      },
+      {
+        "state": "catalogue-result",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "knowledge-bases",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "evaluations",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "studies",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "job-archive",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "activity",
+        "width": 1280,
+        "document_width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "catalogue-result",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "knowledge-bases",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "evaluations",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "studies",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "job-archive",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": [
+          {
+            "rule": "color-contrast",
+            "nodes": [
+              [
+                "th:nth-child(4)"
+              ],
+              [
+                "th:nth-child(5)"
+              ],
+              [
+                "td"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "state": "activity",
+        "width": 320,
+        "document_width": 320,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "state": "invitation-invalid-confirmation",
+        "width": 320,
+        "violations": [],
+        "incomplete": []
+      }
+    ]
+  },
+  "installer_at_320_css_px": [
+    {
+      "branch": "baseline",
+      "screen": "choose",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 23
+    },
+    {
+      "branch": "baseline",
+      "screen": "settings",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 23
+    },
+    {
+      "branch": "baseline",
+      "screen": "picker",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 17
+    },
+    {
+      "branch": "fixed",
+      "screen": "choose",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 23
+    },
+    {
+      "branch": "fixed",
+      "screen": "settings",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 24
+    },
+    {
+      "branch": "fixed",
+      "screen": "picker",
+      "engine": "4.14.1",
+      "violations": [],
+      "incomplete": [],
+      "passes": 16
+    }
+  ]
+}

@@ -122,6 +122,7 @@ class WorkshopBrowserTests(TransactionTestCase):
                                     page = await context.new_page()
                                     await self.check_queue(page, site, port, language)
                                     if site == "alpha":
+                                        await self.check_narrow_portal(context, port)
                                         await self.check_task_forms(browser, context, port)
                                         await self.check_annotation(page, port)
                                         await self.check_mask_comparison(page, port)
@@ -131,6 +132,32 @@ class WorkshopBrowserTests(TransactionTestCase):
                                         await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
+
+    async def check_narrow_portal(self, context, port):
+        async with await context.new_page() as page:
+            await page.set_viewport_size({"width": 320, "height": 800})
+            await page.goto(f"http://alpha.localhost:{port}/modeles/")
+            for name, help_id in (
+                ("q", "local-question-help"),
+                ("public_query", "public-keywords-help"),
+            ):
+                help_text = await page.locator(f"#{help_id}").inner_text()
+                self.assertTrue(help_text.strip())
+                await expect(page.locator(f'input[name="{name}"]')).to_have_accessible_description(
+                    help_text
+                )
+            await page.goto(f"http://alpha.localhost:{port}/workshop/validation/")
+            region = page.get_by_role("region", name="Historique de validation")
+            await page.locator("main details summary").focus()
+            await page.keyboard.press("Tab")
+            await expect(region).to_be_focused()
+            await page.keyboard.press("ArrowRight")
+            await page.wait_for_function("document.activeElement.scrollLeft > 0")
+            self.assertTrue(
+                await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            )
+            await page.keyboard.press("Tab")
+            await expect(region).not_to_be_focused()
 
     async def check_refresh_recovery(self, context, port):
         tenant = await Client.objects.aget(schema_name="alpha")

@@ -2,6 +2,33 @@
 
 L’audit du 12 décembre 2026 prend pour référence les critères A et AA de WCAG 2.2. L’état initial du portail correspond au commit `6660cf7`. Les vérifications portent sur un établissement et des données fictifs. L’échantillon combine les écrans, des états d’erreur et des interactions qui changent le contenu de la page. [WCAG 2.2, recommandation du W3C](https://www.w3.org/TR/WCAG22/) · [Méthode d’évaluation par échantillon de la WAI](https://www.w3.org/WAI/test-evaluate/conformance/wcag-em/)
 
+## Périmètre et résultats
+
+Sous Windows, Chrome 156.0.8078.76 a affiché le portail en français à 1280 × 800 et à 320 × 800 pixels CSS. À chaque largeur, les 15 états comprennent la connexion, l’invitation, le tableau de bord, le catalogue avant et après une recherche U-Net, l’exercice, l’atelier, la validation, l’annotation avant et après chargement de l’exemple, les bases documentaires, les évaluations, les études, l’archive des traitements et l’activité. Une confirmation de mot de passe erronée à 320 pixels porte le total à **31 observations par révision**. L’assistant d’installation a fait l’objet de trois contrôles séparés à 320 pixels, sur le choix du mode, les paramètres avancés et le sélecteur de dossier.
+
+Sur le portail, axe-core 4.14.1 a signalé un élément en violation avant correction et zéro après correction. Ce signal initial concernait le défilement dans l’historique. Après correction, les vérifications de contraste laissées en suspens par l’outil concernaient les symboles de l’exercice et du texte dans les historiques de validation et de traitements. Le contrôle des couleurs rendues a donné respectivement 14,13:1 sur blanc et 13,26:1 sur le fond clair. Sur les trois écrans de l’installateur, axe a signalé zéro violation avant et après les corrections manuelles. Les sélecteurs, la version de l’outil et les observations par état sont conservés dans le fichier de mesures. [Résultats avant et après](audit-wcag-22-mesures.json)
+
+Les contrôles manuels ont aussi porté sur le lien d’évitement, les descriptions accessibles, les flèches dans le tableau large, le collage au clavier dans les quatre champs d’identification et de création du mot de passe et la lecture des cellules de l’exercice dans les quatre langues. Sur les neuf états parcourus au clavier aux deux largeurs, 248 arrêts de tabulation ont été examinés après correction. Le sondage de visibilité n’a trouvé aucun arrêt entièrement masqué ni conflit d’espacement entre les cibles natives examinées. Ces observations portent sur les commandes et les états effectivement parcourus. [WCAG 2.4.11, focus non masqué](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) · [WCAG 2.5.8, taille des cibles](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) · [WCAG 3.3.8, authentification accessible](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html)
+
+### Rejouer les contrôles
+
+Dans un environnement de test avec PostgreSQL 19 et Chrome, la suite navigateur lance les parcours de trois établissements fictifs et l’assistant d’installation. Elle vérifie notamment les descriptions du catalogue, le défilement de l’historique au clavier, le tracé tactile d’un cadre et le retour du focus dans le sélecteur de dossiers.
+
+```sh
+uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
+```
+
+Pour répéter le volet automatisé, charger `axe.min.js` issu de `axe-core@4.14.1` dans le navigateur de test et exécuter la commande ci-dessous une fois l’état souhaité affiché. Examiner les nœuds de `violations` et de `incomplete`. Les résultats manuels de l’installateur et du tracé au pointeur montrent pourquoi un scan seul ne suffit pas. [Moteur axe-core](https://github.com/dequelabs/axe-core)
+
+```js
+await axe.run(document, {
+  runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]},
+  reporter: "v2"
+});
+```
+
+La navigation avec NVDA ou VoiceOver, les appareils tactiles physiques, l’interface d’administration Django et l’accessibilité des documents médicaux ou PDF déposés restent à évaluer. Les descriptions ont été contrôlées dans l’arbre d’accessibilité de Chrome, et le tactile par événements de navigateur. Ces vérifications constituent un audit ciblé, dont le périmètre ne permet pas de déclarer l’ensemble du produit conforme au niveau AA. [Conditions de conformité du W3C](https://www.w3.org/TR/WCAG22/#conformance-reqs)
+
 ## Consignes des formulaires
 
 Sur l’invitation, les deux champs de mot de passe exposaient `aria-describedby` mais aucun des deux identifiants de consigne ne figurait dans la page. En navigation de champ en champ, les règles de création du mot de passe et la consigne de confirmation manquaient dans la description accessible. Les éléments qui affichent ces textes portent désormais les identifiants générés par Django. Après une confirmation erronée, le champ garde sa consigne et le message d’erreur associé. [WCAG 1.3.1, information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)
