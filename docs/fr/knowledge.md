@@ -156,11 +156,13 @@ Lorsque `OLLAMA_URL` est défini, la synthèse RAG et le CAG utilisent par défa
 
 Une question comme *Comparer Dice et IoU* peut utiliser le CAG. Son guide public couvre Dice, l’IoU, la précision et le rappel dans les quatre langues du portail. Ollama reçoit le guide versionné comme préfixe réutilisable ainsi que les noms normalisés des métriques. Le portail affiche les passages cités. `guide.cached_tokens` indique combien de jetons Ollama déclare avoir réutilisés, ou `null` si le moteur ne fournit pas cette mesure. En cas d’indisponibilité ou de sélection invalide, le service revient au RAG et précise le motif dans `cag_status`. La recherche simple, les comparaisons en aveugle et les bases privées suivent leurs circuits habituels. [Passages du guide](../../imaging/evidence/method-guide.json) · [API de génération Ollama](https://docs.ollama.com/api/generate)
 
-Sur un serveur CPU à mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le coût du démarrage. Le modèle 26B accède aux poids par projection mémoire et génère un jeton pour vérifier sa disponibilité. Le portail envoie `Prefer: respond-async`. Avec le préchargement activé, chaque requête attend au plus une seconde le classement. La bibliographie reste visible et les consultations suivantes retrouvent le même calcul sur les preuves publiques. L’inférence en arrière-plan est plafonnée à 90 secondes. Les clients synchrones de l’API gardent un délai de classement de 40 secondes. Si Ollama redémarre pendant cette vérification, le portail continue à interroger le service après les deux premiers échecs. Chaque nouvelle tentative est espacée de trois secondes. Un troisième échec consécutif renvoie `unavailable`.
+Sur un serveur CPU à mémoire limitée, `OLLAMA_CPU_REPACK=0` peut réduire le coût du démarrage. Le modèle 26B accède aux poids par projection mémoire et génère un jeton pour vérifier sa disponibilité. Le portail envoie `Prefer: respond-async`. Avec le préchargement activé, chaque requête attend au plus une seconde le classement. La bibliographie reste visible et les consultations suivantes retrouvent le même calcul sur les preuves publiques. Le classement du catalogue en arrière-plan est plafonné à 90 secondes. Les clients synchrones de l’API gardent un délai de classement de 40 secondes. Si Ollama redémarre pendant cette vérification, le portail continue à interroger le service après les deux premiers échecs. Chaque nouvelle tentative est espacée de trois secondes. Un troisième échec consécutif renvoie `unavailable`.
 
 Une question générale comme *ulcères en coloscopie* emprunte le RAG. Si la cible ne correspond à aucune population vérifiée, le modèle reçoit une liste abrégée de populations étudiées ou de titres de publications publiques. Les références intégrales restent consultables. `no_selection` indique que le modèle n’a retenu aucun choix étayé. `advice.status=insufficient_evidence` indique que les fiches d’étude ne permettent pas d’établir l’adéquation à la cible demandée.
 
 Le délai s’applique à chaque requête du catalogue. Avec `warming`, la bibliographie disponible s’affiche immédiatement. Tant que la page reste ouverte, le portail consulte `/modeles/synthese/` avec un jeton signé lié à l’utilisateur et au tenant, puis actualise la réponse publique. Les résultats des KB privées restent affichés. Le temps entre le clic et la synthèse comprend le chargement du modèle. Le suivi s’arrête à l’expiration du jeton signé après 300 secondes. Si le modèle charge encore, relancez la recherche pour obtenir un nouveau jeton. La [procédure d’exploitation à l’hôpital](hospital-installation.md#local-inference) décrit l’installation, le diagnostic et le test à froid.
+
+Un appel synchrone à `POST /recommend` peut renvoyer la synthèse dès la première réponse lorsque la recherche retrouve des passages de PDF, même si le modèle démarre à froid. Après la recherche, le service dispose de 240 secondes au total pour charger le modèle, rédiger la réponse et vérifier chaque affirmation dans le passage cité.
 
 <a id="verify-a-running-search"></a>
 
@@ -176,7 +178,7 @@ query = {
     "goal": "segmentation", "format": "2d", "annotations": "masks", "audience": "researcher",
     "lang": "en", "public_query": "polyp segmentation colonoscopy",
 }
-response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=45)
+response = httpx.post("http://127.0.0.1:8010/recommend", json=query, timeout=httpx.Timeout(300, connect=5))
 response.raise_for_status()
 answer = response.json()
 print({key: answer[key] for key in ("catalog_status", "vector_status", "graph_status", "generation_status")})

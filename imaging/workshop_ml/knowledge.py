@@ -182,8 +182,8 @@ TASK_PROMPTS = {
 RAG_RESPONSE_BUDGET = 40
 # An opted-in portal request can poll this work without keeping an HTTP request open.
 DEFERRED_RANKING_BUDGET = 90
-deferred_ranker: ContextVar[ollama.ResidentModel | None] = ContextVar(
-    "deferred_ranker", default=None
+generation_request: ContextVar[tuple[ollama.ResidentModel | None, bool]] = ContextVar(
+    "generation_request", default=(None, False)
 )
 RANKING_FORMAT = {
     "type": "object",
@@ -328,7 +328,7 @@ def apply_ranking(answer, evidence, supported, matches, rationale):
     ], "applied" if ranking else "no_selection"
 
 
-async def recommend_models(context):
+async def recommend_models(context, resident=None):
     goal, fmt, lang = context["goal"], context["format"], context["lang"]
     matches = context["matches"]
     supported = [m for m in matches if any(supports_comparison(m, ref) for ref in m["references"])]
@@ -379,7 +379,7 @@ async def recommend_models(context):
             }
             try:
                 ready = True
-                if resident := deferred_ranker.get():
+                if resident:
                     remaining = context["rag_deadline"] - asyncio.get_running_loop().time()
                     ready, answer = await resident.rank(
                         evidence, deferred_generation, wait=max(0, min(1, remaining))
@@ -441,10 +441,10 @@ async def recommend_models(context):
 
 
 async def synthesize(context):
-    # Both readers share the request deadline. A PDF answer can be generated even if
-    # the catalogue contains no model matching the question.
+    resident, respond_async = generation_request.get()
     summary, answer = await asyncio.gather(
-        pdf_synthesis.summarize(context, deferred_ranker.get()), recommend_models(context)
+        pdf_synthesis.summarize(context, resident, respond_async=respond_async),
+        recommend_models(context, resident if respond_async else None),
     )
     return {**answer, "pdf_synthesis": summary}
 
@@ -454,7 +454,7 @@ guarded_retriever = retriever | agents.evidence_agent
 pipeline = guarded_retriever | RunnableLambda(synthesize, name="literature-synthesis")
 
 
-async def orchestrate(descriptors, resident=None):
+async def orchestrate(descriptors, resident=None, *, respond_async=False):
     loop = asyncio.get_running_loop()
     deadline = loop.time() + RAG_RESPONSE_BUDGET
     study_query = kag.plan(descriptors)
@@ -493,7 +493,10 @@ async def orchestrate(descriptors, resident=None):
     # share the request budget. Leave two seconds for PostgreSQL and rendering.
     inputs = {**descriptors, "rag_deadline": deadline}
     config = trace_config("literature-rag")
-    with retrieval_deadline.set(time.monotonic() + deadline - loop.time() - 2):
+    with (
+        retrieval_deadline.set(time.monotonic() + deadline - loop.time() - 2),
+        generation_request.set((resident, respond_async)),
+    ):
         return await pipeline.ainvoke(inputs, config=config)
 
 
@@ -543,9 +546,10 @@ async def recommend(request):
     except ValueError, RecursionError:
         return invalid_input()
     resident = getattr(request.state, "resident_model", None)
-    prefer_async = request.headers.get("prefer") == "respond-async"
-    with tracing_context(enabled=False), deferred_ranker.set(resident if prefer_async else None):
-        result = await orchestrate(descriptors, resident)
+    with tracing_context(enabled=False):
+        result = await orchestrate(
+            descriptors, resident, respond_async=request.headers.get("prefer") == "respond-async"
+        )
     return response(result)
 
 
