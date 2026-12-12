@@ -16,6 +16,8 @@ Voor elke kandidaat toont de validatiegeschiedenis welke ziekenhuizen een waarsc
 
 In de validatiegeschiedenis kan de eigenaar na het lezen van de rapporten **Quarantaine in behandeling nemen** kiezen. Het portaal bewaart wie de quarantaine als eerste in behandeling nam en wanneer. Het model blijft geblokkeerd. Controleer de redenen en de gegevensversie met de betrokken instellingen voordat u een gecorrigeerd model opnieuw onafhankelijk laat beoordelen. Het vastleggen van deze stap volgt de NIST-aanbeveling voor het documenteren van een onderzoek. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
 
+Elke kaart in de validatiegeschiedenis toont wanneer de taak is aangemaakt en wanneer het portaal het eerste beoordelingsbesluit heeft vastgelegd. In JSON-LD geeft `dateCreated` op het hoogste niveau de aanmaaktijd van de taak aan. Het beoordelingsdocument in `subjectOf` heeft een eigen `dateCreated`, omdat Schema.org deze eigenschap aan de creatie van een werk koppelt. Bij herhaalde inzending van hetzelfde rapport blijft de oorspronkelijke tijd behouden. Bij oudere rapporten toont het portaal dat de tijd onbekend is en laat het de datum van het beoordelingsdocument in de export weg. Bij elk tijdstip staat de tijdzone. [Schema.org, dateCreated](https://schema.org/dateCreated) · [Schema.org, DigitalDocument](https://schema.org/DigitalDocument)
+
 <a id="four-release-controls"></a>
 
 ## Vier controles vóór vrijgave

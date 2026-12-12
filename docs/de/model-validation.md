@@ -16,6 +16,8 @@ Für jeden Kandidaten zeigt die Validierungshistorie, welche Kliniken eine Warnu
 
 Im Prüfverlauf kann der Eigentümer der Einrichtung nach Durchsicht der Standortberichte **Quarantäne übernehmen** wählen. Das Portal speichert das Konto und den Zeitpunkt der ersten Übernahme. Das Modell bleibt gesperrt. Prüfen Sie die Gründe und die Datenversion mit den betroffenen Einrichtungen, bevor Sie einen korrigierten Kandidaten erneut unabhängig prüfen lassen. Der Eintrag setzt die NIST-Empfehlung zur Dokumentation von Untersuchungsschritten um. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
 
+Jede Karte im Prüfverlauf zeigt, wann der Auftrag erstellt wurde und wann das Portal die erste Prüfentscheidung erfasst hat. In JSON-LD bezeichnet `dateCreated` auf der obersten Ebene die Erstellung des Auftrags. Das Prüfdokument in `subjectOf` hat ein eigenes `dateCreated`, weil Schema.org diese Eigenschaft dem Entstehungszeitpunkt eines Werks zuordnet. Bei erneuter Übermittlung desselben Berichts bleibt der erste Zeitpunkt erhalten. Bei älteren Berichten kennzeichnet das Portal den Zeitpunkt als unbekannt und lässt das Datum des Prüfdokuments im Export aus. Zu jeder angezeigten Uhrzeit wird die Zeitzone angegeben. [Schema.org, dateCreated](https://schema.org/dateCreated) · [Schema.org, DigitalDocument](https://schema.org/DigitalDocument)
+
 <a id="four-release-controls"></a>
 
 ## Vier Freigabekontrollen

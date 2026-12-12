@@ -266,6 +266,7 @@ class ImagingJob(models.Model):
     )
     checkpoint_shared = models.BooleanField(default=False, editable=False)
     review = models.JSONField(default=dict, editable=False)
+    review_recorded_at = models.DateTimeField(null=True, editable=False)
     quarantine_acknowledged_at = models.DateTimeField(null=True, editable=False)
     quarantine_acknowledged_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

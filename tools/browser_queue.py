@@ -6,13 +6,17 @@ import json
 import os
 import secrets
 import socket
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 
 import httpx
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import connection
 from django.test import TransactionTestCase
+from django.utils import timezone
 from django.utils.translation import gettext, override
 from granian.constants import Interfaces
 from granian.server.embed import Server
@@ -22,6 +26,7 @@ from tenant_users.tenants.utils import create_public_tenant
 
 from accounts.models import User
 from AIMER2027.asgi import application
+from website import reviews
 from website.jobs import claim
 from website.models import ImagingJob
 
@@ -156,15 +161,25 @@ class WorkshopBrowserTests(TransactionTestCase):
             await self.check_quarantine_acknowledgement(page, port, job.hospital_id)
 
     async def check_quarantine_acknowledgement(self, page, port, hospital_id):
+        lease = uuid4()
         job = await ImagingJob.objects.acreate(
             hospital_id=hospital_id,
             task="segment",
-            state="quarantine",
-            review={
-                "decision": "quarantine",
-                "sites": {"alpha": {"metrics": {}, "reasons": ["insufficient_reference"]}},
-            },
+            state="review",
+            review_lease=lease,
+            review_expires=timezone.now() + timedelta(minutes=10),
         )
+        report = {
+            "decision": "quarantine",
+            "policy": job.review_policy,
+            "digest": "a" * 64,
+            "sites": {
+                site: {"metrics": {}, "reasons": ["insufficient_reference"]}
+                for site in settings.MODEL_REVIEW_SITES
+            },
+        }
+        self.assertEqual(await sync_to_async(reviews.decide)(job.pk, str(lease), report), 200)
+        await job.arefresh_from_db()
         await page.goto(f"http://alpha.localhost:{port}/workshop/jobs/?job={job.pk}")
         row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name=str(job.pk)))
         await row.get_by_role("link", name="Lire le compte rendu de validation").click()
@@ -172,6 +187,11 @@ class WorkshopBrowserTests(TransactionTestCase):
             f"http://alpha.localhost:{port}/workshop/validation/#review-{job.pk}"
         )
         card = page.locator(f"#review-{job.pk}")
+        await expect(card.get_by_text("Enregistrement de la décision", exact=True)).to_be_visible()
+        self.assertEqual(
+            await card.locator("dl time").evaluate_all("nodes => nodes.map(n => n.dateTime)"),
+            [job.created.isoformat(), job.review_recorded_at.isoformat()],
+        )
         button = card.get_by_role("button", name="Prendre en charge la quarantaine")
         await button.click()
         await expect(card.get_by_text("Quarantaine prise en charge le")).to_be_visible()

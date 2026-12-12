@@ -37,6 +37,16 @@
             <li id="review-{{ job.pk }}"><div>
                 <a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a>
                 <small>{% if job.review.decision == 'approved' %}{% translate "Approved for release" %}{% else %}{{ job.get_state_display }}{% endif %} · {{ job.review_policy }}</small>
+                <dl>
+                    <dt>{% translate "Job created" %}</dt>
+                    <dd><time datetime="{{ job.created|date:'c' }}">{{ job.created|date:"SHORT_DATETIME_FORMAT" }} {{ job.created|date:"T" }}</time></dd>
+                    <dt>{% translate "Review decision recorded" %}</dt>
+                    <dd>
+                        {% if job.review_recorded_at %}
+                            <time datetime="{{ job.review_recorded_at|date:'c' }}">{{ job.review_recorded_at|date:"SHORT_DATETIME_FORMAT" }} {{ job.review_recorded_at|date:"T" }}</time>
+                        {% else %}{{ unavailable }}{% endif %}
+                    </dd>
+                </dl>
                 <p>{% translate "Holdout warnings" %}</p>
                 <ul>
                     {% for vote in votes %}

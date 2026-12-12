@@ -659,6 +659,12 @@ msgstr "Reading the results"
 msgid "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 msgstr "Higher Dice and recall and lower mean absolute error (MAE) indicate better performance. Previous runs are ordered by job creation time. The comparison uses the preceding run with a candidate value for the same profile, hospital, device, metric and validation policy."
 
+msgid "Job created"
+msgstr "Job created"
+
+msgid "Review decision recorded"
+msgstr "Review decision recorded"
+
 msgid "Not available"
 msgstr "Not available"
 
