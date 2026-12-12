@@ -25,6 +25,8 @@ Choisissez **Entraînement fédéré** pour la segmentation Flower avec l’enco
 
 ## Mise en place par l’équipe informatique
 
+Le [plan de dimensionnement et de vérification du circuit BGV](../plans/agregation-homomorphe.fr.md) décrit les quantités à comparer, le rôle des évaluateurs et les références scientifiques vérifiées.
+
 1. Déployez l’image du service d’imagerie, qui contient `aimer-fhe`. Pour compiler sur un poste, utilisez Go 1.27.5 dans `imaging/secureagg` et les commandes ci-dessous. Si nécessaire, donnez à `AIMER_FHE_BIN` le chemin absolu de l’exécutable. Chaque hôpital crée une fois son identité de signature sur la machine de son évaluateur. Protégez le dossier privé et authentifiez les clés publiques et les empreintes des politiques par un canal indépendant.
 
 ```sh
@@ -86,4 +88,4 @@ Le circuit BGV de Lattigo traite des entrées en virgule fixe (valeur absolue ma
 
 TLS authentifie le coordinateur. Le test d’intégration chiffré emploie un certificat classique de test. Un hôpital qui souhaite aussi protéger le canal contre le déchiffrement quantique doit vérifier le protocole effectivement négocié et la protection du stockage réservé aux évaluateurs.
 
-[Entraînement entre hôpitaux](federation.md) · [Modèle de sécurité de Lattigo](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Entraînement entre hôpitaux](federation.md) · [Modèle de sécurité de Lattigo](https://github.com/tuneinsight/lattigo/blob/v6.3.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

@@ -86,4 +86,4 @@ The BGV circuit in Lattigo uses bounded fixed-point inputs (absolute value at mo
 
 TLS authenticates the coordinator. The encrypted integration test uses a conventional test certificate. A hospital seeking post-quantum protection for the channel must verify its negotiated transport and the storage used for the reviewer exchange separately.
 
-[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.3.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)

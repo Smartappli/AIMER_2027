@@ -1,0 +1,23 @@
+# Dimensionner et vérifier l'agrégation homomorphe de trois hôpitaux
+
+## Périmètre
+
+Au commit `03bdc8a`, AIMER utilise BGV avec Lattigo v6.3.0 pour évaluer un circuit de somme pondérée. Chaque hôpital entraîne son modèle localement. Le coordinateur applique les poids publics aux contributions chiffrées. Les trois évaluateurs vérifient les candidats en clair dans leur espace autorisé et participent à l'ouverture de l'agrégat. La confidentialité d'une contribution dépend donc aussi des personnes qui disposent des candidats, des autres contributions et du modèle publié. [Description du protocole AIMER](../fr/secure-aggregation.md)
+
+Les travaux de Mouchet et ses collègues décrivent les opérations collectives sur réseaux euclidiens et étudient une construction multiparti BFV dans le modèle semi-honnête. AIMER emploie BGV pour ce circuit précis. Ses opérations sont l'addition de chiffrés et la multiplication par un entier public. Les mesures de ce document concernent ces opérations, l'encodage et l'ouverture collective. [Mouchet et al., PoPETs 2021](https://petsymposium.org/popets/2021/popets-2021-0071.php)
+
+## Plan d'action
+
+| Constat dans le projet | Changement | Vérification |
+| --- | --- | --- |
+| Les paramètres du binaire et le découpage en blocs figurent dans le code Go. Le guide renvoie à une autre version de Lattigo. | Publier un profil JSON calculé à partir du binaire installé et corriger les références du guide. | Comparer les tailles annoncées avec les fichiers effectivement produits, jusque dans un dernier bloc partiel. |
+| L'opérateur doit connaître le nombre de coordonnées fédérées pour prévoir le volume des contributions. Les tampons du modèle ont un traitement distinct. | Ajouter une commande locale qui compte les coordonnées de la même architecture que l'évaluateur et interroge le profil du binaire. | Exécuter le dimensionnement du modèle pris en charge sans jeu de données, clé d'étude ni poids entraînés. |
+| Le test Go couvre deux blocs avec les poids 1, 2 et 3. La précision de la moyenne et le volume par phase ne sont pas publiés pour les valeurs et poids extrêmes. | Contrôler la borne de la somme signée et exécuter des tours synthétiques de part et d'autre de la limite d'un bloc. | Comparer chaque numérateur ouvert à une référence entière, puis la moyenne à sa référence avant conversion dans le type du modèle. Mesurer séparément tailles de fichiers et durées. |
+
+## Justification des choix
+
+McMahan et ses collègues pondèrent les modèles locaux par le nombre d'exemples dans FedAvg. AIMER applique en plus un plafond qui limite chaque hôpital à la moitié du poids effectif total. La référence en clair doit reproduire ce plafond avant de comparer des sommes. [McMahan et al., AISTATS 2017, algorithme 1](https://proceedings.mlr.press/v54/mcmahan17a/mcmahan17a.pdf#page=5)
+
+Une somme exacte dans un anneau modulaire peut représenter un entier signé différent de la somme attendue lorsque celle-ci sort de l'intervalle centré. Kairouz et ses collègues examinent cet effet dans le contexte de l'agrégation sécurisée. Pour AIMER, la borne se déduit des valeurs admises, de l'échelle et des poids effectifs. L'erreur due à l'arrondi en virgule fixe se mesure séparément. [Kairouz et al., ICML 2021, « Modular Clipping »](https://proceedings.mlr.press/v139/kairouz21a/kairouz21a.pdf#page=7)
+
+Les recommandations de 2024 pour l'implémentation du chiffrement homomorphe distinguent paramètres fonctionnels et estimation de sécurité. Le profil de capacité et les tests ci-dessous servent à vérifier le dimensionnement et la correction numérique. Une estimation de la sécurité concrète demande d'analyser les paramètres et le modèle de menace du déploiement. La politique de sécurité de Lattigo détaille aussi les précautions propres aux protocoles multipartites et à la réutilisation des parts. [Security Guidelines for Implementing Homomorphic Encryption](https://doi.org/10.62056/anxra69p1) · [Lattigo v6.3.0, politique de sécurité](https://github.com/tuneinsight/lattigo/blob/v6.3.0/SECURITY.md)

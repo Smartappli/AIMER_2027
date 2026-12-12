@@ -86,4 +86,4 @@ Het BGV-circuit in Lattigo verwerkt begrensde vaste-kommagetallen (absolute waar
 
 TLS authenticeert de coördinator. De versleutelde integratietest gebruikt een conventioneel testcertificaat. Voor kwantumveilige bescherming van de verbinding moet het ziekenhuis het onderhandelde transport en de opslag voor de beoordelaars afzonderlijk controleren.
 
-[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.2.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+[Federation](federation.md) · [Lattigo security model](https://github.com/tuneinsight/lattigo/blob/v6.3.0/SECURITY.md) · [ML-DSA / FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
