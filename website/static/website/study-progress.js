@@ -11,6 +11,12 @@ async function updateStudy(signal) {
     const page = new DOMParser().parseFromString(html, "text/html");
     const updated = page.getElementById("study-progress");
     if (!updated) throw new Error("Missing study progress");
+    // Django masks the CSRF token on each render. A new mask alone should leave the table intact.
+    const csrfField = 'input[type="hidden"][name="csrfmiddlewaretoken"]';
+    const csrf = updated.querySelector(csrfField);
+    if (csrf) {
+        for (const field of current.querySelectorAll(csrfField)) field.value = csrf.value;
+    }
     if (!current.isEqualNode(updated)) {
         const focused = current.contains(document.activeElement) ? document.activeElement.id : null;
         current.replaceWith(updated);
