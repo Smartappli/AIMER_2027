@@ -33,7 +33,15 @@ from tools.fixtures.medical_kms import FixtureKMS, PortablePublicOperations, pro
 from website import record_keys, reviews, workspace_search
 from website.evaluations import record_vote
 from website.jobs import claim
-from website.models import Client, HospitalBallot, ImagingJob, KnowledgeBase, RecommendationPanel
+from website.models import (
+    Client,
+    HospitalBallot,
+    ImagingJob,
+    KnowledgeBase,
+    ModelStudy,
+    RecommendationPanel,
+    StudySite,
+)
 
 
 class WorkshopBrowserTests(TransactionTestCase):
@@ -123,8 +131,143 @@ class WorkshopBrowserTests(TransactionTestCase):
                                         await self.check_mask_comparison(page, port)
                                         await self.check_presenters(page, port)
                                         await self.check_generation_retry(page, port)
+                                        await self.check_stalled_refresh(browser, context, port)
+                                        await self.check_refresh_recovery(context, port)
             finally:
                 server.stop()
+
+    async def check_refresh_recovery(self, context, port):
+        tenant = await Client.objects.aget(schema_name="alpha")
+        seed = await ImagingJob.objects.acreate(hospital=tenant, task="segment", state="done")
+        study = await ModelStudy.objects.acreate(title="Suivi", seed=seed, mode="individual")
+        await StudySite.objects.acreate(study=study, tenant=tenant, position=1)
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        study_url = f"{workshop}etudes/{study.pk}/"
+        interrupted = "Actualisation interrompue. Les dernières données reçues restent affichées."
+        restored = "Actualisation rétablie. Les données affichées sont à jour."
+        for url, poll, control_selector in (
+            (workshop, f"{workshop}progress/?capacity=1", f"#result-{seed.pk}"),
+            (study_url, study_url, "#study-training [name=dataset]"),
+        ):
+            async with await context.new_page() as page:
+                ready = asyncio.Event()
+                failures = 0
+
+                async def interrupt_twice(route):
+                    nonlocal failures
+                    if route.request.resource_type == "fetch" and failures < 2:
+                        await ready.wait()
+                        failures += 1
+                        await route.fulfill(status=503, body="")
+                    else:
+                        await route.continue_()
+
+                await page.route(poll, interrupt_twice)
+                await page.goto(url)
+                status = page.locator("#refresh-status")
+                await expect(status).to_have_role("status")
+                await expect(status).to_have_attribute("aria-atomic", "true")
+                await expect(status).to_be_empty()
+                await status.evaluate("""el => {
+                    window.refreshMessages = [];
+                    new MutationObserver(() => window.refreshMessages.push(el.textContent))
+                        .observe(el, {childList: true, subtree: true, characterData: true});
+                }""")
+                control = page.locator(control_selector)
+                if url == study_url:
+                    await control.fill("donnees-en-cours")
+                await control.focus()
+                ready.set()
+                await expect(status).to_have_text(interrupted, timeout=15000)
+                await expect(control).to_be_focused()
+                await expect(status).to_have_text(restored, timeout=25000)
+                await expect(control).to_be_focused()
+                if url == study_url:
+                    await expect(control).to_have_value("donnees-en-cours")
+                self.assertEqual(failures, 2)
+                self.assertEqual(
+                    await page.evaluate("window.refreshMessages"), [interrupted, restored]
+                )
+        await self.check_refresh_pause(context, workshop, study_url)
+
+    async def check_refresh_pause(self, context, workshop, study_url):
+        state = await context.storage_state()
+        async with await context.browser.new_context(
+            storage_state=state, locale="fr", java_script_enabled=False
+        ) as without_scripts:
+            page = await without_scripts.new_page()
+            for url in (workshop, study_url):
+                await page.goto(url)
+                await expect(page.locator("#refresh-toggle")).to_be_hidden()
+        async with await context.browser.new_context(storage_state=state, locale="fr") as isolated:
+            page = await isolated.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:00:10Z")
+            body_ready = asyncio.Event()
+            await page.expose_function("bodyReady", body_ready.set)
+            for url, endpoint, selector, method in (
+                (workshop, f"{workshop}progress/?capacity=1", "#compute-summary", "json"),
+                (study_url, study_url, "#study-progress", "text"),
+            ):
+                await page.goto(url)
+                snapshots = iter(("Première lecture", "Données courantes"))
+
+                async def snapshot(route):
+                    label = next(snapshots, "Lecture supplémentaire")
+                    if method == "json":
+                        await route.fulfill(
+                            json={"jobs": [], "capacity": {"summary": label, "devices": []}}
+                        )
+                    else:
+                        await route.fulfill(
+                            content_type="text/html", body=f'<div id="study-progress">{label}</div>'
+                        )
+
+                await page.route(endpoint, snapshot)
+                # Hold the first body after the transport has succeeded, so even aborting
+                # the fetch cannot make this late result disappear from the test.
+                body_ready.clear()
+                await page.evaluate(
+                    """method => {
+                    const fetch = window.fetch;
+                    window.refreshCount = 0;
+                    window.fetch = async (...args) => {
+                        const first = ++window.refreshCount === 1;
+                        const response = await fetch(...args);
+                        if (first) {
+                            const read = response[method].bind(response);
+                            response[method] = async () => {
+                                const value = await read();
+                                await new Promise(resolve => {
+                                    window.releaseBody = resolve;
+                                    window.bodyReady();
+                                });
+                                return value;
+                            };
+                        }
+                        return response;
+                    };
+                }""",
+                    method,
+                )
+                data = page.locator(selector)
+                initial = await data.inner_text()
+                toggle = page.locator("#refresh-toggle")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                await page.clock.fast_forward(6000)
+                await asyncio.wait_for(body_ready.wait(), timeout=8)
+                await toggle.press("Enter")
+                await expect(toggle).to_have_accessible_name("Reprendre l’actualisation")
+                await page.evaluate("window.releaseBody()")
+                await page.clock.fast_forward(60000)
+                self.assertEqual(await data.inner_text(), initial)
+                self.assertEqual(await page.evaluate("window.refreshCount"), 1)
+                await toggle.press("Enter")
+                await page.clock.run_for(1)
+                await expect(data).to_have_text("Données courantes")
+                await expect(toggle).to_have_accessible_name("Mettre l’actualisation en pause")
+                self.assertEqual(await page.evaluate("window.refreshCount"), 2)
+                await page.unroute(endpoint, snapshot)
 
     async def check_task_forms(self, browser, authenticated_context, port):
         async with await browser.new_context(
@@ -133,6 +276,7 @@ class WorkshopBrowserTests(TransactionTestCase):
             java_script_enabled=False,
         ) as context:
             page = await context.new_page()
+            await self.check_keyboard_navigation(page, port)
             await self.check_private_sources(page, port)
             await page.goto(f"http://alpha.localhost:{port}/workshop/")
             launch = page.locator("#launch")
@@ -809,6 +953,30 @@ class WorkshopBrowserTests(TransactionTestCase):
         await page.locator("#presenter form button").click()
         await expect(page.locator(".presenter-stage")).to_be_hidden()
 
+    async def check_keyboard_navigation(self, page, port):
+        with override("fr"):
+            label = gettext("Skip to main content")
+        for path, first_control in (("/workshop/", ".page-heading a"), ("/modeles/", "summary")):
+            await page.goto(f"http://alpha.localhost:{port}{path}")
+            skip = page.get_by_role("link", name=label, exact=True)
+            main = page.get_by_role("main")
+            await page.keyboard.press("Tab")
+            await expect(skip).to_be_focused()
+            await expect(skip).to_be_in_viewport(ratio=1)
+            await page.keyboard.press("Enter")
+            await expect(main).to_be_focused()
+            await page.keyboard.press("Tab")
+            await expect(main.locator(first_control).first).to_be_focused()
+        for code, name in (
+            ("en", "English"),
+            ("fr", "français"),
+            ("nl", "Nederlands"),
+            ("de", "Deutsch"),
+        ):
+            option = page.locator(f'#site-language option[value="{code}"]')
+            await expect(option).to_have_attribute("lang", code)
+            await expect(option).to_have_text(name)
+
     async def check_private_sources(self, page, port):
         hospital = await Client.objects.aget(schema_name="alpha")
         base = await KnowledgeBase.objects.acreate(
@@ -831,6 +999,24 @@ class WorkshopBrowserTests(TransactionTestCase):
             )
         inventory = f"http://alpha.localhost:{port}/modeles/bases/{base.pk}/"
         await page.goto(inventory)
+        settings_panel = page.locator("details").filter(
+            has=page.locator('button[value="settings"]')
+        )
+        await settings_panel.locator("summary").click()
+        name = settings_panel.get_by_role("textbox")
+        await name.fill("   ")
+        await settings_panel.locator('button[value="settings"]').click()
+        summary = page.locator('section[aria-labelledby="settings-errors-title"]')
+        await expect(summary).to_be_focused()
+        await expect(name).to_be_visible()
+        await page.keyboard.press("Tab")
+        await expect(summary.get_by_role("link")).to_be_focused()
+        await page.keyboard.press("Enter")
+        await expect(name).to_be_focused()
+        await name.fill("Protocoles corrigés")
+        await settings_panel.locator('button[value="settings"]').click()
+        await expect(page.get_by_role("heading", name="Protocoles corrigés")).to_be_visible()
+        await expect(summary).to_have_count(0)
         await page.get_by_label("Format de la source").select_option("text")
         await page.get_by_role("button", name="Filtrer les sources").click()
         await expect(page.get_by_role("link", name="Guide 20", exact=True)).to_have_count(0)
@@ -860,6 +1046,52 @@ class WorkshopBrowserTests(TransactionTestCase):
         await expect(guide).to_have_count(0)
         await expect(page.get_by_role("link", name="Guide 00", exact=True)).to_be_visible()
         await expect(page.get_by_label("Format de la source")).to_have_value("text")
+
+    async def check_stalled_refresh(self, browser, authenticated_context, port):
+        workshop = f"http://alpha.localhost:{port}/workshop/"
+        poll = f"{workshop}progress/?capacity=1"
+        requests = []
+
+        async def hold_alternate_requests(route):
+            requests.append(route)
+            if len(requests) % 2 == 0:
+                await route.continue_()
+
+        async with await browser.new_context(
+            storage_state=await authenticated_context.storage_state(), locale="fr"
+        ) as context:
+            page = await context.new_page()
+            await page.clock.install(time="2026-01-01T10:00:00Z")
+            await page.clock.pause_at("2026-01-01T10:01:00Z")
+            await page.route(poll, hold_alternate_requests)
+            await page.goto(workshop)
+            status = page.locator("#refresh-status")
+            toggle = page.locator("#refresh-toggle")
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(1500)
+            await page.clock.fast_forward(29_999)
+            await expect(status).to_be_empty()
+            await page.clock.fast_forward(1)
+            await expect(status).to_have_text(await status.get_attribute("data-interrupted"))
+            await requests[0].fulfill(json={"jobs": []})
+            async with page.expect_response(poll):
+                await page.clock.fast_forward(3000)
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+
+            async with page.expect_request(poll):
+                await page.clock.fast_forward(3000)
+            await toggle.press("Enter")
+            paused_status = await status.text_content()
+            previous_jobs = await page.locator("#job-list").inner_text()
+            await requests[2].fulfill(json={"jobs": [{"task": "Stale result", "label": "Old"}]})
+            await page.clock.fast_forward(60_000)
+            self.assertEqual(len(requests), 3)
+            await expect(status).to_have_text(paused_status)
+            self.assertEqual(await page.locator("#job-list").inner_text(), previous_jobs)
+            async with page.expect_response(poll):
+                await toggle.press("Enter")
+            await expect(status).to_have_text(await status.get_attribute("data-restored"))
+            self.assertEqual(len(requests), 4)
 
     async def check_queue(self, page, site, port, language):
         url = f"http://{site}.localhost:{port}/workshop/"
@@ -894,5 +1126,5 @@ class WorkshopBrowserTests(TransactionTestCase):
         await ImagingJob.objects.filter(pk__in=ids).adelete()
         await expect(page.locator("#compute-summary")).to_have_text(summary, timeout=15000)
         await expect(page.locator("#job-list li")).to_have_text([empty])
-        await expect(page.locator("#jobs-error")).to_be_hidden()
+        await expect(page.locator("#refresh-status")).to_be_empty()
         self.assertEqual(navigations, [])

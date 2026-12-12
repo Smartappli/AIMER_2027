@@ -6,6 +6,17 @@
     <p><a href="{% url 'website:libraries' %}">{% translate "Workspace knowledge bases" %}</a></p>
     <h1>{{ base.name }}</h1>
     <p>{{ base.get_scope_display }}</p>
+    {% if edit.errors %}
+        <section class="error" aria-labelledby="settings-errors-title" tabindex="-1" autofocus>
+            <h2 id="settings-errors-title">{% translate "Correct the knowledge base settings below." %}</h2>
+            <ul>
+                {% for error in edit.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+                {% for field in edit %}
+                    {% for error in field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }} · {{ error }}</a></li>{% endfor %}
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
     <form method="post" action="{{ library_url }}" class="stack add-panel">{% csrf_token %}{{ query.as_p }}
         <button type="submit" name="action" value="search">{% translate "Search this knowledge base" %}</button>
     </form>
@@ -38,7 +49,7 @@
         <form method="post" action="{{ library_url }}" enctype="multipart/form-data" class="stack add-panel">{% csrf_token %}{{ pdf_form.as_p }}
             <button type="submit" name="action" value="add-pdf">{% translate "Index PDF" %}</button>
         </form>
-        <details><summary>{% translate "Knowledge base settings" %}</summary>
+        <details{% if edit.errors %} open{% endif %}><summary>{% translate "Knowledge base settings" %}</summary>
             <form method="post" action="{{ library_url }}" class="stack">{% csrf_token %}{{ edit.as_p }}<button type="submit" name="action" value="settings">{% translate "Save settings" %}</button></form>
             <form method="post" action="{{ library_url }}">{% csrf_token %}<button type="submit" name="action" value="delete-base" class="quiet">{% translate "Delete empty knowledge base" %}</button></form>
         </details>

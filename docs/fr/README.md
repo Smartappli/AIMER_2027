@@ -6,6 +6,7 @@
 
 ## Travailler avec les images et les modèles
 
+- [Accéder au contenu, corriger une saisie et suivre un traitement](../plans/navigation-et-suivi-des-traitements.fr.md). Consultez le plan, les critères de recette et les références W3C.
 - [Dessiner un masque, segmenter une zone et compter des objets](image-annotation.md). Essayez l’éditeur sur trois disques fictifs avant d’ouvrir votre propre image.
 - [Préparer les images, entraîner et suivre un traitement](workshop.md). Découvrez les formats acceptés, les droits du propriétaire et la file d’attente.
 - [S’exercer et évaluer un modèle](model-validation.md). Examinez les explications, les motifs de quarantaine et les preuves exigées pour la diffusion.

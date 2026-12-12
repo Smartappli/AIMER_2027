@@ -116,6 +116,8 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Bases de connaissances de l’espace de travail
 
+Si la modification des paramètres est refusée, le panneau reste ouvert. Utilisez les liens du résumé pour atteindre les champs à corriger, puis enregistrez à nouveau. Les droits précédemment enregistrés continuent de s’appliquer pendant la correction.
+
 Sous **Sources de recherche**, choisissez un format, puis **Filtrer les sources** pour parcourir les textes ou les éditions PDF courantes. Chaque page contient jusqu’à 20 sources, triées par titre puis par identifiant de document lorsque les titres sont identiques. Les liens de pagination conservent le format choisi. La consultation utilise les titres, les identifiants et les numéros de version des PDF. Les questions privées sont envoyées séparément par le formulaire de recherche. Le guide de conception GOV.UK recommande des liens vers les pages précédente et suivante pour parcourir une liste paginée. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
 
 Connectez-vous au sous-domaine de votre hôpital ou de votre équipe et ouvrez **Catalogue scientifique → Bases de connaissances de l’espace**. Chaque membre peut créer une base **Personnelle** ou **Groupe**. Seul son créateur peut accéder à une base personnelle. Pour une base de groupe, le créateur choisit ses lecteurs parmi les membres actifs de l’espace. Seul le propriétaire actuel de l’espace peut créer et gérer une base **Tout l’espace**, que tous les membres peuvent consulter. Un utilisateur qui appartient à deux hôpitaux a des bases et des droits distincts dans chacun d’eux.

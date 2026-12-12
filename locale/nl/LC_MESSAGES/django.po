@@ -1788,3 +1788,21 @@ msgstr "Beoordeling geopend op"
 
 msgid "Source edition at opening"
 msgstr "Bronversie bij opening"
+
+msgid "Skip to main content"
+msgstr "Naar de hoofdinhoud"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Corrigeer de onderstaande instellingen van de kennisbank."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Het bijwerken is onderbroken. De laatst ontvangen gegevens blijven zichtbaar."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Het bijwerken is hervat. De getoonde gegevens zijn weer actueel."
+
+msgid "Pause automatic updates"
+msgstr "Automatisch bijwerken pauzeren"
+
+msgid "Resume automatic updates"
+msgstr "Automatisch bijwerken hervatten"

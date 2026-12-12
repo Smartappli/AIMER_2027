@@ -106,6 +106,8 @@ SELECT pid, doi, license, sha256, indexed_at, last_error FROM kb.literature_watc
 
 ## Workspace knowledge bases
 
+If a settings change is rejected, the panel stays open. Use the links in the error summary to reach the affected fields, correct them and save again. The previously saved access permissions apply while you make corrections.
+
 Under **Research sources**, choose a format and select **Filter sources** to browse the current text notes or PDF editions. Each page shows up to 20 sources in title order, with the document ID resolving ties. Previous and next links preserve the chosen format. Browsing uses titles, identifiers and PDF version numbers. Private questions are submitted separately in the search form. The GOV.UK Design System recommends previous and next links for navigating a series of pages. [GOV.UK Design System, Pagination](https://design-system.service.gov.uk/components/pagination/)
 
 Sign in on the hospital or team subdomain that owns the base. Open **Scientific catalogue → Workspace knowledge bases** and choose who should be able to read it. Membership and permissions are independent in each workspace.

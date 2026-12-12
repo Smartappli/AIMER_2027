@@ -1788,3 +1788,21 @@ msgstr "Date d’ouverture de l’évaluation"
 
 msgid "Source edition at opening"
 msgstr "Édition des sources à l’ouverture"
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"
+
+msgid "Correct the knowledge base settings below."
+msgstr "Corrigez les paramètres de la base de connaissances ci-dessous."
+
+msgid "Actualisation interrompue. Les dernières données reçues restent affichées."
+msgstr "Actualisation interrompue. Les dernières données reçues restent affichées."
+
+msgid "Actualisation rétablie. Les données affichées sont à jour."
+msgstr "Actualisation rétablie. Les données affichées sont à jour."
+
+msgid "Pause automatic updates"
+msgstr "Mettre l’actualisation en pause"
+
+msgid "Resume automatic updates"
+msgstr "Reprendre l’actualisation"

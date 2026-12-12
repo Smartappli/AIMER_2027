@@ -55,6 +55,12 @@ Pour l’inférence, choisissez **Comptage d’instances** et déposez les image
 
 ## Suivre une tâche
 
+Dans la file des traitements et la liste des participants d’une étude, un message signale une interruption de la connexion. Les dernières données reçues restent consultables. Un second message indique que la prochaine actualisation a réussi. Le lien du résultat garde le focus clavier tant que ce résultat est présent.
+
+Si la lecture du suivi ne se termine pas dans les 30 secondes, le navigateur l’interrompt, garde les dernières données reçues et réessaie au cycle suivant. La pause manuelle suspend ces tentatives.
+
+Pour figer l’affichage, choisissez **Mettre l’actualisation en pause**. Les traitements continuent sur le serveur. **Reprendre l’actualisation** demande aussitôt la situation courante. Sans JavaScript, rechargez la page pour consulter les nouvelles données.
+
 Ouvrez **Historique des traitements** pour retrouver un traitement au-delà des 50 plus récents. Filtrez par type et par état, ou saisissez son UUID complet. Chaque ligne indique la date du dépôt. Un traitement terminé donne accès à son résultat. Si une revue est enregistrée pour un traitement terminé ou en quarantaine, choisissez **Lire le compte rendu de validation** pour accéder à sa décision et aux motifs consignés dans le portail. **Fiche de validation (JSON-LD)** ouvre les données structurées du même traitement. Les libellés distinguent les deux destinations dans le contexte de la ligne du traitement. [WCAG 2.2, fonction du lien selon le contexte](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)
 
 Sur le sous-domaine qui a servi au dépôt, le propriétaire peut suivre la tâche et télécharger le résultat final. Le processus de calcul renouvelle son bail pendant l’exécution. Si le bail expire, un processus peut reprendre la tâche avec une nouvelle tentative et une nouvelle clé de sortie. Dans une étude entre établissements, chaque propriétaire peut également suivre l’avancement des sites participants.
