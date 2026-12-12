@@ -19,3 +19,7 @@ L’atelier dispose de manifestes d’entraînement, de jeux de validation par �
 - **Interprétation.** Morris, White et Crowther expliquent pourquoi la variabilité des résultats compte dans une étude de simulation. Le rapport AIMER décrit les écarts observés sur les panels effectivement comparés. La dépendance possible entre panels limite l’interprétation statistique. La performance en établissement demande une évaluation indépendante sur des données locales. [Morris et al., Statistics in Medicine, 2019](https://doi.org/10.1002/sim.8086)
 
 Les [règles de diffusion](../fr/model-validation.md) décrivent les décisions opérationnelles. Le [guide des benchmarks](../fr/benchmark.md) précise comment lire les mesures expérimentales.
+
+## Résultat sur les panels synthétiques du projet
+
+Sur les 20 panels de graines 937100 à 937119, le profil V3 déclenche moins de fausses alertes que V2 sur 15 panels, autant sur 3 et davantage sur 2. Pour la détection globale des incidents, V3 en détecte moins sur 10 panels, autant sur 3 et davantage sur 7. Le choix du profil dépend donc aussi du coût d’un incident manqué. Ces résultats décrivent les données synthétiques du benchmark. [Protocole, dénominateurs et commande de reproduction](../fr/benchmark.md)
