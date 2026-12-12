@@ -10,7 +10,7 @@ from django.test import Client as Browser
 from django.test import override_settings
 from django.utils import timezone
 
-from . import reviews
+from . import imaging_views, reviews
 from .models import ImagingJob, ModelStudy
 from .tests import HospitalFixtures
 
@@ -314,6 +314,57 @@ class ReleaseTests(HospitalFixtures):
                 self.assertNotIn("private-", str(card))
                 if aggregate:
                     self.assertEqual(card["name"], f"Aggregation · {job.pk}")
+
+    def test_only_owning_hospital_can_acknowledge_a_quarantine_once(self):
+        path = f"/workshop/validation/{self.job.pk}/acknowledge/"
+        self.assertEqual(self.owner.get(path).status_code, 405)
+        self.assertEqual(self.owner.post(path).status_code, 404)
+        report = approved()
+        report["decision"] = "quarantine"
+        report["sites"]["alpha"] = {"metrics": {}, "reasons": ["insufficient_reference"]}
+        self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], report), 200)
+
+        self.alpha.add_user(self.member)
+        self.assertEqual(self.login(self.member, "alpha.localhost").post(path).status_code, 403)
+        self.assertEqual(self.login(self.bob, "beta.localhost").post(path).status_code, 404)
+        browser = Browser(enforce_csrf_checks=True, HTTP_HOST="alpha.localhost")
+        browser.cookies = self.owner.cookies.copy()
+        self.assertEqual(browser.post(path).status_code, 403)
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.quarantine_acknowledged_at)
+
+        history = "/workshop/validation/"
+        self.assertContains(self.owner.get(history, HTTP_ACCEPT_LANGUAGE="fr"), path)
+        self.assertRedirects(self.owner.post(path), f"{history}#review-{self.job.pk}")
+        self.job.refresh_from_db()
+        first = self.job.quarantine_acknowledged_at
+        self.assertIsNotNone(first)
+        self.assertEqual(self.job.quarantine_acknowledged_by_id, self.alice.pk)
+        self.assertEqual(self.owner.post(path).status_code, 302)
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.quarantine_acknowledged_at, first)
+        self.assertEqual(self.job.review, report)
+        self.assertEqual(self.job.state, ImagingJob.State.QUARANTINE)
+        page = self.owner.get(history, HTTP_ACCEPT_LANGUAGE="fr")
+        self.assertContains(page, "Quarantaine prise en charge le")
+        self.assertNotContains(page, path)
+        self.assertEqual(self.owner.get(f"/workshop/result/{self.job.pk}/").status_code, 404)
+        self.assertNotContains(self.owner.get("/workshop/etudes/"), f'value="{self.job.pk}"')
+
+    def test_ownership_transfer_before_acknowledgement_prevents_the_write(self):
+        self.job.state = ImagingJob.State.QUARANTINE
+        self.job.review = {"decision": "quarantine"}
+        self.job.save(update_fields=["state", "review"])
+
+        async def transfer_after_owner_check(request):
+            await imaging_views.require_owner(request)
+            await type(self.alpha).objects.filter(pk=self.alpha.pk).aupdate(owner=self.bob)
+
+        with patch("website.learning.require_owner", side_effect=transfer_after_owner_check):
+            response = self.owner.post(f"/workshop/validation/{self.job.pk}/acknowledge/")
+        self.assertEqual(response.status_code, 404)
+        self.job.refresh_from_db()
+        self.assertIsNone(self.job.quarantine_acknowledged_at)
 
     def test_partial_quarantine_renders_missing_values_and_keeps_comparable_runs_separate(self):
         self.assertEqual(reviews.decide(self.job.pk, reviews.claim()["lease"], approved()), 200)

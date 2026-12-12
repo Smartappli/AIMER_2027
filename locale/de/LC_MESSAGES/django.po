@@ -190,6 +190,16 @@ msgstr "Letzte Überarbeitung"
 msgid "Download these references (CSL-JSON)"
 msgstr "Diese Literaturangaben herunterladen (CSL-JSON)"
 
+msgid "Acknowledge quarantine"
+msgstr "Quarantäne übernehmen"
+
+#, python-format
+msgid "Quarantine acknowledged on %(date)s."
+msgstr "Quarantäne am %(date)s übernommen."
+
+msgid "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review."
+msgstr "Prüfen Sie die dokumentierten Gründe mit den beteiligten Einrichtungen. Lassen Sie das korrigierte Modell erneut unabhängig prüfen."
+
 msgid "Traitement"
 msgstr "Aufgabe"
 

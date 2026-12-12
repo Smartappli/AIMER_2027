@@ -24,6 +24,11 @@ workshop_urls = [
     path("annotate/", learning.annotate, name="annotate"),
     path("validation/", learning.history, name="history"),
     path("validation/<uuid:pk>/card/", learning.card, name="card"),
+    path(
+        "validation/<uuid:pk>/acknowledge/",
+        learning.acknowledge_quarantine,
+        name="acknowledge-quarantine",
+    ),
     path("etudes/", studies.index, name="studies"),
     path("etudes/<uuid:pk>/", studies.detail, name="study"),
     path("etudes/<uuid:pk>/edit/", studies.index, name="study-edit"),

@@ -34,7 +34,7 @@
     <h2>{% translate "Model cards" %}</h2>
     <ul class="roster">
         {% for job, votes, reasons in cards %}
-            <li><div>
+            <li id="review-{{ job.pk }}"><div>
                 <a href="{% url 'website:card' job.pk %}">{{ job.pk }} · JSON-LD</a>
                 <small>{% if job.review.decision == 'approved' %}{% translate "Approved for release" %}{% else %}{{ job.get_state_display }}{% endif %} · {{ job.review_policy }}</small>
                 <p>{% translate "Holdout warnings" %}</p>
@@ -48,6 +48,17 @@
                 {% for site, code, label in reasons %}
                     <p>{{ site }} · {% if label %}{% translate label %} {% endif %}<code>{{ code }}</code></p>
                 {% endfor %}
+                {% if job.state == "quarantine" %}
+                    <p>{% translate "Review the recorded reasons with the sites concerned. Submit a corrected model for a new independent review." %}</p>
+                    {% if job.quarantine_acknowledged_at %}
+                        <p>{% blocktranslate with date=job.quarantine_acknowledged_at|date:"SHORT_DATETIME_FORMAT" %}Quarantine acknowledged on {{ date }}.{% endblocktranslate %}</p>
+                    {% else %}
+                        <form method="post" action="{% url 'website:acknowledge-quarantine' job.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">{% translate "Acknowledge quarantine" %}</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
             </div></li>
         {% endfor %}
     </ul>

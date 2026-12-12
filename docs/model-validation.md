@@ -12,6 +12,8 @@ The JSON-LD card reports the settings stored for the job. For local or federated
 
 For each candidate, validation history lists the hospitals that reported a warning on the independent holdout, the metric, and the number of votes needed for that rule. A hospital counts once per metric and rule, even if several devices cross the threshold. For example, two votes on a three-hospital rule remain below quorum. A separate reason reported by one hospital can still block release. The JSON-LD card preserves each site's reason codes and includes `holdout_warnings` when the report supplies it. Older reports without this field cannot establish how each site voted. The history uses the same counting function as the release decision so the owner can check the evidence against the rule. NIST AI RMF Playbook MEASURE 2.8 recommends documenting transparency and accountability risks. The voting thresholds come from the project’s release policy. [NIST AI RMF Playbook, MEASURE 2.8](https://airc.nist.gov/airmf-resources/playbook/measure/)
 
+In **Validation history**, the institution owner can select **Acknowledge quarantine** after reading the site reports. The portal records who first acknowledged the case and when. The model stays blocked. Check the recorded reasons and dataset version with the affected sites before submitting a corrected candidate for independent review. This trace implements one aspect of the NIST guidance on recording investigation actions. [NIST SP 800-61 Rev. 3, RS.AN-06](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf)
+
 ## Four release controls
 
 | Control | Evidence and consequence |

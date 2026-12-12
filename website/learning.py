@@ -5,12 +5,14 @@ import json
 from asgiref.sync import sync_to_async
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import aget_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from imaging.workshop_ml.review_evidence import (
     DEVICE_SCORE,
@@ -170,6 +172,26 @@ async def history(request):
     return await sync_to_async(render)(
         request, "website/history.html", {"rows": comparisons(jobs), "cards": cards}
     )
+
+
+@login_required
+@never_cache
+@require_POST
+async def acknowledge_quarantine(request, pk):
+    await require_owner(request)
+    user = await request.auser()
+    jobs = ImagingJob.objects.filter(
+        pk=pk,
+        hospital=request.tenant,
+        hospital__owner_id=user.pk,
+        state=ImagingJob.State.QUARANTINE,
+    ).exclude(review={})
+    recorded = await jobs.filter(quarantine_acknowledged_at__isnull=True).aupdate(
+        quarantine_acknowledged_at=timezone.now(), quarantine_acknowledged_by=user
+    )
+    if not recorded and not await jobs.aexists():
+        raise Http404
+    return redirect(reverse("website:history", fragment=f"review-{pk}"))
 
 
 @login_required
