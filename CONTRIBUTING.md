@@ -56,6 +56,12 @@ The check starts both image entry points with an isolated socket volume. It read
 
 GitHub Actions runs the Django suite and native CPU imaging tests on Ubuntu and Windows. A separate advisory workflow runs these tests on Apple Silicon and checks Django and worker resources on Intel Macs. The imaging checks exercise segmentation, classification, counting, augmentation, site training and worker scheduling. The Linux imaging workflow also runs the service integrations and historical benchmarks. [Native platform runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/platforms.yml) · [Optional macOS runs](https://github.com/Smartappli/AIMER_2027/actions/workflows/native-macos.yml)
 
+To reproduce the partition checks locally, run the following command from `imaging/`. The suite creates synthetic PNG, DICOM and NIfTI files in temporary directories. It checks the exit code, the profile accepted by the catalogue and the separate local pixel report. When adding a case, specify the expected counts for all three partition pairs independently of the implementation.
+
+```sh
+uv run --locked python -m unittest discover -s tests -p "test_input_profile*.py"
+```
+
 With PostgreSQL 19 and Google Chrome installed, run `uv run --locked --group browser python manage.py test tools.browser_queue` from the repository root. Django creates a test database. Chrome signs in as each hospital owner, checks the reported device inventory and queued jobs, then waits for Granian to serve the next progress update. The test verifies that the translated empty state replaces the job rows without a page reload.
 
 ### Archived medical record
