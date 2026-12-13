@@ -87,10 +87,11 @@ class DriftLabBrowserTests(TestCase):
 
     def test_play_all_cases_from_each_landing_page(self):
         page = self.page
-        for language in ("en", "fr", "nl", "de"):
-            with self.subTest(language=language):
-                folder = DOCS if language == "en" else DOCS / language
-                page.goto((folder / "index.html").as_uri())
+        # The README links to /en/ while the language switcher uses the site root.
+        for directory in ("", "en", "fr", "nl", "de"):
+            with self.subTest(directory=directory):
+                language = directory or "en"
+                page.goto((DOCS / directory / "index.html").as_uri())
                 page.locator('.actions a[href*="drift-lab.html"]').click()
                 expect(page.locator("#cases a")).to_have_count(len(COMMANDS))
                 for number, name in enumerate(COMMANDS, start=1):
