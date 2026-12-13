@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import math
+from dataclasses import replace
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -83,28 +85,69 @@ def image_digests(paths):
 
 def pixel_digest(path):
     """Hash the decoded array tile by tile, before any model-specific normalization."""
-    digest = hashlib.sha256()
     with open_image(path) as image:
-        if min(image.width, image.height, image.planes) < 1:
-            raise ValueError("Expected a non-empty image grid")
-        digest.update(f"{image.width},{image.height},{image.planes}\n".encode("ascii"))
-        for z, x, y, w, h in windows(image):
-            tile = np.asarray(image.region(z, x, y, w, h))
-            if (
-                tile.shape not in ((h, w), (h, w, 3))
-                or tile.dtype.kind not in "biuf"
-                or not np.isfinite(tile).all()
-            ):
-                raise ValueError("Expected finite grayscale or RGB pixels on the image grid")
-            # Preserve precision, signedness and channel layout across byte orders.
-            dtype = tile.dtype.newbyteorder("<")
-            digest.update(f"{dtype.str},{tile.shape}\n".encode("ascii"))
-            if dtype.kind == "f":
-                # Both signed zeros compare equal. Work on a private copy of this tile.
-                tile = tile.astype(dtype, order="C", copy=True)
-                tile[tile == 0] = 0.0
-            digest.update(np.ascontiguousarray(tile, dtype=dtype))
+        return _view_digest(image)
+
+
+def _view_digest(image, transpose=False, flip_x=False, flip_y=False):
+    """Apply one XY symmetry to every plane, preserving plane and channel order."""
+    if min(image.width, image.height, image.planes) < 1:
+        raise ValueError("Expected a non-empty image grid")
+    grid = replace(image, width=image.height, height=image.width) if transpose else image
+    digest = hashlib.sha256()
+    digest.update(f"{grid.width},{grid.height},{grid.planes}\n".encode("ascii"))
+    for z, x, y, w, h in windows(grid):
+        # Map the output tile back to the source, including partial tiles at the edges.
+        if transpose:
+            x, y, w, h = y, x, h, w
+        if flip_x:
+            x = image.width - x - w
+        if flip_y:
+            y = image.height - y - h
+        tile = np.asarray(image.region(z, x, y, w, h))
+        if (
+            tile.shape not in ((h, w), (h, w, 3))
+            or tile.dtype.kind not in "biuf"
+            or not np.isfinite(tile).all()
+        ):
+            raise ValueError("Expected finite grayscale or RGB pixels on the image grid")
+        if flip_x:
+            tile = tile[:, ::-1]
+        if flip_y:
+            tile = tile[::-1]
+        if transpose:
+            tile = tile.swapaxes(0, 1)
+        # Preserve precision, signedness and channel layout across byte orders.
+        dtype = tile.dtype.newbyteorder("<")
+        digest.update(f"{dtype.str},{tile.shape}\n".encode("ascii"))
+        if dtype.kind == "f":
+            # Both signed zeros compare equal. Work on a private copy of this tile.
+            tile = tile.astype(dtype, order="C", copy=True)
+            tile[tile == 0] = 0.0
+        digest.update(np.ascontiguousarray(tile, dtype=dtype))
     return digest.digest()
+
+
+def _pixel_report(files, compare_orientations):
+    pixels, orientations = {}, {}
+    for name, paths in files.items():
+        pixels[name], orientations[name] = set(), set()
+        for path in paths:
+            if not compare_orientations:
+                pixels[name].add(pixel_digest(path))
+                continue
+            with open_image(path) as image:
+                # Identity comes first. The minimum names the full D4 orbit, including
+                # the original, so multiple copies in different orientations count once.
+                variants = [
+                    _view_digest(image, *flags) for flags in product((False, True), repeat=3)
+                ]
+            pixels[name].add(variants[0])
+            orientations[name].add(min(variants))
+    local = {"version": 1, "pixel_overlaps": shared_counts(pixels)}
+    if compare_orientations:
+        local.update(version=2, orientation_overlaps=shared_counts(orientations))
+    return local
 
 
 def inspect(
@@ -114,7 +157,10 @@ def inspect(
     test_manifest=None,
     compare_files=False,
     pixel_report=None,
+    compare_orientations=False,
 ):
+    if compare_orientations and pixel_report is None:
+        raise ValueError("--compare-orientations requires --compare-pixels LOCAL_REPORT")
     if (
         validation_manifest is None
         and test_manifest is None
@@ -180,8 +226,7 @@ def inspect(
         digests = {name: image_digests(paths) for name, paths in files.items()}
         profile.update(version=3, file_overlaps=shared_counts(digests))
     if pixel_report is not None:
-        pixels = {name: {pixel_digest(path) for path in paths} for name, paths in files.items()}
-        local = {"version": 1, "pixel_overlaps": shared_counts(pixels)}
+        local = _pixel_report(files, compare_orientations)
         with pixel_report.open("x", encoding="utf-8") as stream:
             print(json.dumps(local, indent=2), file=stream)
     return profile
@@ -203,13 +248,22 @@ def main(argv=None):
         metavar="LOCAL_REPORT",
         help="Count distinct identical decoded images across partitions in a new local JSON file",
     )
+    parser.add_argument(
+        "--compare-orientations",
+        action="store_true",
+        help="Also count distinct images up to exact XY quarter turns and reflections "
+        "in the local --compare-pixels report",
+    )
     args = parser.parse_args(argv)
+    if args.compare_orientations and args.compare_pixels is None:
+        parser.error("--compare-orientations requires --compare-pixels LOCAL_REPORT")
     profile = inspect(
         args.manifest,
         validation_manifest=args.validation_manifest,
         test_manifest=args.test_manifest,
         compare_files=args.compare_files,
         pixel_report=args.compare_pixels,
+        compare_orientations=args.compare_orientations,
     )
     print(json.dumps(profile, indent=2))
 
