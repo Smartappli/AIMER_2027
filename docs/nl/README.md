@@ -4,9 +4,9 @@
 
 **Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
-[Probeer acht praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Filter de kaders van een gesimuleerde detector rond celkernen op een beeld uit BBBC039. Verschuif de maskers van lucht en scheuren even ver en vergelijk de Dice-scores. Herkent u een gespiegeld handgeschreven cijfer in de testset?
+[Probeer 16 praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Herkent u een gespiegeld handgeschreven cijfer in de testset? Hoeveel moeten de beeldtegels minimaal overlappen om het heldere centrum van een sterrenstelsel in één tegel te houden?
 
-Download het logboek van uw geslaagde oefeningen als Markdown-bestand. Met JavaScript ingeschakeld werkt u ook offline, zonder installatie. [Bekijk de handleiding](drift-lab.md).
+Begin met de oefening van uw keuze en download één Markdown-bestand met alle geslaagde oefeningen. Met JavaScript ingeschakeld werkt u ook offline, zonder installatie. [Handleiding voor oefeningen 1–8](drift-lab.md) · [Handleiding voor oefeningen 9–16](more-labs.md)
 
 ## Met beelden en modellen werken
 

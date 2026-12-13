@@ -16,7 +16,7 @@ On each push and pull request, **Native platforms** runs the two Ubuntu jobs and
 
 ## What every runner verifies
 
-Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests cover the queues of three hospitals, the graphical installer and all [eight hands-on labs](drift-lab.md) offline in four languages. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
+Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests cover the queues of three hospitals, the graphical installer and all 16 hands-on labs ([1–8](drift-lab.md) and [9–16](more-labs.md)) offline in four languages. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
 
 ## Platform differences
 

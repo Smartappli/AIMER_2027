@@ -1,8 +1,10 @@
-# Huit travaux pratiques d’imagerie
+# Travaux pratiques d’imagerie 1 à 8
 
 [English](../drift-lab.md) · **Français** · [Nederlands](../nl/drift-lab.md) · [Deutsch](../de/drift-lab.md)
 
-[Ouvrez les huit travaux pratiques](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap) ou, pour travailler hors ligne, ouvrez `docs/drift-lab.html` dans votre copie du projet. Activez JavaScript, essayez un réglage puis cliquez sur **Vérifier**. Vous pouvez changer de langue sans perdre votre travail. Téléchargez le carnet des TP terminés au format Markdown avant de recharger la page, car le rechargement efface vos réponses.
+[Ouvrez les 16 travaux pratiques](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap) ou, pour travailler hors ligne, ouvrez `docs/drift-lab.html` dans votre copie du projet. Activez JavaScript, essayez un réglage puis cliquez sur **Vérifier**. Vous pouvez changer de langue sans perdre votre travail. Téléchargez le carnet des TP terminés au format Markdown avant de recharger la page, car le rechargement efface vos réponses.
+
+Vous pouvez commencer par le TP de votre choix. [Comparez trois coupes d’une image de microscopie](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/planes) ou consultez le [guide des TP 9 à 16](more-labs.md). Les deux séries partagent le même carnet.
 
 Le navigateur utilise des résultats calculés à l’avance. Vous pouvez aussi lancer les commandes ci-dessous depuis `imaging/` avec `uv`. Le premier lancement peut télécharger des dépendances. `drift_demo` compare des images et des masques de synthèse. Pour les TP 3, 7 et 8, `practicals` utilise des [exemples et annotations publics](../practical-data/SOURCES.txt). Les détections, les décalages et les doublons sont simulés. Vous pouvez travailler sans données de patients, sans modèle entraîné et sans compte hospitalier.
 
@@ -183,6 +185,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 Retrouvez les [données fictives et leur génération](../../imaging/benchmarks/drift_demo.py).
 
-Si vous modifiez un scénario de synthèse, régénérez `docs/drift-data.js` depuis `imaging/` avec `uv run --locked --only-group demo python -m benchmarks.drift_lab`. Le test de `test_drift_demo.py` recalcule les données et les compare au fichier lu par le navigateur. Pour régénérer les trois exemples à partir des fichiers publics fournis, lancez `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
+Si vous modifiez un scénario de synthèse, régénérez `docs/drift-data.js` depuis `imaging/` avec `uv run --locked --only-group demo python -m benchmarks.drift_lab`. Le test de `test_drift_demo.py` recalcule les données et les compare au fichier lu par le navigateur. Pour régénérer les exemples à partir des fichiers publics fournis, lancez `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Essayer les défis du portail](first-visit.md) · [Utiliser vos manifestes locaux](knowledge.md) · [Revenir aux guides](README.md)

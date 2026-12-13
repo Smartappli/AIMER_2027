@@ -1,4 +1,4 @@
-"""Complete the eight practical labs offline from each localized landing page."""
+"""Complete all sixteen practical labs offline from each localized landing page."""
 
 import os
 from pathlib import Path
@@ -8,6 +8,16 @@ from playwright.sync_api import expect, sync_playwright
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 LAB = (DOCS / "drift-lab.html").as_uri()
+STANDALONE_LABS = (
+    "planes",
+    "tiles",
+    "boxes",
+    "agreement",
+    "coverage",
+    "federated",
+    "quorum",
+    "topic",
+)
 COMMANDS = {
     "swap": "drift_demo swap",
     "contrast": "drift_demo contrast",
@@ -17,6 +27,7 @@ COMMANDS = {
     "weights": "drift_demo weights",
     "disjoint": "practicals masks",
     "stable": "practicals digits",
+    **{name: f"practicals {name}" for name in STANDALONE_LABS},
 }
 
 
@@ -48,6 +59,30 @@ class DriftLabBrowserTests(TestCase):
         expect(page.locator("#cases a[aria-current=step]")).to_have_attribute("href", fragment)
         expect(page.locator("#question")).not_to_be_empty()
         expect(page.locator("#command")).to_contain_text(COMMANDS[name])
+
+    def reveal_solution(self, solved):
+        page = self.page
+        expect(page.locator("#samples")).to_be_hidden()
+        expect(page.locator("#metrics")).to_be_hidden()
+        expect(page.locator("#report")).to_be_visible()
+        expect(page.locator("#report")).not_to_be_empty()
+        summary = page.locator("#solution summary")
+        answer = page.locator("#solution p")
+        expect(answer).to_be_hidden()
+        summary.click()
+        expect(answer).to_be_visible()
+        expect(answer).not_to_be_empty()
+        expect(page.locator("#cases .solved")).to_have_count(solved)
+        expect(page.locator("#feedback")).to_be_empty()
+        self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+        summary.click()
+
+    def download_notebook(self):
+        with self.page.expect_download() as downloaded:
+            self.page.locator("#download").click()
+        notebook = downloaded.value
+        self.assertTrue(notebook.suggested_filename.endswith(".md"))
+        return notebook.path().read_text(encoding="utf-8-sig")
 
     def complete(self, name):
         page = self.page
@@ -82,6 +117,32 @@ class DriftLabBrowserTests(TestCase):
             case "stable":
                 page.locator("#candidate").select_option("mirror")
                 page.locator("#candidate").select_option("fresh")
+            case "planes":
+                page.locator("#plane").fill("1")
+            case "tiles":
+                page.locator("#overlap").fill("96")
+            case "boxes":
+                page.locator("#offset").fill("80")
+            case "agreement":
+                page.locator("#reader").select_option("30")
+            case "coverage":
+                page.locator("#restored").check()
+                page.locator("#check").click()
+                expect(page.locator("#feedback.retry")).not_to_be_empty()
+                page.locator("#added").check()
+            case "federated":
+                page.locator("#absent").select_option("Biscoe")
+                page.locator("#check").click()
+                expect(page.locator("#feedback.retry")).not_to_be_empty()
+                page.locator("#cap").check()
+            case "quorum":
+                page.locator("#tolerance").fill("1")
+                page.locator("#quorum").select_option("2")
+            case "topic":
+                expect(page.locator("#microscopy")).to_be_checked()
+                expect(page.locator("#nuclei")).to_be_checked()
+                page.locator("#segmentation").check()
+                page.locator("#internal").uncheck()
         page.locator("#check").click()
         expect(page.locator("#feedback.success")).not_to_be_empty()
 
@@ -94,15 +155,25 @@ class DriftLabBrowserTests(TestCase):
                 page.goto((DOCS / directory / "index.html").as_uri())
                 page.locator('.actions a[href*="drift-lab.html"]').click()
                 expect(page.locator("#cases a")).to_have_count(len(COMMANDS))
+                headings = []
                 for number, name in enumerate(COMMANDS, start=1):
                     self.wait_for_exercise(language, name)
+                    headings.append(f"## {number}. {page.locator('#question').inner_text()}")
                     expect(page.locator("#cases .solved")).to_have_count(number - 1)
                     self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+                    if name in STANDALONE_LABS:
+                        self.reveal_solution(number - 1)
                     self.complete(name)
                     expect(page.locator("#cases .solved")).to_have_count(number)
                     self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
                     if number < len(COMMANDS):
                         page.locator("#next").press("Enter")
+                content = self.download_notebook()
+                self.assertEqual(
+                    [line for line in content.splitlines() if line.startswith("## ")], headings
+                )
+                for command in COMMANDS.values():
+                    self.assertIn(f"benchmarks.{command}", content)
                 page.locator("#restart").click()
                 self.wait_for_exercise(language, "swap")
                 expect(page.locator("#cases .solved")).to_have_count(0)
@@ -135,11 +206,7 @@ class DriftLabBrowserTests(TestCase):
         expect(page.locator("#clean")).to_have_value("3")
         expect(page.locator("#alarms")).to_have_value("1")
         expect(page.locator("#cases .solved")).to_have_count(1)
-        with page.expect_download() as downloaded:
-            page.locator("#download").click()
-        notebook = downloaded.value
-        self.assertTrue(notebook.suggested_filename.endswith(".md"))
-        content = notebook.path().read_text(encoding="utf-8-sig")
+        content = self.download_notebook()
         self.assertIn("benchmarks.drift_demo missing", content)
         self.assertIn("25 %", content)
         self.assertNotIn("benchmarks.drift_demo swap", content)
@@ -179,6 +246,51 @@ class DriftLabBrowserTests(TestCase):
         page.locator("#check").click()
         expect(page.locator("#feedback.retry")).not_to_be_empty()
         self.complete("stable")
+
+    def test_new_examples_explain_the_boundaries_and_load_offline(self):
+        page = self.page
+        results = page.locator("#results dd")
+        for name in STANDALONE_LABS:
+            with self.subTest(name=name):
+                page.goto(f"{LAB}#en/{name}")
+                self.wait_for_exercise("en", name)
+                expect(page.locator("#guide")).to_have_attribute(
+                    "href", "https://github.com/Smartappli/AIMER_2027/blob/main/docs/more-labs.md"
+                )
+                page.locator("#check").click()
+                expect(page.locator("#feedback.retry")).not_to_be_empty()
+                if name == "topic":
+                    expect(results.last).to_have_text("Blocked")
+                elif name == "boxes":
+                    page.locator("#offset").fill("70")
+                    page.locator("#check").click()
+                    expect(page.locator("#feedback.retry")).not_to_be_empty()
+                self.complete(name)
+                if name in ("planes", "tiles", "boxes", "agreement", "topic"):
+                    expect(page.locator("#report img")).to_have_count(1)
+                    page.wait_for_function(
+                        "() => document.querySelector('#report img').naturalWidth > 0"
+                    )
+                match name:
+                    case "planes":
+                        expect(results).to_have_text(["34", "21,734"])
+                    case "tiles":
+                        expect(page.locator(".tile.covering")).to_have_count(1)
+                    case "boxes":
+                        expect(results).to_have_text(["0.5", "Yes", "No"])
+                    case "agreement":
+                        expect(page.locator(".disputed")).to_contain_text("10 · A")
+                        expect(results).to_have_text(["1", "0.871", "0.9231", "0.9474"])
+                    case "coverage":
+                        expect(results).to_have_text(["7 / 7", "7 / 7"])
+                    case "federated":
+                        expect(results).to_have_text(["2", "50 %"])
+                    case "quorum":
+                        expect(results).to_have_text(["2", "Yes"])
+                        page.locator("#quorum").select_option("3")
+                        expect(results).to_have_text(["2", "No"])
+                    case "topic":
+                        expect(results.last).to_have_text("microscopy nuclei segmentation")
 
     def test_prediction_moves_to_the_opposite_half(self):
         page = self.page

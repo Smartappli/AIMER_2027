@@ -1,0 +1,49 @@
+09 · cells3d · CC0 1.0
+----------------------
+Allen Institute for Cell Science, via the scikit-image data repository.
+https://gitlab.com/scikit-image/data/-/raw/5c090b56df3988d988ff97928e2ef2d2cbe38e1b/README.md
+https://creativecommons.org/publicdomain/zero/1.0/
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.cells3d
+
+Original TIFF from scikit-image (60 × 2 × 256 × 256, axes ZCYX)
+https://gitlab.com/scikit-image/data/-/raw/5c090b56df3988d988ff97928e2ef2d2cbe38e1b/cells3d.tif
+SHA-256  afc7c7d80d38bfde09788b4064ac1e64ec14e88454ab785ebdc8dbba5ca3b222
+
+scikit-image already reduced both spatial dimensions of each plane by a
+factor of four. We kept the complete 256 × 256 fields at zero-based depths
+22, 34 and 46 in channel 1. The planes array in cells.npz stores those
+three 16-bit fields without changing the pixel values, in ZYX order.
+
+We clipped all three planes to [3000, 21000], mapped linearly to [0, 255]
+and rounded to the nearest integer. The workshop rebuilt this sampled stack
+as a temporary NIfTI volume, then exported planes 0, 1 and 2 as PNGs with
+annotation_image.export. The grayscale previews keep the common channel
+of the RGB exports. Bright pixels have a displayed intensity of at least 128.
+
+To recreate the archive and three previews, download the verified TIFF
+and run the following command from imaging/ with its path in place of PATH.
+
+uv run --locked --only-group demo python -c "from benchmarks.practical_views import prepare_planes; prepare_planes('PATH')"
+
+SHA-256 of the distributed files
+23ca637052d8037f78469cab21dacc7ba9bea8c58e312db764793b942399b63c  cells.npz
+633bcd2bc0c323a7074870a47bb1c2991ad73a9918cc2a6b250dcdbf36a4474a  plane-0.png
+b2d0a9d58ea65327c9e94b10a54159578841ce12a22f6b40d6fb341b4fc9ef27  plane-1.png
+076a0db4704a69c233be2bfddcdd465911b84b55c974946adf1fae1e7075e1f8  plane-2.png
+
+10 · Galactic isolation · CC BY 4.0
+-----------------------------------
+ESA/Hubble & NASA, A. Filippenko
+IC 1776, Hubble Picture of the Week, potw2336a, 4 September 2023
+https://esahubble.org/images/potw2336a/
+https://esahubble.org/copyright/
+https://creativecommons.org/licenses/by/4.0/
+
+Screensize JPEG, 1280 × 816
+https://cdn.esahubble.org/archives/images/screen/potw2336a.jpg
+SHA-256  e22ddbc8d7cd4490982b331898ce3140e0159066bf68d635e81f01899df514bc  tiles.jpg
+
+Only the file name changed. The browser adds tile outlines and an
+illustrative target around the bright centre. The target spans columns
+608 to 831 and rows 272 to 511, counting from zero at the top left.
+The target serves only to check tile coverage.

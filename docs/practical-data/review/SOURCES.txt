@@ -1,0 +1,35 @@
+11 · Coffee cup · CC0
+----------------------
+Rachel Michetti, courtesy of Pikolo Espresso Bar.
+https://scikit-image.org/docs/0.24.x/api/skimage.data.html#skimage.data.coffee
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/coffee.png
+SHA-256  cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7
+
+coffee.png is the original 600 × 400 photograph. For this exercise we drew
+a reference box around the cup and handle from (172, 18) to (412, 310).
+The origin is the upper left. The right and bottom bounds are exclusive.
+We simulated a single detection by moving this box 0 to 100 pixels to the
+right in 10-pixel steps. The count stays at one throughout. The workshop
+compares each box with the reference at IoU thresholds of 0.50 and 0.75.
+
+12 · Horse · CC0
+----------------
+Andreas Preuss (marauder), Openclipart, 2011.
+https://openclipart.org/detail/158377/horse-by-marauder
+https://scikit-image.org/docs/0.24.x/api/skimage.data.html#skimage.data.horse
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/horse.png
+SHA-256  c7fb60789fe394c485f842291ea3b21e50d140f39d6dcb5fb9917cc178225455
+
+horse.png is the 400 × 328 raster supplied by scikit-image. We divided it
+into 16 tiles of 100 × 82 pixels each, numbered from left to right and top
+to bottom. Coverage is the fraction of fully black pixels in each tile.
+Rule A marks a tile positive at 20% coverage or more. Rule B uses a minimum
+of 10%, 15%, 20%, 30% or 60%. Both readings are simulated on the same
+image. There were no human readers and neither rule supplies ground truth.
+The agreement scores describe only these 16 tiles.
+
+Both files are unchanged copies from scikit-image 0.24.0. All annotations
+and reading rules were added separately for the exercises.
+CC0 1.0 Universal    https://creativecommons.org/publicdomain/zero/1.0/
+Release checksums
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/_registry.py

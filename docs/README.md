@@ -4,9 +4,9 @@
 
 If this is your first visit, try counting three objects in a synthetic image. The exercise introduces masks, missed detections and false positives. You can also see what changes when the same person signs in as a workspace owner or as a member. [First visit](first-visit.md) · [Illustrated tour](index.html)
 
-[Try eight hands-on labs in your browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap). Filter simulated detection boxes around cell nuclei in a BBBC039 image. Shift the masks for sky and cracks by the same distance and compare their Dice scores. Can you spot a mirrored handwritten digit in a test set?
+[Try 16 hands-on labs in your browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap). Can you spot a mirrored handwritten digit in a test set? Or find the smallest overlap that keeps the bright centre of a galaxy in one tile?
 
-Download a Markdown notebook of the activities you’ve passed. The labs also work offline with JavaScript enabled, without installation. [Open the lab guide](drift-lab.md).
+Start anywhere and download one Markdown notebook of the labs you’ve passed. With JavaScript enabled, you can work offline without installing anything. [Guide to labs 1–8](drift-lab.md) · [Guide to labs 9–16](more-labs.md)
 
 ## Use images and models
 

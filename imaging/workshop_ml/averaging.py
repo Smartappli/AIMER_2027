@@ -8,13 +8,9 @@ from flwr.server.strategy.aggregate import aggregate
 from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
+from .aggregation_weights import capped_weights
+
 DATA_FIELDS = {"training_examples", "data_fingerprint", "class_counts"}
-
-
-def capped_weights(sizes):
-    """No hospital can supply more than half of the total effective weight."""
-    total = sum(sizes)
-    return [min(n, total - n) for n in sizes]
 
 
 def average_checkpoints(model, seed, contributions, destination, progress, approved_sizes):

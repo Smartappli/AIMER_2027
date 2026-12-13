@@ -4,9 +4,9 @@
 
 **Vous découvrez l’atelier ?** La [première visite](first-visit.md) explique ce qu’est un masque et comment interpréter un comptage. La [visite en images](index.html) montre ce que voient le propriétaire et les membres d’un espace.
 
-[Essayez huit travaux pratiques dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Filtrez les cadres de détection simulés autour des noyaux cellulaires sur une image de BBBC039. Décalez les masques du ciel et des fissures de la même distance et comparez leurs scores de Dice. Saurez-vous repérer un chiffre manuscrit inversé en miroir dans le jeu de test ?
+[Essayez 16 travaux pratiques dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Saurez-vous repérer un chiffre manuscrit inversé en miroir dans le jeu de test ? Quel est le plus petit chevauchement qui permet de garder le centre lumineux d’une galaxie dans une seule tuile ?
 
-Téléchargez le carnet de vos TP validés au format Markdown. Les TP fonctionnent aussi hors ligne, sans installation, avec JavaScript activé. [Consulter le guide des TP](drift-lab.md).
+Commencez par le TP de votre choix et téléchargez un seul carnet Markdown pour tous les TP validés. Avec JavaScript activé, vous pouvez travailler hors ligne sans rien installer. [Guide des TP 1 à 8](drift-lab.md) · [Guide des TP 9 à 16](more-labs.md)
 
 ## Travailler avec les images et les modèles
 
