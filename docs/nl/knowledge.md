@@ -86,6 +86,16 @@ Ga alleen bij afsluitcode `0` door met de volgende stap. Code `3` betekent dat a
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
+**Beelden uit twee perioden lokaal vergelijken**
+
+Vergelijk vanuit `imaging/` twee cohorten zonder gemeenschappelijke patiëntpseudoniemen. Vul voor elk geval `image` en `patient` in. Gebruik dezelfde beeldvormingsmodaliteit en intensiteitsschaal.
+
+```sh
+uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json /site/current/manifest.json
+```
+
+In het lokale JSON-rapport telt elke patiënt even zwaar. Het rapport vergelijkt de intensiteit en het contrast per kanaal vóór de normalisatie voor het model. `change` is het huidige gemiddelde min het referentiegemiddelde. `wasserstein` kan ook bij gelijke gemiddelden een verschil zichtbaar maken. Bewaar het rapport ter plaatse. Beoordeel de prestaties van het model afzonderlijk. [Methode en rekenvoorbeeld in het Frans](../plans/derive-imagerie.fr.md)
+
 ## Nieuwe publicaties volgen en pdf’s ophalen en indexeren
 
 PDFium indexeert eerst de tekstlaag van het document. Docling verwerkt vermoedelijke scans en tabellen waarnaar beoordeelde studiekaarten verwijzen. [Evaluatie van de PDF-extractie](pdf-extraction.md)
