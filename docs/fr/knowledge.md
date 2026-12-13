@@ -74,6 +74,16 @@ Si des copies ont pu être tournées ou retournées, utilisez `--compare-pixels 
 
 Par exemple, deux images d’entraînement du patient `A` et une image de test du patient `A` donnent un pseudonyme commun. Une valeur vide ou absente laisse le cas sans comparaison. La comparaison respecte la casse et ignore les espaces en début et fin de texte. Deux pseudonymes différents pour une même personne peuvent masquer un chevauchement. Le contrôle porte sur les déclarations. L’indépendance des cohortes et la création des partitions relèvent du protocole d’étude. CLAIM demande de préciser à quel niveau les partitions sont disjointes. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
+**Suspendre une évaluation automatisée pour vérification**
+
+Avec un manifeste de validation ou de test, ajoutez `--fail-on-overlap` pour arrêter le traitement en cas de pseudonyme commun ou de correspondance détectée par les comparaisons d’images activées. Ajoutez `--require-pseudonyms` pour l’arrêter si un pseudonyme manque ou reste vide. Ces deux options sont indépendantes. Depuis `imaging/`, cette commande contrôle les pseudonymes et les copies exactes de fichiers.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --test-manifest /site/test/manifest.json --compare-files --fail-on-overlap --require-pseudonyms > input-profile.json
+```
+
+Lancez l’étape suivante uniquement si le code de sortie vaut `0`. Le code `3` indique qu’au moins une condition demandée a échoué. Le profil JSON et le rapport local de pixels éventuel sont conservés. La sortie d’erreur indique les partitions et les contrôles concernés. Tout autre code non nul signale une erreur. La réussite du contrôle ne garantit pas l’indépendance des patients.
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Suivre les publications, récupérer les PDF et les indexer

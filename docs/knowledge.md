@@ -68,6 +68,16 @@ If a copy may have been rotated or mirrored, use `--compare-pixels /site/review/
 
 For example, two training images from patient `A` and one test image from `A` yield one shared pseudonym. A blank or absent pseudonym leaves the corresponding case unassessed. Matching is case-sensitive and ignores surrounding whitespace. Different pseudonyms for one person can hide overlap. This check compares declarations and does not establish cohort independence or create partitions. CLAIM asks authors to state the level at which data partitions are disjoint. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
+**Stop an automated run for review**
+
+With a validation or test manifest, add `--fail-on-overlap` to stop on a shared patient pseudonym or an image match from a comparison you enabled. Add `--require-pseudonyms` to stop on any missing or blank pseudonym. You can use either option on its own. For example, to check both pseudonyms and exact file copies, run the following command from `imaging/`.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --test-manifest /site/test/manifest.json --compare-files --fail-on-overlap --require-pseudonyms > input-profile.json
+```
+
+Run the next step only on exit code `0`. Code `3` means at least one requested condition failed. The JSON profile and any requested local pixel report are still written. Standard error names the affected partitions and checks. Other nonzero codes indicate an error. A successful check cannot establish patient independence.
+
 ## Watch, retrieve and index research PDFs
 
 PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)

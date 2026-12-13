@@ -159,6 +159,27 @@ def inspect(
     pixel_report=None,
     compare_orientations=False,
 ):
+    """Return only the catalogue profile. Pixel comparisons stay on site."""
+    profile, _ = _inspect_reports(
+        manifest,
+        validation_manifest=validation_manifest,
+        test_manifest=test_manifest,
+        compare_files=compare_files,
+        pixel_report=pixel_report,
+        compare_orientations=compare_orientations,
+    )
+    return profile
+
+
+def _inspect_reports(
+    manifest,
+    *,
+    validation_manifest,
+    test_manifest,
+    compare_files,
+    pixel_report,
+    compare_orientations,
+):
     if compare_orientations and pixel_report is None:
         raise ValueError("--compare-orientations requires --compare-pixels LOCAL_REPORT")
     if (
@@ -206,7 +227,7 @@ def inspect(
         "misaligned_masks": misaligned,
     }
     if validation_manifest is None and test_manifest is None:
-        return profile
+        return profile, {}
 
     manifests = [manifest]
     patients, partitions = {}, {}
@@ -225,11 +246,29 @@ def inspect(
     if compare_files:
         digests = {name: image_digests(paths) for name, paths in files.items()}
         profile.update(version=3, file_overlaps=shared_counts(digests))
+    local = {}
     if pixel_report is not None:
         local = _pixel_report(files, compare_orientations)
         with pixel_report.open("x", encoding="utf-8") as stream:
             print(json.dumps(local, indent=2), file=stream)
-    return profile
+    return profile, local
+
+
+def _partition_issues(profile, local, *, fail_on_overlap, require_pseudonyms):
+    # Use only the aggregate reports produced in this run. Never log manifest values.
+    if fail_on_overlap:
+        for report, fields in (
+            (profile, ("overlaps", "file_overlaps")),
+            (local, ("pixel_overlaps", "orientation_overlaps")),
+        ):
+            for field in fields:
+                for pair, count in report.get(field, {}).items():
+                    if count:
+                        yield f"Partition overlap in {pair} ({field})."
+    if require_pseudonyms:
+        for name, counts in profile["partitions"].items():
+            if counts["missing"]:
+                yield f"Missing patient pseudonyms in {name}."
 
 
 def main(argv=None):
@@ -254,10 +293,25 @@ def main(argv=None):
         help="Also count distinct images up to exact XY quarter turns and reflections "
         "in the local --compare-pixels report",
     )
+    parser.add_argument(
+        "--fail-on-overlap",
+        action="store_true",
+        help="Exit 3 after writing reports if patient pseudonyms or any enabled image "
+        "comparison show overlap across partitions",
+    )
+    parser.add_argument(
+        "--require-pseudonyms",
+        action="store_true",
+        help="Exit 3 after writing reports if any compared case lacks a patient pseudonym",
+    )
     args = parser.parse_args(argv)
     if args.compare_orientations and args.compare_pixels is None:
         parser.error("--compare-orientations requires --compare-pixels LOCAL_REPORT")
-    profile = inspect(
+    if (args.fail_on_overlap or args.require_pseudonyms) and not (
+        args.validation_manifest or args.test_manifest
+    ):
+        parser.error("Partition checks require a validation or test manifest")
+    profile, local = _inspect_reports(
         args.manifest,
         validation_manifest=args.validation_manifest,
         test_manifest=args.test_manifest,
@@ -266,6 +320,16 @@ def main(argv=None):
         compare_orientations=args.compare_orientations,
     )
     print(json.dumps(profile, indent=2))
+    issues = list(
+        _partition_issues(
+            profile,
+            local,
+            fail_on_overlap=args.fail_on_overlap,
+            require_pseudonyms=args.require_pseudonyms,
+        )
+    )
+    if issues:
+        parser.exit(3, "\n".join(issues) + "\n")
 
 
 if __name__ == "__main__":

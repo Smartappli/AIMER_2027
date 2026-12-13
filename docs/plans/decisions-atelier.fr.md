@@ -53,6 +53,15 @@ L’option couvre les huit symétries du carré, dont l’identité. [Cohen et W
 
 Dans le rapport local de version 2, `orientation_overlaps` compte les groupes communs à deux partitions, identité comprise. Avec une image en apprentissage et uniquement sa copie tournée distincte en test, ce champ vaut 1 et `pixel_overlaps` vaut 0 pour cette paire. Deux orientations présentes de part et d’autre comptent aussi pour un seul groupe. La différence entre les deux nombres ne mesure donc pas le nombre de copies transformées. Les rotations interpolées, les recadrages et les coupes voisines peuvent échapper au contrôle. Une correspondance invite à examiner la provenance des images. Elle ne permet pas de déduire une identité de patient.
 
+### Décider quand suspendre une évaluation
+
+Une partition peut présenter deux problèmes différents. Un pseudonyme commun fournit un motif de relecture. Une ligne sans pseudonyme empêche de vérifier le patient correspondant, même si les fichiers diffèrent. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html) demande de documenter le niveau auquel les partitions sont disjointes. L’étude de [Tampu et coll.](https://doi.org/10.1038/s41597-022-01618-6) illustre le risque de surestimation en cas de découpage inadéquat. Ces observations motivent la vérification avant évaluation. Les deux options et le code de sortie sont des choix de l’atelier.
+
+- `--fail-on-overlap` examine les pseudonymes déclarés et les comparaisons activées par la commande. Une correspondance entre validation et test suffit, même si l’apprentissage ne partage aucun cas avec ces partitions.
+- `--require-pseudonyms` vérifie la présence d’un pseudonyme non vide pour chaque cas, y compris dans la partition d’apprentissage. Cette option ne vérifie pas la cohérence du codage entre sites.
+
+Les deux options exigent au moins deux manifestes. Le programme réutilise les décomptes de la même exécution, sans relire un rapport sur disque. En cas d’échec d’une condition, le code `3` permet au script appelant de suspendre l’évaluation et de demander une relecture. Le diagnostic indique le contrôle et les partitions concernés. Le profil importable ne contient aucune donnée issue des comparaisons de pixels. La décision sur les partitions reste locale et aucune image n’est déplacée.
+
 ## 2. Relire deux prédictions de Dice nul
 
 Supposons que la référence contienne une région. Si le premier modèle ne trace rien et que le second trace une région entièrement à côté, les deux Dice valent zéro. Le rapport de version 2 distingue ces comportements dans la cellule `empty` → `disjoint` de `positive_case_transitions.counts`. Les lignes correspondent au modèle initial et les colonnes au candidat. La somme des neuf cellules donne le nombre de cas positifs. Chaque volume ne compte qu’une fois après cumul des intersections sur toutes ses coupes.

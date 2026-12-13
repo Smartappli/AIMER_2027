@@ -74,6 +74,16 @@ Falls Kopien gedreht oder gespiegelt wurden, verwenden Sie `--compare-pixels /si
 
 Zwei Trainingsbilder und ein Testbild von Patient `A` ergeben beispielsweise ein gemeinsames Pseudonym. Bei einem fehlenden oder leeren Pseudonym lässt sich die Überschneidung für diesen Fall nicht bestimmen. Der Vergleich unterscheidet Groß- und Kleinschreibung und ignoriert Leerraum am Anfang und Ende. Verschiedene Pseudonyme für dieselbe Person können eine Überschneidung verdecken. Die Prüfung vergleicht die Angaben in den Manifesten. Für die Aufteilung und die Beurteilung der Unabhängigkeit der Kohorten ist das Studienprotokoll maßgeblich. CLAIM verlangt die Angabe der Ebene, auf der die Partitionen voneinander getrennt sind. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
+**Eine automatische Auswertung zur Prüfung anhalten**
+
+Mit einem Validierungs- oder Testmanifest stoppt `--fail-on-overlap` die Verarbeitung bei gemeinsamen Patientenpseudonymen oder einem Treffer in einem aktivierten Bildvergleich. Mit `--require-pseudonyms` stoppt sie bei fehlenden oder leeren Pseudonymen. Beide Optionen lassen sich einzeln verwenden. Der folgende Befehl prüft Pseudonyme und exakte Dateikopien im Verzeichnis `imaging/`.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --test-manifest /site/test/manifest.json --compare-files --fail-on-overlap --require-pseudonyms > input-profile.json
+```
+
+Starten Sie den nächsten Schritt nur bei Rückgabecode `0`. Code `3` bedeutet, dass mindestens eine der gewählten Bedingungen verletzt wurde. Das JSON-Profil und der gegebenenfalls angeforderte lokale Pixelbericht bleiben verfügbar. Die Fehlerausgabe nennt die betroffenen Partitionen und Prüfungen. Andere Rückgabecodes weisen auf einen Fehler hin. Eine erfolgreiche Prüfung garantiert keine Trennung auf Patientenebene.
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren
