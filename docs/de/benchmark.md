@@ -6,6 +6,8 @@
 
 Für die Artikelbibliothek prüft ein eigener Benchmark, wie zuverlässig sich veröffentlichte Kennzahlen aus digitalen und gescannten PDF-Seiten auslesen lassen. [Auswertung für PDFium und Docling](pdf-extraction.md)
 
+Halten Sie die Antworten fest und lassen Sie sie von zwei Personen unabhängig bewerten. Die [lokale Quellenprüfung](../plans/decisions-atelier.fr.md) unterscheidet den Beleg für die gesamte Aussage vom Beitrag jeder zitierten Passage. Fehlende Bewertungen, Aussagen ohne Zitat und unbeantwortete Fragen bleiben sichtbar. Bewahren Sie die Bewertungsbögen vor Ort auf.
+
 Der Bildgebungsworkflow prüft an synthetischen Daten, ob Modelle Vordergrundmasken erzeugen, ganzen Bildern eine Klasse zuweisen und einzelne Objekte lokalisieren und zählen können. Die Tests laufen offline auf der CPU mit den im Projekt festgelegten Paketversionen. Die Klassifikation lässt sich über die Kommandozeile und in der CI testen. Klassifikationsmodelle finden Sie auch im wissenschaftlichen Katalog des Portals. [Workshop-Architektur](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>

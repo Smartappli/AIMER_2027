@@ -69,6 +69,55 @@ Dans le dernier exercice, A et B suivent le protocole v1. Leurs erreurs absolues
 
 Les [tests Django](../../website/test_release.py) vérifient les corrigés en quatre langues, la limite stricte, l’égalité des taux, l’ordre des essais, un effectif nul et la remise à zéro. Les cas fictifs ne déclenchent aucune tâche d’entraînement ou de diffusion.
 
+## 4. Faire relire une synthèse par deux personnes
+
+Le [programme de relecture](../../imaging/benchmarks/citation_review.py) fonctionne hors ligne avec une série de réponses figées. Il ne consulte aucun moteur de recherche et ne sollicite aucun modèle pour noter ses propres réponses. Définissez les questions et leurs critères de jugement avant de recueillir les réponses. Conservez une ligne logique par question, y compris si le service ne répond pas. Le logiciel ne peut pas découvrir qu’une question a été omise du fichier d’entrée.
+
+### Préparer les grilles
+
+Dans un dossier privé extérieur au dépôt, enregistrez une liste JSON. Pour chaque réponse, ajoutez un identifiant opaque et unique aux champs `status` et `statements` de la synthèse. Conservez le texte et les citations dans leur ordre d’origine. Voici un jeu entièrement fictif.
+
+```json
+[
+  {
+    "id": "Q1",
+    "status": "generated",
+    "statements": [
+      {
+        "text": "Les deux images proviennent du même centre.",
+        "citations": [{"quote": "Deux images ont été utilisées."}]
+      },
+      {"text": "Le second modèle est plus rapide.", "citations": []}
+    ]
+  },
+  {"id": "Q2", "status": "no_evidence", "statements": []}
+]
+```
+
+Les réponses rédigées (`generated`), les extraits (`extractive`) et les extraits affichés pendant le démarrage du service (`warming`) restent séparés. Utilisez `no_evidence` en l’absence de preuve et `unavailable` pour une réponse indisponible. Ces deux derniers états exigent une liste vide. Le jeu doit contenir au moins une question.
+
+Depuis `imaging/`, créez deux grilles vierges avant toute cotation. Les redirections écrivent dans des fichiers distincts. Choisissez des chemins ne contenant pas de travail à conserver.
+
+```sh
+uv run --locked python -m benchmarks.citation_review /site/review/answers.json > /site/review/a.json
+uv run --locked python -m benchmarks.citation_review /site/review/answers.json > /site/review/b.json
+```
+
+Chaque grille contient le texte des affirmations et des extraits, sans les titres ni le mode de génération. Le texte peut lui-même révéler la provenance. Distribuez les grilles séparément sur le site et empêchez chaque lecteur de consulter les réponses de l’autre avant la clôture. L’empreinte SHA-256 lie les grilles au contenu JSON figé, y compris aux métadonnées des sources. Le programme contrôle aussi les textes, les passages, leur ordre et les identifiants. Il refuse deux chemins vers un même fichier. Il ne vérifie ni l’identité ni l’indépendance des lecteurs.
+
+### Coter puis comparer
+
+- Pour `supported`, demandez si les passages réunis étayent **toute** l’affirmation, réserves comprises. Saisissez `true` si oui, `false` si non et laissez `null` pour une cotation manquante. Sans citation, la valeur est fixée à `false`.
+- Pour `contributes`, demandez si ce passage apporte une preuve pertinente pour au moins un élément de l’affirmation. Utilisez les mêmes trois valeurs. Dans Q1, le passage établit le nombre d’images et laisse leur origine indéterminée. Il contribue donc à l’affirmation sans la justifier entièrement.
+
+```sh
+uv run --locked python -m benchmarks.citation_review /site/review/answers.json --reviews /site/review/a.json /site/review/b.json > /site/review/summary.json
+```
+
+Le bilan compte chaque affirmation et chaque passage dans son groupe. Pour chaque lecteur, `fraction_among_rated` divise les oui par les cotations présentes. Pour les affirmations, `coverage_including_uncited` ajoute au dénominateur les affirmations sans citation. Le dénominateur est fourni dans `coverage_denominator`. Une valeur manquante reste comptée à part. Si le dénominateur est nul, le taux vaut `null`. Présentez les effectifs manquants avec les fractions avant de comparer deux systèmes.
+
+Les désaccords portent seulement sur les éléments cotés par les deux lecteurs. Les affirmations sans citation ne fabriquent aucun accord. Le bilan ne contient ni texte, ni identifiant de question, ni empreinte. Les [tests du calcul](../../imaging/tests/test_citation_review.py) vérifient ces règles sur des réponses fictives, dont une produite par le résolveur du portail. Cette mesure évalue le lien avec les passages fournis. Pour juger la véracité scientifique ou la pertinence pour la question initiale, il faut encore examiner les articles et le contexte.
+
 ## Épreuves suivantes
 
 | Domaine | Épreuve à préparer | Limite à documenter |
