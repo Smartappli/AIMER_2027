@@ -13,6 +13,8 @@ Dans leurs expériences sur des images médicales, [Kore et coll., *Nature Commu
 
 ## Comment lire le rapport
 
+Le champ `format` distingue les coupes DICOM (`dicom`), les autres images planes (`2d`), les volumes NIfTI (`volume`) et les lames lues par OpenSlide (`slide`). Une coupe DICOM et un PNG peuvent être codés sur huit bits sans mesurer la même grandeur. La commande refuse de les regrouper. Le catalogue continue à présenter les coupes DICOM comme des images en deux dimensions. Dans une même cohorte DICOM, vérifier en particulier la modalité, les unités et les paramètres d’acquisition sur le site.
+
 Dans le [test synthétique](../../imaging/tests/test_image_drift.py), les moyennes par patient valent 2 et 10 pour la référence, puis 3, 6 et 9 pour la période actuelle. La moyenne reste à 6. Pour comparer des groupes de tailles différentes, on peut répartir chaque distribution en six parts de même masse.
 
 | Distribution | 1 | 2 | 3 | 4 | 5 | 6 |

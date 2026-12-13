@@ -20,6 +20,9 @@ class Source:
     region: object
     affine: object = None
     format: str = "2d"
+    # DICOM slices remain 2D in the catalogue. Their decoded scale can differ
+    # from that of a raster image with the same data type and channel count.
+    is_dicom: bool = False
 
     def same_grid(self, other):
         return (
@@ -70,7 +73,13 @@ def open_image(path, mask=False):
             arr = apply_modality_lut(arr, ds)
             if ds.PhotometricInterpretation == "MONOCHROME1":
                 arr = -arr.astype(np.float32)
-        yield Source(arr.shape[1], arr.shape[0], 1, lambda z, x, y, w, h: arr[y : y + h, x : x + w])
+        yield Source(
+            arr.shape[1],
+            arr.shape[0],
+            1,
+            lambda z, x, y, w, h: arr[y : y + h, x : x + w],
+            is_dicom=True,
+        )
     else:
         with Image.open(path) as img:
             if img.width * img.height > 64_000_000 or getattr(img, "n_frames", 1) != 1:

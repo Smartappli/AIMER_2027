@@ -26,13 +26,14 @@ def _measure(image, expected):
     """Merge tile moments across the entire image before calculating contrast."""
     if min(image.height, image.width, image.planes) < 1:
         raise ComparisonError("Expected a non-empty image grid.")
+    image_format = "dicom" if image.is_dicom else image.format
     count = 0
     for z, x, y, width, height in windows(image):
         tile = np.asarray(image.region(z, x, y, width, height))
         if tile.shape not in ((height, width), (height, width, 3)) or tile.dtype.kind not in "biuf":
             raise ComparisonError("Expected a grayscale or RGB image.")
         channels = ("gray",) if tile.ndim == 2 else ("red", "green", "blue")
-        layout = (image.format, tile.dtype.name, channels)
+        layout = (image_format, tile.dtype.name, channels)
         if expected is not None and layout != expected:
             raise ComparisonError("Use one image format, decoded data type and channel layout.")
         expected = layout

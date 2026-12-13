@@ -16,7 +16,7 @@ from PIL import Image
 from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage
 
-from workshop_ml import image_drift
+from workshop_ml import image_drift, input_profile
 from workshop_ml.images import Source
 
 
@@ -232,27 +232,54 @@ class ImageDriftTests(unittest.TestCase):
                 self.assertEqual(out, "")
                 self.assertNotRegex(err, "private|Traceback")
 
-    def test_dicom_warning_cannot_echo_tags_in_logs_or_cli_output(self):
-        path = self.root / "private.dcm"
+    def dicom(self, index, pixels, slope=None):
+        path = self.root / f"private-{index}.DCM"
         meta = FileMetaDataset()
         meta.TransferSyntaxUID = ExplicitVRLittleEndian
         meta.MediaStorageSOPClassUID = SecondaryCaptureImageStorage
-        meta.MediaStorageSOPInstanceUID = "2.25.123"
+        meta.MediaStorageSOPInstanceUID = f"2.25.{index}"
         ds = FileDataset(str(path), {}, file_meta=meta, preamble=bytes(128))
         ds.SpecificCharacterSet = "ISO_IR 100"
         ds.PatientName = "synthetic"
-        ds.Rows = ds.Columns = ds.SamplesPerPixel = 1
+        ds.Rows = ds.SamplesPerPixel = 1
+        ds.Columns = len(pixels)
         ds.PhotometricInterpretation = "MONOCHROME2"
         ds.BitsStored = ds.BitsAllocated = 8
         ds.HighBit = 7
         ds.PixelRepresentation = 0
-        ds.PixelData = bytes(2)
+        ds.PixelData = bytes(pixels)
+        if slope is not None:
+            ds.RescaleSlope = slope
+            ds.RescaleIntercept = -10
         ds.save_as(path, enforce_file_format=True)
+        manifest = self.root / f"dicom-{index}.json"
+        case = {"patient": f"synthetic-{index}", "image": path.name}
+        manifest.write_text(json.dumps({"cases": [case]}), encoding="utf-8")
+        return manifest, path
+
+    def test_dicom_and_png_are_not_interchangeable_at_equal_bit_depth(self):
+        ref, _ = self.dicom(1, [1, 2])
+        cur = self.manifest("cur", [("b", [2, 3])])
+        with self.assertRaisesRegex(image_drift.ComparisonError, "format"):
+            image_drift.compare(ref, cur)
+
+    def test_dicom_compares_rescaled_values_without_changing_the_catalogue_profile(self):
+        ref, _ = self.dicom(1, [2, 4], slope=2)
+        cur, _ = self.dicom(2, [4, 8], slope=1)
+        report = image_drift.compare(ref, cur)
+        self.assertEqual(report["format"], "dicom")
+        gray = report["channels"]["gray"]
+        self.assertEqual(gray["intensity"]["reference_mean"], -4)
+        self.assertEqual(gray["intensity"]["wasserstein"], 0)
+        self.assertEqual(gray["contrast"]["reference_mean"], 2)
+        self.assertEqual(gray["contrast"]["wasserstein"], 0)
+        self.assertEqual(input_profile.inspect(ref)["formats"]["2d"], 1)
+
+    def test_dicom_warning_cannot_echo_tags_in_logs_or_cli_output(self):
+        ref, path = self.dicom(1, [1, 2])
         original = path.read_bytes()
         self.assertIn(b"ISO_IR 100", original)
         path.write_bytes(original.replace(b"ISO_IR 100", b"secret-000"))
-        ref = self.root / "ref.json"
-        ref.write_text(json.dumps({"cases": [{"patient": "a", "image": path.name}]}))
         cur = self.manifest("cur", [("b", [2])])
         with self.assertNoLogs("pydicom", level="WARNING"):
             code, out, err = self.invoke(ref, cur)
