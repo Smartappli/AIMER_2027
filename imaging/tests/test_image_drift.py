@@ -1,5 +1,6 @@
 import io
 import json
+import logging
 import subprocess
 import sys
 import tempfile
@@ -7,10 +8,13 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from itertools import product
 from pathlib import Path
+from unittest.mock import patch
 
 import nibabel as nib
 import numpy as np
 from PIL import Image
+from pydicom.dataset import FileDataset, FileMetaDataset
+from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage
 
 from workshop_ml import image_drift
 from workshop_ml.images import Source
@@ -165,6 +169,24 @@ class ImageDriftTests(unittest.TestCase):
                 for issue in expected:
                     self.assertIn(issue, err)
 
+    def test_inclusive_limit_handles_roundoff_for_unequal_cohorts(self):
+        ref = self.manifest("ref", [("a", [0]), ("b", [2])])
+        cur = self.manifest("cur", [("c", [1]), ("d", [3]), ("e", [8])])
+        # Six equal masses move by 1, 1, 3, 1, 6, 6. The exact mean is 3.
+        for limit, expected in (("3", 0), ("2.999999999999", 3)):
+            with self.subTest(limit=limit):
+                code, out, _ = self.invoke(ref, cur, "--max-intensity-w1", limit)
+                self.assertEqual(code, expected)
+                metric = json.loads(out)["channels"]["gray"]["intensity"]
+                self.assertAlmostEqual(metric["wasserstein"], 3.0)
+
+    def test_zero_limit_still_detects_a_tiny_nonzero_distance(self):
+        ref = self.manifest("ref", [("a", np.zeros((1, 1, 1)))])
+        cur = self.manifest("cur", [("b", np.full((1, 1, 1), 1e-19))])
+        code, out, _ = self.invoke(ref, cur, "--max-intensity-w1", "0")
+        self.assertEqual(code, 3)
+        self.assertEqual(json.loads(out)["review"]["outside_limits"], ["gray.intensity"])
+
     def test_subprocess_stops_on_a_single_channel_and_small_reference(self):
         ref = self.manifest("ref", [("secret-a", [[1, 2, 3]])])
         cur = self.manifest("cur", [("secret-b", [[1, 12, 3]]), ("secret-c", [[1, 14, 3]])])
@@ -198,6 +220,8 @@ class ImageDriftTests(unittest.TestCase):
         for option in (
             "--min-patients=0",
             "--min-patients=1.5",
+            "--min-patients=private-value",
+            "unexpected-private-file.json",
             "--max-intensity-w1=-1",
             "--max-contrast-w1=inf",
             "--max-intensity-w1=nan",
@@ -207,6 +231,54 @@ class ImageDriftTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(out, "")
                 self.assertNotRegex(err, "private|Traceback")
+
+    def test_dicom_warning_cannot_echo_tags_in_logs_or_cli_output(self):
+        path = self.root / "private.dcm"
+        meta = FileMetaDataset()
+        meta.TransferSyntaxUID = ExplicitVRLittleEndian
+        meta.MediaStorageSOPClassUID = SecondaryCaptureImageStorage
+        meta.MediaStorageSOPInstanceUID = "2.25.123"
+        ds = FileDataset(str(path), {}, file_meta=meta, preamble=bytes(128))
+        ds.SpecificCharacterSet = "ISO_IR 100"
+        ds.PatientName = "synthetic"
+        ds.Rows = ds.Columns = ds.SamplesPerPixel = 1
+        ds.PhotometricInterpretation = "MONOCHROME2"
+        ds.BitsStored = ds.BitsAllocated = 8
+        ds.HighBit = 7
+        ds.PixelRepresentation = 0
+        ds.PixelData = bytes(2)
+        ds.save_as(path, enforce_file_format=True)
+        original = path.read_bytes()
+        self.assertIn(b"ISO_IR 100", original)
+        path.write_bytes(original.replace(b"ISO_IR 100", b"secret-000"))
+        ref = self.root / "ref.json"
+        ref.write_text(json.dumps({"cases": [{"patient": "a", "image": path.name}]}))
+        cur = self.manifest("cur", [("b", [2])])
+        with self.assertNoLogs("pydicom", level="WARNING"):
+            code, out, err = self.invoke(ref, cur)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("reader reported a warning", err)
+        self.assertNotRegex(err, "secret|private|Traceback")
+
+    def test_reader_log_without_warning_stops_comparison_and_restores_filters(self):
+        logger = logging.getLogger("nibabel.global")
+        previous = logger.filters.copy()
+
+        def noisy_reader(*args):
+            logger.warning("private location")
+            return {}
+
+        with (
+            patch.object(image_drift, "compare", noisy_reader),
+            self.assertNoLogs("nibabel.global"),
+        ):
+            code, out, err = self.invoke("a", "b")
+        self.assertEqual(logger.filters, previous)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("reader reported a warning", err)
+        self.assertNotIn("private", err)
 
     def test_unreadable_manifest_has_a_fixed_diagnostic(self):
         ref = self.manifest("ref", [("secret-a", [1])])

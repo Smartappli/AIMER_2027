@@ -35,6 +35,10 @@ Par défaut, la commande décrit les deux cohortes sans seuil. Pour automatiser 
 
 L’égalité à la limite est admise. Avec une limite explicite, le rapport conserve les mesures et indique les paramètres dans `review.limits`. La liste `review.outside_limits` distingue par exemple un effectif de référence insuffisant (`reference.patients`) et un écart sur le canal vert (`green.intensity`). Si cette liste contient au moins un élément, la commande renvoie le code `3` après émission du rapport. Un effectif insuffisant appelle à réunir davantage de cas et ne suffit pas à conclure à une dérive. Des données illisibles ou des limites invalides produisent le code `2` sans rapport.
 
+Le calcul en virgule flottante peut placer une distance théoriquement égale à 3 juste au-dessus de 3. La comparaison accepte une différence relative d’au plus huit fois l’écart entre 1 et le flottant suivant, sans tolérance absolue. Cette marge numérique est un choix de l’atelier. Un maximum nul reste strict. Le rapport conserve la mesure calculée sans l’arrondir pour prendre la décision.
+
+Un décodeur peut reprendre une valeur de métadonnée ou un chemin dans ses avertissements. La commande interrompt la comparaison si elle reçoit un avertissement Python ou un avertissement des journaux `pydicom` ou `nibabel.global`. Elle renvoie le code `2` et un diagnostic générique. Examiner les fichiers sur le site avant de recommencer.
+
 ## Limites et suite de la vérification
 
 Conserver le rapport sur le site. Même un agrégat peut être révélateur avec un très petit effectif. La commande laisse le profil destiné au catalogue et les décisions de diffusion inchangés.

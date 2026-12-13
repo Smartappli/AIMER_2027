@@ -2,8 +2,11 @@
 
 import argparse
 import json
+import logging
 import math
+import warnings
 from collections import defaultdict
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from statistics import fmean
 
@@ -120,13 +123,44 @@ def _review(report, limits):
     for channel, metrics in report["channels"].items():
         for name, summary in metrics.items():
             maximum = limits.get(f"max_{name}_w1")
-            if maximum is not None and summary["wasserstein"] > maximum:
+            distance = summary["wasserstein"]
+            # Empirical weights such as 1/3 can round an exact equality up.
+            # A relative tolerance leaves a zero limit strict at any scale.
+            if (
+                maximum is not None
+                and distance > maximum
+                and not math.isclose(distance, maximum, rel_tol=8 * math.ulp(1.0), abs_tol=0.0)
+            ):
                 findings.append(f"{channel}.{name}")
     return {"limits": limits, "outside_limits": findings}
 
 
+@contextmanager
+def _private_reader_diagnostics():
+    """Keep decoder warnings containing paths or raw tags out of the CLI output."""
+    warned = False
+
+    def redact(record):
+        nonlocal warned
+        warned |= record.levelno >= logging.WARNING
+        return False
+
+    # pydicom can log a tag value before issuing the corresponding Python warning.
+    with ExitStack() as stack, warnings.catch_warnings(action="error"):
+        for name in ("pydicom", "nibabel.global"):
+            logger = logging.getLogger(name)
+            logger.addFilter(redact)
+            stack.callback(logger.removeFilter, redact)
+        try:
+            yield
+        except Warning:
+            warned = True
+    if warned:
+        raise ComparisonError("An image reader reported a warning. Check the source files.")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, exit_on_error=False)
     parser.add_argument("reference", type=Path, help="Local reference manifest")
     parser.add_argument("current", type=Path, help="Local manifest to compare")
     parser.add_argument("--min-patients", type=int, help="Minimum patients in each cohort")
@@ -136,7 +170,10 @@ def main(argv=None):
     parser.add_argument(
         "--max-contrast-w1", type=float, help="Maximum contrast distance per channel"
     )
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except argparse.ArgumentError:
+        parser.error("Invalid arguments. See --help for usage.")
     if args.min_patients is not None and args.min_patients < 1:
         parser.error("--min-patients must be positive")
     for value in (args.max_intensity_w1, args.max_contrast_w1):
@@ -152,7 +189,8 @@ def main(argv=None):
         if value is not None
     }
     try:
-        report = compare(args.reference, args.current)
+        with _private_reader_diagnostics():
+            report = compare(args.reference, args.current)
         if limits:
             report["review"] = _review(report, limits)
         output = json.dumps(report, allow_nan=False, indent=2)
