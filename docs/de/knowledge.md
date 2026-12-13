@@ -84,8 +84,6 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 
 Starten Sie den nächsten Schritt nur bei Rückgabecode `0`. Code `3` bedeutet, dass mindestens eine der gewählten Bedingungen verletzt wurde. Das JSON-Profil und der gegebenenfalls angeforderte lokale Pixelbericht bleiben verfügbar. Die Fehlerausgabe nennt die betroffenen Partitionen und Prüfungen. Andere Rückgabecodes weisen auf einen Fehler hin. Eine erfolgreiche Prüfung garantiert keine Trennung auf Patientenebene.
 
-<a id="watch-retrieve-and-index-research-pdfs"></a>
-
 **Bilder aus zwei Zeiträumen vor Ort vergleichen**
 
 Vergleichen Sie im Verzeichnis `imaging/` zwei Kohorten ohne gemeinsame Patientenpseudonyme. Geben Sie für jeden Fall `image` und `patient` an. Verwenden Sie dieselbe Aufnahmemodalität und Intensitätsskala.
@@ -101,6 +99,10 @@ Für die automatische Prüfung können Sie `--min-patients` je Kohorte sowie `--
 Mit `--by-site-device` vergleichen Sie jeden Standort und jedes Gerät am jeweiligen Standort. Geben Sie je Fall feste Kürzel für `site` und `device` an, etwa `nord` und `scope1`. Sie erscheinen im lokalen Bericht. Vermeiden Sie Namen und Seriennummern. Der Wert `null` beim Gerät kennzeichnet die Standortbilanz. Gruppen mit fehlendem Zeitraum oder inkompatiblen Bildformaten bleiben sichtbar. Bei aktiven Grenzwerten lösen sie auch bei stabilem Standortmittelwert eine Prüfung aus.
 
 Ergänzen Sie für die binäre Segmentierung `--by-site-device` um `--with-segmentation`. Geben Sie auf der obersten Ebene beider Manifeste dieselben Werte für `checkpoint_sha256` und `protocol_sha256` sowie für jeden Fall die Dateien `mask` und `prediction` an. Der Befehl vergleicht die angegebenen Prüfsummen. Er ermittelt den Dice-Wert für positive Fälle, den Anteil positiver Fälle ohne Überlappung und den Anteil negativer Fälle mit Fehlalarm. Geben Sie für `--max-dice-drop`, `--max-no-overlap-rise` oder `--max-fp-rise` absolute Änderungen zwischen 0 und 1 an. Eine fehlende Differenz erhält den Wert `null` und erfordert bei aktivem Grenzwert eine Prüfung. `--min-patients` prüft auch jede Referenzklasse einzeln.
+
+[Acht Rätsel mit synthetischen Bildern](drift-lab.md). Zwei Kameras verändern sich in entgegengesetzte Richtungen. Der Wert des Standorts bleibt gleich. Welche Kamera prüfen Sie?
+
+<a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren
 

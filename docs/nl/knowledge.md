@@ -84,8 +84,6 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 
 Ga alleen bij afsluitcode `0` door met de volgende stap. Code `3` betekent dat aan minstens één gevraagde voorwaarde niet is voldaan. Het JSON-profiel en het eventuele lokale pixelrapport blijven beschikbaar. De foutuitvoer vermeldt de betrokken deelverzamelingen en controles. Andere codes dan `0` en `3` wijzen op een fout. Een geslaagde controle garandeert geen scheiding op patiëntniveau.
 
-<a id="watch-retrieve-and-index-research-pdfs"></a>
-
 **Beelden uit twee perioden lokaal vergelijken**
 
 Vergelijk vanuit `imaging/` twee cohorten zonder gemeenschappelijke patiëntpseudoniemen. Vul voor elk geval `image` en `patient` in. Gebruik dezelfde beeldvormingsmodaliteit en intensiteitsschaal.
@@ -101,6 +99,10 @@ Voor automatische controle kunt u `--min-patients` per cohort en `--max-intensit
 Voeg `--by-site-device` toe om per locatie en per apparaat op die locatie te vergelijken. Vermeld in elk geval vaste aliassen voor `site` en `device`, bijvoorbeeld `noord` en `scope1`. Deze staan in het lokale rapport. Gebruik geen namen of serienummers. De waarde `null` bij het apparaat geeft het locatieoverzicht aan. Groepen die in één periode ontbreken of onverenigbare beeldformaten hebben, blijven zichtbaar. Bij ingestelde grenzen vragen ze om beoordeling, ook als het locatiegemiddelde stabiel is.
 
 Voeg voor binaire segmentatie `--with-segmentation` toe aan `--by-site-device`. Vermeld bovenaan beide manifesten dezelfde waarden voor `checkpoint_sha256` en `protocol_sha256` en geef per geval de bestanden `mask` en `prediction` op. De opdracht controleert de opgegeven hashes en rapporteert de Dice-score voor positieve gevallen, het aandeel positieve gevallen zonder overlap en het aandeel negatieve gevallen met een vals alarm. Gebruik voor `--max-dice-drop`, `--max-no-overlap-rise` en `--max-fp-rise` absolute verschillen tussen 0 en 1. Een ontbrekend verschil krijgt de waarde `null` en vereist beoordeling als de bijbehorende grens actief is. `--min-patients` controleert ook elke referentieklasse afzonderlijk.
+
+[Acht raadsels met kunstmatige beelden](drift-lab.md). Twee camera’s veranderen in tegengestelde richting. De score van de locatie blijft gelijk. Welke camera controleert u?
+
+<a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Nieuwe publicaties volgen en pdf’s ophalen en indexeren
 

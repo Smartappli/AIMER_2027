@@ -35,10 +35,18 @@ Een **model** leert patronen herkennen aan de hand van voorbeelden. Een **annota
 
 Probeer “Ik wil elkaar rakende cellen tellen op 2D-microscoopbeelden. Mijn annotaties zijn kaders. Welke modellen zijn op vergelijkbare beelden geëvalueerd?” Open een aangehaalde studie. Controleer wat er is geteld, wie de beelden annoteerde en of een andere instelling het model heeft getest. Een leeg veld op de studiekaart vraagt om verdere controle. De presentator kan het antwoord voorlezen.
 
+## Kies een uitdaging
+
+**Krijgt u de Dice-score weer op 1?** Kies in [Een beeld annoteren](image-annotation.md) **Voorbeeld proberen**. Kleur één schijf in en exporteer het masker als PNG. Selecteer dat bestand onder **Twee maskers vergelijken**. De Dice-score is 1. Zet één streep op een andere schijf en bereken de score opnieuw. De score daalt. Wat gebeurt er als u die streep ongedaan maakt en opnieuw rekent?
+
+**Wat betekent 0,512?** Zoek naar `unet` in de [segmentatiecatalogus](knowledge.md#resultaten-uit-dezelfde-studie-vergelijken). Op CVC-ColonDB haalt U-Net een gemiddelde Dice-score van 0,512. Welk kolomkopje verklaart de andere waarde, 0,444? Controleer uw antwoord in [tabel 2 van het artikel](https://arxiv.org/pdf/2006.11392v4#page=7).
+
+**Zijn de trainingsbeelden klaar voor gebruik?** Download het [fictieve profiel](knowledge.md#profile-the-input-data-on-site) in de catalogus en voeg het toe. Kies **Segmentatie** en dan **Profiel controleren zonder te zoeken**. Slechts één van de twee trainingsbeelden heeft een masker. Welke controle valt weg doordat bij de validatie een pseudoniem ontbreekt?
+
+**Wie mag een collega uitnodigen?** Wissel in de [rondleiding](index.html) van **Ziekenhuis** naar **Universiteit**. Bij Horizon beheert Camille de uitnodigingen. Wat kan ze als lid bij Valmont nog raadplegen?
+
 ## Verder lezen
 
 - **Onderzoek of analyse** — [bereid een beeld en een masker voor](workshop.md), [lees het wetenschappelijke bewijs](knowledge.md) of [vergelijk resultaten in de tijd](benchmark.md).
 - **Eigenaar** — [beheer het team en de takenwachtrij](workshop.md) en [plan een studie met een ander ziekenhuis](federation.md).
 - **ICT-team** — [installeer de dienst](hospital-installation.md), [bekijk de architectuur](architecture.md) en [configureer versleutelde aggregatie](secure-aggregation.md).
-
-[Een voorbeeld annoteren en een gebied segmenteren](image-annotation.md).

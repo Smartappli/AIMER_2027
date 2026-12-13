@@ -81,6 +81,7 @@ jobs:
           uv run --locked python -m unittest
           test_images_training test_counting test_vision_benchmark test_site_training
           test_hardware test_worker test_resources test_image_drift test_site_drift test_site_performance
+          test_drift_demo
       # The locked PyTorch release publishes macOS wheels for Apple Silicon only.
       - name: Test native worker resource accounting on Intel macOS
         if: endsWith(matrix.os, '-intel')

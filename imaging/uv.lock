@@ -82,6 +82,15 @@ tracking-server = [
 ]
 
 [package.dev-dependencies]
+demo = [
+    { name = "nibabel" },
+    { name = "numpy" },
+    { name = "openslide-bin" },
+    { name = "openslide-python" },
+    { name = "pillow" },
+    { name = "pydicom" },
+    { name = "scipy" },
+]
 dev = [
     { name = "coverage" },
     { name = "pypdf" },
@@ -128,6 +137,15 @@ requires-dist = [
 provides-extras = ["document-indexing", "tracking-server", "rag"]
 
 [package.metadata.requires-dev]
+demo = [
+    { name = "nibabel" },
+    { name = "numpy" },
+    { name = "openslide-bin" },
+    { name = "openslide-python" },
+    { name = "pillow" },
+    { name = "pydicom" },
+    { name = "scipy" },
+]
 dev = [
     { name = "coverage", specifier = "==7.18.0" },
     { name = "pypdf", specifier = ">=6.8,<8" },

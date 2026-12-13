@@ -4,6 +4,8 @@
 
 **Neu in der Werkstatt?** Beim [ersten Besuch](first-visit.md) erfahren Sie, was eine Maske ist und wie man eine Zählung auswertet. Der [bebilderte Rundgang](index.html) zeigt die Ansichten für Eigentümer und Mitglieder.
 
+[Acht Rätsel mit synthetischen Bildern](drift-lab.md). Zwei Kameras verändern sich in entgegengesetzte Richtungen. Der Wert des Standorts bleibt gleich. Welche Kamera prüfen Sie?
+
 ## Mit Bildern und Modellen arbeiten
 
 - [Maske zeichnen, einen Bereich segmentieren und Objekte zählen](image-annotation.md). Probieren Sie den Editor zuerst an drei künstlichen Scheiben aus.

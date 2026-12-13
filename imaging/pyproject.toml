@@ -30,6 +30,16 @@ dependencies = [
 ]
 
 [dependency-groups]
+# Run the local image comparisons without the training stack.
+demo = [
+    "nibabel",
+    "numpy",
+    "openslide-bin",
+    "openslide-python",
+    "pillow",
+    "pydicom",
+    "scipy",
+]
 dev = ["coverage==7.18.0", "pypdf>=6.8,<8", "tifffile>=2025.10.16"]
 
 [project.optional-dependencies]
