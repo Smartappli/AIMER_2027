@@ -1,0 +1,48 @@
+# Comparer les images de deux périodes sur un même site
+
+Une équipe change de chaîne d’acquisition. La proportion d’examens positifs reste stable. Les images ont-elles gardé le même contraste ? Le [contrôle des classes](../../imaging/workshop_ml/validation.py) examine la répartition des annotations. Le [profil d’entrée](../../imaging/workshop_ml/input_profile.py) décrit les formats, les dimensions et les chevauchements. La [comparaison locale](../../imaging/workshop_ml/image_drift.py) complète ces contrôles par deux mesures des pixels décodés.
+
+## Décisions et portée scientifique
+
+Dans leurs expériences sur des images médicales, [Kore et coll., *Nature Communications*, 2024](https://pubmed.ncbi.nlm.nih.gov/38424096/) observent que le suivi des performances seul rend mal compte des changements d’entrées. La détection dépend notamment de la taille des échantillons. Leurs expériences motivent un suivi séparé des entrées. Elles ne valident ni les deux indicateurs retenus ici ni un seuil applicable à la coloscopie.
+
+1. **Fixer la population à comparer.** Préparer deux manifestes locaux avec un champ `image` et un pseudonyme `patient` par cas. Utiliser le même codage des pseudonymes, la même modalité et la même échelle physique ou numérique. Le programme refuse les pseudonymes communs aux deux périodes, les fichiers de contenu binaire identique, les valeurs non finies et les mélanges de formats de lecture, de types numériques ou de canaux. Un format identique ne garantit pas des unités comparables. Pour un suivi longitudinal des mêmes patients, il faut une analyse appariée distincte.
+2. **Mesurer avant la normalisation du modèle.** Par canal, l’intensité désigne la moyenne des pixels et le contraste leur écart-type avec le nombre total de pixels au dénominateur. Toutes les coupes d’un volume participent au calcul. Une normalisation par tuile pourrait masquer un décalage. Le lecteur fusionne les sommes de carrés centrées en tenant compte des différences entre moyennes des tuiles, selon le principe de [Chan, Golub et LeVeque, 1983](https://doi.org/10.1080/00031305.1983.10483115). Une tuile de bord pèse son nombre réel de pixels.
+3. **Donner le même poids à chaque patient.** Le programme moyenne les mesures des images de chaque patient, puis compare les distributions de ces moyennes. Une longue séquence ne donne donc pas à son patient plus de poids dans la cohorte. Ce choix répond au problème d’agrégation discuté par [Reinke et coll., *Nature Methods*, 2024](https://pubmed.ncbi.nlm.nih.gov/38347140/). Au sein d’un patient, chaque image ou volume a le même poids.
+4. **Distinguer le sens et l’ampleur du changement.** Le champ `change` donne la moyenne actuelle moins celle de référence. Le champ `wasserstein` donne la distance de Wasserstein d’ordre 1 entre distributions empiriques, dans les mêmes unités que la mesure. La distance prend en compte des déplacements qui se compensent dans la moyenne. Le calcul s’appuie sur [SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wasserstein_distance.html). [Ramdas, García Trillos et Cuturi, 2017](https://doi.org/10.3390/e19020047) présentent le cadre mathématique. Ici la distance est descriptive, sans test de significativité.
+
+## Comment lire le rapport
+
+Le champ `format` distingue les coupes DICOM (`dicom`), les autres images planes (`2d`), les volumes NIfTI (`volume`) et les lames lues par OpenSlide (`slide`). Une coupe DICOM et un PNG peuvent être codés sur huit bits sans mesurer la même grandeur. La commande refuse de les regrouper. Le catalogue continue à présenter les coupes DICOM comme des images en deux dimensions. Dans une même cohorte DICOM, vérifier en particulier la modalité, les unités et les paramètres d’acquisition sur le site.
+
+Dans le [test synthétique](../../imaging/tests/test_image_drift.py), les moyennes par patient valent 2 et 10 pour la référence, puis 3, 6 et 9 pour la période actuelle. La moyenne reste à 6. Pour comparer des groupes de tailles différentes, on peut répartir chaque distribution en six parts de même masse.
+
+| Distribution | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Référence | 2 | 2 | 2 | 10 | 10 | 10 |
+| Période actuelle | 3 | 3 | 6 | 6 | 9 | 9 |
+| Écart absolu | 1 | 1 | 4 | 4 | 1 | 1 |
+
+La moyenne de ces six écarts vaut 2. Le rapport donne donc `change = 0` et `wasserstein = 2`. Dans un deuxième test, passer de deux pixels de valeurs 0 et 100 à deux pixels de valeurs 40 et 60 conserve l’intensité moyenne et réduit le contraste de 50 à 10.
+
+## Quand demander une relecture
+
+Par défaut, la commande décrit les deux cohortes sans seuil. Pour automatiser une vérification, définir les limites sur des périodes historiques jugées comparables et en consigner les raisons avant d’examiner la période actuelle. Tester ensuite la fréquence des alertes sur d’autres périodes stables et sur des perturbations connues. Le choix reste local. Les articles cités ne donnent pas de valeur universelle pour ces indicateurs.
+
+| Option facultative | Condition qui déclenche la relecture |
+| --- | --- |
+| `--min-patients` | L’une des cohortes compte moins de patients distincts que le minimum demandé. |
+| `--max-intensity-w1` | La distance entre distributions d’intensité dépasse le maximum sur au moins un canal. |
+| `--max-contrast-w1` | La distance entre distributions de contraste dépasse le maximum sur au moins un canal. |
+
+L’égalité à la limite est admise. Avec une limite explicite, le rapport conserve les mesures et indique les paramètres dans `review.limits`. La liste `review.outside_limits` distingue par exemple un effectif de référence insuffisant (`reference.patients`) et un écart sur le canal vert (`green.intensity`). Si cette liste contient au moins un élément, la commande renvoie le code `3` après émission du rapport. Un effectif insuffisant appelle à réunir davantage de cas et ne suffit pas à conclure à une dérive. Des données illisibles ou des limites invalides produisent le code `2` sans rapport.
+
+Le calcul en virgule flottante peut placer une distance théoriquement égale à 3 juste au-dessus de 3. La comparaison accepte une différence relative d’au plus huit fois l’écart entre 1 et le flottant suivant, sans tolérance absolue. Cette marge numérique est un choix de l’atelier. Un maximum nul reste strict. Le rapport conserve la mesure calculée sans l’arrondir pour prendre la décision.
+
+Un décodeur peut reprendre une valeur de métadonnée ou un chemin dans ses avertissements. La commande interrompt la comparaison si elle reçoit un avertissement Python ou un avertissement des journaux `pydicom` ou `nibabel.global`. Elle renvoie le code `2` et un diagnostic générique. Examiner les fichiers sur le site avant de recommencer.
+
+## Limites et suite de la vérification
+
+Conserver le rapport sur le site. Même un agrégat peut être révélateur avec un très petit effectif. La commande laisse le profil destiné au catalogue et les décisions de diffusion inchangés.
+
+Une différence peut provenir de la population recrutée, de l’appareil, du cadrage ou du prétraitement. Des images très différentes peuvent aussi partager ces deux mesures. Elles ignorent notamment la disposition spatiale des pixels et les dépendances entre canaux. En cas d’écart, vérifier les effectifs et les réglages, répéter l’analyse par appareil et mesurer séparément les performances sur des cas annotés. Un rapport sans écart ne démontre ni l’absence de dérive ni le maintien des performances.

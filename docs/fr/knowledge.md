@@ -86,6 +86,18 @@ Lancez l’étape suivante uniquement si le code de sortie vaut `0`. Le code `3`
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
+**Comparer sur place les images de deux périodes**
+
+Depuis `imaging/`, comparez deux cohortes sans pseudonyme commun. Renseignez `image` et `patient` pour chaque cas. Utilisez la même modalité et la même échelle d’intensité.
+
+```sh
+uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json /site/current/manifest.json
+```
+
+Le rapport JSON local donne le même poids à chaque patient. Il compare l’intensité et le contraste par canal avant la normalisation du modèle. `change` donne la moyenne actuelle moins celle de référence. `wasserstein` peut révéler un écart même lorsque les moyennes sont égales. Gardez le rapport sur le site. Évaluez séparément les performances du modèle. [Méthode et exemple chiffré](../plans/derive-imagerie.fr.md)
+
+Pour automatiser la relecture, fixez `--min-patients` par cohorte, `--max-intensity-w1` ou `--max-contrast-w1` par canal. Chaque limite est facultative. Convenez des limites sur le site avant d’évaluer la période actuelle. La commande écrit le rapport et renvoie le code `3` si une limite n’est pas respectée. Les motifs figurent dans `review.outside_limits`. Le code `2` signale une erreur de données ou de commande. Le code `0` concerne les seuls contrôles demandés.
+
 ## Suivre les publications, récupérer les PDF et les indexer
 
 PDFium extrait d’abord le texte natif. Docling prend ensuite en charge les pages qui semblent numérisées ainsi que les tableaux cités dans les fiches d’étude. [Évaluation de l’extraction PDF](pdf-extraction.md)

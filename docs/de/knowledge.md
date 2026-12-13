@@ -86,6 +86,18 @@ Starten Sie den nächsten Schritt nur bei Rückgabecode `0`. Code `3` bedeutet, 
 
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
+**Bilder aus zwei Zeiträumen vor Ort vergleichen**
+
+Vergleichen Sie im Verzeichnis `imaging/` zwei Kohorten ohne gemeinsame Patientenpseudonyme. Geben Sie für jeden Fall `image` und `patient` an. Verwenden Sie dieselbe Aufnahmemodalität und Intensitätsskala.
+
+```sh
+uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json /site/current/manifest.json
+```
+
+Im lokalen JSON-Bericht zählt jede Person gleich viel. Der Bericht vergleicht Intensität und Kontrast je Kanal vor der Normalisierung für das Modell. `change` gibt den aktuellen Mittelwert abzüglich des Referenzmittelwerts an. `wasserstein` kann auch bei gleichen Mittelwerten Unterschiede aufzeigen. Bewahren Sie den Bericht vor Ort auf. Prüfen Sie die Modellleistung gesondert. [Methode und Rechenbeispiel auf Französisch](../plans/derive-imagerie.fr.md)
+
+Für die automatische Prüfung können Sie `--min-patients` je Kohorte sowie `--max-intensity-w1` oder `--max-contrast-w1` je Kanal angeben. Jeder Grenzwert ist optional. Legen Sie die Werte vor Ort fest, bevor Sie den aktuellen Zeitraum auswerten. Bei einer Grenzwertverletzung schreibt der Befehl den Bericht mit den Gründen unter `review.outside_limits` und endet mit Code `3`. Code `2` weist auf einen Eingabe- oder Aufruffehler hin. Code `0` bezieht sich nur auf die angeforderten Prüfungen.
+
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren
 
 PDFium indexiert zuerst den eingebetteten Text. Docling verarbeitet Seiten, bei denen ein Scan vermutet wird, und Tabellen, auf die geprüfte Studienkarten verweisen. [Vergleich der PDF-Extraktion](pdf-extraction.md)
