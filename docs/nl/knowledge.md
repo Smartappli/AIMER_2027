@@ -74,6 +74,16 @@ Gebruik `--compare-pixels /site/review/pixels.json --compare-orientations` als k
 
 Twee trainingsbeelden en één testbeeld van patiënt `A` leveren bijvoorbeeld één gedeeld pseudoniem op. Bij een leeg of ontbrekend pseudoniem kan de overlap voor dat geval niet worden beoordeeld. De vergelijking is hoofdlettergevoelig en negeert witruimte aan het begin en het einde. Verschillende pseudoniemen voor dezelfde persoon kunnen overlap verhullen. De controle vergelijkt de opgegeven gegevens. Het studieprotocol bepaalt de indeling en hoe de onafhankelijkheid van de cohorten wordt beoordeeld. CLAIM vraagt te beschrijven op welk niveau de partities gescheiden zijn. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
+**Een geautomatiseerde evaluatie onderbreken voor controle**
+
+Geef bij een validatie- of testmanifest `--fail-on-overlap` op om te stoppen bij een gedeeld patiëntpseudoniem of een overeenkomst die een ingeschakelde beeldvergelijking vindt. Gebruik `--require-pseudonyms` om te stoppen bij een ontbrekend of leeg pseudoniem. Beide opties werken ook afzonderlijk. Voer vanuit `imaging/` de volgende opdracht uit om pseudoniemen en exacte bestandskopieën te controleren.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --test-manifest /site/test/manifest.json --compare-files --fail-on-overlap --require-pseudonyms > input-profile.json
+```
+
+Ga alleen bij afsluitcode `0` door met de volgende stap. Code `3` betekent dat aan minstens één gevraagde voorwaarde niet is voldaan. Het JSON-profiel en het eventuele lokale pixelrapport blijven beschikbaar. De foutuitvoer vermeldt de betrokken deelverzamelingen en controles. Andere codes dan `0` en `3` wijzen op een fout. Een geslaagde controle garandeert geen scheiding op patiëntniveau.
+
 <a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Nieuwe publicaties volgen en pdf’s ophalen en indexeren

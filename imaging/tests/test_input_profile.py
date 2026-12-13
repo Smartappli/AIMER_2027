@@ -455,6 +455,101 @@ class InputProfileTests(unittest.TestCase):
         )
         self.assertEqual(json.loads(local.read_text())["orientation_overlaps"]["train_test"], 0)
 
+    def run_partition_check(self, *args, failures=()):
+        out, err = io.StringIO(), io.StringIO()
+        argv = [str(self.manifest), *map(str, args)]
+        with redirect_stdout(out), redirect_stderr(err):
+            if failures:
+                with self.assertRaises(SystemExit) as exc:
+                    input_profile.main(argv)
+                self.assertEqual(exc.exception.code, 3)
+            else:
+                input_profile.main(argv)
+                self.assertEqual(err.getvalue(), "")
+        for field in failures:
+            self.assertIn(field, err.getvalue())
+        self.assertNotRegex(err.getvalue(), r"[0-9]|[a-fA-F]{16}")
+        for secret in ("private", str(self.root), self.manifest.name):
+            self.assertNotIn(secret, out.getvalue() + err.getvalue())
+        return profile_summary.decode(out.getvalue()), err.getvalue()
+
+    def test_partition_gates_need_a_second_manifest(self):
+        for flag in ("--fail-on-overlap", "--require-pseudonyms"):
+            out = io.StringIO()
+            with self.subTest(flag=flag), redirect_stdout(out), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as exc:
+                    input_profile.main([str(self.manifest), flag])
+                self.assertEqual(exc.exception.code, 2)
+                self.assertEqual(out.getvalue(), "")
+
+    def test_declared_overlap_and_missing_pseudonyms_are_independent(self):
+        train = {"image": "private-case.png", "patient": "private A"}
+        self.inspect([train])
+        validation = self.root / "private-validation.json"
+        test = self.root / "private-test.json"
+        args = ("--validation-manifest", validation, "--test-manifest", test)
+        validation.write_text(json.dumps({"cases": [train | {"patient": " private B "}]}))
+        shared = train | {"patient": "private B"}
+        test.write_text(json.dumps({"cases": [shared]}))
+        original, _ = self.run_partition_check(*args, "--require-pseudonyms")
+        gated, err = self.run_partition_check(
+            *args, "--fail-on-overlap", failures=("overlaps", "validation_test")
+        )
+        self.assertEqual(gated, original)
+        self.assertNotIn("train_", err)
+        self.assertNotIn("file_overlaps", err)
+
+        test.write_text(json.dumps({"cases": [train | {"patient": "   "}]}))
+        original, _ = self.run_partition_check(*args, "--fail-on-overlap")
+        gated, err = self.run_partition_check(*args, "--require-pseudonyms", failures=("test",))
+        self.assertEqual(gated, original)
+        self.assertNotIn("overlaps", err)
+
+        self.inspect([{"image": "private-case.png"}])
+        test.write_text(json.dumps({"cases": [shared]}))
+        self.run_partition_check(
+            *args,
+            "--fail-on-overlap",
+            "--require-pseudonyms",
+            failures=("train", "validation_test"),
+        )
+
+    def test_image_overlap_gate_only_uses_enabled_checks_and_preserves_local_report(self):
+        data = np.arange(15, dtype=np.uint8).reshape(3, 5)
+        Image.fromarray(data).save(self.root / "private-case.png")
+        self.inspect([{"image": "private-case.png", "patient": "private A"}])
+        test = self.root / "private-test.json"
+        case = {"image": "private-copy.png", "patient": "private B"}
+        test.write_text(json.dumps({"cases": [case]}))
+        target = self.root / case["image"]
+        target.write_bytes((self.root / "private-case.png").read_bytes())
+        args = ("--test-manifest", test, "--fail-on-overlap", "--require-pseudonyms")
+        original, _ = self.run_partition_check(*args)
+        profile, _ = self.run_partition_check(
+            *args, "--compare-files", failures=("file_overlaps", "train_test")
+        )
+        self.assertEqual(profile["file_overlaps"], {"train_test": 1})
+        for turned in (False, True):
+            with self.subTest(turned=turned):
+                local = self.root / f"private-report-{turned}.json"
+                if turned:
+                    Image.fromarray(np.rot90(data)).save(target)
+                    self.run_partition_check(*args, "--compare-files")
+                field = "orientation_overlaps" if turned else "pixel_overlaps"
+                profile, err = self.run_partition_check(
+                    *args,
+                    "--compare-pixels",
+                    local,
+                    *(["--compare-orientations"] if turned else []),
+                    failures=(field, "train_test"),
+                )
+                self.assertEqual(profile, original)
+                report = json.loads(local.read_text())
+                self.assertEqual(report[field], {"train_test": 1})
+                if turned:
+                    self.assertEqual(report["pixel_overlaps"], {"train_test": 0})
+                    self.assertNotIn("pixel_overlaps", err)
+
     def test_optional_partition_and_missing_pseudonyms(self):
         self.inspect([{"image": "private-case.png", "patient": "local A"}])
         other = self.root / "other.json"
