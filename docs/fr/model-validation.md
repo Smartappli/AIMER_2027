@@ -8,6 +8,8 @@ Après connexion, ouvrez **Workshop de démonstration** dans l’en-tête de l�
 
 Dans le premier exercice, choisissez 50 % et actualisez les détections. Repérez les symboles encadrés. Ouvrez **Comparer la précision et le rappel**, puis refaites l’essai à 60 %. Quelle détection disparaît ? La précision indique la part des détections correctes parmi toutes les détections. Le rappel indique la part des objets détectés parmi tous les objets annotés.
 
+Dans les deux exercices suivants, prenez une décision, puis vérifiez le calcul. Comparez la variation de chaque hôpital à la moyenne qui donne le même poids aux trois sites. Un établissement franchit-il la limite ? Pour le comptage, vérifiez le protocole avant de diviser l’erreur absolue totale par le nombre d’images. Dans cet exercice, un résultat issu d’un protocole différent ne permet pas de conclure à une amélioration par rapport à A.
+
 Dans l’atelier d’imagerie, **Historique de validation** donne au propriétaire accès aux examens de ses modèles, aux motifs de quarantaine et aux fiches JSON-LD. Une modification du profil, de l’hôpital, de l’appareil ou de l’empreinte de la politique ouvre une nouvelle série de comparaisons. En parallèle, la CI mesure les résultats et la durée du benchmark de comptage sur un jeu synthétique, un point de contrôle et un protocole dont les versions sont fixées. [Référence de comptage](benchmark.md).
 
 Chaque mesure renvoie à la fiche JSON-LD de son exécution. **Candidat moins référence** compare deux valeurs du même examen. **Candidat moins candidat précédent** renvoie à l’exécution précédente disposant d’une valeur du candidat dans la même série. L’ordre suit la date de création du traitement, puis son identifiant lorsque les dates coïncident. Une mesure manquante apparaît comme indisponible. Une empreinte de politique absente ou invalide exclut la mesure des comparaisons historiques. Les écarts sont exprimés dans l’unité de la métrique. Par exemple, un Dice qui passe de 0,80 à 0,85 augmente de 0,05.
@@ -141,5 +143,7 @@ Depuis `imaging/`, créez un fichier `pairs.json` avec une entrée par image ou 
 ```sh
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
+
+La version 2 du rapport conserve les scores antérieurs. Sur les références positives, `positive_case_transitions.counts` compte les cas par ligne du modèle initial et colonne du candidat. `empty` désigne une prédiction vide, `disjoint` une région entièrement hors de la référence et `overlap` au moins un pixel commun. `no_overlap_fraction_on_positive_cases` regroupe les deux premiers états, calcule une fraction par patient puis la moyenne entre patients. Une baisse est favorable pour cette mesure. Un seul pixel commun ne suffit pas à valider le masque. [Exemple chiffré](../plans/decisions-atelier.fr.md)
 
 Chaque patient pèse autant dans son groupe. Un écart positif de Dice en présence d’une cible favorise le candidat. Un écart positif de la proportion de cas négatifs avec au moins un pixel prédit favorise le modèle initial. Une estimation indisponible vaut `null`. L’intervalle exploratoire obtenu par bootstrap apparié peut être peu fiable sur un petit échantillon. Gardez le rapport sur le site. Cette analyse ne change pas les décisions de diffusion. [Méthode et limites](../plans/validation-scientifique.fr.md)

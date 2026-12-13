@@ -20,15 +20,13 @@ from .mask_metrics import (
     resampled_means,
 )
 
+STATES = ("empty", "disjoint", "overlap")
 
-def case_scores(image, reference, baseline, candidate):
-    """Compute one score per case across all native tiles and planes."""
-    truth, predicted, intersections = overlap_counts(image, reference, baseline, candidate)
-    if not truth:
-        return "negative", [int(area > 0) for area in predicted]
-    return "positive", [
-        2 * hit / (truth + area) for hit, area in zip(intersections, predicted, strict=True)
-    ]
+
+def prediction_state(area, intersection):
+    if not area:
+        return "empty"
+    return "overlap" if intersection else "disjoint"
 
 
 def paired_interval(differences):
@@ -62,6 +60,8 @@ def compare(manifest):
     root = manifest.parent.resolve()
     cases = read_cases(manifest)
     groups = {"positive": defaultdict(list), "negative": defaultdict(list)}
+    no_overlap = defaultdict(list)
+    transitions = {a: dict.fromkeys(STATES, 0) for a in STATES}
     seen = set()
     for case in cases:
         patient, path = checked_image(root, case, seen)
@@ -71,11 +71,20 @@ def compare(manifest):
             if any(paths[0].samefile(prediction) for prediction in paths[1:]):
                 raise ValueError("Do not reuse the reference mask as a prediction")
             masks = [stack.enter_context(open_image(file, mask=True)) for file in paths]
-            stratum, scores = case_scores(image, *masks)
-        groups[stratum][patient].append(scores)
+            truth, areas, intersections = overlap_counts(image, *masks)
+        if not truth:
+            groups["negative"][patient].append([int(area > 0) for area in areas])
+            continue
+
+        # Classify the complete case once, after accumulating every tile and plane.
+        predictions = list(zip(areas, intersections, strict=True))
+        before, after = (prediction_state(area, hit) for area, hit in predictions)
+        transitions[before][after] += 1
+        no_overlap[patient].append([int(hit == 0) for hit in intersections])
+        groups["positive"][patient].append([2 * hit / (truth + area) for area, hit in predictions])
 
     return {
-        "version": 1,
+        "version": 2,
         "cases": len(cases),
         "patients": len(groups["positive"].keys() | groups["negative"].keys()),
         "aggregation": "mean_of_patient_means",
@@ -87,6 +96,13 @@ def compare(manifest):
             "numpy": np.__version__,
         },
         "dice_on_positive_cases": summarize(groups["positive"]),
+        "no_overlap_fraction_on_positive_cases": summarize(no_overlap),
+        "positive_case_transitions": {
+            "unit": "case",
+            "rows": "baseline",
+            "columns": "candidate",
+            "counts": transitions,
+        },
         "false_positive_fraction_on_negative_cases": summarize(groups["negative"]),
     }
 

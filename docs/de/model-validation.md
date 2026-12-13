@@ -8,6 +8,8 @@
 
 Wählen Sie in der ersten Übung 50 % und aktualisieren Sie die Erkennungen. Welche Symbole sind umrahmt? Öffnen Sie **Präzision und Sensitivität vergleichen** und wiederholen Sie den Versuch mit 60 %. Welcher Treffer entfällt? Die Präzision gibt an, welcher Anteil der Treffer korrekt ist. Die Sensitivität zeigt, welcher Anteil der markierten Objekte erkannt wurde.
 
+Treffen Sie in den beiden nächsten Übungen eine Entscheidung und prüfen Sie dann die Rechnung. Vergleichen Sie die Änderung je Krankenhaus mit dem gleich gewichteten Mittelwert. Überschreitet ein Standort den Grenzwert? Prüfen Sie beim Zählen zuerst das Protokoll und teilen Sie dann die Summe der absoluten Fehler durch die Bildanzahl. Ein anderes Protokoll erlaubt in dieser Übung keinen Schluss auf eine Verbesserung gegenüber A.
+
 Im Workshop für Bildgebung finden Eigentümer unter **Validierungshistorie** die Bewertungen ihrer Modelle, Gründe für eine Quarantäne und JSON-LD-Modellkarten. Ändert sich Modellprofil, Klinik, Gerät oder Prüfrichtlinie, beginnt eine neue Vergleichsreihe. Der Zählbenchmark prüft in der CI einen festgelegten synthetischen Datensatz, Checkpoint und Ablauf und speichert Kennzahlen und Laufzeiten im Zeitverlauf. [Benchmark zur Objektzählung](benchmark.md)
 
 Jede Messung verweist auf die JSON-LD-Karte des Laufs. **Kandidat minus Referenz** vergleicht zwei Messwerte derselben Prüfung. **Kandidat minus vorheriger Kandidat** verweist auf den vorangegangenen Lauf mit einem Kandidatenwert in derselben Reihe. Maßgeblich ist der Erstellungszeitpunkt des Auftrags. Bei gleichem Zeitpunkt entscheidet die Auftragskennung. Fehlende Messwerte erscheinen als nicht verfügbar. Bei fehlendem oder ungültigem Hash der Prüfrichtlinie wird ein Messwert aus dem zeitlichen Vergleich ausgeschlossen. Differenzen haben die ursprüngliche Maßeinheit. Ein Anstieg des Dice-Werts von 0,80 auf 0,85 beträgt beispielsweise 0,05.
@@ -137,5 +139,7 @@ Legen Sie unter `imaging/` eine Datei `pairs.json` mit einem Eintrag pro zurück
 ```sh
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
+
+Version 2 des Berichts behält die bisherigen Kennzahlen bei. Bei positiven Referenzen zählt `positive_case_transitions.counts` die Fälle nach Zeile des Ausgangsmodells und Spalte des Kandidaten. `empty` steht für eine leere Vorhersage, `disjoint` für eine Region vollständig außerhalb der Referenz und `overlap` für mindestens ein gemeinsames Pixel. `no_overlap_fraction_on_positive_cases` fasst die ersten beiden Zustände zusammen und mittelt die Anteile pro Patient. Ein niedrigerer Wert ist hier günstiger. Ein gemeinsames Pixel belegt keine ausreichende Maskenqualität. [Rechenbeispiel (Französisch)](../plans/decisions-atelier.fr.md)
 
 Jede Person hat innerhalb einer Gruppe das gleiche Gewicht. Ein positiver Dice-Unterschied bei vorhandener Zielstruktur spricht für den Kandidaten. Steigt bei leeren Referenzmasken der Anteil der Fälle mit vorhergesagtem Vordergrund, schneidet das Ausgangsmodell besser ab. Fehlende Schätzungen erscheinen als `null`. Bei kleinen Stichproben kann das explorative gepaarte Bootstrap-Intervall unzuverlässig sein. Bewahren Sie den Bericht vor Ort auf. Die Freigabeentscheidung bleibt unverändert. [Methode und Grenzen (Französisch)](../plans/validation-scientifique.fr.md)

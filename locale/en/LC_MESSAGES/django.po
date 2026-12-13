@@ -623,8 +623,8 @@ msgstr "Release model"
 msgid "Quarantine model"
 msgstr "Quarantine model"
 
-msgid "Review Gamma separately. A pooled average can hide a local regression."
-msgstr "Review Gamma separately. A pooled average can hide a local regression."
+msgid "Check each hospital separately. An average can hide a local decline."
+msgstr "Check each hospital separately. An average can hide a local decline."
 
 msgid "Compare benchmark runs"
 msgstr "Compare benchmark runs"
@@ -1944,3 +1944,36 @@ msgstr "The marked regions overlap in part."
 
 msgid "The two masks mark exactly the same pixels."
 msgstr "The two masks mark exactly the same pixels."
+
+msgid "Comparison unavailable"
+msgstr "Comparison unavailable"
+
+msgid "Different protocol"
+msgstr "Different protocol"
+
+msgid "Lower error than A"
+msgstr "Lower error than A"
+
+msgid "No improvement over A"
+msgstr "No improvement over A"
+
+msgid "No demonstrated improvement"
+msgstr "No demonstrated improvement"
+
+msgid "Change in Dice by hospital (percentage points)"
+msgstr "Change in Dice by hospital (percentage points)"
+
+msgid "Loss exceeds five points"
+msgstr "Loss exceeds five points"
+
+msgid "Mean change with equal weight per hospital"
+msgstr "Mean change with equal weight per hospital"
+
+msgid "In this exercise, a loss of more than five points at any one hospital triggers quarantine."
+msgstr "In this exercise, a loss of more than five points at any one hospital triggers quarantine."
+
+msgid "Every hospital meets the rule for release in this exercise."
+msgstr "Every hospital meets the rule for release in this exercise."
+
+msgid "Mean absolute counting error per image"
+msgstr "Mean absolute counting error per image"

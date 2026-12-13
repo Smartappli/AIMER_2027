@@ -6,6 +6,8 @@
 
 Un essai distinct mesure la capacité de PDFium et de Docling à retrouver les résultats publiés, aussi bien dans les PDF natifs que dans les pages numérisées. [Évaluation de l’extraction PDF](pdf-extraction.md)
 
+Pour vérifier une synthèse, figez les réponses et faites-les coter séparément par deux lecteurs. La [relecture locale des citations](../plans/decisions-atelier.fr.md) distingue le soutien apporté à une affirmation de l’utilité de chaque passage cité. Les avis manquants, les affirmations sans citation et les questions sans réponse restent visibles. Gardez les grilles sur le site.
+
 Les benchmarks s’exécutent hors ligne sur CPU, avec des images synthétiques et les versions de bibliothèques du projet. La classification attribue une classe à l’image entière. La segmentation délimite le premier plan pixel par pixel. Le comptage vérifie le nombre d’objets détectés. La localisation mesure l’écart entre les cadres prédits et les annotations. L’essai de classification se lance en ligne de commande ou dans la CI. Les modèles de classification sont consultables dans le catalogue scientifique du portail. [De l’image au résultat](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>

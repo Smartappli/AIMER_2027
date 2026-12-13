@@ -63,11 +63,63 @@ class PairedMaskTests(unittest.TestCase):
         self.cases.reverse()
         self.assertEqual(self.report(), report)
 
+    def test_all_nine_transitions_are_counted_once_and_exclude_negative_references(self):
+        hit, empty, elsewhere = [1, 0], [0, 0], [0, 1]
+        for a in (empty, elsewhere, hit):
+            for b in (empty, elsewhere, hit):
+                self.add("private A", hit, a, b)
+        self.add("private B", empty, hit, elsewhere)
+        report = self.report()
+        self.assertEqual(report["version"], 2)
+        table = report["positive_case_transitions"]
+        self.assertEqual(
+            (table["unit"], table["rows"], table["columns"]), ("case", "baseline", "candidate")
+        )
+        states = ("empty", "disjoint", "overlap")
+        self.assertEqual(table["counts"], {a: dict.fromkeys(states, 1) for a in states})
+        loss = report["no_overlap_fraction_on_positive_cases"]
+        self.assertEqual((loss["patients"], loss["cases"]), (1, 9))
+        self.assertEqual(loss["candidate"], 2 / 3)
+        self.assertEqual(loss["interval_unavailable"], "fewer_than_two_patients")
+
+    def test_same_zero_dice_can_hide_a_change_from_empty_to_disjoint(self):
+        hit, empty, elsewhere = [1, 0], [0, 0], [0, 1]
+        self.add("private A", hit, empty, elsewhere)
+        report = self.report()
+        self.assertEqual(report["dice_on_positive_cases"]["candidate_minus_baseline"], 0)
+        counts = report["positive_case_transitions"]["counts"]
+        self.assertEqual(counts["empty"]["disjoint"], 1)
+        self.assertEqual(counts["disjoint"]["empty"], 0)
+        self.assertEqual(report["no_overlap_fraction_on_positive_cases"]["candidate"], 1)
+
+    def test_no_overlap_uses_patient_weights_and_keeps_model_pairing(self):
+        hit, empty, elsewhere = [1, 0], [0, 0], [0, 1]
+        self.add("private A", hit, hit, elsewhere)
+        self.add("private A", hit, hit, [1, 1])
+        self.add("private B", hit, empty, hit)
+        report = self.report()
+        counts = report["positive_case_transitions"]["counts"]
+        self.assertEqual(counts["overlap"]["disjoint"], 1)
+        self.assertEqual(counts["overlap"]["overlap"], 1)
+        self.assertEqual(counts["empty"]["overlap"], 1)
+        loss = report["no_overlap_fraction_on_positive_cases"]
+        self.assertEqual((loss["patients"], loss["cases"]), (2, 3))
+        self.assertEqual((loss["baseline"], loss["candidate"]), (0.5, 0.25))
+        self.assertEqual(loss["candidate_minus_baseline"], -0.25)
+        self.assertEqual(loss["difference_ci95"], [-1.0, 0.5])
+
     def test_no_invented_scores_or_intervals(self):
         self.add("private A", [0, 0], [0, 0], [0, 0])
         report = self.report()
         pos = report["dice_on_positive_cases"]
         self.assertEqual((pos["patients"], pos["cases"]), (0, 0))
+        self.assertEqual(report["no_overlap_fraction_on_positive_cases"], pos)
+        self.assertEqual(
+            sum(
+                sum(row.values()) for row in report["positive_case_transitions"]["counts"].values()
+            ),
+            0,
+        )
         for key in ("baseline", "candidate", "candidate_minus_baseline", "difference_ci95"):
             self.assertIsNone(pos[key])
         neg = report["false_positive_fraction_on_negative_cases"]
@@ -117,7 +169,9 @@ class PairedMaskTests(unittest.TestCase):
             data = half if name == "baseline" else volume
             nib.save(nib.Nifti1Image(data, np.eye(4)), self.root / row[name])
         self.cases.append(row)
-        pos = self.report()["dice_on_positive_cases"]
+        report = self.report()
+        pos = report["dice_on_positive_cases"]
+        self.assertEqual(report["positive_case_transitions"]["counts"]["overlap"]["overlap"], 1)
         self.assertEqual(pos["cases"], 1)
         self.assertAlmostEqual(pos["baseline"], 2 / 3)
         self.assertEqual(pos["candidate"], 1)

@@ -8,6 +8,8 @@ Open vanuit de kopbalk van uw instelling de **Oefenworkshop**. Elk lid kan de de
 
 Kies in de eerste oefening 50% en werk de detecties bij. Bekijk welke symbolen een kader hebben. Open **Precisie en sensitiviteit vergelijken** en herhaal de oefening met 60%. Welke detectie verdwijnt? De precisie geeft aan welk deel van de detecties juist is. De sensitiviteit geeft aan welk deel van de geannoteerde objecten is gedetecteerd.
 
+Maak in de volgende twee oefeningen eerst een keuze en controleer daarna de berekening. Vergelijk de verandering per ziekenhuis met het gemiddelde waarin elk ziekenhuis even zwaar meetelt. Overschrijdt een van de ziekenhuizen de grens? Controleer voor de telling eerst het protocol en deel dan de totale absolute fout door het aantal beelden. Met een ander protocol kunt u in deze oefening geen verbetering ten opzichte van A aantonen.
+
 Onder **Validatiegeschiedenis** ziet de modeleigenaar de beoordelingen, quarantaineredenen en JSON-LD-kaarten. Bij een ander modelprofiel, ziekenhuis, apparaat of andere beleidshash begint een nieuwe vergelijkingsreeks. In CI meet een afzonderlijke telbenchmark de prestaties op een vaste synthetische dataset, met een vast checkpoint en protocol. De historische meetwaarden en doorlooptijden blijven bewaard. [Telbenchmark](benchmark.md)
 
 Elke meting verwijst naar de JSON-LD-kaart van de run. **Kandidaat min referentie** vergelijkt twee meetwaarden uit dezelfde beoordeling. **Kandidaat min vorige kandidaat** verwijst naar de voorafgaande run met een kandidaatwaarde in dezelfde reeks. De aanmaaktijd van de taak bepaalt de volgorde. Bij gelijke tijdstippen bepaalt de taak-ID de volgorde. Een ontbrekende meting verschijnt als niet beschikbaar. Een ontbrekende of ongeldige beleidshash sluit een meting uit van historische vergelijkingen. Verschillen staan in de oorspronkelijke eenheid. Een stijging van de Dice-score van 0,80 naar 0,85 bedraagt bijvoorbeeld 0,05.
@@ -137,5 +139,7 @@ Maak in `imaging/` het bestand `pairs.json` met één rij per apart gehouden bee
 ```sh
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
+
+Versie 2 van het verslag behoudt de eerdere scores. Bij positieve referenties telt `positive_case_transitions.counts` de gevallen per rij van het oorspronkelijke model en per kolom van de kandidaat. `empty` betekent een lege voorspelling, `disjoint` een gebied volledig buiten de referentie en `overlap` minstens één gedeelde pixel. `no_overlap_fraction_on_positive_cases` combineert de eerste twee uitkomsten en neemt het gemiddelde van de fracties per patiënt. Een lagere waarde is hier gunstiger. Eén gedeelde pixel bewijst niet dat het masker voldoet. [Rekenvoorbeeld (Frans)](../plans/decisions-atelier.fr.md)
 
 Elke patiënt telt binnen elke groep even zwaar mee. Een positief verschil in Dice bij aanwezige doelstructuren is gunstig voor het kandidaatmodel. Als het aandeel gevallen met een leeg referentiemasker en toch een voorspelling toeneemt, scoort het oorspronkelijke model beter. Ontbrekende schattingen krijgen de waarde `null`. Bij kleine steekproeven kan het verkennende gepaarde bootstrapinterval onbetrouwbaar zijn. Bewaar het verslag lokaal. De analyse verandert de vrijgavebeslissing niet. [Methode en beperkingen (Frans)](../plans/validation-scientifique.fr.md)

@@ -4,6 +4,8 @@
 
 Use the imaging benchmarks to check whether a code change alters predictions on known images. For the separate evaluation of text and table extraction from research papers, see the [PDFium and Docling comparison](pdf-extraction.md).
 
+To review the evidence behind a synthesis, freeze the answers and ask two readers to rate them independently. The [local citation review](plans/decisions-atelier.fr.md) separates support for a statement from the usefulness of each cited passage. Missing ratings, uncited statements and questions without answers remain visible. Keep the forms on site.
+
 The imaging benchmarks run offline on CPU with the locked dependencies. Each checks a different aspect of a prediction. Classification assigns one label to an image. Segmentation identifies the foreground pixels. Counting measures how many objects the detector finds. Localization measures how closely their boxes match the annotations. Whole-image classification runs from the command line and in CI. The portal lists classification models in the scientific catalogue. [Workshop architecture](architecture.md#from-an-image-to-a-result)
 
 ## Segmentation and classification

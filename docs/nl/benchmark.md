@@ -6,6 +6,8 @@
 
 De PDF-benchmark meet hoe goed de artikelbibliotheek gepubliceerde meetwaarden terugvindt in digitale en gescande pagina’s. [Vergelijking van PDFium en Docling](pdf-extraction.md)
 
+Leg de antwoorden vast en laat twee lezers ze onafhankelijk beoordelen. De [lokale controle van bronverwijzingen](../plans/decisions-atelier.fr.md) maakt onderscheid tussen de onderbouwing van een uitspraak en de bijdrage van elke aangehaalde passage. Ontbrekende beoordelingen, uitspraken zonder bron en onbeantwoorde vragen blijven zichtbaar. Bewaar de formulieren lokaal.
+
 De benchmarks draaien offline op de CPU met synthetische beelden en de vastgelegde bibliotheekversies. Bij classificatie krijgt het hele beeld één klasse. Bij segmentatie voorspelt het model welke pixels tot de voorgrond behoren. De telproef controleert hoeveel objecten de detector vindt. De lokalisatieproef meet hoe nauwkeurig de voorspelde kaders overeenkomen met de annotaties. U kunt de classificatieproef vanaf de opdrachtregel uitvoeren. De proef draait ook in CI. In het portaal staan de classificatiemodellen in de wetenschappelijke catalogus. [Van beeld tot resultaat](architecture.md#from-an-image-to-a-result)
 
 <a id="segmentation-and-classification"></a>

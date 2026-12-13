@@ -623,8 +623,8 @@ msgstr "Model vrijgeven"
 msgid "Quarantine model"
 msgstr "Model in quarantaine plaatsen"
 
-msgid "Review Gamma separately. A pooled average can hide a local regression."
-msgstr "Bekijk Gamma afzonderlijk. Een gemiddelde kan een lokale achteruitgang verbergen."
+msgid "Check each hospital separately. An average can hide a local decline."
+msgstr "Bekijk elk ziekenhuis afzonderlijk. Een gemiddelde kan een lokale daling verbergen."
 
 msgid "Compare benchmark runs"
 msgstr "Benchmarkmetingen vergelijken"
@@ -1944,3 +1944,36 @@ msgstr "De gemarkeerde gebieden overlappen elkaar gedeeltelijk."
 
 msgid "The two masks mark exactly the same pixels."
 msgstr "De twee maskers markeren precies dezelfde pixels."
+
+msgid "Comparison unavailable"
+msgstr "Vergelijking niet mogelijk"
+
+msgid "Different protocol"
+msgstr "Ander protocol"
+
+msgid "Lower error than A"
+msgstr "Kleinere fout dan bij A"
+
+msgid "No improvement over A"
+msgstr "Geen verbetering ten opzichte van A"
+
+msgid "No demonstrated improvement"
+msgstr "Geen verbetering aangetoond"
+
+msgid "Change in Dice by hospital (percentage points)"
+msgstr "Verandering in de Dice-score per ziekenhuis (procentpunten)"
+
+msgid "Loss exceeds five points"
+msgstr "Daling van meer dan vijf punten"
+
+msgid "Mean change with equal weight per hospital"
+msgstr "Gemiddelde verandering als elk ziekenhuis even zwaar meetelt"
+
+msgid "In this exercise, a loss of more than five points at any one hospital triggers quarantine."
+msgstr "In deze oefening volstaat een daling van meer dan vijf punten in één ziekenhuis om het model in quarantaine te plaatsen."
+
+msgid "Every hospital meets the rule for release in this exercise."
+msgstr "Elk ziekenhuis voldoet aan de voorwaarde voor vrijgave in deze oefening."
+
+msgid "Mean absolute counting error per image"
+msgstr "Gemiddelde absolute telfout per afbeelding"
