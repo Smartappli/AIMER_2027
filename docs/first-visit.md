@@ -35,10 +35,18 @@ A **model** learns from examples. An **annotation** records a reference answer, 
 
 Try “I want to count touching cells in 2D microscopy images. My annotations are boxes. Which models have been evaluated on similar images?” Open a cited study. Check what it counted, who annotated its images and whether another institution tested the model. An empty evidence field means that information still needs checking. The optional presenter can read the response aloud.
 
+## Pick a challenge
+
+**Can you get back to a perfect match?** In [Annotate an image](image-annotation.md), choose **Try a sample**. Paint one disc and export the mask as a PNG. Under **Compare two masks**, select that PNG. Dice starts at 1. Add one brushstroke on another disc and recalculate. The score drops. What happens if you undo that stroke and recalculate?
+
+**What does 0.512 mean?** Search for `unet` in the [segmentation catalogue](knowledge.md#compare-results-from-the-same-study). Find U-Net in the CVC-ColonDB results. The mean Dice is 0.512. Which heading explains the other score, 0.444? Check [Table 2 of the paper](https://arxiv.org/pdf/2006.11392v4#page=7).
+
+**Is the training set ready?** In the catalogue, download and attach the [fictional profile](knowledge.md#profile-the-input-data-on-site). Select **Segmentation**, then **Check profile without searching**. Only one of two training images has a mask. What else can’t you check without the validation patient’s pseudonym?
+
+**Who can invite a colleague?** Switch from **Hospital** to **University** in the [illustrated tour](index.html). Camille manages invitations at Horizon. What can she still explore as a member at Valmont?
+
 ## Where to go next
 
 - **Researcher or analyst** — [prepare an image and a mask](workshop.md), [interpret model evidence](knowledge.md), or [compare results over time](benchmark.md).
 - **Workspace owner** — [manage the team and job queue](workshop.md), then [plan a study with another hospital](federation.md).
 - **Hospital IT team** — [install the service](hospital-installation.md), [inspect the service map](architecture.md) and [configure encrypted aggregation](secure-aggregation.md).
-
-[Annotate a sample and segment a region](image-annotation.md).

@@ -4,6 +4,8 @@
 
 **Vous découvrez l’atelier ?** La [première visite](first-visit.md) explique ce qu’est un masque et comment interpréter un comptage. La [visite en images](index.html) montre ce que voient le propriétaire et les membres d’un espace.
 
+[Huit énigmes sur des images fictives](drift-lab.md). Deux caméras évoluent en sens opposé. Le score du site ne bouge pas. Saurez-vous repérer celle à vérifier ?
+
 ## Travailler avec les images et les modèles
 
 - [Audit WCAG 2.2 du portail](../plans/audit-wcag-22.fr.md). Retrouvez les écarts reproduits, les corrections et les conditions de vérification.

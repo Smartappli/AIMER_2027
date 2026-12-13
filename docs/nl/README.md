@@ -4,6 +4,8 @@
 
 **Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
+[Acht raadsels met kunstmatige beelden](drift-lab.md). Twee camera’s veranderen in tegengestelde richting. De score van de locatie blijft gelijk. Welke camera controleert u?
+
 ## Met beelden en modellen werken
 
 - [Een masker tekenen, een gebied segmenteren en objecten tellen](image-annotation.md). Oefen eerst op drie kunstmatige schijven.

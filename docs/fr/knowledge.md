@@ -84,8 +84,6 @@ uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --
 
 Lancez l’étape suivante uniquement si le code de sortie vaut `0`. Le code `3` indique qu’au moins une condition demandée a échoué. Le profil JSON et le rapport local de pixels éventuel sont conservés. La sortie d’erreur indique les partitions et les contrôles concernés. Tout autre code non nul signale une erreur. La réussite du contrôle ne garantit pas l’indépendance des patients.
 
-<a id="watch-retrieve-and-index-research-pdfs"></a>
-
 **Comparer sur place les images de deux périodes**
 
 Depuis `imaging/`, comparez deux cohortes sans pseudonyme commun. Renseignez `image` et `patient` pour chaque cas. Utilisez la même modalité et la même échelle d’intensité.
@@ -97,6 +95,14 @@ uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json 
 Le rapport JSON local donne le même poids à chaque patient. Il compare l’intensité et le contraste par canal avant la normalisation du modèle. `change` donne la moyenne actuelle moins celle de référence. `wasserstein` peut révéler un écart même lorsque les moyennes sont égales. Gardez le rapport sur le site. Évaluez séparément les performances du modèle. [Méthode et exemple chiffré](../plans/derive-imagerie.fr.md)
 
 Pour automatiser la relecture, fixez `--min-patients` par cohorte, `--max-intensity-w1` ou `--max-contrast-w1` par canal. Chaque limite est facultative. Convenez des limites sur le site avant d’évaluer la période actuelle. La commande écrit le rapport et renvoie le code `3` si une limite n’est pas respectée. Les motifs figurent dans `review.outside_limits`. Le code `2` signale une erreur de données ou de commande. Le code `0` concerne les seuls contrôles demandés.
+
+Ajoutez `--by-site-device` pour comparer chaque site et chaque appareil de ce site. Indiquez dans chaque cas deux alias stables, `site` et `device`, par exemple `nord` et `scope1`. Ces alias figurent dans le rapport local. Évitez les noms et les numéros de série. Un appareil à `null` indique le bilan du site. Les groupes absents d’une période ou de formats incompatibles restent visibles. Si vous avez fixé des limites, ces groupes déclenchent une relecture même si la moyenne du site reste stable.
+
+Pour évaluer la segmentation binaire dans les mêmes groupes, ajoutez `--with-segmentation` à `--by-site-device`. Déclarez les mêmes empreintes `checkpoint_sha256` et `protocol_sha256` à la racine des deux manifestes. Chaque cas doit désigner deux fichiers, `mask` et `prediction`. La commande compare les empreintes déclarées. Elle suit le Dice des cas positifs, la fraction de positifs sans recouvrement et la fraction de négatifs avec fausse alerte. Fixez `--max-dice-drop`, `--max-no-overlap-rise` ou `--max-fp-rise` en valeur absolue entre 0 et 1. Une variation non calculable vaut `null` et demande une relecture si sa limite est active. `--min-patients` vérifie aussi chaque classe de référence séparément.
+
+[Huit énigmes sur des images fictives](drift-lab.md). Deux caméras évoluent en sens opposé. Le score du site ne bouge pas. Saurez-vous repérer celle à vérifier ?
+
+<a id="watch-retrieve-and-index-research-pdfs"></a>
 
 ## Suivre les publications, récupérer les PDF et les indexer
 

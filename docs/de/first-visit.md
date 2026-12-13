@@ -35,10 +35,18 @@ Ein **Modell** ist ein Programm, das anhand von Beispielen trainiert wurde. Eine
 
 Fragen Sie beispielsweise „Ich möchte sich berührende Zellen auf zweidimensionalen Mikroskopbildern zählen. Meine Annotationen sind Rahmen. Welche Modelle wurden an vergleichbaren Bildern geprüft?“ Öffnen Sie eine zitierte Studie. Prüfen Sie, was gezählt wurde, wer die Bilder markiert hat und ob eine andere Einrichtung das Modell getestet hat. Ein leeres Feld in der Studienkarte zeigt offenen Prüfbedarf. Auf Wunsch liest eine virtuelle Figur die Antwort vor.
 
+## Welche Aufgabe reizt Sie?
+
+**Erreichen Sie wieder einen Dice-Wert von 1?** Wählen Sie unter [Ein Bild annotieren](image-annotation.md) **Beispiel ausprobieren**. Malen Sie eine Scheibe aus und exportieren Sie die Maske als PNG. Wählen Sie diese Datei unter **Zwei Masken vergleichen**. Der Dice-Wert beträgt 1. Setzen Sie einen Pinselstrich auf eine andere Scheibe und berechnen Sie den Wert neu. Er sinkt. Was passiert, wenn Sie den Strich rückgängig machen und erneut rechnen?
+
+**Wofür steht 0,512?** Suchen Sie im [Segmentierungskatalog](knowledge.md#ergebnisse-derselben-studie-vergleichen) nach `unet`. Auf CVC-ColonDB erreicht U-Net einen mittleren Dice-Wert von 0,512. Welche Spaltenüberschrift erklärt den zweiten Wert von 0,444? Prüfen Sie Ihre Antwort in [Tabelle 2 des Artikels](https://arxiv.org/pdf/2006.11392v4#page=7).
+
+**Kann das Training beginnen?** Laden Sie im Katalog das [fiktive Eingabeprofil](knowledge.md#profile-the-input-data-on-site) herunter und fügen Sie es an. Wählen Sie **Segmentierung**, dann **Profil ohne Suche prüfen**. Nur eines der beiden Trainingsbilder hat eine Maske. Welche Prüfung verhindert das fehlende Pseudonym im Validierungsfall?
+
+**Wer darf jemanden einladen?** Wechseln Sie im [Rundgang](index.html) von **Krankenhaus** zu **Universität**. Bei Horizon verwaltet Camille die Einladungen. Was kann sie als Mitglied bei Valmont noch einsehen?
+
 ## Nächste Schritte
 
 - **Forschung oder Analyse** — [Bild und Maske vorbereiten](workshop.md), [Studienbelege lesen](knowledge.md) oder [Ergebnisse im Zeitverlauf vergleichen](benchmark.md).
 - **Verantwortliche für den Arbeitsbereich** — [Team und Warteschlange verwalten](workshop.md) und [eine Studie mit einem anderen Krankenhaus planen](federation.md).
 - **Krankenhaus-IT** — [Dienst installieren](hospital-installation.md), [Architektur einsehen](architecture.md) und [verschlüsselte Aggregation einrichten](secure-aggregation.md).
-
-[Ein Beispiel annotieren und einen Bereich segmentieren](image-annotation.md).

@@ -4,6 +4,8 @@
 
 If this is your first visit, try counting three objects in a synthetic image. The exercise introduces masks, missed detections and false positives. You can also see what changes when the same person signs in as a workspace owner or as a member. [First visit](first-visit.md) · [Illustrated tour](index.html)
 
+[Eight puzzles with synthetic images](drift-lab.md). Two cameras change in opposite directions and the site score stays put. Can you spot which one needs attention?
+
 ## Use images and models
 
 - [Draw a mask, segment a region and count objects](image-annotation.md). Try the browser editor on a synthetic sample before opening your own image.
