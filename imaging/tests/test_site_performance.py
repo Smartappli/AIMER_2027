@@ -27,6 +27,21 @@ class SitePerformanceTests(unittest.TestCase):
         }
         return site_performance.measure(self.root, case, self.image)
 
+    def test_equivalent_directory_spelling_keeps_the_file_boundary(self):
+        study = self.root / "study"
+        (study / "nested").mkdir(parents=True)
+        alias = study / "nested" / ".."
+        case = {
+            "image": self.png("study/image", [10, 20, 30]).name,
+            "mask": self.png("study/mask", [1, 0, 0]).name,
+            "prediction": self.png("study/prediction", [1, 0, 0]).name,
+        }
+        self.assertEqual(site_performance.measure(alias, case, self.image), (1, 0, None))
+        self.png("outside", [1, 0, 0])
+        for field in ("image", "mask", "prediction"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "outside"):
+                site_performance.measure(alias, {**case, field: "../outside.png"}, self.image)
+
     def test_partial_empty_and_disjoint_predictions(self):
         positive, negative = [255, 255, 0], [0, 0, 0]
         self.assertEqual(self.measure(positive, [1, 0, 0]), (2 / 3, 0, None))

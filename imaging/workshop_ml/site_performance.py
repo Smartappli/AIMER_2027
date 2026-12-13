@@ -28,6 +28,8 @@ def matching_protocol(reference, current):
 
 def measure(root, case, image):
     """Classify a complete case only after pooling every tile and plane."""
+    # Compare like paths even if Windows supplied a short name for the study directory.
+    root = root.resolve(strict=True)
     source = local_file(root, case.get("image"))
     mask = local_file(root, case.get("mask"))
     prediction = local_file(root, case.get("prediction"))
