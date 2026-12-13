@@ -303,6 +303,20 @@ class InputProfileTests(unittest.TestCase):
         self.assertEqual(report["version"], 2)
         self.assertEqual(json.loads(local.read_text())["pixel_overlaps"], {"train_test": 0})
 
+    def test_pixel_digest_matches_signed_zero_but_preserves_small_float_differences(self):
+        image = np.zeros((3, 2, 2), dtype=np.float32)
+        path = self.root / "pixels.nii"
+
+        def digest(value):
+            image[2, 1, 1] = value
+            nib.save(nib.Nifti1Image(image, np.eye(4)), path)
+            return input_profile.pixel_digest(path)
+
+        zero = digest(0.0)
+        self.assertEqual(digest(-0.0), zero)
+        self.assertNotEqual(digest(np.finfo(np.float32).tiny), zero)
+        self.assertNotEqual(digest(-1.0), digest(1.0))
+
     def test_pixel_digest_distinguishes_shape_channels_and_type_without_byte_order_bias(self):
         def digest(data, name):
             image = nib.Nifti1Image(data, np.eye(4))

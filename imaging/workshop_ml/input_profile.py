@@ -96,9 +96,13 @@ def pixel_digest(path):
                 or not np.isfinite(tile).all()
             ):
                 raise ValueError("Expected finite grayscale or RGB pixels on the image grid")
-            # Keep channel layout, precision and signedness. Only byte order is canonicalized.
+            # Preserve precision, signedness and channel layout across byte orders.
             dtype = tile.dtype.newbyteorder("<")
             digest.update(f"{dtype.str},{tile.shape}\n".encode("ascii"))
+            if dtype.kind == "f":
+                # Both signed zeros compare equal. Work on a private copy of this tile.
+                tile = tile.astype(dtype, order="C", copy=True)
+                tile[tile == 0] = 0.0
             digest.update(np.ascontiguousarray(tile, dtype=dtype))
     return digest.digest()
 
