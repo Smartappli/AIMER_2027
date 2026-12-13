@@ -64,11 +64,11 @@ jobs:
       - name: Install Chromium Headless Shell for Intel macOS 26
         if: matrix.os == 'macos-26-intel'
         run: uv run --locked --group browser playwright install --only-shell chromium
-      - name: Test three hospital queues and the graphical installer in the browser
+      - name: Test hospital queues, the installer and the offline drift lab in the browser
         env:
           WORKSHOP_BROWSER_CHANNEL: ${{ matrix.os == 'ubuntu-26.04-arm' && 'chromium' || matrix.os != 'macos-26-intel' && 'chrome' || '' }}
           DEBUG: ${{ matrix.os == 'macos-26-intel' && 'pw:browser,pw:api' || '' }}
-        run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
+        run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer tools.browser_drift_lab --noinput
       - name: Test image partition reports and CLI decisions
         if: ${{ !endsWith(matrix.os, '-intel') }}
         working-directory: imaging
@@ -81,7 +81,7 @@ jobs:
           uv run --locked python -m unittest
           test_images_training test_counting test_vision_benchmark test_site_training
           test_hardware test_worker test_resources test_image_drift test_site_drift test_site_performance
-          test_drift_demo
+          test_drift_demo test_practicals test_practical_nuclei test_practical_masks test_practical_digits
       # The locked PyTorch release publishes macOS wheels for Apple Silicon only.
       - name: Test native worker resource accounting on Intel macOS
         if: endsWith(matrix.os, '-intel')

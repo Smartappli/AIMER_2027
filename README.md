@@ -9,6 +9,10 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 
 New to imaging research? [Try a worked example](docs/first-visit.md) or [paint a mask, select a region and count objects](docs/image-annotation.md) with the built-in synthetic image. Hospital operators can [compare installation modes](docs/hospital-installation.md) and [configure encrypted three-site averaging](docs/secure-aggregation.md).
 
+**Can a detector miss a nucleus and still get the count right?** Adjust the threshold for simulated detection boxes on a BBBC039 image. Compare how a shift affects masks of sky and cracks, then check whether a mirrored handwritten digit slips into a test set.
+
+Try eight hands-on labs in [English](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap), [français](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap), [Nederlands](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) or [Deutsch](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Download a Markdown notebook of the activities you’ve passed. To work offline without installing anything, open `docs/drift-lab.html` with JavaScript enabled. [Reproduce the results in Python](docs/drift-lab.md).
+
 | Research task | What you can do |
 | --- | --- |
 | Segment a structure | Apply the same spatial transforms to an image and its mask with Albumentations. Train a timm encoder with a Segmentation Models PyTorch decoder. |

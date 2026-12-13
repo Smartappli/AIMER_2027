@@ -1,0 +1,34 @@
+"""Reproduce the scripted teaching examples used by the offline lab."""
+
+import argparse
+import json
+from pathlib import Path
+
+from benchmarks import practical_digits, practical_masks, practical_nuclei
+
+EXAMPLES = {
+    "nuclei": practical_nuclei.build,
+    "masks": practical_masks.build,
+    "digits": practical_digits.build,
+}
+OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "practical-data" / "examples.js"
+
+
+def render():
+    # A classic script keeps the page usable from file:// without a local server.
+    rows = {name: build() for name, build in EXAMPLES.items()}
+    return "window.EXAMPLES = " + json.dumps(rows, allow_nan=False, indent=2) + ";\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("example", choices=[*EXAMPLES, "rebuild"])
+    args = parser.parse_args(argv)
+    if args.example == "rebuild":
+        OUTPUT.write_text(render(), encoding="utf-8", newline="\n")
+    else:
+        print(json.dumps(EXAMPLES[args.example](), allow_nan=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

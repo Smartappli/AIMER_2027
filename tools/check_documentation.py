@@ -43,7 +43,7 @@ def check():
                     problems.append(f"{path}: expected cards, models and publications {expected}")
             english = (DOCS / name).read_text(encoding="utf-8")
             if name == "drift-lab.md":
-                commands = r"^uv run .+ -m benchmarks\.drift_demo .+$"
+                commands = r"^uv run .+ -m benchmarks\.(?:drift_demo|practicals) .+$"
                 examples = re.findall(commands, source, re.MULTILINE)
                 if not examples or examples != re.findall(commands, english, re.MULTILINE):
                     problems.append(f"{path}: drift examples differ across languages")

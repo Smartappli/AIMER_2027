@@ -16,21 +16,23 @@ On each push and pull request, **Native platforms** runs the two Ubuntu jobs and
 
 ## What every runner verifies
 
-Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests exercise the queues of three hospitals and the graphical installer. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
+Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests cover the queues of three hospitals, the graphical installer and all [eight hands-on labs](drift-lab.md) offline in four languages. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
 
 ## Platform differences
 
 - Ubuntu ARM and Intel macOS 26 use the Chromium build pinned by Playwright. Ubuntu also installs its system dependencies. The other runners select Chrome.
 - Both Intel macOS runners start PostgreSQL 19 from the universal Postgres.app distribution after checking its pinned SHA-256. It listens on the loopback interface on port `55432`. Apple Silicon uses the standard PostgreSQL setup step.
-- The pinned PyTorch release supplies macOS wheels for Apple Silicon. On Intel macOS, the worker test uses the locked `psutil` dependency to check resource accounting. The other five runners run seven CPU test modules covering images, training, counting, vision benchmarks, hardware, scheduling and resources. The separate **Imagerie** workflow runs the complete imaging suite. [Imaging workflow](../.github/workflows/imaging.yml)
+- The pinned PyTorch release supplies macOS wheels for Apple Silicon. On Intel macOS, the worker test uses the locked `psutil` dependency to check resource accounting. The other five runners check image profiles and run CPU tests covering training, counting, benchmarks, hardware, scheduling, resources and drift by site and device. The separate **Imagerie** workflow runs the complete imaging suite. [Imaging workflow](../.github/workflows/imaging.yml)
 
 ## Reproduce and interpret a result
 
 From the repository root, use a configured PostgreSQL instance for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM and Intel macOS 26, set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
 
+To test only the offline labs in Chrome, run `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` from the repository root. These tests run without PostgreSQL.
+
 ```sh
 uv run --locked python manage.py test --noinput
-uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
+uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer tools.browser_drift_lab --noinput
 ```
 
-In the PR’s **Checks** tab, open the relevant **Workshop on …** job and its first failing step. GitHub requires Ubuntu x86-64 and Windows for `main`, along with the four CI and imaging checks. Dependabot also requires Ubuntu ARM64 and honors any additional checks required by GitHub. All four macOS results are advisory. [Workflow](../.github/workflows/platforms.yml) · [Optional macOS workflow](../.github/workflows/native-macos.yml) · [Dependabot check list](../tools/dependabot_merge.py) · [Verification and deployment status](verification.md)
+In the PR’s **Checks** tab, open the relevant **Workshop on …** job and its first failing step. The [rules for `main`](https://api.github.com/repos/Smartappli/AIMER_2027/rules/branches/main) require Ubuntu x86-64, Ubuntu ARM64 and Windows, plus four CI and imaging checks. Dependabot also honors any additional checks required by GitHub. All four macOS results are advisory. [Workflow](../.github/workflows/platforms.yml) · [Optional macOS workflow](../.github/workflows/native-macos.yml) · [Dependabot check list](../tools/dependabot_merge.py) · [Verification and deployment status](verification.md)

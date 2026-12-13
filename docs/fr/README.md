@@ -4,7 +4,9 @@
 
 **Vous découvrez l’atelier ?** La [première visite](first-visit.md) explique ce qu’est un masque et comment interpréter un comptage. La [visite en images](index.html) montre ce que voient le propriétaire et les membres d’un espace.
 
-[Huit énigmes sur des images fictives](drift-lab.md). Deux caméras évoluent en sens opposé. Le score du site ne bouge pas. Saurez-vous repérer celle à vérifier ?
+[Essayez huit travaux pratiques dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Filtrez les cadres de détection simulés autour des noyaux cellulaires sur une image de BBBC039. Décalez les masques du ciel et des fissures de la même distance et comparez leurs scores de Dice. Saurez-vous repérer un chiffre manuscrit inversé en miroir dans le jeu de test ?
+
+Téléchargez le carnet de vos TP validés au format Markdown. Les TP fonctionnent aussi hors ligne, sans installation, avec JavaScript activé. [Consulter le guide des TP](drift-lab.md).
 
 ## Travailler avec les images et les modèles
 

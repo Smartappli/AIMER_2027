@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>AIMER2027 · Drift lab</title>
+    <link rel="stylesheet" href="visite.css">
+    <link rel="stylesheet" href="drift-lab.css">
+    <script defer src="drift-data.js"></script>
+    <script defer src="practical-data/examples.js"></script>
+    <script defer src="practical-text.js"></script>
+    <script defer src="practical-controls.js"></script>
+    <script defer src="drift-lab.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <a id="home" class="brand" href="index.html">AIMER<span>2027</span></a>
+        <nav id="languages">
+            <a lang="fr" hreflang="fr" href="#fr/swap">Français</a>
+            <a lang="en" hreflang="en" href="#en/swap">English</a>
+            <a lang="nl" hreflang="nl" href="#nl/swap">Nederlands</a>
+            <a lang="de" hreflang="de" href="#de/swap">Deutsch</a>
+        </nav>
+    </header>
+    <noscript>
+        <p>Enable JavaScript or open the labs in your language.</p>
+        <a lang="fr" href="fr/drift-lab.md">Français</a> · <a href="drift-lab.md">English</a> ·
+        <a lang="nl" href="nl/drift-lab.md">Nederlands</a> · <a lang="de" href="de/drift-lab.md">Deutsch</a>
+    </noscript>
+    <main hidden>
+        <div class="heading">
+            <div>
+                <p id="kicker" class="label"></p>
+                <h1 id="title"></h1>
+            </div>
+            <nav id="cases"></nav>
+        </div>
+        <section class="study" aria-labelledby="question">
+            <div class="task">
+                <p class="label" id="step"></p>
+                <h2 tabindex="-1" id="question"></h2>
+                <p id="goal"></p>
+            </div>
+            <div class="report">
+                <div class="views-lab">
+                    <button id="live" type="button" aria-controls="report"></button>
+                    <button id="metrics" type="button" aria-controls="report"></button>
+                    <button id="samples" type="button" aria-controls="report"></button>
+                </div>
+                <div id="report"></div>
+                <details>
+                    <summary id="help"></summary>
+                    <p id="definitions"></p>
+                </details>
+            </div>
+            <div class="response">
+                <form id="work" aria-labelledby="question">
+                    <div id="controls"></div>
+                    <div id="bands" hidden aria-hidden="true"></div>
+                    <dl id="results" aria-live="polite" aria-atomic="true"></dl>
+                    <div class="actions">
+                        <button class="button" id="check" type="submit"></button>
+                        <button id="reset" type="button"></button>
+                    </div>
+                </form>
+                <div role="status" id="feedback" aria-atomic="true"></div>
+                <div class="follow-up">
+                    <span id="score"></span>
+                    <a class="button" id="next"></a>
+                    <button class="button" type="button" id="restart" hidden></button>
+                </div>
+            </div>
+        </section>
+        <div class="notebook">
+            <button type="button" id="download" disabled></button>
+            <span id="saveHint"></span>
+        </div>
+        <details id="replay">
+            <summary id="reproduce"></summary>
+            <p id="instructions"></p>
+            <pre><code id="command"></code></pre>
+            <a id="guide"></a>
+        </details>
+        <p><a id="credits" href="practical-data/SOURCES.txt"></a></p>
+    </main>
+</body>
+</html>
