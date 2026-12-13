@@ -50,6 +50,115 @@ class SiteDriftTests(unittest.TestCase):
         self.assertEqual(len(indexed), len(groups))
         return indexed
 
+    def labelled(self, name, rows):
+        path = self.manifest(name, [row[:4] for row in rows])
+        record = json.loads(path.read_bytes())
+        record.update(checkpoint_sha256="a" * 64, protocol_sha256="b" * 64)
+        for i, (case, row) in enumerate(zip(record["cases"], rows, strict=True)):
+            for kind, pixels in zip(("mask", "prediction"), row[4:], strict=True):
+                case[kind] = f"private-{name}-{i}-{kind}.png"
+                Image.fromarray(np.array([pixels], dtype=np.uint8)).save(self.root / case[kind])
+        path.write_text(json.dumps(record), encoding="utf-8")
+        return path
+
+    def test_device_losses_can_cancel_in_the_site_performance_report(self):
+        positive, negative = [1, 0], [0, 0]
+        ref = self.labelled(
+            "ref",
+            [
+                ("ward", "x", "a", [10, 20], positive, positive),
+                ("ward", "x", "a", [11, 21], negative, negative),
+                ("ward", "y", "b", [50, 60], positive, negative),
+                ("ward", "y", "b", [51, 61], negative, positive),
+            ],
+        )
+        cur = self.labelled(
+            "cur",
+            [
+                ("ward", "x", "c", [60, 50], positive, negative),
+                ("ward", "x", "c", [61, 51], negative, positive),
+                ("ward", "y", "d", [20, 10], positive, positive),
+                ("ward", "y", "d", [21, 11], negative, negative),
+            ],
+        )
+        self.assertNotIn("performance", self.run_cli(ref, cur, 0)["ward", None])
+        options = [
+            "--with-segmentation",
+            "--max-dice-drop=0",
+            "--max-fp-rise=0",
+            "--max-no-overlap-rise=0",
+            "--max-intensity-w1=40",
+        ]
+        groups = self.run_cli(ref, cur, 3, *options)
+        self.assertNotIn("a" * 64, json.dumps(list(groups.values())))
+        site = groups["ward", None]
+        self.assertTrue(all(m["change"] == 0 for m in site["performance"].values()))
+        self.assertEqual(site["review"]["outside_limits"], [])
+        failing = groups["ward", "x"]
+        self.assertEqual(failing["channels"]["gray"]["intensity"]["change"], 40)
+        self.assertEqual(failing["performance"]["dice_on_positive_cases"]["change"], -1)
+        self.assertEqual(
+            failing["performance"]["false_positive_fraction_on_negative_cases"]["change"], 1
+        )
+        self.assertCountEqual(failing["review"]["outside_limits"], failing["performance"].keys())
+        self.assertEqual(groups["ward", "y"]["review"]["outside_limits"], [])
+        self.run_cli(ref, cur, 0, "--with-segmentation", "--max-dice-drop=1", "--max-fp-rise=1")
+
+    def test_unevaluable_metric_triggers_review_only_when_requested(self):
+        ref = self.labelled("ref", [("ward", "x", "a", [1], [1], [1])])
+        cur = self.labelled("cur", [("ward", "x", "b", [2], [1], [1])])
+        groups = self.run_cli(ref, cur, 0, "--with-segmentation", "--max-dice-drop=0")
+        fp = "false_positive_fraction_on_negative_cases"
+        self.assertIsNone(groups["ward", "x"]["performance"][fp]["change"])
+        groups = self.run_cli(ref, cur, 3, "--with-segmentation", "--max-fp-rise=1")
+        self.assertIn(fp + ".unavailable", groups["ward", "x"]["review"]["outside_limits"])
+        groups = self.run_cli(ref, cur, 3, "--with-segmentation", "--min-patients=1")
+        self.assertIn("current.negative_patients", groups["ward", None]["review"]["outside_limits"])
+
+    def test_missing_positives_do_not_invalidate_the_observed_false_alarm_rate(self):
+        ref = self.labelled("ref", [("ward", "x", "a", [1], [0], [1])])
+        cur = self.labelled("cur", [("ward", "x", "b", [2], [0], [0])])
+        groups = self.run_cli(ref, cur, 3, "--with-segmentation", "--min-patients=1")
+        for group in groups.values():
+            self.assertEqual(
+                group["review"]["outside_limits"],
+                ["reference.positive_patients", "current.positive_patients"],
+            )
+            metrics = group["performance"]
+            self.assertEqual(metrics["false_positive_fraction_on_negative_cases"]["change"], -1)
+            self.assertIsNone(metrics["dice_on_positive_cases"]["change"])
+
+    def test_segmentation_rejects_missing_or_malformed_reference_digests(self):
+        ref = self.labelled("ref", [("ward", "x", "a", [1], [1], [1])])
+        cur = self.labelled("cur", [("ward", "x", "b", [2], [1], [1])])
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+            image_drift.main([str(ref), str(cur), "--with-segmentation"])
+        self.assertEqual(exc.exception.code, 2)
+        original = ref.read_bytes()
+        for value in (None, "z" * 64, "a" * 63):
+            with self.subTest(value=value):
+                record = json.loads(original)
+                record["checkpoint_sha256"] = value
+                ref.write_text(json.dumps(record), encoding="utf-8")
+                self.run_cli(ref, cur, 2, "--with-segmentation")
+
+    def test_segmentation_requires_a_fixed_declared_protocol_and_complete_pairs(self):
+        ref = self.labelled("ref", [("ward", "x", "a", [1], [1], [1])])
+        cur = self.labelled("cur", [("ward", "x", "b", [2], [1], [1])])
+        self.run_cli(ref, cur, 2, "--max-dice-drop=0.1")
+        for flag in ("--max-dice-drop=-1", "--max-fp-rise=1.1", "--max-no-overlap-rise=nan"):
+            self.run_cli(ref, cur, 2, "--with-segmentation", flag)
+        original = cur.read_bytes()
+        for field in ("checkpoint_sha256", "protocol_sha256", "mask", "prediction"):
+            with self.subTest(field=field):
+                record = json.loads(original)
+                if field in record:
+                    record[field] = "c" * 64
+                else:
+                    del record["cases"][0][field]
+                cur.write_text(json.dumps(record), encoding="utf-8")
+                self.run_cli(ref, cur, 2, "--with-segmentation")
+
     def test_device_shifts_cancel_at_site_and_aliases_are_local_to_each_site(self):
         before = [
             ("ward1", "scope1", "secret-a", [0, 20]),

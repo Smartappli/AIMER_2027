@@ -100,6 +100,8 @@ Für die automatische Prüfung können Sie `--min-patients` je Kohorte sowie `--
 
 Mit `--by-site-device` vergleichen Sie jeden Standort und jedes Gerät am jeweiligen Standort. Geben Sie je Fall feste Kürzel für `site` und `device` an, etwa `nord` und `scope1`. Sie erscheinen im lokalen Bericht. Vermeiden Sie Namen und Seriennummern. Der Wert `null` beim Gerät kennzeichnet die Standortbilanz. Gruppen mit fehlendem Zeitraum oder inkompatiblen Bildformaten bleiben sichtbar. Bei aktiven Grenzwerten lösen sie auch bei stabilem Standortmittelwert eine Prüfung aus.
 
+Ergänzen Sie für die binäre Segmentierung `--by-site-device` um `--with-segmentation`. Geben Sie auf der obersten Ebene beider Manifeste dieselben Werte für `checkpoint_sha256` und `protocol_sha256` sowie für jeden Fall die Dateien `mask` und `prediction` an. Der Befehl vergleicht die angegebenen Prüfsummen. Er ermittelt den Dice-Wert für positive Fälle, den Anteil positiver Fälle ohne Überlappung und den Anteil negativer Fälle mit Fehlalarm. Geben Sie für `--max-dice-drop`, `--max-no-overlap-rise` oder `--max-fp-rise` absolute Änderungen zwischen 0 und 1 an. Eine fehlende Differenz erhält den Wert `null` und erfordert bei aktivem Grenzwert eine Prüfung. `--min-patients` prüft auch jede Referenzklasse einzeln.
+
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren
 
 PDFium indexiert zuerst den eingebetteten Text. Docling verarbeitet Seiten, bei denen ein Scan vermutet wird, und Tabellen, auf die geprüfte Studienkarten verweisen. [Vergleich der PDF-Extraktion](pdf-extraction.md)

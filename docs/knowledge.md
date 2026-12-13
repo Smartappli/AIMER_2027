@@ -92,6 +92,8 @@ For automated review, set `--min-patients` per cohort, `--max-intensity-w1` or `
 
 Add `--by-site-device` to compare each site and each device within that site. Each case must include `site` and `device` aliases such as `north` and `scope1`. Keep these names stable and free of identifiers. They appear in the local report. A `null` device marks the site total. Groups missing from one period or using incompatible layouts remain visible. With limits enabled they trigger review even if the site average is stable.
 
+To assess binary segmentation on the same groups, add `--with-segmentation` to `--by-site-device`. Supply matching `checkpoint_sha256` and `protocol_sha256` fields at the top of each manifest and a `mask` and `prediction` file for each case. The command checks the declared identifiers. It reports positive-case Dice, the fraction of positives with no overlap and the fraction of negatives with a false alarm. Set `--max-dice-drop`, `--max-no-overlap-rise` or `--max-fp-rise` in absolute units from 0 to 1. An unavailable change is `null` and requires review when its limit is active. `--min-patients` also checks both reference classes separately.
+
 ## Watch, retrieve and index research PDFs
 
 PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)

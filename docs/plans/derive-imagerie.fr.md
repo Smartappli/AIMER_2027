@@ -65,6 +65,36 @@ Dans `groups`, une ligne avec `device` à `null` regroupe le site. Si une person
 
 Les groupes sans comparaison gardent leurs effectifs et un champ `channels` vide. Avec des limites actives, ils demandent une relecture. Sans cette option de regroupement, la commande conserve le rapport de version 1.
 
+## Comparer la segmentation à modèle et protocole déclarés constants
+
+Une variation d’intensité peut laisser la segmentation inchangée. À l’inverse, la qualité des prédictions peut baisser sur un appareil alors que le bilan du site reste stable. Pour étudier les deux questions sur les mêmes cas, ajouter `--with-segmentation` au regroupement par site et appareil.
+
+```sh
+uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json /site/current/manifest.json --by-site-device --with-segmentation
+```
+
+Dans chacun des deux manifestes, à côté de `cases`, renseigner `checkpoint_sha256` avec l’empreinte des poids et `protocol_sha256` avec celle du fichier décrivant le protocole. Ce dernier doit fixer notamment le prétraitement, le seuil de binarisation et les règles d’annotation. Les deux chaînes hexadécimales de 64 caractères minuscules doivent correspondre entre périodes. Le programme vérifie les déclarations. Pour établir la provenance des masques, il faut aussi conserver localement les fichiers et les traces d’inférence. Cette commande compare des prédictions déjà produites.
+
+Chaque cas des deux périodes nécessite un masque de référence et une prédiction binaire dans deux fichiers distincts. Un exemple fictif de ligne du tableau `cases` figure ci-dessous.
+
+```json
+{"site": "nord", "device": "scope1", "patient": "p001", "image": "image.png", "mask": "reference.png", "prediction": "prediction.png"}
+```
+
+La commande compare les dimensions, le nombre de plans et, pour les volumes NIfTI, la transformation affine. Vérifier localement que l’image et les deux masques correspondent au même cas et à la même coupe. Pour les coupes DICOM, le lecteur ne contrôle ni la position, ni l’orientation, ni l’espacement physique. La commande accepte les masques binaires codés en 0 et 1 ou en 0 et 255. Elle interrompt l’analyse si une paire manque. Une référence négative se décrit avec un masque vide. Pour chaque groupe, `performance` conserve le nombre de cas et de patients éligibles, la moyenne de chaque période et sa variation signée. Le calcul porte sur les cas complets avant toute moyenne par patient.
+
+| Question | Mesure | Limite facultative |
+| --- | --- | --- |
+| Les masques positifs sont-ils moins bien reproduits ? | Dice moyen sur les cas à référence positive | `--max-dice-drop` |
+| La prédiction manque-t-elle entièrement la zone annotée ? | Fraction de cas positifs sans pixel commun, y compris les prédictions vides | `--max-no-overlap-rise` |
+| Le modèle signale-t-il quelque chose sur les images négatives ? | Fraction de cas négatifs avec au moins un pixel prédit positif | `--max-fp-rise` |
+
+Les limites expriment une dégradation absolue entre 0 et 1. Par exemple, une fréquence de fausses alertes qui passe de 0,10 à 0,13 augmente de 0,03, soit trois points de pourcentage. Il s’agit d’une fraction de cas, sans dimension temporelle. Un indicateur sans patients éligibles vaut `null`. Sa variation reste indéfinie et demande une relecture si une limite a été fixée pour cet indicateur. Avec la segmentation, `--min-patients` s’applique aussi séparément aux patients des classes positive et négative. Une même personne peut contribuer aux deux classes avec des examens différents.
+
+Le choix des mesures suit le principe de [Maier-Hein et coll., *Metrics Reloaded*, 2024](https://pubmed.ncbi.nlm.nih.gov/38347141/), qui rattachent la métrique à la question évaluée. La séparation des références vides répond à une difficulté décrite par [Reinke et coll., 2024](https://pubmed.ncbi.nlm.nih.gov/38347140/). Les calculs reprennent les [contrôles des masques](../../imaging/workshop_ml/mask_metrics.py) de l’atelier. Contrairement à la [comparaison de deux modèles sur les mêmes cas](../../imaging/workshop_ml/paired_masks.py), les patients sont ici distincts entre périodes. Les écarts sont descriptifs. Une variation peut aussi refléter un changement de recrutement ou de pratique d’annotation.
+
+La différence de deux moyennes arrondies peut amplifier l’erreur relative sur une petite variation. Pour un seuil de performance positif, la comparaison admet aussi une marge absolue égale à deux fois le plus grand pas de représentation des deux moyennes. Cette précaution évite de signaler à tort une baisse de 0,05 calculée comme 0,0500000000000001. Une limite de zéro reste stricte.
+
 ## Limites et suite de la vérification
 
 Conserver le rapport sur le site. Même un agrégat peut être révélateur avec un très petit effectif. La commande laisse le profil destiné au catalogue et les décisions de diffusion inchangés.

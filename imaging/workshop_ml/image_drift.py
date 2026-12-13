@@ -15,8 +15,9 @@ from statistics import fmean
 import numpy as np
 from scipy.stats import wasserstein_distance
 
+from . import site_performance
 from .images import open_image, windows
-from .input_profile import read_cases
+from .input_profile import read_manifest
 from .mask_metrics import checked_image
 
 
@@ -62,6 +63,7 @@ class _Observation:
     patient: str
     layout: tuple
     values: np.ndarray
+    scores: tuple | None
 
 
 def _alias(case, field):
@@ -71,9 +73,7 @@ def _alias(case, field):
     return value
 
 
-def _cohort(manifest, seen, by_site):
-    cases = read_cases(manifest)
-    root = manifest.parent.resolve()
+def _cohort(root, cases, seen, *, by_site, segmentation):
     groups = defaultdict(list)
     patients = set()
     for case in cases:
@@ -87,7 +87,8 @@ def _cohort(manifest, seen, by_site):
             ) from exc
         with open_image(path) as image:
             layout, measures = _measure(image, None)
-        row = _Observation(patient, layout, measures)
+            scores = site_performance.measure(root, case, image) if segmentation else None
+        row = _Observation(patient, layout, measures, scores)
         patients.add(patient)
         # Reuse the measurements but aggregate the site from its own patient rows.
         groups[site, ""].append(row)
@@ -143,18 +144,41 @@ def _summarize(reference, current):
     return summary
 
 
-def _compare(reference, current, *, by_site):
+def _compare(reference, current, *, by_site, segmentation=False):
+    first, second = read_manifest(reference), read_manifest(current)
+    if segmentation and not site_performance.matching_protocol(first, second):
+        raise ComparisonError(
+            "Declare the same checkpoint_sha256 and protocol_sha256 in both manifests."
+        )
     seen = set()
     with np.errstate(over="raise", invalid="raise"):
-        before, ref_ids = _cohort(reference, seen, by_site)
-        after, cur_ids = _cohort(current, seen, by_site)
+        before, ref_ids = _cohort(
+            reference.parent.resolve(),
+            first["cases"],
+            seen,
+            by_site=by_site,
+            segmentation=segmentation,
+        )
+        after, cur_ids = _cohort(
+            current.parent.resolve(),
+            second["cases"],
+            seen,
+            by_site=by_site,
+            segmentation=segmentation,
+        )
         if ref_ids & cur_ids:
             raise ComparisonError("The two cohorts share a patient pseudonym.")
         if by_site:
             groups = []
             for key in sorted(before.keys() | after.keys()):
                 site, device = key
-                summary = _summarize(before.get(key, []), after.get(key, []))
+                ref_rows, cur_rows = before.get(key, []), after.get(key, [])
+                summary = _summarize(ref_rows, cur_rows)
+                if segmentation:
+                    summary["performance"] = site_performance.summarize(
+                        [(row.patient, row.scores) for row in ref_rows],
+                        [(row.patient, row.scores) for row in cur_rows],
+                    )
                 groups.append({"site": site, "device": device or None, **summary})
             return {"version": 2, "aggregation": "mean_of_patient_means", "groups": groups}
 
@@ -177,13 +201,52 @@ def compare(reference, current):
     return _compare(reference, current, by_site=False)
 
 
-def compare_by_site(reference, current):
+def compare_by_site(reference, current, *, segmentation=False):
     """Compare each site and each site/device pair, including unmatched groups."""
-    return _compare(reference, current, by_site=True)
+    return _compare(reference, current, by_site=True, segmentation=segmentation)
+
+
+def _exceeds(value, limit, *, rounding=0.0):
+    # Empirical weights such as 1/3 can round an exact equality up.
+    # A relative tolerance leaves a zero limit strict at any scale.
+    return value > limit and not math.isclose(
+        value, limit, rel_tol=8 * math.ulp(1.0), abs_tol=rounding if limit else 0.0
+    )
+
+
+def _performance_findings(performance, limits):
+    minimum = limits.get("min_patients")
+    if minimum is not None:
+        for period in ("reference", "current"):
+            if performance["dice_on_positive_cases"][period]["patients"] < minimum:
+                yield f"{period}.positive_patients"
+            if (
+                performance["false_positive_fraction_on_negative_cases"][period]["patients"]
+                < minimum
+            ):
+                yield f"{period}.negative_patients"
+
+    for metric, option, direction in (
+        ("dice_on_positive_cases", "max_dice_drop", -1),
+        ("no_overlap_fraction_on_positive_cases", "max_no_overlap_rise", 1),
+        ("false_positive_fraction_on_negative_cases", "max_fp_rise", 1),
+    ):
+        if option not in limits:
+            continue
+        scores = performance[metric]
+        change = scores["change"]
+        if change is None:
+            yield f"{metric}.unavailable"
+            continue
+        # A small change subtracts two rounded means. Bound rounding at their
+        # scale, since it can be much larger than one unit in the last place of the change.
+        rounding = 2 * max(math.ulp(scores[period]["mean"]) for period in ("reference", "current"))
+        if _exceeds(direction * change, limits[option], rounding=rounding):
+            yield metric
 
 
 def _review(report, limits):
-    """Apply only the local limits requested by the caller, in decoded units."""
+    """Apply only the local limits requested by the caller."""
     findings = []
     if report.get("status", "compared") != "compared":
         findings.append(report["status"])
@@ -195,15 +258,10 @@ def _review(report, limits):
     for channel, metrics in report["channels"].items():
         for name, summary in metrics.items():
             maximum = limits.get(f"max_{name}_w1")
-            distance = summary["wasserstein"]
-            # Empirical weights such as 1/3 can round an exact equality up.
-            # A relative tolerance leaves a zero limit strict at any scale.
-            if (
-                maximum is not None
-                and distance > maximum
-                and not math.isclose(distance, maximum, rel_tol=8 * math.ulp(1.0), abs_tol=0.0)
-            ):
+            if maximum is not None and _exceeds(summary["wasserstein"], maximum):
                 findings.append(f"{channel}.{name}")
+    if "performance" in report:
+        findings.extend(_performance_findings(report["performance"], limits))
     return {"limits": limits, "outside_limits": findings}
 
 
@@ -240,7 +298,29 @@ def main(argv=None):
         action="store_true",
         help="Include local site and device aliases and compare each group",
     )
-    parser.add_argument("--min-patients", type=int, help="Minimum patients in each cohort")
+    parser.add_argument(
+        "--min-patients",
+        type=int,
+        help="Minimum patients per cohort and, for segmentation, per reference class",
+    )
+    parser.add_argument(
+        "--with-segmentation",
+        action="store_true",
+        help="Compare binary segmentation masks and predictions with --by-site-device",
+    )
+    parser.add_argument(
+        "--max-dice-drop", type=float, help="Maximum Dice decrease on positive cases"
+    )
+    parser.add_argument(
+        "--max-no-overlap-rise",
+        type=float,
+        help="Maximum rise in positives with no overlap, as a fraction",
+    )
+    parser.add_argument(
+        "--max-fp-rise",
+        type=float,
+        help="Maximum rise in negatives with a false alarm, as a fraction",
+    )
     parser.add_argument(
         "--max-intensity-w1", type=float, help="Maximum intensity distance per channel"
     )
@@ -251,6 +331,11 @@ def main(argv=None):
         args = parser.parse_args(argv)
     except argparse.ArgumentError:
         parser.error("Invalid arguments. See --help for usage.")
+    if args.with_segmentation and not args.by_site_device:
+        parser.error("--with-segmentation requires --by-site-device")
+    for value in (args.max_dice_drop, args.max_no_overlap_rise, args.max_fp_rise):
+        if value is not None and (not args.with_segmentation or not 0 <= value <= 1):
+            parser.error("Performance limits require --with-segmentation and a value from 0 to 1.")
     if args.min_patients is not None and args.min_patients < 1:
         parser.error("--min-patients must be positive")
     for value in (args.max_intensity_w1, args.max_contrast_w1):
@@ -262,13 +347,18 @@ def main(argv=None):
             ("min_patients", args.min_patients),
             ("max_intensity_w1", args.max_intensity_w1),
             ("max_contrast_w1", args.max_contrast_w1),
+            ("max_dice_drop", args.max_dice_drop),
+            ("max_no_overlap_rise", args.max_no_overlap_rise),
+            ("max_fp_rise", args.max_fp_rise),
         )
         if value is not None
     }
     try:
         with _private_reader_diagnostics():
             if args.by_site_device:
-                report = compare_by_site(args.reference, args.current)
+                report = compare_by_site(
+                    args.reference, args.current, segmentation=args.with_segmentation
+                )
             else:
                 report = compare(args.reference, args.current)
         findings = set()

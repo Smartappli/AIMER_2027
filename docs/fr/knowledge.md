@@ -100,6 +100,8 @@ Pour automatiser la relecture, fixez `--min-patients` par cohorte, `--max-intens
 
 Ajoutez `--by-site-device` pour comparer chaque site et chaque appareil de ce site. Indiquez dans chaque cas deux alias stables, `site` et `device`, par exemple `nord` et `scope1`. Ces alias figurent dans le rapport local. Évitez les noms et les numéros de série. Un appareil à `null` indique le bilan du site. Les groupes absents d’une période ou de formats incompatibles restent visibles. Si vous avez fixé des limites, ces groupes déclenchent une relecture même si la moyenne du site reste stable.
 
+Pour évaluer la segmentation binaire dans les mêmes groupes, ajoutez `--with-segmentation` à `--by-site-device`. Déclarez les mêmes empreintes `checkpoint_sha256` et `protocol_sha256` à la racine des deux manifestes. Chaque cas doit désigner deux fichiers, `mask` et `prediction`. La commande compare les empreintes déclarées. Elle suit le Dice des cas positifs, la fraction de positifs sans recouvrement et la fraction de négatifs avec fausse alerte. Fixez `--max-dice-drop`, `--max-no-overlap-rise` ou `--max-fp-rise` en valeur absolue entre 0 et 1. Une variation non calculable vaut `null` et demande une relecture si sa limite est active. `--min-patients` vérifie aussi chaque classe de référence séparément.
+
 ## Suivre les publications, récupérer les PDF et les indexer
 
 PDFium extrait d’abord le texte natif. Docling prend ensuite en charge les pages qui semblent numérisées ainsi que les tableaux cités dans les fiches d’étude. [Évaluation de l’extraction PDF](pdf-extraction.md)
