@@ -3,7 +3,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import nibabel as nib
@@ -336,6 +336,124 @@ class InputProfileTests(unittest.TestCase):
         self.assertNotEqual(
             input_profile.pixel_digest(rgb), digest(np.zeros((7, 5, 3), dtype=np.uint8), "planes")
         )
+
+    def test_orientations_require_a_local_report_and_a_held_out_manifest(self):
+        self.inspect([{"image": "private-case.png"}])
+        with self.assertRaisesRegex(ValueError, "compare-pixels"):
+            input_profile.inspect(self.manifest, compare_orientations=True)
+        err = io.StringIO()
+        with redirect_stderr(err), self.assertRaises(SystemExit) as exc:
+            input_profile.main([str(self.manifest), "--compare-orientations"])
+        self.assertEqual(exc.exception.code, 2)
+        self.assertIn("--compare-pixels", err.getvalue())
+        local = self.root / "local.json"
+        with self.assertRaisesRegex(ValueError, "validation or test"):
+            input_profile.inspect(self.manifest, pixel_report=local, compare_orientations=True)
+        self.assertFalse(local.exists())
+
+    def test_orientation_report_counts_distinct_classes_and_preserves_exact_counts(self):
+        pixels = np.arange(60, dtype=np.uint8).reshape(4, 5, 3)
+        Image.fromarray(pixels).save(self.root / "private-original.png")
+        Image.fromarray(np.rot90(pixels)).save(self.root / "private-turned.png")
+        Image.fromarray(np.fliplr(pixels)).save(self.root / "private-reflected.png")
+        cases = [{"image": name} for name in ("private-original.png", "private-turned.png")]
+        self.inspect(cases * 2)
+        validation = self.root / "validation.json"
+        validation.write_text(json.dumps({"cases": cases}))
+        test = self.root / "test.json"
+        test.write_text(json.dumps({"cases": [{"image": "private-reflected.png"}]}))
+        local = self.root / "local.json"
+        args = [
+            str(self.manifest),
+            "--validation-manifest",
+            str(validation),
+            "--test-manifest",
+            str(test),
+            "--compare-files",
+        ]
+        before, after = io.StringIO(), io.StringIO()
+        with redirect_stdout(before):
+            input_profile.main(args)
+        with redirect_stdout(after):
+            input_profile.main([*args, "--compare-pixels", str(local), "--compare-orientations"])
+        self.assertEqual(before.getvalue(), after.getvalue())
+        self.assertEqual(
+            json.loads(local.read_text()),
+            {
+                "version": 2,
+                "pixel_overlaps": {"train_validation": 2, "train_test": 0, "validation_test": 0},
+                "orientation_overlaps": {
+                    "train_validation": 1,
+                    "train_test": 1,
+                    "validation_test": 1,
+                },
+            },
+        )
+        with self.assertRaises(FileExistsError):
+            input_profile.inspect(
+                self.manifest, test_manifest=test, pixel_report=local, compare_orientations=True
+            )
+
+    def test_orientation_comparison_handles_all_symmetries_across_partial_tiles(self):
+        pixels = np.random.default_rng(5).integers(256, size=(513, 515, 3), dtype=np.uint8)
+        Image.fromarray(pixels).save(self.root / "source.bmp")
+        self.inspect([{"image": "source.bmp"}])
+        test = self.root / "test.json"
+        test.write_text(json.dumps({"cases": [{"image": "target.bmp"}]}))
+
+        def compare(name, target, matches, exact=0):
+            Image.fromarray(target).save(self.root / "target.bmp")
+            local = self.root / f"{name}.json"
+            input_profile.inspect(
+                self.manifest, test_manifest=test, pixel_report=local, compare_orientations=True
+            )
+            result = json.loads(local.read_text())
+            self.assertEqual(result["orientation_overlaps"], {"train_test": matches})
+            self.assertEqual(result["pixel_overlaps"], {"train_test": exact})
+
+        for flip in (False, True):
+            source = np.fliplr(pixels) if flip else pixels
+            for turns in range(4):
+                with self.subTest(flip=flip, turns=turns):
+                    compare(
+                        f"{flip}-{turns}", np.rot90(source, turns), 1, int(not flip and not turns)
+                    )
+        compare("channels", pixels[:, :, ::-1], 0)
+        changed = np.rot90(pixels).copy()
+        changed[-1, -1, 2] ^= 1
+        compare("changed", changed, 0)
+
+    def test_volume_orientation_must_be_shared_by_all_planes_and_preserve_layout(self):
+        data = np.arange(60, dtype=np.uint8).reshape(4, 5, 3)
+        nib.save(nib.Nifti1Image(data, np.eye(4)), self.root / "source.nii")
+        self.inspect([{"image": "source.nii"}])
+        test = self.root / "test.json"
+        test.write_text(json.dumps({"cases": [{"image": "target.nii"}]}))
+        mixed = data.copy()
+        mixed[:, :, 0] = np.flipud(mixed[:, :, 0])
+        for name, target, expected in (
+            ("rotated", np.rot90(data), 1),
+            ("mixed", mixed, 0),
+            ("plane-order", data[:, :, ::-1], 0),
+            ("dtype", data.astype(np.uint16), 0),
+        ):
+            with self.subTest(name=name):
+                nib.save(nib.Nifti1Image(target, np.eye(4)), self.root / "target.nii")
+                local = self.root / f"{name}.json"
+                input_profile.inspect(
+                    self.manifest, test_manifest=test, pixel_report=local, compare_orientations=True
+                )
+                self.assertEqual(
+                    json.loads(local.read_text())["orientation_overlaps"]["train_test"], expected
+                )
+
+        Image.fromarray(data).save(self.root / "rgb.png")
+        test.write_text(json.dumps({"cases": [{"image": "rgb.png"}]}))
+        local = self.root / "layout.json"
+        input_profile.inspect(
+            self.manifest, test_manifest=test, pixel_report=local, compare_orientations=True
+        )
+        self.assertEqual(json.loads(local.read_text())["orientation_overlaps"]["train_test"], 0)
 
     def test_optional_partition_and_missing_pseudonyms(self):
         self.inspect([{"image": "private-case.png", "patient": "local A"}])

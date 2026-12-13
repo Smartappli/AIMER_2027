@@ -64,6 +64,8 @@ Add `--compare-files` to the command with separate manifests to generate a versi
 
 To check for matching pixels even when file metadata differ, add `--compare-pixels /site/review/pixels.json` to the command with separate manifests. Use a new file in an existing local directory. `pixel_overlaps` counts distinct decoded arrays shared by each pair of partitions. Keep this report on site. The profile on standard output is unchanged. Decoding all images takes time. Different views, crops or lossy encodings can escape this check. [Method and limits (French)](plans/decisions-atelier.fr.md)
 
+If a copy may have been rotated or mirrored, use `--compare-pixels /site/review/pixels.json --compare-orientations`. The local report switches to version 2. `orientation_overlaps` counts each shared image once across the original, quarter turns and reflections. For a volume the same transformation must match every slice in order. If both partitions contain an image and its distinct mirror, `pixel_overlaps` counts two and `orientation_overlaps` counts one. Do not add these counts. The extra check scans the pixels eight times.
+
 For example, two training images from patient `A` and one test image from `A` yield one shared pseudonym. A blank or absent pseudonym leaves the corresponding case unassessed. Matching is case-sensitive and ignores surrounding whitespace. Different pseudonyms for one person can hide overlap. This check compares declarations and does not establish cohort independence or create partitions. CLAIM asks authors to state the level at which data partitions are disjoint. [CLAIM 2024, item 20](https://rsna.github.io/claim/item-20.html)
 
 ## Watch, retrieve and index research PDFs
