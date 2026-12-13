@@ -6,6 +6,8 @@ Sign in and open **Practice workshop** from the institution header. Any member c
 
 In the first exercise, select 50% and update the detections. Look at which symbols have a frame. Open **Compare precision and recall**, then try 60%. Which detection disappears? The first fraction counts correct detections among all detections. The second counts detected objects among all annotated objects.
 
+In the next two exercises, make your choice, then check the calculation. Compare each hospital’s change with the equally weighted mean. Does one site cross the limit? For the counting runs, check the protocol first, then divide the total absolute error by the image count. A result from a different protocol cannot establish improvement over A in this exercise.
+
 **Validation history** in the imaging workshop shows a model owner's reviews, quarantine reasons and JSON-LD cards. A change in model profile, hospital, device or policy digest starts a different comparison series. The counting benchmark separately measures a pinned synthetic dataset, checkpoint and protocol in CI, with stored historical metrics and execution times. [Counting benchmark](benchmark.md)
 
 Each measurement links to its run’s JSON-LD card. **Candidate minus reference** compares two measurements in the same review. **Candidate minus previous candidate** links to the preceding run with a candidate value in the same series. Runs are ordered by job creation time, then by job identifier if timestamps match. A missing measurement is shown as unavailable. A missing or invalid policy digest excludes a measurement from historical comparisons. Differences retain their sign and use the metric’s original units. For example, a Dice increase from 0.80 to 0.85 is 0.05.

@@ -591,6 +591,65 @@ class ReleaseTests(HospitalFixtures):
             self.assertContains(page, "<dd>Not available</dd>", count=1)
             self.assertContains(page, "<dd>0/1 (0 %)</dd>")
 
+    def test_exercise_feedback_shows_local_change_and_protocol_after_answering(self):
+        self.alpha.add_user(self.member)
+        browser = self.login(self.member, "alpha.localhost")
+        path = "/workshop/demo/"
+        browser.post(path, {"step": "count", "answer": "1"})
+        self.assertNotContains(browser.get(path), "Gamma · -13")
+        messages = (
+            ("en", "Loss exceeds five points", "Different protocol", "."),
+            ("fr", "Baisse supérieure à cinq points", "Protocole différent", ","),
+            ("nl", "Daling van meer dan vijf punten", "Ander protocol", ","),
+            ("de", "Rückgang um mehr als fünf Punkte", "Anderes Protokoll", ","),
+        )
+        for lang, loss, _, sep in messages:
+            browser.post("/language/", {"language": lang})
+            page = browser.post(path, {"step": "release", "answer": "share"})
+            self.assertEqual(page.context["stage"], 1)
+            self.assertContains(page, f"Gamma · -13 · <strong>{loss}</strong>")
+            self.assertContains(page, f"-4{sep}67")
+            self.assertNotContains(page, "1/8 =")
+        browser.post(path, {"step": "release", "answer": "hold"})
+        self.assertContains(browser.get(path), "Gamma · -13")
+        self.assertNotContains(browser.get(path), "1/8 =")
+        for lang, _, different, sep in messages:
+            browser.post("/language/", {"language": lang})
+            page = browser.post(path, {"step": "benchmark", "answer": "C"})
+            self.assertEqual(page.context["stage"], 2)
+            self.assertContains(page, f"A (v1) · 4/10 = 0{sep}400")
+            self.assertContains(page, f"B (v1) · 2/10 = 0{sep}200")
+            self.assertContains(page, f"C (v2) · 1/8 = 0{sep}125 · <strong>{different}</strong>")
+        browser.post(path, {"step": "benchmark", "answer": "B"})
+        complete = browser.get(path)
+        self.assertEqual(complete.context["stage"], 3)
+        self.assertContains(complete, "Gamma · -13")
+        self.assertContains(complete, "1/8 =")
+        browser.post(path, {"action": "reset"})
+        self.assertNotContains(browser.get(path), "Gamma · -13")
+
+    def test_exercise_uses_strict_loss_limit_and_compares_only_measurable_runs_against_a(self):
+        self.alpha.add_user(self.member)
+        browser = self.login(self.member, "alpha.localhost")
+        browser.post("/language/", {"language": "en"})
+        path = "/workshop/demo/"
+        browser.post(path, {"step": "count", "answer": "1"})
+        with patch("website.learning.HOSPITAL_DICE", (("Alpha", 90, 85),)):
+            page = browser.post(path, {"step": "release", "answer": "hold"})
+            self.assertContains(page, "Every hospital meets the rule")
+            self.assertEqual(
+                browser.post(path, {"step": "release", "answer": "share"}).status_code, 302
+            )
+        runs = (("D", "v1", 0, 0), ("C", "v2", 0, 7), ("B", "v1", 2, 5), ("A", "v1", 4, 10))
+        with patch("website.learning.RUNS", runs):
+            page = browser.post(path, {"step": "benchmark", "answer": "B"})
+            self.assertContains(page, "D (v1) · Not available")
+            self.assertContains(page, "No improvement over A")
+            self.assertContains(page, "Different protocol")
+            self.assertEqual(
+                browser.post(path, {"step": "benchmark", "answer": "none"}).status_code, 302
+            )
+
     def test_four_languages_and_exercise_progress_is_separate_from_real_jobs(self):
         self.alpha.add_user(self.member)
         browser = self.login(self.member, "alpha.localhost")

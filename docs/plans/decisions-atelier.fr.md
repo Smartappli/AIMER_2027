@@ -61,6 +61,14 @@ Le nombre brut de cas sans recouvrement reste de un sur trois pour chaque modèl
 
 Le critère de recouvrement accepte un seul pixel commun. Il décrit l’absence totale de contact avec la référence au niveau du cas. Un masque couvrant tout le champ pourrait satisfaire ce critère et rester inutilisable. Examinez aussi le Dice et les images. Pour étudier des lésions individuelles, il faudrait définir les objets et leur règle d’appariement.
 
+## 3. Refaire le calcul après une décision
+
+Le [parcours de démonstration](../../website/templates/website/demo.html) présente les calculs après une tentative. Après une réponse correcte, ils sont accessibles à l’étape suivante et dans le récapitulatif. Les trois établissements fictifs ont des variations de Dice de −1, 0 et −13 points. À poids égal par site, la variation moyenne est de −14/3, soit environ −4,67 points. Gamma perd plus de cinq points. La consigne de cet exercice suffit donc à mettre le modèle en quarantaine. Une perte de cinq points exactement n’excède pas cette limite.
+
+Dans le dernier exercice, A et B suivent le protocole v1. Leurs erreurs absolues moyennes valent 4/10 et 2/10. C affiche 1/8 avec le protocole v2. Retenir la plus petite valeur brute ferait choisir C sans comparaison à protocole constant. Le calcul cherche A par son nom, vérifie les dénominateurs et compare les fractions avant arrondi. L’option « Aucune amélioration démontrée » permet de répondre même si toutes les comparaisons sont indisponibles ou si aucune erreur ne diminue.
+
+Les [tests Django](../../website/test_release.py) vérifient les corrigés en quatre langues, la limite stricte, l’égalité des taux, l’ordre des essais, un effectif nul et la remise à zéro. Les cas fictifs ne déclenchent aucune tâche d’entraînement ou de diffusion.
+
 ## Épreuves suivantes
 
 | Domaine | Épreuve à préparer | Limite à documenter |

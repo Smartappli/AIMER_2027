@@ -623,8 +623,8 @@ msgstr "Diffuser le modèle"
 msgid "Quarantine model"
 msgstr "Mettre le modèle en quarantaine"
 
-msgid "Review Gamma separately. A pooled average can hide a local regression."
-msgstr "Examinez Gamma séparément. Une moyenne globale peut masquer une régression locale."
+msgid "Check each hospital separately. An average can hide a local decline."
+msgstr "Examinez chaque hôpital séparément. Une moyenne peut masquer une baisse locale."
 
 msgid "Compare benchmark runs"
 msgstr "Comparer les mesures dans le temps"
@@ -1944,3 +1944,36 @@ msgstr "Les régions tracées se recouvrent en partie."
 
 msgid "The two masks mark exactly the same pixels."
 msgstr "Les deux masques couvrent exactement les mêmes pixels."
+
+msgid "Comparison unavailable"
+msgstr "Comparaison impossible"
+
+msgid "Different protocol"
+msgstr "Protocole différent"
+
+msgid "Lower error than A"
+msgstr "Erreur inférieure à celle de A"
+
+msgid "No improvement over A"
+msgstr "Aucune amélioration par rapport à A"
+
+msgid "No demonstrated improvement"
+msgstr "Aucune amélioration démontrée"
+
+msgid "Change in Dice by hospital (percentage points)"
+msgstr "Variation du Dice par hôpital (points de pourcentage)"
+
+msgid "Loss exceeds five points"
+msgstr "Baisse supérieure à cinq points"
+
+msgid "Mean change with equal weight per hospital"
+msgstr "Variation moyenne en donnant le même poids à chaque hôpital"
+
+msgid "In this exercise, a loss of more than five points at any one hospital triggers quarantine."
+msgstr "Dans cet exercice, une baisse de plus de cinq points dans un seul hôpital suffit à déclencher la mise en quarantaine."
+
+msgid "Every hospital meets the rule for release in this exercise."
+msgstr "Chaque hôpital remplit la condition de diffusion de cet exercice."
+
+msgid "Mean absolute counting error per image"
+msgstr "Erreur absolue moyenne de comptage par image"

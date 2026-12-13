@@ -47,18 +47,38 @@
                 {% for site, old, new in hospital_scores %}<tr><th>{{ site }}</th><td>{{ old }}</td><td>{{ new }}</td></tr>{% endfor %}
             </tbody></table>
             <form method="post">{% csrf_token %}<input type="hidden" name="step" value="release"><button type="submit" name="answer" value="share">{% translate "Release model" %}</button> <button type="submit" name="answer" value="hold">{% translate "Quarantine model" %}</button></form>
-            <details><summary>{% translate "Hint" %}</summary><p>{% translate "Review Gamma separately. A pooled average can hide a local regression." %}</p></details>
+            <details><summary>{% translate "Hint" %}</summary><p>{% translate "Check each hospital separately. An average can hide a local decline." %}</p></details>
         {% elif step == "benchmark" %}
             <h2>{% translate "Compare benchmark runs" %}</h2>
             <p>{% translate "Which run improves the mean absolute counting error compared with A using the same protocol?" %}</p>
             <table><thead><tr><th>{% translate "Run" %}</th><th>{% translate "Protocol" %}</th><th>{% translate "Total absolute error" %}</th><th>{% translate "Images" %}</th></tr></thead><tbody>
                 {% for run, protocol, error, n in runs %}<tr><th>{{ run }}</th><td>{{ protocol }}</td><td>{{ error }}</td><td>{{ n }}</td></tr>{% endfor %}
             </tbody></table>
-            <form method="post">{% csrf_token %}<input type="hidden" name="step" value="benchmark">{% for run, protocol, error, n in runs %}<button type="submit" name="answer" value="{{ run }}">{{ run }}</button> {% endfor %}</form>
+            <form method="post">{% csrf_token %}<input type="hidden" name="step" value="benchmark">{% for run, protocol, error, n in runs %}<button type="submit" name="answer" value="{{ run }}">{{ run }}</button> {% endfor %}
+                <button type="submit" name="answer" value="none">{% translate "No demonstrated improvement" %}</button>
+            </form>
             <details><summary>{% translate "Hint" %}</summary><p>{% translate "Divide the total absolute error by the number of images. A change of protocol starts a new series." %}</p></details>
         {% else %}
             <h2>{% translate "Exercises completed" %}</h2>
             <p>{% translate "You inspected a detection, reviewed a release decision and compared two benchmark runs." %}</p>
+        {% endif %}
+        {% if explain_release %}
+            <h3>{% translate "Change in Dice by hospital (percentage points)" %}</h3>
+            <ul>
+                {% for site, change, veto in changes %}
+                    <li>{{ site }} · {{ change }}{% if veto %} · <strong>{% translate "Loss exceeds five points" %}</strong>{% endif %}</li>
+                {% endfor %}
+            </ul>
+            <p>{% translate "Mean change with equal weight per hospital" %} · {{ mean_change|floatformat:2 }}</p>
+            <p>{% if hold %}{% translate "In this exercise, a loss of more than five points at any one hospital triggers quarantine." %}{% else %}{% translate "Every hospital meets the rule for release in this exercise." %}{% endif %}</p>
+        {% endif %}
+        {% if explain_benchmark %}
+            <h3>{% translate "Mean absolute counting error per image" %}</h3>
+            <ul>
+                {% for run, protocol, error, n, mean, reason in benchmark %}
+                    <li>{{ run }} ({{ protocol }}) · {% if mean is None %}{% translate "Not available" %}{% else %}{{ error }}/{{ n }} = {{ mean|floatformat:"-3" }}{% endif %} · <strong>{% translate reason %}</strong></li>
+                {% endfor %}
+            </ul>
         {% endif %}
         <form method="post">{% csrf_token %}<button type="submit" class="quiet" name="action" value="reset">{% translate "Restart exercises" %}</button></form>
     </section>

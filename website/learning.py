@@ -39,6 +39,28 @@ REASON_LABELS = {
 }
 
 
+def benchmark_comparison(runs):
+    """Compare mean errors against A using only its protocol and nonempty runs."""
+    baseline = next((row for row in runs if row[0] == "A"), None)
+    results = []
+    better = set()
+    for name, protocol, error, count in runs:
+        mean = error / count if count > 0 else None
+        if not baseline or baseline[3] <= 0 or mean is None:
+            reason = gettext_noop("Comparison unavailable")
+        elif name == "A":
+            reason = gettext_noop("Reference")
+        elif protocol != baseline[1]:
+            reason = gettext_noop("Different protocol")
+        elif error * baseline[3] < baseline[2] * count:
+            reason = gettext_noop("Lower error than A")
+            better.add(name)
+        else:
+            reason = gettext_noop("No improvement over A")
+        results.append((name, protocol, error, count, mean, reason))
+    return results, better or {"none"}
+
+
 @login_required
 @never_cache
 @require_GET
@@ -65,6 +87,9 @@ async def demo(request):
     missed = sum(label and score < threshold for _, _, score, label in FIELD)
     matched = truth - missed
     false = detections - matched
+    changes = [(site, new - old, old - new > 5) for site, old, new in HOSPITAL_DICE]
+    hold = any(veto for _, _, veto in changes)
+    benchmark, improvements = benchmark_comparison(RUNS)
     feedback = None
     if request.method == "POST":
         if request.POST.get("action") == "reset":
@@ -75,15 +100,16 @@ async def demo(request):
             and request.POST.get("step") == STEPS[stage]
             and "answer" in request.POST
         ):
-            decisions = (
-                str(missed),
-                "hold" if any(old - new > 5 for _, old, new in HOSPITAL_DICE) else "share",
-                "B" if RUNS[1][2] / RUNS[1][3] < RUNS[0][2] / RUNS[0][3] else "A",
-            )
-            feedback = request.POST["answer"] == decisions[stage]
+            answers = {
+                "count": {str(missed)},
+                "release": {"hold" if hold else "share"},
+                "benchmark": improvements,
+            }
+            feedback = request.POST["answer"] in answers[STEPS[stage]]
             if feedback:
                 await request.session.aset(key, stage + 1)
                 return redirect("website:demo")
+    step = STEPS[stage] if stage < len(STEPS) else "complete"
     tiles = {(x, y): (score, label) for x, y, score, label in FIELD}
     field = [[tiles.get((x, y)) for x in range(8)] for y in range(7)]
     return await sync_to_async(render)(
@@ -91,7 +117,11 @@ async def demo(request):
         "website/demo.html",
         {
             "stage": stage,
-            "step": STEPS[stage] if stage < len(STEPS) else "complete",
+            "step": step,
+            "explain_release": step == "complete"
+            or (step == "benchmark" and feedback is None)
+            or (step == "release" and feedback is False),
+            "explain_benchmark": step == "complete" or (step == "benchmark" and feedback is False),
             "field": field,
             "threshold": threshold,
             "thresholds": (35, 50, 60, 80),
@@ -104,7 +134,11 @@ async def demo(request):
             "compensating_errors": detections == truth and false > 0,
             "feedback": feedback,
             "hospital_scores": HOSPITAL_DICE,
+            "changes": changes,
+            "mean_change": sum(change for _, change, _ in changes) / len(changes),
+            "hold": hold,
             "runs": RUNS,
+            "benchmark": benchmark,
         },
     )
 
