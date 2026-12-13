@@ -1,0 +1,35 @@
+15 · Beijing Multi-Site Air Quality · CC BY 4.0
+------------------------------------------------
+Chen S (2017). UCI Machine Learning Repository.
+https://doi.org/10.24432/C5RK5G
+https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data
+Beijing Municipal Environmental Monitoring Center. Licence
+https://creativecommons.org/licenses/by/4.0/
+
+https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip
+SHA-256 b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4
+
+stations.csv contains the first data row from the Changping, Gucheng and
+Dongsi files inside PRSA2017_Data_20130301-20170228.zip. Only the station,
+year, month, day, hour and PM2.5 (µg/m³) fields are retained. The timestamp is
+the recorded hour 0 on 1 March 2013. The constant prediction 4, warning
+thresholds and example votes were added for teaching. No model was fitted.
+The local rule compares a single absolute error with a tolerance. The workshop
+counts distinct sites voting on the same rule and decides whether to quarantine.
+These settings have no interpretation as environmental safety limits.
+
+16 · CellProfiler ExampleHuman / scikit-image human_mitosis · CC0
+-----------------------------------------------------------------
+David Root. Image supplied by Jason Moffat via CellProfiler.
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.human_mitosis
+https://gitlab.com/scikit-image/data/-/raw/master/README.md
+https://creativecommons.org/publicdomain/zero/1.0/
+
+https://gitlab.com/scikit-image/data/-/raw/2cdc5ce89b334d28f06a58c9f0ca21aa6992a5ba/AS_09125_050116030001_D03f00d0.tif
+TIFF SHA-256 2751ba667c4067c5d30817cff004aa06f6f6287f1cdbb5b8c9c6a500308cb456
+From imaging/ run the following command using the downloaded source TIFF.
+uv run --locked --only-group demo python -m workshop_ml.annotation_image AS_09125_050116030001_D03f00d0.tif microscopy.png
+
+The PNG has three identical channels and preserves all 512 × 512 grey values.
+The topic choices are illustrative. ALPHA_17 is a fictitious internal code.
+The lab uses only local vocabulary checks and never sends the query or image.

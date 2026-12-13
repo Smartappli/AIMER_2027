@@ -16,7 +16,7 @@ Bei jedem Push und Pull Request startet **Native platforms** die beiden Ubuntu-J
 
 ## Was jeder Runner prüft
 
-Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter Schritt kompiliert liboqs und prüft die Interoperabilität mit `cryptography` für ML-KEM-768 und ML-DSA-65. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser, das grafische Installationsprogramm und die [acht praktischen Übungen](drift-lab.md) offline in vier Sprachen. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
+Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter Schritt kompiliert liboqs und prüft die Interoperabilität mit `cryptography` für ML-KEM-768 und ML-DSA-65. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser, das grafische Installationsprogramm und alle 16 praktischen Übungen ([1–8](drift-lab.md) und [9–16](more-labs.md)) offline in vier Sprachen. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
 
 ## Unterschiede zwischen den Plattformen
 

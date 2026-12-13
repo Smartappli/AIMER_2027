@@ -1,8 +1,10 @@
-# Acht Praxisaufgaben zur Bildanalyse
+# Übungen 1–8 zur Bildanalyse
 
 [English](../drift-lab.md) · [Français](../fr/drift-lab.md) · [Nederlands](../nl/drift-lab.md) · **Deutsch**
 
-[Öffnen Sie die acht Praxisaufgaben](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Für die Offline-Nutzung öffnen Sie `docs/drift-lab.html` aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf **Prüfen**. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.
+[Öffnen Sie die 16 Praxisaufgaben](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Für die Offline-Nutzung öffnen Sie `docs/drift-lab.html` aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf **Prüfen**. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.
+
+Sie können mit jeder Übung beginnen. [Vergleichen Sie drei Schichten einer Mikroskopaufnahme](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/planes) oder lesen Sie die [Anleitung zu den Übungen 9–16](more-labs.md). Beide Reihen nutzen ein gemeinsames Protokoll.
 
 Der Browser nutzt vorab berechnete Ergebnisse. Sie können die folgenden Befehle auch mit `uv` im Verzeichnis `imaging/` ausführen. Beim ersten Start lädt `uv` gegebenenfalls Pakete herunter. `drift_demo` vergleicht synthetische Bilder und Masken. Für die Praxisaufgaben 3, 7 und 8 verwendet `practicals` [öffentliche Beispiele und Annotationen](../practical-data/SOURCES.txt). Die Erkennungen, Verschiebungen und Duplikate sind simuliert. Sie brauchen weder Patientendaten noch ein trainiertes Modell oder ein Krankenhauskonto.
 
@@ -183,6 +185,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 Zum [Quellcode für die Übungsbilder](../../imaging/benchmarks/drift_demo.py).
 
-Nach einer Änderung an einem synthetischen Szenario können Sie `docs/drift-data.js` im Verzeichnis `imaging/` mit `uv run --locked --only-group demo python -m benchmarks.drift_lab` neu erzeugen. Der Test in `test_drift_demo.py` berechnet die Daten erneut und vergleicht sie mit der Datei, die der Browser einliest. Um die drei Beispiele aus den mitgelieferten öffentlichen Dateien neu zu berechnen, verwenden Sie `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
+Nach einer Änderung an einem synthetischen Szenario können Sie `docs/drift-data.js` im Verzeichnis `imaging/` mit `uv run --locked --only-group demo python -m benchmarks.drift_lab` neu erzeugen. Der Test in `test_drift_demo.py` berechnet die Daten erneut und vergleicht sie mit der Datei, die der Browser einliest. Um die Beispiele aus den mitgelieferten öffentlichen Dateien neu zu berechnen, verwenden Sie `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Aufgaben im Portal ausprobieren](first-visit.md) · [Eigene lokale Manifeste nutzen](knowledge.md) · [Zurück zur Dokumentation](README.md)

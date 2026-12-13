@@ -16,7 +16,7 @@ Bij elke push en pull request start **Native platforms** de twee Ubuntu-jobs en 
 
 ## Wat elke runner controleert
 
-Elke job start PostgreSQL 19 en voert de Django-tests uit. Een afzonderlijke stap bouwt liboqs en controleert de interoperabiliteit met `cryptography` voor ML-KEM-768 en ML-DSA-65. De browsertests controleren de wachtrijen van drie ziekenhuizen, het grafische installatieprogramma en de [acht praktijkoefeningen](drift-lab.md) offline in vier talen. Tot slot toetst een Go-test het cryptografische protocol voor drie ziekenhuizen. De jobs lopen onafhankelijk van elkaar.
+Elke job start PostgreSQL 19 en voert de Django-tests uit. Een afzonderlijke stap bouwt liboqs en controleert de interoperabiliteit met `cryptography` voor ML-KEM-768 en ML-DSA-65. De browsertests controleren de wachtrijen van drie ziekenhuizen, het grafische installatieprogramma en alle 16 praktijkoefeningen ([1–8](drift-lab.md) en [9–16](more-labs.md)) offline in vier talen. Tot slot toetst een Go-test het cryptografische protocol voor drie ziekenhuizen. De jobs lopen onafhankelijk van elkaar.
 
 ## Verschillen tussen platforms
 

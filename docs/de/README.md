@@ -4,9 +4,9 @@
 
 **Neu in der Werkstatt?** Beim [ersten Besuch](first-visit.md) erfahren Sie, was eine Maske ist und wie man eine Zählung auswertet. Der [bebilderte Rundgang](index.html) zeigt die Ansichten für Eigentümer und Mitglieder.
 
-[Probieren Sie acht praktische Übungen im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Filtern Sie die Rahmen eines simulierten Detektors um Zellkerne in einer Aufnahme aus BBBC039. Verschieben Sie die Masken für Himmel und Risse um dieselbe Strecke und vergleichen Sie die Dice-Werte. Erkennen Sie eine gespiegelte handgeschriebene Ziffer im Testdatensatz?
+[Probieren Sie 16 praktische Übungen im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Erkennen Sie eine gespiegelte handgeschriebene Ziffer im Testdatensatz? Wie weit müssen sich die Bildkacheln überlappen, damit eine Kachel das helle Zentrum einer Galaxie vollständig enthält?
 
-Laden Sie das Protokoll Ihrer bestandenen Übungen als Markdown-Datei herunter. Mit aktiviertem JavaScript funktionieren die Übungen auch offline und ohne Installation. [Zur Anleitung](drift-lab.md).
+Beginnen Sie mit einer beliebigen Übung. Laden Sie das Protokoll aller bestandenen Übungen als eine Markdown-Datei herunter. Mit aktiviertem JavaScript können Sie auch offline und ohne Installation arbeiten. [Anleitung zu den Übungen 1–8](drift-lab.md) · [Anleitung zu den Übungen 9–16](more-labs.md)
 
 ## Mit Bildern und Modellen arbeiten
 

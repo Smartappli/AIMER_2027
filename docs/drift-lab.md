@@ -1,8 +1,10 @@
-# Eight hands-on imaging labs
+# Imaging labs 1–8
 
 **English** · [Français](fr/drift-lab.md) · [Nederlands](nl/drift-lab.md) · [Deutsch](de/drift-lab.md)
 
-[Open the eight labs](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap) or open `docs/drift-lab.html` in your local copy of the project to work offline. Enable JavaScript, try a setting and select **Check**. Switching languages keeps your work. Download a Markdown notebook of your completed labs before reloading the page, which clears your answers.
+[Open the 16 labs](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap) or open `docs/drift-lab.html` in your local copy of the project to work offline. Enable JavaScript, try a setting and select **Check**. Switching languages keeps your work. Download a Markdown notebook of your completed labs before reloading the page, which clears your answers.
+
+You can start with any lab. [Compare three planes of a microscopy image](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/planes) or explore the [guide to labs 9–16](more-labs.md). Both sets share one notebook.
 
 The browser uses results calculated in advance. You can also run the commands below from `imaging/` with `uv`. The first run may download dependencies. `drift_demo` compares synthetic images and masks. `practicals` uses [public examples and annotations](practical-data/SOURCES.txt) for labs 3, 7 and 8. The detections, shifts and duplicate copies are simulated. No patient data, trained model or hospital account is needed.
 
@@ -183,6 +185,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 You can run these examples again from the [demo source](../imaging/benchmarks/drift_demo.py).
 
-If you change a synthetic scenario, rebuild `docs/drift-data.js` from `imaging/` with `uv run --locked --only-group demo python -m benchmarks.drift_lab`. The test in `test_drift_demo.py` compares the regenerated data with the file the browser reads. To regenerate the three practical examples from the bundled public files, run `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
+If you change a synthetic scenario, rebuild `docs/drift-data.js` from `imaging/` with `uv run --locked --only-group demo python -m benchmarks.drift_lab`. The test in `test_drift_demo.py` compares the regenerated data with the file the browser reads. To regenerate the practical examples from the bundled public files, run `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Try the portal challenges](first-visit.md) · [Use your own local manifests](knowledge.md) · [Back to the guides](README.md)

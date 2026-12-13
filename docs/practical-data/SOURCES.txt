@@ -77,5 +77,17 @@ uses the actual test row. No leak in the UCI dataset is implied.
 Reproduction / Reproduction / Reproductie / Reproduktion
 ---------------------------------------------------------
 imaging/ · uv run --locked --only-group demo python -m benchmarks.practicals rebuild
-The three builders use count_metrics, paired_masks and input_profile to create
-examples.js from these samples. No network request is made by the builders.
+The builders create examples.js from the bundled samples without any
+network requests. The browser uses the resulting measurements offline.
+
+9–16 · Additional sources / Autres sources / Meer bronnen / Weitere Quellen
+---------------------------------------------------------------------------
+09–10  views/SOURCES.txt       cells3d · ESA/Hubble IC 1776
+11–12  review/SOURCES.txt      Coffee · Horse
+13–14  partitions/SOURCES.txt  UCI Image Segmentation · Palmer Penguins
+15–16  decisions/SOURCES.txt   Beijing Multi-Site Air Quality · Human mitosis
+
+EN  See the files above for authors, links, licences and changes to each sample.
+FR  Les fichiers ci-dessus précisent les auteurs, liens, licences et adaptations.
+NL  Zie de bestanden hierboven voor auteurs, links, licenties en bewerkingen.
+DE  Die Dateien oben nennen Urheber, Links, Lizenzen und Änderungen.

@@ -1,0 +1,48 @@
+13 · Image Segmentation · CC BY 4.0
+-----------------------------------
+Vision Group, University of Massachusetts (1990). Image Segmentation.
+UCI Machine Learning Repository. https://doi.org/10.24432/C5GP4N
+https://archive.ics.uci.edu/dataset/50/image+segmentation
+https://creativecommons.org/licenses/by/4.0/
+
+https://archive.ics.uci.edu/static/public/50/image+segmentation.zip
+Archive SHA-256 db4297f9a7d6acfe63495452118bdeff9c0d0eab14c75bd0ee7678f79f488914
+
+regions.csv takes the first training example of each class in segmentation.data.
+Skip the first five lines, then take records 1, 31, 61, 91, 121, 151 and 181.
+Keep fields 1, 12, 14 and 13 in that order (one-based, including the leading
+class absent from the source header). These are the class and the mean red,
+green and blue values over a 3 × 3 region of an outdoor image.
+
+The lab rounds each mean to the nearest integer and fills a 3 × 3 swatch
+with that colour. The source does not give the individual pixels. Labels
+are lowercased for display. The lab hides the window label and omits the
+grass region independently. UCI provides both records with complete labels.
+input_profile inspects the swatches and profile_summary checks for labels.
+The lab counts occurrences of each expected class separately.
+
+14 · Palmer penguins · CC0 1.0
+------------------------------
+Horst AM, Hill AP, Gorman KB. palmerpenguins 0.1.1 (2022).
+https://doi.org/10.32614/CRAN.package.palmerpenguins
+https://allisonhorst.github.io/palmerpenguins/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Collected by Kristen Gorman and Palmer Station Antarctica LTER, 2007–2009.
+Gorman KB, Williams TD, Fraser WR (2014). PLOS ONE 9, e90081.
+https://doi.org/10.1371/journal.pone.0090081
+Adélie     https://doi.org/10.6073/pasta/98b16d7d563f265cb52372c8ca99e60f
+Gentoo     https://doi.org/10.6073/pasta/7fca67fb28d56ee2ffa3d9370ebda689
+Chinstrap  https://doi.org/10.6073/pasta/c14dfcfada8ea13a17536e73eb6fbe9e
+
+https://cran.r-project.org/src/contrib/palmerpenguins_0.1.1.tar.gz
+Archive SHA-256 2a40d48ba6c7978fdf2a6daf647ccb39cd17590680138931d11194d3dd1a30b4
+palmerpenguins/inst/extdata/penguins.csv
+CSV SHA-256 f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93
+
+islands.csv counts all 344 rows by island in alphabetical order, including
+rows with missing measurements. Only the island names and counts are retained.
+The lab treats each island as a simulated site. It runs capped_weights on
+the three counts together and on each pair of remaining sites. Each share
+uses the sum of the weights in its own scenario as denominator. The cap
+adjusts influence without removing observations. No model was trained.

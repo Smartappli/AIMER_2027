@@ -4,12 +4,28 @@ import argparse
 import json
 from pathlib import Path
 
-from benchmarks import practical_digits, practical_masks, practical_nuclei
+from benchmarks import (
+    practical_decisions,
+    practical_digits,
+    practical_masks,
+    practical_nuclei,
+    practical_partitions,
+    practical_review,
+    practical_views,
+)
 
 EXAMPLES = {
     "nuclei": practical_nuclei.build,
     "masks": practical_masks.build,
     "digits": practical_digits.build,
+    "planes": practical_views.planes,
+    "tiles": practical_views.tiles,
+    "boxes": practical_review.boxes,
+    "agreement": practical_review.agreement,
+    "coverage": practical_partitions.coverage,
+    "federated": practical_partitions.federated,
+    "quorum": practical_decisions.quorum,
+    "topic": practical_decisions.topic,
 }
 OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "practical-data" / "examples.js"
 

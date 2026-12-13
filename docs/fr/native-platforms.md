@@ -16,7 +16,7 @@
 
 ## Ce que vérifie chaque runner
 
-Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape distincte compile liboqs et vérifie son interopérabilité avec `cryptography` sur ML-KEM-768 et ML-DSA-65. Les tests dans le navigateur couvrent les files d’attente de trois hôpitaux, l’installateur graphique et les [huit travaux pratiques](drift-lab.md) hors ligne dans les quatre langues. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
+Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape distincte compile liboqs et vérifie son interopérabilité avec `cryptography` sur ML-KEM-768 et ML-DSA-65. Les tests dans le navigateur couvrent les files d’attente de trois hôpitaux, l’installateur graphique et les 16 travaux pratiques ([1 à 8](drift-lab.md) et [9 à 16](more-labs.md)) hors ligne dans les quatre langues. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
 
 ## Particularités des plateformes
 

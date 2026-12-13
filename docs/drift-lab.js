@@ -5,7 +5,7 @@ const copy = {
     en: {
         language: "Language",
         title: "Hands-on imaging",
-        kicker: "Eight practical labs · Four public datasets",
+        kicker: "16 practical labs · Public data",
         steps: "Practical labs",
         step: "Lab",
         correct: "Validated",
@@ -56,7 +56,7 @@ const copy = {
         pixels: "Identical pixels",
         orientations: "Match after orientation check",
         seen: "Mirrored copy found",
-        synthetic: "Simulated detections and shifts use published annotations. The digit audit deliberately introduces copies.",
+        synthetic: "The labs combine public samples and simulations. The readings, predictions and site decisions are teaching examples.",
         instructions: "This command recreates the teaching data from the imaging/ directory with uv.",
         mean: "Mean",
         reproduce: "Run this example in Python", guide: "Read the guide on GitHub",
@@ -73,7 +73,7 @@ const copy = {
     fr: {
         language: "Langue",
         title: "L’imagerie en pratique",
-        kicker: "Huit travaux pratiques · Quatre jeux de données publics",
+        kicker: "16 travaux pratiques · Données publiques",
         steps: "Travaux pratiques",
         step: "TP",
         correct: "TP validé",
@@ -124,7 +124,7 @@ const copy = {
         pixels: "Pixels identiques",
         orientations: "Correspondance après réorientation",
         seen: "Copie miroir repérée",
-        synthetic: "Les détections et les décalages simulés partent d’annotations publiées. Pour le contrôle des chiffres, nous avons ajouté des copies.",
+        synthetic: "Les TP associent des données publiques à des simulations. Les lectures, prédictions et décisions des sites sont des exemples pédagogiques.",
         instructions: "Lancez cette commande avec uv depuis le dossier imaging/ pour retrouver les données du TP.",
         mean: "Moyenne",
         reproduce: "Reproduire cet exemple avec Python", guide: "Lire le guide sur GitHub",
@@ -141,7 +141,7 @@ const copy = {
     nl: {
         language: "Taal",
         title: "Zelf aan de slag met beelden",
-        kicker: "Acht practica · Vier openbare datasets",
+        kicker: "16 practica · Openbare gegevens",
         steps: "Practica",
         step: "Practicum",
         correct: "Geslaagd",
@@ -192,7 +192,7 @@ const copy = {
         pixels: "Identieke pixels",
         orientations: "Gelijk na heroriëntatie",
         seen: "Gespiegelde kopie gevonden",
-        synthetic: "De gesimuleerde detecties en verschuivingen gaan uit van gepubliceerde annotaties. Voor de controle van de cijfers hebben we bewust kopieën toegevoegd.",
+        synthetic: "De practica combineren openbare gegevens en simulaties. De beoordelingen, voorspellingen en beslissingen van de locaties zijn oefenvoorbeelden.",
         instructions: "Voer deze opdracht met uv uit in de map imaging/ om de gegevens voor dit practicum te reproduceren.",
         mean: "Gemiddelde",
         reproduce: "Probeer dit voorbeeld in Python", guide: "Lees de handleiding op GitHub",
@@ -209,7 +209,7 @@ const copy = {
     de: {
         language: "Sprache",
         title: "Bildanalyse zum Ausprobieren",
-        kicker: "Acht Praxisaufgaben · Vier öffentliche Datensätze",
+        kicker: "16 Praxisaufgaben · Öffentliche Daten",
         steps: "Praxisaufgaben",
         step: "Aufgabe",
         correct: "Geschafft",
@@ -260,7 +260,7 @@ const copy = {
         pixels: "Identische Pixel",
         orientations: "Übereinstimmung nach Neuausrichtung",
         seen: "Gespiegelte Kopie erkannt",
-        synthetic: "Simulierte Erkennungen und Verschiebungen beruhen auf veröffentlichten Annotationen. Für die Ziffernprüfung haben wir absichtlich Kopien hinzugefügt.",
+        synthetic: "Die Übungen verbinden öffentliche Daten mit Simulationen. Die Bewertungen, Vorhersagen und Entscheidungen der Standorte dienen der Veranschaulichung.",
         instructions: "Führen Sie diesen Befehl mit uv im Verzeichnis imaging/ aus, um die Daten der Aufgabe zu erzeugen.",
         mean: "Mittelwert",
         reproduce: "Dieses Beispiel in Python ausführen", guide: "Anleitung auf GitHub lesen",
@@ -277,7 +277,11 @@ const copy = {
 };
 
 const byId = id => document.getElementById(id);
-const scenarios = Object.keys(window.DRIFT_DATA);
+for (const locale of Object.keys(copy)) {
+    Object.assign(window.PRACTICAL_TEXT[locale], window.MORE_TEXT[locale]);
+}
+const moreNames = Object.keys(window.MORE_TEXT.en);
+const scenarios = [...Object.keys(window.DRIFT_DATA), ...moreNames];
 let scenario, lang, labels, exercise;
 
 function element(tag, text, className) {
@@ -380,7 +384,10 @@ function images(groups) {
     return table;
 }
 
-const practical = {"false-alarm": "nuclei", disjoint: "masks", stable: "digits"};
+const practical = {
+    "false-alarm": "nuclei", disjoint: "masks", stable: "digits",
+    ...Object.fromEntries(moreNames.map(key => [key, key]))
+};
 const work = new Map();
 let state, fmt, panel;
 
@@ -391,7 +398,9 @@ function command(name) {
 
 function view(id) {
     panel = id;
-    const groups = window.DRIFT_DATA[scenario];
+    const groups = window.DRIFT_DATA[scenario] || [];
+    document.querySelector(".views-lab").hidden = !groups.length;
+    byId("metrics").hidden = !groups.length;
     byId("samples").hidden = !groups.some(g => g.samples);
     byId("live").hidden = !practical[scenario];
     for (const button of document.querySelectorAll(".views-lab button")) {
@@ -399,7 +408,7 @@ function view(id) {
     }
     const report = byId("report");
     if (id === "live") {
-        report.replaceChildren(...experiment(scenario, state.values, labels));
+        report.replaceChildren(...experiment(scenario, state.values, labels, fmt));
     } else {
         report.replaceChildren(id === "samples" ? images(groups) : measurements(groups));
     }
@@ -521,7 +530,7 @@ function render() {
     const [locale, name] = location.hash.slice(1).split("/");
     const preferred = locale || navigator.language.split("-")[0];
     lang = Object.hasOwn(copy, preferred) ? preferred : "en";
-    labels = copy[lang];
+    labels = {...copy[lang], more: moreLabels[lang]};
     fmt = new Intl.NumberFormat(lang, {maximumFractionDigits: 4}).format;
     const previous = scenario;
     scenario = scenarios.includes(name) ? name : scenarios[0];
@@ -536,7 +545,8 @@ function render() {
     document.documentElement.lang = lang;
     document.title = exercise[0] + " · AIMER2027";
     byId("home").href = folder + "index.html";
-    byId("guide").href = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/" + folder + "drift-lab.md";
+    byId("guide").href = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/" + folder +
+        (moreNames.includes(scenario) ? "more-labs.md" : "drift-lab.md");
     byId("languages").setAttribute("aria-label", labels.language);
     for (const link of byId("languages").children) {
         link.href = "#" + link.lang + "/" + scenario;
@@ -550,6 +560,9 @@ function render() {
     byId("step").textContent = labels.step + " " + (scenarios.indexOf(scenario) + 1) + " / " + scenarios.length;
     byId("question").textContent = exercise[0];
     byId("goal").textContent = exercise[1];
+    if (previous !== scenario) byId("solution").open = false;
+    byId("solution").querySelector("summary").textContent = labels.more.solution;
+    byId("solution").querySelector("p").textContent = exercise[3];
     byId("command").textContent = command(scenario);
     byId("controls").replaceChildren(...controls.map(control));
     byId("bands").hidden = scenario !== "contrast";
@@ -564,16 +577,19 @@ for (const button of document.querySelectorAll(".views-lab button")) {
 }
 byId("work").addEventListener("submit", event => {
     event.preventDefault();
+    byId("solution").open = false;
     state.checked = true;
     update();
 });
 byId("download").addEventListener("click", notebook);
 byId("reset").addEventListener("click", () => {
+    byId("solution").open = false;
     work.delete(scenario);
     panel = practical[scenario] ? "live" : "metrics";
     render();
 });
 byId("restart").addEventListener("click", () => {
+    byId("solution").open = false;
     work.clear();
     if (scenario !== scenarios[0]) {
         location.hash = lang + "/" + scenarios[0];
