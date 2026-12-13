@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 from statistics import fmean
@@ -108,13 +109,52 @@ def compare(reference, current):
     }
 
 
+def _review(report, limits):
+    """Apply only the local limits requested by the caller, in decoded units."""
+    findings = []
+    minimum = limits.get("min_patients")
+    if minimum is not None:
+        for cohort in ("reference", "current"):
+            if report[cohort]["patients"] < minimum:
+                findings.append(f"{cohort}.patients")
+    for channel, metrics in report["channels"].items():
+        for name, summary in metrics.items():
+            maximum = limits.get(f"max_{name}_w1")
+            if maximum is not None and summary["wasserstein"] > maximum:
+                findings.append(f"{channel}.{name}")
+    return {"limits": limits, "outside_limits": findings}
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("reference", type=Path, help="Local reference manifest")
     parser.add_argument("current", type=Path, help="Local manifest to compare")
+    parser.add_argument("--min-patients", type=int, help="Minimum patients in each cohort")
+    parser.add_argument(
+        "--max-intensity-w1", type=float, help="Maximum intensity distance per channel"
+    )
+    parser.add_argument(
+        "--max-contrast-w1", type=float, help="Maximum contrast distance per channel"
+    )
     args = parser.parse_args(argv)
+    if args.min_patients is not None and args.min_patients < 1:
+        parser.error("--min-patients must be positive")
+    for value in (args.max_intensity_w1, args.max_contrast_w1):
+        if value is not None and (not math.isfinite(value) or value < 0):
+            parser.error("Distance limits must be finite and nonnegative")
+    limits = {
+        key: value
+        for key, value in (
+            ("min_patients", args.min_patients),
+            ("max_intensity_w1", args.max_intensity_w1),
+            ("max_contrast_w1", args.max_contrast_w1),
+        )
+        if value is not None
+    }
     try:
         report = compare(args.reference, args.current)
+        if limits:
+            report["review"] = _review(report, limits)
         output = json.dumps(report, allow_nan=False, indent=2)
     except ComparisonError as exc:
         parser.error(str(exc))
@@ -122,6 +162,9 @@ def main(argv=None):
         # Reader errors can contain private paths or DICOM tags.
         parser.error("Cannot compare cohorts. Check the manifests and decoded image values.")
     print(output)
+    if limits and report["review"]["outside_limits"]:
+        names = ", ".join(report["review"]["outside_limits"])
+        parser.exit(3, f"Outside local limits: {names}.\n")
 
 
 if __name__ == "__main__":

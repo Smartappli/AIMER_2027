@@ -88,6 +88,8 @@ uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json 
 
 The local JSON report gives each patient equal weight. For each channel, it compares image intensity and contrast before model normalization. `change` gives the current mean minus the reference mean. `wasserstein` can reveal differences even when the means agree. Keep the report on site. Assess model performance separately. [Method and worked example in French](plans/derive-imagerie.fr.md)
 
+For automated review, set `--min-patients` per cohort, `--max-intensity-w1` or `--max-contrast-w1` per channel. Each limit is optional. Agree on limits locally before evaluating the current period. The command writes the report and exits with code `3` for any unmet limit listed in `review.outside_limits`. Code `2` means the input or arguments could not be used. Code `0` only covers the requested checks.
+
 ## Watch, retrieve and index research PDFs
 
 PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)

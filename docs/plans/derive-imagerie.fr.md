@@ -23,6 +23,18 @@ Dans le [test synthétique](../../imaging/tests/test_image_drift.py), les moyenn
 
 La moyenne de ces six écarts vaut 2. Le rapport donne donc `change = 0` et `wasserstein = 2`. Dans un deuxième test, passer de deux pixels de valeurs 0 et 100 à deux pixels de valeurs 40 et 60 conserve l’intensité moyenne et réduit le contraste de 50 à 10.
 
+## Quand demander une relecture
+
+Par défaut, la commande décrit les deux cohortes sans seuil. Pour automatiser une vérification, définir les limites sur des périodes historiques jugées comparables et en consigner les raisons avant d’examiner la période actuelle. Tester ensuite la fréquence des alertes sur d’autres périodes stables et sur des perturbations connues. Le choix reste local. Les articles cités ne donnent pas de valeur universelle pour ces indicateurs.
+
+| Option facultative | Condition qui déclenche la relecture |
+| --- | --- |
+| `--min-patients` | L’une des cohortes compte moins de patients distincts que le minimum demandé. |
+| `--max-intensity-w1` | La distance entre distributions d’intensité dépasse le maximum sur au moins un canal. |
+| `--max-contrast-w1` | La distance entre distributions de contraste dépasse le maximum sur au moins un canal. |
+
+L’égalité à la limite est admise. Avec une limite explicite, le rapport conserve les mesures et indique les paramètres dans `review.limits`. La liste `review.outside_limits` distingue par exemple un effectif de référence insuffisant (`reference.patients`) et un écart sur le canal vert (`green.intensity`). Si cette liste contient au moins un élément, la commande renvoie le code `3` après émission du rapport. Un effectif insuffisant appelle à réunir davantage de cas et ne suffit pas à conclure à une dérive. Des données illisibles ou des limites invalides produisent le code `2` sans rapport.
+
 ## Limites et suite de la vérification
 
 Conserver le rapport sur le site. Même un agrégat peut être révélateur avec un très petit effectif. La commande laisse le profil destiné au catalogue et les décisions de diffusion inchangés.

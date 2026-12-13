@@ -1,8 +1,11 @@
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from itertools import product
 from pathlib import Path
 
 import nibabel as nib
@@ -120,33 +123,113 @@ class ImageDriftTests(unittest.TestCase):
             with self.subTest(width=width, shape=np.shape(tile)), self.assertRaises(ValueError):
                 image_drift._measure(image, None)
 
+    def invoke(self, ref, cur, *options):
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                image_drift.main([str(ref), str(cur), *options])
+            except SystemExit as exc:
+                code = exc.code
+        return code, out.getvalue(), err.getvalue()
+
+    def test_limit_combinations_preserve_measurements_and_count_patients_once(self):
+        ref = self.manifest("ref", [("a", [0, 100]), ("b", [100, 0])])
+        cur = self.manifest("cur", [("c", [50, 70]), ("c", [70, 50])])
+        baseline = image_drift.compare(ref, cur)
+        for size, intensity, contrast in product((None, 2), (None, 10, 0), (None, 40, 39)):
+            with self.subTest(size=size, intensity=intensity, contrast=contrast):
+                limits = {}
+                expected = []
+                if size is not None:
+                    limits["min_patients"] = size
+                    expected.append("current.patients")
+                if intensity is not None:
+                    limits["max_intensity_w1"] = intensity
+                    if intensity == 0:
+                        expected.append("gray.intensity")
+                if contrast is not None:
+                    limits["max_contrast_w1"] = contrast
+                    if contrast == 39:
+                        expected.append("gray.contrast")
+                flags = [f"--{name.replace('_', '-')}={value}" for name, value in limits.items()]
+                code, out, err = self.invoke(ref, cur, *flags)
+                self.assertEqual(code, 3 if expected else 0)
+                report = json.loads(out)
+                if limits:
+                    self.assertEqual(
+                        report.pop("review"), {"limits": limits, "outside_limits": expected}
+                    )
+                self.assertEqual(report, baseline)
+                self.assertEqual(bool(err), bool(expected))
+                for issue in expected:
+                    self.assertIn(issue, err)
+
+    def test_subprocess_stops_on_a_single_channel_and_small_reference(self):
+        ref = self.manifest("ref", [("secret-a", [[1, 2, 3]])])
+        cur = self.manifest("cur", [("secret-b", [[1, 12, 3]]), ("secret-c", [[1, 14, 3]])])
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "workshop_ml.image_drift",
+                str(ref),
+                str(cur),
+                "--max-intensity-w1",
+                "10",
+                "--min-patients",
+                "2",
+            ],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 3, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(
+            report["review"]["outside_limits"], ["reference.patients", "green.intensity"]
+        )
+        self.assertNotRegex(result.stderr + result.stdout, "private|secret|Traceback")
+
+    def test_invalid_limits_are_usage_errors_without_output(self):
+        ref = self.manifest("ref", [("a", [1])])
+        cur = self.manifest("cur", [("b", [2])])
+        for option in (
+            "--min-patients=0",
+            "--min-patients=1.5",
+            "--max-intensity-w1=-1",
+            "--max-contrast-w1=inf",
+            "--max-intensity-w1=nan",
+        ):
+            with self.subTest(option=option):
+                code, out, err = self.invoke(ref, cur, option)
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertNotRegex(err, "private|Traceback")
+
     def test_unreadable_manifest_has_a_fixed_diagnostic(self):
         ref = self.manifest("ref", [("secret-a", [1])])
         cur = self.root / "private-invalid.json"
         cur.write_text("invalid secret", encoding="utf-8")
-        out, err = io.StringIO(), io.StringIO()
-        with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as exit_:
-            image_drift.main([str(ref), str(cur)])
-        self.assertEqual(exit_.exception.code, 2)
-        self.assertEqual(out.getvalue(), "")
-        self.assertIn("Cannot compare cohorts", err.getvalue())
-        self.assertNotRegex(err.getvalue(), "private|secret|Traceback")
+        code, out, err = self.invoke(ref, cur, "--min-patients=2")
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("Cannot compare cohorts", err)
+        self.assertNotRegex(err, "private|secret|Traceback")
 
     def test_cli_keeps_patient_names_and_paths_out_of_both_streams(self):
         ref = self.manifest("ref", [("secret-a", [1])])
         cur = self.manifest("cur", [("secret-b", [2])])
-        out, err = io.StringIO(), io.StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            image_drift.main([str(ref), str(cur)])
-        self.assertEqual(json.loads(out.getvalue()), image_drift.compare(ref, cur))
-        self.assertEqual(err.getvalue(), "")
-        self.assertNotRegex(out.getvalue(), "private|secret")
+        code, out, err = self.invoke(ref, cur)
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), image_drift.compare(ref, cur))
+        self.assertEqual(err, "")
+        self.assertNotRegex(out, "private|secret")
 
         (self.root / "private-cur-0.png").unlink()
-        out, err = io.StringIO(), io.StringIO()
-        with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as exit_:
-            image_drift.main([str(ref), str(cur)])
-        self.assertEqual(exit_.exception.code, 2)
-        self.assertEqual(out.getvalue(), "")
-        self.assertTrue(err.getvalue())
-        self.assertNotRegex(err.getvalue(), "private|secret|Traceback")
+        code, out, err = self.invoke(ref, cur)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertTrue(err)
+        self.assertNotRegex(err, "private|secret|Traceback")
