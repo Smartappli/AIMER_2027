@@ -62,6 +62,14 @@ Une partition peut présenter deux problèmes différents. Un pseudonyme commun 
 
 Les deux options exigent au moins deux manifestes. Le programme réutilise les décomptes de la même exécution, sans relire un rapport sur disque. En cas d’échec d’une condition, le code `3` permet au script appelant de suspendre l’évaluation et de demander une relecture. Le diagnostic indique le contrôle et les partitions concernés. Le profil importable ne contient aucune donnée issue des comparaisons de pixels. La décision sur les partitions reste locale et aucune image n’est déplacée.
 
+### Repérer une régression dans les contrôles d’imagerie
+
+Sur une même image, modifier un commentaire PNG change les octets du fichier et conserve les pixels. Tourner l’image d’un quart de tour conserve son groupe d’orientations. Modifier ensuite un seul pixel doit rompre la correspondance. La [matrice de tests](../../imaging/tests/test_input_profile_matrix.py) fixe à l’avance les décomptes attendus pour chaque paire de partitions. Elle croise dix scénarios avec les 24 combinaisons valides des options de comparaison et de blocage. Elle vérifie aussi qu’inverser l’ordre des cas laisse les rapports et les diagnostics inchangés.
+
+Les [tests de géométrie](../../imaging/tests/test_input_profile_views.py) comparent les huit orientations calculées par tuiles aux transformations de l’image entière avec NumPy. Le lecteur de test vérifie que chaque pixel de chaque plan est lu exactement une fois par orientation, y compris au bord d’une tuile de 512 pixels. Les [tests DICOM et NIfTI](../../imaging/tests/test_input_profile_formats.py) distinguent l’égalité des mesures après décodage de l’alignement spatial d’un masque.
+
+Ces tests utilisent des données synthétiques. Ils détectent des changements de comportement du logiciel. La dérive des images acquises sur un site et celle des performances d’un modèle exigent un suivi distinct sur des données représentatives.
+
 ## 2. Relire deux prédictions de Dice nul
 
 Supposons que la référence contienne une région. Si le premier modèle ne trace rien et que le second trace une région entièrement à côté, les deux Dice valent zéro. Le rapport de version 2 distingue ces comportements dans la cellule `empty` → `disjoint` de `positive_case_transitions.counts`. Les lignes correspondent au modèle initial et les colonnes au candidat. La somme des neuf cellules donne le nombre de cas positifs. Chaque volume ne compte qu’une fois après cumul des intersections sur toutes ses coupes.

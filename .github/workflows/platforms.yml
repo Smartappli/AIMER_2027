@@ -69,6 +69,10 @@ jobs:
           WORKSHOP_BROWSER_CHANNEL: ${{ matrix.os == 'ubuntu-26.04-arm' && 'chromium' || matrix.os != 'macos-26-intel' && 'chrome' || '' }}
           DEBUG: ${{ matrix.os == 'macos-26-intel' && 'pw:browser,pw:api' || '' }}
         run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
+      - name: Test image partition reports and CLI decisions
+        if: ${{ !endsWith(matrix.os, '-intel') }}
+        working-directory: imaging
+        run: uv run --locked python -m unittest discover -s tests -p "test_input_profile*.py"
       - name: Test native CPU imaging and worker scheduling
         if: ${{ !endsWith(matrix.os, '-intel') }}
         working-directory: imaging
