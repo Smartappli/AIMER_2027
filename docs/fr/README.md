@@ -16,6 +16,8 @@
 
 ## Préparer une étude
 
+- [Quatre décisions à rendre vérifiables](../plans/decisions-atelier.fr.md). Du contrôle des partitions à la relecture des citations, retrouvez les priorités, les épreuves prévues et leurs fondements scientifiques.
+
 - [État des connaissances et priorités de l’atelier](../plans/validation-scientifique.fr.md). Suivez un cas de la préparation des données à l’interprétation du résultat.
 
 - [Vérifier le profil des images avant la recherche](../plans/profil-entree-catalogue.fr.md). Retrouvez le parcours d’import et d’interprétation du profil agrégé, ses références et ses critères de recette.
