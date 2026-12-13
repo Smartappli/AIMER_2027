@@ -16,7 +16,7 @@
 
 ## Ce que vérifie chaque runner
 
-Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape distincte compile liboqs et vérifie son interopérabilité avec `cryptography` sur ML-KEM-768 et ML-DSA-65. Les tests dans le navigateur couvrent les files d’attente de trois hôpitaux, l’installateur graphique et les [huit énigmes sur les dérives](drift-lab.md) hors ligne dans les quatre langues. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
+Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape distincte compile liboqs et vérifie son interopérabilité avec `cryptography` sur ML-KEM-768 et ML-DSA-65. Les tests dans le navigateur couvrent les files d’attente de trois hôpitaux, l’installateur graphique et les [huit travaux pratiques](drift-lab.md) hors ligne dans les quatre langues. Le test Go final exerce le protocole cryptographique des trois hôpitaux. Chaque job se poursuit indépendamment des résultats des autres.
 
 ## Particularités des plateformes
 
@@ -28,7 +28,7 @@ Chaque job démarre PostgreSQL 19 et exécute les tests Django. Une étape disti
 
 Depuis la racine du dépôt, utilisez une instance PostgreSQL configurée pour les tests Django et navigateur. Dans `imaging`, utilisez le fichier de verrouillage de l’imagerie. Sur Ubuntu ARM et macOS 26 Intel, définissez `WORKSHOP_BROWSER_CHANNEL=chromium` et exécutez l’étape d’installation de Playwright du workflow.
 
-Pour tester uniquement le quiz hors ligne avec Chrome, lancez `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` à la racine du dépôt. Ces tests fonctionnent sans PostgreSQL.
+Pour tester uniquement les TP hors ligne avec Chrome, lancez `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` à la racine du dépôt. Ces tests fonctionnent sans PostgreSQL.
 
 ```sh
 uv run --locked python manage.py test --noinput

@@ -16,7 +16,7 @@ Bei jedem Push und Pull Request startet **Native platforms** die beiden Ubuntu-J
 
 ## Was jeder Runner prüft
 
-Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter Schritt kompiliert liboqs und prüft die Interoperabilität mit `cryptography` für ML-KEM-768 und ML-DSA-65. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser, das grafische Installationsprogramm und die [acht Offline-Aufgaben zu Veränderungen in Bilddaten](drift-lab.md) in vier Sprachen. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
+Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter Schritt kompiliert liboqs und prüft die Interoperabilität mit `cryptography` für ML-KEM-768 und ML-DSA-65. Die Browsertests prüfen die Warteschlangen dreier Krankenhäuser, das grafische Installationsprogramm und die [acht praktischen Übungen](drift-lab.md) offline in vier Sprachen. Der abschließende Go-Test führt das kryptografische Protokoll für drei Krankenhäuser aus. Die Jobs laufen unabhängig voneinander weiter.
 
 ## Unterschiede zwischen den Plattformen
 
@@ -28,7 +28,7 @@ Jeder Job startet PostgreSQL 19 und führt die Django-Tests aus. Ein gesonderter
 
 Führen Sie die Django- und Browsertests aus dem Stammverzeichnis mit einer konfigurierten PostgreSQL-Instanz aus. Verwenden Sie in `imaging` die Lockdatei für die Bildverarbeitung. Setzen Sie unter Ubuntu ARM und macOS 26 auf Intel `WORKSHOP_BROWSER_CHANNEL=chromium` und führen Sie den Playwright-Installationsschritt aus dem Workflow aus.
 
-Für einen separaten Test des Offline-Quiz mit Chrome führen Sie `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` im Stammverzeichnis aus. Diese Tests laufen ohne PostgreSQL.
+Um nur die Übungen offline in Chrome zu testen, führen Sie `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` im Stammverzeichnis aus. Diese Tests laufen ohne PostgreSQL.
 
 ```sh
 uv run --locked python manage.py test --noinput

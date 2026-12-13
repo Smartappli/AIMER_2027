@@ -1,24 +1,16 @@
-# Kan een stabiele score een probleem verbergen?
+# Acht practica over beeldanalyse
 
 [English](../drift-lab.md) · [Français](../fr/drift-lab.md) · **Nederlands** · [Deutsch](../de/drift-lab.md)
 
-Twee camera’s delen één dashboard. De Dice-score van het ziekenhuis staat nog altijd op 0,5. Voor de volgende sessie hebt u tijd om één camera te controleren. Welke kiest u?
+[Open de acht practica](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) of open `docs/drift-lab.html` in uw lokale kopie van het project om offline te werken. Schakel JavaScript in, probeer een instelling uit en klik op **Controleren**. Als u van taal wisselt, blijft uw werk bewaard. Download het werkboek met de voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt. Bij het herladen verdwijnen uw antwoorden.
 
-[Los de acht raadsels op in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Kies een van de drie antwoorden en lees meteen de uitleg. Als u van taal wisselt, blijven uw antwoorden bewaard. Als u de pagina opnieuw laadt, verdwijnen ze.
+De browser gebruikt vooraf berekende resultaten. U kunt de onderstaande opdrachten ook met `uv` in de map `imaging/` uitvoeren. De eerste keer kan `uv` pakketten downloaden. `drift_demo` vergelijkt kunstmatige beelden en maskers. Voor practica 3, 7 en 8 gebruikt `practicals` [openbare voorbeelden en annotaties](../practical-data/SOURCES.txt). De detecties, verschuivingen en duplicaten zijn gesimuleerd. U hebt geen patiëntgegevens, getraind model of ziekenhuisaccount nodig.
 
-Wilt u offline spelen? Open `docs/drift-lab.html` uit uw lokale kopie van het project in een browser waarin JavaScript is ingeschakeld en kies uw taal. De quiz gebruikt de resultaten die Python vooraf op basis van kunstmatige beelden heeft berekend.
+Lees de pijlen van de referentieperiode naar de huidige periode. `S/*` staat voor de hele locatie, `S/A` en `S/B` voor de camera’s. De Dice-score meet de overlap tussen maskers. Op een positief beeld is de score 1 bij volledige overeenstemming en 0 als de maskers elkaar nergens overlappen.
 
-Kies **Beelden en maskers** om de annotatie met de voorspelling te vergelijken. Zoek in oefening 7 de twee even grote maskers die elkaar nergens overlappen.
+## 1. Welke camera moet u controleren?
 
-Om de resultaten zelf te berekenen, voert u de onderstaande opdrachten uit in de map `imaging/`. Hiervoor hebt u `uv` nodig. Bij de eerste start kan `uv` de benodigde pakketten downloaden. Elke opdracht maakt kleine beelden en maskers in een tijdelijke map, voert de vergelijking uit en ruimt de bestanden weer op. De voorspellingen zijn gesimuleerd. U hebt geen patiëntgegevens, getraind model of ziekenhuisaccount nodig. De groep `demo` bevat alleen de hulpmiddelen voor beeldinvoer en berekeningen die u voor deze oefeningen nodig hebt.
-
-Lees de pijlen van de referentieperiode naar de huidige periode. `S/*` staat voor de hele locatie, `S/A` en `S/B` voor de apparaten. `no_overlap` is het aandeel volledig gemiste positieve gevallen. `false_alarm` is het aandeel negatieve gevallen met een positieve voorspelling. `null` betekent dat er geen geschikte gevallen waren. Het overzicht toont afgeronde waarden.
-
-## 1. Welke camera controleert u het eerst?
-
-```sh
-uv run --locked --only-group demo python -m benchmarks.drift_demo swap
-```
+De Dice-score voor de hele locatie blijft 0,5. Vergelijk de locatie met camera’s A en B. Kies de camera die een vol punt verliest en stel de toegestane daling zo in dat alleen die camera een controle vereist.
 
 | Apparaat | Intensiteit | Dice |
 | --- | --- | --- |
@@ -26,115 +18,154 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap
 | S/A | 30 → 70 | 1 → 0 |
 | S/B | 70 → 30 | 0 → 1 |
 
-<details>
-<summary>Bekijk het antwoord</summary>
+> **Extra proef**
+>
+> Stel de grens in op 1. Volgt er een controle zodra de grens bereikt is?
 
-Begin bij A. De Dice-score daalt van 1 naar 0, terwijl die van B stijgt van 0 naar 1. De intensiteit stijgt bij A van 30 naar 70 en daalt bij B even sterk. In de gemiddelden voor de locatie ziet u daar niets van. Controleer de opname-instellingen voordat u een oorzaak aanwijst.
+```sh
+uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+```
+
+<details>
+<summary>Bekijk de oplossing</summary>
+
+Kies A en stel de toegestane daling in op een waarde kleiner dan 1. A daalt van 1 naar 0, terwijl B stijgt van 0 naar 1. De veranderingen heffen elkaar op in het gemiddelde van de locatie. Een grens van 1 staat de volledige daling toe.
 
 </details>
 
-## 2. Twee even heldere beelden
+## 2. Herstel het contrast
 
-Het beeld oogt flets. De donkerste en lichtste pixels hadden de waarden 10 en 110. Nu zijn dat 50 en 70. [Welke kolom verandert?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/contrast)
+[Stel de intensiteit van elke beeldhelft in](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/contrast). Streef voor het hele beeld naar een gemiddelde van 60 en een contrast van 50. Kijk wat er met het gemiddelde gebeurt als u de ene waarde verhoogt en de andere evenveel verlaagt.
+
+> **Extra proef**
+>
+> Probeer 50 en 70. Vergelijk het beeld met de referentie.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-Het gemiddelde is beide keren 60. Het contrast daalt wel van 50 naar 10. De Dice-score blijft hier 1.
+Kies 10 voor de donkere helft en 110 voor de lichte helft. Beide waarden liggen 50 eenheden van het gemiddelde. Bij 50 en 70 blijft het gemiddelde 60 en daalt het contrast tot 10.
 
 </details>
 
-## 3. Een perfecte Dice-score en toch vals alarm?
+## 3. Klopt het aantal ook als de kaders verkeerd staan?
 
-U hebt één positief en één negatief geval. Het positieve masker blijft perfect, maar op het negatieve beeld verschijnt een markering. [Waar ziet u dat in het rapport?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/false-alarm)
+[Bekijk het microscopiebeeld uit BBBC039](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/false-alarm). Een gesimuleerde detector tekent kaders om de celkernen. Probeer drempelwaarden van 0,4, 0,6 en 0,8 voor de betrouwbaarheidsscore. Met het selectievakje kunt u een bevestigd artefact uitsluiten. Vind alle 12 geannoteerde celkernen zonder extra kaders.
+
+> **Extra proef**
+>
+> Laat het artefact staan bij 0,6. Vergelijk de doorgetrokken kaders met de gestippelde annotaties, vooral bij de twee celkernen linksonder.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-Ja. Het enige positieve geval is in beide perioden perfect gesegmenteerd. In de tweede periode verschijnt er ook een gebied op het negatieve beeld. `false_alarm` gaat van 0 naar 1. Aan de Dice-score van de positieve gevallen ziet u dat niet.
+Kies 0,4 en sluit het artefact uit. De laatste celkern scoort 0,45 en de foutieve detectie 0,65. Bij 0,6 leveren één gemiste celkern en één extra kader toch een totaal van 12 op. Het kunstmatige voorbeeld van `drift_demo` meet een andere fout. De waarde van `false_alarm` stijgt van 0 naar 1 als er een markering op een negatief beeld verschijnt.
 
 </details>
 
-## 4. Waar is de oude camera gebleven?
+## 4. Volg de cameracodes
 
-Het team heeft tussen de sessies een camera vervangen. [Mag u de twee regels samenvoegen tot één langere reeks?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/replacement)
+[Koppel elke code aan een periode](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/replacement) op basis van de twee regels in het rapport. Houd de reeksen gescheiden.
+
+> **Extra proef**
+>
+> Lees alleen de regel voor de hele locatie. Kunt u daaruit afleiden welke code verdwenen is?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-De locatie heeft nog steeds een score. Maar `S/old` komt alleen in de referentieperiode voor en `S/new` alleen in de huidige periode. Controleer de inventaris en de aliassen voordat u een trend probeert te verklaren.
+Koppel `S/old` aan de referentieperiode en `S/new` aan de huidige periode. Voor de locatie is er in beide perioden een score. Controleer de inventaris en de alternatieve namen voordat u concludeert dat een camera is vervangen.
 
 </details>
 
-## 5. Zijn de valse meldingen verdwenen?
+## 5. Bereken het percentage valse meldingen
 
-De eerste sessie telde één negatief geval, de tweede geen enkel. [Wat hoort er in de laatste kolom te staan?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/missing)
+[Stel de aantallen negatieve beelden in](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/missing) met en zonder vals alarm. Zorg voor vier negatieve beelden in totaal en 25% valse meldingen.
+
+> **Extra proef**
+>
+> Zet beide aantallen op nul en voeg daarna één negatief beeld zonder alarm toe.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo missing
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-Bij `0->null` ontbreken negatieve gevallen in de tweede periode. Pas als u die hebt beoordeeld, kunt u de frequentie van de valse meldingen vergelijken.
+Kies drie negatieve beelden zonder alarm en één met alarm. Dat geeft een aandeel van 1/4. Zonder negatieve beelden is het percentage onbepaald (`null`). Eén negatief beeld zonder alarm geeft 0%. Het rapport voor de kunstmatige beelden toont die twee situaties in omgekeerde volgorde.
 
 </details>
 
-## 6. Drie beelden, twee personen. Is het gemiddelde 40 of 50?
+## 6. Laat elke persoon even zwaar meetellen
 
-Eén persoon leverde beelden met intensiteiten 10 en 30, de andere één beeld met intensiteit 80. [Hoe voorkomt u dat de eerste persoon dubbel telt?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/weights)
+[Wijs elk van de drie beelden toe aan P1 of P2](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/weights). P1 leverde twee beelden en P2 één. Zorg dat het gemiddelde over de twee personen 50 bedraagt.
+
+> **Extra proef**
+>
+> Wijs het beeld met intensiteit 30 toe aan P2. Welk gemiddelde blijft gelijk?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo weights
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-Van de eerste persoon zijn er twee beelden met intensiteiten 10 en 30, gemaakt met verschillende apparaten. Van de tweede is er één met intensiteit 80. Bij gelijk gewicht per persoon krijgt u (20 + 80) / 2 = 50. Het gemiddelde per beeld zou 40 zijn.
+Wijs 10 en 30 toe aan P1 en 80 aan P2. De gemiddelden per persoon zijn 20 en 80. Het gemiddelde daarvan is 50. Het gemiddelde over de beelden blijft 40, ongeacht de indeling.
 
 </details>
 
-## 7. Het masker bedekt de verkeerde helft
+## 7. Verschuif scheuren en een stuk lucht
 
-Slechts één helft van het beeld is positief. [Scoort een masker op de andere helft beter dan een masker over het hele beeld?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/disjoint)
+[Schuif beide voorspelde maskers naar rechts](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/disjoint) over de scheuren uit NCCD-PF en de lucht uit SkyFinder. Zoek de kleinste verschuiving in hele pixels waarbij de Dice-score voor de scheuren onder 0,5 komt en die voor de lucht boven 0,95 blijft. Links krijgen de vrijgekomen pixels de waarde nul. Rechts vallen pixels buiten het beeld.
+
+> **Extra proef**
+>
+> Vergelijk een verschuiving van één pixel met die van twee pixels. Welk gebied verliest de meeste overlap?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-De eerste voorspelling beslaat het hele beeld, terwijl slechts de helft positief is. De Dice-score is 2/3. Het volgende masker is precies groot genoeg, maar ligt aan de verkeerde kant. De Dice-score zakt naar 0 en `no_overlap` stijgt naar 1.
+Bij twee pixels is de score ongeveer 0,365 voor de dunne scheuren en 0,996 voor het grote stuk lucht. Bij één pixel halen de scheuren nog 0,682. In het kunstmatige voorbeeld bedekt het masker de verkeerde beeldhelft. Het mist het doel volledig en `no_overlap` bereikt 1.
 
 </details>
 
-## 8. Kunnen twee verschillende beelden toch stabiel lijken?
+## 8. Herken een bewerkte kopie
 
-Verschuif het heldere gebied samen met het masker zonder de pixelwaarden te veranderen. [Welke van de vijf maten verandert?](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/stable)
+[Vergelijk vier versies van een handgeschreven 3](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/stable) met het trainingsbeeld uit de UCI-verzameling. Kies eerst de kopie die alleen bij de oriëntatiecontrole opvalt. Kies daarna het cijfer uit de testset waarvoor geen van de drie controles een overeenkomst vindt.
+
+> **Extra proef**
+>
+> Vergelijk de exacte kopie `A.png` met `B.bmp`, hetzelfde beeld in een ander formaat. Let op de controles van de bestanden en de pixels.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
 ```
 
 <details>
-<summary>Bekijk het antwoord</summary>
+<summary>Bekijk de oplossing</summary>
 
-De twee helften zijn verschoven. De intensiteit blijft 60, het contrast 20 en de Dice-score 1. Deze maten geven de positie van de pixels niet weer. Bekijk daarom ook de beelden zelf.
+Kies eerst het spiegelbeeld `C.png` en daarna `D.png`, de handgeschreven 3 uit de testset. Een ander bestandsformaat verandert het bestand terwijl de pixels gelijk blijven. Spiegelen verandert hun positie. In het kunstmatige voorbeeld verandert ook de positie, terwijl intensiteit, contrast en Dice-score stabiel blijven.
 
 </details>
 
@@ -152,6 +183,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 Bekijk de [code die de oefenbeelden maakt](../../imaging/benchmarks/drift_demo.py).
 
-Als u een scenario aanpast, maakt u `docs/drift-data.js` opnieuw aan met `uv run --locked --only-group demo python -m benchmarks.drift_lab` in de map `imaging/`. De test in `test_drift_demo.py` berekent de gegevens opnieuw en vergelijkt ze met het bestand dat de quiz inleest.
+Als u een kunstmatig scenario wijzigt, maakt u `docs/drift-data.js` opnieuw aan met `uv run --locked --only-group demo python -m benchmarks.drift_lab` in de map `imaging/`. De test in `test_drift_demo.py` berekent de gegevens opnieuw en vergelijkt ze met het bestand dat de browser inleest. Genereer de drie voorbeelden opnieuw met de meegeleverde openbare bestanden via `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Probeer de opdrachten in het portaal](first-visit.md) · [Gebruik uw eigen lokale manifesten](knowledge.md) · [Terug naar de handleidingen](README.md)

@@ -9,7 +9,9 @@ AIMER2027 gives physicians and researchers at hospitals, research centers and un
 
 New to imaging research? [Try a worked example](docs/first-visit.md) or [paint a mask, select a region and count objects](docs/image-annotation.md) with the built-in synthetic image. Hospital operators can [compare installation modes](docs/hospital-installation.md) and [configure encrypted three-site averaging](docs/secure-aggregation.md).
 
-**Can you spot a drop in performance on one camera when the hospital’s score stays the same?** Try eight short exercises with synthetic images and masks. Play in [English](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap), [français](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap), [Nederlands](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) or [Deutsch](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). You can also open `docs/drift-lab.html` offline or [reproduce the numbers in Python](docs/drift-lab.md).
+**Can a detector miss a nucleus and still get the count right?** Adjust the threshold for simulated detection boxes on a BBBC039 image. Compare how a shift affects masks of sky and cracks, then check whether a mirrored handwritten digit slips into a test set.
+
+Try eight hands-on labs in [English](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap), [français](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap), [Nederlands](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) or [Deutsch](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Download a Markdown notebook of the activities you’ve passed. To work offline without installing anything, open `docs/drift-lab.html` with JavaScript enabled. [Reproduce the results in Python](docs/drift-lab.md).
 
 | Research task | What you can do |
 | --- | --- |

@@ -1,24 +1,16 @@
-# Kann ein stabiler Wert ein Problem verdecken?
+# Acht Praxisaufgaben zur Bildanalyse
 
 [English](../drift-lab.md) · [Français](../fr/drift-lab.md) · [Nederlands](../nl/drift-lab.md) · **Deutsch**
 
-Zwei Kameras, eine gemeinsame Übersicht. Der Dice-Wert des Krankenhauses liegt wie beim letzten Mal bei 0,5. Vor dem nächsten Einsatz bleibt Zeit, eine Kamera zu prüfen. Welche wählen Sie?
+[Öffnen Sie die acht Praxisaufgaben](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Für die Offline-Nutzung öffnen Sie `docs/drift-lab.html` aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf **Prüfen**. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.
 
-[Lösen Sie die acht Rätsel im Browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Wählen Sie eine der drei Antworten, um die Erklärung zu lesen. Beim Sprachwechsel bleiben Ihre Antworten erhalten. Wenn Sie die Seite neu laden, werden die Antworten gelöscht.
+Der Browser nutzt vorab berechnete Ergebnisse. Sie können die folgenden Befehle auch mit `uv` im Verzeichnis `imaging/` ausführen. Beim ersten Start lädt `uv` gegebenenfalls Pakete herunter. `drift_demo` vergleicht synthetische Bilder und Masken. Für die Praxisaufgaben 3, 7 und 8 verwendet `practicals` [öffentliche Beispiele und Annotationen](../practical-data/SOURCES.txt). Die Erkennungen, Verschiebungen und Duplikate sind simuliert. Sie brauchen weder Patientendaten noch ein trainiertes Modell oder ein Krankenhauskonto.
 
-Sie können auch offline spielen. Öffnen Sie dazu `docs/drift-lab.html` aus Ihrer lokalen Projektkopie in einem Browser mit aktiviertem JavaScript und wählen Sie Ihre Sprache. Das Quiz verwendet die Ergebnisse, die Python vorab aus synthetischen Bildern berechnet hat.
+Die Pfeile führen vom Referenzzeitraum zum aktuellen Zeitraum. `S/*` steht für den gesamten Standort, `S/A` und `S/B` für die beiden Kameras. Der Dice-Wert misst die Überlappung der Masken. Bei einem positiven Bild bedeutet 1 vollständige Übereinstimmung und 0 keinerlei Überlappung.
 
-Vergleichen Sie unter **Bilder und Masken** die Annotation mit der Vorhersage. Finden Sie in Aufgabe 7 die beiden gleich großen Masken, die sich nicht überlappen.
+## 1. Welche Kamera muss geprüft werden?
 
-Um die Ergebnisse selbst zu berechnen, führen Sie die folgenden Befehle im Verzeichnis `imaging/` aus. Sie benötigen dafür `uv`. Beim ersten Start lädt es gegebenenfalls die erforderlichen Pakete herunter. Jeder Befehl erzeugt kleine Bilder und Masken in einem temporären Verzeichnis, führt den Vergleich durch und entfernt die Dateien wieder. Die Vorhersagen sind simuliert. Sie brauchen weder Patientendaten noch ein trainiertes Modell oder ein Krankenhauskonto. Die Gruppe `demo` enthält nur die für diese Übungen benötigten Bildleser und Rechenwerkzeuge.
-
-Die Pfeile führen vom Referenzzeitraum zum aktuellen Zeitraum. `S/*` steht für den gesamten Standort, `S/A` und `S/B` für die Geräte. `no_overlap` zeigt den Anteil vollständig verfehlter positiver Fälle. `false_alarm` zeigt den Anteil negativer Fälle mit positiver Vorhersage. Bei `null` gab es keine geeigneten Fälle. Die Vorschau rundet die Werte.
-
-## 1. Welche Kamera prüfen Sie zuerst?
-
-```sh
-uv run --locked --only-group demo python -m benchmarks.drift_demo swap
-```
+Der Dice-Wert für den Standort bleibt bei 0,5. Vergleichen Sie den Standort mit den Kameras A und B. Wählen Sie die Kamera aus, die einen ganzen Punkt verliert. Stellen Sie den zulässigen Rückgang so ein, dass nur diese Kamera eine Prüfung auslöst.
 
 | Gerät | Intensität | Dice |
 | --- | --- | --- |
@@ -26,115 +18,154 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap
 | S/A | 30 → 70 | 1 → 0 |
 | S/B | 70 → 30 | 0 → 1 |
 
-<details>
-<summary>Antwort anzeigen</summary>
+> **Zusatzversuch**
+>
+> Setzen Sie die Grenze auf 1. Genügt es für eine Prüfung, die Grenze zu erreichen?
 
-Beginnen Sie mit A. Der Dice-Wert fällt von 1 auf 0, während er bei B von 0 auf 1 steigt. Die Intensität steigt bei A von 30 auf 70 und fällt bei B um denselben Betrag. Die Mittelwerte des Standorts verdecken beide Änderungen. Prüfen Sie die Aufnahmeeinstellungen, bevor Sie auf eine Ursache schließen.
+```sh
+uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+```
+
+<details>
+<summary>Lösung anzeigen</summary>
+
+Wählen Sie A und stellen Sie einen zulässigen Rückgang von weniger als 1 ein. Bei A fällt der Wert von 1 auf 0, bei B steigt er von 0 auf 1. Im Standortmittel gleichen sich die Änderungen aus. Eine Grenze von 1 lässt den gesamten Rückgang zu.
 
 </details>
 
-## 2. Zwei gleich helle Bilder
+## 2. Stellen Sie den Kontrast wieder her
 
-Das Bild wirkt blass. Die dunkelsten und hellsten Pixel hatten die Werte 10 und 110, jetzt sind es 50 und 70. [Welche Spalte ändert sich?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/contrast)
+[Regeln Sie die Intensität beider Bildhälften](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/contrast) so, dass das Bild einen Mittelwert von 60 und einen Kontrast von 50 erreicht. Beobachten Sie den Mittelwert, wenn Sie den einen Wert erhöhen und den anderen um denselben Betrag senken.
+
+> **Zusatzversuch**
+>
+> Probieren Sie 50 und 70 aus. Vergleichen Sie das Bild mit der Referenz.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Der Mittelwert liegt beide Male bei 60. Der Kontrast sinkt von 50 auf 10. Der Dice-Wert bleibt in diesem Beispiel bei 1.
+Stellen Sie die dunkle Hälfte auf 10 und die helle Hälfte auf 110 ein. Beide Werte liegen 50 Einheiten vom Mittelwert entfernt. Bei 50 und 70 bleibt der Mittelwert bei 60 und der Kontrast sinkt auf 10.
 
 </details>
 
-## 3. Perfekter Dice-Wert und trotzdem ein Fehlalarm?
+## 3. Stimmt die Anzahl trotz falscher Markierungen?
 
-Sie haben einen positiven und einen negativen Fall. Die positive Maske bleibt perfekt. Auf dem negativen Bild erscheint eine Markierung. [Wo sehen Sie das im Bericht?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/false-alarm)
+[Betrachten Sie die Mikroskopaufnahme aus BBBC039](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/false-alarm). Ein simulierter Detektor zeichnet Rahmen um Zellkerne. Probieren Sie die Konfidenzschwellen 0,4, 0,6 und 0,8 aus. Mit dem Kontrollkästchen können Sie ein bestätigtes Artefakt ausschließen. Finden Sie alle 12 annotierten Zellkerne ohne überzählige Rahmen.
+
+> **Zusatzversuch**
+>
+> Lassen Sie das Artefakt bei 0,6 stehen. Vergleichen Sie die durchgezogenen Rahmen mit den gestrichelten Annotationen, besonders bei den beiden Zellkernen links unten.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Ja. Der einzige positive Fall ist in beiden Zeiträumen perfekt segmentiert. Im zweiten Zeitraum markiert das Modell auch im negativen Fall eine Region. `false_alarm` steigt von 0 auf 1. Der Dice-Wert der positiven Fälle erfasst das nicht.
+Wählen Sie 0,4 und schließen Sie das Artefakt aus. Der letzte Zellkern erhält den Wert 0,45 und die Fehlerkennung 0,65. Bei 0,6 sehen Sie ebenfalls 12 Rahmen. Ein Zellkern fehlt und ein Rahmen ist überzählig. Das synthetische Beispiel aus `drift_demo` misst einen anderen Fehler. Der Wert von `false_alarm` steigt von 0 auf 1, wenn eine Markierung auf einem negativen Bild erscheint.
 
 </details>
 
-## 4. Wo ist die alte Kamera geblieben?
+## 4. Ordnen Sie die Kamerakennungen zu
 
-Das Team hat zwischen den Terminen eine Kamera ersetzt. [Dürfen Sie aus den beiden Zeilen eine längere Zeitreihe bilden?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/replacement)
+[Weisen Sie jeder Kennung einen Zeitraum zu](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/replacement). Nutzen Sie dazu die beiden Zeilen im Bericht und halten Sie die Zeitreihen getrennt.
+
+> **Zusatzversuch**
+>
+> Lesen Sie nur die Standortzeile. Können Sie daraus ableiten, welche Kennung verschwunden ist?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Für den Standort liegt weiterhin ein Wert vor. `S/old` kommt jedoch nur im Referenzzeitraum vor und `S/new` nur im aktuellen Zeitraum. Prüfen Sie den Gerätebestand und die Kürzel, bevor Sie einen Trend ableiten.
+Ordnen Sie `S/old` dem Referenzzeitraum und `S/new` dem aktuellen Zeitraum zu. Für den Standort gibt es in beiden Zeiträumen einen Wert. Prüfen Sie Bestand und alternative Gerätenamen, bevor Sie auf einen Austausch der Kamera schließen.
 
 </details>
 
-## 5. Sind die Fehlalarme verschwunden?
+## 5. Ermitteln Sie die Fehlalarmrate
 
-Beim ersten Termin gab es einen negativen Fall, beim zweiten keinen. [Was sollte die letzte Spalte anzeigen?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/missing)
+[Stellen Sie die Anzahl der negativen Bilder](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/missing) mit und ohne Fehlalarm ein. Ziel sind insgesamt vier negative Bilder und eine Fehlalarmrate von 25 %.
+
+> **Zusatzversuch**
+>
+> Setzen Sie beide Zahlen auf null und fügen Sie dann ein negatives Bild ohne Alarm hinzu.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo missing
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Bei `0->null` fehlen im zweiten Zeitraum negative Fälle. Erst wenn Sie solche Fälle ausgewertet haben, können Sie die Häufigkeit der Fehlalarme vergleichen.
+Wählen Sie drei negative Bilder ohne Alarm und eines mit Alarm. Das ergibt einen Anteil von 1/4. Ohne negative Bilder ist die Rate undefiniert (`null`). Ein einzelnes negatives Bild ohne Alarm ergibt 0 %. Der Bericht für die synthetischen Bilder zeigt diese beiden Fälle in umgekehrter Reihenfolge.
 
 </details>
 
-## 6. Drei Bilder, zwei Personen. Liegt der Mittelwert bei 40 oder bei 50?
+## 6. Gewichten Sie beide Personen gleich
 
-Eine Person hat zwei Bilder mit den Intensitäten 10 und 30 beigesteuert, die andere eines mit 80. [Wie vermeiden Sie, dass die erste Person doppelt zählt?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/weights)
+[Ordnen Sie jedes der drei Bilder P1 oder P2 zu](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/weights). Zwei Bilder stammen von P1 und eines von P2. Der Mittelwert über beide Personen soll 50 betragen.
+
+> **Zusatzversuch**
+>
+> Weisen Sie das Bild mit der Intensität 30 der Person P2 zu. Welcher Mittelwert bleibt gleich?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo weights
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Für die erste Person liegen zwei Bilder von verschiedenen Geräten mit den Intensitäten 10 und 30 vor. Für die zweite gibt es ein Bild mit dem Wert 80. Bei gleichem Gewicht pro Person ergibt sich (20 + 80) / 2 = 50. Der Mittelwert über alle Bilder wäre 40.
+Ordnen Sie P1 die Werte 10 und 30 zu und P2 den Wert 80. Die Mittelwerte pro Person liegen bei 20 und 80. Ihr Mittelwert beträgt 50. Der Mittelwert über alle Bilder bleibt bei jeder Zuordnung 40.
 
 </details>
 
-## 7. Die Maske liegt auf der falschen Hälfte
+## 7. Verschieben Sie Risse und ein Stück Himmel
 
-Nur eine Bildhälfte ist positiv. [Schneidet eine Maske auf der anderen Hälfte besser ab als eine Maske, die das ganze Bild bedeckt?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/disjoint)
+[Verschieben Sie beide vorhergesagten Masken nach rechts](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/disjoint) über die Risse von NCCD-PF und den Himmel von SkyFinder. Finden Sie die kleinste Verschiebung in ganzen Pixeln, bei der der Dice-Wert für die Risse unter 0,5 fällt und für den Himmel über 0,95 bleibt. Links erhalten die frei gewordenen Pixel den Wert null. Rechts entfällt alles außerhalb des Bildes.
+
+> **Zusatzversuch**
+>
+> Vergleichen Sie die Verschiebung um einen Pixel mit der um zwei Pixel. Welche Fläche verliert mehr Überlappung?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Die erste Vorhersage bedeckt das ganze Bild, obwohl nur die Hälfte positiv ist. Der Dice-Wert beträgt 2/3. Die nächste Maske ist genau so groß wie die Zielfläche, liegt aber auf der falschen Seite. Der Dice-Wert fällt auf 0 und `no_overlap` steigt auf 1.
+Bei zwei Pixeln beträgt der Dice-Wert rund 0,365 für die schmalen Risse und 0,996 für die große Himmelsfläche. Bei einem Pixel erreichen die Risse noch 0,682. Im synthetischen Beispiel liegt die Maske auf der falschen Bildhälfte und verfehlt das Ziel ganz. Damit steigt `no_overlap` auf 1.
 
 </details>
 
-## 8. Können unterschiedliche Bilder stabil wirken?
+## 8. Erkennen Sie eine veränderte Kopie
 
-Verschieben Sie den hellen Bereich und seine Maske gemeinsam, ohne die Pixelwerte zu ändern. [Welche der fünf Messgrößen ändert sich?](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/stable)
+[Vergleichen Sie vier Varianten einer handgeschriebenen 3](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/stable) mit dem Trainingsbild aus dem UCI-Datensatz. Wählen Sie zuerst die Kopie aus, die nur bei der Prüfung der Ausrichtung auffällt. Wählen Sie dann die Ziffer aus dem Testdatensatz, bei der keine der drei Prüfungen eine Übereinstimmung findet.
+
+> **Zusatzversuch**
+>
+> Vergleichen Sie die exakte Kopie `A.png` mit `B.bmp`, demselben Bild in einem anderen Dateiformat. Achten Sie auf den Datei- und den Pixelvergleich.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
 ```
 
 <details>
-<summary>Antwort anzeigen</summary>
+<summary>Lösung anzeigen</summary>
 
-Die beiden Hälften haben sich verschoben. Die Intensität bleibt bei 60, der Kontrast bei 20 und der Dice-Wert bei 1. Diese Werte erfassen die Lage der Pixel nicht. Sehen Sie sich deshalb auch die Bilder an.
+Wählen Sie zuerst das Spiegelbild `C.png`, dann `D.png`, die handgeschriebene 3 aus dem Testdatensatz. Beim Formatwechsel ändert sich die Datei und die Pixel bleiben gleich. Beim Spiegeln ändern sich die Pixelpositionen. Auch im synthetischen Beispiel ändert sich die Position, während Intensität, Kontrast und Dice-Wert gleich bleiben.
 
 </details>
 
@@ -152,6 +183,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 Zum [Quellcode für die Übungsbilder](../../imaging/benchmarks/drift_demo.py).
 
-Nach einer Änderung an einem Szenario können Sie `docs/drift-data.js` im Verzeichnis `imaging/` mit `uv run --locked --only-group demo python -m benchmarks.drift_lab` neu erzeugen. Der Test in `test_drift_demo.py` berechnet die Daten erneut und vergleicht sie mit der Datei, die das Quiz einliest.
+Nach einer Änderung an einem synthetischen Szenario können Sie `docs/drift-data.js` im Verzeichnis `imaging/` mit `uv run --locked --only-group demo python -m benchmarks.drift_lab` neu erzeugen. Der Test in `test_drift_demo.py` berechnet die Daten erneut und vergleicht sie mit der Datei, die der Browser einliest. Um die drei Beispiele aus den mitgelieferten öffentlichen Dateien neu zu berechnen, verwenden Sie `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Aufgaben im Portal ausprobieren](first-visit.md) · [Eigene lokale Manifeste nutzen](knowledge.md) · [Zurück zur Dokumentation](README.md)

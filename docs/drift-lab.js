@@ -1,12 +1,65 @@
-// The report is computed by benchmarks.drift_lab. Only answers live in this tab.
+// The page runs from a local checkout. Only a deliberate download saves the lab notebook.
 "use strict";
 
 const copy = {
     en: {
-        title: "Spot the drift", language: "Language", kicker: "Imaging lab · Synthetic data",
-        steps: "Exercises", step: "Exercise", correct: "Correct", missed: "Take another look.",
-        next: "Next exercise", restart: "Start again", progress: "Solved",
-        metrics: "Measurements", samples: "Images and masks",
+        language: "Language",
+        title: "Hands-on imaging",
+        kicker: "Eight practical labs · Four public datasets",
+        steps: "Practical labs",
+        step: "Lab",
+        correct: "Validated",
+        missed: "Try again",
+        next: "Next lab",
+        restart: "Start again",
+        progress: "Completed",
+        check: "Check",
+        reset: "Reset this lab",
+        download: "Save my notebook",
+        saveHint: "Validated labs only. Reloading clears your work.",
+        credits: "Data sources and licences",
+        live: "Experiment",
+        metrics: "Synthetic report",
+        samples: "Synthetic images",
+        scope: "Device or site",
+        limit: "Allowed Dice drop",
+        drop: "Observed drop",
+        review: "Review",
+        yes: "Yes",
+        no: "No",
+        dark: "Dark half",
+        bright: "Bright half",
+        threshold: "Confidence threshold",
+        remove: "Exclude the verified false detection",
+        count: "Detections",
+        tp: "Matched",
+        fp: "Extra",
+        fn: "Missed",
+        boxes: "Dashed boxes show annotations. Solid boxes show simulated detections.",
+        field: "A microscopy field with twelve annotated nuclei",
+        separate: "Separate device histories",
+        unassigned: "No device selected",
+        clean: "Negative images without an alert",
+        falseCount: "Negative images with an alert",
+        negatives: "Negative images",
+        rate: "False alarm rate",
+        none: "Not measurable",
+        equal: "Equal weight per person",
+        imageMean: "Equal weight per image",
+        shift: "Shift to the right (px)",
+        sky: "Broad region of sky",
+        cracks: "Narrow cracks",
+        overlay: "Red marks the reference, cyan the shifted mask. They overlap in white.",
+        train: "Training",
+        candidate: "Test candidate",
+        files: "Matching files",
+        pixels: "Identical pixels",
+        orientations: "Match after orientation check",
+        seen: "Mirrored copy found",
+        synthetic: "Simulated detections and shifts use published annotations. The digit audit deliberately introduces copies.",
+        instructions: "This command recreates the teaching data from the imaging/ directory with uv.",
+        mean: "Mean",
+        reproduce: "Run this example in Python", guide: "Read the guide on GitHub",
         maskHelp: "See the masks", masks: "White shows the selected pixels in the annotation and prediction. A black mask is empty. Image numbers start again for each device and period.",
         periods: ["Reference", "Current"],
         measures: ["Intensity", "Contrast", "Dice", "No overlap", "False alarms", "Images", "People"],
@@ -16,14 +69,65 @@ const copy = {
         pixel: "First bright column",
         help: "How do I read these numbers?",
         definitions: "S/* covers the whole site. The other columns show individual devices. Each person has equal weight within a group. Dice measures mask overlap from 0 to 1. Dice and the fraction with no overlap use positive cases. The false alarm rate uses negative cases. A dash means no eligible cases. Devices seen in only one period have no comparison.",
-        reproduce: "Run this example in Python", guide: "Read the guide on GitHub",
-        instructions: "These examples use scripted predictions. To recreate this report, run the command in the imaging/ directory with uv installed.",
     },
     fr: {
-        title: "Repérez les dérives", language: "Langue", kicker: "Atelier d’imagerie · Données synthétiques",
-        steps: "Exercices", step: "Exercice", correct: "Bonne réponse", missed: "Regardez de plus près.",
-        next: "Exercice suivant", restart: "Recommencer", progress: "Exercices réussis",
-        metrics: "Indicateurs", samples: "Images et masques",
+        language: "Langue",
+        title: "L’imagerie en pratique",
+        kicker: "Huit travaux pratiques · Quatre jeux de données publics",
+        steps: "Travaux pratiques",
+        step: "TP",
+        correct: "TP validé",
+        missed: "Encore un essai",
+        next: "TP suivant",
+        restart: "Tout recommencer",
+        progress: "TP validés",
+        check: "Vérifier",
+        reset: "Réinitialiser ce TP",
+        download: "Télécharger mon carnet",
+        saveHint: "Seuls les TP validés figurent dans le carnet. Recharger la page efface votre travail.",
+        credits: "Sources et licences des données",
+        live: "Manipulation",
+        metrics: "Rapport fictif",
+        samples: "Images fictives",
+        scope: "Appareil ou site",
+        limit: "Baisse de Dice tolérée",
+        drop: "Baisse observée",
+        review: "À vérifier",
+        yes: "Oui",
+        no: "Non",
+        dark: "Moitié sombre",
+        bright: "Moitié claire",
+        threshold: "Seuil de confiance",
+        remove: "Écarter la fausse détection confirmée",
+        count: "Détections",
+        tp: "Correctes",
+        fp: "En trop",
+        fn: "Manquées",
+        boxes: "Les pointillés délimitent les annotations. Les traits pleins montrent les détections simulées.",
+        field: "Champ de microscopie avec douze noyaux annotés",
+        separate: "Historiques distincts",
+        unassigned: "Aucun appareil choisi",
+        clean: "Images négatives sans alerte",
+        falseCount: "Images négatives avec alerte",
+        negatives: "Images négatives",
+        rate: "Taux de fausses alertes",
+        none: "Non mesurable",
+        equal: "Poids égal par personne",
+        imageMean: "Poids égal par image",
+        shift: "Décalage vers la droite (px)",
+        sky: "Zone de ciel étendue",
+        cracks: "Fissures fines",
+        overlay: "Le rouge indique la référence, le cyan le masque décalé. Leur intersection apparaît en blanc.",
+        train: "Entraînement",
+        candidate: "Candidat au test",
+        files: "Fichiers identiques",
+        pixels: "Pixels identiques",
+        orientations: "Correspondance après réorientation",
+        seen: "Copie miroir repérée",
+        synthetic: "Les détections et les décalages simulés partent d’annotations publiées. Pour le contrôle des chiffres, nous avons ajouté des copies.",
+        instructions: "Lancez cette commande avec uv depuis le dossier imaging/ pour retrouver les données du TP.",
+        mean: "Moyenne",
+        reproduce: "Reproduire cet exemple avec Python", guide: "Lire le guide sur GitHub",
         maskHelp: "Lire les masques", masks: "Dans l’annotation et la prédiction, les pixels sélectionnés apparaissent en blanc. Un masque tout noir est vide. La numérotation des images repart à 1 pour chaque appareil et chaque période.",
         periods: ["Référence", "Période actuelle"],
         measures: ["Intensité", "Contraste", "Dice", "Sans recouvrement", "Fausses alertes", "Images", "Personnes"],
@@ -33,14 +137,65 @@ const copy = {
         pixel: "Première colonne claire",
         help: "Comment lire ces chiffres ?",
         definitions: "S/* regroupe tout le site. Les autres colonnes correspondent aux appareils. Chaque personne a le même poids au sein d’un groupe. Le Dice mesure le recouvrement des masques de 0 à 1. Le Dice et la proportion sans recouvrement portent sur les cas positifs. Le taux de fausses alertes porte sur les cas négatifs. Un tiret indique qu’aucun cas ne convient au calcul. Il faut deux périodes pour comparer un appareil.",
-        reproduce: "Reproduire cet exemple avec Python", guide: "Lire le guide sur GitHub",
-        instructions: "Les prédictions sont simulées. Pour retrouver ces valeurs, installez uv et lancez cette commande depuis le dossier imaging/.",
     },
     nl: {
-        title: "Herken de verschuiving", language: "Taal", kicker: "Beeldanalyse · Synthetische gegevens",
-        steps: "Oefeningen", step: "Oefening", correct: "Juist", missed: "Kijk nog eens goed.",
-        next: "Volgende oefening", restart: "Opnieuw beginnen", progress: "Opgelost",
-        metrics: "Meetwaarden", samples: "Beelden en maskers",
+        language: "Taal",
+        title: "Zelf aan de slag met beelden",
+        kicker: "Acht practica · Vier openbare datasets",
+        steps: "Practica",
+        step: "Practicum",
+        correct: "Geslaagd",
+        missed: "Probeer het opnieuw",
+        next: "Volgend practicum",
+        restart: "Opnieuw beginnen",
+        progress: "Voltooid",
+        check: "Controleren",
+        reset: "Practicum herstellen",
+        download: "Mijn werkboek downloaden",
+        saveHint: "Alleen voltooide practica komen in het werkboek. Bij het herladen verdwijnt uw werk.",
+        credits: "Bronnen en licenties",
+        live: "Proef",
+        metrics: "Fictief rapport",
+        samples: "Fictieve beelden",
+        scope: "Apparaat of locatie",
+        limit: "Toegestane daling van de Dice-score",
+        drop: "Gemeten daling",
+        review: "Controle nodig",
+        yes: "Ja",
+        no: "Nee",
+        dark: "Donkere helft",
+        bright: "Lichte helft",
+        threshold: "Betrouwbaarheidsdrempel",
+        remove: "Bevestigde foutieve detectie uitsluiten",
+        count: "Detecties",
+        tp: "Correct",
+        fp: "Te veel",
+        fn: "Gemist",
+        boxes: "Stippellijnen tonen de annotaties. Doorgetrokken lijnen tonen de gesimuleerde detecties.",
+        field: "Microscoopbeeld met twaalf gemarkeerde celkernen",
+        separate: "Afzonderlijke meetreeksen",
+        unassigned: "Geen apparaat gekozen",
+        clean: "Negatieve beelden zonder alarm",
+        falseCount: "Negatieve beelden met alarm",
+        negatives: "Negatieve beelden",
+        rate: "Aandeel valse alarmen",
+        none: "Niet meetbaar",
+        equal: "Gelijk gewicht per persoon",
+        imageMean: "Gelijk gewicht per beeld",
+        shift: "Verschuiving naar rechts (px)",
+        sky: "Groot stuk lucht",
+        cracks: "Smalle scheuren",
+        overlay: "Rood geeft de referentie aan en cyaan het verschoven masker. De overlap is wit.",
+        train: "Training",
+        candidate: "Kandidaat voor de testset",
+        files: "Identieke bestanden",
+        pixels: "Identieke pixels",
+        orientations: "Gelijk na heroriëntatie",
+        seen: "Gespiegelde kopie gevonden",
+        synthetic: "De gesimuleerde detecties en verschuivingen gaan uit van gepubliceerde annotaties. Voor de controle van de cijfers hebben we bewust kopieën toegevoegd.",
+        instructions: "Voer deze opdracht met uv uit in de map imaging/ om de gegevens voor dit practicum te reproduceren.",
+        mean: "Gemiddelde",
+        reproduce: "Probeer dit voorbeeld in Python", guide: "Lees de handleiding op GitHub",
         maskHelp: "Maskers lezen", masks: "De witte pixels geven de geselecteerde gebieden in de annotatie en de voorspelling aan. Een zwart masker is leeg. De beeldnummering begint voor elk apparaat en elke periode opnieuw bij 1.",
         periods: ["Referentieperiode", "Huidige periode"],
         measures: ["Intensiteit", "Contrast", "Dice", "Geen overlap", "Vals alarm", "Beelden", "Personen"],
@@ -50,14 +205,65 @@ const copy = {
         pixel: "Eerste lichte kolom",
         help: "Hoe lees ik deze cijfers?",
         definitions: "S/* omvat de hele locatie. De andere kolommen tonen de afzonderlijke apparaten. Binnen een groep telt elke persoon even zwaar mee. De Dice-score meet de overlap van de maskers op een schaal van 0 tot 1. De Dice-score en het aandeel zonder overlap gaan over positieve gevallen. Het aandeel met vals alarm gaat over negatieve gevallen. Een streepje betekent dat er geen geschikte gevallen zijn. Voor een vergelijking per apparaat zijn twee periodes nodig.",
-        reproduce: "Probeer dit voorbeeld in Python", guide: "Lees de handleiding op GitHub",
-        instructions: "De voorspellingen zijn gesimuleerd. Installeer uv en voer deze opdracht uit in de map imaging/ om de cijfers zelf te berekenen.",
     },
     de: {
-        title: "Veränderungen erkennen", language: "Sprache", kicker: "Bildanalyse · Synthetische Daten",
-        steps: "Aufgaben", step: "Aufgabe", correct: "Richtig", missed: "Schauen Sie noch einmal hin.",
-        next: "Nächste Aufgabe", restart: "Neu beginnen", progress: "Gelöst",
-        metrics: "Messwerte", samples: "Bilder und Masken",
+        language: "Sprache",
+        title: "Bildanalyse zum Ausprobieren",
+        kicker: "Acht Praxisaufgaben · Vier öffentliche Datensätze",
+        steps: "Praxisaufgaben",
+        step: "Aufgabe",
+        correct: "Geschafft",
+        missed: "Versuchen Sie es erneut",
+        next: "Nächste Aufgabe",
+        restart: "Neu beginnen",
+        progress: "Abgeschlossen",
+        check: "Prüfen",
+        reset: "Aufgabe zurücksetzen",
+        download: "Protokoll herunterladen",
+        saveHint: "Das Protokoll enthält abgeschlossene Aufgaben. Beim Neuladen gehen Ihre Eingaben verloren.",
+        credits: "Quellen und Lizenzen",
+        live: "Versuch",
+        metrics: "Beispielbericht",
+        samples: "Testbilder",
+        scope: "Gerät oder Standort",
+        limit: "Zulässiger Dice-Rückgang",
+        drop: "Gemessener Rückgang",
+        review: "Prüfung nötig",
+        yes: "Ja",
+        no: "Nein",
+        dark: "Dunkle Hälfte",
+        bright: "Helle Hälfte",
+        threshold: "Konfidenzschwelle",
+        remove: "Bestätigte Falscherkennung ausschließen",
+        count: "Erkennungen",
+        tp: "Richtig",
+        fp: "Überzählig",
+        fn: "Übersehen",
+        boxes: "Gestrichelte Rahmen zeigen die Annotationen. Durchgezogene Rahmen zeigen die simulierten Erkennungen.",
+        field: "Mikroskopbild mit zwölf markierten Zellkernen",
+        separate: "Getrennte Messreihen",
+        unassigned: "Kein Gerät gewählt",
+        clean: "Negative Bilder ohne Alarm",
+        falseCount: "Negative Bilder mit Alarm",
+        negatives: "Negative Bilder",
+        rate: "Fehlalarmrate",
+        none: "Nicht messbar",
+        equal: "Gleiches Gewicht je Person",
+        imageMean: "Gleiches Gewicht je Bild",
+        shift: "Verschiebung nach rechts (px)",
+        sky: "Große Himmelsfläche",
+        cracks: "Feine Risse",
+        overlay: "Rot zeigt die Referenz und Türkis die verschobene Maske. Weiße Bereiche zeigen die Überlappung.",
+        train: "Training",
+        candidate: "Kandidat für den Testsatz",
+        files: "Identische Dateien",
+        pixels: "Identische Pixel",
+        orientations: "Übereinstimmung nach Neuausrichtung",
+        seen: "Gespiegelte Kopie erkannt",
+        synthetic: "Simulierte Erkennungen und Verschiebungen beruhen auf veröffentlichten Annotationen. Für die Ziffernprüfung haben wir absichtlich Kopien hinzugefügt.",
+        instructions: "Führen Sie diesen Befehl mit uv im Verzeichnis imaging/ aus, um die Daten der Aufgabe zu erzeugen.",
+        mean: "Mittelwert",
+        reproduce: "Dieses Beispiel in Python ausführen", guide: "Anleitung auf GitHub lesen",
         maskHelp: "Masken lesen", masks: "Weiße Pixel markieren die ausgewählten Bereiche in Annotation und Vorhersage. Eine schwarze Maske ist leer. Die Bildnummern beginnen für jedes Gerät und jeden Zeitraum wieder bei 1.",
         periods: ["Referenzzeitraum", "Aktueller Zeitraum"],
         measures: ["Intensität", "Kontrast", "Dice", "Keine Überlappung", "Fehlalarme", "Bilder", "Personen"],
@@ -67,16 +273,12 @@ const copy = {
         pixel: "Erste helle Spalte",
         help: "Wie lese ich die Zahlen?",
         definitions: "S/* umfasst den gesamten Standort. Die übrigen Spalten zeigen die einzelnen Geräte. Innerhalb einer Gruppe zählt jede Person gleich viel. Der Dice-Wert misst die Überlappung der Masken auf einer Skala von 0 bis 1. Der Dice-Wert und der Anteil ohne Überlappung beziehen sich auf positive Fälle, die Fehlalarmrate auf negative Fälle. Ein Strich bedeutet, dass geeignete Fälle fehlen. Ein Gerätevergleich setzt zwei Zeiträume voraus.",
-        reproduce: "Dieses Beispiel in Python ausführen", guide: "Anleitung auf GitHub lesen",
-        instructions: "Die Vorhersagen sind simuliert. Installieren Sie uv und führen Sie diesen Befehl im Verzeichnis imaging/ aus, um die Werte selbst zu berechnen.",
     },
 };
 
 const byId = id => document.getElementById(id);
 const scenarios = Object.keys(window.DRIFT_DATA);
-const answers = new Map();
 let scenario, lang, labels, exercise;
-let showImages = false;
 
 function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -178,51 +380,141 @@ function images(groups) {
     return table;
 }
 
-function view(samples) {
-    const groups = window.DRIFT_DATA[scenario];
-    byId("samples").hidden = !groups.some(g => g.samples);
-    showImages = samples && !byId("samples").hidden;
-    byId("metrics").setAttribute("aria-pressed", String(!showImages));
-    byId("samples").setAttribute("aria-pressed", String(showImages));
-    byId("help").textContent = showImages ? labels.maskHelp : labels.help;
-    byId("definitions").textContent = showImages ? labels.masks : labels.definitions;
-    byId("report").replaceChildren(showImages ? images(groups) : measurements(groups));
+const practical = {"false-alarm": "nuclei", disjoint: "masks", stable: "digits"};
+const work = new Map();
+let state, fmt, panel;
+
+function command(name) {
+    const lesson = practical[name] ? "practicals " + practical[name] : "drift_demo " + name;
+    return "uv run --locked --only-group demo python -m benchmarks." + lesson;
 }
 
-function solved(name) {
-    return answers.get(name) === window.DRIFT_QUESTIONS[lang][name].correct;
+function view(id) {
+    panel = id;
+    const groups = window.DRIFT_DATA[scenario];
+    byId("samples").hidden = !groups.some(g => g.samples);
+    byId("live").hidden = !practical[scenario];
+    for (const button of document.querySelectorAll(".views-lab button")) {
+        button.setAttribute("aria-pressed", String(button.id === id));
+    }
+    const report = byId("report");
+    if (id === "live") {
+        report.replaceChildren(...experiment(scenario, state.values, labels));
+    } else {
+        report.replaceChildren(id === "samples" ? images(groups) : measurements(groups));
+    }
+    byId("help").textContent = id === "samples" ? labels.maskHelp : labels.help;
+    byId("definitions").textContent = id === "samples" ? labels.masks : labels.definitions;
+    byId("help").parentElement.hidden = id === "live";
+}
+
+function control(spec) {
+    const {key, caption, options, max, step} = spec;
+    const current = state.values[key];
+    const label = element("label");
+    label.htmlFor = key;
+    label.append(element("span", caption));
+    const input = element(options ? "select" : "input");
+    input.id = key;
+    if (options) {
+        for (const [value, text] of options) input.add(new Option(text, value));
+        input.value = current;
+    } else if (max !== undefined) {
+        input.type = "range";
+        input.min = spec.min ?? 0;
+        input.max = max;
+        input.step = step;
+        input.value = current;
+        label.append(element("b", fmt(current)));
+    } else {
+        input.type = "checkbox";
+        input.checked = current;
+    }
+    label.append(input);
+    input.addEventListener("input", () => {
+        if (input.type === "range") {
+            state.values[key] = input.valueAsNumber;
+            label.querySelector("b").textContent = fmt(input.valueAsNumber);
+        } else {
+            state.values[key] = options ? input.value : input.checked;
+        }
+        if (key === "candidate" && input.value === "mirror") state.values.seen = true;
+        state.checked = false;
+        if (practical[scenario]) view("live");
+        update();
+    });
+    return label;
 }
 
 function update() {
-    const index = scenarios.indexOf(scenario);
-    const done = solved(scenario);
-    const count = scenarios.filter(solved).length;
+    const result = measure(scenario, state.values, labels, fmt);
+    state.done = Boolean(state.checked && result.ok);
+    const results = byId("results");
+    results.replaceChildren();
+    for (const [caption, value] of result.rows) {
+        const pair = element("div");
+        pair.append(element("dt", caption), element("dd", value));
+        results.append(pair);
+    }
+    if (scenario === "contrast") {
+        const {low, high} = state.values;
+        byId("bands").style.background = "linear-gradient(to right, rgb(" + [low, low, low] +
+            ") 50%, rgb(" + [high, high, high] + ") 50%)";
+    }
+    const feedback = byId("feedback");
+    feedback.replaceChildren();
+    feedback.className = "";
+    if (state.checked) {
+        feedback.className = state.done ? "success" : "retry";
+        feedback.append(element("strong", state.done ? labels.correct : labels.missed),
+            element("p", exercise[state.done ? 3 : 2]));
+    }
+    const count = scenarios.filter(name => work.get(name)?.done).length;
     byId("score").textContent = labels.progress + "  " + count + " / " + scenarios.length;
+    byId("download").disabled = count === 0;
+    byId("restart").hidden = count !== scenarios.length;
     byId("cases").replaceChildren(...scenarios.map((name, i) => {
         const link = element("a", i + 1);
+        const title = labels.step + " " + (i + 1) + " · " + window.PRACTICAL_TEXT[lang][name][0];
         link.href = "#" + lang + "/" + name;
-        link.setAttribute("aria-label", labels.step + " " + (i + 1) + (solved(name) ? " · " + labels.correct : ""));
-        if (solved(name)) link.className = "solved";
+        link.title = title;
+        const done = work.get(name)?.done;
+        link.setAttribute("aria-label", title + (done ? " · " + labels.correct : ""));
+        if (done) link.className = "solved";
         if (scenario === name) link.setAttribute("aria-current", "step");
         return link;
     }));
-
-    const selected = answers.get(scenario);
-    Array.from(byId("answers").children).forEach((button, i) => {
-        button.setAttribute("aria-pressed", String(selected === i));
-        button.setAttribute("aria-disabled", String(done));
-    });
-    const feedback = byId("feedback");
-    feedback.replaceChildren();
-    if (selected !== undefined) {
-        feedback.className = done ? "success" : "retry";
-        feedback.append(element("strong", done ? labels.correct : labels.missed),
-            element("p", exercise.explanation));
-    }
-    const next = [...scenarios.slice(index + 1), ...scenarios.slice(0, index)].find(name => !solved(name));
+    const i = scenarios.indexOf(scenario);
+    const next = [...scenarios.slice(i + 1), ...scenarios.slice(0, i)].find(name => !work.get(name)?.done);
     byId("next").hidden = !next;
     if (next) byId("next").href = "#" + lang + "/" + next;
-    byId("restart").hidden = count !== scenarios.length;
+}
+
+function notebook() {
+    const lines = ["# AIMER2027 · " + labels.title, "", labels.synthetic, ""];
+    scenarios.forEach((name, index) => {
+        const record = work.get(name);
+        if (!record?.done) return;
+        const [title, goal, , explanation] = window.PRACTICAL_TEXT[lang][name];
+        lines.push("## " + (index + 1) + ". " + title, "", goal, "");
+        for (const {key, caption, options} of controlsFor(name, labels, fmt)) {
+            const value = record.values[key];
+            const display = options ? options.find(([k]) => k === value)[1] :
+                typeof value === "boolean" ? (value ? labels.yes : labels.no) : fmt(value);
+            lines.push("- " + caption + " · " + display);
+        }
+        for (const [key, value] of measure(name, record.values, labels, fmt).rows) {
+            lines.push("- " + key + " · **" + value + "**");
+        }
+        lines.push("", explanation, "", "`" + command(name) + "`", "");
+    });
+    lines.push("[" + labels.credits + "](https://github.com/Smartappli/AIMER_2027/blob/main/docs/practical-data/SOURCES.txt)", "");
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/markdown;charset=utf-8"}));
+    const link = element("a");
+    link.href = url;
+    link.download = "AIMER2027-" + lang + ".md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function render() {
@@ -230,12 +522,19 @@ function render() {
     const preferred = locale || navigator.language.split("-")[0];
     lang = Object.hasOwn(copy, preferred) ? preferred : "en";
     labels = copy[lang];
+    fmt = new Intl.NumberFormat(lang, {maximumFractionDigits: 4}).format;
     const previous = scenario;
     scenario = scenarios.includes(name) ? name : scenarios[0];
-    exercise = window.DRIFT_QUESTIONS[lang][scenario];
+    exercise = window.PRACTICAL_TEXT[lang][scenario];
+    const controls = controlsFor(scenario, labels, fmt);
+    if (!work.has(scenario)) {
+        const values = Object.fromEntries(controls.map(c => [c.key, c.value]));
+        work.set(scenario, {values, checked: false});
+    }
+    state = work.get(scenario);
     const folder = lang === "en" ? "" : lang + "/";
     document.documentElement.lang = lang;
-    document.title = labels.title + " · AIMER2027";
+    document.title = exercise[0] + " · AIMER2027";
     byId("home").href = folder + "index.html";
     byId("guide").href = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/" + folder + "drift-lab.md";
     byId("languages").setAttribute("aria-label", labels.language);
@@ -244,38 +543,43 @@ function render() {
         link.setAttribute("aria-current", link.lang === lang ? "page" : "false");
     }
     byId("cases").setAttribute("aria-label", labels.steps);
-    for (const id of ["kicker", "title", "metrics", "samples", "next",
-        "restart", "reproduce", "instructions", "guide"]) {
+    for (const id of ["kicker", "title", "metrics", "samples", "next", "live", "download", "saveHint",
+        "check", "reset", "restart", "reproduce", "instructions", "guide", "credits"]) {
         byId(id).textContent = labels[id];
     }
-    byId("step").textContent = labels.step + " " + (scenarios.indexOf(scenario) + 1);
-    byId("question").textContent = exercise.question;
-    byId("command").textContent = "uv run --locked --only-group demo python -m benchmarks.drift_demo " + scenario;
-    byId("answers").replaceChildren(...exercise.answers.map((answer, i) => {
-        const button = element("button", answer);
-        button.type = "button";
-        button.addEventListener("click", () => {
-            if (solved(scenario)) return;
-            answers.set(scenario, i);
-            update();
-        });
-        return button;
-    }));
-    view(previous === scenario && showImages);
+    byId("step").textContent = labels.step + " " + (scenarios.indexOf(scenario) + 1) + " / " + scenarios.length;
+    byId("question").textContent = exercise[0];
+    byId("goal").textContent = exercise[1];
+    byId("command").textContent = command(scenario);
+    byId("controls").replaceChildren(...controls.map(control));
+    byId("bands").hidden = scenario !== "contrast";
+    view(previous === scenario ? panel : practical[scenario] ? "live" : "metrics");
     update();
     document.querySelector("main").hidden = false;
     if (previous && previous !== scenario) byId("question").focus();
 }
 
-byId("metrics").addEventListener("click", () => view(false));
-byId("samples").addEventListener("click", () => view(true));
+for (const button of document.querySelectorAll(".views-lab button")) {
+    button.addEventListener("click", () => view(button.id));
+}
+byId("work").addEventListener("submit", event => {
+    event.preventDefault();
+    state.checked = true;
+    update();
+});
+byId("download").addEventListener("click", notebook);
+byId("reset").addEventListener("click", () => {
+    work.delete(scenario);
+    panel = practical[scenario] ? "live" : "metrics";
+    render();
+});
 byId("restart").addEventListener("click", () => {
-    answers.clear();
+    work.clear();
     if (scenario !== scenarios[0]) {
         location.hash = lang + "/" + scenarios[0];
     } else {
-        view(false);
-        update();
+        panel = "metrics";
+        render();
         byId("question").focus();
     }
 });

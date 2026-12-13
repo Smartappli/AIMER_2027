@@ -1,0 +1,81 @@
+AIMER2027 · Practical labs / Travaux pratiques / Practica / Praxisaufgaben
+========================================================================
+
+EN  These public samples retain the terms below. Detections, offsets and
+    duplicate files are teaching examples. No classifier or detector was trained.
+FR  Les extraits publics conservent les licences ci-dessous. Détections,
+    décalages et doublons sont simulés. Aucun modèle n’a été entraîné.
+NL  Voor de openbare voorbeelden gelden de onderstaande licenties. Detecties,
+    verschuivingen en kopieën zijn gesimuleerd. Er is geen model getraind.
+DE  Für die öffentlichen Beispiele gelten die unten genannten Lizenzen.
+    Erkennungen, Verschiebungen und Kopien sind simuliert. Kein Modell wurde trainiert.
+
+CC BY 4.0    https://creativecommons.org/licenses/by/4.0/
+CC0          https://creativecommons.org/publicdomain/zero/1.0/
+
+03 · BBBC039v1 · CC0
+--------------------
+Caicedo et al. (2018). Nuclei of U2OS cells in a chemical screen.
+Broad Bioimage Benchmark Collection. https://bbbc.broadinstitute.org/BBBC039
+Collection reference — Ljosa V, Sokolnicki KL, Carpenter AE (2012).
+Annotated high-throughput microscopy image sets for validation.
+Nature Methods 9, 637. https://doi.org/10.1038/nmeth.2083
+
+Training field IXMtest_P23_s7_w13B627CB9-6C57-4049-AAD7-6468A051DD24
+https://data.broadinstitute.org/bbbc/BBBC039/images.zip
+https://data.broadinstitute.org/bbbc/BBBC039/masks.zip
+https://data.broadinstitute.org/bbbc/BBBC039/metadata.zip
+
+nuclei.png is the full 696 × 520 field. The 16-bit TIFF values were clipped
+to [120, 1836], linearly mapped to [0, 255] and rounded for display.
+labels.png is the unchanged instance annotation PNG. The rectangles enclose
+separate connected components of each nonblack colour, including truncated
+objects. The confidence scores and extra rectangle were invented for the lab.
+
+07 · SkyFinder v1 · CC BY 4.0
+------------------------------
+Jacobs N, Mihail RP (2016). SkyFinder Dataset.
+https://doi.org/10.5281/zenodo.5884485
+Mihail RP, Workman S, Bessinger Z, Jacobs N (2016).
+Sky Segmentation in the Wild: An Empirical Study. IEEE WACV.
+https://doi.org/10.1109/WACV.2016.7477637
+
+sky.jpg       858.zip / 858/20140611_220257.jpg
+sky-mask.png  skyfinder_masks.zip / skyfinder_masks/858.png
+Both files are unchanged. The mask belongs to the camera and applies to
+multiple frames. The lab uses a single photograph.
+
+07 · NCCD-PF v1.0 · CC BY 4.0
+------------------------------
+Tomaszkiewicz K, Owerko T (2023). NCCD-PF.
+https://doi.org/10.5281/zenodo.8215100
+A pre-failure narrow concrete cracks dataset for engineering structures
+damage classification and segmentation. Scientific Data.
+https://doi.org/10.1038/s41597-023-02839-z
+
+NCCD-PF_Dataset.zip / NCCD-PF_Dataset/Dataset_for_semantic_segmentation/
+cracks.jpg       Images/image_1626.jpg
+cracks-mask.png  Masks/mask_1626.png
+Both files are unchanged. For both datasets in lab 07 the software creates
+temporary candidate masks by shifting the annotation to the right by 0 to 8
+native pixels. New columns are black and pixels outside the frame are dropped.
+Colour overlays are added in the browser. The photographs have different
+resolutions. A pixel shift has no common physical scale across these scenes.
+
+08 · Optical Recognition of Handwritten Digits · CC BY 4.0
+----------------------------------------------------------
+Alpaydin E, Kaynak C (1998). UCI Machine Learning Repository.
+https://doi.org/10.24432/C50P49
+https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits
+
+digits.csv contains the 65 original values on row 15 of optdigits.tra and
+row 4 of optdigits.tes (one-based). The 64 intensity values are shown on an
+8 × 8 grid, with the last column supplying the class. The training sample was
+copied, recoded and reflected to illustrate three possible leaks. Only D.png
+uses the actual test row. No leak in the UCI dataset is implied.
+
+Reproduction / Reproduction / Reproductie / Reproduktion
+---------------------------------------------------------
+imaging/ · uv run --locked --only-group demo python -m benchmarks.practicals rebuild
+The three builders use count_metrics, paired_masks and input_profile to create
+examples.js from these samples. No network request is made by the builders.

@@ -16,7 +16,7 @@ Bij elke push en pull request start **Native platforms** de twee Ubuntu-jobs en 
 
 ## Wat elke runner controleert
 
-Elke job start PostgreSQL 19 en voert de Django-tests uit. Een afzonderlijke stap bouwt liboqs en controleert de interoperabiliteit met `cryptography` voor ML-KEM-768 en ML-DSA-65. De browsertests controleren de wachtrijen van drie ziekenhuizen, het grafische installatieprogramma en de [acht offline oefeningen over verschuivingen](drift-lab.md) in vier talen. Tot slot toetst een Go-test het cryptografische protocol voor drie ziekenhuizen. De jobs lopen onafhankelijk van elkaar.
+Elke job start PostgreSQL 19 en voert de Django-tests uit. Een afzonderlijke stap bouwt liboqs en controleert de interoperabiliteit met `cryptography` voor ML-KEM-768 en ML-DSA-65. De browsertests controleren de wachtrijen van drie ziekenhuizen, het grafische installatieprogramma en de [acht praktijkoefeningen](drift-lab.md) offline in vier talen. Tot slot toetst een Go-test het cryptografische protocol voor drie ziekenhuizen. De jobs lopen onafhankelijk van elkaar.
 
 ## Verschillen tussen platforms
 
@@ -28,7 +28,7 @@ Elke job start PostgreSQL 19 en voert de Django-tests uit. Een afzonderlijke sta
 
 Voer de Django- en browsertests vanuit de hoofdmap uit met een geconfigureerde PostgreSQL-instantie. Gebruik in `imaging` het lockbestand voor beeldvorming. Stel op Ubuntu ARM en macOS 26 op Intel `WORKSHOP_BROWSER_CHANNEL=chromium` in en voer de Playwright-installatiestap uit de workflow uit.
 
-Wilt u alleen de offline quiz testen met Chrome? Voer dan `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` uit in de hoofdmap van het project. Voor deze tests hebt u geen PostgreSQL nodig.
+Wilt u alleen de praktijkoefeningen offline testen met Chrome? Voer dan `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` uit in de hoofdmap van het project. Voor deze tests hebt u geen PostgreSQL nodig.
 
 ```sh
 uv run --locked python manage.py test --noinput

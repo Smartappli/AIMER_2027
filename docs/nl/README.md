@@ -4,7 +4,9 @@
 
 **Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
-[Acht raadsels met kunstmatige beelden](drift-lab.md). Twee camera’s veranderen in tegengestelde richting. De score van de locatie blijft gelijk. Welke camera controleert u? [Speel de quiz in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap).
+[Probeer acht praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Filter de kaders van een gesimuleerde detector rond celkernen op een beeld uit BBBC039. Verschuif de maskers van lucht en scheuren even ver en vergelijk de Dice-scores. Herkent u een gespiegeld handgeschreven cijfer in de testset?
+
+Download het logboek van uw geslaagde oefeningen als Markdown-bestand. Met JavaScript ingeschakeld werkt u ook offline, zonder installatie. [Bekijk de handleiding](drift-lab.md).
 
 ## Met beelden en modellen werken
 

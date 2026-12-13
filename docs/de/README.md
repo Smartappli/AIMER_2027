@@ -4,7 +4,9 @@
 
 **Neu in der Werkstatt?** Beim [ersten Besuch](first-visit.md) erfahren Sie, was eine Maske ist und wie man eine Zählung auswertet. Der [bebilderte Rundgang](index.html) zeigt die Ansichten für Eigentümer und Mitglieder.
 
-[Acht Rätsel mit synthetischen Bildern](drift-lab.md). Zwei Kameras verändern sich in entgegengesetzte Richtungen. Der Wert des Standorts bleibt gleich. Welche Kamera prüfen Sie? [Probieren Sie das Quiz im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap).
+[Probieren Sie acht praktische Übungen im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Filtern Sie die Rahmen eines simulierten Detektors um Zellkerne in einer Aufnahme aus BBBC039. Verschieben Sie die Masken für Himmel und Risse um dieselbe Strecke und vergleichen Sie die Dice-Werte. Erkennen Sie eine gespiegelte handgeschriebene Ziffer im Testdatensatz?
+
+Laden Sie das Protokoll Ihrer bestandenen Übungen als Markdown-Datei herunter. Mit aktiviertem JavaScript funktionieren die Übungen auch offline und ohne Installation. [Zur Anleitung](drift-lab.md).
 
 ## Mit Bildern und Modellen arbeiten
 

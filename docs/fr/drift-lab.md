@@ -1,24 +1,16 @@
-# Un score stable peut-il cacher une dérive ?
+# Huit travaux pratiques d’imagerie
 
 [English](../drift-lab.md) · **Français** · [Nederlands](../nl/drift-lab.md) · [Deutsch](../de/drift-lab.md)
 
-Deux caméras, un seul tableau de bord. Le Dice de l’hôpital reste à 0,5 depuis la dernière séance. Vous avez le temps de vérifier une caméra avant la suivante. Laquelle choisissez-vous ?
+[Ouvrez les huit travaux pratiques](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap) ou, pour travailler hors ligne, ouvrez `docs/drift-lab.html` dans votre copie du projet. Activez JavaScript, essayez un réglage puis cliquez sur **Vérifier**. Vous pouvez changer de langue sans perdre votre travail. Téléchargez le carnet des TP terminés au format Markdown avant de recharger la page, car le rechargement efface vos réponses.
 
-[Résolvez les huit énigmes dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Choisissez l’une des trois réponses pour découvrir l’explication. Vous pouvez changer de langue sans perdre vos réponses. Si vous rechargez la page, elles s’effacent.
+Le navigateur utilise des résultats calculés à l’avance. Vous pouvez aussi lancer les commandes ci-dessous depuis `imaging/` avec `uv`. Le premier lancement peut télécharger des dépendances. `drift_demo` compare des images et des masques de synthèse. Pour les TP 3, 7 et 8, `practicals` utilise des [exemples et annotations publics](../practical-data/SOURCES.txt). Les détections, les décalages et les doublons sont simulés. Vous pouvez travailler sans données de patients, sans modèle entraîné et sans compte hospitalier.
 
-Pour jouer hors ligne, ouvrez le fichier `docs/drift-lab.html` de votre copie du projet dans un navigateur avec JavaScript activé, puis choisissez votre langue. Le quiz reprend les résultats calculés à l’avance avec Python sur des images fictives.
+Lisez les flèches de la période de référence vers la période actuelle. `S/*` désigne le site entier, `S/A` et `S/B` ses deux caméras. Le coefficient de Dice mesure le recouvrement des masques. Sur une image positive, il vaut 1 quand ils coïncident et 0 quand ils ne se recouvrent pas.
 
-Ouvrez **Images et masques** pour comparer l’annotation à la prédiction. Dans l’exercice 7, repérez les deux masques de même taille qui ne se recouvrent pas.
+## 1. Quelle caméra faut-il vérifier ?
 
-Pour reproduire les résultats, lancez les commandes ci-dessous depuis le dossier `imaging/` avec `uv` installé. Le premier lancement peut télécharger les dépendances de l’atelier. Chaque commande crée de petites images et leurs masques dans un dossier temporaire, exécute la comparaison puis efface ces fichiers. Les prédictions sont simulées. Vous pouvez essayer sans données de patients, sans modèle entraîné et sans compte hospitalier. Le groupe `demo` se limite aux outils de lecture d’images et de calcul nécessaires à ces exercices.
-
-Lisez les flèches de la période de référence vers la période actuelle. `S/*` désigne le site entier, `S/A` et `S/B` ses appareils. `no_overlap` donne la part des cas positifs entièrement manqués. `false_alarm` indique la part des cas négatifs avec une prédiction positive. `null` signale l’absence de cas éligibles. L’aperçu arrondit les valeurs.
-
-## 1. Quelle caméra vérifier en premier ?
-
-```sh
-uv run --locked --only-group demo python -m benchmarks.drift_demo swap
-```
+Le Dice du site reste à 0,5. Comparez le site aux caméras A et B. Sélectionnez celle qui perd un point entier de Dice et réglez la baisse autorisée pour qu’elle seule déclenche une demande de relecture.
 
 | Appareil | Intensité | Dice |
 | --- | --- | --- |
@@ -26,115 +18,154 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap
 | S/A | 30 → 70 | 1 → 0 |
 | S/B | 70 → 30 | 0 → 1 |
 
-<details>
-<summary>Voir la réponse</summary>
+> **Pour aller plus loin**
+>
+> Fixez la limite à 1. Suffit-il de l’atteindre pour déclencher une relecture ?
 
-Commencez par A. Son Dice passe de 1 à 0 pendant que celui de B passe de 0 à 1. L’intensité augmente de 30 à 70 sur A et diminue d’autant sur B. Les moyennes du site masquent les deux changements. Vérifiez les réglages d’acquisition avant d’en attribuer la cause.
+```sh
+uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+```
+
+<details>
+<summary>Voir la solution</summary>
+
+Sélectionnez A et autorisez une baisse strictement inférieure à 1. Le Dice d’A passe de 1 à 0 et celui de B de 0 à 1. Les deux variations se compensent dans la moyenne du site. Une limite de 1 autorise la baisse entière.
 
 </details>
 
-## 2. Deux images aussi lumineuses l’une que l’autre
+## 2. Rétablir le contraste
 
-La scène paraît délavée. Les pixels les plus sombres et les plus clairs valaient 10 et 110. Ils valent maintenant 50 et 70. [Quelle colonne va changer ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/contrast)
+[Réglez l’intensité de chaque moitié de l’image](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/contrast) pour obtenir une moyenne de 60 et un contraste de 50. Observez la moyenne quand vous augmentez une valeur et diminuez l’autre d’autant.
+
+> **Pour aller plus loin**
+>
+> Essayez 50 et 70. Comparez l’image à la référence.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-La moyenne vaut 60 dans les deux cas. En revanche, le contraste passe de 50 à 10. Dans cet essai, le Dice reste à 1.
+Réglez la moitié sombre sur 10 et la moitié claire sur 110. Les deux valeurs sont à 50 unités de la moyenne. Avec 50 et 70, la moyenne reste à 60 et le contraste tombe à 10.
 
 </details>
 
-## 3. Avec un Dice parfait, peut-on encore avoir une fausse alerte ?
+## 3. Un total juste avec des erreurs de détection ?
 
-Vous avez un cas positif et un négatif. Le masque du premier reste parfait, mais une zone apparaît sur le second. [Où la verrez-vous dans le rapport ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/false-alarm)
+[Examinez l’image de microscopie de BBBC039](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/false-alarm). Un détecteur simulé encadre les noyaux. Essayez les seuils de confiance de 0,4, 0,6 et 0,8. Une case permet d’exclure un artefact confirmé. Retrouvez les 12 noyaux annotés sans cadre superflu.
+
+> **Pour aller plus loin**
+>
+> À 0,6, gardez l’artefact. Comparez les cadres en trait plein aux annotations en pointillés, notamment sur les deux noyaux en bas à gauche.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-Oui. La région du seul cas positif est parfaitement segmentée aux deux périodes. Une zone apparaît aussi sur le cas négatif de la seconde période. `false_alarm` passe de 0 à 1, ce que le Dice des cas positifs ne montre pas.
+Choisissez 0,4 et excluez l’artefact. Le dernier noyau obtient 0,45 et la fausse détection 0,65. À 0,6, un oubli et un cadre en trop donnent encore un total de 12. L’exemple de synthèse de `drift_demo` mesure une autre erreur. Le taux `false_alarm` passe de 0 à 1 quand une zone apparaît sur une image négative.
 
 </details>
 
-## 4. Où est passée l’ancienne caméra ?
+## 4. Retrouver les identifiants des caméras
 
-L’équipe a remplacé une caméra entre les deux séances. [Peut-on raccorder les deux lignes pour obtenir un historique plus long ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/replacement)
+[Associez chaque identifiant à une période](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/replacement) en vous aidant des deux lignes du rapport. Gardez les historiques séparés.
+
+> **Pour aller plus loin**
+>
+> Lisez uniquement la ligne du site. Permet-elle de savoir quel identifiant a disparu ?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-Le site a toujours un score. Pourtant, `S/old` n’apparaît que dans la référence et `S/new` uniquement dans la période actuelle. Avant de conclure à une évolution, vérifiez l’inventaire et les alias.
+Associez `S/old` à la référence et `S/new` à la période actuelle. Le site conserve un score aux deux périodes. Vérifiez l’inventaire et les alias avant de conclure au remplacement d’une caméra.
 
 </details>
 
-## 5. Les fausses alertes ont-elles disparu ?
+## 5. Construire un taux de fausses alertes
 
-La première séance comptait un cas négatif. La suivante n’en compte aucun. [Que devrait afficher la dernière colonne ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/missing)
+[Répartissez les images négatives](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/missing) entre les deux groupes, avec et sans fausse alerte. Visez quatre images négatives au total et un taux de fausses alertes de 25 %.
+
+> **Pour aller plus loin**
+>
+> Mettez les deux nombres à zéro, puis ajoutez une image négative sans alerte.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo missing
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-L’affichage `0->null` signifie qu’il manque des cas négatifs dans la seconde période. Il faudra en examiner pour savoir si la fréquence des fausses alertes a changé.
+Comptez trois images négatives sans alerte et une avec alerte. Le taux vaut 1/4. Sans image négative, il est indéfini (`null`). Une seule image négative sans alerte donne 0 %. Le rapport de synthèse présente ces deux situations dans l’ordre inverse.
 
 </details>
 
-## 6. Trois images et deux personnes. La moyenne vaut-elle 40 ou 50 ?
+## 6. Donner le même poids à chaque personne
 
-Une personne a fourni deux images d’intensités 10 et 30, une autre une seule image à 80. [Comment éviter de donner deux voix à la première ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/weights)
+[Attribuez chacune des trois images à P1 ou à P2](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/weights). Il faut deux images pour P1 et une pour P2. Retrouvez une moyenne de 50 en donnant le même poids à chaque personne.
+
+> **Pour aller plus loin**
+>
+> Attribuez l’image d’intensité 30 à P2. Quelle moyenne reste inchangée ?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo weights
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-La première personne a deux images d’intensités 10 et 30, prises sur deux appareils. La seconde en a une à 80. À poids égal par personne, la moyenne vaut (20 + 80) / 2 = 50. Une moyenne par image aurait donné 40.
+Attribuez 10 et 30 à P1 et 80 à P2. Les moyennes individuelles valent 20 et 80. Leur moyenne vaut 50. La moyenne par image reste à 40, quelle que soit la répartition.
 
 </details>
 
-## 7. Le masque couvre la mauvaise moitié
+## 7. Décaler des fissures et une zone de ciel
 
-Seule une moitié de l’image est positive. [Un masque placé sur l’autre moitié fera-t-il mieux qu’un masque qui couvre toute l’image ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/disjoint)
+[Décalez ensemble les deux masques prédits vers la droite](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/disjoint) sur les fissures de NCCD-PF et le ciel de SkyFinder. Cherchez le plus petit décalage en pixels entiers qui fait passer le Dice des fissures sous 0,5 et maintient celui du ciel au-dessus de 0,95. Les pixels libérés à gauche prennent la valeur zéro. Ceux qui sortent à droite disparaissent.
+
+> **Pour aller plus loin**
+>
+> Comparez un décalage d’un pixel puis de deux. Quelle zone perd le plus de recouvrement ?
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-La première prédiction couvre toute l’image alors que seule une moitié est positive. Son Dice vaut 2/3. La suivante couvre exactement la moitié attendue en surface, mais du mauvais côté. Le Dice tombe à 0 et `no_overlap` passe à 1.
+À deux pixels, le Dice vaut environ 0,365 pour les fines fissures et 0,996 pour la grande zone de ciel. À un pixel, les fissures atteignent encore 0,682. Dans l’exemple de synthèse, le masque couvre la mauvaise moitié de l’image et manque entièrement la cible. La valeur de `no_overlap` atteint 1.
 
 </details>
 
-## 8. Deux images différentes peuvent-elles sembler stables ?
+## 8. Repérer une copie transformée
 
-Décalez ensemble la zone claire et son masque sans changer les valeurs des pixels. [Laquelle des cinq mesures va bouger ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/stable)
+[Comparez quatre versions d’un 3 manuscrit](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/stable) à l’image d’entraînement du jeu de données de l’UCI. Choisissez d’abord la copie que seul le contrôle d’orientation signale. Sélectionnez ensuite le chiffre du jeu de test qui ne déclenche aucune des trois alertes.
+
+> **Pour aller plus loin**
+>
+> Comparez la copie exacte `A.png` à `B.bmp`, la même image enregistrée dans un autre format. Observez les contrôles du fichier et des pixels.
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
 ```
 
 <details>
-<summary>Voir la réponse</summary>
+<summary>Voir la solution</summary>
 
-Les deux moitiés se sont décalées. L’intensité reste à 60, le contraste à 20 et le Dice à 1. Ces mesures ne décrivent pas la position des pixels. Prenez aussi le temps de regarder les images.
+Sélectionnez d’abord l’image en miroir `C.png`, puis `D.png`, le 3 manuscrit issu du jeu de test. Le changement de format modifie le fichier tout en préservant les pixels. Le miroir change leur position. Dans l’exemple de synthèse, la position change aussi alors que l’intensité, le contraste et le Dice restent stables.
 
 </details>
 
@@ -152,6 +183,6 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 
 Retrouvez les [données fictives et leur génération](../../imaging/benchmarks/drift_demo.py).
 
-Si vous modifiez un scénario, régénérez `docs/drift-data.js` depuis `imaging/` avec `uv run --locked --only-group demo python -m benchmarks.drift_lab`. Le test de `test_drift_demo.py` recalcule les données et les compare au fichier lu par le quiz.
+Si vous modifiez un scénario de synthèse, régénérez `docs/drift-data.js` depuis `imaging/` avec `uv run --locked --only-group demo python -m benchmarks.drift_lab`. Le test de `test_drift_demo.py` recalcule les données et les compare au fichier lu par le navigateur. Pour régénérer les trois exemples à partir des fichiers publics fournis, lancez `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 
 [Essayer les défis du portail](first-visit.md) · [Utiliser vos manifestes locaux](knowledge.md) · [Revenir aux guides](README.md)

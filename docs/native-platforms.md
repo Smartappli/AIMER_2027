@@ -16,7 +16,7 @@ On each push and pull request, **Native platforms** runs the two Ubuntu jobs and
 
 ## What every runner verifies
 
-Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests cover the queues of three hospitals, the graphical installer and all eight offline [drift exercises](drift-lab.md) in four languages. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
+Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperability step builds liboqs and compares it with the portal’s `cryptography` implementation for ML-KEM-768 and ML-DSA-65. Browser tests cover the queues of three hospitals, the graphical installer and all [eight hands-on labs](drift-lab.md) offline in four languages. The final Go test runs the three-hospital cryptographic protocol. The jobs run independently, so a failure on one platform leaves the other results visible.
 
 ## Platform differences
 
@@ -28,7 +28,7 @@ Each job starts PostgreSQL 19 and runs the Django tests. A separate interoperabi
 
 From the repository root, use a configured PostgreSQL instance for the Django and browser tests. In `imaging`, use the imaging lockfile. On Ubuntu ARM and Intel macOS 26, set `WORKSHOP_BROWSER_CHANNEL=chromium` and run the Playwright install step shown in the workflow.
 
-To try just the offline quiz tests with Chrome, run `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` from the repository root. These tests run without PostgreSQL.
+To test only the offline labs in Chrome, run `uv run --locked --only-group browser python -m unittest tools.browser_drift_lab` from the repository root. These tests run without PostgreSQL.
 
 ```sh
 uv run --locked python manage.py test --noinput
