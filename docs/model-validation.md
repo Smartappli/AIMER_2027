@@ -128,4 +128,6 @@ From `imaging/`, prepare `pairs.json` with one row per held-out image or volume.
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
 
+Report version 2 retains the earlier scores. On positive references, `positive_case_transitions.counts` counts cases by baseline row and candidate column. `empty` means no predicted foreground, `disjoint` means foreground entirely outside the reference and `overlap` means at least one shared pixel. `no_overlap_fraction_on_positive_cases` combines the first two states, averages within each patient and then across patients. Lower is better for this measure. One overlapping pixel does not establish that the mask is adequate. [Worked example (French)](plans/decisions-atelier.fr.md)
+
 Each patient contributes equally within each group. A positive change in Dice on annotated targets favours the candidate. A positive change in the fraction of empty-reference cases with any predicted foreground favours the baseline. An unavailable estimate is `null`. The exploratory paired bootstrap interval can be unreliable in small samples. Keep the report on site. This analysis does not affect release decisions. [Method and limitations (French)](plans/validation-scientifique.fr.md)

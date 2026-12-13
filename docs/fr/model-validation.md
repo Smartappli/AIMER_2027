@@ -142,4 +142,6 @@ Depuis `imaging/`, créez un fichier `pairs.json` avec une entrée par image ou 
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
 
+La version 2 du rapport conserve les scores antérieurs. Sur les références positives, `positive_case_transitions.counts` compte les cas par ligne du modèle initial et colonne du candidat. `empty` désigne une prédiction vide, `disjoint` une région entièrement hors de la référence et `overlap` au moins un pixel commun. `no_overlap_fraction_on_positive_cases` regroupe les deux premiers états, calcule une fraction par patient puis la moyenne entre patients. Une baisse est favorable pour cette mesure. Un seul pixel commun ne suffit pas à valider le masque. [Exemple chiffré](../plans/decisions-atelier.fr.md)
+
 Chaque patient pèse autant dans son groupe. Un écart positif de Dice en présence d’une cible favorise le candidat. Un écart positif de la proportion de cas négatifs avec au moins un pixel prédit favorise le modèle initial. Une estimation indisponible vaut `null`. L’intervalle exploratoire obtenu par bootstrap apparié peut être peu fiable sur un petit échantillon. Gardez le rapport sur le site. Cette analyse ne change pas les décisions de diffusion. [Méthode et limites](../plans/validation-scientifique.fr.md)

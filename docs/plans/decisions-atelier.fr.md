@@ -45,6 +45,22 @@ Le [lecteur](../../imaging/workshop_ml/images.py) fournit les pixels après ses 
 
 Une égalité des pixels peut aussi correspondre à deux images uniformes ou à des grilles ayant des métadonnées spatiales différentes. La transformation affine et les masques ne participent pas à la comparaison. Une compression avec perte peut rompre l’égalité. Vérifiez la provenance des cas sur place avant de modifier une partition. Ne cumulez pas les décomptes de fichiers et de pixels, qui peuvent décrire les mêmes copies. Les [tests du profil](../../imaging/tests/test_input_profile.py) couvrent notamment les métadonnées PNG, les différences de profondeur numérique et le dernier pixel d’une coupe supplémentaire.
 
+## 2. Relire deux prédictions de Dice nul
+
+Supposons que la référence contienne une région. Si le premier modèle ne trace rien et que le second trace une région entièrement à côté, les deux Dice valent zéro. Le rapport de version 2 distingue ces comportements dans la cellule `empty` → `disjoint` de `positive_case_transitions.counts`. Les lignes correspondent au modèle initial et les colonnes au candidat. La somme des neuf cellules donne le nombre de cas positifs. Chaque volume ne compte qu’une fois après cumul des intersections sur toutes ses coupes.
+
+Dans l’[exemple synthétique des tests](../../imaging/tests/test_paired_masks.py), le patient A a deux cas positifs et B en a un. Le premier modèle recouvre la référence dans les deux cas de A et rend une prédiction vide pour B. Le candidat trace une région disjointe pour l’un des cas de A et touche la référence dans les deux autres cas.
+
+| Fraction de cas sans recouvrement | Modèle initial | Candidat |
+| --- | ---: | ---: |
+| Patient A | 0/2 | 1/2 |
+| Patient B | 1/1 | 0/1 |
+| Moyenne à poids égal par patient | 50 % | 25 % |
+
+Le nombre brut de cas sans recouvrement reste de un sur trois pour chaque modèle. La moyenne par patient baisse de 25 points. Le rapport présente les deux lectures car elles répondent à des questions différentes. L’intervalle de l’écart réutilise le [rééchantillonnage apparié](validation-scientifique.fr.md) des patients. Sans référence positive, la grille contient des zéros et le taux est indisponible. Les références vides contribuent toujours à la mesure distincte des faux positifs.
+
+Le critère de recouvrement accepte un seul pixel commun. Il décrit l’absence totale de contact avec la référence au niveau du cas. Un masque couvrant tout le champ pourrait satisfaire ce critère et rester inutilisable. Examinez aussi le Dice et les images. Pour étudier des lésions individuelles, il faudrait définir les objets et leur règle d’appariement.
+
 ## Épreuves suivantes
 
 | Domaine | Épreuve à préparer | Limite à documenter |

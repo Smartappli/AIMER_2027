@@ -138,4 +138,6 @@ Maak in `imaging/` het bestand `pairs.json` met één rij per apart gehouden bee
 uv run --locked python -m workshop_ml.paired_masks pairs.json > comparison.json
 ```
 
+Versie 2 van het verslag behoudt de eerdere scores. Bij positieve referenties telt `positive_case_transitions.counts` de gevallen per rij van het oorspronkelijke model en per kolom van de kandidaat. `empty` betekent een lege voorspelling, `disjoint` een gebied volledig buiten de referentie en `overlap` minstens één gedeelde pixel. `no_overlap_fraction_on_positive_cases` combineert de eerste twee uitkomsten en neemt het gemiddelde van de fracties per patiënt. Een lagere waarde is hier gunstiger. Eén gedeelde pixel bewijst niet dat het masker voldoet. [Rekenvoorbeeld (Frans)](../plans/decisions-atelier.fr.md)
+
 Elke patiënt telt binnen elke groep even zwaar mee. Een positief verschil in Dice bij aanwezige doelstructuren is gunstig voor het kandidaatmodel. Als het aandeel gevallen met een leeg referentiemasker en toch een voorspelling toeneemt, scoort het oorspronkelijke model beter. Ontbrekende schattingen krijgen de waarde `null`. Bij kleine steekproeven kan het verkennende gepaarde bootstrapinterval onbetrouwbaar zijn. Bewaar het verslag lokaal. De analyse verandert de vrijgavebeslissing niet. [Methode en beperkingen (Frans)](../plans/validation-scientifique.fr.md)
