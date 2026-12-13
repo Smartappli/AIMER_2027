@@ -41,6 +41,30 @@ Le calcul en virgule flottante peut placer une distance théoriquement égale à
 
 Un décodeur peut reprendre une valeur de métadonnée ou un chemin dans ses avertissements. La commande interrompt la comparaison si elle reçoit un avertissement Python ou un avertissement des journaux `pydicom` ou `nibabel.global`. Elle renvoie le code `2` et un diagnostic générique. Examiner les fichiers sur le site avant de recommencer.
 
+## Comparer chaque site et chacun de ses appareils
+
+Dans un [test synthétique](../../imaging/tests/test_site_drift.py), les intensités moyennes passent de 10 à 50 sur un appareil, et de 50 à 10 sur l’autre. À l’échelle du site, la distribution reste identique. Par appareil, les variations sont de +40 et −40. Le rapport permet de repérer les deux changements sans faire une nouvelle lecture des pixels pour chaque niveau.
+
+Les travaux de [Zech et coll., *PLOS Medicine*, 2018](https://doi.org/10.1371/journal.pmed.1002683) montrent que les différences entre hôpitaux peuvent influencer l’évaluation d’un classifieur de radiographies thoraciques. [Guo et coll., 2026](https://pubmed.ncbi.nlm.nih.gov/42062639/) étudient les écarts de performance associés aux changements de scanner dans plusieurs modalités. Ces résultats motivent la lecture à deux niveaux. Ils ne permettent pas d’attribuer un changement observé à un appareil précis.
+
+Depuis `imaging/`, ajouter deux alias stables à chaque cas, par exemple `"site": "nord"` et `"device": "scope1"`, puis lancer la commande suivante.
+
+```sh
+uv run --locked python -m workshop_ml.image_drift /site/reference/manifest.json /site/current/manifest.json --by-site-device
+```
+
+Utiliser de 1 à 80 lettres ASCII, chiffres, tirets ou traits de soulignement par alias. Éviter les identifiants réels. Seul le rapport local de version 2 reprend les alias. Un même code d’appareil peut désigner des équipements différents sur deux sites. Le codage des pseudonymes de patients doit en revanche être cohérent entre tous les sites et les deux périodes. La détection des fichiers répétés et des patients communs aux deux périodes intervient avant toute comparaison par groupe.
+
+Dans `groups`, une ligne avec `device` à `null` regroupe le site. Si une personne a utilisé plusieurs appareils, elle contribue une fois à la moyenne du site et une fois à celle de chacun des appareils concernés. Il faut donc éviter de sommer les effectifs par appareil.
+
+| Valeur de `status` | Lecture |
+| --- | --- |
+| `compared` | Les deux périodes ont des mesures d’image comparables selon les contrôles de format. |
+| `reference_only` ou `current_only` | Le groupe n’apparaît que sur une période. Vérifier la disponibilité des cas et la stabilité des alias. |
+| `incompatible_layout` | Le mélange de formats, de types numériques ou de canaux empêcherait une comparaison directe. Un appareil homogène reste analysable même si le site mélange plusieurs formats. |
+
+Les groupes sans comparaison gardent leurs effectifs et un champ `channels` vide. Avec des limites actives, ils demandent une relecture. Sans cette option de regroupement, la commande conserve le rapport de version 1.
+
 ## Limites et suite de la vérification
 
 Conserver le rapport sur le site. Même un agrégat peut être révélateur avec un très petit effectif. La commande laisse le profil destiné au catalogue et les décisions de diffusion inchangés.

@@ -4,9 +4,11 @@ import argparse
 import json
 import logging
 import math
+import re
 import warnings
 from collections import defaultdict
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from statistics import fmean
 
@@ -55,11 +57,28 @@ def _measure(image, expected):
     return expected, np.stack((mean, np.sqrt(m2 / count)), axis=1)
 
 
-def _cohort(manifest, seen, layout):
+@dataclass
+class _Observation:
+    patient: str
+    layout: tuple
+    values: np.ndarray
+
+
+def _alias(case, field):
+    value = case.get(field)
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", value):
+        raise ComparisonError("Each case needs a valid site and device alias.")
+    return value
+
+
+def _cohort(manifest, seen, by_site):
     cases = read_cases(manifest)
     root = manifest.parent.resolve()
     groups = defaultdict(list)
+    patients = set()
     for case in cases:
+        site = _alias(case, "site") if by_site else ""
+        device = _alias(case, "device") if by_site else ""
         try:
             patient, path = checked_image(root, case, seen)
         except (OSError, ValueError) as exc:
@@ -67,13 +86,21 @@ def _cohort(manifest, seen, layout):
                 "Each case needs a patient pseudonym and a readable, distinct local image file."
             ) from exc
         with open_image(path) as image:
-            layout, measures = _measure(image, layout)
-        groups[patient].append(measures)
+            layout, measures = _measure(image, None)
+        row = _Observation(patient, layout, measures)
+        patients.add(patient)
+        # Reuse the measurements but aggregate the site from its own patient rows.
+        groups[site, ""].append(row)
+        if by_site:
+            groups[site, device].append(row)
+    return groups, patients
 
-    # fmean uses accurate summation even when the case order changes.
-    patients = np.stack([np.apply_along_axis(fmean, 0, rows) for rows in groups.values()])
-    counts = {"patients": len(groups), "cases": len(cases)}
-    return patients, counts, set(groups), layout
+
+def _patient_values(rows):
+    patients = defaultdict(list)
+    for row in rows:
+        patients[row.patient].append(row.values)
+    return np.stack([np.apply_along_axis(fmean, 0, values) for values in patients.values()])
 
 
 def _difference(reference, current):
@@ -86,36 +113,80 @@ def _difference(reference, current):
     }
 
 
-def compare(reference, current):
-    """Compare distributions of patient-level summaries in native decoded units."""
+def _counts(rows):
+    return {"patients": len({row.patient for row in rows}), "cases": len(rows)}
+
+
+def _summarize(reference, current):
+    summary = {
+        "reference": _counts(reference),
+        "current": _counts(current),
+        "channels": {},
+    }
+    if not reference or not current:
+        return {**summary, "status": "reference_only" if reference else "current_only"}
+    layouts = {row.layout for rows in (reference, current) for row in rows}
+    if len(layouts) != 1:
+        return {**summary, "status": "incompatible_layout"}
+
+    image_format, dtype, channels = layouts.pop()
+    before = _patient_values(reference)
+    after = _patient_values(current)
+    summary.update(status="compared", format=image_format, dtype=dtype)
+    summary["channels"] = {
+        channel: {
+            metric: _difference(before[:, i, j], after[:, i, j])
+            for j, metric in enumerate(("intensity", "contrast"))
+        }
+        for i, channel in enumerate(channels)
+    }
+    return summary
+
+
+def _compare(reference, current, *, by_site):
     seen = set()
     with np.errstate(over="raise", invalid="raise"):
-        before, ref_counts, ref_ids, layout = _cohort(reference, seen, None)
-        after, cur_counts, cur_ids, _ = _cohort(current, seen, layout)
+        before, ref_ids = _cohort(reference, seen, by_site)
+        after, cur_ids = _cohort(current, seen, by_site)
         if ref_ids & cur_ids:
             raise ComparisonError("The two cohorts share a patient pseudonym.")
-        image_format, dtype, channels = layout
-        summary = {
-            channel: {
-                metric: _difference(before[:, i, j], after[:, i, j])
-                for j, metric in enumerate(("intensity", "contrast"))
-            }
-            for i, channel in enumerate(channels)
-        }
+        if by_site:
+            groups = []
+            for key in sorted(before.keys() | after.keys()):
+                site, device = key
+                summary = _summarize(before.get(key, []), after.get(key, []))
+                groups.append({"site": site, "device": device or None, **summary})
+            return {"version": 2, "aggregation": "mean_of_patient_means", "groups": groups}
+
+        summary = _summarize(before["", ""], after["", ""])
+        if summary["status"] != "compared":
+            raise ComparisonError("Use one image format, decoded data type and channel layout.")
     return {
         "version": 1,
-        "format": image_format,
-        "dtype": dtype,
+        "format": summary["format"],
+        "dtype": summary["dtype"],
         "aggregation": "mean_of_patient_means",
-        "reference": ref_counts,
-        "current": cur_counts,
-        "channels": summary,
+        "reference": summary["reference"],
+        "current": summary["current"],
+        "channels": summary["channels"],
     }
+
+
+def compare(reference, current):
+    """Compare distributions of patient-level summaries in native decoded units."""
+    return _compare(reference, current, by_site=False)
+
+
+def compare_by_site(reference, current):
+    """Compare each site and each site/device pair, including unmatched groups."""
+    return _compare(reference, current, by_site=True)
 
 
 def _review(report, limits):
     """Apply only the local limits requested by the caller, in decoded units."""
     findings = []
+    if report.get("status", "compared") != "compared":
+        findings.append(report["status"])
     minimum = limits.get("min_patients")
     if minimum is not None:
         for cohort in ("reference", "current"):
@@ -164,6 +235,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, exit_on_error=False)
     parser.add_argument("reference", type=Path, help="Local reference manifest")
     parser.add_argument("current", type=Path, help="Local manifest to compare")
+    parser.add_argument(
+        "--by-site-device",
+        action="store_true",
+        help="Include local site and device aliases and compare each group",
+    )
     parser.add_argument("--min-patients", type=int, help="Minimum patients in each cohort")
     parser.add_argument(
         "--max-intensity-w1", type=float, help="Maximum intensity distance per channel"
@@ -191,9 +267,15 @@ def main(argv=None):
     }
     try:
         with _private_reader_diagnostics():
-            report = compare(args.reference, args.current)
+            if args.by_site_device:
+                report = compare_by_site(args.reference, args.current)
+            else:
+                report = compare(args.reference, args.current)
+        findings = set()
         if limits:
-            report["review"] = _review(report, limits)
+            for group in report["groups"] if args.by_site_device else [report]:
+                group["review"] = _review(group, limits)
+                findings.update(group["review"]["outside_limits"])
         output = json.dumps(report, allow_nan=False, indent=2)
     except ComparisonError as exc:
         parser.error(str(exc))
@@ -201,8 +283,8 @@ def main(argv=None):
         # Reader errors can contain private paths or DICOM tags.
         parser.error("Cannot compare cohorts. Check the manifests and decoded image values.")
     print(output)
-    if limits and report["review"]["outside_limits"]:
-        names = ", ".join(report["review"]["outside_limits"])
+    if findings:
+        names = ", ".join(sorted(findings))
         parser.exit(3, f"Outside local limits: {names}.\n")
 
 

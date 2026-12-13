@@ -98,6 +98,8 @@ In het lokale JSON-rapport telt elke patiënt even zwaar. Het rapport vergelijkt
 
 Voor automatische controle kunt u `--min-patients` per cohort en `--max-intensity-w1` of `--max-contrast-w1` per kanaal instellen. Elke grens is optioneel. Spreek de grenzen lokaal af voordat u de huidige periode beoordeelt. Bij een overschrijding of een te kleine groep schrijft de opdracht het rapport met de redenen in `review.outside_limits` en geeft ze code `3` terug. Code `2` wijst op een fout in de invoer of de opdracht. Code `0` geldt alleen voor de gevraagde controles.
 
+Voeg `--by-site-device` toe om per locatie en per apparaat op die locatie te vergelijken. Vermeld in elk geval vaste aliassen voor `site` en `device`, bijvoorbeeld `noord` en `scope1`. Deze staan in het lokale rapport. Gebruik geen namen of serienummers. De waarde `null` bij het apparaat geeft het locatieoverzicht aan. Groepen die in één periode ontbreken of onverenigbare beeldformaten hebben, blijven zichtbaar. Bij ingestelde grenzen vragen ze om beoordeling, ook als het locatiegemiddelde stabiel is.
+
 ## Nieuwe publicaties volgen en pdf’s ophalen en indexeren
 
 PDFium indexeert eerst de tekstlaag van het document. Docling verwerkt vermoedelijke scans en tabellen waarnaar beoordeelde studiekaarten verwijzen. [Evaluatie van de PDF-extractie](pdf-extraction.md)

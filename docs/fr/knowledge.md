@@ -98,6 +98,8 @@ Le rapport JSON local donne le même poids à chaque patient. Il compare l’int
 
 Pour automatiser la relecture, fixez `--min-patients` par cohorte, `--max-intensity-w1` ou `--max-contrast-w1` par canal. Chaque limite est facultative. Convenez des limites sur le site avant d’évaluer la période actuelle. La commande écrit le rapport et renvoie le code `3` si une limite n’est pas respectée. Les motifs figurent dans `review.outside_limits`. Le code `2` signale une erreur de données ou de commande. Le code `0` concerne les seuls contrôles demandés.
 
+Ajoutez `--by-site-device` pour comparer chaque site et chaque appareil de ce site. Indiquez dans chaque cas deux alias stables, `site` et `device`, par exemple `nord` et `scope1`. Ces alias figurent dans le rapport local. Évitez les noms et les numéros de série. Un appareil à `null` indique le bilan du site. Les groupes absents d’une période ou de formats incompatibles restent visibles. Si vous avez fixé des limites, ces groupes déclenchent une relecture même si la moyenne du site reste stable.
+
 ## Suivre les publications, récupérer les PDF et les indexer
 
 PDFium extrait d’abord le texte natif. Docling prend ensuite en charge les pages qui semblent numérisées ainsi que les tableaux cités dans les fiches d’étude. [Évaluation de l’extraction PDF](pdf-extraction.md)

@@ -98,6 +98,8 @@ Im lokalen JSON-Bericht zählt jede Person gleich viel. Der Bericht vergleicht I
 
 Für die automatische Prüfung können Sie `--min-patients` je Kohorte sowie `--max-intensity-w1` oder `--max-contrast-w1` je Kanal angeben. Jeder Grenzwert ist optional. Legen Sie die Werte vor Ort fest, bevor Sie den aktuellen Zeitraum auswerten. Bei einer Grenzwertverletzung schreibt der Befehl den Bericht mit den Gründen unter `review.outside_limits` und endet mit Code `3`. Code `2` weist auf einen Eingabe- oder Aufruffehler hin. Code `0` bezieht sich nur auf die angeforderten Prüfungen.
 
+Mit `--by-site-device` vergleichen Sie jeden Standort und jedes Gerät am jeweiligen Standort. Geben Sie je Fall feste Kürzel für `site` und `device` an, etwa `nord` und `scope1`. Sie erscheinen im lokalen Bericht. Vermeiden Sie Namen und Seriennummern. Der Wert `null` beim Gerät kennzeichnet die Standortbilanz. Gruppen mit fehlendem Zeitraum oder inkompatiblen Bildformaten bleiben sichtbar. Bei aktiven Grenzwerten lösen sie auch bei stabilem Standortmittelwert eine Prüfung aus.
+
 ## Neue Publikationen verfolgen, PDFs abrufen und indexieren
 
 PDFium indexiert zuerst den eingebetteten Text. Docling verarbeitet Seiten, bei denen ein Scan vermutet wird, und Tabellen, auf die geprüfte Studienkarten verweisen. [Vergleich der PDF-Extraktion](pdf-extraction.md)

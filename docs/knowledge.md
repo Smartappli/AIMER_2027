@@ -90,6 +90,8 @@ The local JSON report gives each patient equal weight. For each channel, it comp
 
 For automated review, set `--min-patients` per cohort, `--max-intensity-w1` or `--max-contrast-w1` per channel. Each limit is optional. Agree on limits locally before evaluating the current period. The command writes the report and exits with code `3` for any unmet limit listed in `review.outside_limits`. Code `2` means the input or arguments could not be used. Code `0` only covers the requested checks.
 
+Add `--by-site-device` to compare each site and each device within that site. Each case must include `site` and `device` aliases such as `north` and `scope1`. Keep these names stable and free of identifiers. They appear in the local report. A `null` device marks the site total. Groups missing from one period or using incompatible layouts remain visible. With limits enabled they trigger review even if the site average is stable.
+
 ## Watch, retrieve and index research PDFs
 
 PDFium indexes native text first. Docling handles suspected scans and the tables cited by study evidence cards. [PDF extraction evaluation](pdf-extraction.md)
