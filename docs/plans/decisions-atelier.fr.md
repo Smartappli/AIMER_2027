@@ -33,6 +33,18 @@ L’ordre commence par ce qui peut invalider une comparaison entière. L’analy
 
 [Gao et coll., EMNLP 2023](https://aclanthology.org/2023.emnlp-main.398/) distinguent la qualité des citations de l’exactitude des réponses. Le passage cité peut être pertinent pour une méthode tout en laissant sans preuve un gain annoncé. Le contrôle proposé sépare le soutien fourni à toute l’affirmation de la contribution de chaque passage. Les lecteurs doivent pouvoir refuser une extrapolation et signaler un cas non coté. Cette grille humaine est une adaptation locale, distincte du calcul automatique d’ALCE.
 
+## 1. Comparer les pixels sur le site
+
+Deux fichiers PNG peuvent contenir la même image alors que seul l’un porte un commentaire. La comparaison des fichiers entiers ne les relie pas. Depuis `imaging/`, la commande suivante effectue les deux contrôles. Choisissez des chemins privés et un fichier de sortie distinct pour chaque rapport.
+
+```sh
+uv run --locked python -m workshop_ml.input_profile /site/train/manifest.json --test-manifest /site/test/manifest.json --compare-files --compare-pixels /site/review/pixels.json > /site/review/input-profile.json
+```
+
+Le [lecteur](../../imaging/workshop_ml/images.py) fournit les pixels après ses propres conversions. L’outil parcourt toutes les coupes par tuiles de 512 pixels de côté au maximum. Il calcule une empreinte SHA-256 qui inclut la grille, la forme des tuiles et le type numérique. L’ordre des octets est harmonisé. Une même empreinte ne compte qu’une fois par paire de partitions. Les empreintes restent en mémoire et seules les tailles des intersections sont écrites dans `pixel_overlaps`. Le fichier local doit être nouveau. Les profils importables gardent leur format et leur contenu.
+
+Une égalité des pixels peut aussi correspondre à deux images uniformes ou à des grilles ayant des métadonnées spatiales différentes. La transformation affine et les masques ne participent pas à la comparaison. Une compression avec perte peut rompre l’égalité. Vérifiez la provenance des cas sur place avant de modifier une partition. Ne cumulez pas les décomptes de fichiers et de pixels, qui peuvent décrire les mêmes copies. Les [tests du profil](../../imaging/tests/test_input_profile.py) couvrent notamment les métadonnées PNG, les différences de profondeur numérique et le dernier pixel d’une coupe supplémentaire.
+
 ## Épreuves suivantes
 
 | Domaine | Épreuve à préparer | Limite à documenter |

@@ -9,6 +9,7 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 from workshop_ml import adviser, input_profile, profile_summary
 
@@ -217,6 +218,110 @@ class InputProfileTests(unittest.TestCase):
             profile_summary.decode(json.dumps(report))
         with self.assertRaisesRegex(ValueError, "validation or test"):
             input_profile.inspect(self.manifest, compare_files=True)
+
+    def test_pixel_comparison_has_a_separate_local_report_and_keeps_profiles_unchanged(self):
+        source = self.root / "private-case.png"
+        self.inspect([{"image": source.name, "patient": "private A"}])
+        info = PngInfo()
+        info.add_text("Comment", "private metadata")
+        with Image.open(source) as image:
+            image.save(self.root / "other.png", pnginfo=info)
+            image.save(self.root / "another.bmp")
+            image.putpixel((6, 4), 1)
+            image.save(self.root / "changed.png")
+        validation = self.root / "validation.json"
+        validation.write_text(
+            json.dumps(
+                {
+                    "cases": [
+                        {"image": "other.png", "patient": "private B"},
+                        {"image": "another.bmp"},
+                    ]
+                }
+            )
+        )
+        test = self.root / "test.json"
+        test.write_text(json.dumps({"cases": [{"image": "changed.png"}]}))
+        local = self.root / "pixel-overlaps.json"
+        out = io.StringIO()
+        with redirect_stdout(out):
+            input_profile.main(
+                [
+                    str(self.manifest),
+                    "--validation-manifest",
+                    str(validation),
+                    "--test-manifest",
+                    str(test),
+                    "--compare-files",
+                    "--compare-pixels",
+                    str(local),
+                ]
+            )
+        profile = profile_summary.decode(out.getvalue())
+        self.assertEqual(
+            profile,
+            input_profile.inspect(
+                self.manifest,
+                validation_manifest=validation,
+                test_manifest=test,
+                compare_files=True,
+            ),
+        )
+        self.assertEqual(profile["version"], 3)
+        self.assertFalse(any(profile["file_overlaps"].values()))
+        self.assertEqual(
+            json.loads(local.read_text()),
+            {
+                "version": 1,
+                "pixel_overlaps": {"train_validation": 1, "train_test": 0, "validation_test": 0},
+            },
+        )
+        self.assertNotIn("private", out.getvalue())
+        with self.assertRaises(FileExistsError):
+            input_profile.inspect(self.manifest, test_manifest=test, pixel_report=source)
+        with Image.open(source) as image:
+            image.verify()
+
+    def test_pixel_comparison_includes_all_tiles_and_planes_and_rejects_nonfinite_values(self):
+        data = np.zeros((513, 2, 2), dtype=np.float32)
+        nib.save(nib.Nifti1Image(data, np.eye(4)), self.root / "train.nii")
+        self.inspect([{"image": "train.nii"}])
+        local = self.root / "local.json"
+        with self.assertRaisesRegex(ValueError, "validation or test"):
+            input_profile.inspect(self.manifest, pixel_report=local)
+        test = self.root / "test.json"
+        test.write_text(json.dumps({"cases": [{"image": "test.nii.gz"}]}))
+        data[512, 1, 1] = np.nan
+        nib.save(nib.Nifti1Image(data, np.eye(4)), self.root / "test.nii.gz")
+        with self.assertRaisesRegex(ValueError, "finite"):
+            input_profile.inspect(self.manifest, test_manifest=test, pixel_report=local)
+        self.assertFalse(local.exists())
+        data[512, 1, 1] = 1
+        nib.save(nib.Nifti1Image(data, np.eye(4)), self.root / "test.nii.gz")
+        report = input_profile.inspect(self.manifest, test_manifest=test, pixel_report=local)
+        self.assertEqual(report, input_profile.inspect(self.manifest, test_manifest=test))
+        self.assertEqual(report["version"], 2)
+        self.assertEqual(json.loads(local.read_text())["pixel_overlaps"], {"train_test": 0})
+
+    def test_pixel_digest_distinguishes_shape_channels_and_type_without_byte_order_bias(self):
+        def digest(data, name):
+            image = nib.Nifti1Image(data, np.eye(4))
+            if name == "big":
+                image = nib.Nifti1Image(data, np.eye(4), header=image.header.as_byteswapped(">"))
+            path = self.root / f"{name}.nii"
+            nib.save(image, path)
+            return input_profile.pixel_digest(path)
+
+        data = np.full((7, 5, 1), 513, dtype=np.uint16)
+        original = digest(data, "original")
+        self.assertEqual(original, digest(data, "big"))
+        self.assertNotEqual(original, digest(data.astype(np.int16), "signed"))
+        self.assertNotEqual(original, digest(data.reshape(5, 7, 1), "reshaped"))
+        rgb = self.root / "rgb.png"
+        Image.new("RGB", (7, 5)).save(rgb)
+        self.assertNotEqual(
+            input_profile.pixel_digest(rgb), digest(np.zeros((7, 5, 3), dtype=np.uint8), "planes")
+        )
 
     def test_optional_partition_and_missing_pseudonyms(self):
         self.inspect([{"image": "private-case.png", "patient": "local A"}])
