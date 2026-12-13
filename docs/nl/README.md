@@ -4,7 +4,7 @@
 
 **Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
-[Acht raadsels met kunstmatige beelden](drift-lab.md). Twee camera’s veranderen in tegengestelde richting. De score van de locatie blijft gelijk. Welke camera controleert u?
+[Acht raadsels met kunstmatige beelden](drift-lab.md). Twee camera’s veranderen in tegengestelde richting. De score van de locatie blijft gelijk. Welke camera controleert u? [Speel de quiz in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap).
 
 ## Met beelden en modellen werken
 

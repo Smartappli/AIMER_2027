@@ -2,13 +2,44 @@
 
 import io
 import json
+import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
-from benchmarks import drift_demo
+from PIL import Image
+
+from benchmarks import drift_demo, drift_lab
 
 
 class DriftDemoTests(unittest.TestCase):
+    def test_browser_data_matches_synthetic_reports(self):
+        source = drift_lab.OUTPUT.read_text(encoding="utf-8")
+        self.assertEqual(source, drift_lab.render())
+        data = json.loads(source.removeprefix("window.DRIFT_DATA = ").removesuffix(";\n"))
+        self.assertEqual(tuple(data), drift_demo.SCENARIOS)
+        self.assertEqual(data["missing"][0]["falseAlarm"], [0, None])
+        self.assertEqual(data["weights"][0]["patients"], [2, 2])
+        self.assertEqual(data["weights"][0]["cases"], [3, 3])
+        self.assertNotIn("samples", data["swap"][0])
+        self.assertEqual(data["swap"][1]["samples"][0], [[20, 40, 0, 1, 1], [20, 40, 2, 0, 0]])
+        self.assertEqual(data["disjoint"][1]["samples"][1], [[40, 80, 1, 1, 2]])
+        for row in data["replacement"][1:]:
+            self.assertEqual(set(row), {"device", "status", "patients", "cases"})
+
+    def test_browser_encoding_rejects_unrepresentable_pixels(self):
+        for key in ("image", "mask", "prediction"):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                manifest = drift_demo._manifest(Path(tmp) / "reference", "swap", False)
+                case = json.loads(manifest.read_text(encoding="utf-8"))["cases"][0]
+                path = manifest.parent / case[key]
+                with Image.open(path) as source:
+                    pixels = source.copy()
+                pixels.putpixel((0, 15), 0)
+                pixels.save(path)
+                with self.assertRaises(ValueError):
+                    drift_lab._sample(manifest.parent, case)
+
     def test_preview_includes_the_observations_in_the_guides(self):
         expected = {
             "swap": [

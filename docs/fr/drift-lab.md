@@ -4,9 +4,13 @@
 
 Deux caméras, un seul tableau de bord. Le Dice de l’hôpital reste à 0,5 depuis la dernière séance. Vous avez le temps de vérifier une caméra avant la suivante. Laquelle choisissez-vous ?
 
-Faites votre pari avant de déplier la réponse. Vous pouvez aussi jouer sans terminal.
+[Résolvez les huit énigmes dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Choisissez l’une des trois réponses pour découvrir l’explication. Vous pouvez changer de langue sans perdre vos réponses. Si vous rechargez la page, elles s’effacent.
 
-Placez-vous dans le dossier `imaging/` avec `uv` installé. Le premier lancement peut télécharger les dépendances de l’atelier. Chaque commande crée de petites images et leurs masques dans un dossier temporaire, exécute la comparaison puis efface ces fichiers. Les prédictions sont simulées. Vous pouvez essayer sans données de patients, sans modèle entraîné et sans compte hospitalier. Le groupe `demo` se limite aux outils de lecture d’images et de calcul nécessaires à ces exercices.
+Pour jouer hors ligne, ouvrez le fichier `docs/drift-lab.html` de votre copie du projet dans un navigateur avec JavaScript activé, puis choisissez votre langue. Le quiz reprend les résultats calculés à l’avance avec Python sur des images fictives.
+
+Ouvrez **Images et masques** pour comparer l’annotation à la prédiction. Dans l’exercice 7, repérez les deux masques de même taille qui ne se recouvrent pas.
+
+Pour reproduire les résultats, lancez les commandes ci-dessous depuis le dossier `imaging/` avec `uv` installé. Le premier lancement peut télécharger les dépendances de l’atelier. Chaque commande crée de petites images et leurs masques dans un dossier temporaire, exécute la comparaison puis efface ces fichiers. Les prédictions sont simulées. Vous pouvez essayer sans données de patients, sans modèle entraîné et sans compte hospitalier. Le groupe `demo` se limite aux outils de lecture d’images et de calcul nécessaires à ces exercices.
 
 Lisez les flèches de la période de référence vers la période actuelle. `S/*` désigne le site entier, `S/A` et `S/B` ses appareils. `no_overlap` donne la part des cas positifs entièrement manqués. `false_alarm` indique la part des cas négatifs avec une prédiction positive. `null` signale l’absence de cas éligibles. L’aperçu arrondit les valeurs.
 
@@ -31,7 +35,7 @@ Commencez par A. Son Dice passe de 1 à 0 pendant que celui de B passe de 0 à 1
 
 ## 2. Deux images aussi lumineuses l’une que l’autre
 
-La scène paraît délavée. Les pixels les plus sombres et les plus clairs valaient 10 et 110. Ils valent maintenant 50 et 70. Quelle colonne va changer ?
+La scène paraît délavée. Les pixels les plus sombres et les plus clairs valaient 10 et 110. Ils valent maintenant 50 et 70. [Quelle colonne va changer ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/contrast)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
@@ -46,7 +50,7 @@ La moyenne vaut 60 dans les deux cas. En revanche, le contraste passe de 50 à 1
 
 ## 3. Avec un Dice parfait, peut-on encore avoir une fausse alerte ?
 
-Vous avez un cas positif et un négatif. Le masque du premier reste parfait, mais une zone apparaît sur le second. Où la verrez-vous dans le rapport ?
+Vous avez un cas positif et un négatif. Le masque du premier reste parfait, mais une zone apparaît sur le second. [Où la verrez-vous dans le rapport ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/false-alarm)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
@@ -61,7 +65,7 @@ Oui. La région du seul cas positif est parfaitement segmentée aux deux périod
 
 ## 4. Où est passée l’ancienne caméra ?
 
-L’équipe a remplacé une caméra entre les deux séances. Peut-on raccorder les deux lignes pour obtenir un historique plus long ?
+L’équipe a remplacé une caméra entre les deux séances. [Peut-on raccorder les deux lignes pour obtenir un historique plus long ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/replacement)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
@@ -76,7 +80,7 @@ Le site a toujours un score. Pourtant, `S/old` n’apparaît que dans la référ
 
 ## 5. Les fausses alertes ont-elles disparu ?
 
-La première séance comptait un cas négatif. La suivante n’en compte aucun. Que devrait afficher la dernière colonne ?
+La première séance comptait un cas négatif. La suivante n’en compte aucun. [Que devrait afficher la dernière colonne ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/missing)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo missing
@@ -91,7 +95,7 @@ L’affichage `0->null` signifie qu’il manque des cas négatifs dans la second
 
 ## 6. Trois images et deux personnes. La moyenne vaut-elle 40 ou 50 ?
 
-Une personne a fourni deux images d’intensités 10 et 30, une autre une seule image à 80. Comment éviter de donner deux voix à la première ?
+Une personne a fourni deux images d’intensités 10 et 30, une autre une seule image à 80. [Comment éviter de donner deux voix à la première ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/weights)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo weights
@@ -106,7 +110,7 @@ La première personne a deux images d’intensités 10 et 30, prises sur deux ap
 
 ## 7. Le masque couvre la mauvaise moitié
 
-Seule une moitié de l’image est positive. Un masque placé sur l’autre moitié fera-t-il mieux qu’un masque qui couvre toute l’image ?
+Seule une moitié de l’image est positive. [Un masque placé sur l’autre moitié fera-t-il mieux qu’un masque qui couvre toute l’image ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/disjoint)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
@@ -121,7 +125,7 @@ La première prédiction couvre toute l’image alors que seule une moitié est 
 
 ## 8. Deux images différentes peuvent-elles sembler stables ?
 
-Décalez ensemble la zone claire et son masque sans changer les valeurs des pixels. Laquelle des cinq mesures va bouger ?
+Décalez ensemble la zone claire et son masque sans changer les valeurs des pixels. [Laquelle des cinq mesures va bouger ?](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/stable)
 
 ```sh
 uv run --locked --only-group demo python -m benchmarks.drift_demo stable
@@ -147,5 +151,7 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 ```
 
 Retrouvez les [données fictives et leur génération](../../imaging/benchmarks/drift_demo.py).
+
+Si vous modifiez un scénario, régénérez `docs/drift-data.js` depuis `imaging/` avec `uv run --locked --only-group demo python -m benchmarks.drift_lab`. Le test de `test_drift_demo.py` recalcule les données et les compare au fichier lu par le quiz.
 
 [Essayer les défis du portail](first-visit.md) · [Utiliser vos manifestes locaux](knowledge.md) · [Revenir aux guides](README.md)

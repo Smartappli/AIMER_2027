@@ -64,11 +64,11 @@ jobs:
       - name: Install Chromium Headless Shell for Intel macOS 26
         if: matrix.os == 'macos-26-intel'
         run: uv run --locked --group browser playwright install --only-shell chromium
-      - name: Test three hospital queues and the graphical installer in the browser
+      - name: Test hospital queues, the installer and the offline drift lab in the browser
         env:
           WORKSHOP_BROWSER_CHANNEL: ${{ matrix.os == 'ubuntu-26.04-arm' && 'chromium' || matrix.os != 'macos-26-intel' && 'chrome' || '' }}
           DEBUG: ${{ matrix.os == 'macos-26-intel' && 'pw:browser,pw:api' || '' }}
-        run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer --noinput
+        run: uv run --locked --group browser python manage.py test tools.browser_queue tools.browser_installer tools.browser_drift_lab --noinput
       - name: Test image partition reports and CLI decisions
         if: ${{ !endsWith(matrix.os, '-intel') }}
         working-directory: imaging

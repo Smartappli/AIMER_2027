@@ -4,7 +4,7 @@
 
 **Vous découvrez l’atelier ?** La [première visite](first-visit.md) explique ce qu’est un masque et comment interpréter un comptage. La [visite en images](index.html) montre ce que voient le propriétaire et les membres d’un espace.
 
-[Huit énigmes sur des images fictives](drift-lab.md). Deux caméras évoluent en sens opposé. Le score du site ne bouge pas. Saurez-vous repérer celle à vérifier ?
+[Huit énigmes sur des images fictives](drift-lab.md). Deux caméras évoluent en sens opposé. Le score du site ne bouge pas. Saurez-vous repérer celle à vérifier ? [Faites le quiz dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap).
 
 ## Travailler avec les images et les modèles
 

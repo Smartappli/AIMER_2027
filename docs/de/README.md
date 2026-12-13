@@ -4,7 +4,7 @@
 
 **Neu in der Werkstatt?** Beim [ersten Besuch](first-visit.md) erfahren Sie, was eine Maske ist und wie man eine Zählung auswertet. Der [bebilderte Rundgang](index.html) zeigt die Ansichten für Eigentümer und Mitglieder.
 
-[Acht Rätsel mit synthetischen Bildern](drift-lab.md). Zwei Kameras verändern sich in entgegengesetzte Richtungen. Der Wert des Standorts bleibt gleich. Welche Kamera prüfen Sie?
+[Acht Rätsel mit synthetischen Bildern](drift-lab.md). Zwei Kameras verändern sich in entgegengesetzte Richtungen. Der Wert des Standorts bleibt gleich. Welche Kamera prüfen Sie? [Probieren Sie das Quiz im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap).
 
 ## Mit Bildern und Modellen arbeiten
 
