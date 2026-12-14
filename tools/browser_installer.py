@@ -1,8 +1,9 @@
-"""Use the real local installer in Chrome, substituting only the long-running Docker operation."""
+"""Exercise the local installer in Chrome with simulated Docker commands."""
 
 import json
 import os
 import secrets
+import socket
 import tempfile
 import threading
 from pathlib import Path
@@ -24,6 +25,10 @@ class InstallerBrowserTests(TestCase):
             )
         )
         self.attempts = []
+        self.docker = self.enterContext(patch("tools.hospital_doctor.docker"))
+        self.docker.side_effect = lambda name, *_: (
+            "2.39.0" if name == "compose" else '{"OSType":"linux","MemTotal":4294967296}'
+        )
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(
             install_hospital.configure,
@@ -57,6 +62,56 @@ class InstallerBrowserTests(TestCase):
                 raise RuntimeError("Browser did not confirm the running state")
             raise OSError("Temporary service interruption")
 
+    def test_local_checks_are_translated_and_exclude_credentials(self):
+        page = self.page
+        page.get_by_role("radio", name="Nœud de calcul", exact=True).check()
+        page.locator("#next").click()
+        page.locator("[name=token]").fill(secrets.token_urlsafe(32))
+        report = page.locator("#readiness")
+        with page.expect_request("**/api/preflight") as request:
+            page.locator("#preflight").click()
+        self.assertEqual(set(request.value.post_data_json), {"mode", "directory"})
+        for language, text in (
+            ("fr", "contrôles locaux"),
+            ("en", "Local checks passed"),
+            ("nl", "lokale controles"),
+            ("de", "Lokale Prüfungen"),
+        ):
+            page.locator("#language").select_option(language)
+            expect(report).to_contain_text(text)
+        self.docker.side_effect = FileNotFoundError("sensitive diagnostic")
+        page.locator("#preflight").click()
+        expect(report).to_contain_text("Linux-Container")
+        self.assertNotIn("sensitive", report.inner_text())
+        page.locator("#directory").fill(str(self.root / "other"))
+        expect(report).to_be_empty()
+        self.assertFalse(list(self.root.iterdir()))
+        self.assertFalse(self.errors)
+
+    def test_occupied_port_can_be_corrected_from_the_report(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 735})
+        page.locator("#next").click()
+        page.locator("summary").click()
+        with socket.socket() as busy:
+            busy.bind(("127.0.0.1", 0))
+            busy.listen()
+            port = busy.getsockname()[1]
+            portal = page.locator("[name=port]")
+            portal.fill(str(port))
+            page.locator("[name=gateway_port]").fill("8002" if port != 8002 else "8000")
+            page.locator("summary").click()
+            page.locator("#preflight").click()
+            expect(page.locator("#readiness")).to_contain_text("port du portail")
+            button = page.get_by_role("button", name="Modifier le port")
+            button.press("Enter")
+            expect(portal).to_be_focused()
+            portal.fill("8100" if port != 8100 else "8101")
+            expect(page.locator("#readiness")).to_be_empty()
+            expect(button).to_be_hidden()
+        self.assertFalse(list(self.root.iterdir()))
+        self.assertFalse(self.errors)
+
     def test_prepare_portal_and_resume_after_a_failure(self):
         page = self.page
         for language, title in (
@@ -82,6 +137,10 @@ class InstallerBrowserTests(TestCase):
         expect(page.locator("[name=owner_email]")).to_be_focused()
         self.assertFalse(state.exists())
         page.locator("[name=owner_email]").fill("owner@example.test")
+        self.docker.side_effect = FileNotFoundError()
+        page.locator("#install").click()
+        expect(page.locator("#readiness")).to_contain_text("Démarrez Docker")
+        self.assertFalse(state.exists())
         expect(page.locator("#preview")).to_contain_text("owner@example.test")
         expect(page.locator("#action-effect")).to_contain_text("secrets")
         page.locator("#result-title").evaluate("""heading => {

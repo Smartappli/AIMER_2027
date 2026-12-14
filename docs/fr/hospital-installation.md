@@ -27,6 +27,8 @@ Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-pyth
 
 ## Vérifier une machine avant l’installation
 
+Dans l’assistant, choisissez **Vérifier cette machine** avant de saisir une adresse électronique ou un jeton. Le diagnostic utilise uniquement la destination, le mode et, pour un portail, les deux ports. Il vérifie l’accès au disque, Docker en mode conteneurs Linux et Compose. Si un port est occupé, choisissez **Modifier le port** pour atteindre le champ concerné. Saisissez un port libre et relancez le contrôle. **Installer** répète les contrôles avant toute écriture pour un nouveau site. **Préparer uniquement** reste possible sans Docker. Utilisez `doctor` ci-dessous pour fixer des seuils de capacité ou tester le réseau.
+
 Si le proxy d’inspection TLS interrompt les téléchargements Go ou Python, demandez au service informatique le certificat public de l’autorité au format PEM. Vérifiez son empreinte par un canal indépendant. Gardez le fichier hors du dépôt. Dans le terminal de l’installateur, indiquez son chemin absolu dans `AIMER_BUILD_CA_FILE` avant `up` ou `update apply`.
 
 ```powershell
@@ -161,6 +163,55 @@ Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/
 
 L’exécutable vérifie que la révision proposée descend de la sienne. Depuis les sources, effectuez vous-même ce contrôle. Le téléchargement doit correspondre au dépôt, au workflow, à la branche et au commit approuvé. Les archives expirent après sept jours. La commande dépose le paquet vérifié dans un nouveau dossier et laisse les services en l’état. Conservez le paquet précédent et testez la restauration avant d’appliquer la mise à jour.
 
+## Planifier la recherche de mises à jour
+
+Sur un site connecté, utilisez le paquet natif installé. Lancez la première commande sous le compte qui exécutera la tâche, avec un accès en lecture via GitHub CLI. Elle affiche un rapport JSON. La seconde télécharge aussi la nouvelle version dans un cache privé, hors du logiciel, du site et des jeux de données. Les services restent actifs et l’archive téléchargée n’est jamais exécutée par cette tâche.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Le rapport indique `current` si la version est à jour ou `available` si une nouvelle version existe. Avec un cache, `staged` confirme la [vérification](https://cli.github.com/manual/gh_attestation_verify) d’une nouvelle archive et `cached` celle d’une archive déjà présente. Sous Windows, l’éditeur doit aussi correspondre. Le chemin `archive` est relatif au cache. Examinez `approved_commit` avant de lancer `update apply`. En cas de code 1, consultez le journal de la tâche et vérifiez l’espace disponible. La commande conserve les anciennes versions et refuse les sites hors ligne.
+
+Adaptez les chemins et choisissez un seul planificateur. Cet [exemple Windows](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) enregistre une tâche quotidienne à 6 h pour l’utilisateur actuel. Vérifiez les conditions d’ouverture de session et l’historique. Supprimez la tâche dans le Planificateur lors du retrait du site.
+
+Réservez l’accès à `C:\Private` à l’opérateur. Enregistrez le premier bloc dans `C:\Private\aimer-sync.ps1` et suivez la politique de signature des scripts de votre établissement. Ce script [consigne le rapport et les erreurs](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) dans `aimer-sync.log` et renvoie le code de sortie de l’installateur. Chaque exécution de la commande remplace le rapport précédent. Consultez ce fichier privé pour lire le JSON ou les détails d’une erreur. Après la bascule, adaptez les chemins du script et signez-le de nouveau si nécessaire.
+
+```powershell
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Testez le script, puis enregistrez la tâche dans PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Sous Linux, enregistrez les deux fichiers ci-dessous pour un [minuteur utilisateur systemd](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Lancez `systemctl --user daemon-reload` puis `systemctl --user enable --now aimer-sync.timer`. Consultez `journalctl --user -u aimer-sync.service`. Le gestionnaire de l’utilisateur doit fonctionner. Pour arrêter la planification, utilisez `systemctl --user disable --now aimer-sync.timer`. Après une bascule réussie, adaptez la tâche au nouvel exécutable et au nouveau dossier du site. Après modification du service, relancez `systemctl --user daemon-reload` et vérifiez la prochaine exécution.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Basculer pendant la maintenance
 
 Utilisez l’exécutable actuel sur une machine connectée. Attendez la fin des traitements et des tours fédérés, bloquez les accès des utilisateurs et des nœuds distants, puis lancez `stop`. L’option `--maintenance` confirme ces opérations. Elle ne coupe pas le réseau. Gardez le site isolé jusqu’à la validation. Prévoyez un nouveau dossier privé et assez d’espace pour l’archive, la sauvegarde et un second jeu de volumes. Pour un portail dont les clés sont inscrites, ajoutez `--medical`.
@@ -172,6 +223,18 @@ Utilisez l’exécutable actuel sur une machine connectée. Attendez la fin des 
 L’assistant revérifie la révision approuvée et sa signature, sauvegarde le site arrêté, restaure un projet distinct, puis lance `validate`, `up` et `check` avec le nouvel exécutable. Si le démarrage ou les contrôles échouent, il redémarre le site initial uniquement après avoir confirmé l’arrêt de la nouvelle instance. Une erreur de préparation laisse le site initial arrêté. Après une interruption, inspectez les deux projets avant tout redémarrage.
 
 En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /secure/upgrade-01/site`. Laissez le site initial arrêté. Vérifiez la connexion et un dossier témoin avant de rétablir les accès. Dès que les écritures reprennent, revenir aux anciens volumes ferait perdre les modifications ultérieures.
+
+## Examiner une bascule interrompue
+
+Gardez les accès bloqués. Indiquez le dossier du site initial et la destination passée à `update apply`. Dès la sauvegarde, l’installateur enregistre chaque étape dans `handover.json`, dans le dossier privé de mise à jour. Le diagnostic compare la dernière étape enregistrée avec l’activité Docker des deux projets. Il ne contacte pas GitHub et ne démarre aucun service. Sous Linux, l’installateur [synchronise le dossier parent](https://man7.org/linux/man-pages/man2/fsync.2.html) après remplacement du fichier. Si le système de fichiers ne le permet pas, vérifiez les deux projets manuellement après une panne de la machine.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+`candidate_checked` indique que le nouveau site a réussi ses contrôles. `original_checked` signifie que la mise à jour a échoué et que le site initial a réussi ses contrôles après redémarrage. Le code 0 indique que l’activité observée correspond à l’une de ces situations. Un seul conteneur en cours d’exécution suffit pour afficher `active`. Vérifiez la connexion et un dossier témoin avant de rétablir les accès.
+
+Le code 2 signale une bascule inachevée, un état inconnu ou une incohérence avec le journal. Le code 1 indique un journal ou un site illisible ou invalide. Maintenez l’isolement, examinez les conteneurs et l’utilisation des volumes, puis identifiez la copie qui a reçu les dernières écritures. Ne redémarrez jamais une seconde copie sur la seule foi du journal. L’essai Ubuntu reproduit cette séquence avec la même révision du logiciel. La vérification des signatures des versions est distincte.
 
 ## Démarrer sans télécharger les images Docker sur site
 

@@ -15,6 +15,7 @@ from typing import NotRequired, TypedDict
 vault = import_module(
     f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
 )
+doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
 ASSETS = Path(__file__).with_name("hospital_ui")
 FILES = {
     "/": ("index.html", "text/html"),
@@ -104,8 +105,9 @@ class InstallationStatus(TypedDict):
 
 
 class Installation:
-    def __init__(self, configure, operate, workshop_url, roots):
+    def __init__(self, configure, operate, workshop_url, roots, software=None):
         self.roots = roots
+        self.software = software or Path(__file__).resolve().parents[1]
         self.configure = configure
         self.operate = operate
         self.workshop_url = workshop_url
@@ -120,6 +122,28 @@ class Installation:
         with self.lock:
             self.result["phases"].append(step)
 
+    def preflight(self, data, state):
+        if data["mode"] not in {"standalone", "node"}:
+            raise ValueError("Check a new portal or compute node")
+        # The browser can neither request network probes nor supply Docker arguments.
+        args = Namespace(
+            node=data["mode"] == "node",
+            port=int(data.get("port", 8000)),
+            gateway_port=int(data.get("gateway_port", 8002)),
+            min_disk_mib=0,
+            min_memory_mib=0,
+            online=False,
+        )
+        rows = doctor.diagnose(state, self.software, args)
+        return [row["check"] for row in rows if row["ok"] is False]
+
+    def inspect(self, data):
+        state = directory(data["directory"], self.roots)
+        with self.lock:
+            if self.result["status"] == "running":
+                raise ValueError("An installation is already in progress")
+            return {"failed": self.preflight(data, state)}
+
     def start(self, data):
         state = directory(data["directory"], self.roots)
         mode = data["mode"]
@@ -131,6 +155,8 @@ class Installation:
             if self.result["status"] == "running":
                 raise ValueError("An installation is already in progress")
             if mode != "resume":
+                if not prepare and (failed := self.preflight(data, state)):
+                    return failed
                 args = Namespace(
                     command=mode,
                     **{
@@ -170,6 +196,7 @@ class Installation:
             threading.Thread(
                 target=self.install, args=(state, medical), name="hospital-install"
             ).start()
+        return []
 
     def install(self, state, medical):
         try:
@@ -190,10 +217,10 @@ class Installation:
                 self.result["status"] = "ready"
 
 
-def make_server(configure, operate, workshop_url, *, roots=None):
+def make_server(configure, operate, workshop_url, *, roots=None, software=None):
     roots = allowed_roots() if roots is None else root_aliases(roots)
     session = secrets.token_urlsafe(32)
-    installation = Installation(configure, operate, workshop_url, roots)
+    installation = Installation(configure, operate, workshop_url, roots, software)
 
     class Handler(BaseHTTPRequestHandler):
         server: ThreadingHTTPServer
@@ -266,9 +293,13 @@ def make_server(configure, operate, workshop_url, *, roots=None):
                     self.send(
                         200, browse(data.get("path", ""), data.get("certificates") is True, roots)
                     )
+                elif self.path == "/api/preflight":
+                    self.send(200, installation.inspect(data))
                 elif self.path == "/api/install":
-                    installation.start(data)
-                    self.send(202, installation.snapshot())
+                    if failed := installation.start(data):
+                        self.send(409, {"failed": failed})
+                    else:
+                        self.send(202, installation.snapshot())
                 else:
                     self.send(404, {})
             except (OSError, ValueError, KeyError, TypeError) as error:
@@ -285,8 +316,8 @@ def make_server(configure, operate, workshop_url, *, roots=None):
     return server, f"http://127.0.0.1:{server.server_port}/#{session}"
 
 
-def launch(configure, operate, workshop_url):
-    server, link = make_server(configure, operate, workshop_url)
+def launch(configure, operate, workshop_url, *, software):
+    server, link = make_server(configure, operate, workshop_url, software=software)
     with server:
         print(
             f"Open this private link on the installation host:\n{link}\nKeep this terminal open.",

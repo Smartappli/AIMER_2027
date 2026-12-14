@@ -27,6 +27,8 @@ Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-
 
 ## Een nieuwe machine controleren
 
+Kies in de assistent **Deze computer controleren** voordat u een e-mailadres of token invoert. De controle gebruikt alleen de doelmap, de installatiemodus en bij een portaal beide poorten. De assistent controleert de toegang tot de schijf, Docker in de modus voor Linux-containers en Compose. Kies bij een bezette poort **Poort wijzigen** om naar het juiste veld te gaan. Vul een vrije poort in en controleer opnieuw. **Installeren** herhaalt de controles voordat er bestanden voor een nieuwe locatie worden geschreven. **Alleen voorbereiden** werkt ook zonder Docker. Gebruik `doctor` hieronder voor capaciteitsdrempels of netwerktests.
+
 Onderbreekt een proxy met TLS-inspectie de downloads van Go of Python, vraag dan het openbare CA-certificaat in PEM-formaat aan de IT-dienst. Controleer de vingerafdruk via een onafhankelijk kanaal. Bewaar het bestand buiten de broncode. Stel in dezelfde terminal vóór `up` of `update apply` de variabele `AIMER_BUILD_CA_FILE` in op het absolute pad.
 
 ```powershell
@@ -161,6 +163,55 @@ Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/g
 
 Het programma controleert of de voorgestelde revisie voortbouwt op de eigen revisie. Controleer dit zelf als u vanuit de broncode werkt. Het archief moet overeenkomen met de repository, workflow, branch en goedgekeurde commit. De archieven vervallen na zeven dagen. De opdracht zet het gecontroleerde pakket in een nieuwe map en laat de diensten ongemoeid. Bewaar het vorige pakket en test het herstel voordat u de update toepast.
 
+## Automatisch naar updates zoeken
+
+Gebruik op een verbonden locatie het geïnstalleerde systeemeigen pakket. Voer de eerste opdracht uit met het account van de geplande taak en leestoegang via GitHub CLI. De opdracht toont een JSON-rapport. De tweede opdracht downloadt ook de nieuwe versie naar een privémap buiten de software, de installatie en de datasets. De services blijven actief en de taak voert het gedownloade installatieprogramma nooit uit.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+De status `current` geeft aan dat de versie actueel is. Bij `available` is er een nieuwe versie. Met een cache bevestigt `staged` de [controle](https://cli.github.com/manual/gh_attestation_verify) van een nieuw archief en `cached` de hercontrole van een eerder gedownload bestand. Onder Windows moet ook de uitgever overeenkomen. Het pad `archive` is relatief aan de cachemap. Beoordeel `approved_commit` voordat u `update apply` uitvoert. Controleer bij afsluitcode 1 het taaklogboek en de vrije ruimte. De opdracht bewaart eerdere versies en weigert offline-installaties.
+
+Pas de paden aan en kies één planner. Dit [Windows-voorbeeld](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registreert voor de huidige gebruiker een dagelijkse taak om 06.00 uur. Controleer de aanmeldingsvoorwaarden en de taakgeschiedenis. Verwijder de taak in Taakplanner wanneer u de installatie buiten gebruik stelt.
+
+Beperk de toegang tot `C:\Private` tot de beheerder. Sla het eerste blok op als `C:\Private\aimer-sync.ps1` en volg het beleid voor het ondertekenen van scripts. Het script [stuurt de standaarduitvoer en foutmeldingen](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) naar `aimer-sync.log` en geeft de afsluitcode van het installatieprogramma door. Elke uitvoering van de opdracht vervangt het vorige rapport. Lees het JSON-rapport of de foutdetails in dit privébestand. Pas na de overstap de paden in het script aan en onderteken het zo nodig opnieuw.
+
+```powershell
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Test het script en registreer de taak vervolgens in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Sla onder Linux beide bestanden op voor een [systemd-timer voor de gebruiker](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Voer `systemctl --user daemon-reload` uit en daarna `systemctl --user enable --now aimer-sync.timer`. Bekijk `journalctl --user -u aimer-sync.service`. De gebruikersinstantie van systemd moet actief zijn. Stop de planning met `systemctl --user disable --now aimer-sync.timer`. Verwijs de taak na een geslaagde overstap naar het nieuwe programma en de nieuwe installatiemap. Voer na wijziging van de service opnieuw `systemctl --user daemon-reload` uit en controleer de volgende uitvoering.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Overschakelen tijdens onderhoud
 
 Gebruik het huidige programma op een verbonden machine. Wacht tot taken en federatieve rondes klaar zijn, blokkeer toegang voor gebruikers en externe rekenknooppunten en voer `stop` uit. Met `--maintenance` bevestigt u deze handelingen. Deze optie sluit het netwerk niet af. Houd de installatie geïsoleerd tot de acceptatie. Kies een nieuwe privémap en zorg voor ruimte voor het archief, de back-up en een tweede set volumes. Voeg `--medical` toe voor een portaal met geregistreerde sleutels.
@@ -172,6 +223,18 @@ Gebruik het huidige programma op een verbonden machine. Wacht tot taken en feder
 De assistent controleert de goedgekeurde revisie en handtekening opnieuw, maakt een back-up van de gestopte installatie, herstelt een apart project en voert met het nieuwe programma `validate`, `up` en `check` uit. Mislukt de start of controle, dan start de oude installatie pas opnieuw nadat is bevestigd dat de nieuwe is gestopt. Bij een fout in de voorbereiding blijft de oude installatie uitgeschakeld. Controleer na een onderbreking beide projecten voordat u er een start.
 
 Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgrade-01/site`. Laat de oude installatie uitgeschakeld. Test de aanmelding en een bekend dossier voordat u weer toegang geeft. Terugschakelen naar de oude volumes na nieuwe schrijfacties zou latere wijzigingen verloren laten gaan.
+
+## Een onderbroken overstap onderzoeken
+
+Houd het verkeer geblokkeerd. Geef de oorspronkelijke installatiemap op en de doelmap van `update apply`. Vanaf de back-up legt het installatieprogramma elke stap vast in `handover.json` in de privémap van de update. De controle vergelijkt de laatste vastgelegde stap met de Docker-activiteit van beide projecten. De opdracht maakt geen verbinding met GitHub en start geen services. Onder Linux [synchroniseert het installatieprogramma de bovenliggende map](https://man7.org/linux/man-pages/man2/fsync.2.html) na het vervangen van het bestand. Ondersteunt het bestandssysteem dit niet, controleer dan na een systeemcrash beide projecten handmatig.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+Bij `candidate_checked` heeft de nieuwe installatie de controles doorstaan. Bij `original_checked` is de update mislukt en is de oorspronkelijke installatie na de herstart met succes gecontroleerd. Code 0 betekent dat de waargenomen activiteit overeenkomt met een van deze uitkomsten. Eén draaiende container volstaat voor `active`. Test de aanmelding en een voorbeeldrecord voordat u de toegang herstelt.
+
+Code 2 duidt op een onvoltooide overstap, een onbekende toestand of een afwijking van het logboek. Code 1 wijst op een onleesbaar of ongeldig logboek of een ongeldige installatie. Houd beide projecten geïsoleerd, controleer containers en volumegebruik en bepaal welke kopie de laatste wijzigingen bevat. Start nooit een tweede kopie op basis van alleen het logboek. De Ubuntu-proef gebruikt voor deze stappen dezelfde softwareversie. De controle van de ondertekening gebeurt apart.
 
 ## Starten zonder ter plaatse Docker-images te downloaden
 

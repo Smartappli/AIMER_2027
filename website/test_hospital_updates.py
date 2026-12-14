@@ -3,15 +3,17 @@ import json
 import os
 import platform
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 from argparse import Namespace
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
+from tools import hospital_handover as progress
 from tools import hospital_updates as updates
 from tools import install_hospital as installer
 
@@ -84,6 +86,111 @@ class UpdateTests(TestCase):
         self.assertIn("refs/heads/main", cmd)
         self.assertIn("--deny-self-hosted-runners", cmd)
         self.assertIn("Smartappli/AIMER_2027/.github/workflows/installer-packages.yml", cmd)
+
+    def sync_site(self):
+        self.state.mkdir()
+        config = dict(mode="standalone", site="north", project="aimer-north-1234abcd")
+        (self.state / "hospital.json").write_text(json.dumps(config))
+        return self.home / "cache"
+
+    def test_scheduled_check_only_reports_newer_native_builds(self):
+        cache = self.sync_site()
+        command = ["--directory", str(self.state), "update", "sync"]
+        with (
+            patch.object(installer, "FROZEN", True),
+            patch.object(installer, "INSTALLER_ROOT", self.software),
+            patch.object(updates, "gh", side_effect=self.fake_gh) as gh,
+        ):
+            installer.main(command)
+            self.assertEqual(json.loads(self.output.getvalue())["status"], "available")
+            self.assertEqual(gh.call_count, 2)
+            self.entry["headSha"] = "a" * 40
+            result = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(result["status"], "current")
+            self.assertEqual(gh.call_count, 3)
+            self.assertFalse(cache.exists())
+        self.assertEqual([x.name for x in self.state.iterdir()], ["hospital.json"])
+
+    def test_scheduled_download_reuses_only_a_reverified_archive(self):
+        cache = self.sync_site()
+        with (
+            patch.object(updates, "gh", side_effect=self.fake_gh) as gh,
+            patch.object(updates, "candidate") as launch,
+            patch.object(installer, "operate") as operate,
+        ):
+            first = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(first["status"], "staged")
+            staged = cache / first["archive"]
+            self.assertEqual(staged.read_bytes(), b"synthetic")
+            self.assertEqual(list(staged.parent.iterdir()), [staged])
+            second = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(second, first | {"status": "cached"})
+            calls = [call.args[:2] for call in gh.call_args_list]
+            self.assertEqual(calls.count(("run", "download")), 1)
+            self.assertEqual(calls.count(("attestation", "verify")), 2)
+            self.assertNotIn(str(self.home), json.dumps(second))
+            staged.write_bytes(b"damaged")
+            with (
+                patch.object(updates, "verify", side_effect=ValueError("bad proof")),
+                self.assertRaisesRegex(ValueError, "bad proof"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(staged.read_bytes(), b"damaged")
+            launch.assert_not_called()
+            operate.assert_not_called()
+
+    def test_sync_refuses_offline_or_unsafe_scheduling_before_network_access(self):
+        cache = self.sync_site()
+        args = Namespace(operation="sync", cache=cache)
+        with patch.object(updates, "gh") as gh:
+            with self.assertRaisesRegex(ValueError, "native"):
+                updates.operate(args, self.state, self.software, False, installer)
+            for name in (installer.offline.MANIFEST, installer.offline.OVERRIDE):
+                (self.state / name).touch()
+                with self.assertRaisesRegex(ValueError, "offline"):
+                    updates.sync(self.state, self.software, installer, cache)
+                (self.state / name).unlink()
+            for path in (Path("relative"), self.state / "cache", self.software, self.home):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    updates.sync(self.state, self.software, installer, path)
+            gh.assert_not_called()
+
+    def test_failed_or_concurrent_sync_does_not_publish_a_delivery(self):
+        cache = self.sync_site()
+        cache.mkdir()
+        with patch.object(updates, "gh", side_effect=self.fake_gh):
+            with (
+                installer.exclusive_change(cache, ".sync.lock"),
+                self.assertRaisesRegex(ValueError, "already"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            with (
+                patch.object(updates, "verify", side_effect=ValueError("expired")),
+                self.assertRaisesRegex(ValueError, "expired"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual([x.name for x in cache.iterdir()], [".sync.lock"])
+        with (
+            patch.object(updates, "latest", return_value=(42, self.commit)),
+            patch.object(updates, "gh", return_value="diverged"),
+            self.assertRaisesRegex(ValueError, "descendant"),
+        ):
+            updates.sync(self.state, self.software, installer, cache)
+
+    def test_windows_sync_checks_the_installed_publisher_before_publication(self):
+        cache = self.sync_site()
+        self.archive = "aimer-win32-amd64-123456789abc.zip"
+        with (
+            patch.object(
+                updates, "target", return_value=("windows-2025", "aimer-win32-amd64-*.zip")
+            ),
+            patch.object(updates, "gh", side_effect=self.fake_gh),
+            patch.object(updates.authenticode, "verify_archive", return_value="New publisher"),
+            patch.object(updates.authenticode, "publisher", return_value="Current publisher"),
+            self.assertRaisesRegex(ValueError, "publisher differs"),
+        ):
+            updates.sync(self.state, self.software, installer, cache)
+        self.assertFalse(any(cache.glob("*/*.zip")))
 
     def test_rejects_replaced_or_older_revision_and_failed_proof(self):
         with patch.object(updates, "latest", return_value=(42, self.commit)):
@@ -165,10 +272,19 @@ class UpdateTests(TestCase):
             with self.assertRaisesRegex(ValueError, "approved commit"):
                 updates.unpack(archive, "c" * 40, self.home / "other")
 
+    def journal(self):
+        self.sync_site()
+        clone = self.args.destination / "site"
+        clone.mkdir(parents=True)
+        config = dict(mode="standalone", project="aimer-north-1234abce")
+        (clone / "hospital.json").write_text(json.dumps(config))
+        return progress.Journal(self.state, self.args.destination, self.commit)
+
     def test_handover_checks_the_clone_before_returning(self):
         source = Mock()
+        journal = self.journal()
         with patch.object(updates, "candidate") as run:
-            updates.handover("aimer", self.state, self.args.destination, True, source)
+            updates.handover("aimer", self.state, self.args.destination, True, source, journal)
         source.recovery.backup.assert_called_once_with(
             self.state, self.args.destination / "backup", source.vault
         )
@@ -180,12 +296,94 @@ class UpdateTests(TestCase):
             [("validate",), ("up",), ("check", "--medical")],
         )
         source.run_operation.assert_not_called()
+        with (
+            patch.object(updates, "gh") as network,
+            patch.object(installer.recovery, "docker", side_effect=["", "running"]),
+            patch.object(installer.recovery, "source_volumes") as stopped,
+            redirect_stdout(io.StringIO()) as out,
+        ):
+            installer.main(
+                ["--directory", str(self.state), "update", "status", str(self.args.destination)]
+            )
+        report = json.loads(out.getvalue())
+        self.assertTrue(report["consistent"])
+        self.assertEqual(report["phase"], "candidate_checked")
+        self.assertEqual(report["original"], "inactive")
+        self.assertEqual(report["candidate"], "active")
+        self.assertNotIn("north", out.getvalue())
+        self.assertNotIn(str(self.home), out.getvalue())
+        stopped.assert_called_once()
+        network.assert_not_called()
+
+    def test_interruption_and_unconfirmed_activity_require_operator_review(self):
+        journal = self.journal()
+        with (
+            patch.object(updates, "candidate", side_effect=[None, KeyboardInterrupt()]),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            updates.handover("aimer", self.state, self.args.destination, False, Mock(), journal)
+        with (
+            patch.object(installer.recovery, "docker", return_value="running"),
+            patch.object(updates, "candidate") as start,
+            redirect_stdout(io.StringIO()) as out,
+            self.assertRaises(SystemExit) as exit_code,
+        ):
+            installer.main(
+                ["--directory", str(self.state), "update", "status", str(self.args.destination)]
+            )
+        self.assertEqual(exit_code.exception.code, 2)
+        report = json.loads(out.getvalue())
+        self.assertFalse(report["consistent"])
+        self.assertEqual(report["phase"], "start_candidate")
+        start.assert_not_called()
+        journal.record("candidate_checked")
+        recovery = Mock()
+        recovery.docker.side_effect = OSError("private")
+        report = progress.inspect(self.state, self.args.destination, recovery)
+        self.assertEqual(report["candidate"], "unknown")
+        self.assertFalse(report["consistent"])
+        recovery.docker.side_effect = None
+        recovery.docker.return_value = "running"
+        self.assertFalse(
+            progress.inspect(self.state, self.args.destination, recovery)["consistent"]
+        )
+
+    def test_corrupt_or_unrelated_checkpoints_fail_closed(self):
+        journal = self.journal()
+        flushed = []
+        fsync = os.fsync
+
+        def capture(fd):
+            flushed.append("directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file")
+            return fsync(fd)
+
+        with patch.object(progress.os, "fsync", side_effect=capture):
+            journal.record("backup")
+        expected = ["file"]
+        if os.name == "posix" and hasattr(os, "O_DIRECTORY"):
+            expected.append("directory")
+        self.assertEqual(flushed, expected)
+        path = self.args.destination / progress.FILENAME
+        previous = path.read_bytes()
+        with patch.object(progress.os, "replace", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                journal.record("restore")
+            with redirect_stderr(io.StringIO()) as error:
+                journal.rollback("stop_candidate")
+            self.assertIn("Inspect both", error.getvalue())
+        self.assertEqual(path.read_bytes(), previous)
+        self.assertNotIn(b"north", previous)
+        recovery = Mock()
+        with self.assertRaises(ValueError):
+            progress.inspect(self.args.destination / "site", self.args.destination, recovery)
+        path.write_text("{}")
+        with self.assertRaises(ValueError):
+            progress.inspect(self.state, self.args.destination, recovery)
+        recovery.docker.assert_not_called()
 
     def test_restarts_original_only_after_stopping_failed_candidate(self):
         source = Mock()
-        clone = self.args.destination / "site"
-        clone.mkdir(parents=True)
-        (clone / "hospital.json").write_text("{}")
+        journal = self.journal()
         failure = subprocess.CalledProcessError(1, ["check"])
         for stop_failure in (False, True):
             with self.subTest(stop_failure=stop_failure):
@@ -199,7 +397,12 @@ class UpdateTests(TestCase):
                     with self.assertRaisesRegex(
                         ValueError, "left offline" if stop_failure else "restarted"
                     ):
-                        updates.handover("aimer", self.state, self.args.destination, False, source)
+                        updates.handover(
+                            "aimer", self.state, self.args.destination, False, source, journal
+                        )
+                expected = "stop_candidate" if stop_failure else "original_checked"
+                entry = json.loads((self.args.destination / progress.FILENAME).read_bytes())
+                self.assertEqual(entry["phase"], expected)
                 self.assertEqual(run.call_args.args[2:], ("stop",))
                 if stop_failure:
                     source.run_operation.assert_not_called()

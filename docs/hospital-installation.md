@@ -27,6 +27,8 @@ Maintainers can run `uv run --managed-python --locked --only-group installer pyt
 
 ## Check a new machine
 
+Choose **Check this computer** in the assistant before entering an email address or worker token. The check uses only the destination, installation mode and, for a portal, both ports. It checks access to the disk, Docker in Linux container mode and Compose. If a port is busy, choose **Change port** to focus the affected field. Enter a free port and check again. **Install** repeats the checks before writing any files for a new site. **Prepare only** still works without Docker. Use `doctor` below for capacity thresholds and optional network checks.
+
 If a TLS inspection proxy interrupts Go or Python downloads, ask IT for the public CA certificate in PEM format. Check its fingerprint independently. Keep the file outside the source tree. In the shell that starts the installer, set `AIMER_BUILD_CA_FILE` to its absolute path before running `up` or `update apply`.
 
 ```powershell
@@ -161,6 +163,55 @@ The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_a
 
 The native installer checks that the proposed commit follows its own commit. From a source checkout, check that relationship yourself. The download must match the repository, workflow, branch and approved commit. Artifacts expire after seven days. The command leaves the verified archive in a new directory. No services restart. Retain the previous package and test restoration before applying the update.
 
+## Schedule update checks
+
+Use the installed native package on a connected site. Run the first command under the account that will run the task, with read access through GitHub CLI. It prints a JSON report. The second command also downloads a newer build to a private cache outside the application, the site and any datasets. Neither command stops services or runs a downloaded installer.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Look for `current` or `available`. With a cache, `staged` means a new archive passed [verification](https://cli.github.com/manual/gh_attestation_verify). `cached` means the previous download passed verification again. On Windows the publisher must also match. Resolve `archive` relative to the cache. Review `approved_commit` before using `update apply`. A failure exits with code 1. Check the task logs and cache space. The command keeps older versions and refuses offline sites.
+
+Adapt the paths and choose one scheduler. This [Windows example](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registers a daily task at 06:00 for the current user. Check the sign-in conditions and task history. Remove it in Task Scheduler when you retire the site.
+
+Limit access to `C:\Private` to the operator. Save the first block as `C:\Private\aimer-sync.ps1` and follow your site's script signing policy. It [captures standard output and errors](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) in `aimer-sync.log`, replacing the previous report each time the command runs, and returns the installer exit code. Read the JSON or failure details in this private file. After a successful switch, update the executable and site paths in the script and re-sign it if required.
+
+```powershell
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Test the script, then register the task in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+On Linux, save the two files below for a [systemd user timer](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Run `systemctl --user daemon-reload` then `systemctl --user enable --now aimer-sync.timer`. Check `journalctl --user -u aimer-sync.service`. The user manager must be running. Stop scheduling with `systemctl --user disable --now aimer-sync.timer`. After a successful switch, point the task at the new executable and site. After editing the service, run `systemctl --user daemon-reload` again and check the next run.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Switch during a maintenance window
 
 Use the current native installer on a connected host. Finish jobs and federated rounds, block access from users and remote workers, then run `stop`. The `--maintenance` flag confirms that you did this. It cannot isolate the network. Keep the site isolated until you accept the result. Choose a new private directory with room for an archive, a backup and a second set of volumes. For a portal with enrolled keys, add `--medical`.
@@ -172,6 +223,18 @@ Use the current native installer on a connected host. Finish jobs and federated 
 The installer rechecks the approved revision and signature, backs up the stopped site, restores a separate project, then runs `validate`, `up` and `check` with the new executable. If startup or checks fail, it restarts the original only after confirming that the candidate stopped. Preparation errors leave the original stopped. After an interruption inspect both projects before starting either one.
 
 On success use `/secure/upgrade-01/aimer/aimer` and `--directory /secure/upgrade-01/site`. Keep the old site stopped. Check sign-in and a known record before restoring traffic. Once writes resume, switching to the old volumes would discard later changes.
+
+## Inspect an interrupted switch
+
+Keep traffic blocked. Use the original site directory and the destination passed to `update apply`. From the backup step onwards, the installer records each phase in `handover.json` in the private upgrade directory. The report compares the last checkpoint with Docker activity on the two projects. It needs no GitHub connection and starts no services. On Linux the installer [flushes the parent directory](https://man7.org/linux/man-pages/man2/fsync.2.html) after replacing the file. If the filesystem cannot do this, check both projects manually after a host crash.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+`candidate_checked` means the new site passed its checks. `original_checked` means the upgrade failed and the original site passed its restart checks. Exit code 0 means the observed activity matches one of these outcomes. Even one running container counts as `active`. Test sign-in and a sample record before restoring access.
+
+Exit code 2 means the switch is incomplete, a state is unknown or activity conflicts with the checkpoint. Exit code 1 indicates an unreadable or invalid record or site. Keep both projects isolated, inspect their containers and volume use, and establish which copy received the last writes. Never restart a second copy on the strength of the checkpoint alone. The Ubuntu rehearsal exercises this sequence with a single checkout. Release signature verification is separate.
 
 ## Start without downloading Docker images on site
 

@@ -4,12 +4,15 @@ import hashlib
 import json
 import os
 import secrets
+import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 
+from tools import hospital_handover, hospital_updates
 from tools import install_hospital as installer
 
 
@@ -74,21 +77,38 @@ if len(versions) != 2 or bodies != {b"one", b"two"}:
 
 
 def recover(root, state, config, credentials):
-    repo, clone = root / "backup", root / "recovered"
-    installer.main(["--directory", str(state), "backup", str(repo)])
-    args = ["--directory", str(clone)]
-    installer.main([*args, "restore", str(repo)])
-    recovered = json.loads((clone / installer.CONFIG).read_text(encoding="utf-8"))
-    if recovered["project"] == config["project"]:
-        raise RuntimeError("Recovery must use an independent project")
-    run = installer.compose(clone, recovered)
+    """Rehearse handover with the same checkout, without pretending to verify a release."""
+    upgrade = root / "upgrade"
+    upgrade.mkdir(mode=0o700)
+    clone = upgrade / "site"
+    commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=installer.ROOT, text=True
+    ).strip()
+    journal = hospital_handover.Journal(state, upgrade, commit)
+
+    def run_checkout(python, site, *action):
+        subprocess.run(
+            [python, "-m", "tools.install_hospital", "--directory", str(site), *action],
+            cwd=installer.ROOT,
+            check=True,
+        )
+
     try:
-        installer.main([*args, "up"])
-        installer.main([*args, "check"])
+        with (
+            installer.exclusive_change(state),
+            patch.object(hospital_updates, "candidate", run_checkout),
+        ):
+            hospital_updates.handover(sys.executable, state, upgrade, False, installer, journal)
+        installer.main(["--directory", str(state), "update", "status", str(upgrade)])
+        recovered = journal.checked_candidate()
         open_workshop(recovered, credentials)
-        marker(run)
+        marker(installer.compose(clone, recovered))
     finally:
-        run("--profile", "*", "down", "--volumes")
+        if (clone / installer.CONFIG).is_file():
+            recovered = hospital_handover.project(clone)
+            if recovered["project"] == config["project"]:
+                raise RuntimeError("Recovery must use an independent project")
+            installer.compose(clone, recovered)("--profile", "*", "down", "--volumes")
 
 
 def prepare(state):

@@ -535,7 +535,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv or argv == ["gui"]:
         module = f"{__package__}.hospital_wizard" if __package__ else "hospital_wizard"
-        import_module(module).launch(configure, operate, workshop_url)
+        import_module(module).launch(configure, operate, workshop_url, software=INSTALLER_ROOT)
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.epilog = (

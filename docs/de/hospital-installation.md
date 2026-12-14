@@ -27,6 +27,8 @@ Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --loc
 
 ## Einen neuen Rechner prüfen
 
+Wählen Sie im Assistenten **Diesen Rechner prüfen**, bevor Sie eine E-Mail-Adresse oder ein Token eingeben. Die Prüfung verwendet nur Zielordner, Betriebsart und bei einem Portal beide Ports. Sie prüft den Datenträgerzugriff, Docker im Linux-Container-Modus und Compose. Ist ein Port belegt, gelangen Sie mit **Port ändern** direkt zum betroffenen Feld. Tragen Sie einen freien Port ein und prüfen Sie erneut. **Installieren** wiederholt die Prüfung, bevor Dateien für einen neuen Standort geschrieben werden. **Nur vorbereiten** funktioniert auch ohne Docker. Mit `doctor` können Sie zusätzlich Mindestwerte festlegen und das Netzwerk prüfen.
+
 Unterbricht ein Proxy mit TLS-Inspektion die Downloads von Go oder Python, bitten Sie die IT um das öffentliche CA-Zertifikat im PEM-Format. Prüfen Sie den Fingerabdruck über einen unabhängigen Kanal. Bewahren Sie die Datei außerhalb des Quellbaums auf. Setzen Sie im Terminal des Installationsprogramms vor `up` oder `update apply` die Variable `AIMER_BUILD_CA_FILE` auf den absoluten Pfad.
 
 ```powershell
@@ -161,6 +163,55 @@ Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manua
 
 Das Programm prüft, ob die vorgeschlagene Revision auf der eigenen aufbaut. Beim Start aus dem Quellcode prüfen Sie dies selbst. Das Archiv muss zu Repository, Workflow, Branch und freigegebenem Commit passen. Die Archive verfallen nach sieben Tagen. Der Befehl legt das geprüfte Paket in einem neuen Verzeichnis ab und lässt die Dienste unverändert. Bewahren Sie das vorherige Paket auf und testen Sie die Wiederherstellung vor dem Update.
 
+## Automatisch nach Aktualisierungen suchen
+
+Verwenden Sie an einem Standort mit Internetzugang das installierte native Paket. Führen Sie den ersten Befehl mit dem Konto der geplanten Aufgabe und Lesezugriff über GitHub CLI aus. Er gibt einen JSON-Bericht aus. Der zweite Befehl lädt zusätzlich die neue Version in einen privaten Zwischenspeicher außerhalb der Software, der Installation und der Datensätze. Die Dienste laufen weiter. Die Aufgabe führt das heruntergeladene Programm zu keinem Zeitpunkt aus.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Bei `current` ist die Version aktuell. Bei `available` steht ein Update bereit. Mit Zwischenspeicher bestätigt `staged` die [Prüfung](https://cli.github.com/manual/gh_attestation_verify) eines neuen Archivs und `cached` die erneute Prüfung eines vorhandenen Archivs. Unter Windows muss auch der Herausgeber übereinstimmen. Der Pfad `archive` ist relativ zum Zwischenspeicher. Prüfen Sie `approved_commit`, bevor Sie `update apply` ausführen. Bei Fehlercode 1 prüfen Sie das Aufgabenprotokoll und den freien Speicherplatz. Die Aufgabe behält ältere Versionen bei und lehnt Offline-Installationen ab.
+
+Passen Sie die Pfade an und wählen Sie eine Variante. Dieses [Windows-Beispiel](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) richtet für das aktuelle Konto eine tägliche Aufgabe um 06:00 Uhr ein. Prüfen Sie die Anmeldebedingungen und den Aufgabenverlauf. Entfernen Sie die Aufgabe bei der Stilllegung in der Aufgabenplanung.
+
+Beschränken Sie den Zugriff auf `C:\Private` auf das Betriebskonto. Speichern Sie den ersten Block als `C:\Private\aimer-sync.ps1` und beachten Sie die Richtlinien zur Skriptsignatur. Das Skript [leitet Standardausgabe und Fehlermeldungen](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) nach `aimer-sync.log` um und gibt den Exitcode des Installationsprogramms zurück. Jeder Aufruf des Befehls ersetzt den vorherigen Bericht. In dieser privaten Datei finden Sie den JSON-Bericht oder die Fehlerdetails. Passen Sie nach dem Wechsel die Pfade im Skript an und signieren Sie es bei Bedarf erneut.
+
+```powershell
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Testen Sie das Skript und registrieren Sie die Aufgabe anschließend in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Speichern Sie unter Linux beide Dateien für einen [systemd-Timer des Benutzers](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Führen Sie `systemctl --user daemon-reload` und dann `systemctl --user enable --now aimer-sync.timer` aus. Prüfen Sie `journalctl --user -u aimer-sync.service`. Die systemd-Benutzerinstanz muss laufen. Mit `systemctl --user disable --now aimer-sync.timer` beenden Sie die Planung. Stellen Sie nach einem erfolgreichen Wechsel die Aufgabe auf die neue Programmdatei und das neue Installationsverzeichnis um. Führen Sie nach der Änderung der Dienstdatei erneut `systemctl --user daemon-reload` aus und prüfen Sie den nächsten Lauf.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Im Wartungsfenster umschalten
 
 Verwenden Sie das aktuelle Programm auf einem vernetzten Rechner. Warten Sie auf den Abschluss der Aufträge und föderierten Runden, sperren Sie den Zugriff für Benutzer und externe Rechenknoten und führen Sie `stop` aus. Mit `--maintenance` bestätigen Sie diese Schritte. Die Option trennt die Netzwerkverbindung nicht. Halten Sie das System bis zur Abnahme isoliert. Wählen Sie ein neues privates Verzeichnis und planen Sie Platz für Archiv, Sicherung und einen zweiten Satz Volumes ein. Ergänzen Sie bei einem Portal mit registrierten Schlüsseln `--medical`.
@@ -172,6 +223,18 @@ Verwenden Sie das aktuelle Programm auf einem vernetzten Rechner. Warten Sie auf
 Der Assistent prüft Revision und Signatur erneut, sichert das angehaltene System, stellt ein separates Projekt wieder her und führt mit dem neuen Programm `validate`, `up` und `check` aus. Bei einem Fehler beim Start oder bei der Prüfung startet das bisherige System erst wieder, wenn der Stillstand der neuen Instanz bestätigt ist. Bei einem Fehler in der Vorbereitung bleibt das bisherige System angehalten. Prüfen Sie nach einem Abbruch beide Projekte, bevor Sie eines starten.
 
 Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `--directory /secure/upgrade-01/site`. Lassen Sie das bisherige System angehalten. Testen Sie die Anmeldung und eine bekannte Akte, bevor Sie den Zugang wieder freigeben. Sobald wieder Daten geschrieben werden, würde ein Wechsel zu den alten Volumes spätere Änderungen verwerfen.
+
+## Einen unterbrochenen Wechsel prüfen
+
+Halten Sie die Zugänge gesperrt. Geben Sie das ursprüngliche Installationsverzeichnis und das Ziel von `update apply` an. Ab der Sicherung erfasst der Assistent jeden Schritt in `handover.json` im privaten Update-Verzeichnis. Die Diagnose vergleicht den letzten Eintrag mit der Docker-Aktivität beider Projekte. Sie kontaktiert GitHub nicht und startet keine Dienste. Unter Linux [synchronisiert der Assistent den übergeordneten Ordner](https://man7.org/linux/man-pages/man2/fsync.2.html) nach dem Ersetzen der Datei. Unterstützt das Dateisystem dies nicht, prüfen Sie nach einem Systemabsturz beide Projekte manuell.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+Bei `candidate_checked` hat die neue Installation ihre Prüfungen bestanden. Bei `original_checked` ist das Update fehlgeschlagen und die ursprüngliche Installation hat die Prüfungen nach dem Neustart bestanden. Code 0 bedeutet, dass die beobachtete Aktivität zu einem dieser Ergebnisse passt. Bereits ein laufender Container genügt für `active`. Testen Sie die Anmeldung und einen Beispieldatensatz, bevor Sie die Zugänge wieder öffnen.
+
+Code 2 zeigt einen unvollständigen Wechsel, einen unbekannten Zustand oder einen Widerspruch zum Protokoll an. Code 1 weist auf ein unlesbares oder ungültiges Protokoll oder eine fehlerhafte Installation hin. Halten Sie beide Projekte isoliert, prüfen Sie Container und Volumenbelegung und ermitteln Sie, welche Kopie die letzten Änderungen enthält. Starten Sie niemals eine zweite Kopie allein aufgrund des Protokolls. Der Ubuntu-Test verwendet für diesen Ablauf dieselbe Softwareversion. Die Signaturen veröffentlichter Pakete werden getrennt geprüft.
 
 ## Ohne Download der Docker-Images vor Ort starten
 
