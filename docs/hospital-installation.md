@@ -8,6 +8,17 @@ The browser assistant can access the operator’s home directory by default. To 
 
 ## Start from a native package
 
+On Windows, verify the GitHub archive attestation before extraction. Then use [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) before opening the launcher. Expect `Valid`, a timestamp certificate and the exact publisher subject supplied separately by your administrator.
+
+```powershell
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+The updated Windows installer checks the embedded Authenticode signature after GitHub verification. Applying an update also requires the same publisher subject as the running installer. Older unsigned installers cannot provide this continuity check. Verify the first signed package independently before migration. An offline GitHub bundle does not supply the Windows trust chain. Never install a rehearsal CA in the Windows trust store.
+
 If your team supplies a tested package, extract the entire archive and open `aimer.exe` on Windows or run `./aimer` on Linux or macOS. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
 
 Maintainers can run `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose` on the target platform. The **Native hospital installers** workflow also produces test packages. The Git tree in `version.json` identifies the sources. The adjacent SHA-256 file detects transfer errors. Verify provenance separately before deployment.
@@ -135,6 +146,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic verifies the restored files. Recovery creates independent volumes and leaves the original intact. Sign in, open a known record and run `check --medical` with the institution before resuming clinical data handling. If verification fails, keep both sites stopped while investigating. The Ubuntu rehearsal checks a database row and two versions of a synthetic object after recovery.
 
 ## Check and stage an update
+
+**For release maintainers.** Protect the GitHub environment `windows-signing` with a `main` deployment rule and review. Bind the Azure federated identity to this repository and environment through [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure). Grant signing access only to the intended [Microsoft Artifact Signing profile](https://github.com/Azure/artifact-signing-action). Configure `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` and `AIMER_SIGNING_PROFILE` as environment variables in GitHub. Set `AIMER_SIGNING_SUBJECT` at repository level to the exact certificate subject returned by PowerShell. No signing key is stored in the repository. Without this configuration the manual Windows and Linux release cannot complete. Pull requests produce unsigned test builds. A separate job verifies the timestamped launcher and rebuilds the ZIP and its checksum before attestation.
 
 The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Sign in with read access. Only a **Native hospital installers** run manually started on `main` can attest archives. Build macOS separately. Test builds from pull requests are excluded. Review the proposed revision and set `COMMIT` to its full approved hash. Run the first two commands on a connected host. The last command is for offline verification of a transferred archive whose path is in `ARCHIVE`. Provision the [proof and trusted root](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) independently.
 

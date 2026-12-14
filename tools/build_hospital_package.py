@@ -84,6 +84,7 @@ def freeze(app, work):
                 for module in (
                     "hospital_wizard",
                     "hospital_build",
+                    "hospital_authenticode",
                     "hospital_credentials",
                     "hospital_doctor",
                     "hospital_recovery",
@@ -204,13 +205,17 @@ def build(output, *, compose=False, revision="HEAD"):
         else:
             shutil.unpack_archive(package, scratch)
         smoke(scratch / "aimer", scratch, compose=compose)
-        with package.open("rb") as stream:
-            checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-        shutil.copyfile(package, output / package.name)
-        (output / (package.name + ".sha256")).write_text(
-            f"{checksum}  {package.name}\n", encoding="ascii"
-        )
-        print(f"Verified package {package.name} SHA-256 {checksum}")
+        publish(package, output)
+
+
+def publish(package, output):
+    with package.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    shutil.copyfile(package, output / package.name)
+    (output / (package.name + ".sha256")).write_text(
+        f"{checksum}  {package.name}\n", encoding="ascii"
+    )
+    print(f"Verified package {package.name} SHA-256 {checksum}")
 
 
 if __name__ == "__main__":

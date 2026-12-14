@@ -155,7 +155,10 @@ class UpdateTests(TestCase):
             with self.assertRaisesRegex(ValueError, "invalid signature"):
                 updates.unpack(archive, self.commit, self.home / "bad")
         self.assertFalse((self.home / "bad" / "aimer").exists())
-        with patch.object(updates, "verify") as verify:
+        with (
+            patch.object(updates, "verify", return_value="Publisher") as verify,
+            patch.object(updates.authenticode, "publisher", return_value="Publisher"),
+        ):
             exe = updates.unpack(archive, self.commit, self.args.destination)
             self.assertEqual(exe.read_bytes(), b"synthetic")
             self.assertEqual(verify.call_args.args[0], self.args.destination / archive.name)

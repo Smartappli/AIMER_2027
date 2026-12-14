@@ -8,6 +8,17 @@ Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers z
 
 ## Mit einem nativen Paket beginnen
 
+Prüfen Sie unter Windows vor dem Entpacken den GitHub-Herkunftsnachweis des Archivs. Verwenden Sie anschließend [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature), bevor Sie das Installationsprogramm öffnen. Erwarten Sie den Status `Valid`, ein Zeitstempelzertifikat und den vollständigen Herausgebernamen, den die Administration separat mitgeteilt hat.
+
+```powershell
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+Das neue Windows-Installationsprogramm prüft nach dem GitHub-Nachweis die eingebettete Authenticode-Signatur. Beim Wechsel muss der Herausgebername mit dem des laufenden Programms übereinstimmen. Ältere unsignierte Versionen erlauben diesen Vergleich nicht. Prüfen Sie das erste signierte Paket vor der Migration unabhängig. Der GitHub-Offline-Nachweis enthält keine Windows-Vertrauenskette. Übernehmen Sie eine Test-CA niemals in den Windows-Vertrauensspeicher.
+
 Wenn Ihr Team ein geprüftes Paket bereitstellt, entpacken Sie das gesamte Archiv. Öffnen Sie unter Windows `aimer.exe` oder starten Sie unter Linux oder macOS `./aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
 
 Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
@@ -135,6 +146,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic prüft die wiederhergestellten Dateien. Die Wiederherstellung legt eigene Volumes an und erhält das ursprüngliche System. Melden Sie sich an, öffnen Sie eine bekannte Testakte und führen Sie mit der Einrichtung `check --medical` aus, bevor Sie wieder medizinische Daten verarbeiten. Lassen Sie bei Fehlern beide Systeme während der Untersuchung angehalten. Der Ubuntu-Test prüft nach der Wiederherstellung eine Datenbankzeile und zwei Versionen eines fiktiven Objekts.
 
 ## Eine Aktualisierung suchen und vorbereiten
+
+**Für die Freigabe.** Schützen Sie die GitHub-Umgebung `windows-signing` durch eine Genehmigung und eine auf `main` beschränkte Bereitstellungsregel. Binden Sie die föderierte Azure-Identität über [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) an dieses Repository und diese Umgebung. Beschränken Sie das Signaturrecht auf das vorgesehene [Microsoft-Artifact-Signing-Profil](https://github.com/Azure/artifact-signing-action). Konfigurieren Sie in der GitHub-Umgebung die Variablen `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` und `AIMER_SIGNING_PROFILE`. Setzen Sie `AIMER_SIGNING_SUBJECT` auf Repositoryebene auf den genauen von PowerShell ausgegebenen Zertifikatsinhaber. Der Signaturschlüssel bleibt außerhalb des Repositorys. Ohne Konfiguration scheitert die gemeinsame manuelle Freigabe für Windows und Linux. Pull Requests erzeugen unsignierte Testpakete. Ein separater Auftrag prüft die Signatur und den Zeitstempel und erstellt vor dem Herkunftsnachweis die ZIP-Datei und ihre Prüfsumme neu.
 
 Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) mit Lesezugriff. Nur ein manuell auf `main` gestarteter Lauf von **Native hospital installers** kann Herkunftsnachweise ausstellen. Starten Sie den macOS-Build gesondert. Testpakete aus Pull Requests sind ausgeschlossen. Prüfen Sie die vorgeschlagene Revision und setzen Sie `COMMIT` auf den vollständigen freigegebenen Hash. Führen Sie die ersten beiden Befehle auf einem vernetzten Rechner aus. Der letzte Befehl prüft offline ein übertragenes Archiv mit dem Pfad in `ARCHIVE`. Stellen Sie [Nachweis und Vertrauensanker](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) getrennt bereit.
 

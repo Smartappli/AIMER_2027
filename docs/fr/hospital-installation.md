@@ -8,6 +8,17 @@ Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur.
 
 ## Démarrer avec un paquet natif
 
+Sous Windows, vérifiez l’attestation GitHub de l’archive avant extraction. Avant d’ouvrir l’installateur, utilisez [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature). Attendez le statut `Valid`, un certificat d’horodatage et le nom complet de l’éditeur communiqué séparément par votre administrateur.
+
+```powershell
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+Le nouvel installateur Windows vérifie la signature Authenticode intégrée après le contrôle GitHub. Pour appliquer la mise à jour, il exige aussi le même nom d’éditeur que sur l’exécutable en cours. Les anciens installateurs non signés ne permettent pas cette comparaison. Vérifiez le premier paquet signé séparément avant la migration. Les preuves GitHub hors ligne ne fournissent pas la chaîne de confiance Windows. N’ajoutez jamais l’autorité d’un essai au magasin de confiance Windows.
+
 Si votre équipe vous fournit un paquet testé, extrayez toute l’archive, puis ouvrez `aimer.exe` sous Windows ou lancez `./aimer` sous Linux ou macOS. Laissez `app` et `_internal` à côté de l’exécutable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) embarque Python et les bibliothèques de l’assistant. Docker, Compose et un accès réseau restent nécessaires pour construire les images. Dans les commandes ci-dessous, remplacez `uv run --locked python -m tools.install_hospital` par cet exécutable. Sur un dossier déjà préparé, `validate` vérifie la configuration Compose sans démarrer les services.
 
 Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Le workflow **Native hospital installers** produit aussi des paquets de test. L’arbre Git inscrit dans `version.json` identifie les sources. Le fichier SHA-256 joint détecte les erreurs de transfert. Vérifiez séparément la provenance avant déploiement.
@@ -135,6 +146,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic vérifie les fichiers restaurés. La restauration crée des volumes indépendants et préserve le site d’origine. Connectez-vous, ouvrez un dossier témoin et lancez `check --medical` avec l’établissement avant de reprendre le traitement de données médicales. En cas d’échec, gardez les deux sites arrêtés pendant le diagnostic. La recette Ubuntu vérifie une ligne en base et deux versions d’un objet fictif après restauration.
 
 ## Rechercher et préparer une mise à jour
+
+**Pour les responsables de publication.** Protégez l’environnement GitHub `windows-signing` par une règle de déploiement limitée à `main` et une approbation. Liez l’identité fédérée Azure au dépôt et à cet environnement via [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure). Limitez le droit de signature au [profil Microsoft Artifact Signing](https://github.com/Azure/artifact-signing-action) choisi. Dans GitHub, définissez les variables d’environnement `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` et `AIMER_SIGNING_PROFILE`. Définissez `AIMER_SIGNING_SUBJECT` au niveau du dépôt avec le sujet exact du certificat renvoyé par PowerShell. Aucune clé de signature ne rejoint le dépôt. Sans cette configuration, la publication manuelle conjointe Windows et Linux échoue. Les PR produisent des paquets de test non signés. Une tâche distincte vérifie l’exécutable horodaté et reconstruit le ZIP et son empreinte avant l’attestation.
 
 Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) avec un accès en lecture. Seule une exécution de **Native hospital installers** lancée manuellement sur `main` peut attester les archives. Lancez la construction macOS séparément. Les essais de PR sont exclus. Examinez la révision proposée et placez son empreinte complète approuvée dans `COMMIT`. Exécutez les deux premières commandes sur un poste connecté. La dernière sert à vérifier hors ligne une archive transférée dont le chemin figure dans `ARCHIVE`. Préparez séparément [l’attestation et la racine de confiance](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
 
