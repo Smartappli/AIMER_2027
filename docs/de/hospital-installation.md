@@ -51,6 +51,8 @@ Die Prüfung legt weder Dateien im Zielverzeichnis noch Zugangsdaten an. Passen 
 
 Mit `--online` prüfen Sie direkte Verbindungen über [TLS 1.2 oder höher](https://www.rfc-editor.org/rfc/rfc8996.html) zu registry-1.docker.io, ghcr.io und pypi.org. Der Proxy oder die Engine kann einen anderen Weg verwenden. Ohne diese Option entfallen die Verbindungen. Verwenden Sie `--json` zur Automatisierung. Beenden mit Code 1 bedeutet, dass eine Prüfung fehlgeschlagen ist. Beheben Sie das gemeldete Problem, bevor Sie den Assistenten öffnen.
 
+Behalten Sie die Zugriffsrechte der Installation bei, wenn Sie Images aus einem privaten Ordner erstellen. [Docker übernimmt die Dateirechte](https://docs.docker.com/reference/dockerfile/#copying-from-the-build-context) aus dem lokalen Build-Kontext. Bei `umask 077` kann `manage.py` im Image root gehören und den Modus `0600` haben. Die Images machen ihre Kopien der öffentlichen Anwendungsdateien für unprivilegierte Dienste lesbar. Die Rechte der Dateien auf dem Host, des Betreiberschlüssels und der Zugangsdaten bleiben unverändert. Meldet ein älteres Image `Permission denied` für `/app/manage.py`, erstellen Sie es mit einem Paket neu, das diese Korrektur enthält. Behalten Sie das unprivilegierte Dienstkonto bei.
+
 ## Den ersten Start erproben
 
 Führen Sie diesen Befehl im Projektverzeichnis auf einem vorübergehend eingerichteten Ubuntu-Rechner mit uv, Docker und Compose aus. Halten Sie die Ports 8000 und 8002 frei und planen Sie Zeit für den ersten Bau der Images ein.

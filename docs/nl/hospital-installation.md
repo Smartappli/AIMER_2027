@@ -51,6 +51,8 @@ De controle maakt geen bestanden in de doelmap en genereert geen inloggegevens. 
 
 Met `--online` test u directe verbindingen via [TLS 1.2 of hoger](https://www.rfc-editor.org/rfc/rfc8996.html) met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
 
+Behoud de toegangsrechten van de installatie wanneer u images vanuit een privémap bouwt. [Docker neemt de bestandsrechten over](https://docs.docker.com/reference/dockerfile/#copying-from-the-build-context) uit de lokale bouwcontext. Met `umask 077` kan `manage.py` in de image eigendom van root zijn met modus `0600`. De images maken hun kopieën van de openbare programmabestanden leesbaar voor services zonder verhoogde rechten. De rechten van de hostbestanden, de beheerderssleutel en de aanmeldgegevens blijven gelijk. Meldt een oudere image `Permission denied` voor `/app/manage.py`, bouw deze dan opnieuw met een pakket dat deze correctie bevat. Geef het serviceaccount geen extra rechten.
+
 ## De eerste start oefenen
 
 Voer deze opdracht uit in de hoofdmap van het project op een tijdelijke Ubuntu-machine met uv, Docker en Compose. Houd poorten 8000 en 8002 vrij en reserveer tijd om de images voor het eerst te bouwen.
