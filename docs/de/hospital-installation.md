@@ -6,6 +6,18 @@ Die Krankenhaus-IT führt die Installation durch. Wenn Sie eine Einladung für e
 
 Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers zugreifen. Setzen Sie vor dem Start `AIMER_INSTALLER_ROOTS`, um eigene Datenträger zu verwenden. Geben Sie vorhandene absolute Ordnerpfade an, getrennt durch `;` unter Windows oder `:` unter Linux und macOS. Die Liste gilt auch für manuell eingegebene Pfade.
 
+## Einen neuen Rechner prüfen
+
+Sie brauchen den Quellcode, uv, Docker und das Compose-Plug-in für Linux-Container. Das Startprogramm kann auch Python 3.15 mit cryptography verwenden. Führen Sie den Befehl im Projektverzeichnis aus. Wählen Sie ein noch nicht vorhandenes Verzeichnis. Verwenden Sie unter Windows einen privaten Pfad auf Ihrem Laufwerk.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+Die Prüfung legt weder Dateien im Zielverzeichnis noch Zugangsdaten an. Passen Sie die lokalen Ports mit `--port` und `--gateway-port` an oder überspringen Sie die Portprüfung mit `--node`. Eigene Grenzwerte in MiB setzen Sie mit `--min-disk-mib` und `--min-memory-mib`. Beide stehen zunächst auf null. Der freie Platz bezieht sich auf das Ziellaufwerk. Docker kann ein anderes Laufwerk nutzen. Den Arbeitsspeicher meldet die [Docker Engine](https://docs.docker.com/reference/cli/docker/system/info/). Ein erkanntes Gerät oder ein Treiber garantiert noch keine Hardwarebeschleunigung.
+
+Mit `--online` prüfen Sie direkte TLS-Verbindungen zu registry-1.docker.io, ghcr.io und pypi.org. Der Proxy oder die Engine kann einen anderen Weg verwenden. Ohne diese Option entfallen die Verbindungen. Verwenden Sie `--json` zur Automatisierung. Beenden mit Code 1 bedeutet, dass eine Prüfung fehlgeschlagen ist. Beheben Sie das gemeldete Problem, bevor Sie den Assistenten öffnen.
+
 ```mermaid
 flowchart TD
     Q{"Hat diese Klinik bereits ein AIMER-Portal?"}

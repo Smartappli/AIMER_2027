@@ -6,6 +6,18 @@ If your hospital has invited you to an existing portal, open the address in the 
 
 The browser assistant can access the operator’s home directory by default. To use dedicated volumes, set `AIMER_INSTALLER_ROOTS` before starting the launcher. List existing absolute directories, separated by `;` on Windows or `:` on Linux and macOS. This list also limits manually entered paths.
 
+## Check a new machine
+
+Start with the sources, uv, Docker and the Compose plugin in Linux container mode. The launcher can also use Python 3.15 with cryptography. From the project root, choose a directory that does not exist yet. On Windows, replace the example path with a private path on your drive.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+The check creates no files in the destination and generates no credentials. It tries both local ports (override with `--port` and `--gateway-port`, or skip with `--node`). Set your own limits in MiB with `--min-disk-mib` and `--min-memory-mib`. Both default to zero. Disk space refers to the destination filesystem, which may differ from Docker storage. Memory comes from [the Docker engine](https://docs.docker.com/reference/cli/docker/system/info/). Accelerator hints cannot confirm that a job will run on the device.
+
+Use `--online` to test direct TLS connections to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
+
 ```mermaid
 flowchart TD
     Q{"Does this hospital already have an AIMER portal?"}

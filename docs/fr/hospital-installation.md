@@ -6,6 +6,18 @@ L’installateur est destiné à l’équipe informatique. Si vous avez reçu un
 
 Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur. Pour utiliser des volumes dédiés, définissez `AIMER_INSTALLER_ROOTS` avant le lancement. Indiquez des dossiers existants en chemin absolu, séparés par `;` sous Windows ou `:` sous Linux et macOS. La liste s’applique aussi aux chemins saisis manuellement.
 
+## Vérifier une machine avant l’installation
+
+Préparez les sources, uv, Docker et le module Compose en mode conteneurs Linux. Le lanceur accepte aussi Python 3.15 avec cryptography. Depuis la racine du projet, indiquez un dossier qui n’existe pas encore. Sous Windows, remplacez le chemin de l’exemple par un chemin privé sur votre disque.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+Le diagnostic ne crée aucun fichier dans la destination et ne génère aucun identifiant. Il teste les deux ports locaux. Adaptez-les avec `--port` et `--gateway-port` ou ignorez-les avec `--node`. Fixez vos seuils en Mio avec `--min-disk-mib` et `--min-memory-mib`. Ils valent zéro par défaut. L’espace libre correspond au disque de destination, qui peut différer du stockage Docker. La mémoire est celle du [moteur Docker](https://docs.docker.com/reference/cli/docker/system/info/). La détection d’un pilote ou d’un périphérique ne garantit pas que le calcul pourra l’utiliser.
+
+Ajoutez `--online` pour tester les connexions TLS directes à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
+
 ```mermaid
 flowchart TD
     Q{"Cet hôpital dispose-t-il déjà d’un portail AIMER ?"}

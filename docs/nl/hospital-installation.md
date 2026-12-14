@@ -6,6 +6,18 @@ De ICT-dienst installeert het portaal voor het ziekenhuis. Bent u uitgenodigd vo
 
 De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. Stel vóór het starten `AIMER_INSTALLER_ROOTS` in voor afzonderlijke volumes. Geef bestaande absolute mappaden op, gescheiden door `;` op Windows of `:` op Linux en macOS. De lijst geldt ook voor handmatig ingevoerde paden.
 
+## Een nieuwe machine controleren
+
+Zorg voor de broncode, uv, Docker en de Compose-plug-in met Linux-containers. Het startprogramma werkt ook met Python 3.15 en cryptography. Voer de opdracht uit in de hoofdmap van het project. Kies een map die nog niet bestaat. Gebruik in Windows een privépad op uw eigen schijf.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+De controle maakt geen bestanden in de doelmap en genereert geen inloggegevens. Pas de twee lokale poorten aan met `--port` en `--gateway-port` of sla de poortcontrole over met `--node`. Geef uw eigen grenzen in MiB op met `--min-disk-mib` en `--min-memory-mib`. Beide staan standaard op nul. De vrije ruimte geldt voor de doelschijf. Docker kan een andere schijf gebruiken. De geheugenwaarde komt van de [Docker-engine](https://docs.docker.com/reference/cli/docker/system/info/). Een herkend apparaat of stuurprogramma garandeert nog geen werkende hardwareversnelling.
+
+Met `--online` test u directe TLS-verbindingen met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
+
 ```mermaid
 flowchart TD
     Q{"Heeft dit ziekenhuis al een AIMER-portaal?"}

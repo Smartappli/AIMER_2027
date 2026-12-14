@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 vault = import_module(
     f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
 )
+doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 CONFIG = "hospital.json"
@@ -505,6 +506,7 @@ def main(argv=None):
         help="Private installation directory outside the checkout",
     )
     commands = parser.add_subparsers(dest="command", required=True)
+    doctor.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -567,7 +569,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     state = args.directory.expanduser().resolve()
     try:
-        if args.command in ("standalone", "node"):
+        if args.command == "doctor":
+            doctor.report(state, ROOT, args)
+        elif args.command in ("standalone", "node"):
             configure(state, args)
             if not args.configure_only:
                 operate(state, "up")
