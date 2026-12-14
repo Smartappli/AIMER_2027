@@ -20,6 +20,7 @@ vault = import_module(
     f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
 )
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
+build = import_module(f"{__package__}.hospital_build" if __package__ else "hospital_build")
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
 updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
 offline = import_module(f"{__package__}.hospital_offline" if __package__ else "hospital_offline")
@@ -345,7 +346,9 @@ def compose(state, config):
     inherited = {
         key: value
         for key, value in os.environ.items()
-        if key not in parameters and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
+        if key not in parameters
+        and key != build.CA_FILE
+        and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
     }
 
     using_cache = (state / offline.MANIFEST).exists()
@@ -358,7 +361,9 @@ def compose(state, config):
             parts = ("up", "--pull", "never", "--no-build", *parts[1:])
         if capture:
             return subprocess.check_output([*cmd, *parts], env=inherited | env)
-        subprocess.run([*cmd, *parts], env=inherited | env, check=True)
+        options = build.build_options(parts[1:]) if parts[0] == "build" else nullcontext([])
+        with options as extra:
+            subprocess.run([*cmd, *extra, *parts], env=inherited | env, check=True)
         return None
 
     if using_cache:

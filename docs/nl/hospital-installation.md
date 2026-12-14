@@ -14,6 +14,18 @@ Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-
 
 ## Een nieuwe machine controleren
 
+Onderbreekt een proxy met TLS-inspectie de downloads van Go of Python, vraag dan het openbare CA-certificaat in PEM-formaat aan de IT-dienst. Controleer de vingerafdruk via een onafhankelijk kanaal. Bewaar het bestand buiten de broncode. Stel in dezelfde terminal vóór `up` of `update apply` de variabele `AIMER_BUILD_CA_FILE` in op het absolute pad.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) koppelt het certificaat alleen voor de installatie van afhankelijkheden. Go en [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/) gebruiken een tijdelijke bundel met dit certificaat en de systeemcertificaten van de image. De [vingerafdruk maakt oude cachegegevens ongeldig](https://docs.docker.com/build/cache/invalidation/) als de CA verandert. Lever geen privésleutel aan. `--ca-file` configureert de actieve rekennode afzonderlijk. Docker gebruikt zijn eigen vertrouwde certificaten om images op te halen.
+
 Zorg voor de broncode, uv, Docker en de Compose-plug-in met Linux-containers. Het startprogramma werkt ook met Python 3.15 en cryptography. Voer de opdracht uit in de hoofdmap van het project. Kies een map die nog niet bestaat. Gebruik in Windows een privépad op uw eigen schijf.
 
 ```sh

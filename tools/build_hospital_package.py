@@ -38,6 +38,7 @@ INPUTS = (
     "imaging/evidence",
     "imaging/langchain_scientific_literature",
     "imaging/tools/check_debian_runtime.sh",
+    "imaging/tools/build_ca.sh",
     "imaging/tools/refresh_literature.py",
     "imaging/secureagg",
     "tools/install_hospital.py",
@@ -82,6 +83,7 @@ def freeze(app, work):
                 arg
                 for module in (
                     "hospital_wizard",
+                    "hospital_build",
                     "hospital_credentials",
                     "hospital_doctor",
                     "hospital_recovery",

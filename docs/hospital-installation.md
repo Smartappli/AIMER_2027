@@ -14,6 +14,18 @@ Maintainers can run `uv run --managed-python --locked --only-group installer pyt
 
 ## Check a new machine
 
+If a TLS inspection proxy interrupts Go or Python downloads, ask IT for the public CA certificate in PEM format. Check its fingerprint independently. Keep the file outside the source tree. In the shell that starts the installer, set `AIMER_BUILD_CA_FILE` to its absolute path before running `up` or `update apply`.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) mounts the certificate only for dependency downloads. A temporary bundle combines it with the image’s system roots for Go and [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/). Its [digest invalidates cached steps](https://docs.docker.com/build/cache/invalidation/) when the CA changes. Do not supply private keys. `--ca-file` configures the running worker separately. Image pulls still use the Docker engine’s trust settings.
+
 Start with the sources, uv, Docker and the Compose plugin in Linux container mode. The launcher can also use Python 3.15 with cryptography. From the project root, choose a directory that does not exist yet. On Windows, replace the example path with a private path on your drive.
 
 ```sh

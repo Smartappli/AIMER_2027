@@ -14,6 +14,18 @@ Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --loc
 
 ## Einen neuen Rechner prüfen
 
+Unterbricht ein Proxy mit TLS-Inspektion die Downloads von Go oder Python, bitten Sie die IT um das öffentliche CA-Zertifikat im PEM-Format. Prüfen Sie den Fingerabdruck über einen unabhängigen Kanal. Bewahren Sie die Datei außerhalb des Quellbaums auf. Setzen Sie im Terminal des Installationsprogramms vor `up` oder `update apply` die Variable `AIMER_BUILD_CA_FILE` auf den absoluten Pfad.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) bindet das Zertifikat nur für Abhängigkeiten ein. Go und [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/) nutzen ein temporäres Zertifikatspaket mit den Systemzertifikaten des Images und der zusätzlichen CA. Der [Fingerabdruck macht bei einem Wechsel den Cache ungültig](https://docs.docker.com/build/cache/invalidation/). Geben Sie keinen privaten Schlüssel an. `--ca-file` konfiguriert den laufenden Rechenknoten separat. Docker verwendet beim Abruf von Images weiterhin seinen eigenen Vertrauensspeicher.
+
 Sie brauchen den Quellcode, uv, Docker und das Compose-Plug-in für Linux-Container. Das Startprogramm kann auch Python 3.15 mit cryptography verwenden. Führen Sie den Befehl im Projektverzeichnis aus. Wählen Sie ein noch nicht vorhandenes Verzeichnis. Verwenden Sie unter Windows einen privaten Pfad auf Ihrem Laufwerk.
 
 ```sh

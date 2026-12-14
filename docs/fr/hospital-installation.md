@@ -14,6 +14,18 @@ Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-pyth
 
 ## Vérifier une machine avant l’installation
 
+Si le proxy d’inspection TLS interrompt les téléchargements Go ou Python, demandez au service informatique le certificat public de l’autorité au format PEM. Vérifiez son empreinte par un canal indépendant. Gardez le fichier hors du dépôt. Dans le terminal de l’installateur, indiquez son chemin absolu dans `AIMER_BUILD_CA_FILE` avant `up` ou `update apply`.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) monte le certificat uniquement pour les dépendances. Go et [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/) utilisent une copie temporaire des autorités de l’image, enrichie de ce certificat. [Son empreinte invalide le cache](https://docs.docker.com/build/cache/invalidation/) en cas de changement. Ne fournissez aucune clé privée. `--ca-file` configure séparément le nœud en service. Les téléchargements d’images dépendent toujours des autorités reconnues par Docker.
+
 Préparez les sources, uv, Docker et le module Compose en mode conteneurs Linux. Le lanceur accepte aussi Python 3.15 avec cryptography. Depuis la racine du projet, indiquez un dossier qui n’existe pas encore. Sous Windows, remplacez le chemin de l’exemple par un chemin privé sur votre disque.
 
 ```sh
