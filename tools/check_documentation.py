@@ -25,6 +25,10 @@ LAB_SERIES = {
             "search",
         ),
     ),
+    "audit-labs.md": (
+        25,
+        ("stitch", "crop", "paired", "target", "balance", "fixed", "cell", "citation"),
+    ),
 }
 SOLUTION = re.compile(r"<details>\s*<summary>([^<]+)</summary>(.*?)</details>", re.DOTALL)
 
@@ -104,7 +108,9 @@ def check():
                     problems.append(f"{path}: drift examples differ across languages")
             elif name in LAB_SERIES:
                 problems.extend(check_more_labs(path, source, language))
-                if name == "advanced-labs.md" and table_readings(source) != table_readings(english):
+                if name in ("advanced-labs.md", "audit-labs.md") and table_readings(
+                    source
+                ) != table_readings(english):
                     problems.append(f"{path}: worksheet readings differ across languages")
             if source.count("```mermaid") != english.count("```mermaid") or source.count("```") % 2:
                 problems.append(f"{path}: missing diagram or unclosed code block")

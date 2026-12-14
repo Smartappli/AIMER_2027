@@ -1,4 +1,4 @@
-"""Complete all 24 practical labs offline from each localized landing page."""
+"""Complete all 32 practical labs offline from each localized landing page."""
 
 import os
 from itertools import product
@@ -26,11 +26,20 @@ STANDALONE_LABS = (
     "bootstrap",
     "protocol",
     "search",
+    "stitch",
+    "crop",
+    "paired",
+    "target",
+    "balance",
+    "fixed",
+    "cell",
+    "citation",
 )
 GUIDES = (
     ("labs-1-8.html", "drift-lab.md"),
     ("labs-9-16.html", "more-labs.md"),
     ("labs-17-24.html", "advanced-labs.md"),
+    ("labs-25-32.html", "audit-labs.md"),
 )
 COMMANDS = {
     "swap": "drift_demo swap",
@@ -182,6 +191,26 @@ class DriftLabBrowserTests(TestCase):
                 page.locator("#factor").select_option("1")
             case "search":
                 page.locator("#terms").select_option("feathers aquatic predator")
+            case "stitch":
+                page.locator("#threshold").select_option("0.6")
+            case "crop":
+                page.locator("#dx").select_option("80")
+                page.locator("#dy").select_option("60")
+            case "paired":
+                page.locator("#variant").select_option("B")
+            case "target":
+                page.locator("#task").select_option("classification")
+                page.locator("#band").select_option("3")
+            case "balance":
+                page.locator("#restore").select_option("20")
+            case "fixed":
+                page.locator("#divisor").select_option("4")
+            case "cell":
+                page.locator("#row").select_option("2")
+                page.locator("#column").select_option("3")
+            case "citation":
+                page.locator("#excerpt").select_option("C")
+                page.locator("#claim").select_option("18")
         page.locator("#check").click()
         expect(page.locator("#feedback.success")).not_to_be_empty()
 
@@ -203,8 +232,11 @@ class DriftLabBrowserTests(TestCase):
             page.locator(f'a[href="{url}"]').click(trial=True)
             command = "benchmarks.drift_demo swap"
         else:
-            command = (
-                "benchmarks.practicals planes" if start == 9 else "benchmarks.practicals polarity"
+            command = "benchmarks." + list(COMMANDS.values())[start - 1]
+        if source.name == "audit-labs.md":
+            expect(page.locator(".lab img")).to_have_count(3)
+            page.wait_for_function(
+                "() => [...document.querySelectorAll('.lab img')].every(i => i.alt && i.naturalWidth)"
             )
         expect(page.locator("pre code").first).to_contain_text(command)
         solutions = page.locator("details")
@@ -404,9 +436,19 @@ class DriftLabBrowserTests(TestCase):
                     page.locator("#check").click()
                     expect(page.locator("#feedback.retry")).not_to_be_empty()
                 self.complete(name)
-                if name in ("polarity", "geometry", "occlusion", "inventory"):
+                if name in (
+                    "polarity",
+                    "geometry",
+                    "occlusion",
+                    "inventory",
+                    "stitch",
+                    "crop",
+                    "paired",
+                ):
                     images = page.locator("#report img")
-                    expect(images).to_have_count({"polarity": 2, "inventory": 4}.get(name, 1))
+                    expect(images).to_have_count(
+                        {"polarity": 2, "inventory": 4, "crop": 2, "paired": 3}.get(name, 1)
+                    )
                     page.wait_for_function(
                         "() => [...document.querySelectorAll('#report img')].every(i => i.naturalWidth > 0)"
                     )
@@ -451,6 +493,22 @@ class DriftLabBrowserTests(TestCase):
                         expect(results).to_have_text(["146 / 178", "Yes"])
                     case "search":
                         expect(results).to_have_text(["Penguin", "0.965"])
+                    case "stitch":
+                        expect(results).to_have_text(["3", "0.6786"])
+                    case "crop":
+                        expect(results).to_have_text(["Yes", "0"])
+                    case "paired":
+                        expect(results).to_have_text(["0.8064", "0"])
+                    case "target":
+                        expect(results).to_have_text(["6 / 6", "118"])
+                    case "balance":
+                        expect(results).to_have_text(["7.8431", "Yes"])
+                    case "fixed":
+                        expect(results).to_have_text(["31.5503", "0.2136"])
+                    case "cell":
+                        expect(results).to_have_text(["13", "Yes"])
+                    case "citation":
+                        expect(results.last).to_have_text("Unique record and number present")
 
     def test_each_advanced_lab_has_one_solution_in_every_language(self):
         page = self.page

@@ -2,9 +2,9 @@
 
 **English** · [Français](fr/more-labs.md) · [Nederlands](nl/more-labs.md) · [Deutsch](de/more-labs.md)
 
-Start anywhere below or return to [labs 1–8](drift-lab.md). To work offline, open `docs/drift-lab.html` in a local copy of the project with JavaScript enabled. Change a setting, watch the result and press **Check**. You can open **Worked solution** without earning credit. Before reloading the page, choose **Save my notebook** to keep a Markdown record of the labs you completed across all three sets.
+Start anywhere below or return to [labs 1–8](drift-lab.md). To work offline, open `docs/drift-lab.html` in a local copy of the project with JavaScript enabled. Change a setting, watch the result and press **Check**. You can open **Worked solution** without earning credit. Before reloading the page, choose **Save my notebook** to keep a Markdown record of the labs you completed across all four sets.
 
-[Labs 17–24](advanced-labs.md) · Can you find the penguin without searching for its name?
+[Labs 17–24](advanced-labs.md) · [Labs 25–32](audit-labs.md) · Can you find the penguin without searching for its name?
 
 The browser uses measurements computed from the bundled samples. To reproduce them, run the command under each lab from `imaging/`. The first run may need an internet connection to install dependencies with `uv`.
 

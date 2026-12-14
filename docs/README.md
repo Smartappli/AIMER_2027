@@ -4,9 +4,9 @@
 
 If this is your first visit, try counting three objects in a synthetic image. The exercise introduces masks, missed detections and false positives. You can also see what changes when the same person signs in as a workspace owner or as a member. [First visit](first-visit.md) · [Illustrated tour](index.html)
 
-[Try 24 hands-on labs in your browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap). Can you spot a mirrored handwritten digit in a test set? Or find the smallest overlap that keeps the bright centre of a galaxy in one tile? Can you find the penguin without searching for its name?
+[Try 32 hands-on labs in your browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap). Can you spot a mirrored handwritten digit in a test set? Or find the smallest overlap that keeps the bright centre of a galaxy in one tile? Can you find the penguin without searching for its name?
 
-Start anywhere and download one Markdown notebook of the labs you’ve passed. Open `docs/drift-lab.html` to work offline. Without JavaScript, choose a guide and open the worked solutions as you go. [Guide to labs 1–8](drift-lab.md) · [Guide to labs 9–16](more-labs.md) · [Guide to labs 17–24](advanced-labs.md)
+Start anywhere and download one Markdown notebook of the labs you’ve passed. Open `docs/drift-lab.html` to work offline. Without JavaScript, choose a guide and open the worked solutions as you go. [Guide to labs 1–8](drift-lab.md) · [Guide to labs 9–16](more-labs.md) · [Guide to labs 17–24](advanced-labs.md) · [Guide to labs 25–32](audit-labs.md)
 
 ## Use images and models
 

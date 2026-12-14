@@ -4,9 +4,9 @@
 
 **Werkt u hier voor het eerst?** Tijdens [uw eerste bezoek](first-visit.md) leert u wat een masker is en hoe u een telling leest. De [visuele rondleiding](index.html) toont de schermen voor eigenaars en leden.
 
-[Probeer 24 praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Herkent u een gespiegeld handgeschreven cijfer in de testset? Hoeveel moeten de beeldtegels minimaal overlappen om het heldere centrum van een sterrenstelsel in één tegel te houden? Kunt u de pinguïn vinden zonder zijn naam te typen?
+[Probeer 32 praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Herkent u een gespiegeld handgeschreven cijfer in de testset? Hoeveel moeten de beeldtegels minimaal overlappen om het heldere centrum van een sterrenstelsel in één tegel te houden? Kunt u de pinguïn vinden zonder zijn naam te typen?
 
-Begin met de oefening van uw keuze en download één Markdown-bestand met alle geslaagde oefeningen. Open `docs/drift-lab.html` om offline te werken. Zonder JavaScript kunt u een handleiding kiezen en de uitwerkingen per oefening bekijken. [Handleiding voor oefeningen 1–8](drift-lab.md) · [Handleiding voor oefeningen 9–16](more-labs.md) · [Handleiding voor oefeningen 17–24](advanced-labs.md)
+Begin met de oefening van uw keuze en download één Markdown-bestand met alle geslaagde oefeningen. Open `docs/drift-lab.html` om offline te werken. Zonder JavaScript kunt u een handleiding kiezen en de uitwerkingen per oefening bekijken. [Handleiding voor oefeningen 1–8](drift-lab.md) · [Handleiding voor oefeningen 9–16](more-labs.md) · [Handleiding voor oefeningen 17–24](advanced-labs.md) · [Handleiding voor oefeningen 25–32](audit-labs.md)
 
 ## Met beelden en modellen werken
 

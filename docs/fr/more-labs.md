@@ -2,9 +2,9 @@
 
 [English](../more-labs.md) · **Français** · [Nederlands](../nl/more-labs.md) · [Deutsch](../de/more-labs.md)
 
-Commencez par le TP de votre choix ou revenez aux [TP 1 à 8](drift-lab.md). Pour travailler hors ligne, ouvrez `docs/drift-lab.html` dans votre copie du projet avec JavaScript activé. Modifiez un réglage, observez les résultats puis cliquez sur **Vérifier**. Vous pouvez déplier la solution à tout moment. La consulter ne valide pas le TP. Avant de recharger la page, cliquez sur **Télécharger mon carnet** pour conserver les TP validés des trois séries au format Markdown.
+Commencez par le TP de votre choix ou revenez aux [TP 1 à 8](drift-lab.md). Pour travailler hors ligne, ouvrez `docs/drift-lab.html` dans votre copie du projet avec JavaScript activé. Modifiez un réglage, observez les résultats puis cliquez sur **Vérifier**. Vous pouvez déplier la solution à tout moment. La consulter ne valide pas le TP. Avant de recharger la page, cliquez sur **Télécharger mon carnet** pour conserver les TP validés des quatre séries au format Markdown.
 
-[TP 17 à 24](advanced-labs.md) · Saurez-vous retrouver le manchot sans écrire son nom ?
+[TP 17 à 24](advanced-labs.md) · [TP 25 à 32](audit-labs.md) · Saurez-vous retrouver le manchot sans écrire son nom ?
 
 Le navigateur affiche des résultats calculés à l’avance. Pour les reproduire à partir des données fournies, lancez la commande de chaque TP depuis le dossier `imaging/`. Au premier lancement, `uv` peut télécharger des dépendances.
 

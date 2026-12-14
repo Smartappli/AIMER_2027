@@ -6,6 +6,8 @@ from pathlib import Path
 
 from benchmarks import (
     practical_analysis,
+    practical_audit_images,
+    practical_audit_tables,
     practical_decisions,
     practical_digits,
     practical_imaging,
@@ -36,6 +38,14 @@ EXAMPLES = {
     "bootstrap": practical_analysis.bootstrap,
     "protocol": practical_analysis.protocol,
     "search": practical_analysis.search,
+    "stitch": practical_audit_images.stitch,
+    "crop": practical_audit_images.crop,
+    "paired": practical_audit_images.paired,
+    "target": practical_audit_images.target,
+    "balance": practical_audit_tables.balance,
+    "fixed": practical_audit_tables.fixed,
+    "cell": practical_audit_tables.cell,
+    "citation": practical_audit_tables.citation,
 }
 OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "practical-data" / "examples.js"
 

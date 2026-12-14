@@ -1,0 +1,470 @@
+<!doctype html>
+<!-- Generated from audit-labs.md by tools/lab_guides.py -->
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Aufgaben 25–32 · Ergebnisse auf den Prüfstand stellen · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Zur Anleitung</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Sprachen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-25-32.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-25-32.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-25-32.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-25-32.html" aria-current="page">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+<h1>Aufgaben 25–32 · Ergebnisse auf den Prüfstand stellen</h1>
+<p class="guide-note">Sie können die Aufgaben lesen und die Lösungen ohne JavaScript aufklappen. Die interaktiven Einstellungen und das Protokoll erfordern JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhalt">
+<ol start="25">
+<li><a href="#lab-25">Drei Münzen, vier Treffer</a></li>
+<li><a href="#lab-26">Den Rahmen um den Adler beim Zuschneiden erhalten</a></li>
+<li><a href="#lab-27">Kann ein besserer Dice-Wert eine fehlende Ziffer verdecken?</a></li>
+<li><a href="#lab-28">Was beschreibt das Label eines Landsat-Ausschnitts?</a></li>
+<li><a href="#lab-29">Eine unvollständige Getreidelieferung ergänzen</a></li>
+<li><a href="#lab-30">Genauigkeit vor der Verschlüsselung erhalten</a></li>
+<li><a href="#lab-31">Die richtige Zahl in der falschen Spalte</a></li>
+<li><a href="#lab-32">Eine Zahl in einer Zusammenfassung belegen</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Aufgaben 1–8</a> · <a href="labs-9-16.html">Aufgaben 9–16</a> · <a href="labs-17-24.html">Aufgaben 17–24</a></p>
+<p>Wählen Sie eine Aufgabe. Nutzen Sie die Tabelle für eine Vorhersage und klappen Sie danach die Lösung auf. Mit aktiviertem JavaScript können Sie Einstellungen ändern und Ihr Protokoll herunterladen. Offline öffnen Sie <code>docs/drift-lab.html</code>.</p>
+<p>Die Tabellen verwenden kleine öffentliche Datenausschnitte. Rahmen, simulierte Fehler und zu prüfende Aussagen haben wir für die Übungen erstellt. Führen Sie die Befehle mit den mitgelieferten Daten im Verzeichnis <code>imaging/</code> aus. Beim ersten Start kann <code>uv</code> Abhängigkeiten herunterladen.</p>
+<section class="lab" id="lab-25">
+<h2>25. Drei Münzen, vier Treffer</h2>
+<p><a href="../drift-lab.html#de/stitch">Interaktive Aufgabe öffnen</a></p>
+<p>Ein simulierter Detektor erfasst die mittlere Münze auf diesem Foto von Münzen aus Pompeji zweimal. Wählen Sie die höchste angebotene IoU-Schwelle, bei der jede Münze nur einmal zählt.</p>
+<blockquote>
+<p>Die beiden mittleren Rahmen sind gleich hoch. Ihre Schnittfläche ist 38 Pixel breit, ihre Vereinigungsfläche 56 Pixel. Ab der gewählten Schwelle bleibt der Treffer mit dem höheren Wert erhalten.</p>
+</blockquote>
+<p><img src="../practical-data/audit/coins.png" alt="Drei Münzen aus Pompeji" /></p>
+<table>
+<thead>
+<tr>
+<th>IoU-Schwelle</th>
+<th>Verbleibende Rahmen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,8</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals stitch
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie 0,6. Der Quotient 38/56 beträgt rund 0,679. Bei 0,4 und 0,6 fasst die Software die beiden mittleren Rahmen aus verschiedenen Kacheln zusammen. Bei 0,8 bleiben alle vier Rahmen erhalten.</p>
+<p>Die Kacheln beginnen in den Spalten 0 und 52. Der Treffer mit 0,95 hat Vorrang vor dem mit 0,80. Die Software vergleicht Treffer derselben Klasse aus unterschiedlichen Kacheln. Zwei benachbarte Objekte aus derselben Kachel bleiben getrennt.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-26">
+<h2>26. Den Rahmen um den Adler beim Zuschneiden erhalten</h2>
+<p><a href="../drift-lab.html#de/crop">Interaktive Aufgabe öffnen</a></p>
+<p>Der Rahmen um den Adler reicht von (110, 81) bis (197, 302). Der 160 × 250 Pixel große Ausschnitt beginnt bei (80, 60). Welche Werte müssen Sie abziehen, damit der Rahmen am Vogel an derselben Stelle bleibt?</p>
+<blockquote>
+<p>Die linke obere Ecke des Ausschnitts wird zu (0, 0). Verschieben Sie beide Rahmenecken um denselben Betrag.</p>
+</blockquote>
+<p><img src="../practical-data/audit/eagle.png" alt="Adler auf einer Stange" /></p>
+<table>
+<thead>
+<tr>
+<th>Von x abziehen (px)</th>
+<th>Von y abziehen (px)</th>
+<th>Lokaler Rahmen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>(110, 81) → (197, 302)</td>
+</tr>
+<tr>
+<td>0</td>
+<td>60</td>
+<td>(110, 21) → (197, 242)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0</td>
+<td>(50, 81) → (137, 302)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>60</td>
+<td>(50, 21) → (137, 242)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>0</td>
+<td>(30, 81) → (117, 302)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>60</td>
+<td>(30, 21) → (117, 242)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals crop
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Ziehen Sie 80 von x und 60 von y ab. Der Rahmen reicht nun von (30, 21) bis (117, 242). Wenn Sie auf beiden Achsen 60 abziehen, liegt er ebenfalls im Bild, aber 20 Pixel zu weit rechts.</p>
+<p>Die Software prüft die Grenzen und die Reihenfolge der Koordinaten. Die Übung prüft zusätzlich die Lage relativ zum ursprünglichen Rahmen. Der angezeigte Fehler summiert die absoluten Abweichungen beider Achsen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-27">
+<h2>27. Kann ein besserer Dice-Wert eine fehlende Ziffer verdecken?</h2>
+<p><a href="../drift-lab.html#de/paired">Interaktive Aufgabe öffnen</a></p>
+<p>Bei den sechs Semeion-Ziffern beträgt der mittlere Dice-Wert anfangs 0,7809. Wählen Sie die Variante, die den Mittelwert erhöht und mit jeder ursprünglichen Ziffer mindestens ein Pixel gemeinsam hat.</p>
+<blockquote>
+<p>Vergleichen Sie die Streifen Ziffer für Ziffer. Im Mittelwert kann eine leere Vorhersage für eine Ziffer leicht untergehen.</p>
+</blockquote>
+<p><img src="../practical-data/audit/digits.png" alt="Ursprüngliche Ziffern" /></p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Mittlerer Dice-Wert</th>
+<th>Ziffern ohne Überlappung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0,8333</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0,8064</td>
+<td>0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0,6552</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals paired
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie B. Der mittlere Dice-Wert steigt auf 0,8064 und bei allen sechs Ziffern bleibt eine Überlappung erhalten. A erreicht 0,8333, löscht aber die Null. C erhält alle Ziffern, liegt jedoch unter dem Ausgangswert.</p>
+<p>Die ursprünglichen Schriftpixel bilden die Referenzmasken. Wir löschen jede dritte Spalte, für den Ausgangswert ab der ersten und für B ab der zweiten. C löscht jede zweite Spalte. Im gepaarten Vergleich zählt jede Ziffer einmal. Die Auslassungen sind simuliert.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-28">
+<h2>28. Was beschreibt das Label eines Landsat-Ausschnitts?</h2>
+<p><a href="../drift-lab.html#de/target">Interaktive Aufgabe öffnen</a></p>
+<p>Jeder Ausschnitt von 3 × 3 Pixeln hat vier Spektralbänder und nur ein Label für das mittlere Pixel. Welche Aufgabe unterstützen diese Annotationen und in welchem Band ist der mittlere Pixelwert im ersten Ausschnitt am höchsten?</p>
+<blockquote>
+<p>Die Bodenklasse im Zentrum verrät weder die Kontur noch die Anzahl der Objekte. Vergleichen Sie die vier Werte im Zentrum.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Mittleres Pixel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>92</td>
+</tr>
+<tr>
+<td>2</td>
+<td>112</td>
+</tr>
+<tr>
+<td>3</td>
+<td>118</td>
+</tr>
+<tr>
+<td>4</td>
+<td>85</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals target
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie Klassifikation und Band 3. Im Zentrum steht 118, in den übrigen Bändern 92, 112 und 85. Für jeden der sechs Ausschnitte ist eine Zielklasse bekannt.</p>
+<p>Die Attribute 17 bis 20 jeder Zeile beschreiben das Zentrum. Die Profilprüfung ermittelt die verfügbare Annotationsart. Sie kann weder die Klassen der acht Nachbarpixel ableiten noch garantieren, dass ein Modell vier Bänder verarbeitet.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-29">
+<h2>29. Eine unvollständige Getreidelieferung ergänzen</h2>
+<p><a href="../drift-lab.html#de/balance">Interaktive Aufgabe öffnen</a></p>
+<p>Seeds enthält 70 Körner je Klasse. Nach einem simulierten Ausfall verbleiben 70, 50 und 30. Ergänzen Sie möglichst wenige Zeilen der dritten Klasse, bis die größte Abweichung höchstens 8 Prozentpunkte beträgt.</p>
+<blockquote>
+<p>Berechnen Sie nach jeder Ergänzung die Anteile mit der neuen Gesamtzahl. Vergleichen Sie jeden Anteil mit einem Drittel.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Ergänzte Zeilen</th>
+<th>Anzahlen je Klasse</th>
+<th>Größte Abweichung (Punkte)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>70 / 50 / 30</td>
+<td>13,3333</td>
+</tr>
+<tr>
+<td>10</td>
+<td>70 / 50 / 40</td>
+<td>10,4167</td>
+</tr>
+<tr>
+<td>20</td>
+<td>70 / 50 / 50</td>
+<td>7,8431</td>
+</tr>
+<tr>
+<td>30</td>
+<td>70 / 50 / 60</td>
+<td>5,5556</td>
+</tr>
+<tr>
+<td>40</td>
+<td>70 / 50 / 70</td>
+<td>7,0175</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals balance
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Ergänzen Sie 20 Zeilen. Bei 70, 50 und 50 Körnern beträgt der Anteil der ersten Klasse 70/170. Die Abweichung von einem Drittel liegt bei rund 7,84 Punkten. Bei 10 zusätzlichen Zeilen beträgt sie noch 10,42 Punkte.</p>
+<p>Probieren Sie anschließend 30 und 40 Zeilen. Die Abweichung steigt wieder, weil die zweite Klasse unterrepräsentiert bleibt. Die Grenze von 8 Punkten gilt für diese Übung. Eine Verschiebung der Anteile allein belegt keine gezielte Datenmanipulation.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-30">
+<h2>30. Genauigkeit vor der Verschlüsselung erhalten</h2>
+<p><a href="../drift-lab.html#de/fixed">Interaktive Aufgabe öffnen</a></p>
+<p>Teilen Sie die drei Airfoil-Pegel 126,201, 125,201 und 125,951 dB durch dieselbe Zahl. Finden Sie den Divisor, der die Werte im Bereich von −32 bis 32 und den maximalen Rekonstruktionsfehler unter 1 µdB hält.</p>
+<blockquote>
+<p>Der Kodierer multipliziert mit 2²⁰ und rundet auf die nächste ganze Zahl. Rechnen Sie vor der Fehlermessung wieder in die ursprüngliche Einheit um.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Divisor</th>
+<th>Maximum nach Division</th>
+<th>Maximaler Fehler (µdB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>126,201</td>
+<td>Außerhalb des Bereichs</td>
+</tr>
+<tr>
+<td>2</td>
+<td>63,1005</td>
+<td>Außerhalb des Bereichs</td>
+</tr>
+<tr>
+<td>4</td>
+<td>31,55025</td>
+<td>0,2136</td>
+</tr>
+<tr>
+<td>8</td>
+<td>15,77512</td>
+<td>3,6011</td>
+</tr>
+<tr>
+<td>16</td>
+<td>7,88756</td>
+<td>4,0283</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals fixed
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Teilen Sie durch 4. Das Maximum sinkt auf 31,55025 und der größte Fehler beträgt etwa 0,2136 µdB. Bei Division durch 2 liegen die Werte außerhalb des Bereichs. Bei Division durch 8 steigt der Fehler auf 3,6011 µdB.</p>
+<p>Die Übung nutzt die Festkommakodierung vor der verschlüsselten Aggregation. Die Schallpegel dienen als Zahlenbeispiele. Es findet weder eine Verschlüsselung noch eine akustische Mittelung statt.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-31">
+<h2>31. Die richtige Zahl in der falschen Spalte</h2>
+<p><a href="../drift-lab.html#de/cell">Interaktive Aufgabe öffnen</a></p>
+<p>Für den 1. Januar 2011 um Mitternacht verzeichnet Bike Sharing 13 Ausleihen durch registrierte Personen. Finden Sie die zugehörige Zelle. Zählen Sie Zeilen und Spalten einschließlich der Überschriften ab 1.</p>
+<blockquote>
+<p>Die Zahl 13 kommt zweimal vor. Prüfen Sie links die Uhrzeit und oben die Nutzergruppe.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Stunde</th>
+<th>Gelegenheitskunden</th>
+<th>Registrierte</th>
+<th>Gesamt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>13</td>
+<td>16</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>32</td>
+<td>40</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>27</td>
+<td>32</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>10</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals cell
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie Zeile 2, Spalte 3. In Zeile 5, Spalte 4 steht dieselbe Zahl für alle Ausleihen um 3 Uhr. Die Prüfung lehnt diese zweite Zelle ab.</p>
+<p>Die Übung überträgt vier CSV-Zeilen in eine Tabelle. Die Software prüft Wert, Überschriften und verbundene Zellen. Die Qualität der optischen Zeichenerkennung wird dabei nicht gemessen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-32">
+<h2>32. Eine Zahl in einer Zusammenfassung belegen</h2>
+<p><a href="../drift-lab.html#de/citation">Interaktive Aufgabe öffnen</a></p>
+<p>Wie viele Meilen pro Gallone schafft der Chevrolet Chevelle Malibu laut Auto MPG? Wählen Sie den Wert und einen Auszug, der nur diesen Eintrag bezeichnet und die angegebene Zahl enthält.</p>
+<blockquote>
+<p>Die Einträge für Chevrolet und Plymouth teilen sich mehrere Wörter und Zahlen. Lesen Sie jeden Auszug für sich.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Quelldaten</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>chevrolet chevelle malibu · 8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>2</td>
+<td>buick skylark 320 · 8 cyl · 15 mpg</td>
+</tr>
+<tr>
+<td>3</td>
+<td>plymouth satellite · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Auszug</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>B</td>
+<td>chevrolet chevelle malibu</td>
+</tr>
+<tr>
+<td>C</td>
+<td>malibu · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals citation
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie C und 18 mpg. Auszug A kommt auch beim Plymouth vor. B nennt das richtige Fahrzeug, lässt den Wert aber aus. C verbindet das Modell mit der Zahl 18.</p>
+<p>Die Auszüge geben die Datenfelder in Kurzform wieder. Die Software prüft, ob der Beleg eindeutig ist und die genannten Zahlen enthält. Die inhaltliche Aussage muss ein Mensch prüfen. Es kommt kein generatives Modell zum Einsatz.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="notes">
+<h2>Daten und Lizenzen</h2>
+<p><a href="../practical-data/audit/SOURCES.txt">Urheber, Bearbeitungen und Prüfsummen</a></p>
+<ul>
+<li>25 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coins">Coins</a></li>
+<li>26 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.eagle">Eagle</a></li>
+<li>27 · <a href="https://archive.ics.uci.edu/dataset/178/semeion+handwritten+digit">Semeion Handwritten Digit</a></li>
+<li>28 · <a href="https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite">Statlog (Landsat Satellite)</a></li>
+<li>29 · <a href="https://archive.ics.uci.edu/dataset/236/seeds">Seeds</a></li>
+<li>30 · <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">Airfoil Self-Noise</a></li>
+<li>31 · <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Bike Sharing</a></li>
+<li>32 · <a href="https://archive.ics.uci.edu/dataset/9/auto+mpg">Auto MPG</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+    <a href="labs-1-8.html">Übungen 1–8 zur Bildanalyse</a>
+    <a href="labs-9-16.html">Übungen 9–16 zur Bildanalyse</a>
+    <a href="labs-17-24.html">Aufgaben 17–24 · Von Bilddateien zu Suchergebnissen</a>
+</footer>
+</body>
+</html>

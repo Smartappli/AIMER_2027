@@ -4,7 +4,7 @@
 
 U kunt met elk practicum beginnen of teruggaan naar [practica 1–8](drift-lab.md). Open voor offline gebruik `docs/drift-lab.html` in uw lokale kopie van het project en schakel JavaScript in. Wijzig een instelling en bekijk het resultaat. U kunt de oplossing op elk moment uitklappen. Een practicum telt pas mee als u met de juiste instellingen op **Controleren** klikt. Download het werkboek met alle voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt.
 
-[Practica 17–24](advanced-labs.md) · Kunt u de pinguïn vinden zonder zijn naam te typen?
+[Practica 17–24](advanced-labs.md) · [Practica 25–32](audit-labs.md) · Kunt u de pinguïn vinden zonder zijn naam te typen?
 
 De browser toont vooraf berekende resultaten. Wilt u de waarden zelf berekenen, voer dan de opdracht bij het practicum uit in de map `imaging/`. Bij het eerste gebruik kan `uv` pakketten downloaden. De voorbeeldgegevens staan al in het project.
 

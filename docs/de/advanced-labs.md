@@ -2,7 +2,7 @@
 
 [English](../advanced-labs.md) · [Français](../fr/advanced-labs.md) · [Nederlands](../nl/advanced-labs.md) · **Deutsch**
 
-[Aufgaben 1–8](drift-lab.md) · [Aufgaben 9–16](more-labs.md)
+[Aufgaben 1–8](drift-lab.md) · [Aufgaben 9–16](more-labs.md) · [Aufgaben 25–32](audit-labs.md) · Kann ein besserer Mittelwert eine fehlende Ziffer verdecken?
 
 Wählen Sie eine Aufgabe. Nutzen Sie die Tabelle für eine Vorhersage und klappen Sie danach die Lösung auf. Mit aktiviertem JavaScript können Sie Einstellungen ändern und Ihr Protokoll herunterladen. Offline öffnen Sie `docs/drift-lab.html`.
 

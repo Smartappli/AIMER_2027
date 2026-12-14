@@ -2,7 +2,7 @@
 
 **English** · [Français](fr/advanced-labs.md) · [Nederlands](nl/advanced-labs.md) · [Deutsch](de/advanced-labs.md)
 
-[Labs 1–8](drift-lab.md) · [Labs 9–16](more-labs.md)
+[Labs 1–8](drift-lab.md) · [Labs 9–16](more-labs.md) · [Labs 25–32](audit-labs.md) · Can a better mean score hide an entire missing digit?
 
 Pick any lab. Use the table to make a prediction, then unfold the solution. To try the controls and save a notebook, open the interactive lab with JavaScript enabled. You can also open `docs/drift-lab.html` offline.
 

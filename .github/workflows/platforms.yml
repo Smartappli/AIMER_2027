@@ -84,6 +84,7 @@ jobs:
           test_drift_demo test_practicals test_practical_nuclei test_practical_masks test_practical_digits
           test_practical_views test_practical_review test_practical_partitions test_practical_decisions
           test_practical_imaging test_practical_analysis
+          test_practical_audit
       # The locked PyTorch release publishes macOS wheels for Apple Silicon only.
       - name: Test native worker resource accounting on Intel macOS
         if: endsWith(matrix.os, '-intel')

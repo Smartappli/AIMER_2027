@@ -7,6 +7,28 @@ from pathlib import Path
 import numpy as np
 
 
+class ReviewFailure(ValueError):
+    """Fixed reason codes are safe to publish in the study audit."""
+
+
+def check_class_shift(counts, previous, threshold, *, reviewed=False):
+    if (
+        not previous
+        or not counts
+        or len(counts) != len(previous)
+        or not all(type(n) is int and n >= 0 for n in counts + previous)
+        or not sum(counts)
+        or not sum(previous)
+    ):
+        raise ReviewFailure("invalid_inventory")
+    shift = max(
+        abs(a / sum(counts) - b / sum(previous)) for a, b in zip(counts, previous, strict=True)
+    )
+    if shift > threshold and not reviewed:
+        raise ReviewFailure("class_drift")
+    return shift
+
+
 def file_hash(path):
     with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
