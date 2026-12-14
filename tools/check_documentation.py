@@ -10,6 +10,22 @@ LANGUAGES = ("en", "fr", "nl", "de")
 FENCE = re.compile(r"^```[^\n]*\n.*?^```[ \t]*$", re.MULTILINE | re.DOTALL)
 LINK = re.compile(r"\]\(([^ )]+)\)")
 MORE_LABS = ("planes", "tiles", "boxes", "agreement", "coverage", "federated", "quorum", "topic")
+LAB_SERIES = {
+    "more-labs.md": (9, MORE_LABS),
+    "advanced-labs.md": (
+        17,
+        (
+            "polarity",
+            "geometry",
+            "occlusion",
+            "inventory",
+            "subjects",
+            "bootstrap",
+            "protocol",
+            "search",
+        ),
+    ),
+}
 SOLUTION = re.compile(r"<details>\s*<summary>([^<]+)</summary>(.*?)</details>", re.DOTALL)
 
 
@@ -26,13 +42,14 @@ def study_counts():
 
 def check_more_labs(path, source, language):
     """Keep each translated task paired with its browser link, command and solution."""
+    start, slugs = LAB_SERIES[path.name]
     parts = re.split(r"^## (\d+)\. ", source, flags=re.MULTILINE)
-    if parts[1::2] != [str(number) for number in range(9, 17)]:
-        return [f"{path}: expected labs 9–16 in order"]
+    if parts[1::2] != [str(number) for number in range(start, start + len(slugs))]:
+        return [f"{path}: expected labs {start}–{start + len(slugs) - 1} in order"]
     problems = []
     if any("drift-lab.html#" in link for link in LINK.findall(parts[0])):
         problems.append(f"{path}: place each lab link in its numbered section")
-    for slug, section in zip(MORE_LABS, parts[2::2], strict=True):
+    for slug, section in zip(slugs, parts[2::2], strict=True):
         prose = FENCE.sub("", section)
         url = f"https://smartappli.github.io/AIMER_2027/drift-lab.html#{language}/{slug}"
         if [link for link in LINK.findall(prose) if "drift-lab.html" in link] != [url]:
@@ -49,6 +66,15 @@ def check_more_labs(path, source, language):
         ):
             problems.append(f"{path}: expected a collapsible solution with a summary for {slug}")
     return problems
+
+
+def table_readings(source):
+    """Keep row order, numbers and hash prefixes consistent across the printed worksheets."""
+    return [
+        re.findall(r"\b[a-f0-9]{8}\b|-?\d+(?:\.\d+)?", line.replace(",", "."))
+        for line in source.splitlines()
+        if line.startswith("|")
+    ]
 
 
 def check():
@@ -76,8 +102,10 @@ def check():
                 examples = re.findall(commands, source, re.MULTILINE)
                 if not examples or examples != re.findall(commands, english, re.MULTILINE):
                     problems.append(f"{path}: drift examples differ across languages")
-            elif name == "more-labs.md":
+            elif name in LAB_SERIES:
                 problems.extend(check_more_labs(path, source, language))
+                if name == "advanced-labs.md" and table_readings(source) != table_readings(english):
+                    problems.append(f"{path}: worksheet readings differ across languages")
             if source.count("```mermaid") != english.count("```mermaid") or source.count("```") % 2:
                 problems.append(f"{path}: missing diagram or unclosed code block")
             if "\u2581" in source:
@@ -93,7 +121,7 @@ def check():
                     else path.resolve()
                 )
                 # The lab fallback is served from docs/ alone on GitHub Pages.
-                if name in ("drift-lab.md", "more-labs.md") and not dest.is_relative_to(DOCS):
+                if name in ("drift-lab.md", *LAB_SERIES) and not dest.is_relative_to(DOCS):
                     problems.append(f"{path}: {url} points outside the GitHub Pages site")
                 if not dest.exists():
                     problems.append(f"{path}: missing {url}")

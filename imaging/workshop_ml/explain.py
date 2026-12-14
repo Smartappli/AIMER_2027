@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 from safetensors import safe_open
 from safetensors.torch import load_file
 
+from .patch_occlusion import patch_scores
 from .quality_data import file_hash
 from .training import Patches, network
 
@@ -42,21 +43,7 @@ def occlusion_protocol(image, grid, baseline):
 def occluded_cells(image, grid, score, original, *, fill=None):
     if fill is None:
         fill, _ = occlusion_protocol(image, grid, "mean")
-    height, width = image.shape[-2:]
-    cells = []
-    for row in range(grid):
-        for col in range(grid):
-            x0, x1 = width * col // grid, width * (col + 1) // grid
-            y0, y1 = height * row // grid, height * (row + 1) // grid
-            modified = image.clone()
-            modified[:, y0:y1, x0:x1] = fill
-            cells.append(
-                {
-                    "box_xyxy": [x0, y0, x1, y1],
-                    "probability_drop": original - score(modified),
-                }
-            )
-    return cells
+    return patch_scores(image, grid, score, original, fill=fill, clone=torch.clone)
 
 
 @torch.inference_mode()

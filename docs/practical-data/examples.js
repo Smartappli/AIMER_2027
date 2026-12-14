@@ -1267,5 +1267,471 @@ window.EXAMPLES = {
         "public": ""
       }
     ]
+  },
+  "polarity": {
+    "runs": {
+      "MONOCHROME2/0": {
+        "min": 126,
+        "max": 217,
+        "mae": 56.3231
+      },
+      "MONOCHROME2/-255": {
+        "min": -129,
+        "max": -38,
+        "mae": 198.6797
+      },
+      "MONOCHROME1/0": {
+        "min": -217,
+        "max": -126,
+        "mae": 255.0
+      },
+      "MONOCHROME1/-255": {
+        "min": 38,
+        "max": 129,
+        "mae": 0.0
+      }
+    }
+  },
+  "geometry": {
+    "shape": [
+      160,
+      160,
+      3
+    ],
+    "runs": {
+      "1.24/0": {
+        "aligned": true,
+        "area": 8695,
+        "last_x": 197.16
+      },
+      "1.24/24.8": {
+        "aligned": false,
+        "area": null,
+        "last_x": 221.96
+      },
+      "2.48/0": {
+        "aligned": false,
+        "area": null,
+        "last_x": 394.32
+      },
+      "2.48/24.8": {
+        "aligned": false,
+        "area": null,
+        "last_x": 419.12
+      }
+    }
+  },
+  "occlusion": {
+    "score": 0.45206,
+    "mean_rgb": [
+      148,
+      111,
+      87
+    ],
+    "runs": {
+      "zero": [
+        0.052845,
+        0.044054,
+        0.047868,
+        0.047311,
+        0.045803,
+        0.049713,
+        0.055963,
+        0.0472,
+        0.061303
+      ],
+      "mean": [
+        0.002616,
+        -0.006174,
+        -0.002361,
+        -0.002918,
+        -0.004426,
+        -0.000516,
+        0.005734,
+        -0.003029,
+        0.011074
+      ]
+    }
+  },
+  "inventory": {
+    "runs": {
+      "A": {
+        "pairs": [
+          [
+            "a",
+            "a"
+          ],
+          [
+            "b",
+            "b"
+          ]
+        ],
+        "fingerprint": "a2c9ea15fb897a2cfed81d809d2b3802e6e7764531f0ed16cdf7a09d7e1161a6",
+        "class_counts": [
+          23391
+        ],
+        "samples": 2
+      },
+      "B": {
+        "pairs": [
+          [
+            "b",
+            "b"
+          ],
+          [
+            "a",
+            "a"
+          ]
+        ],
+        "fingerprint": "a2c9ea15fb897a2cfed81d809d2b3802e6e7764531f0ed16cdf7a09d7e1161a6",
+        "class_counts": [
+          23391
+        ],
+        "samples": 2
+      },
+      "C": {
+        "pairs": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ],
+        "fingerprint": "a8a4a7f41061161a9ca51d0c31b6d1e21f0e8a2f811a2b71f0b728b2f7987d57",
+        "class_counts": [
+          23391
+        ],
+        "samples": 2
+      }
+    }
+  },
+  "subjects": {
+    "rows": [
+      {
+        "subject": "1",
+        "activity": "1"
+      },
+      {
+        "subject": "1",
+        "activity": "4"
+      },
+      {
+        "subject": "3",
+        "activity": "1"
+      },
+      {
+        "subject": "3",
+        "activity": "4"
+      },
+      {
+        "subject": "5",
+        "activity": "1"
+      },
+      {
+        "subject": "5",
+        "activity": "4"
+      },
+      {
+        "subject": "6",
+        "activity": "1"
+      },
+      {
+        "subject": "6",
+        "activity": "4"
+      }
+    ],
+    "runs": {
+      "train/train": {
+        "roles": [
+          "train",
+          "train",
+          "train",
+          "train",
+          "test",
+          "train",
+          "test",
+          "test"
+        ],
+        "train": 5,
+        "test": 3,
+        "shared": 1
+      },
+      "train/test": {
+        "roles": [
+          "train",
+          "train",
+          "train",
+          "train",
+          "test",
+          "test",
+          "test",
+          "test"
+        ],
+        "train": 4,
+        "test": 4,
+        "shared": 0
+      },
+      "test/train": {
+        "roles": [
+          "train",
+          "train",
+          "train",
+          "test",
+          "test",
+          "train",
+          "test",
+          "test"
+        ],
+        "train": 4,
+        "test": 4,
+        "shared": 2
+      },
+      "test/test": {
+        "roles": [
+          "train",
+          "train",
+          "train",
+          "test",
+          "test",
+          "test",
+          "test",
+          "test"
+        ],
+        "train": 3,
+        "test": 5,
+        "shared": 1
+      }
+    }
+  },
+  "bootstrap": {
+    "seed": 2027,
+    "resamples": 2000,
+    "values": [
+      14,
+      14,
+      13,
+      15,
+      14,
+      17,
+      14,
+      15,
+      14,
+      15,
+      15,
+      16,
+      14,
+      11,
+      12,
+      15,
+      13,
+      14,
+      17,
+      15,
+      17,
+      15,
+      10,
+      17,
+      19,
+      16,
+      16,
+      15,
+      14,
+      16,
+      16,
+      15,
+      15,
+      14,
+      15,
+      12,
+      13,
+      15,
+      13,
+      15,
+      13,
+      13,
+      13,
+      16,
+      19,
+      14,
+      16,
+      14,
+      15,
+      14
+    ],
+    "runs": {
+      "5": {
+        "mean": 14,
+        "low": 13.4,
+        "high": 14.6,
+        "width": 1.2
+      },
+      "10": {
+        "mean": 14.5,
+        "low": 13.9,
+        "high": 15.2,
+        "width": 1.3
+      },
+      "20": {
+        "mean": 14.35,
+        "low": 13.74875,
+        "high": 14.95,
+        "width": 1.20125
+      },
+      "50": {
+        "mean": 14.64,
+        "low": 14.16,
+        "high": 15.1,
+        "width": 0.94
+      }
+    }
+  },
+  "protocol": {
+    "size": 178,
+    "reference": "2/1",
+    "runs": {
+      "1.5/1": {
+        "checkpoint_sha256": "cde45a6a38376e74b99ae915cb767364a14c31cbe57a78dc2b47ebd76cb80c52",
+        "protocol_sha256": "12a143cd3c7a119514ec1e0f3b5102c8c30ec561cf61521fac51c3ef8a364cdd",
+        "correct": 165,
+        "match": false
+      },
+      "1.5/2": {
+        "checkpoint_sha256": "cde45a6a38376e74b99ae915cb767364a14c31cbe57a78dc2b47ebd76cb80c52",
+        "protocol_sha256": "58c9206230c58ce7f01b99589099f28a9d422f48120d02a1d414f728165eb7de",
+        "correct": 156,
+        "match": false
+      },
+      "2/1": {
+        "checkpoint_sha256": "560da47137a8581d25465c066c00fb73bde0e019f161089e687c0219484deda0",
+        "protocol_sha256": "12a143cd3c7a119514ec1e0f3b5102c8c30ec561cf61521fac51c3ef8a364cdd",
+        "correct": 146,
+        "match": true
+      },
+      "2/2": {
+        "checkpoint_sha256": "560da47137a8581d25465c066c00fb73bde0e019f161089e687c0219484deda0",
+        "protocol_sha256": "58c9206230c58ce7f01b99589099f28a9d422f48120d02a1d414f728165eb7de",
+        "correct": 166,
+        "match": false
+      }
+    }
+  },
+  "search": {
+    "traits": {
+      "bass": "eggs aquatic predator toothed fins",
+      "chicken": "feathers eggs airborne",
+      "dolphin": "milk aquatic predator toothed fins",
+      "duck": "feathers eggs airborne aquatic",
+      "kiwi": "feathers eggs predator",
+      "penguin": "feathers eggs aquatic predator"
+    },
+    "runs": {
+      "fins aquatic": [
+        {
+          "animal": "bass",
+          "cosine": 0.839
+        },
+        {
+          "animal": "dolphin",
+          "cosine": 0.73
+        },
+        {
+          "animal": "penguin",
+          "cosine": 0.382
+        },
+        {
+          "animal": "duck",
+          "cosine": 0.342
+        },
+        {
+          "animal": "chicken",
+          "cosine": 0.0
+        },
+        {
+          "animal": "kiwi",
+          "cosine": 0.0
+        }
+      ],
+      "feathers airborne": [
+        {
+          "animal": "chicken",
+          "cosine": 0.964
+        },
+        {
+          "animal": "duck",
+          "cosine": 0.855
+        },
+        {
+          "animal": "kiwi",
+          "cosine": 0.382
+        },
+        {
+          "animal": "penguin",
+          "cosine": 0.327
+        },
+        {
+          "animal": "bass",
+          "cosine": 0.0
+        },
+        {
+          "animal": "dolphin",
+          "cosine": 0.0
+        }
+      ],
+      "feathers aquatic": [
+        {
+          "animal": "penguin",
+          "cosine": 0.839
+        },
+        {
+          "animal": "duck",
+          "cosine": 0.753
+        },
+        {
+          "animal": "kiwi",
+          "cosine": 0.49
+        },
+        {
+          "animal": "chicken",
+          "cosine": 0.425
+        },
+        {
+          "animal": "bass",
+          "cosine": 0.317
+        },
+        {
+          "animal": "dolphin",
+          "cosine": 0.276
+        }
+      ],
+      "feathers aquatic predator": [
+        {
+          "animal": "penguin",
+          "cosine": 0.965
+        },
+        {
+          "animal": "kiwi",
+          "cosine": 0.751
+        },
+        {
+          "animal": "duck",
+          "cosine": 0.577
+        },
+        {
+          "animal": "bass",
+          "cosine": 0.486
+        },
+        {
+          "animal": "dolphin",
+          "cosine": 0.423
+        },
+        {
+          "animal": "chicken",
+          "cosine": 0.326
+        }
+      ]
+    }
   }
 };

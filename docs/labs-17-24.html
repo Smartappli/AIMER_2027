@@ -1,0 +1,503 @@
+<!doctype html>
+<!-- Generated from advanced-labs.md by tools/lab_guides.py -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Labs 17–24 · From image files to search results · AIMER2027</title>
+    <link rel="stylesheet" href="visite.css">
+    <link rel="stylesheet" href="lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Languages">
+        <a lang="fr" hreflang="fr" href="fr/labs-17-24.html">Français</a>
+        <a lang="en" hreflang="en" href="labs-17-24.html" aria-current="page">English</a>
+        <a lang="nl" hreflang="nl" href="nl/labs-17-24.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="de/labs-17-24.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+<h1>Labs 17–24 · From image files to search results</h1>
+<p class="guide-note">You can read the instructions and open the solutions without JavaScript. The interactive controls and notebook require JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Contents">
+<ol start="17">
+<li><a href="#lab-17">Recover the original greys in a DICOM image</a></li>
+<li><a href="#lab-18">Does the mask fit if the dimensions match?</a></li>
+<li><a href="#lab-19">Which patch makes Chelsea’s photo brighter when covered?</a></li>
+<li><a href="#lab-20">Two masks have traded places</a></li>
+<li><a href="#lab-21">Eight records, four people and a data leak</a></li>
+<li><a href="#lab-22">How many flowers bring the interval below one millimetre?</a></li>
+<li><a href="#lab-23">Can we compare the highest score?</a></li>
+<li><a href="#lab-24">Find the penguin without typing its name</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Labs 1–8</a> · <a href="labs-9-16.html">Labs 9–16</a></p>
+<p>Pick any lab. Use the table to make a prediction, then unfold the solution. To try the controls and save a notebook, open the interactive lab with JavaScript enabled. You can also open <code>docs/drift-lab.html</code> offline.</p>
+<p>The tables show results computed from public samples. The file settings, masks, data split and prediction rule were made for teaching. To repeat a calculation, run its command from <code>imaging/</code>. On first use, <code>uv</code> may download dependencies. The samples are included.</p>
+<section class="lab" id="lab-17">
+<h2>17. Recover the original greys in a DICOM image</h2>
+<p><a href="drift-lab.html#en/polarity">Open the interactive lab</a></p>
+<p>Each grey level L from the HRF sample was stored as 255 − L. Pick the polarity and offset that bring the mean absolute error down to zero.</p>
+<blockquote>
+<p>The workshop reader adds the offset first. With MONOCHROME1 it then reverses the sign. Follow a pixel that started at 38.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Polarity</th>
+<th>Offset</th>
+<th>Grey levels</th>
+<th>Mean absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONOCHROME2</td>
+<td>0</td>
+<td>126 … 217</td>
+<td>56.3231</td>
+</tr>
+<tr>
+<td>MONOCHROME2</td>
+<td>-255</td>
+<td>-129 … -38</td>
+<td>198.6797</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>0</td>
+<td>-217 … -126</td>
+<td>255</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>-255</td>
+<td>38 … 129</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals polarity
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose MONOCHROME1 and −255. The stored value is 217. Adding the offset gives −38 and changing the sign restores 38. The decoded image recovers the full original range of 38 to 129.</p>
+<p>The DICOM file is made for this lab with a slope of 1. The preview clips values to the range 0–255. The error calculation retains negative values.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-18">
+<h2>18. Does the mask fit if the dimensions match?</h2>
+<p><a href="drift-lab.html#en/geometry">Open the interactive lab</a></p>
+<p>Both the mouse kidney image and its mask have 160 × 160 × 3 voxels. Adjust the x spacing and origin until the workshop can count the foreground voxels.</p>
+<blockquote>
+<p>The first voxel centre is at 0 µm and the last at 197.16 µm. How many gaps separate 160 centres?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Spacing along x (µm)</th>
+<th>Origin along x (µm)</th>
+<th>Last centre (µm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.24</td>
+<td>0</td>
+<td>197.16</td>
+</tr>
+<tr>
+<td>1.24</td>
+<td>24.8</td>
+<td>221.96</td>
+</tr>
+<tr>
+<td>2.48</td>
+<td>0</td>
+<td>394.32</td>
+</tr>
+<tr>
+<td>2.48</td>
+<td>24.8</td>
+<td>419.12</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals geometry
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Set the origin to 0 µm and the spacing to 1.24 µm. The 159 gaps span 197.16 µm. The grids agree and the mask contains 8,695 foreground voxels across the three slices.</p>
+<p>Now shift the origin by 24.8 µm. The dimensions stay the same but the last centre moves to 221.96 µm. The workshop withholds the count. The teaching mask selects intensities of at least 128.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-19">
+<h2>19. Which patch makes Chelsea’s photo brighter when covered?</h2>
+<p><a href="drift-lab.html#en/occlusion">Open the interactive lab</a></p>
+<p>Cover one of the nine patches in the cat photo. Try black and then the mean of each channel. Find the largest increase in mean image brightness.</p>
+<blockquote>
+<p>The drop is the original score minus the masked score. Look for the most negative value. Number the patches from left to right, one row at a time.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Patch</th>
+<th>Black</th>
+<th>Channel means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.05285</td>
+<td>0.00262</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.04405</td>
+<td>-0.00617</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.04787</td>
+<td>-0.00236</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.04731</td>
+<td>-0.00292</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.0458</td>
+<td>-0.00443</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.04971</td>
+<td>-0.00052</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.05596</td>
+<td>0.00573</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.0472</td>
+<td>-0.00303</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.0613</td>
+<td>0.01107</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals occlusion
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Fill patch 2, in the middle of the top row, with the channel means. The drop is about −0.0062. The fill brightens this dark area. Black gives a positive drop in all nine patches.</p>
+<p>The score averages the RGB components scaled to the range 0–1. This exercise measures sensitivity to the fill colour. It uses no classifier.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-20">
+<h2>20. Two masks have traded places</h2>
+<p><a href="drift-lab.html#en/inventory">Open the interactive lab</a></p>
+<p>Compare exports B and C with reference A. Each has the same number of white pixels across two retinal crops. Which export broke the image and mask pairs?</p>
+<blockquote>
+<p>Compare the pair fingerprints. Reversing row order leaves each pair intact.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>White pixels</th>
+<th>Pair fingerprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>B</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>C</td>
+<td>23391</td>
+<td>a8a4a7f4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals inventory
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose C. The masks for a and b have traded places. The fingerprint changes even though the total stays at 23,391 white pixels. B only reverses the rows and keeps the fingerprint of A.</p>
+<p>The masks select pixels with a green component above 84. They have no anatomical meaning. Re-encoding files can also change the fingerprint. Inspect the pairs before drawing conclusions.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-21">
+<h2>21. Eight records, four people and a data leak</h2>
+<p><a href="drift-lab.html#en/subjects">Open the interactive lab</a></p>
+<p>Assign the sitting records for participants 3 and 5. Keep four records per group and make sure nobody appears in both training and test data.</p>
+<blockquote>
+<p>Find each person’s walking record. A smartphone can record several activities for the same person.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Activity</th>
+<th>Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Walking</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sitting</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Walking</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sitting</td>
+<td>?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Walking</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sitting</td>
+<td>?</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Walking</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sitting</td>
+<td>Test</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals subjects
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Put participant 3 in training and 5 in testing. Participants 1 and 3 stay together, as do 5 and 6. Swapping these assignments also gives four rows per group but leaves two people in both groups.</p>
+<p>We made this split from eight participant–activity pairs in the UCI HAR training data alone. It says nothing about the published split.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-22">
+<h2>22. How many flowers bring the interval below one millimetre?</h2>
+<p><a href="drift-lab.html#en/bootstrap">Open the interactive lab</a></p>
+<p>Take the first 5, 10, 20 and 50 Setosa flowers in Iris. Find the smallest offered sample whose 95% bootstrap interval for mean petal length is narrower than 1 mm.</p>
+<blockquote>
+<p>Subtract the lower endpoint from the upper one. The first few flowers in the file may be more alike than the next few.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Flowers</th>
+<th>Mean length (mm)</th>
+<th>95% interval (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>14</td>
+<td>13.4 … 14.6</td>
+</tr>
+<tr>
+<td>10</td>
+<td>14.5</td>
+<td>13.9 … 15.2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>14.35</td>
+<td>13.74875 … 14.95</td>
+</tr>
+<tr>
+<td>50</td>
+<td>14.64</td>
+<td>14.16 … 15.1</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals bootstrap
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose 50 flowers. The mean is 14.64 mm and the interval runs from 14.16 to 15.10 mm, a width of 0.94 mm. Going from 5 to 10 flowers actually increases the width from 1.20 to 1.30 mm.</p>
+<p>For each size, the workshop draws 2,000 samples of that size with replacement and takes the 2.5th and 97.5th percentiles of the means. The seed is 2027. We assume independent rows. These ordered subsets cannot establish a universal minimum sample size.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-23">
+<h2>23. Can we compare the highest score?</h2>
+<p><a href="drift-lab.html#en/protocol">Open the interactive lab</a></p>
+<p>A rule predicts class 3 if a wine’s flavonoid measurement times a factor falls below a threshold. Across the same 178 wines, find the report that preserves both reference identifiers.</p>
+<blockquote>
+<p>Compare the rule and protocol fingerprints separately. A change to either one breaks the match.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Threshold × factor</th>
+<th>Rule</th>
+<th>Protocol</th>
+<th>Correct predictions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1.5 × 1</td>
+<td>cde45a6a</td>
+<td>12a143cd</td>
+<td>165</td>
+</tr>
+<tr>
+<td>1.5 × 2</td>
+<td>cde45a6a</td>
+<td>58c92062</td>
+<td>156</td>
+</tr>
+<tr>
+<td>2 × 1</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>146</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td>560da471</td>
+<td>58c92062</td>
+<td>166</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals protocol
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose threshold 2 and factor 1. Both fingerprints match and 146 predictions are correct. A factor of 2 gives 166 correct at the same threshold but changes the protocol.</p>
+<p>All four trials use the same rows. A teaching rule stands in for a trained model. The workshop checks the declared SHA-256 identifiers. Those declarations cannot establish how the predictions were computed.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-24">
+<h2>24. Find the penguin without typing its name</h2>
+<p><a href="drift-lab.html#en/search">Open the interactive lab</a></p>
+<p>The index describes six animals from Zoo. Put the penguin first with a cosine similarity above 0.90. Names are excluded from the search.</p>
+<blockquote>
+<p>Start with feathers and aquatic. Which trait distinguishes the penguin from the duck in these records?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Search terms</th>
+<th>Top result</th>
+<th>Cosine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fins, aquatic</td>
+<td>Bass</td>
+<td>0.839</td>
+</tr>
+<tr>
+<td>feathers, flies</td>
+<td>Chicken</td>
+<td>0.964</td>
+</tr>
+<tr>
+<td>feathers, aquatic</td>
+<td>Penguin</td>
+<td>0.839</td>
+</tr>
+<tr>
+<td>feathers, aquatic, predator</td>
+<td>Penguin</td>
+<td>0.965</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals search
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose feathers, aquatic, predator. The penguin ranks first with 0.965. The first two terms alone also put it first, but the score is only 0.839.</p>
+<p>The controls use the traits recorded in English in the data. The workshop projects descriptions and queries into the same space and compares their directions. The score depends on the six indexed records and has no probability interpretation.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="notes">
+<h2>Data and licences</h2>
+<p><a href="practical-data/fieldwork/SOURCES.txt">Credits, transformations and checksums</a></p>
+<ul>
+<li>17 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.microaneurysms">HRF</a></li>
+<li>18 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.kidney">Kidney</a></li>
+<li>19 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea</a></li>
+<li>20 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.retina">Retina</a></li>
+<li>21 · <a href="https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones">UCI HAR</a></li>
+<li>22 · <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris</a></li>
+<li>23 · <a href="https://archive.ics.uci.edu/dataset/109/wine">Wine</a></li>
+<li>24 · <a href="https://archive.ics.uci.edu/dataset/111/zoo">Zoo</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+    <a href="labs-1-8.html">Imaging labs 1–8</a>
+    <a href="labs-9-16.html">Hands-on labs 9–16</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!doctype html>
+<!-- Generated from advanced-labs.md by tools/lab_guides.py -->
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Practica 17–24 · Van beeldbestanden tot zoekresultaten · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Naar de handleiding</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Talen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-17-24.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-17-24.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-17-24.html" aria-current="page">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-17-24.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+<h1>Practica 17–24 · Van beeldbestanden tot zoekresultaten</h1>
+<p class="guide-note">U kunt de opdrachten lezen en de uitwerkingen openen zonder JavaScript. Voor de interactieve instellingen en het werkboek hebt u JavaScript nodig.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhoud">
+<ol start="17">
+<li><a href="#lab-17">Herstel de oorspronkelijke grijstinten in een DICOM-beeld</a></li>
+<li><a href="#lab-18">Past het masker als de afmetingen kloppen?</a></li>
+<li><a href="#lab-19">Welk vak maakt de foto van Chelsea lichter als u het afdekt?</a></li>
+<li><a href="#lab-20">Twee maskers zijn verwisseld</a></li>
+<li><a href="#lab-21">Wie zit er in beide groepen?</a></li>
+<li><a href="#lab-22">Hoeveel bloemen brengen de intervalbreedte onder één millimeter?</a></li>
+<li><a href="#lab-23">Is de hoogste score vergelijkbaar?</a></li>
+<li><a href="#lab-24">Vind de pinguïn zonder zijn naam te typen</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Practica 1–8</a> · <a href="labs-9-16.html">Practica 9–16</a></p>
+<p>Kies een practicum, voorspel de uitkomst aan de hand van de tabel en open de uitwerking. Zet JavaScript aan om instellingen te wijzigen en uw werkboek te downloaden. Offline kunt u <code>docs/drift-lab.html</code> openen.</p>
+<p>De tabellen zijn berekend met openbare gegevens. De bestandsinstellingen, maskers, groepsindeling en voorspelregel zijn voor deze practica gemaakt. Voer de opdracht uit vanuit <code>imaging/</code> om de berekening te herhalen. Bij het eerste gebruik kan <code>uv</code> afhankelijkheden downloaden. De gegevens zijn meegeleverd.</p>
+<section class="lab" id="lab-17">
+<h2>17. Herstel de oorspronkelijke grijstinten in een DICOM-beeld</h2>
+<p><a href="../drift-lab.html#nl/polarity">Open het interactieve practicum</a></p>
+<p>Elke grijswaarde L uit het HRF-beeld is opgeslagen als 255 − L. Kies de polariteit en de offset die de gemiddelde absolute fout tot nul herleiden.</p>
+<blockquote>
+<p>De lezer telt eerst de offset op. Bij MONOCHROME1 keert hij daarna het teken om. Volg een pixel die oorspronkelijk de waarde 38 had.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Polariteit</th>
+<th>Offset</th>
+<th>Grijswaarden</th>
+<th>Gemiddelde absolute fout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONOCHROME2</td>
+<td>0</td>
+<td>126 … 217</td>
+<td>56,3231</td>
+</tr>
+<tr>
+<td>MONOCHROME2</td>
+<td>-255</td>
+<td>-129 … -38</td>
+<td>198,6797</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>0</td>
+<td>-217 … -126</td>
+<td>255</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>-255</td>
+<td>38 … 129</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals polarity
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies MONOCHROME1 en −255. De opgeslagen waarde is 217. Na optelling van de offset krijgt u −38. De tekenomkering levert weer 38 op. Het beeld heeft opnieuw de oorspronkelijke grijswaarden van 38 tot 129.</p>
+<p>Voor dit practicum maken we een DICOM-bestand met schaalfactor 1. De voorvertoning begrenst de weergave tot 0–255. Bij de foutberekening blijven negatieve waarden behouden.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-18">
+<h2>18. Past het masker als de afmetingen kloppen?</h2>
+<p><a href="../drift-lab.html#nl/geometry">Open het interactieve practicum</a></p>
+<p>Het beeld van een muizennier en het masker tellen allebei 160 × 160 × 3 voxels. Stel de afstand en de oorsprong langs de x-as zo in dat het atelier de voorgrondvoxels kan tellen.</p>
+<blockquote>
+<p>Het eerste voxelcentrum ligt op 0 µm en het laatste op 197,16 µm. Hoeveel tussenruimten zijn er bij 160 centra?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Afstand langs x (µm)</th>
+<th>Oorsprong op x (µm)</th>
+<th>Laatste centrum (µm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,24</td>
+<td>0</td>
+<td>197,16</td>
+</tr>
+<tr>
+<td>1,24</td>
+<td>24,8</td>
+<td>221,96</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>0</td>
+<td>394,32</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>24,8</td>
+<td>419,12</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals geometry
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies 0 µm als oorsprong en 1,24 µm als afstand. De 159 tussenruimten beslaan 197,16 µm. De rasters vallen samen en het masker telt over de drie doorsneden 8.695 voorgrondvoxels.</p>
+<p>Verschuif de oorsprong nu met 24,8 µm. De afmetingen blijven gelijk, maar het laatste centrum ligt nu op 221,96 µm. Het atelier telt de voxels niet meer. Het oefenmasker selecteert intensiteiten vanaf 128.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-19">
+<h2>19. Welk vak maakt de foto van Chelsea lichter als u het afdekt?</h2>
+<p><a href="../drift-lab.html#nl/occlusion">Open het interactieve practicum</a></p>
+<p>Dek een van de negen vakken op de kattenfoto af. Probeer eerst zwart en daarna het gemiddelde van elk kleurkanaal. Zoek de grootste stijging van de gemiddelde helderheid.</p>
+<blockquote>
+<p>Het verschil is de oorspronkelijke score min de score na afdekking. Zoek de meest negatieve waarde. Nummer de vakken per rij van links naar rechts.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Vak</th>
+<th>Zwart</th>
+<th>Kanaalgemiddelden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0,05285</td>
+<td>0,00262</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0,04405</td>
+<td>-0,00617</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0,04787</td>
+<td>-0,00236</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0,04731</td>
+<td>-0,00292</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0,0458</td>
+<td>-0,00443</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0,04971</td>
+<td>-0,00052</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0,05596</td>
+<td>0,00573</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0,0472</td>
+<td>-0,00303</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0,0613</td>
+<td>0,01107</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals occlusion
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Vul vak 2, midden op de bovenste rij, met de kanaalgemiddelden. Het verschil is ongeveer −0,0062. Zo wordt dit donkere deel lichter. Bij een zwarte vulling zijn alle negen verschillen positief.</p>
+<p>De score is het gemiddelde van de RGB-componenten op een schaal van 0 tot 1. We testen hoe gevoelig die score is voor de vulkleur. Er komt geen classificatiemodel aan te pas.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-20">
+<h2>20. Twee maskers zijn verwisseld</h2>
+<p><a href="../drift-lab.html#nl/inventory">Open het interactieve practicum</a></p>
+<p>Vergelijk uitvoer B en C met referentie A. De twee netvliesuitsneden hebben samen telkens evenveel witte maskerpixels. Bij welke uitvoer zijn de maskers aan de verkeerde beelden gekoppeld?</p>
+<blockquote>
+<p>Vergelijk de vingerafdrukken van de paren. Bij omkering van de rijvolgorde blijft elk paar intact.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Uitvoer</th>
+<th>Witte pixels</th>
+<th>Vingerafdruk van de paren</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>B</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>C</td>
+<td>23391</td>
+<td>a8a4a7f4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals inventory
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies C. De maskers van a en b zijn verwisseld. De vingerafdruk verandert, terwijl het totaal 23.391 witte pixels blijft. B keert alleen de rijvolgorde om en behoudt de vingerafdruk van A.</p>
+<p>De maskers selecteren pixels met een groenwaarde boven 84 en hebben geen anatomische betekenis. Ook het opnieuw coderen van bestanden kan de vingerafdruk veranderen. Controleer daarom de paren.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-21">
+<h2>21. Wie zit er in beide groepen?</h2>
+<p><a href="../drift-lab.html#nl/subjects">Open het interactieve practicum</a></p>
+<p>Verdeel de zitmetingen van deelnemers 3 en 5. Houd vier waarnemingen per groep en zorg dat niemand in zowel de trainingsset als de testset voorkomt.</p>
+<blockquote>
+<p>Zoek voor elke deelnemer de meting tijdens het lopen. Een smartphone kan meerdere activiteiten van dezelfde persoon vastleggen.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Deelnemer</th>
+<th>Activiteit</th>
+<th>Groep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lopen</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Zitten</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lopen</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Zitten</td>
+<td>?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lopen</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Zitten</td>
+<td>?</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Lopen</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Zitten</td>
+<td>Test</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals subjects
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Plaats deelnemer 3 in de trainingsset en 5 in de testset. Deelnemers 1 en 3 blijven bij elkaar, net als 5 en 6. Omgekeerd krijgt u ook vier rijen per groep, maar dan komen twee personen in beide groepen voor.</p>
+<p>Deze oefenverdeling gebruikt acht combinaties van deelnemer en activiteit uit de trainingsset van UCI HAR. Ze zegt niets over de gepubliceerde verdeling.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-22">
+<h2>22. Hoeveel bloemen brengen de intervalbreedte onder één millimeter?</h2>
+<p><a href="../drift-lab.html#nl/bootstrap">Open het interactieve practicum</a></p>
+<p>Neem de eerste 5, 10, 20 en 50 Setosa-bloemen uit Iris. Kies de kleinste aangeboden steekproef waarvoor het 95%-bootstrapinterval voor de gemiddelde lengte van het kroonblad smaller is dan 1 mm.</p>
+<blockquote>
+<p>Trek de ondergrens af van de bovengrens. De eerste bloemen in het bestand kunnen meer op elkaar lijken dan de volgende.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Bloemen</th>
+<th>Gemiddelde lengte (mm)</th>
+<th>95%-interval (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>14</td>
+<td>13,4 … 14,6</td>
+</tr>
+<tr>
+<td>10</td>
+<td>14,5</td>
+<td>13,9 … 15,2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>14,35</td>
+<td>13,74875 … 14,95</td>
+</tr>
+<tr>
+<td>50</td>
+<td>14,64</td>
+<td>14,16 … 15,1</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals bootstrap
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies 50 bloemen. Het gemiddelde is 14,64 mm. Het interval loopt van 14,16 tot 15,10 mm en is dus 0,94 mm breed. Van 5 naar 10 bloemen neemt de breedte juist toe van 1,20 naar 1,30 mm.</p>
+<p>Per omvang trekt het atelier met teruglegging 2.000 even grote steekproeven en neemt het de kwantielen 2,5% en 97,5% van de gemiddelden. De startwaarde is 2027. We veronderstellen onafhankelijke rijen. Deze deelverzamelingen leveren geen algemene ondergrens voor de steekproefomvang op.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-23">
+<h2>23. Is de hoogste score vergelijkbaar?</h2>
+<p><a href="../drift-lab.html#nl/protocol">Open het interactieve practicum</a></p>
+<p>Een regel voorspelt klasse 3 als de flavonoïdenwaarde van een wijn maal een factor onder een drempel ligt. Zoek voor dezelfde 178 wijnen het rapport dat beide referentiecodes behoudt.</p>
+<blockquote>
+<p>Vergelijk de vingerafdrukken van de regel en het protocol afzonderlijk. Eén wijziging volstaat om de overeenkomst te verbreken.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Drempel × factor</th>
+<th>Regel</th>
+<th>Protocol</th>
+<th>Juiste voorspellingen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Referentie</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1,5 × 1</td>
+<td>cde45a6a</td>
+<td>12a143cd</td>
+<td>165</td>
+</tr>
+<tr>
+<td>1,5 × 2</td>
+<td>cde45a6a</td>
+<td>58c92062</td>
+<td>156</td>
+</tr>
+<tr>
+<td>2 × 1</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>146</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td>560da471</td>
+<td>58c92062</td>
+<td>166</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals protocol
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies drempel 2 en factor 1. Beide vingerafdrukken komen overeen en 146 voorspellingen zijn juist. Met factor 2 zijn er bij dezelfde drempel 166 juiste voorspellingen, maar het protocol verandert.</p>
+<p>De vier proeven gebruiken dezelfde rijen. Een eenvoudige oefenregel vervangt een getraind model. Het atelier vergelijkt de opgegeven SHA-256-codes. Daaruit kunt u niet afleiden hoe de berekening werkelijk is uitgevoerd.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-24">
+<h2>24. Vind de pinguïn zonder zijn naam te typen</h2>
+<p><a href="../drift-lab.html#nl/search">Open het interactieve practicum</a></p>
+<p>De index beschrijft zes dieren uit Zoo. Zet de pinguïn bovenaan met een cosinusgelijkenis van meer dan 0,90. De zoekopdracht gebruikt geen dierennamen.</p>
+<blockquote>
+<p>Probeer eerst veren en waterdier. Welk kenmerk onderscheidt de pinguïn van de eend in deze gegevens?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Zoektermen</th>
+<th>Eerste resultaat</th>
+<th>Cosinus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vinnen, waterdier</td>
+<td>Baars</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>veren, vliegt</td>
+<td>Kip</td>
+<td>0,964</td>
+</tr>
+<tr>
+<td>veren, waterdier</td>
+<td>Pinguïn</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>veren, waterdier, roofdier</td>
+<td>Pinguïn</td>
+<td>0,965</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals search
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies veren, waterdier, roofdier. De pinguïn komt bovenaan met 0,965. Met de eerste twee termen staat hij ook bovenaan, maar met slechts 0,839.</p>
+<p>De vertaalde kenmerken verwijzen naar de Engelse woorden in het bestand. Het atelier projecteert beschrijvingen en zoekopdrachten in dezelfde ruimte en vergelijkt hun richting. De score hangt af van de zes geïndexeerde dieren en is geen kans.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="notes">
+<h2>Gegevens en licenties</h2>
+<p><a href="../practical-data/fieldwork/SOURCES.txt">Makers, bewerkingen en controlesommen</a></p>
+<ul>
+<li>17 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.microaneurysms">HRF</a></li>
+<li>18 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.kidney">Kidney</a></li>
+<li>19 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea</a></li>
+<li>20 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.retina">Retina</a></li>
+<li>21 · <a href="https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones">UCI HAR</a></li>
+<li>22 · <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris</a></li>
+<li>23 · <a href="https://archive.ics.uci.edu/dataset/109/wine">Wine</a></li>
+<li>24 · <a href="https://archive.ics.uci.edu/dataset/111/zoo">Zoo</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+    <a href="labs-1-8.html">Practica 1–8 over beeldanalyse</a>
+    <a href="labs-9-16.html">Practica 9–16 over beeldanalyse</a>
+</footer>
+</body>
+</html>

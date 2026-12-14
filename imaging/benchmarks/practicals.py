@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 
 from benchmarks import (
+    practical_analysis,
     practical_decisions,
     practical_digits,
+    practical_imaging,
     practical_masks,
     practical_nuclei,
     practical_partitions,
@@ -26,6 +28,14 @@ EXAMPLES = {
     "federated": practical_partitions.federated,
     "quorum": practical_decisions.quorum,
     "topic": practical_decisions.topic,
+    "polarity": practical_imaging.polarity,
+    "geometry": practical_imaging.geometry,
+    "occlusion": practical_imaging.occlusion,
+    "inventory": practical_imaging.inventory,
+    "subjects": practical_analysis.subjects,
+    "bootstrap": practical_analysis.bootstrap,
+    "protocol": practical_analysis.protocol,
+    "search": practical_analysis.search,
 }
 OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "practical-data" / "examples.js"
 

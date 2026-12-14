@@ -4,6 +4,8 @@
 
 Sie können mit jeder Aufgabe beginnen oder zu den [Übungen 1–8](drift-lab.md) zurückkehren. Öffnen Sie für die Offline-Nutzung `docs/drift-lab.html` in Ihrer lokalen Projektkopie mit aktiviertem JavaScript. Ändern Sie eine Einstellung und beobachten Sie die Ergebnisse. Sie können die Lösung jederzeit aufklappen. Eine Aufgabe zählt erst als abgeschlossen, wenn Sie die richtigen Einstellungen mit **Prüfen** bestätigt haben. Laden Sie das gemeinsame Protokoll vor dem Neuladen der Seite als Markdown-Datei herunter.
 
+[Aufgaben 17–24](advanced-labs.md) · Finden Sie den Pinguin, ohne seinen Namen einzugeben?
+
 Der Browser zeigt vorberechnete Ergebnisse. Um die Werte selbst zu berechnen, führen Sie den jeweiligen Befehl im Verzeichnis `imaging/` aus. Beim ersten Start lädt `uv` gegebenenfalls Pakete herunter. Die Beispieldaten liegen im Projekt.
 
 ## 9. Welche Ebene enthält die meisten hellen Pixel?

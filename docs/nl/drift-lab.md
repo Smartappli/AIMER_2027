@@ -2,9 +2,9 @@
 
 [English](../drift-lab.md) · [Français](../fr/drift-lab.md) · **Nederlands** · [Deutsch](../de/drift-lab.md)
 
-[Open de 16 practica](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) of open `docs/drift-lab.html` in uw lokale kopie van het project om offline te werken. Schakel JavaScript in, probeer een instelling uit en klik op **Controleren**. Als u van taal wisselt, blijft uw werk bewaard. Download het werkboek met de voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt. Bij het herladen verdwijnen uw antwoorden.
+[Open de 24 practica](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) of open `docs/drift-lab.html` in uw lokale kopie van het project om offline te werken. Schakel JavaScript in, probeer een instelling uit en klik op **Controleren**. Als u van taal wisselt, blijft uw werk bewaard. Download het werkboek met de voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt. Bij het herladen verdwijnen uw antwoorden.
 
-U kunt met elk practicum beginnen. [Vergelijk drie doorsneden van een microscopiebeeld](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/planes) of bekijk de [handleiding voor practica 9–16](more-labs.md). Beide reeksen gebruiken hetzelfde werkboek.
+U kunt met elk practicum beginnen. [Vergelijk drie doorsneden van een microscopiebeeld](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/planes) of bekijk de [handleiding voor practica 9–16](more-labs.md). De drie reeksen gebruiken hetzelfde werkboek. [Practica 17–24](advanced-labs.md)
 
 De browser gebruikt vooraf berekende resultaten. U kunt de onderstaande opdrachten ook met `uv` in de map `imaging/` uitvoeren. De eerste keer kan `uv` pakketten downloaden. `drift_demo` vergelijkt kunstmatige beelden en maskers. Voor practica 3, 7 en 8 gebruikt `practicals` [openbare voorbeelden en annotaties](../practical-data/SOURCES.txt). De detecties, verschuivingen en duplicaten zijn gesimuleerd. U hebt geen patiëntgegevens, getraind model of ziekenhuisaccount nodig.
 

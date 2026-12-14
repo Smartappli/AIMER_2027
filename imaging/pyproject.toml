@@ -32,6 +32,7 @@ dependencies = [
 [dependency-groups]
 # Run the local image comparisons without the training stack.
 demo = [
+    "httpx",
     "nibabel",
     "numpy",
     "openslide-bin",

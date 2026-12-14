@@ -168,6 +168,12 @@ dd { overflow-wrap: anywhere; margin: .1rem 0 0; font-size: 1.18rem; font-weight
 #report > strong { display: block; margin: 1rem 0 .45rem; }
 #report > p { font-size: .95rem; color: var(--muted); margin: .75rem 0 0; }
 #report img { display: block; width: 100%; }
+#report .kidney-slice { max-width: 16rem; margin-inline: auto; }
+#controls select { max-width: 100%; }
+.occlusions { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.occlusions div { border: 1px solid white; }
+.occlusions .selected-patch { outline: 3px dashed #ffbf3e; outline-offset: -4px; }
+.occlusions span { font-variant-numeric: tabular-nums; }
 .field { position: relative; }
 .field i { position: absolute; }
 .field .truth { outline: 2px dashed #ffbf3e; outline-offset: 2px; }

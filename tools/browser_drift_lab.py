@@ -1,6 +1,7 @@
-"""Complete all sixteen practical labs offline from each localized landing page."""
+"""Complete all 24 practical labs offline from each localized landing page."""
 
 import os
+from itertools import product
 from pathlib import Path
 from unittest import TestCase
 
@@ -17,6 +18,19 @@ STANDALONE_LABS = (
     "federated",
     "quorum",
     "topic",
+    "polarity",
+    "geometry",
+    "occlusion",
+    "inventory",
+    "subjects",
+    "bootstrap",
+    "protocol",
+    "search",
+)
+GUIDES = (
+    ("labs-1-8.html", "drift-lab.md"),
+    ("labs-9-16.html", "more-labs.md"),
+    ("labs-17-24.html", "advanced-labs.md"),
 )
 COMMANDS = {
     "swap": "drift_demo swap",
@@ -60,7 +74,7 @@ class DriftLabBrowserTests(TestCase):
         expect(page.locator("#question")).not_to_be_empty()
         expect(page.locator("#command")).to_contain_text(COMMANDS[name])
         number = list(COMMANDS).index(name) + 1
-        book = "labs-1-8.html" if number <= 8 else "labs-9-16.html"
+        book = GUIDES[(number - 1) // 8][0]
         folder = "" if language == "en" else f"{language}/"
         expect(page.locator("#guide")).to_have_attribute("href", f"{folder}{book}#lab-{number}")
 
@@ -147,6 +161,27 @@ class DriftLabBrowserTests(TestCase):
                 expect(page.locator("#nuclei")).to_be_checked()
                 page.locator("#segmentation").check()
                 page.locator("#internal").uncheck()
+            case "polarity":
+                page.locator("#mode").select_option("MONOCHROME1")
+                page.locator("#offset").select_option("-255")
+            case "geometry":
+                page.locator("#spacing").select_option("1.24")
+                page.locator("#origin").select_option("0")
+            case "occlusion":
+                page.locator("#fill").select_option("mean")
+                page.locator("#cell").select_option("2")
+            case "inventory":
+                page.locator("#export").select_option("C")
+            case "subjects":
+                page.locator("#subject3").select_option("train")
+                page.locator("#subject5").select_option("test")
+            case "bootstrap":
+                page.locator("#flowers").select_option("50")
+            case "protocol":
+                page.locator("#threshold").select_option("2")
+                page.locator("#factor").select_option("1")
+            case "search":
+                page.locator("#terms").select_option("feathers aquatic predator")
         page.locator("#check").click()
         expect(page.locator("#feedback.success")).not_to_be_empty()
 
@@ -158,7 +193,7 @@ class DriftLabBrowserTests(TestCase):
         markdown = source.read_text(encoding="utf-8").splitlines()
         title = next(line[3:] for line in markdown if line.startswith("## "))
         expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
-        start = 1 if source.name == "drift-lab.md" else 9
+        start = 1 + 8 * [filename for _, filename in GUIDES].index(source.name)
         self.assertEqual(
             page.locator("section.lab").evaluate_all("labs => labs.map(lab => lab.id)"),
             [f"lab-{number}" for number in range(start, start + 8)],
@@ -168,7 +203,9 @@ class DriftLabBrowserTests(TestCase):
             page.locator(f'a[href="{url}"]').click(trial=True)
             command = "benchmarks.drift_demo swap"
         else:
-            command = "benchmarks.practicals planes"
+            command = (
+                "benchmarks.practicals planes" if start == 9 else "benchmarks.practicals polarity"
+            )
         expect(page.locator("pre code").first).to_contain_text(command)
         solutions = page.locator("details")
         expect(solutions).to_have_count(8)
@@ -194,7 +231,6 @@ class DriftLabBrowserTests(TestCase):
         page = self.static_page()
         section = page.locator("noscript section:target")
         links = section.locator(":scope > a")
-        guides = (("labs-1-8.html", "drift-lab.md"), ("labs-9-16.html", "more-labs.md"))
         for language in ("fr", "en", "nl", "de"):
             with self.subTest(language=language):
                 page.goto(LAB)
@@ -202,12 +238,12 @@ class DriftLabBrowserTests(TestCase):
                 expect(section).to_have_attribute("lang", language)
                 expect(section).to_be_in_viewport()
                 expect(section.locator("h2")).not_to_be_empty()
-                expect(links).to_have_count(2)
-                for index, (name, source) in enumerate(guides):
+                expect(links).to_have_count(len(GUIDES))
+                for index, (name, source) in enumerate(GUIDES):
                     path = name if language == "en" else f"{language}/{name}"
                     expect(links.nth(index)).to_have_attribute("href", path)
                     links.first.focus()
-                    if index:
+                    for _ in range(index):
                         page.keyboard.press("Tab")
                     expect(links.nth(index)).to_be_focused()
                     page.keyboard.press("Enter")
@@ -227,14 +263,14 @@ class DriftLabBrowserTests(TestCase):
         for language in ("fr", "en", "nl", "de"):
             folder = "" if language == "en" else f"{language}/"
             for number, name in enumerate(COMMANDS, 1):
-                if name == "swap":  # The default menu is covered with both guides above.
+                if name == "swap":  # The default menu is covered with all guides above.
                     continue
                 with self.subTest(language=language, name=name):
                     page.goto(f"{LAB}#{language}/{name}")
                     current = page.locator("noscript section:visible")
                     expect(current).to_have_attribute("lang", language)
                     link = current.locator("a:target")
-                    book = "labs-1-8.html" if number <= 8 else "labs-9-16.html"
+                    book = GUIDES[(number - 1) // 8][0]
                     expect(link).to_have_attribute("href", f"{folder}{book}#lab-{number}")
                     link.press("Enter")
                     expect(page.locator("section.lab:target")).to_have_id(f"lab-{number}")
@@ -358,7 +394,22 @@ class DriftLabBrowserTests(TestCase):
                     page.locator("#offset").fill("70")
                     page.locator("#check").click()
                     expect(page.locator("#feedback.retry")).not_to_be_empty()
+                elif name == "inventory":
+                    page.locator("#export").select_option("B")
+                    page.locator("#check").click()
+                    expect(page.locator("#feedback.retry")).not_to_be_empty()
+                elif name == "search":
+                    page.locator("#terms").select_option("feathers aquatic")
+                    expect(results).to_have_text(["Penguin", "0.839"])
+                    page.locator("#check").click()
+                    expect(page.locator("#feedback.retry")).not_to_be_empty()
                 self.complete(name)
+                if name in ("polarity", "geometry", "occlusion", "inventory"):
+                    images = page.locator("#report img")
+                    expect(images).to_have_count({"polarity": 2, "inventory": 4}.get(name, 1))
+                    page.wait_for_function(
+                        "() => [...document.querySelectorAll('#report img')].every(i => i.naturalWidth > 0)"
+                    )
                 if name in ("planes", "tiles", "boxes", "agreement", "topic"):
                     expect(page.locator("#report img")).to_have_count(1)
                     page.wait_for_function(
@@ -384,6 +435,45 @@ class DriftLabBrowserTests(TestCase):
                         expect(results).to_have_text(["2", "No"])
                     case "topic":
                         expect(results.last).to_have_text("microscopy nuclei segmentation")
+                    case "polarity":
+                        expect(results).to_have_text(["38 … 129", "0"])
+                    case "geometry":
+                        expect(results).to_have_text(["Yes", "8,695"])
+                    case "occlusion":
+                        expect(results.first).to_have_text("-0.0062")
+                    case "inventory":
+                        expect(results.first).to_have_text("23,391")
+                    case "subjects":
+                        expect(results).to_have_text(["4 / 4", "0"])
+                    case "bootstrap":
+                        expect(results).to_have_text(["14.64", "0.94"])
+                    case "protocol":
+                        expect(results).to_have_text(["146 / 178", "Yes"])
+                    case "search":
+                        expect(results).to_have_text(["Penguin", "0.965"])
+
+    def test_each_advanced_lab_has_one_solution_in_every_language(self):
+        page = self.page
+        for language in ("fr", "en", "nl", "de"):
+            for name in list(COMMANDS)[16:]:
+                with self.subTest(language=language, name=name):
+                    page.goto(f"{LAB}#{language}/{name}")
+                    self.wait_for_exercise(language, name)
+                    fields = page.locator("#controls select")
+                    choices = fields.evaluate_all(
+                        "fields => fields.map(f => Array.from(f.options, o => o.value))"
+                    )
+                    solutions = []
+                    for settings in product(*choices):
+                        for index, value in enumerate(settings):
+                            fields.nth(index).select_option(value)
+                        page.locator("#check").press("Enter")
+                        self.assertTrue(
+                            page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                        )
+                        if page.locator("#feedback.success").count():
+                            solutions.append(settings)
+                    self.assertEqual(len(solutions), 1, solutions)
 
     def test_prediction_moves_to_the_opposite_half(self):
         page = self.page
