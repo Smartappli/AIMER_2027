@@ -8,9 +8,11 @@ Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers z
 
 ## Mit einem nativen Paket beginnen
 
-Prüfen Sie unter Windows vor dem Entpacken den GitHub-Herkunftsnachweis des Archivs. Verwenden Sie anschließend [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature), bevor Sie das Installationsprogramm öffnen. Erwarten Sie den Status `Valid`, ein Zeitstempelzertifikat und den vollständigen Herausgebernamen, den die Administration separat mitgeteilt hat.
+Prüfen Sie zuerst den GitHub-Herkunftsnachweis der Windows-ZIP-Datei. Öffnen Sie [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) in einem neuen, leeren Ordner und geben Sie auf Aufforderung den vollständigen Pfad zu derselben ZIP-Datei ein. Entpacken Sie das Archiv und prüfen Sie vor dem Start die Signatur. Achten Sie auf den Status `Valid`, ein Zeitstempelzertifikat und den vollständigen Herausgebernamen, den die Administration separat mitgeteilt hat.
 
 ```powershell
+$archive = Read-Host 'Vollständiger Pfad zur geprüften ZIP-Datei'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
 $sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
 $sig.Status
 $sig.SignerCertificate.Subject
@@ -19,7 +21,7 @@ $sig.TimeStamperCertificate.Subject
 
 Das neue Windows-Installationsprogramm prüft nach dem GitHub-Nachweis die eingebettete Authenticode-Signatur. Beim Wechsel muss der Herausgebername mit dem des laufenden Programms übereinstimmen. Ältere unsignierte Versionen erlauben diesen Vergleich nicht. Prüfen Sie das erste signierte Paket vor der Migration unabhängig. Der GitHub-Offline-Nachweis enthält keine Windows-Vertrauenskette. Übernehmen Sie eine Test-CA niemals in den Windows-Vertrauensspeicher.
 
-Wenn Ihr Team ein geprüftes Paket bereitstellt, entpacken Sie das gesamte Archiv. Öffnen Sie unter Windows `aimer.exe` oder starten Sie unter Linux oder macOS `./aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
+Öffnen Sie unter Windows nach erfolgreicher Prüfung `aimer.exe`. Entpacken Sie unter Linux oder macOS das gesamte geprüfte Archiv und starten Sie `./aimer` im entpackten Verzeichnis `aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
 
 Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
 
@@ -124,7 +126,7 @@ Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, 
 
 Wählen Sie einen geschützten, dauerhaften Speicherort außerhalb temporärer Systemordner. Das Installationsprogramm legt in jedem selbst verwalteten lokalen Verzeichnis `keys`, `trust` und `data` eine kleine Datei `.aimer-mount` ab. Bewahren Sie diese Dateien schon vor der ersten Schlüsselregistrierung auf. Externe Datensätze bleiben unverändert.
 
-Fehlt ein Verzeichnis, stehen `status` und `stop` weiterhin zur Verfügung. Start, Sicherung und Wiederherstellung setzen eine vollständige Installation voraus. Stellen Sie das ursprüngliche Verzeichnis aus einer geprüften Kopie wieder her, bei registrierten Schlüsseln einschließlich `keys/registry.json`. Ein leeres Verzeichnis ersetzt das Register nicht. Führen Sie `validate` und nach dem Neustart `check --medical` aus, bevor Sie den klinischen Betrieb wieder aufnehmen.
+Fehlt ein verwaltetes Verzeichnis, verwenden Sie `status` und `stop`. Die unvollständige Installation lässt sich weder starten noch neu sichern. Sie können das ursprüngliche Verzeichnis aus einer geprüften Kopie wiederherstellen, bei registrierten Schlüsseln einschließlich `keys/registry.json`. Alternativ können Sie mit `restore` wie unten gezeigt eine vollständige Sicherung in ein neues Verzeichnis einspielen. Dafür ist kein Zugriff auf die beschädigte Installation erforderlich. Lassen Sie diese ausgeschaltet. Ein leerer Ordner ersetzt das Schlüsselregister nicht. Führen Sie `validate` und nach dem Neustart `check --medical` aus, bevor Sie den klinischen Betrieb wieder aufnehmen.
 
 Warten Sie, bis die Aufträge und föderierten Runden abgeschlossen sind. Stoppen Sie alle Dienste einschließlich der optionalen Dienste für die gesamte Dauer der Kopie. Eine [Dateisicherung von PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) erfordert einen konsistenten Datenbestand. Wählen Sie ein neues privates Verzeichnis außerhalb des Quellcodes, der Installation und der externen Daten. Docker verwendet [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) mit festem Image-Digest. Laden Sie das Image bei Bedarf vor der Wartung herunter.
 

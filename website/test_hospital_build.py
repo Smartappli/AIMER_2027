@@ -40,6 +40,13 @@ class BuildTrustTests(TestCase):
         self.assertFalse(override.exists())
         self.assertEqual(self.ca.read_bytes(), self.pem)
 
+    def test_pem_line_endings_and_unterminated_block(self):
+        self.ca.write_bytes(self.pem.replace(b"\n", b"\r\n") + b"\n" + self.pem)
+        self.assertEqual(build.public_roots(self.ca), self.pem * 2)
+        self.ca.write_bytes(b"-----BEGIN CERTIFICATE-----" + b"\n" * 8192)
+        with self.assertRaisesRegex(ValueError, build.CA_FILE):
+            build.public_roots(self.ca)
+
     def test_default_and_rejected_inputs(self):
         with patch.dict(os.environ, {}, clear=True), build.build_options(("worker",)) as options:
             self.assertEqual(options, [])

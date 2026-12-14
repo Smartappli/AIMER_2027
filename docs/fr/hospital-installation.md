@@ -8,9 +8,11 @@ Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur.
 
 ## Démarrer avec un paquet natif
 
-Sous Windows, vérifiez l’attestation GitHub de l’archive avant extraction. Avant d’ouvrir l’installateur, utilisez [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature). Attendez le statut `Valid`, un certificat d’horodatage et le nom complet de l’éditeur communiqué séparément par votre administrateur.
+Vérifiez d’abord l’attestation GitHub du ZIP Windows. Ouvrez [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) dans un nouveau dossier vide et indiquez le chemin complet de ce même ZIP à l’invite. Extrayez-le puis contrôlez la signature avant de lancer l’installateur. Vérifiez le statut `Valid`, la présence d’un certificat d’horodatage et le nom complet de l’éditeur communiqué séparément par votre administrateur.
 
 ```powershell
+$archive = Read-Host 'Chemin complet du ZIP vérifié'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
 $sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
 $sig.Status
 $sig.SignerCertificate.Subject
@@ -19,7 +21,7 @@ $sig.TimeStamperCertificate.Subject
 
 Le nouvel installateur Windows vérifie la signature Authenticode intégrée après le contrôle GitHub. Pour appliquer la mise à jour, il exige aussi le même nom d’éditeur que sur l’exécutable en cours. Les anciens installateurs non signés ne permettent pas cette comparaison. Vérifiez le premier paquet signé séparément avant la migration. Les preuves GitHub hors ligne ne fournissent pas la chaîne de confiance Windows. N’ajoutez jamais l’autorité d’un essai au magasin de confiance Windows.
 
-Si votre équipe vous fournit un paquet testé, extrayez toute l’archive, puis ouvrez `aimer.exe` sous Windows ou lancez `./aimer` sous Linux ou macOS. Laissez `app` et `_internal` à côté de l’exécutable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) embarque Python et les bibliothèques de l’assistant. Docker, Compose et un accès réseau restent nécessaires pour construire les images. Dans les commandes ci-dessous, remplacez `uv run --locked python -m tools.install_hospital` par cet exécutable. Sur un dossier déjà préparé, `validate` vérifie la configuration Compose sans démarrer les services.
+Si ces contrôles réussissent, ouvrez `aimer.exe` sous Windows. Sous Linux ou macOS, extrayez toute l’archive vérifiée et lancez `./aimer` depuis le dossier `aimer` extrait. Laissez `app` et `_internal` à côté de l’exécutable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) embarque Python et les bibliothèques de l’assistant. Docker, Compose et un accès réseau restent nécessaires pour construire les images. Dans les commandes ci-dessous, remplacez `uv run --locked python -m tools.install_hospital` par cet exécutable. Sur un dossier déjà préparé, `validate` vérifie la configuration Compose sans démarrer les services.
 
 Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Le workflow **Native hospital installers** produit aussi des paquets de test. L’arbre Git inscrit dans `version.json` identifie les sources. Le fichier SHA-256 joint détecte les erreurs de transfert. Vérifiez séparément la provenance avant déploiement.
 
@@ -124,7 +126,7 @@ L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés,
 
 Choisissez un emplacement privé et durable, hors des dossiers temporaires. L’installateur dépose un petit fichier `.aimer-mount` dans chacun des répertoires locaux `keys`, `trust` et `data` qu’il gère. Conservez ces fichiers même avant le premier enregistrement de clés. Les jeux de données externes restent intacts.
 
-Si un répertoire disparaît, `status` et `stop` restent disponibles. Le démarrage, la sauvegarde et la restauration refusent un site incomplet. Récupérez le répertoire d’origine depuis une copie vérifiée, y compris `keys/registry.json` si des clés ont été enregistrées. Recréer un dossier vide ne rétablit pas ce registre. Lancez `validate` puis, après le redémarrage, `check --medical` avant toute reprise clinique.
+Si un répertoire géré disparaît, utilisez `status` et `stop`. Le site incomplet ne peut ni démarrer ni produire une nouvelle sauvegarde. Vous pouvez récupérer le répertoire d’origine depuis une copie vérifiée, y compris `keys/registry.json` si des clés ont été enregistrées. Vous pouvez aussi utiliser `restore` comme indiqué ci-dessous pour restaurer une sauvegarde complète dans un nouveau dossier. Cette opération ne lit pas le site endommagé. Laissez-le arrêté. Un dossier vide ne remplace pas le registre des clés. Lancez `validate` puis, après le redémarrage, `check --medical` avant toute reprise clinique.
 
 Attendez la fin des traitements et des tours fédérés. Arrêtez tous les services, y compris les services facultatifs, et laissez-les arrêtés pendant la copie. Une [sauvegarde physique de PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) exige un ensemble de fichiers cohérent. Choisissez un nouveau dossier privé hors du dépôt, de l’installation et des données externes. Docker utilise [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) avec une empreinte d’image fixe. Si nécessaire, téléchargez cette image avant la maintenance.
 

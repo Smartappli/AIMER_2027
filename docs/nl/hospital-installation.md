@@ -8,9 +8,11 @@ De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. S
 
 ## Starten met een pakket voor uw systeem
 
-Controleer in Windows vóór het uitpakken de GitHub-attestatie van het archief. Gebruik vervolgens [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) voordat u het installatieprogramma opent. Verwacht de status `Valid`, een tijdstempelcertificaat en de exacte uitgeversnaam die uw beheerder apart heeft meegedeeld.
+Controleer eerst de GitHub-attestatie van het Windows-zipbestand. Open [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) in een nieuwe, lege map en geef op verzoek het volledige pad naar datzelfde zipbestand op. Pak het uit en controleer de handtekening voordat u het installatieprogramma start. Controleer de status `Valid`, de aanwezigheid van een tijdstempelcertificaat en de exacte uitgeversnaam die uw beheerder apart heeft meegedeeld.
 
 ```powershell
+$archive = Read-Host 'Volledig pad naar het gecontroleerde zipbestand'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
 $sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
 $sig.Status
 $sig.SignerCertificate.Subject
@@ -19,7 +21,7 @@ $sig.TimeStamperCertificate.Subject
 
 Het nieuwe Windows-installatieprogramma controleert na de GitHub-verificatie de ingebouwde Authenticode-handtekening. Bij de overstap moet de uitgeversnaam overeenkomen met die van het actieve programma. Oudere, niet-ondertekende versies kunnen deze vergelijking niet uitvoeren. Controleer het eerste ondertekende pakket afzonderlijk vóór de migratie. Het offline GitHub-bewijs levert de Windows-vertrouwensketen niet. Voeg een test-CA nooit aan de vertrouwde Windows-certificaten toe.
 
-Heeft uw team een getest pakket aangeleverd? Pak het hele archief uit en open `aimer.exe` in Windows of voer `./aimer` uit in Linux of macOS. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
+Open `aimer.exe` in Windows zodra alle controles geslaagd zijn. Pak in Linux of macOS het volledige gecontroleerde archief uit en voer `./aimer` uit in de uitgepakte map `aimer`. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
 
 Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. De workflow **Native hospital installers** maakt ook testpakketten. De Git-tree in `version.json` identificeert de broncode. Het bijgevoegde SHA-256-bestand helpt overdrachtsfouten te vinden. Controleer de herkomst apart vóór ingebruikname.
 
@@ -124,7 +126,7 @@ Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéc
 
 Kies een afgeschermde, permanente map buiten de tijdelijke systeemmappen. Het installatieprogramma plaatst een klein bestand `.aimer-mount` in elke lokale map `keys`, `trust` en `data` die het beheert. Bewaar die bestanden ook vóór de eerste sleutelregistratie. Externe datasets blijven ongemoeid.
 
-Als een map verdwijnt, blijven `status` en `stop` beschikbaar. Opstarten, back-ups maken en herstellen vereisen een volledige installatie. Haal de oorspronkelijke map uit een gecontroleerde kopie, inclusief `keys/registry.json` als er sleutels zijn geregistreerd. Een lege map herstelt het register niet. Voer `validate` uit en na de herstart `check --medical` voordat u het klinische gebruik hervat.
+Gebruik `status` en `stop` als een beheerde map verdwijnt. U kunt de onvolledige installatie niet starten of er een nieuwe back-up van maken. U kunt de oorspronkelijke map terughalen uit een gecontroleerde kopie, inclusief `keys/registry.json` als er sleutels zijn geregistreerd. U kunt ook met `restore` een volledige back-up in een nieuwe map herstellen, zoals hieronder beschreven. Daarvoor is de beschadigde installatie niet nodig. Laat die uitgeschakeld. Een lege map vervangt het sleutelregister niet. Voer `validate` uit en na de herstart `check --medical` voordat u het klinische gebruik hervat.
 
 Wacht tot de taken en federatieve rondes klaar zijn. Stop alle diensten, ook de optionele, en laat ze tijdens de kopie uitgeschakeld. Een [bestandskopie van PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) vereist een consistente set bestanden. Kies een nieuwe privémap buiten de broncode, de installatie en de externe gegevens. Docker gebruikt [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) met een vaste imagehash. Download de image zo nodig vóór het onderhoud.
 

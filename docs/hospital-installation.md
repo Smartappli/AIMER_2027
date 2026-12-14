@@ -8,9 +8,11 @@ The browser assistant can access the operator’s home directory by default. To 
 
 ## Start from a native package
 
-On Windows, verify the GitHub archive attestation before extraction. Then use [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) before opening the launcher. Expect `Valid`, a timestamp certificate and the exact publisher subject supplied separately by your administrator.
+Verify the GitHub attestation for the Windows ZIP first. In a new, empty directory, open [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) and enter the full path of that same ZIP when prompted. Extract it and inspect the signature before running the launcher. Check for `Valid`, a timestamp certificate and the exact publisher subject supplied separately by your administrator.
 
 ```powershell
+$archive = Read-Host 'Full path to the verified ZIP'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
 $sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
 $sig.Status
 $sig.SignerCertificate.Subject
@@ -19,7 +21,7 @@ $sig.TimeStamperCertificate.Subject
 
 The updated Windows installer checks the embedded Authenticode signature after GitHub verification. Applying an update also requires the same publisher subject as the running installer. Older unsigned installers cannot provide this continuity check. Verify the first signed package independently before migration. An offline GitHub bundle does not supply the Windows trust chain. Never install a rehearsal CA in the Windows trust store.
 
-If your team supplies a tested package, extract the entire archive and open `aimer.exe` on Windows or run `./aimer` on Linux or macOS. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
+After these checks pass, open `aimer.exe` on Windows. On Linux or macOS, extract the complete verified archive and run `./aimer` from the extracted `aimer` directory. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
 
 Maintainers can run `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose` on the target platform. The **Native hospital installers** workflow also produces test packages. The Git tree in `version.json` identifies the sources. The adjacent SHA-256 file detects transfer errors. Verify provenance separately before deployment.
 
@@ -124,7 +126,7 @@ Stopping retains volumes. Back up PostgreSQL, versioned objects, private configu
 
 Keep the installation in a private, persistent directory outside the system’s temporary folders. The installer leaves a small `.aimer-mount` file in each local `keys`, `trust` and `data` directory it manages. Keep these files even before the first enrolment. External datasets are left untouched.
 
-If a directory disappears, `status` and `stop` remain available. Start, backup and recovery refuse an incomplete site. Recover the original directory from a verified copy, including `keys/registry.json` if keys have been enrolled. Creating an empty folder cannot recover a registry. Run `validate` and, after restart, `check --medical` before resuming clinical use.
+If a managed directory disappears, use `status` and `stop`. The incomplete site cannot start or produce a new backup. You can recover the original directory from a verified copy, including `keys/registry.json` if keys have been enrolled. Alternatively, use `restore` as shown below to recover a complete backup into a new directory. This does not require the damaged site. Keep it stopped. An empty folder cannot replace a key registry. Run `validate` and, after restart, `check --medical` before resuming clinical use.
 
 Wait for jobs and federated rounds to finish. Stop all services, including optional ones. Keep them stopped throughout the copy. A [file-level PostgreSQL backup](https://www.postgresql.org/docs/current/backup-file.html) requires a consistent cluster. Use a new private destination outside the checkout, site and external datasets. Docker needs the [Restic 0.20.0 image](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) pinned by digest. Pull it before the maintenance window if needed.
 

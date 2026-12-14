@@ -13,8 +13,9 @@ from cryptography.hazmat.primitives.serialization import Encoding
 
 CA_FILE = "AIMER_BUILD_CA_FILE"
 SECRET = "aimer_build_ca"
+# Consume the separator once. Only the body can span additional whitespace.
 CERTIFICATE = re.compile(
-    rb"-----BEGIN CERTIFICATE-----\s+[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----"
+    rb"-----BEGIN CERTIFICATE-----\s[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----"
 )
 
 
