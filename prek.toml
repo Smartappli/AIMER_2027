@@ -42,6 +42,14 @@ files = '^(docs/|tools/check_documentation\.py$|imaging/evidence/study-cards\.js
 pass_filenames = false
 
 [[repos.hooks]]
+id = "lab-guides"
+name = "HTML lab guides match the four translations"
+language = "system"
+entry = "uv run --locked python tools/lab_guides.py --check"
+files = '^(docs/|tools/lab_guides\.py$|pyproject\.toml$|uv\.lock$)'
+pass_filenames = false
+
+[[repos.hooks]]
 id = "audit-portal"
 name = "Published dependency advisories · portal"
 language = "system"

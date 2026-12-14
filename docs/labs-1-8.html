@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- Generated from drift-lab.md by tools/lab_guides.py -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Imaging labs 1–8 · AIMER2027</title>
+    <link rel="stylesheet" href="visite.css">
+    <link rel="stylesheet" href="lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Languages">
+        <a lang="fr" hreflang="fr" href="fr/labs-1-8.html">Français</a>
+        <a lang="en" hreflang="en" href="labs-1-8.html" aria-current="page">English</a>
+        <a lang="nl" hreflang="nl" href="nl/labs-1-8.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="de/labs-1-8.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+<h1>Imaging labs 1–8</h1>
+<p class="guide-note">You can read the instructions and open the solutions without JavaScript. The interactive controls and notebook require JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Contents">
+<ol start="1">
+<li><a href="#lab-1">Which camera needs a review?</a></li>
+<li><a href="#lab-2">Restore the contrast</a></li>
+<li><a href="#lab-3">Can the count be right when the boxes are wrong?</a></li>
+<li><a href="#lab-4">Trace the camera identifiers</a></li>
+<li><a href="#lab-5">Set the false alarm rate</a></li>
+<li><a href="#lab-6">Give each person equal weight</a></li>
+<li><a href="#lab-7">Shift a crack and a patch of sky</a></li>
+<li><a href="#lab-8">Spot a disguised copy</a></li>
+</ol>
+</nav>
+<p><a href="drift-lab.html#en/swap">Open the 16 labs</a> or open <code>docs/drift-lab.html</code> in your local copy of the project to work offline. Enable JavaScript, try a setting and select <strong>Check</strong>. Switching languages keeps your work. Download a Markdown notebook of your completed labs before reloading the page, which clears your answers.</p>
+<p>You can start with any lab. <a href="drift-lab.html#en/planes">Compare three planes of a microscopy image</a> or explore the <a href="labs-9-16.html">guide to labs 9–16</a>. Both sets share one notebook.</p>
+<p>The browser uses results calculated in advance. You can also run the commands below from <code>imaging/</code> with <code>uv</code>. The first run may download dependencies. <code>drift_demo</code> compares synthetic images and masks. <code>practicals</code> uses <a href="practical-data/SOURCES.txt">public examples and annotations</a> for labs 3, 7 and 8. The detections, shifts and duplicate copies are simulated. No patient data, trained model or hospital account is needed.</p>
+<p>Read each arrow from the reference period to the current period. <code>S/*</code> covers the whole site. <code>S/A</code> and <code>S/B</code> are individual cameras. Dice measures mask overlap, with 1 for perfect agreement and 0 for no overlap on a positive image.</p>
+<section class="lab" id="lab-1">
+<h2>1. Which camera needs a review?</h2>
+<p>The site’s Dice stays at 0.5. Compare the site with cameras A and B. Select the camera that loses a full Dice point and set the allowed drop so that only this camera triggers a review.</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Intensity</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S/*</td>
+<td>50 → 50</td>
+<td>0.5 → 0.5</td>
+</tr>
+<tr>
+<td>S/A</td>
+<td>30 → 70</td>
+<td>1 → 0</td>
+</tr>
+<tr>
+<td>S/B</td>
+<td>70 → 30</td>
+<td>0 → 1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Set the limit to 1. Does reaching the limit trigger a review?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Choose A and allow a drop strictly below 1. A falls from 1 to 0 while B rises from 0 to 1. The two changes cancel out in the site average. A limit of 1 allows the full drop.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-2">
+<h2>2. Restore the contrast</h2>
+<p><a href="drift-lab.html#en/contrast">Adjust the intensity of each half</a>. Aim for a mean of 60 and a contrast of 50. Watch what happens to the mean when you move the two values equally far in opposite directions.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Try 50 and 70. Compare the image with the reference.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Set the darker half to 10 and the brighter half to 110. Both are 50 units from the mean. With 50 and 70 the mean stays at 60 and the contrast falls to 10.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-3">
+<h2>3. Can the count be right when the boxes are wrong?</h2>
+<p><a href="drift-lab.html#en/false-alarm">Inspect the BBBC039 microscopy image</a>. A simulated detector draws boxes around nuclei. Try confidence cutoffs of 0.4, 0.6 and 0.8 and use the checkbox to exclude a confirmed artifact. Find all 12 annotated nuclei with no extra boxes.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>At 0.6, leave the artifact in. Compare the solid boxes with the dashed annotations, especially the pair at the lower left.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Use 0.4 and exclude the artifact. The last nucleus scores 0.45 and the false detection scores 0.65. At 0.6 one miss and one extra box still give a count of 12. The synthetic <code>drift_demo</code> example measures a different error. Its <code>false_alarm</code> rises from 0 to 1 when a mark appears on a negative image.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-4">
+<h2>4. Trace the camera identifiers</h2>
+<p><a href="drift-lab.html#en/replacement">Assign each identifier to a period</a> using the two rows in the report. Keep the histories separate.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Read just the site row. Can it tell you which identifier disappeared?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Assign <code>S/old</code> to the reference period and <code>S/new</code> to the current one. The site has a score in both periods. Check the inventory and aliases before concluding that anyone replaced a camera.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-5">
+<h2>5. Set the false alarm rate</h2>
+<p><a href="drift-lab.html#en/missing">Set the number of negative images</a> with and without a false alarm. Aim for four negatives in total and a false alarm rate of 25%.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Set both counts to zero. Then add one negative image without an alarm.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo missing
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Use three negatives without an alarm and one with an alarm. The rate is 1/4. Without negatives the rate is undefined (<code>null</code>). One clean negative gives 0%. The synthetic report shows these two states in reverse order.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-6">
+<h2>6. Give each person equal weight</h2>
+<p><a href="drift-lab.html#en/weights">Assign the three images to P1 or P2</a>. Assign two to P1 and one to P2. Aim for a mean of 50 across people.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Move the image at 30 to P2. Which average stays unchanged?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo weights
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Assign 10 and 30 to P1 and 80 to P2. The two personal means are 20 and 80, so their average is 50. The average across images stays at 40 however you group them.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-7">
+<h2>7. Shift a crack and a patch of sky</h2>
+<p><a href="drift-lab.html#en/disjoint">Slide both predicted masks to the right</a> over the NCCD-PF cracks and the SkyFinder sky. Find the smallest whole-pixel shift that takes Dice below 0.5 for the cracks while keeping it above 0.95 for the sky. The shift fills the empty columns on the left with zeros and clips the right edge.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Compare shifts of one and two pixels. Which region loses more of its overlap?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Two pixels give about 0.365 for the thin cracks and 0.996 for the broad area of sky. At one pixel the cracks still score 0.682. In the synthetic example a mask covering the wrong half misses the entire target, so <code>no_overlap</code> reaches 1.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-8">
+<h2>8. Spot a disguised copy</h2>
+<p><a href="drift-lab.html#en/stable">Compare four versions of a handwritten 3</a> with the training image from UCI. First select the copy flagged only by the orientation check. Then choose the held-out digit that passes all three checks.</p>
+<blockquote>
+<p><strong>Optional experiment</strong></p>
+<p>Compare the exact copy <code>A.png</code> with <code>B.bmp</code>, saved in another format. Watch the file and pixel checks.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
+</code></pre>
+<details>
+<summary>Show the solution</summary>
+<p>Choose the mirror image <code>C.png</code> first, then <code>D.png</code>, the handwritten 3 from the test set. Re-encoding changes the file while preserving the pixels. Mirroring changes their positions. The synthetic example shows why position matters even when intensity, contrast and Dice stay constant.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="notes">
+<h2>Try setting the review limit yourself</h2>
+<p>Run these two commands separately. A loses one full Dice point. The first command accepts equality and exits with code <code>0</code>. The second prints its report, then exits with code <code>3</code> for review. Look at <code>review.outside_limits</code> on <code>S/A</code>. The limits are teaching examples.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 1
+</code></pre>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 0
+</code></pre>
+<p>See <a href="https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py">how the demo generates synthetic images</a>. In a local copy of the project, open <code>imaging/benchmarks/drift_demo.py</code>.</p>
+<p>If you change a synthetic scenario, rebuild <code>docs/drift-data.js</code> from <code>imaging/</code> with <code>uv run --locked --only-group demo python -m benchmarks.drift_lab</code>. The test in <code>test_drift_demo.py</code> compares the regenerated data with the file the browser reads. To regenerate the practical examples from the bundled public files, run <code>uv run --locked --only-group demo python -m benchmarks.practicals rebuild</code>.</p>
+<p><a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/first-visit.md">Try the portal challenges</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/knowledge.md">Use your own local manifests</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/README.md">Back to the guides</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+    <a href="labs-9-16.html">Hands-on labs 9–16</a>
+</footer>
+</body>
+</html>

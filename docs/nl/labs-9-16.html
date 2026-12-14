@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Generated from more-labs.md by tools/lab_guides.py -->
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Practica 9–16 over beeldanalyse · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Naar de handleiding</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Talen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-9-16.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-9-16.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-9-16.html" aria-current="page">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-9-16.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+<h1>Practica 9–16 over beeldanalyse</h1>
+<p class="guide-note">U kunt de opdrachten lezen en de uitwerkingen openen zonder JavaScript. Voor de interactieve instellingen en het werkboek hebt u JavaScript nodig.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhoud">
+<ol start="9">
+<li><a href="#lab-9">Welk vlak bevat de meeste heldere pixels?</a></li>
+<li><a href="#lab-10">Hoeveel overlap hebben de tegels nodig?</a></li>
+<li><a href="#lab-11">Hoe ver mag het kader verschuiven?</a></li>
+<li><a href="#lab-12">Over welke tegel verschillen de beoordelingen?</a></li>
+<li><a href="#lab-13">Zijn alle zeven klassen vertegenwoordigd?</a></li>
+<li><a href="#lab-14">Hoe zwaar telt elk eiland mee?</a></li>
+<li><a href="#lab-15">Wanneer leiden twee meldingen tot quarantaine?</a></li>
+<li><a href="#lab-16">Welke zoektermen zijn toegestaan?</a></li>
+</ol>
+</nav>
+<p>U kunt met elk practicum beginnen of teruggaan naar <a href="labs-1-8.html">practica 1–8</a>. Open voor offline gebruik <code>docs/drift-lab.html</code> in uw lokale kopie van het project en schakel JavaScript in. Wijzig een instelling en bekijk het resultaat. U kunt de oplossing op elk moment uitklappen. Een practicum telt pas mee als u met de juiste instellingen op <strong>Controleren</strong> klikt. Download het werkboek met alle voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt.</p>
+<p>De browser toont vooraf berekende resultaten. Wilt u de waarden zelf berekenen, voer dan de opdracht bij het practicum uit in de map <code>imaging/</code>. Bij het eerste gebruik kan <code>uv</code> pakketten downloaden. De voorbeeldgegevens staan al in het project.</p>
+<section class="lab" id="lab-9">
+<h2>9. Welk vlak bevat de meeste heldere pixels?</h2>
+<p><a href="../drift-lab.html#nl/planes">Vergelijk de vlakken 0, 1 en 2</a> van de microscopieopname <code>cells3d</code>. Ze komen overeen met de dieptes 22, 34 en 46 in de oorspronkelijke reeks. De drie vlakken hebben dezelfde grijswaardeschaal. Kies het vlak met de meeste pixels die op die schaal een waarde van minstens 128 hebben.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals planes
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies <strong>vlak 1</strong>. Op diepte 34 halen 21.734 pixels de drempel. Bekijk ook vlak 2 met 8.547 heldere pixels en vlak 0 met 7.057. Aan een paar felle punten kunt u moeilijk zien hoe groot het heldere gebied is.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-10">
+<h2>10. Hoeveel overlap hebben de tegels nodig?</h2>
+<p><a href="../drift-lab.html#nl/tiles">Pas het tegelraster aan op de Hubble-opname van sterrenstelsel IC 1776</a>. Een volledige tegel is 704 × 704 pixels groot. Kies uit 0, 48, 96, 144 en 192 pixels de kleinste overlap waarbij de gemarkeerde rechthoek helemaal binnen één tegel valt. Let op de linkerrand van de rechthoek bij kolom 608.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals tiles
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies <strong>96 pixels</strong>. De tweede tegel begint bij 704 − 96 = 608. Zo vallen alle kolommen van 608 tot en met 831 en alle rijen van 272 tot en met 511 binnen die tegel. Probeer 48 pixels overlap. Dan begint de tweede tegel pas bij kolom 656 en mist de eerste tegel de rechterkant van de rechthoek.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-11">
+<h2>11. Hoe ver mag het kader verschuiven?</h2>
+<p><a href="../drift-lab.html#nl/boxes">Schuif het gesimuleerde kader rond het koffiekopje naar rechts</a>. Het met de hand getekende referentiekader blijft staan. Zoek de grootste verschuiving waarbij de IoU minstens 0,50 en kleiner dan 0,75 is. De IoU is de oppervlakte van de overlap gedeeld door de totale oppervlakte die de kaders samen beslaan.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals boxes
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Schuif het kader <strong>80 pixels</strong> op. Beide kaders zijn 240 pixels breed en even hoog. De overlap is 160 pixels breed en de totale breedte is 320 pixels. De IoU van 160 / 320 = 0,50 haalt precies de laagste drempel. Probeer 90 pixels. Het aantal blijft één kopje, maar het kader haalt nu geen van beide drempels.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-12">
+<h2>12. Over welke tegel verschillen de beoordelingen?</h2>
+<p><a href="../drift-lab.html#nl/agreement">Vergelijk twee regels voor het silhouet van een paard</a>. Het raster heeft vier rijen en vier kolommen. Volgens regel A is een tegel positief als minstens 20% van de pixels zwart is. Kies voor B een drempel waarbij de regels op precies één tegel een ander resultaat geven. Tel vanaf linksboven per rij van links naar rechts.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals agreement
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Stel <strong>B in op 30%</strong>. In tegel 10 op de derde rij is ongeveer 28,7% van de pixels zwart. A beoordeelt die tegel als positief en B als negatief. De regels komen bij 15 van de 16 tegels overeen. Cohens kappa is ongeveer 0,871. Zet B op 20%. De twee gelijke regels leveren nu overal dezelfde uitkomst op. Hoe juist die uitkomst is, blijft onbekend.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-13">
+<h2>13. Zijn alle zeven klassen vertegenwoordigd?</h2>
+<p><a href="../drift-lab.html#nl/coverage">Vul de labels bij de kleurvlakken aan</a>. Elk vlak toont de gemiddelde kleur van een gebied van 3 × 3 pixels uit de UCI-dataset <em>Image Segmentation</em>. Zorg dat elk beeld een label heeft en dat alle zeven klassen minstens één keer voorkomen. Houd beide aantallen in de gaten.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals coverage
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Herstel het label <strong><code>window</code></strong> en voeg het voorbeeld met het label <strong><code>grass</code></strong> toe. Laat daarna alleen het beeld met gras weer weg. De uitvoer van de opdracht toont nog steeds de status <code>ready</code> omdat alle zes aanwezige beelden een label hebben. In de lijst met klassen ziet u waarom het practicum nog niet voltooid is.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-14">
+<h2>14. Hoe zwaar telt elk eiland mee?</h2>
+<p><a href="../drift-lab.html#nl/federated">Laat één van de drie gesimuleerde locaties weg</a>. De aantallen komen uit <em>Palmer Penguins</em>. Op Biscoe zijn 168 pinguïns geregistreerd, op Dream 124 en op Torgersen 52. Eerst telt elke waarneming even zwaar mee. Geef elk van de twee overgebleven locaties 50% van het totale gewicht.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals federated
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Laat <strong>Biscoe</strong> weg en <strong>schakel de bovengrens in</strong>. Het gewicht van een locatie is hoogstens gelijk aan het totale aantal waarnemingen op de andere actieve locaties. Dream en Torgersen krijgen elk 52 van de 104 gewichtseenheden. Probeer het ook zonder Torgersen. Dan krijgen Biscoe en Dream elk een gewicht van 124. De oorspronkelijke aantallen waarnemingen blijven gelijk.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-15">
+<h2>15. Wanneer leiden twee meldingen tot quarantaine?</h2>
+<p><a href="../drift-lab.html#nl/quorum">Stel de tolerantie en het quorum in</a>. Drie meetstations in Peking maten in hetzelfde uur 3, 6 en 9 µg/m³ fijnstof. De gesimuleerde voorspelling is overal 4 µg/m³. Een station geeft alleen een melding als de absolute fout groter is dan de tolerantie. Zoek het hoogste gehele getal van 0 tot en met 5 waarbij precies twee stations een melding geven. Kies een quorum van twee of drie zodat die twee meldingen tot quarantaine leiden.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals quorum
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies <strong>tolerantie 1 en quorum 2</strong>. In Changping is de fout precies 1. Alleen Gucheng en Dongsi overschrijden de tolerantie met fouten van 2 en 5. Verhoog de tolerantie naar 2. Nu geeft alleen Dongsi nog een melding. Deze drempels gelden uitsluitend voor de gesimuleerde stemming.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-16">
+<h2>16. Welke zoektermen zijn toegestaan?</h2>
+<p><a href="../drift-lab.html#nl/topic">Maak een zoekopdracht bij het microscopiebeeld van David Root</a>. Kies drie Engelse termen voor het segmenteren van celkernen. Vergelijk uw lokale selectie met de toegestane openbare zoekopdracht. De controle gebeurt offline. Het beeld en de zoektermen blijven op uw computer.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals topic
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Selecteer <strong><code>microscopy nuclei segmentation</code></strong> en vink <strong><code>ALPHA_17</code></strong> uit. Vink de fictieve interne code daarna weer aan. De functie <code>guardrails.public_topic</code> controleert elk woord aan de hand van de openbare woordenlijst. Eén onbekend woord blokkeert de hele zoekopdracht.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="notes">
+<h2>Bronnen en bewerkingen</h2>
+<p><a href="../practical-data/views/SOURCES.txt">9–10 · Microscopie en Hubble-opname</a> · <a href="../practical-data/review/SOURCES.txt">11–12 · Koffiekopje en paardensilhouet</a> · <a href="../practical-data/partitions/SOURCES.txt">13–14 · Beeldgebieden en pinguïns</a> · <a href="../practical-data/decisions/SOURCES.txt">15–16 · Meetstations en celkernen</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+    <a href="labs-1-8.html">Practica 1–8 over beeldanalyse</a>
+</footer>
+</body>
+</html>

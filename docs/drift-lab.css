@@ -1,9 +1,14 @@
 [hidden] { display: none !important; }
 .masthead, main, noscript { width: min(91%, 72rem); margin-inline: auto; }
 noscript { display: block; }
+/* Keep the selected guide menu at the top even when Back resets the scroll offset. */
+noscript:has(:target) section:not(:target, :has(:target)),
+noscript:not(:has(:target)) section:not([lang="en"]),
+noscript [data-labs] a:not(:target) { display: none; }
 noscript section { margin-block: 1.5rem; padding: 1rem; border-inline-start: .25rem solid var(--line); }
-noscript section:target { background: white; border-color: var(--forest); }
+noscript section:target, noscript section:has(:target) { background: white; border-color: var(--forest); }
 noscript a { display: inline-block; padding-block: .25rem; }
+noscript a:target { font-weight: 650; margin-bottom: .75rem; overflow-wrap: anywhere; }
 main { display: block; padding-block: 2rem; }
 button {
     border: 1px solid #879d94;

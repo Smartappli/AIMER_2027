@@ -59,6 +59,10 @@ class DriftLabBrowserTests(TestCase):
         expect(page.locator("#cases a[aria-current=step]")).to_have_attribute("href", fragment)
         expect(page.locator("#question")).not_to_be_empty()
         expect(page.locator("#command")).to_contain_text(COMMANDS[name])
+        number = list(COMMANDS).index(name) + 1
+        book = "labs-1-8.html" if number <= 8 else "labs-9-16.html"
+        folder = "" if language == "en" else f"{language}/"
+        expect(page.locator("#guide")).to_have_attribute("href", f"{folder}{book}#lab-{number}")
 
     def reveal_solution(self, solved):
         page = self.page
@@ -146,28 +150,97 @@ class DriftLabBrowserTests(TestCase):
         page.locator("#check").click()
         expect(page.locator("#feedback.success")).not_to_be_empty()
 
-    def test_guides_and_solutions_without_javascript(self):
+    def check_static_guide(self, page, language, source):
+        expect(page.locator("html")).to_have_attribute("lang", language)
+        expect(page.locator("script")).to_have_count(0)
+        online_docs = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/"
+        expect(page.locator(f'a[href*=".md"]:not([href^="{online_docs}"])')).to_have_count(0)
+        markdown = source.read_text(encoding="utf-8").splitlines()
+        title = next(line[3:] for line in markdown if line.startswith("## "))
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        start = 1 if source.name == "drift-lab.md" else 9
+        self.assertEqual(
+            page.locator("section.lab").evaluate_all("labs => labs.map(lab => lab.id)"),
+            [f"lab-{number}" for number in range(start, start + 8)],
+        )
+        if source.name == "drift-lab.md":
+            url = "https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py"
+            page.locator(f'a[href="{url}"]').click(trial=True)
+            command = "benchmarks.drift_demo swap"
+        else:
+            command = "benchmarks.practicals planes"
+        expect(page.locator("pre code").first).to_contain_text(command)
+        solutions = page.locator("details")
+        expect(solutions).to_have_count(8)
+        for solution in solutions.all():
+            summary = solution.locator("summary")
+            answer = solution.locator("p").first
+            expect(summary).not_to_be_empty()
+            expect(answer).to_be_hidden()
+            summary.press("Enter")
+            expect(answer).to_be_visible()
+            expect(answer).not_to_be_empty()
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def static_page(self):
         page = self.page.context.browser.new_page(
             java_script_enabled=False, offline=True, viewport={"width": 320, "height": 720}
         )
         self.addCleanup(page.close)
         page.on("request", self.check_request)
-        page.goto(LAB)
+        return page
+
+    def test_guides_and_solutions_without_javascript(self):
+        page = self.static_page()
+        section = page.locator("noscript section:target")
+        links = section.locator(":scope > a")
+        guides = (("labs-1-8.html", "drift-lab.md"), ("labs-9-16.html", "more-labs.md"))
         for language in ("fr", "en", "nl", "de"):
             with self.subTest(language=language):
+                page.goto(LAB)
                 page.locator(f'#languages a[lang="{language}"]').press("Enter")
-                section = page.locator("noscript section:target")
                 expect(section).to_have_attribute("lang", language)
                 expect(section).to_be_in_viewport()
                 expect(section.locator("h2")).not_to_be_empty()
-                links = section.locator("a")
                 expect(links).to_have_count(2)
-                for index, name in enumerate(("drift-lab.md", "more-labs.md")):
+                for index, (name, source) in enumerate(guides):
                     path = name if language == "en" else f"{language}/{name}"
                     expect(links.nth(index)).to_have_attribute("href", path)
-                    guide = (DOCS / path).read_text(encoding="utf-8")
-                    self.assertEqual(guide.count("<details>"), 8)
-                self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+                    links.first.focus()
+                    if index:
+                        page.keyboard.press("Tab")
+                    expect(links.nth(index)).to_be_focused()
+                    page.keyboard.press("Enter")
+                    expect(page).to_have_url((DOCS / path).as_uri())
+                    self.check_static_guide(page, language, (DOCS / path).with_name(source))
+                    page.go_back()
+                    expect(page).to_have_url(f"{LAB}#{language}/swap")
+                    # Mobile browsers can reset the scroll position on history navigation.
+                    page.evaluate("window.scrollTo(0, 0)")
+                    expect(section).to_have_attribute("lang", language)
+                    expect(section).to_be_in_viewport(ratio=1)
+                    self.assertLess(section.bounding_box()["y"], page.viewport_size["height"] / 2)
+                    self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+
+    def test_direct_lab_links_without_javascript(self):
+        page = self.static_page()
+        for language in ("fr", "en", "nl", "de"):
+            folder = "" if language == "en" else f"{language}/"
+            for number, name in enumerate(COMMANDS, 1):
+                if name == "swap":  # The default menu is covered with both guides above.
+                    continue
+                with self.subTest(language=language, name=name):
+                    page.goto(f"{LAB}#{language}/{name}")
+                    current = page.locator("noscript section:visible")
+                    expect(current).to_have_attribute("lang", language)
+                    link = current.locator("a:target")
+                    book = "labs-1-8.html" if number <= 8 else "labs-9-16.html"
+                    expect(link).to_have_attribute("href", f"{folder}{book}#lab-{number}")
+                    link.press("Enter")
+                    expect(page.locator("section.lab:target")).to_have_id(f"lab-{number}")
+                    page.go_back()
+                    page.evaluate("window.scrollTo(0, 0)")
+                    expect(link).to_be_in_viewport()
 
     def test_play_all_cases_from_each_landing_page(self):
         page = self.page
@@ -277,9 +350,6 @@ class DriftLabBrowserTests(TestCase):
             with self.subTest(name=name):
                 page.goto(f"{LAB}#en/{name}")
                 self.wait_for_exercise("en", name)
-                expect(page.locator("#guide")).to_have_attribute(
-                    "href", "https://github.com/Smartappli/AIMER_2027/blob/main/docs/more-labs.md"
-                )
                 page.locator("#check").click()
                 expect(page.locator("#feedback.retry")).not_to_be_empty()
                 if name == "topic":

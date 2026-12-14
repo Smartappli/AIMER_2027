@@ -6,7 +6,7 @@
 
 [Probeer 16 praktijkoefeningen in uw browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap). Herkent u een gespiegeld handgeschreven cijfer in de testset? Hoeveel moeten de beeldtegels minimaal overlappen om het heldere centrum van een sterrenstelsel in één tegel te houden?
 
-Begin met de oefening van uw keuze en download één Markdown-bestand met alle geslaagde oefeningen. Met JavaScript ingeschakeld werkt u ook offline, zonder installatie. [Handleiding voor oefeningen 1–8](drift-lab.md) · [Handleiding voor oefeningen 9–16](more-labs.md)
+Begin met de oefening van uw keuze en download één Markdown-bestand met alle geslaagde oefeningen. Open `docs/drift-lab.html` om offline te werken. Zonder JavaScript kunt u een handleiding kiezen en de uitwerkingen per oefening bekijken. [Handleiding voor oefeningen 1–8](drift-lab.md) · [Handleiding voor oefeningen 9–16](more-labs.md)
 
 ## Met beelden en modellen werken
 

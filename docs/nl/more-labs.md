@@ -126,6 +126,6 @@ Selecteer **`microscopy nuclei segmentation`** en vink **`ALPHA_17`** uit. Vink 
 
 </details>
 
-**Bronnen en bewerkingen**
+## Bronnen en bewerkingen
 
 [9–10 · Microscopie en Hubble-opname](../practical-data/views/SOURCES.txt) · [11–12 · Koffiekopje en paardensilhouet](../practical-data/review/SOURCES.txt) · [13–14 · Beeldgebieden en pinguïns](../practical-data/partitions/SOURCES.txt) · [15–16 · Meetstations en celkernen](../practical-data/decisions/SOURCES.txt)

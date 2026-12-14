@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Generated from more-labs.md by tools/lab_guides.py -->
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Übungen 9–16 zur Bildanalyse · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Zur Anleitung</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Sprachen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-9-16.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-9-16.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-9-16.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-9-16.html" aria-current="page">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+<h1>Übungen 9–16 zur Bildanalyse</h1>
+<p class="guide-note">Sie können die Aufgaben lesen und die Lösungen ohne JavaScript aufklappen. Die interaktiven Einstellungen und das Protokoll erfordern JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhalt">
+<ol start="9">
+<li><a href="#lab-9">Welche Ebene enthält die meisten hellen Pixel?</a></li>
+<li><a href="#lab-10">Wie viel Überlappung braucht eine Kachel?</a></li>
+<li><a href="#lab-11">Wie weit darf der Rahmen verrutschen?</a></li>
+<li><a href="#lab-12">Wo unterscheiden sich die Bewertungen?</a></li>
+<li><a href="#lab-13">Sind alle sieben Klassen vertreten?</a></li>
+<li><a href="#lab-14">Wie viel Gewicht hat jede Insel?</a></li>
+<li><a href="#lab-15">Wann lösen zwei Meldungen die Quarantäne aus?</a></li>
+<li><a href="#lab-16">Welche Suchbegriffe sind öffentlich zulässig?</a></li>
+</ol>
+</nav>
+<p>Sie können mit jeder Aufgabe beginnen oder zu den <a href="labs-1-8.html">Übungen 1–8</a> zurückkehren. Öffnen Sie für die Offline-Nutzung <code>docs/drift-lab.html</code> in Ihrer lokalen Projektkopie mit aktiviertem JavaScript. Ändern Sie eine Einstellung und beobachten Sie die Ergebnisse. Sie können die Lösung jederzeit aufklappen. Eine Aufgabe zählt erst als abgeschlossen, wenn Sie die richtigen Einstellungen mit <strong>Prüfen</strong> bestätigt haben. Laden Sie das gemeinsame Protokoll vor dem Neuladen der Seite als Markdown-Datei herunter.</p>
+<p>Der Browser zeigt vorberechnete Ergebnisse. Um die Werte selbst zu berechnen, führen Sie den jeweiligen Befehl im Verzeichnis <code>imaging/</code> aus. Beim ersten Start lädt <code>uv</code> gegebenenfalls Pakete herunter. Die Beispieldaten liegen im Projekt.</p>
+<section class="lab" id="lab-9">
+<h2>9. Welche Ebene enthält die meisten hellen Pixel?</h2>
+<p><a href="../drift-lab.html#de/planes">Vergleichen Sie die Ebenen 0, 1 und 2</a> aus der mikroskopischen Bildserie <code>cells3d</code>. Sie entsprechen den ursprünglichen Tiefen 22, 34 und 46. Für alle drei gilt dieselbe Grauwertskala. Wählen Sie die Ebene mit den meisten Pixeln, deren angezeigter Wert mindestens 128 beträgt.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals planes
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie <strong>Ebene 1</strong>. In Tiefe 34 erreichen 21.734 Pixel die Schwelle. Wechseln Sie zur Ebene 2 mit 8.547 hellen Pixeln und dann zur Ebene 0 mit 7.057. Einzelne leuchtende Punkte verraten wenig über die Größe der hellen Fläche.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-10">
+<h2>10. Wie viel Überlappung braucht eine Kachel?</h2>
+<p><a href="../drift-lab.html#de/tiles">Verändern Sie das Kachelraster auf der Hubble-Aufnahme der Galaxie IC 1776</a>. Die Kacheln messen vor dem Zuschnitt am Bildrand 704 × 704 Pixel. Wählen Sie unter 0, 48, 96, 144 und 192 Pixeln die kleinste Überlappung, bei der eine Kachel das ganze markierte Rechteck enthält. Achten Sie auf dessen linke Kante bei Spalte 608.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals tiles
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie <strong>96 Pixel</strong>. Die zweite Kachel beginnt bei 704 − 96 = 608. Damit erfasst sie alle Spalten von 608 bis 831 und alle Zeilen von 272 bis 511. Versuchen Sie es mit 48 Pixeln. Dann beginnt die zweite Kachel erst bei Spalte 656 und der ersten fehlt der rechte Teil des Rechtecks.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-11">
+<h2>11. Wie weit darf der Rahmen verrutschen?</h2>
+<p><a href="../drift-lab.html#de/boxes">Verschieben Sie den simulierten Rahmen um die Kaffeetasse nach rechts</a>. Der von Hand eingezeichnete Referenzrahmen bleibt stehen. Gesucht ist die größte Verschiebung, die bei einer IoU-Schwelle von 0,50 noch als Treffer zählt und bei 0,75 durchfällt. Die IoU ist der Anteil der gemeinsamen Fläche an der insgesamt abgedeckten Fläche.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals boxes
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Stellen Sie <strong>80 Pixel</strong> ein. Beide Rahmen sind 240 Pixel breit und gleich hoch. Bei dieser Verschiebung überlappen sie sich auf 160 von insgesamt 320 Pixeln Breite. Der Wert 160 / 320 = 0,50 genügt für die erste Schwelle. Probieren Sie 90 Pixel aus. Die Anzahl bleibt bei einer Tasse, doch nun verfehlt der Rahmen beide Schwellen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-12">
+<h2>12. Wo unterscheiden sich die Bewertungen?</h2>
+<p><a href="../drift-lab.html#de/agreement">Vergleichen Sie zwei Regeln für die Pferdesilhouette</a>. Das Raster hat vier Zeilen und vier Spalten. Regel A bewertet eine Kachel ab 20 % schwarzen Pixeln als positiv. Stellen Sie die Schwelle für B so ein, dass die beiden Regeln bei genau einer Kachel voneinander abweichen. Zählen Sie zeilenweise von links oben.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals agreement
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Stellen Sie <strong>B auf 30 %</strong>. Kachel 10 in der dritten Zeile enthält rund 28,7 % schwarze Pixel. A bewertet sie als positiv und B als negativ. Bei 15 von 16 Kacheln stimmen beide überein. Cohens Kappa beträgt rund 0,871. Setzen Sie B auf 20 %. Identische Regeln ergeben vollständige Übereinstimmung. Ob die Regeln sachlich richtig sind, bleibt offen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-13">
+<h2>13. Sind alle sieben Klassen vertreten?</h2>
+<p><a href="../drift-lab.html#de/coverage">Vervollständigen Sie die Beschriftung der Farbfelder</a>. Jedes Feld zeigt die mittlere Farbe eines 3 × 3 Pixel großen Ausschnitts aus dem UCI-Datensatz <em>Image Segmentation</em>. Am Ende soll jedes Bild ein Label haben und jede der sieben Klassen mindestens einmal vorkommen. Beobachten Sie beide Zähler getrennt.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals coverage
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Stellen Sie das Label <strong><code>window</code></strong> wieder her und fügen Sie das bereits beschriftete Beispiel <strong><code>grass</code></strong> hinzu. Entfernen Sie anschließend nur das Bild mit Gras. In der Befehlsausgabe lautet der Status weiterhin <code>ready</code>, weil alle sechs vorhandenen Bilder ein Label haben. Die Klassenliste zeigt, warum die Aufgabe damit noch nicht gelöst ist.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-14">
+<h2>14. Wie viel Gewicht hat jede Insel?</h2>
+<p><a href="../drift-lab.html#de/federated">Lassen Sie einen der drei simulierten Standorte weg</a>. Die Zahlen stammen aus dem Datensatz <em>Palmer Penguins</em>. Auf Biscoe wurden 168 Pinguine erfasst, auf Dream 124 und auf Torgersen 52. Zunächst zählt jede Beobachtung gleich viel. Sorgen Sie dafür, dass jeder verbleibende Standort 50 % des Gesamtgewichts erhält.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals federated
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Lassen Sie <strong>Biscoe</strong> weg und <strong>aktivieren Sie die Obergrenze</strong>. Das Gewicht eines Standorts ist höchstens so groß wie die Summe der Beobachtungen aller anderen aktiven Standorte. Dream und Torgersen erhalten je 52 von 104 Gewichtseinheiten. Probieren Sie es ohne Torgersen. Jetzt erhalten Biscoe und Dream je 124. Die ursprünglichen Beobachtungszahlen bleiben erhalten.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-15">
+<h2>15. Wann lösen zwei Meldungen die Quarantäne aus?</h2>
+<p><a href="../drift-lab.html#de/quorum">Stellen Sie Toleranz und Quorum ein</a>. Für dieselbe Stunde in Peking liegen Feinstaubmesswerte von 3, 6 und 9 µg/m³ vor. Die simulierte Vorhersage beträgt überall 4 µg/m³. Eine Station meldet nur absolute Fehler oberhalb der Toleranz. Wählen Sie die größte ganze Zahl von 0 bis 5, bei der genau zwei Stationen eine Abweichung melden. Sollen zwei oder drei Meldungen erforderlich sein, damit die Quarantäne greift?</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals quorum
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie <strong>Toleranz 1 und Quorum 2</strong>. In Changping beträgt der Fehler genau 1. Nur Gucheng und Dongsi melden eine Abweichung, weil ihre Fehler von 2 und 5 über der Toleranz liegen. Erhöhen Sie die Toleranz auf 2. Jetzt meldet nur noch Dongsi eine Abweichung. Diese Schwellen dienen ausschließlich der simulierten Abstimmung.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-16">
+<h2>16. Welche Suchbegriffe sind öffentlich zulässig?</h2>
+<p><a href="../drift-lab.html#de/topic">Stellen Sie eine Suchanfrage zum Mikroskopbild von David Root zusammen</a>. Wählen Sie drei englische Begriffe für die Segmentierung von Zellkernen. Vergleichen Sie Ihre lokale Auswahl mit der zulässigen öffentlichen Anfrage. Die Prüfung läuft offline. Bild und Suchbegriffe bleiben auf Ihrem Rechner.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals topic
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie <strong><code>microscopy nuclei segmentation</code></strong> und entfernen Sie das Häkchen bei <strong><code>ALPHA_17</code></strong>. Aktivieren Sie den erfundenen internen Code anschließend erneut. Die Funktion <code>guardrails.public_topic</code> prüft alle Wörter gegen die öffentliche Wortliste. Ein einziges unbekanntes Wort blockiert die gesamte Anfrage.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="notes">
+<h2>Quellen und Aufbereitung</h2>
+<p><a href="../practical-data/views/SOURCES.txt">9–10 · Mikroskopie und Hubble-Aufnahme</a> · <a href="../practical-data/review/SOURCES.txt">11–12 · Kaffeetasse und Pferdesilhouette</a> · <a href="../practical-data/partitions/SOURCES.txt">13–14 · Bildbereiche und Pinguine</a> · <a href="../practical-data/decisions/SOURCES.txt">15–16 · Messstationen und Zellkerne</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+    <a href="labs-1-8.html">Übungen 1–8 zur Bildanalyse</a>
+</footer>
+</body>
+</html>

@@ -11,7 +11,7 @@ New to imaging research? [Try a worked example](docs/first-visit.md) or [paint a
 
 **Can a detector miss a nucleus and still get the count right?** Adjust a simulated detector’s threshold on a BBBC039 image. Or [compare three planes of a microscopy image](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/planes) and find the one with the most bright pixels.
 
-Try 16 hands-on labs in [English](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap), [français](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap), [Nederlands](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) or [Deutsch](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Start anywhere and download one Markdown notebook of the labs you’ve passed. To work offline without installing anything, open `docs/drift-lab.html` with JavaScript enabled. Reproduce the results in Python with the guides to [labs 1–8](docs/drift-lab.md) and [labs 9–16](docs/more-labs.md).
+Try 16 hands-on labs in [English](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap), [français](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap), [Nederlands](https://smartappli.github.io/AIMER_2027/drift-lab.html#nl/swap) or [Deutsch](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Start anywhere and download one Markdown notebook of the labs you’ve passed. To work offline, open `docs/drift-lab.html`. Without JavaScript, choose a language and open either HTML guide to read the exercises and expand the worked solutions. Reproduce the results in Python with the guides to [labs 1–8](docs/drift-lab.md) and [labs 9–16](docs/more-labs.md).
 
 | Research task | What you can do |
 | --- | --- |

@@ -59,7 +59,7 @@ const copy = {
         synthetic: "The labs combine public samples and simulations. The readings, predictions and site decisions are teaching examples.",
         instructions: "This command recreates the teaching data from the imaging/ directory with uv.",
         mean: "Mean",
-        reproduce: "Run this example in Python", guide: "Read the guide on GitHub",
+        reproduce: "Run this example in Python", guide: "Read the lab guide",
         maskHelp: "See the masks", masks: "White shows the selected pixels in the annotation and prediction. A black mask is empty. Image numbers start again for each device and period.",
         periods: ["Reference", "Current"],
         measures: ["Intensity", "Contrast", "Dice", "No overlap", "False alarms", "Images", "People"],
@@ -127,7 +127,7 @@ const copy = {
         synthetic: "Les TP associent des données publiques à des simulations. Les lectures, prédictions et décisions des sites sont des exemples pédagogiques.",
         instructions: "Lancez cette commande avec uv depuis le dossier imaging/ pour retrouver les données du TP.",
         mean: "Moyenne",
-        reproduce: "Reproduire cet exemple avec Python", guide: "Lire le guide sur GitHub",
+        reproduce: "Reproduire cet exemple avec Python", guide: "Lire le guide du TP",
         maskHelp: "Lire les masques", masks: "Dans l’annotation et la prédiction, les pixels sélectionnés apparaissent en blanc. Un masque tout noir est vide. La numérotation des images repart à 1 pour chaque appareil et chaque période.",
         periods: ["Référence", "Période actuelle"],
         measures: ["Intensité", "Contraste", "Dice", "Sans recouvrement", "Fausses alertes", "Images", "Personnes"],
@@ -195,7 +195,7 @@ const copy = {
         synthetic: "De practica combineren openbare gegevens en simulaties. De beoordelingen, voorspellingen en beslissingen van de locaties zijn oefenvoorbeelden.",
         instructions: "Voer deze opdracht met uv uit in de map imaging/ om de gegevens voor dit practicum te reproduceren.",
         mean: "Gemiddelde",
-        reproduce: "Probeer dit voorbeeld in Python", guide: "Lees de handleiding op GitHub",
+        reproduce: "Probeer dit voorbeeld in Python", guide: "Lees de handleiding",
         maskHelp: "Maskers lezen", masks: "De witte pixels geven de geselecteerde gebieden in de annotatie en de voorspelling aan. Een zwart masker is leeg. De beeldnummering begint voor elk apparaat en elke periode opnieuw bij 1.",
         periods: ["Referentieperiode", "Huidige periode"],
         measures: ["Intensiteit", "Contrast", "Dice", "Geen overlap", "Vals alarm", "Beelden", "Personen"],
@@ -263,7 +263,7 @@ const copy = {
         synthetic: "Die Übungen verbinden öffentliche Daten mit Simulationen. Die Bewertungen, Vorhersagen und Entscheidungen der Standorte dienen der Veranschaulichung.",
         instructions: "Führen Sie diesen Befehl mit uv im Verzeichnis imaging/ aus, um die Daten der Aufgabe zu erzeugen.",
         mean: "Mittelwert",
-        reproduce: "Dieses Beispiel in Python ausführen", guide: "Anleitung auf GitHub lesen",
+        reproduce: "Dieses Beispiel in Python ausführen", guide: "Anleitung lesen",
         maskHelp: "Masken lesen", masks: "Weiße Pixel markieren die ausgewählten Bereiche in Annotation und Vorhersage. Eine schwarze Maske ist leer. Die Bildnummern beginnen für jedes Gerät und jeden Zeitraum wieder bei 1.",
         periods: ["Referenzzeitraum", "Aktueller Zeitraum"],
         measures: ["Intensität", "Kontrast", "Dice", "Keine Überlappung", "Fehlalarme", "Bilder", "Personen"],
@@ -545,8 +545,9 @@ function render() {
     document.documentElement.lang = lang;
     document.title = exercise[0] + " · AIMER2027";
     byId("home").href = folder + "index.html";
-    byId("guide").href = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/" + folder +
-        (moreNames.includes(scenario) ? "more-labs.md" : "drift-lab.md");
+    const number = scenarios.indexOf(scenario) + 1;
+    const guide = moreNames.includes(scenario) ? "labs-9-16.html" : "labs-1-8.html";
+    byId("guide").href = folder + guide + "#lab-" + number;
     byId("languages").setAttribute("aria-label", labels.language);
     for (const link of byId("languages").children) {
         link.href = "#" + link.lang + "/" + scenario;
@@ -557,7 +558,7 @@ function render() {
         "check", "reset", "restart", "reproduce", "instructions", "guide", "credits"]) {
         byId(id).textContent = labels[id];
     }
-    byId("step").textContent = labels.step + " " + (scenarios.indexOf(scenario) + 1) + " / " + scenarios.length;
+    byId("step").textContent = labels.step + " " + number + " / " + scenarios.length;
     byId("question").textContent = exercise[0];
     byId("goal").textContent = exercise[1];
     if (previous !== scenario) byId("solution").open = false;
