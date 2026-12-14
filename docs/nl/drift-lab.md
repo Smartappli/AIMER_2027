@@ -183,7 +183,7 @@ uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --
 uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 0
 ```
 
-Bekijk de [code die de oefenbeelden maakt](../../imaging/benchmarks/drift_demo.py).
+Bekijk [hoe het programma synthetische beelden maakt](https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py). Open `imaging/benchmarks/drift_demo.py` in uw lokale kopie van het project om de code offline te lezen.
 
 Als u een kunstmatig scenario wijzigt, maakt u `docs/drift-data.js` opnieuw aan met `uv run --locked --only-group demo python -m benchmarks.drift_lab` in de map `imaging/`. De test in `test_drift_demo.py` berekent de gegevens opnieuw en vergelijkt ze met het bestand dat de browser inleest. Genereer de voorbeelden opnieuw met de meegeleverde openbare bestanden via `uv run --locked --only-group demo python -m benchmarks.practicals rebuild`.
 

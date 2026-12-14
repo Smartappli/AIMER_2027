@@ -92,6 +92,9 @@ def check():
                     if parsed.path
                     else path.resolve()
                 )
+                # The lab fallback is served from docs/ alone on GitHub Pages.
+                if name in ("drift-lab.md", "more-labs.md") and not dest.is_relative_to(DOCS):
+                    problems.append(f"{path}: {url} points outside the GitHub Pages site")
                 if not dest.exists():
                     problems.append(f"{path}: missing {url}")
                 targets.add(dest)

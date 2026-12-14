@@ -146,6 +146,29 @@ class DriftLabBrowserTests(TestCase):
         page.locator("#check").click()
         expect(page.locator("#feedback.success")).not_to_be_empty()
 
+    def test_guides_and_solutions_without_javascript(self):
+        page = self.page.context.browser.new_page(
+            java_script_enabled=False, offline=True, viewport={"width": 320, "height": 720}
+        )
+        self.addCleanup(page.close)
+        page.on("request", self.check_request)
+        page.goto(LAB)
+        for language in ("fr", "en", "nl", "de"):
+            with self.subTest(language=language):
+                page.locator(f'#languages a[lang="{language}"]').press("Enter")
+                section = page.locator("noscript section:target")
+                expect(section).to_have_attribute("lang", language)
+                expect(section).to_be_in_viewport()
+                expect(section.locator("h2")).not_to_be_empty()
+                links = section.locator("a")
+                expect(links).to_have_count(2)
+                for index, name in enumerate(("drift-lab.md", "more-labs.md")):
+                    path = name if language == "en" else f"{language}/{name}"
+                    expect(links.nth(index)).to_have_attribute("href", path)
+                    guide = (DOCS / path).read_text(encoding="utf-8")
+                    self.assertEqual(guide.count("<details>"), 8)
+                self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+
     def test_play_all_cases_from_each_landing_page(self):
         page = self.page
         # The README links to /en/ while the language switcher uses the site root.
