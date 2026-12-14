@@ -85,6 +85,111 @@ class UpdateTests(TestCase):
         self.assertIn("--deny-self-hosted-runners", cmd)
         self.assertIn("Smartappli/AIMER_2027/.github/workflows/installer-packages.yml", cmd)
 
+    def sync_site(self):
+        self.state.mkdir()
+        config = dict(mode="standalone", site="north", project="aimer-north-1234abcd")
+        (self.state / "hospital.json").write_text(json.dumps(config))
+        return self.home / "cache"
+
+    def test_scheduled_check_only_reports_newer_native_builds(self):
+        cache = self.sync_site()
+        command = ["--directory", str(self.state), "update", "sync"]
+        with (
+            patch.object(installer, "FROZEN", True),
+            patch.object(installer, "INSTALLER_ROOT", self.software),
+            patch.object(updates, "gh", side_effect=self.fake_gh) as gh,
+        ):
+            installer.main(command)
+            self.assertEqual(json.loads(self.output.getvalue())["status"], "available")
+            self.assertEqual(gh.call_count, 2)
+            self.entry["headSha"] = "a" * 40
+            result = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(result["status"], "current")
+            self.assertEqual(gh.call_count, 3)
+            self.assertFalse(cache.exists())
+        self.assertEqual([x.name for x in self.state.iterdir()], ["hospital.json"])
+
+    def test_scheduled_download_reuses_only_a_reverified_archive(self):
+        cache = self.sync_site()
+        with (
+            patch.object(updates, "gh", side_effect=self.fake_gh) as gh,
+            patch.object(updates, "candidate") as launch,
+            patch.object(installer, "operate") as operate,
+        ):
+            first = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(first["status"], "staged")
+            staged = cache / first["archive"]
+            self.assertEqual(staged.read_bytes(), b"synthetic")
+            self.assertEqual(list(staged.parent.iterdir()), [staged])
+            second = updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(second, first | {"status": "cached"})
+            calls = [call.args[:2] for call in gh.call_args_list]
+            self.assertEqual(calls.count(("run", "download")), 1)
+            self.assertEqual(calls.count(("attestation", "verify")), 2)
+            self.assertNotIn(str(self.home), json.dumps(second))
+            staged.write_bytes(b"damaged")
+            with (
+                patch.object(updates, "verify", side_effect=ValueError("bad proof")),
+                self.assertRaisesRegex(ValueError, "bad proof"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual(staged.read_bytes(), b"damaged")
+            launch.assert_not_called()
+            operate.assert_not_called()
+
+    def test_sync_refuses_offline_or_unsafe_scheduling_before_network_access(self):
+        cache = self.sync_site()
+        args = Namespace(operation="sync", cache=cache)
+        with patch.object(updates, "gh") as gh:
+            with self.assertRaisesRegex(ValueError, "native"):
+                updates.operate(args, self.state, self.software, False, installer)
+            for name in (installer.offline.MANIFEST, installer.offline.OVERRIDE):
+                (self.state / name).touch()
+                with self.assertRaisesRegex(ValueError, "offline"):
+                    updates.sync(self.state, self.software, installer, cache)
+                (self.state / name).unlink()
+            for path in (Path("relative"), self.state / "cache", self.software, self.home):
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    updates.sync(self.state, self.software, installer, path)
+            gh.assert_not_called()
+
+    def test_failed_or_concurrent_sync_does_not_publish_a_delivery(self):
+        cache = self.sync_site()
+        cache.mkdir()
+        with patch.object(updates, "gh", side_effect=self.fake_gh):
+            with (
+                installer.exclusive_change(cache, ".sync.lock"),
+                self.assertRaisesRegex(ValueError, "already"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            with (
+                patch.object(updates, "verify", side_effect=ValueError("expired")),
+                self.assertRaisesRegex(ValueError, "expired"),
+            ):
+                updates.sync(self.state, self.software, installer, cache)
+            self.assertEqual([x.name for x in cache.iterdir()], [".sync.lock"])
+        with (
+            patch.object(updates, "latest", return_value=(42, self.commit)),
+            patch.object(updates, "gh", return_value="diverged"),
+            self.assertRaisesRegex(ValueError, "descendant"),
+        ):
+            updates.sync(self.state, self.software, installer, cache)
+
+    def test_windows_sync_checks_the_installed_publisher_before_publication(self):
+        cache = self.sync_site()
+        self.archive = "aimer-win32-amd64-123456789abc.zip"
+        with (
+            patch.object(
+                updates, "target", return_value=("windows-2025", "aimer-win32-amd64-*.zip")
+            ),
+            patch.object(updates, "gh", side_effect=self.fake_gh),
+            patch.object(updates.authenticode, "verify_archive", return_value="New publisher"),
+            patch.object(updates.authenticode, "publisher", return_value="Current publisher"),
+            self.assertRaisesRegex(ValueError, "publisher differs"),
+        ):
+            updates.sync(self.state, self.software, installer, cache)
+        self.assertFalse(any(cache.glob("*/*.zip")))
+
     def test_rejects_replaced_or_older_revision_and_failed_proof(self):
         with patch.object(updates, "latest", return_value=(42, self.commit)):
             self.args.commit = "c" * 40

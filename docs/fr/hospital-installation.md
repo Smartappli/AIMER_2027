@@ -163,6 +163,44 @@ Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/
 
 L’exécutable vérifie que la révision proposée descend de la sienne. Depuis les sources, effectuez vous-même ce contrôle. Le téléchargement doit correspondre au dépôt, au workflow, à la branche et au commit approuvé. Les archives expirent après sept jours. La commande dépose le paquet vérifié dans un nouveau dossier et laisse les services en l’état. Conservez le paquet précédent et testez la restauration avant d’appliquer la mise à jour.
 
+## Planifier la recherche de mises à jour
+
+Sur un site connecté, utilisez le paquet natif installé. Lancez la première commande sous le compte qui exécutera la tâche, avec un accès en lecture via GitHub CLI. Elle affiche un rapport JSON. La seconde télécharge aussi la nouvelle version dans un cache privé, hors du logiciel, du site et des jeux de données. Les services restent actifs et l’archive téléchargée n’est jamais exécutée par cette tâche.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Le rapport indique `current` si la version est à jour ou `available` si une nouvelle version existe. Avec un cache, `staged` confirme la [vérification](https://cli.github.com/manual/gh_attestation_verify) d’une nouvelle archive et `cached` celle d’une archive déjà présente. Sous Windows, l’éditeur doit aussi correspondre. Le chemin `archive` est relatif au cache. Examinez `approved_commit` avant de lancer `update apply`. En cas de code 1, consultez le journal de la tâche et vérifiez l’espace disponible. La commande conserve les anciennes versions et refuse les sites hors ligne.
+
+Adaptez les chemins et choisissez un seul planificateur. Cet [exemple Windows](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) enregistre une tâche quotidienne à 6 h pour l’utilisateur actuel. Vérifiez les conditions d’ouverture de session et l’historique. Supprimez la tâche dans le Planificateur lors du retrait du site.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Sous Linux, enregistrez les deux fichiers ci-dessous pour un [minuteur utilisateur systemd](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Lancez `systemctl --user daemon-reload` puis `systemctl --user enable --now aimer-sync.timer`. Consultez `journalctl --user -u aimer-sync.service`. Le gestionnaire de l’utilisateur doit fonctionner. Pour arrêter la planification, utilisez `systemctl --user disable --now aimer-sync.timer`. Après une bascule réussie, adaptez la tâche au nouvel exécutable et au nouveau dossier du site.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Basculer pendant la maintenance
 
 Utilisez l’exécutable actuel sur une machine connectée. Attendez la fin des traitements et des tours fédérés, bloquez les accès des utilisateurs et des nœuds distants, puis lancez `stop`. L’option `--maintenance` confirme ces opérations. Elle ne coupe pas le réseau. Gardez le site isolé jusqu’à la validation. Prévoyez un nouveau dossier privé et assez d’espace pour l’archive, la sauvegarde et un second jeu de volumes. Pour un portail dont les clés sont inscrites, ajoutez `--medical`.

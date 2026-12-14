@@ -163,6 +163,44 @@ Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manua
 
 Das Programm prüft, ob die vorgeschlagene Revision auf der eigenen aufbaut. Beim Start aus dem Quellcode prüfen Sie dies selbst. Das Archiv muss zu Repository, Workflow, Branch und freigegebenem Commit passen. Die Archive verfallen nach sieben Tagen. Der Befehl legt das geprüfte Paket in einem neuen Verzeichnis ab und lässt die Dienste unverändert. Bewahren Sie das vorherige Paket auf und testen Sie die Wiederherstellung vor dem Update.
 
+## Automatisch nach Aktualisierungen suchen
+
+Verwenden Sie an einem Standort mit Internetzugang das installierte native Paket. Führen Sie den ersten Befehl mit dem Konto der geplanten Aufgabe und Lesezugriff über GitHub CLI aus. Er gibt einen JSON-Bericht aus. Der zweite Befehl lädt zusätzlich die neue Version in einen privaten Zwischenspeicher außerhalb der Software, der Installation und der Datensätze. Die Dienste laufen weiter. Die Aufgabe führt das heruntergeladene Programm zu keinem Zeitpunkt aus.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Bei `current` ist die Version aktuell. Bei `available` steht ein Update bereit. Mit Zwischenspeicher bestätigt `staged` die [Prüfung](https://cli.github.com/manual/gh_attestation_verify) eines neuen Archivs und `cached` die erneute Prüfung eines vorhandenen Archivs. Unter Windows muss auch der Herausgeber übereinstimmen. Der Pfad `archive` ist relativ zum Zwischenspeicher. Prüfen Sie `approved_commit`, bevor Sie `update apply` ausführen. Bei Fehlercode 1 prüfen Sie das Aufgabenprotokoll und den freien Speicherplatz. Die Aufgabe behält ältere Versionen bei und lehnt Offline-Installationen ab.
+
+Passen Sie die Pfade an und wählen Sie eine Variante. Dieses [Windows-Beispiel](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) richtet für das aktuelle Konto eine tägliche Aufgabe um 06:00 Uhr ein. Prüfen Sie die Anmeldebedingungen und den Aufgabenverlauf. Entfernen Sie die Aufgabe bei der Stilllegung in der Aufgabenplanung.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Speichern Sie unter Linux beide Dateien für einen [systemd-Timer des Benutzers](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Führen Sie `systemctl --user daemon-reload` und dann `systemctl --user enable --now aimer-sync.timer` aus. Prüfen Sie `journalctl --user -u aimer-sync.service`. Die systemd-Benutzerinstanz muss laufen. Mit `systemctl --user disable --now aimer-sync.timer` beenden Sie die Planung. Stellen Sie nach einem erfolgreichen Wechsel die Aufgabe auf die neue Programmdatei und das neue Installationsverzeichnis um.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Im Wartungsfenster umschalten
 
 Verwenden Sie das aktuelle Programm auf einem vernetzten Rechner. Warten Sie auf den Abschluss der Aufträge und föderierten Runden, sperren Sie den Zugriff für Benutzer und externe Rechenknoten und führen Sie `stop` aus. Mit `--maintenance` bestätigen Sie diese Schritte. Die Option trennt die Netzwerkverbindung nicht. Halten Sie das System bis zur Abnahme isoliert. Wählen Sie ein neues privates Verzeichnis und planen Sie Platz für Archiv, Sicherung und einen zweiten Satz Volumes ein. Ergänzen Sie bei einem Portal mit registrierten Schlüsseln `--medical`.

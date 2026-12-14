@@ -1,4 +1,4 @@
-"""Discover and stage manually approved builds. Never execute a download."""
+"""Discover and stage approved builds. Only an explicit maintenance handover runs one."""
 
 import json
 import os
@@ -29,6 +29,12 @@ def arguments(commands):
     updates = commands.add_parser("update", help="Check or stage a verified hospital package")
     actions = updates.add_subparsers(dest="operation", required=True)
     actions.add_parser("check", help="Print the latest approved build for this platform")
+    sync = actions.add_parser(
+        "sync", help="Report updates for a scheduler without restarting services"
+    )
+    sync.add_argument(
+        "--cache", type=Path, help="Also stage a verified archive in this private directory"
+    )
     fetch = actions.add_parser("fetch", help="Download and verify the specified build")
     fetch.add_argument("commit", help="Full approved commit SHA")
     fetch.add_argument("destination", type=Path, help="New directory for the verified archive")
@@ -102,14 +108,19 @@ def latest():
             "databaseId,headSha,displayTitle,conclusion,headBranch,event",
         )
     )
+    if not isinstance(runs, list):
+        raise ValueError("Invalid installer workflow response")
     for run in runs:
         if (
-            run["displayTitle"] == title
-            and run["event"] == "workflow_dispatch"
-            and run["headBranch"] == "main"
-            and run["conclusion"] == "success"
+            isinstance(run, dict)
+            and run.get("displayTitle") == title
+            and run.get("event") == "workflow_dispatch"
+            and run.get("headBranch") == "main"
+            and run.get("conclusion") == "success"
+            and isinstance(run.get("headSha"), str)
             and SHA.fullmatch(run["headSha"])
-            and isinstance(run["databaseId"], int)
+            and type(run.get("databaseId")) is int
+            and run["databaseId"] > 0
         ):
             return run["databaseId"], run["headSha"]
     raise ValueError("No approved build for this platform in the last 30 successful runs")
@@ -223,7 +234,96 @@ def handover(exe, state, destination, medical, installer):
     )
 
 
+def require_newer(current, commit):
+    if (
+        not isinstance(current, str)
+        or not SHA.fullmatch(current)
+        or gh("api", f"repos/{REPOSITORY}/compare/{current}...{commit}", "--jq", ".status")
+        != "ahead"
+    ):
+        raise ValueError("The proposed revision must be a strict descendant of this package")
+
+
+def verified_file(folder, commit, *, match_publisher):
+    files = list(folder.glob(target()[1]))
+    if len(files) != 1:
+        raise ValueError("Expected exactly one matching installer archive")
+    archive = files[0]
+    subject = verify(archive, commit)
+    if match_publisher and archive.suffix.lower() == ".zip":
+        if authenticode.publisher(Path(sys.executable)) != subject:
+            raise ValueError("Windows update publisher differs from the installed publisher")
+    return archive
+
+
+def download(run, commit, dest, *, match_publisher=False):
+    runner, _ = target()
+    dest.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        tmpdir = Path(tmp)
+        gh(
+            "run",
+            "download",
+            str(run),
+            "--repo",
+            REPOSITORY,
+            "--name",
+            f"installer-{runner}",
+            "--dir",
+            str(tmpdir),
+        )
+        archive = verified_file(tmpdir, commit, match_publisher=match_publisher)
+        # Publish only the verified file, as one directory rename on the same filesystem.
+        ready = tmpdir / "verified"
+        ready.mkdir(mode=0o700)
+        archive.rename(ready / archive.name)
+        ready.rename(dest)
+    return dest / archive.name
+
+
+def sync(state, root, installer, cache):
+    """Run once under the operator's scheduler. Never stop, extract or launch a package."""
+    for name in (installer.offline.MANIFEST, installer.offline.OVERRIDE):
+        if os.path.lexists(state / name):
+            raise ValueError("Scheduled updates are disabled on offline sites")
+    config = json.loads((state / "hospital.json").read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or config.get("mode") not in {"node", "standalone"}:
+        raise ValueError("Expected a configured hospital site")
+    if cache is not None:
+        cache = cache.expanduser()
+        if not cache.is_absolute() or cache.is_symlink() or cache.is_junction():
+            raise ValueError("Use an absolute, private update cache without links")
+        cache = cache.resolve()
+        installer.recovery.separate_paths(state, cache, root)
+        installer.recovery.validate_state(state, cache, config, installer.vault)
+    current = json.loads((root / "version.json").read_text(encoding="utf-8"))["commit"]
+    run, commit = latest()
+    report = {"running_package": current, "approved_commit": commit, "run": run}
+    if current == commit:
+        return report | {"status": "current"}
+    require_newer(current, commit)
+    if cache is None:
+        return report | {"status": "available"}
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    dest = cache / f"{commit}-{target()[0]}"
+    with installer.exclusive_change(cache, ".sync.lock"):
+        if os.path.lexists(dest):
+            if dest.is_symlink() or dest.is_junction() or not dest.is_dir():
+                raise ValueError("Expected a private cache directory without links")
+            archive = verified_file(dest, commit, match_publisher=True)
+            status = "cached"
+        else:
+            archive = download(run, commit, dest, match_publisher=True)
+            status = "staged"
+    return report | {"status": status, "archive": archive.relative_to(cache).as_posix()}
+
+
 def operate(args, state, root, frozen, installer=None):
+    if args.operation == "sync":
+        if not frozen or installer is None:
+            raise ValueError("Schedule updates from the currently installed native package")
+        print(json.dumps(sync(state, root, installer, args.cache)))
+        return
     if args.operation == "verify":
         verify(args.archive, args.commit, bundle=args.bundle, trusted_root=args.trusted_root)
         print(f"Verified package for {args.commit}")
@@ -237,13 +337,8 @@ def operate(args, state, root, frozen, installer=None):
         return
     if args.commit != commit:
         raise ValueError("The approved revision has changed. Check again before downloading")
-    if frozen and (
-        not current
-        or not SHA.fullmatch(current)
-        or gh("api", f"repos/{REPOSITORY}/compare/{current}...{commit}", "--jq", ".status")
-        != "ahead"
-    ):
-        raise ValueError("The proposed revision must be a strict descendant of this package")
+    if frozen:
+        require_newer(current, commit)
     dest = args.destination.expanduser().resolve()
     if dest.exists() or dest.is_relative_to(state) or dest.is_relative_to(root):
         raise ValueError("Use a new delivery directory outside the installation and software")
@@ -262,25 +357,5 @@ def operate(args, state, root, frozen, installer=None):
             exe = unpack(args.archive.expanduser(), commit, dest)
             handover(exe, state, dest, args.medical, installer)
         return
-    runner, pattern = target()
-    dest.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        tmpdir = Path(tmp)
-        gh(
-            "run",
-            "download",
-            str(run),
-            "--repo",
-            REPOSITORY,
-            "--name",
-            f"installer-{runner}",
-            "--dir",
-            str(tmpdir),
-        )
-        files = list(tmpdir.glob(pattern))
-        if len(files) != 1:
-            raise ValueError("Expected exactly one matching installer archive")
-        verify(files[0], commit)
-        dest.mkdir(mode=0o700)
-        files[0].rename(dest / files[0].name)
+    download(run, commit, dest)
     print(f"Verified {commit}. Archive staged in {dest}. Services unchanged.")

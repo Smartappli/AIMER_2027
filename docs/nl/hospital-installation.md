@@ -163,6 +163,44 @@ Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/g
 
 Het programma controleert of de voorgestelde revisie voortbouwt op de eigen revisie. Controleer dit zelf als u vanuit de broncode werkt. Het archief moet overeenkomen met de repository, workflow, branch en goedgekeurde commit. De archieven vervallen na zeven dagen. De opdracht zet het gecontroleerde pakket in een nieuwe map en laat de diensten ongemoeid. Bewaar het vorige pakket en test het herstel voordat u de update toepast.
 
+## Automatisch naar updates zoeken
+
+Gebruik op een verbonden locatie het geïnstalleerde systeemeigen pakket. Voer de eerste opdracht uit met het account van de geplande taak en leestoegang via GitHub CLI. De opdracht toont een JSON-rapport. De tweede opdracht downloadt ook de nieuwe versie naar een privémap buiten de software, de installatie en de datasets. De services blijven actief en de taak voert het gedownloade installatieprogramma nooit uit.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+De status `current` geeft aan dat de versie actueel is. Bij `available` is er een nieuwe versie. Met een cache bevestigt `staged` de [controle](https://cli.github.com/manual/gh_attestation_verify) van een nieuw archief en `cached` de hercontrole van een eerder gedownload bestand. Onder Windows moet ook de uitgever overeenkomen. Het pad `archive` is relatief aan de cachemap. Beoordeel `approved_commit` voordat u `update apply` uitvoert. Controleer bij afsluitcode 1 het taaklogboek en de vrije ruimte. De opdracht bewaart eerdere versies en weigert offline-installaties.
+
+Pas de paden aan en kies één planner. Dit [Windows-voorbeeld](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registreert voor de huidige gebruiker een dagelijkse taak om 06.00 uur. Controleer de aanmeldingsvoorwaarden en de taakgeschiedenis. Verwijder de taak in Taakplanner wanneer u de installatie buiten gebruik stelt.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+Sla onder Linux beide bestanden op voor een [systemd-timer voor de gebruiker](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Voer `systemctl --user daemon-reload` uit en daarna `systemctl --user enable --now aimer-sync.timer`. Bekijk `journalctl --user -u aimer-sync.service`. De gebruikersinstantie van systemd moet actief zijn. Stop de planning met `systemctl --user disable --now aimer-sync.timer`. Verwijs de taak na een geslaagde overstap naar het nieuwe programma en de nieuwe installatiemap.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Overschakelen tijdens onderhoud
 
 Gebruik het huidige programma op een verbonden machine. Wacht tot taken en federatieve rondes klaar zijn, blokkeer toegang voor gebruikers en externe rekenknooppunten en voer `stop` uit. Met `--maintenance` bevestigt u deze handelingen. Deze optie sluit het netwerk niet af. Houd de installatie geïsoleerd tot de acceptatie. Kies een nieuwe privémap en zorg voor ruimte voor het archief, de back-up en een tweede set volumes. Voeg `--medical` toe voor een portaal met geregistreerde sleutels.

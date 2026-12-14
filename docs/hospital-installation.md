@@ -163,6 +163,44 @@ The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_a
 
 The native installer checks that the proposed commit follows its own commit. From a source checkout, check that relationship yourself. The download must match the repository, workflow, branch and approved commit. Artifacts expire after seven days. The command leaves the verified archive in a new directory. No services restart. Retain the previous package and test restoration before applying the update.
 
+## Schedule update checks
+
+Use the installed native package on a connected site. Run the first command under the account that will run the task, with read access through GitHub CLI. It prints a JSON report. The second command also downloads a newer build to a private cache outside the application, the site and any datasets. Neither command stops services or runs a downloaded installer.
+
+```sh
+/opt/aimer/aimer --directory /srv/aimer/north update sync
+/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+Look for `current` or `available`. With a cache, `staged` means a new archive passed [verification](https://cli.github.com/manual/gh_attestation_verify). `cached` means the previous download passed verification again. On Windows the publisher must also match. Resolve `archive` relative to the cache. Review `approved_commit` before using `update apply`. A failure exits with code 1. Check the task logs and cache space. The command keeps older versions and refuses offline sites.
+
+Adapt the paths and choose one scheduler. This [Windows example](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registers a daily task at 06:00 for the current user. Check the sign-in conditions and task history. Remove it in Task Scheduler when you retire the site.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
+```
+
+On Linux, save the two files below for a [systemd user timer](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Run `systemctl --user daemon-reload` then `systemctl --user enable --now aimer-sync.timer`. Check `journalctl --user -u aimer-sync.service`. The user manager must be running. Stop scheduling with `systemctl --user disable --now aimer-sync.timer`. After a successful switch, point the task at the new executable and site.
+
+```ini
+# ~/.config/systemd/user/aimer-sync.service
+[Service]
+Type=oneshot
+ExecStart=/opt/aimer/aimer --directory /srv/aimer/north update sync --cache /secure/aimer-updates
+```
+
+```ini
+# ~/.config/systemd/user/aimer-sync.timer
+[Timer]
+OnCalendar=*-*-* 06:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
 ## Switch during a maintenance window
 
 Use the current native installer on a connected host. Finish jobs and federated rounds, block access from users and remote workers, then run `stop`. The `--maintenance` flag confirms that you did this. It cannot isolate the network. Keep the site isolated until you accept the result. Choose a new private directory with room for an archive, a backup and a second set of volumes. For a portal with enrolled keys, add `--medical`.
