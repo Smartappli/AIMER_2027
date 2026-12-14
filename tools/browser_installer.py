@@ -3,6 +3,7 @@
 import json
 import os
 import secrets
+import socket
 import tempfile
 import threading
 from pathlib import Path
@@ -84,6 +85,30 @@ class InstallerBrowserTests(TestCase):
         self.assertNotIn("sensitive", report.inner_text())
         page.locator("#directory").fill(str(self.root / "other"))
         expect(report).to_be_empty()
+        self.assertFalse(list(self.root.iterdir()))
+        self.assertFalse(self.errors)
+
+    def test_occupied_port_can_be_corrected_from_the_report(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 735})
+        page.locator("#next").click()
+        page.locator("summary").click()
+        with socket.socket() as busy:
+            busy.bind(("127.0.0.1", 0))
+            busy.listen()
+            port = busy.getsockname()[1]
+            portal = page.locator("[name=port]")
+            portal.fill(str(port))
+            page.locator("[name=gateway_port]").fill("8002" if port != 8002 else "8000")
+            page.locator("summary").click()
+            page.locator("#preflight").click()
+            expect(page.locator("#readiness")).to_contain_text("port du portail")
+            button = page.get_by_role("button", name="Modifier le port")
+            button.press("Enter")
+            expect(portal).to_be_focused()
+            portal.fill("8100" if port != 8100 else "8101")
+            expect(page.locator("#readiness")).to_be_empty()
+            expect(button).to_be_hidden()
         self.assertFalse(list(self.root.iterdir()))
         self.assertFalse(self.errors)
 

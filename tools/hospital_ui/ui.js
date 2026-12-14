@@ -201,6 +201,7 @@ async function poll() {
 
 function renderReadiness() {
   const report = byId("readiness");
+  byId("edit-port").hidden = !readiness?.some((key) => ["portal", "gateway", "ports"].includes(key));
   report.classList.toggle("error", Boolean(readiness?.length) && readiness[0] !== "running");
   report.textContent =
     readiness === null
@@ -209,6 +210,12 @@ function renderReadiness() {
         ? readiness.map((key) => t("check_" + key)).join(" ")
         : t("check_ok");
 }
+
+byId("edit-port").onclick = () => {
+  const input = field(readiness.includes("portal") ? "port" : "gateway_port");
+  input.closest("details").open = true;
+  input.focus();
+};
 
 function clearReadiness() {
   inspection++;

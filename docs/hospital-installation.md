@@ -27,7 +27,7 @@ Maintainers can run `uv run --managed-python --locked --only-group installer pyt
 
 ## Check a new machine
 
-Choose **Check this computer** in the assistant before entering an email address or worker token. The check uses only the destination, installation mode and, for a portal, both ports. It checks access to the disk, Docker in Linux container mode and Compose. If a port is busy, change it in the advanced settings and try again. **Install** repeats the checks before writing any files for a new site. **Prepare only** still works without Docker. Use `doctor` below for capacity thresholds and optional network checks.
+Choose **Check this computer** in the assistant before entering an email address or worker token. The check uses only the destination, installation mode and, for a portal, both ports. It checks access to the disk, Docker in Linux container mode and Compose. If a port is busy, choose **Change port** to focus the affected field. Enter a free port and check again. **Install** repeats the checks before writing any files for a new site. **Prepare only** still works without Docker. Use `doctor` below for capacity thresholds and optional network checks.
 
 If a TLS inspection proxy interrupts Go or Python downloads, ask IT for the public CA certificate in PEM format. Check its fingerprint independently. Keep the file outside the source tree. In the shell that starts the installer, set `AIMER_BUILD_CA_FILE` to its absolute path before running `up` or `update apply`.
 
