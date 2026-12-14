@@ -213,6 +213,18 @@ L’assistant revérifie la révision approuvée et sa signature, sauvegarde le 
 
 En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /secure/upgrade-01/site`. Laissez le site initial arrêté. Vérifiez la connexion et un dossier témoin avant de rétablir les accès. Dès que les écritures reprennent, revenir aux anciens volumes ferait perdre les modifications ultérieures.
 
+## Examiner une bascule interrompue
+
+Gardez les accès bloqués. Indiquez le dossier du site initial et la destination passée à `update apply`. Dès la sauvegarde, l’installateur enregistre chaque étape dans `handover.json`, dans le dossier privé de mise à jour. Le diagnostic compare la dernière étape enregistrée avec l’activité Docker des deux projets. Il ne contacte pas GitHub et ne démarre aucun service.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+`candidate_checked` indique que le nouveau site a réussi ses contrôles. `original_checked` signifie que la mise à jour a échoué et que le site initial a réussi ses contrôles après redémarrage. Le code 0 indique que l’activité observée correspond à l’une de ces situations. Un seul conteneur en cours d’exécution suffit pour afficher `active`. Vérifiez la connexion et un dossier témoin avant de rétablir les accès.
+
+Le code 2 signale une bascule inachevée, un état inconnu ou une incohérence avec le journal. Le code 1 indique un journal ou un site illisible ou invalide. Maintenez l’isolement, examinez les conteneurs et l’utilisation des volumes, puis identifiez la copie qui a reçu les dernières écritures. Ne redémarrez jamais une seconde copie sur la seule foi du journal. L’essai Ubuntu reproduit cette séquence avec la même révision du logiciel. La vérification des signatures des versions est distincte.
+
 ## Démarrer sans télécharger les images Docker sur site
 
 Utilisez le même paquet vérifié, le même mode et la même architecture Linux sur les deux machines. Sur un poste d’essai connecté, démarrez un établissement fictif avec les réglages standard et exécutez la première commande. Transférez le dossier obtenu et l’assistant sur le poste isolé. Transmettez l’empreinte SHA-256 affichée par un canal de confiance distinct. Sur la destination, choisissez **Préparer uniquement** pour un nouveau site, placez cette valeur dans `SHA256` et exécutez les deux dernières commandes.

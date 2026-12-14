@@ -213,6 +213,18 @@ The installer rechecks the approved revision and signature, backs up the stopped
 
 On success use `/secure/upgrade-01/aimer/aimer` and `--directory /secure/upgrade-01/site`. Keep the old site stopped. Check sign-in and a known record before restoring traffic. Once writes resume, switching to the old volumes would discard later changes.
 
+## Inspect an interrupted switch
+
+Keep traffic blocked. Use the original site directory and the destination passed to `update apply`. From the backup step onwards, the installer records each phase in `handover.json` in the private upgrade directory. The report compares the last checkpoint with Docker activity on the two projects. It needs no GitHub connection and starts no services.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+`candidate_checked` means the new site passed its checks. `original_checked` means the upgrade failed and the original site passed its restart checks. Exit code 0 means the observed activity matches one of these outcomes. Even one running container counts as `active`. Test sign-in and a sample record before restoring access.
+
+Exit code 2 means the switch is incomplete, a state is unknown or activity conflicts with the checkpoint. Exit code 1 indicates an unreadable or invalid record or site. Keep both projects isolated, inspect their containers and volume use, and establish which copy received the last writes. Never restart a second copy on the strength of the checkpoint alone. The Ubuntu rehearsal exercises this sequence with a single checkout. Release signature verification is separate.
+
 ## Start without downloading Docker images on site
 
 Use the same verified installer, mode and Linux architecture on both hosts. On a connected test host, start a synthetic site with standard settings and run the first command. Transfer the resulting folder and installer to the isolated host. Send the printed SHA-256 separately over a trusted channel. On the destination choose **Prepare only** for a new site, set `SHA256` to that value and run the remaining commands.

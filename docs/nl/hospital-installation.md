@@ -213,6 +213,18 @@ De assistent controleert de goedgekeurde revisie en handtekening opnieuw, maakt 
 
 Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgrade-01/site`. Laat de oude installatie uitgeschakeld. Test de aanmelding en een bekend dossier voordat u weer toegang geeft. Terugschakelen naar de oude volumes na nieuwe schrijfacties zou latere wijzigingen verloren laten gaan.
 
+## Een onderbroken overstap onderzoeken
+
+Houd het verkeer geblokkeerd. Geef de oorspronkelijke installatiemap op en de doelmap van `update apply`. Vanaf de back-up legt het installatieprogramma elke stap vast in `handover.json` in de privémap van de update. De controle vergelijkt de laatste vastgelegde stap met de Docker-activiteit van beide projecten. De opdracht maakt geen verbinding met GitHub en start geen services.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+Bij `candidate_checked` heeft de nieuwe installatie de controles doorstaan. Bij `original_checked` is de update mislukt en is de oorspronkelijke installatie na de herstart met succes gecontroleerd. Code 0 betekent dat de waargenomen activiteit overeenkomt met een van deze uitkomsten. Eén draaiende container volstaat voor `active`. Test de aanmelding en een voorbeeldrecord voordat u de toegang herstelt.
+
+Code 2 duidt op een onvoltooide overstap, een onbekende toestand of een afwijking van het logboek. Code 1 wijst op een onleesbaar of ongeldig logboek of een ongeldige installatie. Houd beide projecten geïsoleerd, controleer containers en volumegebruik en bepaal welke kopie de laatste wijzigingen bevat. Start nooit een tweede kopie op basis van alleen het logboek. De Ubuntu-proef gebruikt voor deze stappen dezelfde softwareversie. De controle van de ondertekening gebeurt apart.
+
 ## Starten zonder ter plaatse Docker-images te downloaden
 
 Gebruik op beide computers hetzelfde gecontroleerde pakket, dezelfde modus en dezelfde Linux-architectuur. Start op een verbonden testcomputer een fictief ziekenhuis met de standaardinstellingen en voer de eerste opdracht uit. Breng de map en het installatieprogramma over naar de geïsoleerde computer. Stuur de getoonde SHA-256 via een afzonderlijk vertrouwd kanaal. Kies op de doelcomputer **Alleen voorbereiden** voor een nieuwe installatie, stel `SHA256` in op die waarde en voer de laatste twee opdrachten uit.

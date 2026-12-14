@@ -7,11 +7,12 @@ import subprocess
 import sys
 import tempfile
 from argparse import Namespace
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
+from tools import hospital_handover as progress
 from tools import hospital_updates as updates
 from tools import install_hospital as installer
 
@@ -270,10 +271,19 @@ class UpdateTests(TestCase):
             with self.assertRaisesRegex(ValueError, "approved commit"):
                 updates.unpack(archive, "c" * 40, self.home / "other")
 
+    def journal(self):
+        self.sync_site()
+        clone = self.args.destination / "site"
+        clone.mkdir(parents=True)
+        config = dict(mode="standalone", project="aimer-north-1234abce")
+        (clone / "hospital.json").write_text(json.dumps(config))
+        return progress.Journal(self.state, self.args.destination, self.commit)
+
     def test_handover_checks_the_clone_before_returning(self):
         source = Mock()
+        journal = self.journal()
         with patch.object(updates, "candidate") as run:
-            updates.handover("aimer", self.state, self.args.destination, True, source)
+            updates.handover("aimer", self.state, self.args.destination, True, source, journal)
         source.recovery.backup.assert_called_once_with(
             self.state, self.args.destination / "backup", source.vault
         )
@@ -285,12 +295,82 @@ class UpdateTests(TestCase):
             [("validate",), ("up",), ("check", "--medical")],
         )
         source.run_operation.assert_not_called()
+        with (
+            patch.object(updates, "gh") as network,
+            patch.object(installer.recovery, "docker", side_effect=["", "running"]),
+            patch.object(installer.recovery, "source_volumes") as stopped,
+            redirect_stdout(io.StringIO()) as out,
+        ):
+            installer.main(
+                ["--directory", str(self.state), "update", "status", str(self.args.destination)]
+            )
+        report = json.loads(out.getvalue())
+        self.assertTrue(report["consistent"])
+        self.assertEqual(report["phase"], "candidate_checked")
+        self.assertEqual(report["original"], "inactive")
+        self.assertEqual(report["candidate"], "active")
+        self.assertNotIn("north", out.getvalue())
+        self.assertNotIn(str(self.home), out.getvalue())
+        stopped.assert_called_once()
+        network.assert_not_called()
+
+    def test_interruption_and_unconfirmed_activity_require_operator_review(self):
+        journal = self.journal()
+        with (
+            patch.object(updates, "candidate", side_effect=[None, KeyboardInterrupt()]),
+            self.assertRaises(KeyboardInterrupt),
+        ):
+            updates.handover("aimer", self.state, self.args.destination, False, Mock(), journal)
+        with (
+            patch.object(installer.recovery, "docker", return_value="running"),
+            patch.object(updates, "candidate") as start,
+            redirect_stdout(io.StringIO()) as out,
+            self.assertRaises(SystemExit) as exit_code,
+        ):
+            installer.main(
+                ["--directory", str(self.state), "update", "status", str(self.args.destination)]
+            )
+        self.assertEqual(exit_code.exception.code, 2)
+        report = json.loads(out.getvalue())
+        self.assertFalse(report["consistent"])
+        self.assertEqual(report["phase"], "start_candidate")
+        start.assert_not_called()
+        journal.record("candidate_checked")
+        recovery = Mock()
+        recovery.docker.side_effect = OSError("private")
+        report = progress.inspect(self.state, self.args.destination, recovery)
+        self.assertEqual(report["candidate"], "unknown")
+        self.assertFalse(report["consistent"])
+        recovery.docker.side_effect = None
+        recovery.docker.return_value = "running"
+        self.assertFalse(
+            progress.inspect(self.state, self.args.destination, recovery)["consistent"]
+        )
+
+    def test_corrupt_or_unrelated_checkpoints_fail_closed(self):
+        journal = self.journal()
+        journal.record("backup")
+        path = self.args.destination / progress.FILENAME
+        previous = path.read_bytes()
+        with patch.object(progress.os, "replace", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                journal.record("restore")
+            with redirect_stderr(io.StringIO()) as error:
+                journal.rollback("stop_candidate")
+            self.assertIn("Inspect both", error.getvalue())
+        self.assertEqual(path.read_bytes(), previous)
+        self.assertNotIn(b"north", previous)
+        recovery = Mock()
+        with self.assertRaises(ValueError):
+            progress.inspect(self.args.destination / "site", self.args.destination, recovery)
+        path.write_text("{}")
+        with self.assertRaises(ValueError):
+            progress.inspect(self.state, self.args.destination, recovery)
+        recovery.docker.assert_not_called()
 
     def test_restarts_original_only_after_stopping_failed_candidate(self):
         source = Mock()
-        clone = self.args.destination / "site"
-        clone.mkdir(parents=True)
-        (clone / "hospital.json").write_text("{}")
+        journal = self.journal()
         failure = subprocess.CalledProcessError(1, ["check"])
         for stop_failure in (False, True):
             with self.subTest(stop_failure=stop_failure):
@@ -304,7 +384,12 @@ class UpdateTests(TestCase):
                     with self.assertRaisesRegex(
                         ValueError, "left offline" if stop_failure else "restarted"
                     ):
-                        updates.handover("aimer", self.state, self.args.destination, False, source)
+                        updates.handover(
+                            "aimer", self.state, self.args.destination, False, source, journal
+                        )
+                expected = "stop_candidate" if stop_failure else "original_checked"
+                entry = json.loads((self.args.destination / progress.FILENAME).read_bytes())
+                self.assertEqual(entry["phase"], expected)
                 self.assertEqual(run.call_args.args[2:], ("stop",))
                 if stop_failure:
                     source.run_operation.assert_not_called()

@@ -213,6 +213,18 @@ Der Assistent prüft Revision und Signatur erneut, sichert das angehaltene Syste
 
 Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `--directory /secure/upgrade-01/site`. Lassen Sie das bisherige System angehalten. Testen Sie die Anmeldung und eine bekannte Akte, bevor Sie den Zugang wieder freigeben. Sobald wieder Daten geschrieben werden, würde ein Wechsel zu den alten Volumes spätere Änderungen verwerfen.
 
+## Einen unterbrochenen Wechsel prüfen
+
+Halten Sie die Zugänge gesperrt. Geben Sie das ursprüngliche Installationsverzeichnis und das Ziel von `update apply` an. Ab der Sicherung erfasst der Assistent jeden Schritt in `handover.json` im privaten Update-Verzeichnis. Die Diagnose vergleicht den letzten Eintrag mit der Docker-Aktivität beider Projekte. Sie kontaktiert GitHub nicht und startet keine Dienste.
+
+```sh
+./aimer --directory /srv/aimer/north update status /secure/upgrade-01
+```
+
+Bei `candidate_checked` hat die neue Installation ihre Prüfungen bestanden. Bei `original_checked` ist das Update fehlgeschlagen und die ursprüngliche Installation hat die Prüfungen nach dem Neustart bestanden. Code 0 bedeutet, dass die beobachtete Aktivität zu einem dieser Ergebnisse passt. Bereits ein laufender Container genügt für `active`. Testen Sie die Anmeldung und einen Beispieldatensatz, bevor Sie die Zugänge wieder öffnen.
+
+Code 2 zeigt einen unvollständigen Wechsel, einen unbekannten Zustand oder einen Widerspruch zum Protokoll an. Code 1 weist auf ein unlesbares oder ungültiges Protokoll oder eine fehlerhafte Installation hin. Halten Sie beide Projekte isoliert, prüfen Sie Container und Volumenbelegung und ermitteln Sie, welche Kopie die letzten Änderungen enthält. Starten Sie niemals eine zweite Kopie allein aufgrund des Protokolls. Der Ubuntu-Test verwendet für diesen Ablauf dieselbe Softwareversion. Die Signaturen veröffentlichter Pakete werden getrennt geprüft.
+
 ## Ohne Download der Docker-Images vor Ort starten
 
 Verwenden Sie auf beiden Rechnern dasselbe geprüfte Paket, denselben Modus und dieselbe Linux-Architektur. Starten Sie auf einem vernetzten Testrechner ein fiktives Krankenhaus mit Standardeinstellungen und führen Sie den ersten Befehl aus. Übertragen Sie das Verzeichnis und das Installationsprogramm auf den isolierten Rechner. Senden Sie den angezeigten SHA-256-Wert über einen getrennten vertrauenswürdigen Kanal. Wählen Sie am Ziel **Nur vorbereiten** für eine neue Installation, setzen Sie `SHA256` auf diesen Wert und führen Sie die letzten beiden Befehle aus.

@@ -15,6 +15,9 @@ REPOSITORY = "Smartappli/AIMER_2027"
 authenticode = import_module(
     f"{__package__}.hospital_authenticode" if __package__ else "hospital_authenticode"
 )
+handover_log = import_module(
+    f"{__package__}.hospital_handover" if __package__ else "hospital_handover"
+)
 WORKFLOW = "installer-packages.yml"
 RUNNERS = {
     ("win32", "amd64"): "windows-2025",
@@ -29,6 +32,8 @@ def arguments(commands):
     updates = commands.add_parser("update", help="Check or stage a verified hospital package")
     actions = updates.add_subparsers(dest="operation", required=True)
     actions.add_parser("check", help="Print the latest approved build for this platform")
+    status = actions.add_parser("status", help="Inspect a handover without starting services")
+    status.add_argument("destination", type=Path, help="Directory used by update apply")
     sync = actions.add_parser(
         "sync", help="Report updates for a scheduler without restarting services"
     )
@@ -203,32 +208,42 @@ def candidate(exe, state, *action):
     subprocess.run([str(exe), "--directory", str(state), *action], check=True, env=env)
 
 
-def handover(exe, state, destination, medical, installer):
+def handover(exe, state, destination, medical, installer, journal):
     """Run only with the source stopped and its installer lock held throughout."""
     clone, repo = destination / "site", destination / "backup"
+    journal.record("backup")
     installer.recovery.backup(state, repo, installer.vault)
+    journal.record("restore")
     installer.recovery.restore(clone, repo, installer.vault)
     checks = ["check", "--medical"] if medical else ["check"]
+    journal.record("validate")
     candidate(exe, clone, "validate")
+    journal.record("start_candidate")
     try:
         candidate(exe, clone, "up")
+        journal.record("check_candidate")
         candidate(exe, clone, *checks)
     except (OSError, subprocess.SubprocessError) as failure:
+        journal.rollback("stop_candidate")
         try:
+            journal.checked_candidate()
             candidate(exe, clone, "stop")
-            config = json.loads((clone / "hospital.json").read_text(encoding="utf-8"))
+            config = journal.checked_candidate()
             installer.recovery.source_volumes(config)  # refuses a project still in use
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
             raise ValueError(
                 "Cannot confirm the candidate has stopped. Original left offline. Check both projects"
             ) from exc
+        journal.rollback("restart_original")
         try:
             installer.run_operation(state, "up", medical, lambda stage: None)
         except (OSError, subprocess.SubprocessError, ValueError, KeyError) as exc:
             raise ValueError("Original restart needs attention. Keep traffic blocked") from exc
+        journal.rollback("original_checked")
         raise ValueError(
             "Upgrade failed. The original installation restarted and passed checks"
         ) from failure
+    journal.record("candidate_checked")
     print(
         f"Candidate passed checks. Use {exe} with --directory {clone}. Keep the original stopped."
     )
@@ -319,6 +334,14 @@ def sync(state, root, installer, cache):
 
 
 def operate(args, state, root, frozen, installer=None):
+    if args.operation == "status":
+        result = handover_log.inspect(
+            state, args.destination.expanduser().resolve(), installer.recovery
+        )
+        print(json.dumps(result))
+        if not result["consistent"]:
+            raise SystemExit(2)
+        return
     if args.operation == "sync":
         if not frozen or installer is None:
             raise ValueError("Schedule updates from the currently installed native package")
@@ -355,7 +378,8 @@ def operate(args, state, root, frozen, installer=None):
             installer.recovery.check_mounts(state, config)
             installer.recovery.source_volumes(config)
             exe = unpack(args.archive.expanduser(), commit, dest)
-            handover(exe, state, dest, args.medical, installer)
+            journal = handover_log.Journal(state, dest, commit)
+            handover(exe, state, dest, args.medical, installer, journal)
         return
     download(run, commit, dest)
     print(f"Verified {commit}. Archive staged in {dest}. Services unchanged.")

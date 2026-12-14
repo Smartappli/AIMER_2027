@@ -89,6 +89,7 @@ def freeze(app, work):
                     "hospital_doctor",
                     "hospital_recovery",
                     "hospital_updates",
+                    "hospital_handover",
                     "hospital_offline",
                     "hospital_maintenance",
                 )
