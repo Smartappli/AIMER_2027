@@ -118,6 +118,18 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 
 Restic controleert de herstelde bestanden. Het herstel maakt afzonderlijke volumes en laat het oorspronkelijke systeem intact. Meld u aan, open een bekend testdossier en voer met de instelling `check --medical` uit voordat u weer medische gegevens verwerkt. Laat beide systemen bij problemen uitgeschakeld tijdens het onderzoek. De Ubuntu-proef controleert na het herstel een databaserij en twee versies van een fictief object.
 
+## Een update zoeken en klaarzetten
+
+Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) met leestoegang. Alleen een handmatig gestarte uitvoering van **Native hospital installers** op `main` kan archieven van een attest voorzien. Start de macOS-build afzonderlijk. Proefversies van pull requests zijn uitgesloten. Beoordeel de voorgestelde revisie en zet de volledige goedgekeurde hash in `COMMIT`. Voer de eerste twee opdrachten uit op een verbonden computer. De laatste opdracht controleert offline een overgebracht archief met het pad in `ARCHIVE`. Zorg afzonderlijk voor [het attest en de vertrouwensbasis](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+Het programma controleert of de voorgestelde revisie voortbouwt op de eigen revisie. Controleer dit zelf als u vanuit de broncode werkt. Het archief moet overeenkomen met de repository, workflow, branch en goedgekeurde commit. De archieven vervallen na zeven dagen. De opdracht zet het gecontroleerde pakket in een nieuwe map en laat de diensten ongemoeid. Bewaar het vorige pakket en test het herstel voordat u de update toepast.
+
 <a id="local-inference"></a>
 
 ## Lokale tekstgeneratie en semantisch zoeken in privébronnen

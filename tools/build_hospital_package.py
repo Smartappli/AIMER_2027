@@ -85,6 +85,7 @@ def freeze(app, work):
                     "hospital_credentials",
                     "hospital_doctor",
                     "hospital_recovery",
+                    "hospital_updates",
                 )
                 for arg in ("--hidden-import", module)
             ),
@@ -155,6 +156,15 @@ def build(output, *, compose=False, revision="HEAD"):
         cwd=ROOT,
         text=True,
     ).strip()
+    commit = (
+        subprocess.run(
+            ["git", "rev-parse", "--verify", "--quiet", "--end-of-options", revision + "^{commit}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        or None
+    )
     name = f"aimer-{sys.platform}-{platform.machine().lower()}-{tree[:12]}"
     with tempfile.TemporaryDirectory(prefix="aimer-build-") as directory:
         work = Path(directory)
@@ -169,7 +179,14 @@ def build(output, *, compose=False, revision="HEAD"):
             archive.extractall(app)
         bundle = freeze(app, work)
         (bundle / "version.json").write_text(
-            json.dumps({"tree": tree, "platform": sys.platform, "machine": platform.machine()})
+            json.dumps(
+                {
+                    "commit": commit,
+                    "tree": tree,
+                    "platform": sys.platform,
+                    "machine": platform.machine(),
+                }
+            )
             + "\n",
             encoding="utf-8",
         )

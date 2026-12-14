@@ -118,6 +118,18 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 
 Restic vérifie les fichiers restaurés. La restauration crée des volumes indépendants et préserve le site d’origine. Connectez-vous, ouvrez un dossier témoin et lancez `check --medical` avec l’établissement avant de reprendre le traitement de données médicales. En cas d’échec, gardez les deux sites arrêtés pendant le diagnostic. La recette Ubuntu vérifie une ligne en base et deux versions d’un objet fictif après restauration.
 
+## Rechercher et préparer une mise à jour
+
+Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) avec un accès en lecture. Seule une exécution de **Native hospital installers** lancée manuellement sur `main` peut attester les archives. Lancez la construction macOS séparément. Les essais de PR sont exclus. Examinez la révision proposée et placez son empreinte complète approuvée dans `COMMIT`. Exécutez les deux premières commandes sur un poste connecté. La dernière sert à vérifier hors ligne une archive transférée dont le chemin figure dans `ARCHIVE`. Préparez séparément [l’attestation et la racine de confiance](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+L’exécutable vérifie que la révision proposée descend de la sienne. Depuis les sources, effectuez vous-même ce contrôle. Le téléchargement doit correspondre au dépôt, au workflow, à la branche et au commit approuvé. Les archives expirent après sept jours. La commande dépose le paquet vérifié dans un nouveau dossier et laisse les services en l’état. Conservez le paquet précédent et testez la restauration avant d’appliquer la mise à jour.
+
 <a id="local-inference"></a>
 
 ## Génération locale et recherche sémantique privée

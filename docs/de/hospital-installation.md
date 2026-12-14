@@ -118,6 +118,18 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 
 Restic prüft die wiederhergestellten Dateien. Die Wiederherstellung legt eigene Volumes an und erhält das ursprüngliche System. Melden Sie sich an, öffnen Sie eine bekannte Testakte und führen Sie mit der Einrichtung `check --medical` aus, bevor Sie wieder medizinische Daten verarbeiten. Lassen Sie bei Fehlern beide Systeme während der Untersuchung angehalten. Der Ubuntu-Test prüft nach der Wiederherstellung eine Datenbankzeile und zwei Versionen eines fiktiven Objekts.
 
+## Eine Aktualisierung suchen und vorbereiten
+
+Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) mit Lesezugriff. Nur ein manuell auf `main` gestarteter Lauf von **Native hospital installers** kann Herkunftsnachweise ausstellen. Starten Sie den macOS-Build gesondert. Testpakete aus Pull Requests sind ausgeschlossen. Prüfen Sie die vorgeschlagene Revision und setzen Sie `COMMIT` auf den vollständigen freigegebenen Hash. Führen Sie die ersten beiden Befehle auf einem vernetzten Rechner aus. Der letzte Befehl prüft offline ein übertragenes Archiv mit dem Pfad in `ARCHIVE`. Stellen Sie [Nachweis und Vertrauensanker](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) getrennt bereit.
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+Das Programm prüft, ob die vorgeschlagene Revision auf der eigenen aufbaut. Beim Start aus dem Quellcode prüfen Sie dies selbst. Das Archiv muss zu Repository, Workflow, Branch und freigegebenem Commit passen. Die Archive verfallen nach sieben Tagen. Der Befehl legt das geprüfte Paket in einem neuen Verzeichnis ab und lässt die Dienste unverändert. Bewahren Sie das vorherige Paket auf und testen Sie die Wiederherstellung vor dem Update.
+
 <a id="local-inference"></a>
 
 ## Lokale Generierung und private semantische Suche

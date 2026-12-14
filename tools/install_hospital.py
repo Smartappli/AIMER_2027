@@ -21,6 +21,7 @@ vault = import_module(
 )
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
+updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
 FROZEN = getattr(sys, "frozen", False)
 INSTALLER_ROOT = (
     Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
@@ -515,6 +516,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     doctor.arguments(commands)
     recovery.arguments(commands)
+    updates.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -582,6 +584,8 @@ def main(argv=None):
     try:
         if args.command == "doctor":
             doctor.report(state, INSTALLER_ROOT, args)
+        elif args.command == "update":
+            updates.operate(args, state, INSTALLER_ROOT, FROZEN)
         elif args.command in ("backup", "restore"):
             repo = args.repository.expanduser().resolve()
             recovery.separate_paths(state, repo, INSTALLER_ROOT)

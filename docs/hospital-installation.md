@@ -118,6 +118,18 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 
 Restic verifies the restored files. Recovery creates independent volumes and leaves the original intact. Sign in, open a known record and run `check --medical` with the institution before resuming clinical data handling. If verification fails, keep both sites stopped while investigating. The Ubuntu rehearsal checks a database row and two versions of a synthetic object after recovery.
 
+## Check and stage an update
+
+The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Sign in with read access. Only a **Native hospital installers** run manually started on `main` can attest archives. Build macOS separately. Test builds from pull requests are excluded. Review the proposed revision and set `COMMIT` to its full approved hash. Run the first two commands on a connected host. The last command is for offline verification of a transferred archive whose path is in `ARCHIVE`. Provision the [proof and trusted root](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) independently.
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+The native installer checks that the proposed commit follows its own commit. From a source checkout, check that relationship yourself. The download must match the repository, workflow, branch and approved commit. Artifacts expire after seven days. The command leaves the verified archive in a new directory. No services restart. Retain the previous package and test restoration before applying the update.
+
 <a id="local-inference"></a>
 
 ## Local generation and private semantic search

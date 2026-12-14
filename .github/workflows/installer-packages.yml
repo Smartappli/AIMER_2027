@@ -1,4 +1,5 @@
 name: Native hospital installers
+run-name: Hospital packages ${{ inputs.macos_only && 'macOS' || 'Windows and Linux' }}
 
 on:
   pull_request:
@@ -12,6 +13,11 @@ on:
       - pyproject.toml
       - uv.lock
   workflow_dispatch:
+    inputs:
+      macos_only:
+        description: Build the optional macOS archive separately
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-26]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04","ubuntu-24.04-arm","windows-2025","macos-26"]' || inputs.macos_only && '["macos-26"]' || '["ubuntu-24.04","ubuntu-24.04-arm","windows-2025"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,3 +52,41 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           compression-level: 0
+
+  attest:
+    name: Attest the approved archives
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-*
+          path: packages
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            packages/**/aimer-*.zip
+            packages/**/aimer-*.tar.gz
+          create-storage-record: false
+      - name: Verify the exact workflow, source and archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          archives=(packages/*/aimer-*.zip packages/*/aimer-*.tar.gz)
+          expected=${{ inputs.macos_only && 1 || 3 }}
+          test "${#archives[@]}" -eq "$expected"
+          for archive in "${archives[@]}"; do
+            gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+              --source-digest "$GITHUB_SHA" --source-ref refs/heads/main \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/installer-packages.yml" \
+              --deny-self-hosted-runners
+          done
