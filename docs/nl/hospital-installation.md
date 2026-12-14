@@ -6,6 +6,12 @@ De ICT-dienst installeert het portaal voor het ziekenhuis. Bent u uitgenodigd vo
 
 De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. Stel vóór het starten `AIMER_INSTALLER_ROOTS` in voor afzonderlijke volumes. Geef bestaande absolute mappaden op, gescheiden door `;` op Windows of `:` op Linux en macOS. De lijst geldt ook voor handmatig ingevoerde paden.
 
+## Starten met een pakket voor uw systeem
+
+Heeft uw team een getest pakket aangeleverd? Pak het hele archief uit en open `aimer.exe` in Windows of voer `./aimer` uit in Linux of macOS. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
+
+Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. De workflow **Native hospital installers** maakt ook testpakketten. De Git-tree in `version.json` identificeert de broncode. Het bijgevoegde SHA-256-bestand helpt overdrachtsfouten te vinden. Controleer de herkomst apart vóór ingebruikname.
+
 ## Een nieuwe machine controleren
 
 Zorg voor de broncode, uv, Docker en de Compose-plug-in met Linux-containers. Het startprogramma werkt ook met Python 3.15 en cryptography. Voer de opdracht uit in de hoofdmap van het project. Kies een map die nog niet bestaat. Gebruik in Windows een privépad op uw eigen schijf.
@@ -111,6 +117,30 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 ```
 
 Restic controleert de herstelde bestanden. Het herstel maakt afzonderlijke volumes en laat het oorspronkelijke systeem intact. Meld u aan, open een bekend testdossier en voer met de instelling `check --medical` uit voordat u weer medische gegevens verwerkt. Laat beide systemen bij problemen uitgeschakeld tijdens het onderzoek. De Ubuntu-proef controleert na het herstel een databaserij en twee versies van een fictief object.
+
+## Een update zoeken en klaarzetten
+
+Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) met leestoegang. Alleen een handmatig gestarte uitvoering van **Native hospital installers** op `main` kan archieven van een attest voorzien. Start de macOS-build afzonderlijk. Proefversies van pull requests zijn uitgesloten. Beoordeel de voorgestelde revisie en zet de volledige goedgekeurde hash in `COMMIT`. Voer de eerste twee opdrachten uit op een verbonden computer. De laatste opdracht controleert offline een overgebracht archief met het pad in `ARCHIVE`. Zorg afzonderlijk voor [het attest en de vertrouwensbasis](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+Het programma controleert of de voorgestelde revisie voortbouwt op de eigen revisie. Controleer dit zelf als u vanuit de broncode werkt. Het archief moet overeenkomen met de repository, workflow, branch en goedgekeurde commit. De archieven vervallen na zeven dagen. De opdracht zet het gecontroleerde pakket in een nieuwe map en laat de diensten ongemoeid. Bewaar het vorige pakket en test het herstel voordat u de update toepast.
+
+## Overschakelen tijdens onderhoud
+
+Gebruik het huidige programma op een verbonden machine. Wacht tot taken en federatieve rondes klaar zijn, blokkeer toegang voor gebruikers en externe rekenknooppunten en voer `stop` uit. Met `--maintenance` bevestigt u deze handelingen. Deze optie sluit het netwerk niet af. Houd de installatie geïsoleerd tot de acceptatie. Kies een nieuwe privémap en zorg voor ruimte voor het archief, de back-up en een tweede set volumes. Voeg `--medical` toe voor een portaal met geregistreerde sleutels.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+De assistent controleert de goedgekeurde revisie en handtekening opnieuw, maakt een back-up van de gestopte installatie, herstelt een apart project en voert met het nieuwe programma `validate`, `up` en `check` uit. Mislukt de start of controle, dan start de oude installatie pas opnieuw nadat is bevestigd dat de nieuwe is gestopt. Bij een fout in de voorbereiding blijft de oude installatie uitgeschakeld. Controleer na een onderbreking beide projecten voordat u er een start.
+
+Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgrade-01/site`. Laat de oude installatie uitgeschakeld. Test de aanmelding en een bekend dossier voordat u weer toegang geeft. Terugschakelen naar de oude volumes na nieuwe schrijfacties zou latere wijzigingen verloren laten gaan.
 
 <a id="local-inference"></a>
 

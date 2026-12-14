@@ -6,6 +6,12 @@ Die Krankenhaus-IT führt die Installation durch. Wenn Sie eine Einladung für e
 
 Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers zugreifen. Setzen Sie vor dem Start `AIMER_INSTALLER_ROOTS`, um eigene Datenträger zu verwenden. Geben Sie vorhandene absolute Ordnerpfade an, getrennt durch `;` unter Windows oder `:` unter Linux und macOS. Die Liste gilt auch für manuell eingegebene Pfade.
 
+## Mit einem nativen Paket beginnen
+
+Wenn Ihr Team ein geprüftes Paket bereitstellt, entpacken Sie das gesamte Archiv. Öffnen Sie unter Windows `aimer.exe` oder starten Sie unter Linux oder macOS `./aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
+
+Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
+
 ## Einen neuen Rechner prüfen
 
 Sie brauchen den Quellcode, uv, Docker und das Compose-Plug-in für Linux-Container. Das Startprogramm kann auch Python 3.15 mit cryptography verwenden. Führen Sie den Befehl im Projektverzeichnis aus. Wählen Sie ein noch nicht vorhandenes Verzeichnis. Verwenden Sie unter Windows einen privaten Pfad auf Ihrem Laufwerk.
@@ -111,6 +117,30 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 ```
 
 Restic prüft die wiederhergestellten Dateien. Die Wiederherstellung legt eigene Volumes an und erhält das ursprüngliche System. Melden Sie sich an, öffnen Sie eine bekannte Testakte und führen Sie mit der Einrichtung `check --medical` aus, bevor Sie wieder medizinische Daten verarbeiten. Lassen Sie bei Fehlern beide Systeme während der Untersuchung angehalten. Der Ubuntu-Test prüft nach der Wiederherstellung eine Datenbankzeile und zwei Versionen eines fiktiven Objekts.
+
+## Eine Aktualisierung suchen und vorbereiten
+
+Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) mit Lesezugriff. Nur ein manuell auf `main` gestarteter Lauf von **Native hospital installers** kann Herkunftsnachweise ausstellen. Starten Sie den macOS-Build gesondert. Testpakete aus Pull Requests sind ausgeschlossen. Prüfen Sie die vorgeschlagene Revision und setzen Sie `COMMIT` auf den vollständigen freigegebenen Hash. Führen Sie die ersten beiden Befehle auf einem vernetzten Rechner aus. Der letzte Befehl prüft offline ein übertragenes Archiv mit dem Pfad in `ARCHIVE`. Stellen Sie [Nachweis und Vertrauensanker](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) getrennt bereit.
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+Das Programm prüft, ob die vorgeschlagene Revision auf der eigenen aufbaut. Beim Start aus dem Quellcode prüfen Sie dies selbst. Das Archiv muss zu Repository, Workflow, Branch und freigegebenem Commit passen. Die Archive verfallen nach sieben Tagen. Der Befehl legt das geprüfte Paket in einem neuen Verzeichnis ab und lässt die Dienste unverändert. Bewahren Sie das vorherige Paket auf und testen Sie die Wiederherstellung vor dem Update.
+
+## Im Wartungsfenster umschalten
+
+Verwenden Sie das aktuelle Programm auf einem vernetzten Rechner. Warten Sie auf den Abschluss der Aufträge und föderierten Runden, sperren Sie den Zugriff für Benutzer und externe Rechenknoten und führen Sie `stop` aus. Mit `--maintenance` bestätigen Sie diese Schritte. Die Option trennt die Netzwerkverbindung nicht. Halten Sie das System bis zur Abnahme isoliert. Wählen Sie ein neues privates Verzeichnis und planen Sie Platz für Archiv, Sicherung und einen zweiten Satz Volumes ein. Ergänzen Sie bei einem Portal mit registrierten Schlüsseln `--medical`.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+Der Assistent prüft Revision und Signatur erneut, sichert das angehaltene System, stellt ein separates Projekt wieder her und führt mit dem neuen Programm `validate`, `up` und `check` aus. Bei einem Fehler beim Start oder bei der Prüfung startet das bisherige System erst wieder, wenn der Stillstand der neuen Instanz bestätigt ist. Bei einem Fehler in der Vorbereitung bleibt das bisherige System angehalten. Prüfen Sie nach einem Abbruch beide Projekte, bevor Sie eines starten.
+
+Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `--directory /secure/upgrade-01/site`. Lassen Sie das bisherige System angehalten. Testen Sie die Anmeldung und eine bekannte Akte, bevor Sie den Zugang wieder freigeben. Sobald wieder Daten geschrieben werden, würde ein Wechsel zu den alten Volumes spätere Änderungen verwerfen.
 
 <a id="local-inference"></a>
 

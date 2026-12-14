@@ -21,7 +21,12 @@ vault = import_module(
 )
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
-ROOT = Path(__file__).resolve().parents[1]
+updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
+FROZEN = getattr(sys, "frozen", False)
+INSTALLER_ROOT = (
+    Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
+)
+ROOT = INSTALLER_ROOT / "app" if FROZEN else INSTALLER_ROOT
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 CONFIG = "hospital.json"
 
@@ -154,7 +159,7 @@ def private_opener(path, flags):
 
 def configure(state, args, *, supplied_token=None):
     state = state.expanduser().resolve()
-    if state.is_relative_to(ROOT):
+    if state.is_relative_to(INSTALLER_ROOT):
         raise InputError(
             "directory",
             "outside",
@@ -407,6 +412,8 @@ def run_operation(state, action, medical, progress):
         return
     progress("docker")
     run("config", "--quiet")
+    if action == "validate":
+        return
     if action == "up":
         engine = subprocess.run(
             ["docker", "info", "--format", "{{.OSType}}"],
@@ -509,6 +516,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     doctor.arguments(commands)
     recovery.arguments(commands)
+    updates.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -555,6 +563,9 @@ def main(argv=None):
     )
     setting.add_argument("name", choices=sorted(vault.OPTIONAL_SETTINGS - vault.RETIRED_KEYS))
     commands.add_parser("up", help="Start, resume or upgrade this installation")
+    commands.add_parser(
+        "validate", help="Validate the prepared Compose configuration without starting services"
+    )
     commands.add_parser("status", help="Show the installation's Compose services")
     local = commands.add_parser(
         "inference", help="Manage local inference for this hospital"
@@ -572,10 +583,12 @@ def main(argv=None):
     state = args.directory.expanduser().resolve()
     try:
         if args.command == "doctor":
-            doctor.report(state, ROOT, args)
+            doctor.report(state, INSTALLER_ROOT, args)
+        elif args.command == "update":
+            updates.operate(args, state, INSTALLER_ROOT, FROZEN, sys.modules[__name__])
         elif args.command in ("backup", "restore"):
             repo = args.repository.expanduser().resolve()
-            recovery.separate_paths(state, repo, ROOT)
+            recovery.separate_paths(state, repo, INSTALLER_ROOT)
             if args.command == "backup":
                 with exclusive_change(state):
                     recovery.backup(state, repo, vault)

@@ -6,6 +6,12 @@ L’installateur est destiné à l’équipe informatique. Si vous avez reçu un
 
 Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur. Pour utiliser des volumes dédiés, définissez `AIMER_INSTALLER_ROOTS` avant le lancement. Indiquez des dossiers existants en chemin absolu, séparés par `;` sous Windows ou `:` sous Linux et macOS. La liste s’applique aussi aux chemins saisis manuellement.
 
+## Démarrer avec un paquet natif
+
+Si votre équipe vous fournit un paquet testé, extrayez toute l’archive, puis ouvrez `aimer.exe` sous Windows ou lancez `./aimer` sous Linux ou macOS. Laissez `app` et `_internal` à côté de l’exécutable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) embarque Python et les bibliothèques de l’assistant. Docker, Compose et un accès réseau restent nécessaires pour construire les images. Dans les commandes ci-dessous, remplacez `uv run --locked python -m tools.install_hospital` par cet exécutable. Sur un dossier déjà préparé, `validate` vérifie la configuration Compose sans démarrer les services.
+
+Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Le workflow **Native hospital installers** produit aussi des paquets de test. L’arbre Git inscrit dans `version.json` identifie les sources. Le fichier SHA-256 joint détecte les erreurs de transfert. Vérifiez séparément la provenance avant déploiement.
+
 ## Vérifier une machine avant l’installation
 
 Préparez les sources, uv, Docker et le module Compose en mode conteneurs Linux. Le lanceur accepte aussi Python 3.15 avec cryptography. Depuis la racine du projet, indiquez un dossier qui n’existe pas encore. Sous Windows, remplacez le chemin de l’exemple par un chemin privé sur votre disque.
@@ -111,6 +117,30 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 ```
 
 Restic vérifie les fichiers restaurés. La restauration crée des volumes indépendants et préserve le site d’origine. Connectez-vous, ouvrez un dossier témoin et lancez `check --medical` avec l’établissement avant de reprendre le traitement de données médicales. En cas d’échec, gardez les deux sites arrêtés pendant le diagnostic. La recette Ubuntu vérifie une ligne en base et deux versions d’un objet fictif après restauration.
+
+## Rechercher et préparer une mise à jour
+
+Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) avec un accès en lecture. Seule une exécution de **Native hospital installers** lancée manuellement sur `main` peut attester les archives. Lancez la construction macOS séparément. Les essais de PR sont exclus. Examinez la révision proposée et placez son empreinte complète approuvée dans `COMMIT`. Exécutez les deux premières commandes sur un poste connecté. La dernière sert à vérifier hors ligne une archive transférée dont le chemin figure dans `ARCHIVE`. Préparez séparément [l’attestation et la racine de confiance](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
+
+```sh
+./aimer --directory /srv/aimer/north update check
+./aimer --directory /srv/aimer/north update fetch "$COMMIT" /secure/delivery-01
+./aimer --directory /srv/aimer/north update verify "$COMMIT" "$ARCHIVE" --bundle proof.jsonl --trusted-root trusted_root.jsonl
+```
+
+L’exécutable vérifie que la révision proposée descend de la sienne. Depuis les sources, effectuez vous-même ce contrôle. Le téléchargement doit correspondre au dépôt, au workflow, à la branche et au commit approuvé. Les archives expirent après sept jours. La commande dépose le paquet vérifié dans un nouveau dossier et laisse les services en l’état. Conservez le paquet précédent et testez la restauration avant d’appliquer la mise à jour.
+
+## Basculer pendant la maintenance
+
+Utilisez l’exécutable actuel sur une machine connectée. Attendez la fin des traitements et des tours fédérés, bloquez les accès des utilisateurs et des nœuds distants, puis lancez `stop`. L’option `--maintenance` confirme ces opérations. Elle ne coupe pas le réseau. Gardez le site isolé jusqu’à la validation. Prévoyez un nouveau dossier privé et assez d’espace pour l’archive, la sauvegarde et un second jeu de volumes. Pour un portail dont les clés sont inscrites, ajoutez `--medical`.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+L’assistant revérifie la révision approuvée et sa signature, sauvegarde le site arrêté, restaure un projet distinct, puis lance `validate`, `up` et `check` avec le nouvel exécutable. Si le démarrage ou les contrôles échouent, il redémarre le site initial uniquement après avoir confirmé l’arrêt de la nouvelle instance. Une erreur de préparation laisse le site initial arrêté. Après une interruption, inspectez les deux projets avant tout redémarrage.
+
+En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /secure/upgrade-01/site`. Laissez le site initial arrêté. Vérifiez la connexion et un dossier témoin avant de rétablir les accès. Dès que les écritures reprennent, revenir aux anciens volumes ferait perdre les modifications ultérieures.
 
 <a id="local-inference"></a>
 

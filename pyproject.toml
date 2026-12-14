@@ -38,6 +38,7 @@ Documentation = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/worksho
 Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 
 [dependency-groups]
+installer = ["pyinstaller==6.22.3", "cryptography>=51.0.1,<52"]
 automation = ["pyyaml==6.0.4"]
 pdf-parser = ["pypdfium2"]
 pqc-interop = ["liboqs-python>=0.16.0.2"]
