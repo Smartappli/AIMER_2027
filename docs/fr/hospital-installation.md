@@ -27,6 +27,8 @@ Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-pyth
 
 ## Vérifier une machine avant l’installation
 
+Dans l’assistant, choisissez **Vérifier cette machine** avant de saisir une adresse électronique ou un jeton. Le diagnostic utilise uniquement la destination, le mode et, pour un portail, les deux ports. Il vérifie l’accès au disque, Docker en mode conteneurs Linux et Compose. Si un port est occupé, changez-le dans les options avancées et réessayez. **Installer** répète les contrôles avant toute écriture pour un nouveau site. **Préparer uniquement** reste possible sans Docker. Utilisez `doctor` ci-dessous pour fixer des seuils de capacité ou tester le réseau.
+
 Si le proxy d’inspection TLS interrompt les téléchargements Go ou Python, demandez au service informatique le certificat public de l’autorité au format PEM. Vérifiez son empreinte par un canal indépendant. Gardez le fichier hors du dépôt. Dans le terminal de l’installateur, indiquez son chemin absolu dans `AIMER_BUILD_CA_FILE` avant `up` ou `update apply`.
 
 ```powershell

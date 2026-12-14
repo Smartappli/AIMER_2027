@@ -27,6 +27,8 @@ Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --loc
 
 ## Einen neuen Rechner prüfen
 
+Wählen Sie im Assistenten **Diesen Rechner prüfen**, bevor Sie eine E-Mail-Adresse oder ein Token eingeben. Die Prüfung verwendet nur Zielordner, Betriebsart und bei einem Portal beide Ports. Sie prüft den Datenträgerzugriff, Docker im Linux-Container-Modus und Compose. Ist ein Port belegt, ändern Sie ihn in den erweiterten Einstellungen und versuchen Sie es erneut. **Installieren** wiederholt die Prüfung, bevor Dateien für einen neuen Standort geschrieben werden. **Nur vorbereiten** funktioniert auch ohne Docker. Mit `doctor` können Sie zusätzlich Mindestwerte festlegen und das Netzwerk prüfen.
+
 Unterbricht ein Proxy mit TLS-Inspektion die Downloads von Go oder Python, bitten Sie die IT um das öffentliche CA-Zertifikat im PEM-Format. Prüfen Sie den Fingerabdruck über einen unabhängigen Kanal. Bewahren Sie die Datei außerhalb des Quellbaums auf. Setzen Sie im Terminal des Installationsprogramms vor `up` oder `update apply` die Variable `AIMER_BUILD_CA_FILE` auf den absoluten Pfad.
 
 ```powershell

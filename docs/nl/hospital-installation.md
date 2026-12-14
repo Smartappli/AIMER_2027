@@ -27,6 +27,8 @@ Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-
 
 ## Een nieuwe machine controleren
 
+Kies in de assistent **Deze computer controleren** voordat u een e-mailadres of token invoert. De controle gebruikt alleen de doelmap, de installatiemodus en bij een portaal beide poorten. De assistent controleert de toegang tot de schijf, Docker in de modus voor Linux-containers en Compose. Is een poort bezet, wijzig deze dan in de geavanceerde instellingen en probeer het opnieuw. **Installeren** herhaalt de controles voordat er bestanden voor een nieuwe locatie worden geschreven. **Alleen voorbereiden** werkt ook zonder Docker. Gebruik `doctor` hieronder voor capaciteitsdrempels of netwerktests.
+
 Onderbreekt een proxy met TLS-inspectie de downloads van Go of Python, vraag dan het openbare CA-certificaat in PEM-formaat aan de IT-dienst. Controleer de vingerafdruk via een onafhankelijk kanaal. Bewaar het bestand buiten de broncode. Stel in dezelfde terminal vóór `up` of `update apply` de variabele `AIMER_BUILD_CA_FILE` in op het absolute pad.
 
 ```powershell

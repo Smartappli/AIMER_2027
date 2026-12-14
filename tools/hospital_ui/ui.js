@@ -18,6 +18,8 @@ let screen = "choose";
 let current = { status: "idle" };
 let picker;
 let pollTimer;
+let readiness = null;
+let inspection = 0;
 const t = (key) => messages[key]?.[languages.indexOf(language)] ?? key;
 
 function error(message = "") {
@@ -45,6 +47,7 @@ async function api(path, body) {
       data.code && messages[data.code] ? t(data.code) : data.error || t("connection"),
     );
     problem.field = data.field;
+    problem.failed = data.failed;
     throw problem;
   }
   return data;
@@ -174,6 +177,7 @@ function translate() {
     el.textContent = t(el.dataset.i);
   });
   settings();
+  renderReadiness();
   if (screen === "progress") result();
 }
 
@@ -195,14 +199,84 @@ async function poll() {
   }
 }
 
+function renderReadiness() {
+  const report = byId("readiness");
+  report.classList.toggle("error", Boolean(readiness?.length) && readiness[0] !== "running");
+  report.textContent =
+    readiness === null
+      ? ""
+      : readiness.length
+        ? readiness.map((key) => t("check_" + key)).join(" ")
+        : t("check_ok");
+}
+
+function clearReadiness() {
+  inspection++;
+  readiness = null;
+  renderReadiness();
+}
+
+function busy(value) {
+  for (const id of ["install", "prepare", "apply", "medical-check", "preflight", "back"])
+    byId(id).disabled = value;
+}
+
+byId("preflight").onclick = async () => {
+  if (!field("directory").reportValidity()) return;
+  clearReadiness();
+  const request = inspection;
+  const data = { mode, directory: field("directory").value };
+  if (mode === "standalone") {
+    for (const name of ["port", "gateway_port"]) {
+      if (!field(name).checkValidity()) {
+        field(name).closest("details").open = true;
+        field(name).reportValidity();
+        return;
+      }
+      data[name] = field(name).value;
+    }
+  }
+  error();
+  busy(true);
+  readiness = ["running"];
+  renderReadiness();
+  try {
+    const report = await api("preflight", data);
+    if (request === inspection) readiness = report.failed;
+  } catch (e) {
+    if (request === inspection) {
+      readiness = null;
+      error(e.message);
+    }
+  } finally {
+    busy(false);
+    renderReadiness();
+  }
+};
+
 async function submit(data) {
   error();
-  for (const id of ["install", "prepare", "apply", "medical-check"]) byId(id).disabled = true;
+  clearReadiness();
+  const request = inspection;
+  busy(true);
+  if (!data.prepare && data.mode !== "resume") {
+    readiness = ["running"];
+    renderReadiness();
+  }
   try {
     const next = await api("install", data);
     field("token").value = "";
     update(next);
   } catch (e) {
+    readiness = null;
+    renderReadiness();
+    if (e.failed) {
+      if (request === inspection) {
+        readiness = e.failed;
+        renderReadiness();
+      }
+      return;
+    }
     error(e.message);
     if (e.field && field(e.field)) {
       const input = field(e.field);
@@ -210,12 +284,13 @@ async function submit(data) {
       input.focus();
     }
   } finally {
-    for (const id of ["install", "prepare", "apply", "medical-check"]) byId(id).disabled = false;
+    busy(false);
   }
 }
 
 function enter(nextMode) {
   mode = nextMode;
+  clearReadiness();
   error();
   settings();
   show("settings");
@@ -231,6 +306,7 @@ function pickerButton(label, fn) {
 
 function selectPath(path) {
   field(picker).value = path;
+  clearReadiness();
   preview();
   byId("folders").close();
   field(picker).focus();
@@ -289,6 +365,7 @@ byId("language").onchange = (event) => {
   translate();
 };
 form.addEventListener("input", preview);
+form.addEventListener("input", clearReadiness);
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   submit({

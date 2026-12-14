@@ -10,6 +10,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tools import hospital_doctor as doctor
+from tools import hospital_wizard
 from tools import install_hospital as installer
 
 
@@ -61,6 +62,26 @@ class DoctorTests(TestCase):
             rows = self.check("--port", port, fail=True)
             self.assertFalse(rows["ports"]["ok"])
             self.assertFalse(rows["destination"]["ok"])
+
+    def test_wizard_rechecks_the_port_before_creating_a_new_site(self):
+        wizard = hospital_wizard.Installation(
+            installer.configure,
+            installer.operate,
+            installer.workshop_url,
+            hospital_wizard.root_aliases([self.root]),
+        )
+        with socket.socket() as busy:
+            busy.bind(("127.0.0.1", 0))
+            busy.listen()
+            port = busy.getsockname()[1]
+            data = dict(mode="standalone", directory=str(self.target), port=port, gateway_port=port)
+            self.assertEqual(wizard.inspect(data)["failed"], ["ports"])
+            data["gateway_port"] = 8002 if port != 8002 else 8000
+            self.assertIn("portal", wizard.start(data))
+            self.assertEqual(wizard.inspect(data | {"mode": "node"})["failed"], [])
+            with self.assertRaises(ValueError):
+                wizard.inspect(data | {"mode": "resume"})
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_policies_network_and_engine_errors_are_reported_together(self):
         self.engine["OSType"] = "windows"

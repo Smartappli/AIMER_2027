@@ -585,7 +585,25 @@ class InstallerTests(SimpleTestCase):
             "token": "test-issued",
             "prepare": True,
         }
-        prepared = api("/api/install", data)
+        with self.assertRaises(HTTPError) as denied:
+            api("/api/preflight", data, Authorization="")
+        self.assertEqual(denied.exception.code, 403)
+        with self.assertRaises(HTTPError):
+            api("/api/preflight", data | {"directory": str(self.root.parent)})
+        with (
+            patch("tools.hospital_doctor.docker", side_effect=OSError("private diagnostic")),
+            patch("tools.hospital_doctor.tls") as tls,
+        ):
+            report = api("/api/preflight", data | {"online": True})
+            self.assertEqual(report, {"failed": ["compose", "engine"]})
+            tls.assert_not_called()
+            with self.assertRaises(HTTPError) as blocked:
+                api("/api/install", data | {"prepare": False})
+            self.assertEqual(blocked.exception.code, 409)
+            self.assertEqual(json.load(blocked.exception), report)
+            self.assertFalse(self.state.exists())
+            self.assertEqual(api("/api/status")["status"], "idle")
+            prepared = api("/api/install", data)
         self.assertEqual(prepared["status"], "prepared")
         self.assertNotIn("test-issued", str(prepared))
         config = json.loads((self.state / "hospital.json").read_text())

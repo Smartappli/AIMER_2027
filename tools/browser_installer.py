@@ -1,4 +1,4 @@
-"""Use the real local installer in Chrome, substituting only the long-running Docker operation."""
+"""Exercise the local installer in Chrome with simulated Docker commands."""
 
 import json
 import os
@@ -24,6 +24,10 @@ class InstallerBrowserTests(TestCase):
             )
         )
         self.attempts = []
+        self.docker = self.enterContext(patch("tools.hospital_doctor.docker"))
+        self.docker.side_effect = lambda name, *_: (
+            "2.39.0" if name == "compose" else '{"OSType":"linux","MemTotal":4294967296}'
+        )
         self.unblock = threading.Event()
         self.server, url = hospital_wizard.make_server(
             install_hospital.configure,
@@ -57,6 +61,32 @@ class InstallerBrowserTests(TestCase):
                 raise RuntimeError("Browser did not confirm the running state")
             raise OSError("Temporary service interruption")
 
+    def test_local_checks_are_translated_and_exclude_credentials(self):
+        page = self.page
+        page.get_by_role("radio", name="Nœud de calcul", exact=True).check()
+        page.locator("#next").click()
+        page.locator("[name=token]").fill(secrets.token_urlsafe(32))
+        report = page.locator("#readiness")
+        with page.expect_request("**/api/preflight") as request:
+            page.locator("#preflight").click()
+        self.assertEqual(set(request.value.post_data_json), {"mode", "directory"})
+        for language, text in (
+            ("fr", "contrôles locaux"),
+            ("en", "Local checks passed"),
+            ("nl", "lokale controles"),
+            ("de", "Lokale Prüfungen"),
+        ):
+            page.locator("#language").select_option(language)
+            expect(report).to_contain_text(text)
+        self.docker.side_effect = FileNotFoundError("sensitive diagnostic")
+        page.locator("#preflight").click()
+        expect(report).to_contain_text("Linux-Container")
+        self.assertNotIn("sensitive", report.inner_text())
+        page.locator("#directory").fill(str(self.root / "other"))
+        expect(report).to_be_empty()
+        self.assertFalse(list(self.root.iterdir()))
+        self.assertFalse(self.errors)
+
     def test_prepare_portal_and_resume_after_a_failure(self):
         page = self.page
         for language, title in (
@@ -82,6 +112,10 @@ class InstallerBrowserTests(TestCase):
         expect(page.locator("[name=owner_email]")).to_be_focused()
         self.assertFalse(state.exists())
         page.locator("[name=owner_email]").fill("owner@example.test")
+        self.docker.side_effect = FileNotFoundError()
+        page.locator("#install").click()
+        expect(page.locator("#readiness")).to_contain_text("Démarrez Docker")
+        self.assertFalse(state.exists())
         expect(page.locator("#preview")).to_contain_text("owner@example.test")
         expect(page.locator("#action-effect")).to_contain_text("secrets")
         page.locator("#result-title").evaluate("""heading => {
