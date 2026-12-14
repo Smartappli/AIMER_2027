@@ -18,6 +18,16 @@ De controle maakt geen bestanden in de doelmap en genereert geen inloggegevens. 
 
 Met `--online` test u directe TLS-verbindingen met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
 
+## De eerste start oefenen
+
+Voer deze opdracht uit in de hoofdmap van het project op een tijdelijke Ubuntu-machine met uv, Docker en Compose. Houd poorten 8000 en 8002 vrij en reserveer tijd om de images voor het eerst te bouwen.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+De workflow **Hospital installation** voert dezelfde proef uit op een [machine van GitHub](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners). Het script maakt een tijdelijke sleutel en een fictief ziekenhuis, controleert de rekennode en het versiebeheer van de opslag, meldt zich aan als eigenaar en opent het atelier. Na het stoppen en herstarten herhaalt het de controles met de oorspronkelijke inloggegevens. Het verwijdert het eigen project en de volumes. De gebouwde images kunnen op de machine achterblijven. De proef geldt voor de lokale CPU-configuratie. Test het TLS-certificaat en de medische sleutels van uw instelling afzonderlijk.
+
 ```mermaid
 flowchart TD
     Q{"Heeft dit ziekenhuis al een AIMER-portaal?"}

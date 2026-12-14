@@ -18,6 +18,16 @@ The check creates no files in the destination and generates no credentials. It t
 
 Use `--online` to test direct TLS connections to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
 
+## Rehearse the first start
+
+On a disposable Ubuntu machine with uv, Docker and Compose, run the following command from the project root. Leave ports 8000 and 8002 free and allow time for the first image builds.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+The [GitHub-hosted runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) runs the same exercise in the **Hospital installation** workflow. It creates a temporary key and a synthetic hospital, checks the worker and versioned storage, signs in as the owner and opens the workshop. It then stops and restarts the services and repeats the checks with the original credentials. The script removes its own project and volumes. Built images can remain on the host. This exercise covers the local CPU configuration. Institutional TLS and medical keys need a separate acceptance test.
+
 ```mermaid
 flowchart TD
     Q{"Does this hospital already have an AIMER portal?"}

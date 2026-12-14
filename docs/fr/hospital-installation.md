@@ -18,6 +18,16 @@ Le diagnostic ne crée aucun fichier dans la destination et ne génère aucun id
 
 Ajoutez `--online` pour tester les connexions TLS directes à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
 
+## Répéter un premier démarrage
+
+Sur une machine Ubuntu jetable équipée de uv, Docker et Compose, lancez la commande suivante depuis la racine du projet. Libérez les ports 8000 et 8002 et prévoyez du temps pour la première construction des images.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+Le workflow **Hospital installation** reprend cet essai sur une [machine hébergée par GitHub](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners). Il crée une clé temporaire et un établissement fictif, vérifie le nœud de calcul et le stockage versionné, puis se connecte comme propriétaire et ouvre l’atelier. Il arrête et redémarre les services avant de répéter les contrôles avec les identifiants initiaux. Le script supprime son projet et ses volumes. Les images construites peuvent rester sur la machine. Cet essai couvre la configuration locale sur processeur. Le certificat TLS et les clés médicales de l’établissement nécessitent une recette distincte.
+
 ```mermaid
 flowchart TD
     Q{"Cet hôpital dispose-t-il déjà d’un portail AIMER ?"}

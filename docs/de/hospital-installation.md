@@ -18,6 +18,16 @@ Die Prüfung legt weder Dateien im Zielverzeichnis noch Zugangsdaten an. Passen 
 
 Mit `--online` prüfen Sie direkte TLS-Verbindungen zu registry-1.docker.io, ghcr.io und pypi.org. Der Proxy oder die Engine kann einen anderen Weg verwenden. Ohne diese Option entfallen die Verbindungen. Verwenden Sie `--json` zur Automatisierung. Beenden mit Code 1 bedeutet, dass eine Prüfung fehlgeschlagen ist. Beheben Sie das gemeldete Problem, bevor Sie den Assistenten öffnen.
 
+## Den ersten Start erproben
+
+Führen Sie diesen Befehl im Projektverzeichnis auf einem vorübergehend eingerichteten Ubuntu-Rechner mit uv, Docker und Compose aus. Halten Sie die Ports 8000 und 8002 frei und planen Sie Zeit für den ersten Bau der Images ein.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+Der Workflow **Hospital installation** führt denselben Test auf einem [von GitHub bereitgestellten Rechner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) aus. Das Skript erzeugt einen temporären Schlüssel und ein fiktives Krankenhaus, prüft den Rechenknoten und den versionierten Speicher, meldet sich als Eigentümer an und öffnet die Werkstatt. Es stoppt die Dienste, startet sie erneut und wiederholt die Prüfungen mit den ursprünglichen Zugangsdaten. Anschließend entfernt es sein Projekt und dessen Volumes. Die Images können auf dem Rechner verbleiben. Der Test deckt die lokale CPU-Konfiguration ab. Prüfen Sie das TLS-Zertifikat und die medizinischen Schlüssel Ihrer Einrichtung gesondert.
+
 ```mermaid
 flowchart TD
     Q{"Hat diese Klinik bereits ein AIMER-Portal?"}
