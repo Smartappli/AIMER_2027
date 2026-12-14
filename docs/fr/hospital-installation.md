@@ -16,7 +16,7 @@ uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer
 
 Le diagnostic ne crée aucun fichier dans la destination et ne génère aucun identifiant. Il teste les deux ports locaux. Adaptez-les avec `--port` et `--gateway-port` ou ignorez-les avec `--node`. Fixez vos seuils en Mio avec `--min-disk-mib` et `--min-memory-mib`. Ils valent zéro par défaut. L’espace libre correspond au disque de destination, qui peut différer du stockage Docker. La mémoire est celle du [moteur Docker](https://docs.docker.com/reference/cli/docker/system/info/). La détection d’un pilote ou d’un périphérique ne garantit pas que le calcul pourra l’utiliser.
 
-Ajoutez `--online` pour tester les connexions TLS directes à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
+Ajoutez `--online` pour tester les connexions directes en [TLS 1.2 ou ultérieur](https://www.rfc-editor.org/rfc/rfc8996.html) à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
 
 ## Répéter un premier démarrage
 

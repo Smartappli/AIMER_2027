@@ -16,7 +16,7 @@ uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer
 
 Die Prüfung legt weder Dateien im Zielverzeichnis noch Zugangsdaten an. Passen Sie die lokalen Ports mit `--port` und `--gateway-port` an oder überspringen Sie die Portprüfung mit `--node`. Eigene Grenzwerte in MiB setzen Sie mit `--min-disk-mib` und `--min-memory-mib`. Beide stehen zunächst auf null. Der freie Platz bezieht sich auf das Ziellaufwerk. Docker kann ein anderes Laufwerk nutzen. Den Arbeitsspeicher meldet die [Docker Engine](https://docs.docker.com/reference/cli/docker/system/info/). Ein erkanntes Gerät oder ein Treiber garantiert noch keine Hardwarebeschleunigung.
 
-Mit `--online` prüfen Sie direkte TLS-Verbindungen zu registry-1.docker.io, ghcr.io und pypi.org. Der Proxy oder die Engine kann einen anderen Weg verwenden. Ohne diese Option entfallen die Verbindungen. Verwenden Sie `--json` zur Automatisierung. Beenden mit Code 1 bedeutet, dass eine Prüfung fehlgeschlagen ist. Beheben Sie das gemeldete Problem, bevor Sie den Assistenten öffnen.
+Mit `--online` prüfen Sie direkte Verbindungen über [TLS 1.2 oder höher](https://www.rfc-editor.org/rfc/rfc8996.html) zu registry-1.docker.io, ghcr.io und pypi.org. Der Proxy oder die Engine kann einen anderen Weg verwenden. Ohne diese Option entfallen die Verbindungen. Verwenden Sie `--json` zur Automatisierung. Beenden mit Code 1 bedeutet, dass eine Prüfung fehlgeschlagen ist. Beheben Sie das gemeldete Problem, bevor Sie den Assistenten öffnen.
 
 ## Den ersten Start erproben
 

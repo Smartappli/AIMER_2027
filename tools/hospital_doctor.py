@@ -31,6 +31,7 @@ def docker(*args):
 
 def tls(host):
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.create_connection((host, 443), timeout=5) as conn:
         with context.wrap_socket(conn, server_hostname=host):
             pass

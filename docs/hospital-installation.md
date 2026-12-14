@@ -16,7 +16,7 @@ uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer
 
 The check creates no files in the destination and generates no credentials. It tries both local ports (override with `--port` and `--gateway-port`, or skip with `--node`). Set your own limits in MiB with `--min-disk-mib` and `--min-memory-mib`. Both default to zero. Disk space refers to the destination filesystem, which may differ from Docker storage. Memory comes from [the Docker engine](https://docs.docker.com/reference/cli/docker/system/info/). Accelerator hints cannot confirm that a job will run on the device.
 
-Use `--online` to test direct TLS connections to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
+Use `--online` to test direct connections using [TLS 1.2 or newer](https://www.rfc-editor.org/rfc/rfc8996.html) to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
 
 ## Rehearse the first start
 

@@ -1,6 +1,7 @@
 import io
 import json
 import socket
+import ssl
 import subprocess
 import tempfile
 from contextlib import redirect_stderr, redirect_stdout
@@ -22,6 +23,7 @@ class DoctorTests(TestCase):
         self.mock_docker.side_effect = lambda name, *_: (
             "2.39.0" if name == "compose" else json.dumps(self.engine)
         )
+        self.probe = doctor.tls
         self.tls = self.enterContext(patch.object(doctor, "tls"))
 
     def check(self, *args, fail=False):
@@ -88,6 +90,20 @@ class DoctorTests(TestCase):
             self.assertFalse(rows[key]["ok"])
         with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
             installer.main(["--directory", str(self.target), "doctor", "--min-disk-mib", "-1"])
+
+    def test_direct_tls_requires_modern_protocol_and_validates_the_server(self):
+        context = ssl.create_default_context()
+        with (
+            patch.object(ssl, "create_default_context", return_value=context),
+            patch.object(socket, "create_connection") as connect,
+            patch.object(ssl.SSLContext, "wrap_socket") as handshake,
+        ):
+            self.probe("pypi.org")
+        self.assertGreaterEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        connect.assert_called_once_with(("pypi.org", 443), timeout=5)
+        self.assertEqual(handshake.call_args.kwargs["server_hostname"], "pypi.org")
 
     def test_text_output_and_docker_invocation(self):
         out = io.StringIO()

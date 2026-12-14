@@ -16,7 +16,7 @@ uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer
 
 De controle maakt geen bestanden in de doelmap en genereert geen inloggegevens. Pas de twee lokale poorten aan met `--port` en `--gateway-port` of sla de poortcontrole over met `--node`. Geef uw eigen grenzen in MiB op met `--min-disk-mib` en `--min-memory-mib`. Beide staan standaard op nul. De vrije ruimte geldt voor de doelschijf. Docker kan een andere schijf gebruiken. De geheugenwaarde komt van de [Docker-engine](https://docs.docker.com/reference/cli/docker/system/info/). Een herkend apparaat of stuurprogramma garandeert nog geen werkende hardwareversnelling.
 
-Met `--online` test u directe TLS-verbindingen met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
+Met `--online` test u directe verbindingen via [TLS 1.2 of hoger](https://www.rfc-editor.org/rfc/rfc8996.html) met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
 
 ## De eerste start oefenen
 
