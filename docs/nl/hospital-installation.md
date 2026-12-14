@@ -99,6 +99,10 @@ Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéc
 
 ## Een gestopt systeem kopiëren en het herstel oefenen
 
+Kies een afgeschermde, permanente map buiten de tijdelijke systeemmappen. Het installatieprogramma plaatst een klein bestand `.aimer-mount` in elke lokale map `keys`, `trust` en `data` die het beheert. Bewaar die bestanden ook vóór de eerste sleutelregistratie. Externe datasets blijven ongemoeid.
+
+Als een map verdwijnt, blijven `status` en `stop` beschikbaar. Opstarten, back-ups maken en herstellen vereisen een volledige installatie. Haal de oorspronkelijke map uit een gecontroleerde kopie, inclusief `keys/registry.json` als er sleutels zijn geregistreerd. Een lege map herstelt het register niet. Voer `validate` uit en na de herstart `check --medical` voordat u het klinische gebruik hervat.
+
 Wacht tot de taken en federatieve rondes klaar zijn. Stop alle diensten, ook de optionele, en laat ze tijdens de kopie uitgeschakeld. Een [bestandskopie van PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) vereist een consistente set bestanden. Kies een nieuwe privémap buiten de broncode, de installatie en de externe gegevens. Docker gebruikt [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) met een vaste imagehash. Download de image zo nodig vóór het onderhoud.
 
 ```sh

@@ -232,6 +232,7 @@ def configure(state, args, *, supplied_token=None):
         write_private(
             staging / "settings.env", "".join(f"{key}={value}\n" for key, value in values.items())
         )
+        recovery.check_mounts(staging, config, preserve=True)
         vault.seal(staging, config, credentials, create_key=True)
         write_private(staging / CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         # A Windows file scanner can briefly hold a newly written certificate open.
@@ -298,12 +299,12 @@ def compose(state, config):
             ("compose.storage.yaml", "compose.knowledge.yaml", "deploy/hospital/standalone.yaml")
         )
         local = local_domain(config)
-        key_directory = (state / "keys").stat()
-        portal_user = (
-            f"{key_directory.st_uid}:{key_directory.st_gid}"
-            if sys.platform == "linux" and key_directory.st_uid > 0
-            else "65532:65532"
-        )
+        # Inspecting or stopping a damaged site must not require its bind sources.
+        portal_user = "65532:65532"
+        if sys.platform == "linux" and (state / "keys").is_dir():
+            owner = (state / "keys").stat()
+            if owner.st_uid > 0:
+                portal_user = f"{owner.st_uid}:{owner.st_gid}"
         origin = "https://" + config["host"]
         env.update({k: credentials[k] for k in vault.SERVICE_KEYS})
         env.update(
@@ -426,6 +427,8 @@ def run_operation(state, action, medical, progress):
     standalone = config["mode"] == "standalone"
     if medical and not standalone:
         raise ValueError("Run the medical key check on the standalone portal host")
+    if action not in {"stop", "status"}:
+        recovery.check_mounts(state, config, preserve=action == "up")
     run = compose(state, config)
     if action == "status":
         run("ps", "--all")

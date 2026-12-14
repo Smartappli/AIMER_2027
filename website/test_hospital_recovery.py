@@ -71,6 +71,61 @@ class RecoveryTests(TestCase):
         with self.assertRaisesRegex(ValueError, "Custom"):
             recovery.backup(self.state, self.repo, installer.vault)
 
+    def test_local_mounts_survive_empty_directory_cleanup_and_never_replace_keys(self):
+        for folder in ("keys", "data", "trust"):
+            marker = self.state / folder / recovery.MOUNT_MARKER
+            self.assertTrue(marker.is_file())
+            marker.unlink()
+        registry = self.state / "keys" / "registry.json"
+        registry.write_bytes(b"fixture")
+        recovery.check_mounts(self.state, self.config, preserve=True)
+        self.assertEqual(registry.read_bytes(), b"fixture")
+        self.assertTrue((registry.parent / recovery.MOUNT_MARKER).is_file())
+        external = self.root / "external"
+        external.mkdir()
+        recovery.check_mounts(self.state, dict(self.config, data=str(external)), preserve=True)
+        self.assertFalse(list(external.iterdir()))
+
+    def test_missing_keys_blocks_start_and_backup_but_allows_stop_and_status(self):
+        keys = self.state / "keys"
+        keys.rename(self.root / "saved")
+        with patch("subprocess.run") as run:
+            for action in ("up", "check", "validate"):
+                with self.assertRaisesRegex(ValueError, "keys"):
+                    installer.operate(self.state, action)
+            with self.assertRaisesRegex(ValueError, "keys"):
+                recovery.backup(self.state, self.repo, installer.vault)
+            run.assert_not_called()
+            installer.operate(self.state, "status")
+            installer.operate(self.state, "stop")
+            self.assertEqual(run.call_args.args[0][-1], "stop")
+        self.assertFalse(keys.exists())
+        self.assertFalse(self.repo.exists())
+
+    def test_restore_refuses_a_snapshot_without_the_key_directory(self):
+        self.repo.mkdir()
+        (self.repo / "complete").write_text(self.snapshot, encoding="ascii")
+
+        def partial_restore(*args, mounts, **kwargs):
+            target = next(item for item in mounts if "dst=/out/state" in item)
+            path = Path(target.split("src=")[1].split(",dst=")[0])
+            for name in ("hospital.json", "credentials.enc"):
+                (path / name).write_bytes((self.state / name).read_bytes())
+            for name in ("trust", "data"):
+                (path / name).mkdir()
+
+        with (
+            patch.object(
+                recovery, "snapshot", return_value=(self.snapshot, self.config, self.labels)
+            ),
+            patch.object(recovery, "docker", return_value="") as docker,
+            patch.object(recovery, "restic", side_effect=partial_restore),
+            self.assertRaisesRegex(ValueError, "keys"),
+        ):
+            recovery.restore(self.clone, self.repo, installer.vault)
+        self.assertFalse(self.clone.exists())
+        self.assertEqual(docker.call_args.args[:2], ("volume", "rm"))
+
     def test_cold_backup_rejects_live_project_or_external_volume_user(self):
         with patch.object(recovery, "docker", side_effect=["running", "", "external"]):
             for _ in range(2):
@@ -157,6 +212,8 @@ class RecoveryTests(TestCase):
                 path = Path(target.split("src=")[1].split(",dst=")[0])
                 (path / "hospital.json").write_text(json.dumps(self.config), encoding="utf-8")
                 (path / "credentials.enc").write_bytes(original)
+                for folder in ("keys", "trust", "data"):
+                    (path / folder).mkdir()
             if command == "check":
                 self.assertIn("--read-data", args)
             return ""
@@ -170,6 +227,7 @@ class RecoveryTests(TestCase):
             installer.main(["--directory", str(self.clone), "restore", str(self.repo)])
         new = json.loads((self.clone / "hospital.json").read_text(encoding="utf-8"))
         self.assertNotEqual(new["project"], self.project)
+        self.assertTrue((self.clone / "keys" / recovery.MOUNT_MARKER).is_file())
         self.assertEqual(
             installer.vault.credentials(self.clone, new),
             installer.vault.credentials(self.state, self.config),

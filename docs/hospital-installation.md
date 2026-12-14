@@ -99,6 +99,10 @@ Stopping retains volumes. Back up PostgreSQL, versioned objects, private configu
 
 ## Back up a stopped site and rehearse recovery
 
+Keep the installation in a private, persistent directory outside the system’s temporary folders. The installer leaves a small `.aimer-mount` file in each local `keys`, `trust` and `data` directory it manages. Keep these files even before the first enrolment. External datasets are left untouched.
+
+If a directory disappears, `status` and `stop` remain available. Start, backup and recovery refuse an incomplete site. Recover the original directory from a verified copy, including `keys/registry.json` if keys have been enrolled. Creating an empty folder cannot recover a registry. Run `validate` and, after restart, `check --medical` before resuming clinical use.
+
 Wait for jobs and federated rounds to finish. Stop all services, including optional ones. Keep them stopped throughout the copy. A [file-level PostgreSQL backup](https://www.postgresql.org/docs/current/backup-file.html) requires a consistent cluster. Use a new private destination outside the checkout, site and external datasets. Docker needs the [Restic 0.20.0 image](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) pinned by digest. Pull it before the maintenance window if needed.
 
 ```sh

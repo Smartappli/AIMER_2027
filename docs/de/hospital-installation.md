@@ -99,6 +99,10 @@ Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, 
 
 ## Das angehaltene System sichern und die Wiederherstellung erproben
 
+Wählen Sie einen geschützten, dauerhaften Speicherort außerhalb temporärer Systemordner. Das Installationsprogramm legt in jedem selbst verwalteten lokalen Verzeichnis `keys`, `trust` und `data` eine kleine Datei `.aimer-mount` ab. Bewahren Sie diese Dateien schon vor der ersten Schlüsselregistrierung auf. Externe Datensätze bleiben unverändert.
+
+Fehlt ein Verzeichnis, stehen `status` und `stop` weiterhin zur Verfügung. Start, Sicherung und Wiederherstellung setzen eine vollständige Installation voraus. Stellen Sie das ursprüngliche Verzeichnis aus einer geprüften Kopie wieder her, bei registrierten Schlüsseln einschließlich `keys/registry.json`. Ein leeres Verzeichnis ersetzt das Register nicht. Führen Sie `validate` und nach dem Neustart `check --medical` aus, bevor Sie den klinischen Betrieb wieder aufnehmen.
+
 Warten Sie, bis die Aufträge und föderierten Runden abgeschlossen sind. Stoppen Sie alle Dienste einschließlich der optionalen Dienste für die gesamte Dauer der Kopie. Eine [Dateisicherung von PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) erfordert einen konsistenten Datenbestand. Wählen Sie ein neues privates Verzeichnis außerhalb des Quellcodes, der Installation und der externen Daten. Docker verwendet [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) mit festem Image-Digest. Laden Sie das Image bei Bedarf vor der Wartung herunter.
 
 ```sh

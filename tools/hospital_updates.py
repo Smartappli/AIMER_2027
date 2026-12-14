@@ -245,6 +245,7 @@ def operate(args, state, root, frozen, installer=None):
             if args.medical and config["mode"] != "standalone":
                 raise ValueError("Medical checks require a portal")
             installer.recovery.validate_state(state, dest, config, installer.vault)
+            installer.recovery.check_mounts(state, config)
             installer.recovery.source_volumes(config)
             exe = unpack(args.archive.expanduser(), commit, dest)
             handover(exe, state, dest, args.medical, installer)

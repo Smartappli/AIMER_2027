@@ -99,6 +99,10 @@ L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés,
 
 ## Sauvegarder à l’arrêt et répéter une restauration
 
+Choisissez un emplacement privé et durable, hors des dossiers temporaires. L’installateur dépose un petit fichier `.aimer-mount` dans chacun des répertoires locaux `keys`, `trust` et `data` qu’il gère. Conservez ces fichiers même avant le premier enregistrement de clés. Les jeux de données externes restent intacts.
+
+Si un répertoire disparaît, `status` et `stop` restent disponibles. Le démarrage, la sauvegarde et la restauration refusent un site incomplet. Récupérez le répertoire d’origine depuis une copie vérifiée, y compris `keys/registry.json` si des clés ont été enregistrées. Recréer un dossier vide ne rétablit pas ce registre. Lancez `validate` puis, après le redémarrage, `check --medical` avant toute reprise clinique.
+
 Attendez la fin des traitements et des tours fédérés. Arrêtez tous les services, y compris les services facultatifs, et laissez-les arrêtés pendant la copie. Une [sauvegarde physique de PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) exige un ensemble de fichiers cohérent. Choisissez un nouveau dossier privé hors du dépôt, de l’installation et des données externes. Docker utilise [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) avec une empreinte d’image fixe. Si nécessaire, téléchargez cette image avant la maintenance.
 
 ```sh

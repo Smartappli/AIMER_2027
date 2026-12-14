@@ -131,6 +131,8 @@ class OfflineTests(TestCase):
             offline.check_images(manifest)
 
     def test_up_skips_build_and_pull(self):
+        for folder in ("data", "trust"):
+            (self.state / folder).mkdir()
         config = {
             "mode": "node",
             "site": "demo",
