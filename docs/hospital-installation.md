@@ -152,7 +152,7 @@ Use the same verified installer, mode and Linux architecture on both hosts. On a
 ./aimer --directory /srv/aimer/north up
 ```
 
-The kit contains [Docker images](https://docs.docker.com/reference/cli/docker/image/save/) and a manifest. Credentials and volumes stay on the original host. Before [loading](https://docs.docker.com/reference/cli/docker/image/load/) the images, the installer checks the manifest, archive, revision, architecture and service list. Compose then uses local images without building or pulling. Provision Docker and Compose separately, as well as Restic for backups and optional models. Keep the matching installer and images for recovery. Online updates are disabled for this mode. The local portal can run in isolation. A separate worker still needs its portal.
+The kit contains [Docker images](https://docs.docker.com/reference/cli/docker/image/save/) and a manifest. Credentials and volumes stay on the original host. Before [loading](https://docs.docker.com/reference/cli/docker/image/load/) the images, the installer checks the manifest, archive, revision, architecture and service list. Compose then uses local images without building or pulling. Provision Docker and Compose separately, as well as Restic for backups and optional models. Keep the matching installer and images for recovery. On a replacement host or after image cleanup, repeat `offline import` with the same kit and independent checksum while the site is stopped. This restores missing image tags and keeps the existing registration. Online updates are disabled for this mode. The local portal can run in isolation. A separate worker still needs its portal.
 
 ## Maintain or remove a site
 

@@ -57,8 +57,39 @@ class OfflineTests(TestCase):
         self.assertEqual(docker.call_count, 2)
         service = json.loads((self.state / offline.OVERRIDE).read_bytes())["services"]["worker"]
         self.assertEqual(service, {"image": offline.tag(self.image), "pull_policy": "never"})
-        with self.assertRaisesRegex(ValueError, "already"):
+        with (
+            patch.object(subprocess, "check_output", side_effect=[self.platform, ""]),
+            patch.object(subprocess, "run") as docker,
+            patch.object(offline, "inspect", return_value=(self.image, self.platform)),
+            patch.object(installer, "write_private") as write,
+        ):
             offline.load(self.kit, self.revision, self.refs, checksum, self.state, installer)
+            write.assert_not_called()
+            self.assertEqual(docker.call_args.args[0][:3], ["docker", "image", "tag"])
+
+    def test_reimport_rejects_a_different_kit_even_if_its_hash_is_valid(self):
+        checksum = self.export()
+        document = (self.kit / offline.MANIFEST).read_bytes()
+        manifest = json.loads(document)
+        (self.state / offline.OVERRIDE).write_text(json.dumps(offline.override(manifest["images"])))
+        (self.state / offline.MANIFEST).write_bytes(document)
+        with patch.object(subprocess, "run") as docker:
+            with self.assertRaisesRegex(ValueError, "Untrusted"):
+                offline.load(self.kit, self.revision, self.refs, "invalid", self.state, installer)
+            other = json.dumps(manifest | {"sha256": "e" * 64}).encode()
+            (self.kit / offline.MANIFEST).write_bytes(other)
+            with self.assertRaisesRegex(ValueError, "originally registered"):
+                offline.load(
+                    self.kit,
+                    self.revision,
+                    self.refs,
+                    hashlib.sha256(other).hexdigest(),
+                    self.state,
+                    installer,
+                )
+            docker.assert_not_called()
+        self.assertEqual((self.state / offline.MANIFEST).read_bytes(), document)
+        self.assertNotEqual(hashlib.sha256(other).hexdigest(), checksum)
 
     def test_rejects_bad_manifest_or_content_before_docker_load(self):
         checksum = self.export()

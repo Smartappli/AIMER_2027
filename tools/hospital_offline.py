@@ -125,13 +125,22 @@ def export(folder, revision, refs):
 
 
 def load(folder, revision, refs, checksum, state, installer):
-    if (state / MANIFEST).exists() or (state / OVERRIDE).exists():
-        raise ValueError("An offline image set is already registered here")
     document = (folder / MANIFEST).read_bytes()
     if not hmac.compare_digest(hashlib.sha256(document).hexdigest(), checksum):
         raise ValueError("Untrusted offline manifest")
     manifest = json.loads(document)
     model = validate(manifest, revision, refs)
+    # Backups preserve the registration. A replacement Docker host still needs the images.
+    registered = state / MANIFEST
+    override_path = state / OVERRIDE
+    repair = registered.exists() or override_path.exists()
+    if repair and (
+        not registered.is_file()
+        or not override_path.is_file()
+        or registered.read_bytes() != document
+        or json.loads(override_path.read_bytes()) != model
+    ):
+        raise ValueError("Only the originally registered image set can be reimported")
     host = subprocess.check_output(
         ["docker", "version", "--format", "{{.Server.Os}}/{{.Server.Arch}}"], text=True
     ).strip()
@@ -143,6 +152,9 @@ def load(folder, revision, refs, checksum, state, installer):
         stream.seek(0)
         subprocess.run(["docker", "image", "load", "--quiet"], stdin=stream, check=True)
     check_images(manifest, register=True)
+    if repair:
+        print("Verified offline images available again. Existing registration preserved.")
+        return
     installer.write_private(state / OVERRIDE, json.dumps(model))
     try:
         installer.write_private(state / MANIFEST, document.decode())
