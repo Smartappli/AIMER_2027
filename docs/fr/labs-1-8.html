@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- Generated from drift-lab.md by tools/lab_guides.py -->
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Travaux pratiques d’imagerie 1 à 8 · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Aller au guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Langues">
+        <a lang="fr" hreflang="fr" href="../fr/labs-1-8.html" aria-current="page">Français</a>
+        <a lang="en" hreflang="en" href="../labs-1-8.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-1-8.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-1-8.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+<h1>Travaux pratiques d’imagerie 1 à 8</h1>
+<p class="guide-note">Vous pouvez lire les consignes et déplier les corrigés sans JavaScript. Les réglages interactifs et le carnet nécessitent JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Sommaire">
+<ol start="1">
+<li><a href="#lab-1">Quelle caméra faut-il vérifier ?</a></li>
+<li><a href="#lab-2">Rétablir le contraste</a></li>
+<li><a href="#lab-3">Un total juste avec des erreurs de détection ?</a></li>
+<li><a href="#lab-4">Retrouver les identifiants des caméras</a></li>
+<li><a href="#lab-5">Construire un taux de fausses alertes</a></li>
+<li><a href="#lab-6">Donner le même poids à chaque personne</a></li>
+<li><a href="#lab-7">Décaler des fissures et une zone de ciel</a></li>
+<li><a href="#lab-8">Repérer une copie transformée</a></li>
+</ol>
+</nav>
+<p><a href="../drift-lab.html#fr/swap">Ouvrez les 16 travaux pratiques</a> ou, pour travailler hors ligne, ouvrez <code>docs/drift-lab.html</code> dans votre copie du projet. Activez JavaScript, essayez un réglage puis cliquez sur <strong>Vérifier</strong>. Vous pouvez changer de langue sans perdre votre travail. Téléchargez le carnet des TP terminés au format Markdown avant de recharger la page, car le rechargement efface vos réponses.</p>
+<p>Vous pouvez commencer par le TP de votre choix. <a href="../drift-lab.html#fr/planes">Comparez trois coupes d’une image de microscopie</a> ou consultez le <a href="labs-9-16.html">guide des TP 9 à 16</a>. Les deux séries partagent le même carnet.</p>
+<p>Le navigateur utilise des résultats calculés à l’avance. Vous pouvez aussi lancer les commandes ci-dessous depuis <code>imaging/</code> avec <code>uv</code>. Le premier lancement peut télécharger des dépendances. <code>drift_demo</code> compare des images et des masques de synthèse. Pour les TP 3, 7 et 8, <code>practicals</code> utilise des <a href="../practical-data/SOURCES.txt">exemples et annotations publics</a>. Les détections, les décalages et les doublons sont simulés. Vous pouvez travailler sans données de patients, sans modèle entraîné et sans compte hospitalier.</p>
+<p>Lisez les flèches de la période de référence vers la période actuelle. <code>S/*</code> désigne le site entier, <code>S/A</code> et <code>S/B</code> ses deux caméras. Le coefficient de Dice mesure le recouvrement des masques. Sur une image positive, il vaut 1 quand ils coïncident et 0 quand ils ne se recouvrent pas.</p>
+<section class="lab" id="lab-1">
+<h2>1. Quelle caméra faut-il vérifier ?</h2>
+<p>Le Dice du site reste à 0,5. Comparez le site aux caméras A et B. Sélectionnez celle qui perd un point entier de Dice et réglez la baisse autorisée pour qu’elle seule déclenche une demande de relecture.</p>
+<table>
+<thead>
+<tr>
+<th>Appareil</th>
+<th>Intensité</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S/*</td>
+<td>50 → 50</td>
+<td>0,5 → 0,5</td>
+</tr>
+<tr>
+<td>S/A</td>
+<td>30 → 70</td>
+<td>1 → 0</td>
+</tr>
+<tr>
+<td>S/B</td>
+<td>70 → 30</td>
+<td>0 → 1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Fixez la limite à 1. Suffit-il de l’atteindre pour déclencher une relecture ?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Sélectionnez A et autorisez une baisse strictement inférieure à 1. Le Dice d’A passe de 1 à 0 et celui de B de 0 à 1. Les deux variations se compensent dans la moyenne du site. Une limite de 1 autorise la baisse entière.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-2">
+<h2>2. Rétablir le contraste</h2>
+<p><a href="../drift-lab.html#fr/contrast">Réglez l’intensité de chaque moitié de l’image</a> pour obtenir une moyenne de 60 et un contraste de 50. Observez la moyenne quand vous augmentez une valeur et diminuez l’autre d’autant.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Essayez 50 et 70. Comparez l’image à la référence.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Réglez la moitié sombre sur 10 et la moitié claire sur 110. Les deux valeurs sont à 50 unités de la moyenne. Avec 50 et 70, la moyenne reste à 60 et le contraste tombe à 10.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-3">
+<h2>3. Un total juste avec des erreurs de détection ?</h2>
+<p><a href="../drift-lab.html#fr/false-alarm">Examinez l’image de microscopie de BBBC039</a>. Un détecteur simulé encadre les noyaux. Essayez les seuils de confiance de 0,4, 0,6 et 0,8. Une case permet d’exclure un artefact confirmé. Retrouvez les 12 noyaux annotés sans cadre superflu.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>À 0,6, gardez l’artefact. Comparez les cadres en trait plein aux annotations en pointillés, notamment sur les deux noyaux en bas à gauche.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Choisissez 0,4 et excluez l’artefact. Le dernier noyau obtient 0,45 et la fausse détection 0,65. À 0,6, un oubli et un cadre en trop donnent encore un total de 12. L’exemple de synthèse de <code>drift_demo</code> mesure une autre erreur. Le taux <code>false_alarm</code> passe de 0 à 1 quand une zone apparaît sur une image négative.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-4">
+<h2>4. Retrouver les identifiants des caméras</h2>
+<p><a href="../drift-lab.html#fr/replacement">Associez chaque identifiant à une période</a> en vous aidant des deux lignes du rapport. Gardez les historiques séparés.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Lisez uniquement la ligne du site. Permet-elle de savoir quel identifiant a disparu ?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Associez <code>S/old</code> à la référence et <code>S/new</code> à la période actuelle. Le site conserve un score aux deux périodes. Vérifiez l’inventaire et les alias avant de conclure au remplacement d’une caméra.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-5">
+<h2>5. Construire un taux de fausses alertes</h2>
+<p><a href="../drift-lab.html#fr/missing">Répartissez les images négatives</a> entre les deux groupes, avec et sans fausse alerte. Visez quatre images négatives au total et un taux de fausses alertes de 25 %.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Mettez les deux nombres à zéro, puis ajoutez une image négative sans alerte.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo missing
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Comptez trois images négatives sans alerte et une avec alerte. Le taux vaut 1/4. Sans image négative, il est indéfini (<code>null</code>). Une seule image négative sans alerte donne 0 %. Le rapport de synthèse présente ces deux situations dans l’ordre inverse.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-6">
+<h2>6. Donner le même poids à chaque personne</h2>
+<p><a href="../drift-lab.html#fr/weights">Attribuez chacune des trois images à P1 ou à P2</a>. Il faut deux images pour P1 et une pour P2. Retrouvez une moyenne de 50 en donnant le même poids à chaque personne.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Attribuez l’image d’intensité 30 à P2. Quelle moyenne reste inchangée ?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo weights
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Attribuez 10 et 30 à P1 et 80 à P2. Les moyennes individuelles valent 20 et 80. Leur moyenne vaut 50. La moyenne par image reste à 40, quelle que soit la répartition.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-7">
+<h2>7. Décaler des fissures et une zone de ciel</h2>
+<p><a href="../drift-lab.html#fr/disjoint">Décalez ensemble les deux masques prédits vers la droite</a> sur les fissures de NCCD-PF et le ciel de SkyFinder. Cherchez le plus petit décalage en pixels entiers qui fait passer le Dice des fissures sous 0,5 et maintient celui du ciel au-dessus de 0,95. Les pixels libérés à gauche prennent la valeur zéro. Ceux qui sortent à droite disparaissent.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Comparez un décalage d’un pixel puis de deux. Quelle zone perd le plus de recouvrement ?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>À deux pixels, le Dice vaut environ 0,365 pour les fines fissures et 0,996 pour la grande zone de ciel. À un pixel, les fissures atteignent encore 0,682. Dans l’exemple de synthèse, le masque couvre la mauvaise moitié de l’image et manque entièrement la cible. La valeur de <code>no_overlap</code> atteint 1.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-8">
+<h2>8. Repérer une copie transformée</h2>
+<p><a href="../drift-lab.html#fr/stable">Comparez quatre versions d’un 3 manuscrit</a> à l’image d’entraînement du jeu de données de l’UCI. Choisissez d’abord la copie que seul le contrôle d’orientation signale. Sélectionnez ensuite le chiffre du jeu de test qui ne déclenche aucune des trois alertes.</p>
+<blockquote>
+<p><strong>Pour aller plus loin</strong></p>
+<p>Comparez la copie exacte <code>A.png</code> à <code>B.bmp</code>, la même image enregistrée dans un autre format. Observez les contrôles du fichier et des pixels.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Sélectionnez d’abord l’image en miroir <code>C.png</code>, puis <code>D.png</code>, le 3 manuscrit issu du jeu de test. Le changement de format modifie le fichier tout en préservant les pixels. Le miroir change leur position. Dans l’exemple de synthèse, la position change aussi alors que l’intensité, le contraste et le Dice restent stables.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="notes">
+<h2>À vous de régler le seuil de relecture</h2>
+<p>Lancez les deux commandes séparément. A perd un point entier de Dice. La première commande accepte l’égalité et renvoie le code <code>0</code>. La seconde écrit son rapport puis renvoie le code <code>3</code> pour demander une relecture. Cherchez <code>review.outside_limits</code> dans la ligne de <code>S/A</code>. Les seuils servent uniquement à l’exercice.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 1
+</code></pre>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 0
+</code></pre>
+<p>Découvrez <a href="https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py">comment le programme crée les images de synthèse</a>. Pour consulter le code hors ligne, ouvrez <code>imaging/benchmarks/drift_demo.py</code> dans votre copie du projet.</p>
+<p>Si vous modifiez un scénario de synthèse, régénérez <code>docs/drift-data.js</code> depuis <code>imaging/</code> avec <code>uv run --locked --only-group demo python -m benchmarks.drift_lab</code>. Le test de <code>test_drift_demo.py</code> recalcule les données et les compare au fichier lu par le navigateur. Pour régénérer les exemples à partir des fichiers publics fournis, lancez <code>uv run --locked --only-group demo python -m benchmarks.practicals rebuild</code>.</p>
+<p><a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/fr/first-visit.md">Essayer les défis du portail</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/fr/knowledge.md">Utiliser vos manifestes locaux</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/fr/README.md">Revenir aux guides</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+    <a href="labs-9-16.html">Travaux pratiques d’imagerie 9 à 16</a>
+</footer>
+</body>
+</html>

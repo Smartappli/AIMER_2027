@@ -6,7 +6,7 @@
 
 [Probieren Sie 16 praktische Übungen im Browser aus](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Erkennen Sie eine gespiegelte handgeschriebene Ziffer im Testdatensatz? Wie weit müssen sich die Bildkacheln überlappen, damit eine Kachel das helle Zentrum einer Galaxie vollständig enthält?
 
-Beginnen Sie mit einer beliebigen Übung. Laden Sie das Protokoll aller bestandenen Übungen als eine Markdown-Datei herunter. Mit aktiviertem JavaScript können Sie auch offline und ohne Installation arbeiten. [Anleitung zu den Übungen 1–8](drift-lab.md) · [Anleitung zu den Übungen 9–16](more-labs.md)
+Beginnen Sie mit einer beliebigen Übung. Laden Sie das Protokoll aller bestandenen Übungen als eine Markdown-Datei herunter. Öffnen Sie `docs/drift-lab.html`, um offline zu arbeiten. Ohne JavaScript können Sie eine Anleitung auswählen und die einzelnen Lösungen aufklappen. [Anleitung zu den Übungen 1–8](drift-lab.md) · [Anleitung zu den Übungen 9–16](more-labs.md)
 
 ## Mit Bildern und Modellen arbeiten
 

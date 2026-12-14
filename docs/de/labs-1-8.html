@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- Generated from drift-lab.md by tools/lab_guides.py -->
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Übungen 1–8 zur Bildanalyse · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Zur Anleitung</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Sprachen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-1-8.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-1-8.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-1-8.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-1-8.html" aria-current="page">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+<h1>Übungen 1–8 zur Bildanalyse</h1>
+<p class="guide-note">Sie können die Aufgaben lesen und die Lösungen ohne JavaScript aufklappen. Die interaktiven Einstellungen und das Protokoll erfordern JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhalt">
+<ol start="1">
+<li><a href="#lab-1">Welche Kamera muss geprüft werden?</a></li>
+<li><a href="#lab-2">Stellen Sie den Kontrast wieder her</a></li>
+<li><a href="#lab-3">Stimmt die Anzahl trotz falscher Markierungen?</a></li>
+<li><a href="#lab-4">Ordnen Sie die Kamerakennungen zu</a></li>
+<li><a href="#lab-5">Ermitteln Sie die Fehlalarmrate</a></li>
+<li><a href="#lab-6">Gewichten Sie beide Personen gleich</a></li>
+<li><a href="#lab-7">Verschieben Sie Risse und ein Stück Himmel</a></li>
+<li><a href="#lab-8">Erkennen Sie eine veränderte Kopie</a></li>
+</ol>
+</nav>
+<p><a href="../drift-lab.html#de/swap">Öffnen Sie die 16 Praxisaufgaben</a>. Für die Offline-Nutzung öffnen Sie <code>docs/drift-lab.html</code> aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf <strong>Prüfen</strong>. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.</p>
+<p>Sie können mit jeder Übung beginnen. <a href="../drift-lab.html#de/planes">Vergleichen Sie drei Schichten einer Mikroskopaufnahme</a> oder lesen Sie die <a href="labs-9-16.html">Anleitung zu den Übungen 9–16</a>. Beide Reihen nutzen ein gemeinsames Protokoll.</p>
+<p>Der Browser nutzt vorab berechnete Ergebnisse. Sie können die folgenden Befehle auch mit <code>uv</code> im Verzeichnis <code>imaging/</code> ausführen. Beim ersten Start lädt <code>uv</code> gegebenenfalls Pakete herunter. <code>drift_demo</code> vergleicht synthetische Bilder und Masken. Für die Praxisaufgaben 3, 7 und 8 verwendet <code>practicals</code> <a href="../practical-data/SOURCES.txt">öffentliche Beispiele und Annotationen</a>. Die Erkennungen, Verschiebungen und Duplikate sind simuliert. Sie brauchen weder Patientendaten noch ein trainiertes Modell oder ein Krankenhauskonto.</p>
+<p>Die Pfeile führen vom Referenzzeitraum zum aktuellen Zeitraum. <code>S/*</code> steht für den gesamten Standort, <code>S/A</code> und <code>S/B</code> für die beiden Kameras. Der Dice-Wert misst die Überlappung der Masken. Bei einem positiven Bild bedeutet 1 vollständige Übereinstimmung und 0 keinerlei Überlappung.</p>
+<section class="lab" id="lab-1">
+<h2>1. Welche Kamera muss geprüft werden?</h2>
+<p>Der Dice-Wert für den Standort bleibt bei 0,5. Vergleichen Sie den Standort mit den Kameras A und B. Wählen Sie die Kamera aus, die einen ganzen Punkt verliert. Stellen Sie den zulässigen Rückgang so ein, dass nur diese Kamera eine Prüfung auslöst.</p>
+<table>
+<thead>
+<tr>
+<th>Gerät</th>
+<th>Intensität</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S/*</td>
+<td>50 → 50</td>
+<td>0,5 → 0,5</td>
+</tr>
+<tr>
+<td>S/A</td>
+<td>30 → 70</td>
+<td>1 → 0</td>
+</tr>
+<tr>
+<td>S/B</td>
+<td>70 → 30</td>
+<td>0 → 1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Setzen Sie die Grenze auf 1. Genügt es für eine Prüfung, die Grenze zu erreichen?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie A und stellen Sie einen zulässigen Rückgang von weniger als 1 ein. Bei A fällt der Wert von 1 auf 0, bei B steigt er von 0 auf 1. Im Standortmittel gleichen sich die Änderungen aus. Eine Grenze von 1 lässt den gesamten Rückgang zu.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-2">
+<h2>2. Stellen Sie den Kontrast wieder her</h2>
+<p><a href="../drift-lab.html#de/contrast">Regeln Sie die Intensität beider Bildhälften</a> so, dass das Bild einen Mittelwert von 60 und einen Kontrast von 50 erreicht. Beobachten Sie den Mittelwert, wenn Sie den einen Wert erhöhen und den anderen um denselben Betrag senken.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Probieren Sie 50 und 70 aus. Vergleichen Sie das Bild mit der Referenz.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Stellen Sie die dunkle Hälfte auf 10 und die helle Hälfte auf 110 ein. Beide Werte liegen 50 Einheiten vom Mittelwert entfernt. Bei 50 und 70 bleibt der Mittelwert bei 60 und der Kontrast sinkt auf 10.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-3">
+<h2>3. Stimmt die Anzahl trotz falscher Markierungen?</h2>
+<p><a href="../drift-lab.html#de/false-alarm">Betrachten Sie die Mikroskopaufnahme aus BBBC039</a>. Ein simulierter Detektor zeichnet Rahmen um Zellkerne. Probieren Sie die Konfidenzschwellen 0,4, 0,6 und 0,8 aus. Mit dem Kontrollkästchen können Sie ein bestätigtes Artefakt ausschließen. Finden Sie alle 12 annotierten Zellkerne ohne überzählige Rahmen.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Lassen Sie das Artefakt bei 0,6 stehen. Vergleichen Sie die durchgezogenen Rahmen mit den gestrichelten Annotationen, besonders bei den beiden Zellkernen links unten.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie 0,4 und schließen Sie das Artefakt aus. Der letzte Zellkern erhält den Wert 0,45 und die Fehlerkennung 0,65. Bei 0,6 sehen Sie ebenfalls 12 Rahmen. Ein Zellkern fehlt und ein Rahmen ist überzählig. Das synthetische Beispiel aus <code>drift_demo</code> misst einen anderen Fehler. Der Wert von <code>false_alarm</code> steigt von 0 auf 1, wenn eine Markierung auf einem negativen Bild erscheint.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-4">
+<h2>4. Ordnen Sie die Kamerakennungen zu</h2>
+<p><a href="../drift-lab.html#de/replacement">Weisen Sie jeder Kennung einen Zeitraum zu</a>. Nutzen Sie dazu die beiden Zeilen im Bericht und halten Sie die Zeitreihen getrennt.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Lesen Sie nur die Standortzeile. Können Sie daraus ableiten, welche Kennung verschwunden ist?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Ordnen Sie <code>S/old</code> dem Referenzzeitraum und <code>S/new</code> dem aktuellen Zeitraum zu. Für den Standort gibt es in beiden Zeiträumen einen Wert. Prüfen Sie Bestand und alternative Gerätenamen, bevor Sie auf einen Austausch der Kamera schließen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-5">
+<h2>5. Ermitteln Sie die Fehlalarmrate</h2>
+<p><a href="../drift-lab.html#de/missing">Stellen Sie die Anzahl der negativen Bilder</a> mit und ohne Fehlalarm ein. Ziel sind insgesamt vier negative Bilder und eine Fehlalarmrate von 25 %.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Setzen Sie beide Zahlen auf null und fügen Sie dann ein negatives Bild ohne Alarm hinzu.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo missing
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie drei negative Bilder ohne Alarm und eines mit Alarm. Das ergibt einen Anteil von 1/4. Ohne negative Bilder ist die Rate undefiniert (<code>null</code>). Ein einzelnes negatives Bild ohne Alarm ergibt 0 %. Der Bericht für die synthetischen Bilder zeigt diese beiden Fälle in umgekehrter Reihenfolge.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-6">
+<h2>6. Gewichten Sie beide Personen gleich</h2>
+<p><a href="../drift-lab.html#de/weights">Ordnen Sie jedes der drei Bilder P1 oder P2 zu</a>. Zwei Bilder stammen von P1 und eines von P2. Der Mittelwert über beide Personen soll 50 betragen.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Weisen Sie das Bild mit der Intensität 30 der Person P2 zu. Welcher Mittelwert bleibt gleich?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo weights
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Ordnen Sie P1 die Werte 10 und 30 zu und P2 den Wert 80. Die Mittelwerte pro Person liegen bei 20 und 80. Ihr Mittelwert beträgt 50. Der Mittelwert über alle Bilder bleibt bei jeder Zuordnung 40.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-7">
+<h2>7. Verschieben Sie Risse und ein Stück Himmel</h2>
+<p><a href="../drift-lab.html#de/disjoint">Verschieben Sie beide vorhergesagten Masken nach rechts</a> über die Risse von NCCD-PF und den Himmel von SkyFinder. Finden Sie die kleinste Verschiebung in ganzen Pixeln, bei der der Dice-Wert für die Risse unter 0,5 fällt und für den Himmel über 0,95 bleibt. Links erhalten die frei gewordenen Pixel den Wert null. Rechts entfällt alles außerhalb des Bildes.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Vergleichen Sie die Verschiebung um einen Pixel mit der um zwei Pixel. Welche Fläche verliert mehr Überlappung?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Bei zwei Pixeln beträgt der Dice-Wert rund 0,365 für die schmalen Risse und 0,996 für die große Himmelsfläche. Bei einem Pixel erreichen die Risse noch 0,682. Im synthetischen Beispiel liegt die Maske auf der falschen Bildhälfte und verfehlt das Ziel ganz. Damit steigt <code>no_overlap</code> auf 1.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-8">
+<h2>8. Erkennen Sie eine veränderte Kopie</h2>
+<p><a href="../drift-lab.html#de/stable">Vergleichen Sie vier Varianten einer handgeschriebenen 3</a> mit dem Trainingsbild aus dem UCI-Datensatz. Wählen Sie zuerst die Kopie aus, die nur bei der Prüfung der Ausrichtung auffällt. Wählen Sie dann die Ziffer aus dem Testdatensatz, bei der keine der drei Prüfungen eine Übereinstimmung findet.</p>
+<blockquote>
+<p><strong>Zusatzversuch</strong></p>
+<p>Vergleichen Sie die exakte Kopie <code>A.png</code> mit <code>B.bmp</code>, demselben Bild in einem anderen Dateiformat. Achten Sie auf den Datei- und den Pixelvergleich.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
+</code></pre>
+<details>
+<summary>Lösung anzeigen</summary>
+<p>Wählen Sie zuerst das Spiegelbild <code>C.png</code>, dann <code>D.png</code>, die handgeschriebene 3 aus dem Testdatensatz. Beim Formatwechsel ändert sich die Datei und die Pixel bleiben gleich. Beim Spiegeln ändern sich die Pixelpositionen. Auch im synthetischen Beispiel ändert sich die Position, während Intensität, Kontrast und Dice-Wert gleich bleiben.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="notes">
+<h2>Legen Sie selbst eine Prüfgrenze fest</h2>
+<p>Führen Sie beide Befehle einzeln aus. Der Dice-Wert von A sinkt um einen ganzen Punkt. Der erste Befehl lässt diesen Grenzwert zu und endet mit Code <code>0</code>. Der zweite gibt den Bericht aus und fordert mit Code <code>3</code> eine Prüfung an. Suchen Sie bei <code>S/A</code> nach <code>review.outside_limits</code>. Die Grenzwerte dienen nur dieser Übung.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 1
+</code></pre>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 0
+</code></pre>
+<p>Sehen Sie sich an, <a href="https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py">wie das Programm synthetische Bilder erzeugt</a>. Offline finden Sie den Code in Ihrer lokalen Projektkopie unter <code>imaging/benchmarks/drift_demo.py</code>.</p>
+<p>Nach einer Änderung an einem synthetischen Szenario können Sie <code>docs/drift-data.js</code> im Verzeichnis <code>imaging/</code> mit <code>uv run --locked --only-group demo python -m benchmarks.drift_lab</code> neu erzeugen. Der Test in <code>test_drift_demo.py</code> berechnet die Daten erneut und vergleicht sie mit der Datei, die der Browser einliest. Um die Beispiele aus den mitgelieferten öffentlichen Dateien neu zu berechnen, verwenden Sie <code>uv run --locked --only-group demo python -m benchmarks.practicals rebuild</code>.</p>
+<p><a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/de/first-visit.md">Aufgaben im Portal ausprobieren</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/de/knowledge.md">Eigene lokale Manifeste nutzen</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/de/README.md">Zurück zur Dokumentation</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+    <a href="labs-9-16.html">Übungen 9–16 zur Bildanalyse</a>
+</footer>
+</body>
+</html>

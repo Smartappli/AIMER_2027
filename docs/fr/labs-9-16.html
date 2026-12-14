@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- Generated from more-labs.md by tools/lab_guides.py -->
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Travaux pratiques d’imagerie 9 à 16 · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Aller au guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Langues">
+        <a lang="fr" hreflang="fr" href="../fr/labs-9-16.html" aria-current="page">Français</a>
+        <a lang="en" hreflang="en" href="../labs-9-16.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-9-16.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-9-16.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+<h1>Travaux pratiques d’imagerie 9 à 16</h1>
+<p class="guide-note">Vous pouvez lire les consignes et déplier les corrigés sans JavaScript. Les réglages interactifs et le carnet nécessitent JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Sommaire">
+<ol start="9">
+<li><a href="#lab-9">Quel plan contient le plus de pixels clairs ?</a></li>
+<li><a href="#lab-10">Garder le centre de la galaxie dans une seule tuile</a></li>
+<li><a href="#lab-11">Jusqu’où peut-on décaler le cadre de la tasse ?</a></li>
+<li><a href="#lab-12">Repérer l’unique désaccord entre deux lectures</a></li>
+<li><a href="#lab-13">Toutes les images ont une étiquette. Manque-t-il une classe ?</a></li>
+<li><a href="#lab-14">Donner le même poids à deux sites</a></li>
+<li><a href="#lab-15">Quand deux alertes suffisent-elles pour une mise en quarantaine ?</a></li>
+<li><a href="#lab-16">Composer une requête publique</a></li>
+</ol>
+</nav>
+<p>Commencez par le TP de votre choix ou revenez aux <a href="labs-1-8.html">TP 1 à 8</a>. Pour travailler hors ligne, ouvrez <code>docs/drift-lab.html</code> dans votre copie du projet avec JavaScript activé. Modifiez un réglage, observez les résultats puis cliquez sur <strong>Vérifier</strong>. Vous pouvez déplier la solution à tout moment. La consulter ne valide pas le TP. Avant de recharger la page, cliquez sur <strong>Télécharger mon carnet</strong> pour conserver les TP validés des deux séries au format Markdown.</p>
+<p>Le navigateur affiche des résultats calculés à l’avance. Pour les reproduire à partir des données fournies, lancez la commande de chaque TP depuis le dossier <code>imaging/</code>. Au premier lancement, <code>uv</code> peut télécharger des dépendances.</p>
+<section class="lab" id="lab-9">
+<h2>9. Quel plan contient le plus de pixels clairs ?</h2>
+<p><a href="../drift-lab.html#fr/planes">Parcourez les trois plans de la série de microscopie <code>cells3d</code></a>. Les plans 0, 1 et 2 correspondent aux profondeurs 22, 34 et 46 de la série d’origine. Tous utilisent la même échelle de gris. Choisissez celui qui compte le plus de pixels d’intensité supérieure ou égale à 128.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals planes
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Choisissez le <strong>plan 1</strong>. À la profondeur 34, 21 734 pixels atteignent ou dépassent le seuil. Passez au plan 2, puis au plan 0. Vous en trouverez respectivement 8 547 et 7 057. Quelques points très lumineux peuvent détourner le regard d’une zone claire plus étendue.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-10">
+<h2>10. Garder le centre de la galaxie dans une seule tuile</h2>
+<p><a href="../drift-lab.html#fr/tiles">Modifiez le découpage de la galaxie IC 1776 photographiée par Hubble</a>. Une tuile entière mesure 704 pixels de côté. Parmi les recouvrements proposés, trouvez le plus petit qui permet à une seule tuile de contenir tout le rectangle marqué. Suivez son bord gauche, à la colonne 608.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals tiles
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Choisissez <strong>96 pixels</strong>. La deuxième tuile commence à la colonne 704 − 96 = 608. Elle couvre toutes les colonnes du rectangle, de 608 à 831, et toutes ses lignes, de 272 à 511. Essayez 48 pixels. La deuxième tuile commence alors à 656 et laisse de côté le bord gauche du rectangle.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-11">
+<h2>11. Jusqu’où peut-on décaler le cadre de la tasse ?</h2>
+<p><a href="../drift-lab.html#fr/boxes">Décalez le cadre vers la droite sur la photo <code>coffee</code> de Rachel Michetti</a>. L’IoU rapporte la surface commune aux deux cadres à la surface totale qu’ils couvrent. Cherchez le plus grand décalage qui donne une IoU supérieure ou égale à 0,50 et strictement inférieure à 0,75.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals boxes
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Décalez le cadre de <strong>80 pixels</strong>. Les deux cadres ont la même hauteur. Il suffit donc de diviser la largeur commune de 160 pixels par la largeur totale de 320 pixels. L’IoU vaut exactement 0,50. Passez à 90 pixels. Le détecteur simulé compte toujours une tasse, mais le cadre ne satisfait plus aucun des deux seuils.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-12">
+<h2>12. Repérer l’unique désaccord entre deux lectures</h2>
+<p><a href="../drift-lab.html#fr/agreement">Examinez les 16 tuiles de la silhouette <code>horse</code> d’Andreas Preuss</a>. La règle A classe une tuile comme positive dès que 20 % de ses pixels sont noirs. Réglez le seuil de B pour que les deux lectures simulées divergent sur une seule tuile. Comptez les tuiles de gauche à droite, ligne par ligne.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals agreement
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Réglez <strong>B sur 30 %</strong>. La tuile 10 contient environ 28,7 % de pixels noirs. Seule la règle A la classe comme positive. Les lectures concordent dans 15 cas sur 16. Essayez ensuite 10 % puis 60 %. À 10 %, B compte quatre tuiles positives de plus qu’A. À 60 %, elle en compte quatre de moins.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-13">
+<h2>13. Toutes les images ont une étiquette. Manque-t-il une classe ?</h2>
+<p><a href="../drift-lab.html#fr/coverage">Complétez la sélection tirée du jeu Image Segmentation de l’UCI</a>. Chaque carré reprend la couleur moyenne d’une région de 3 × 3 pixels. Pour l’exercice, nous avons masqué une étiquette et retiré un exemple. Faites en sorte que chaque image porte une étiquette et que les sept classes soient représentées.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals coverage
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p><strong>Rétablissez l’étiquette <code>window</code> et ajoutez l’exemple <code>grass</code></strong>. Les sept images portent alors chacune une étiquette différente. Retirez seulement <code>grass</code>. Les six images restantes sont toutes étiquetées, mais la classe « herbe » a disparu.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-14">
+<h2>14. Donner le même poids à deux sites</h2>
+<p><a href="../drift-lab.html#fr/federated">Retirez une île du jeu Palmer Penguins</a>. Chaque île représente un site simulé. Biscoe compte 168 observations, Dream 124 et Torgersen 52. Donnez à chacun des deux sites restants 50 % du poids total. Observez ce qui change quand vous activez le plafonnement.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals federated
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p><strong>Retirez le site de votre choix et activez le plafonnement</strong>. Sans Biscoe, le poids de Dream est limité aux 52 observations de Torgersen. Les deux sites ont donc chacun un poids de 52, sans perte d’observations. Retirez plutôt Torgersen. Biscoe et Dream ont alors chacun un poids de 124.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-15">
+<h2>15. Quand deux alertes suffisent-elles pour une mise en quarantaine ?</h2>
+<p><a href="../drift-lab.html#fr/quorum">Réglez la tolérance et le quorum</a>. Dans le jeu Beijing Multi-Site Air Quality de l’UCI, trois stations relèvent 3, 6 et 9 µg/m³ de particules fines à la même heure. La prédiction simulée vaut 4 partout. Une station donne l’alerte si l’erreur absolue dépasse la tolérance. Entre 0 et 5, trouvez la plus grande tolérance entière qui produit exactement deux alertes. Choisissez le quorum qui suffit alors à déclencher la mise en quarantaine.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals quorum
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Réglez la <strong>tolérance sur 1</strong> et le <strong>quorum sur 2</strong>. À Changping, l’erreur de 1 est admise. À Gucheng et Dongsi, les erreurs de 2 et 5 déclenchent les deux alertes requises. Portez la tolérance à 2. Seule Dongsi donne encore l’alerte. Ces réglages servent uniquement au vote simulé.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-16">
+<h2>16. Composer une requête publique</h2>
+<p><a href="../drift-lab.html#fr/topic">Choisissez trois termes anglais pour décrire la segmentation des noyaux</a> sur l’image de microscopie de David Root, diffusée par CellProfiler et reprise sous le nom <code>human_mitosis</code> dans scikit-image. Comparez votre sélection locale à la requête publique. La vérification se fait hors ligne. Ni l’image ni les mots ne sont envoyés.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals topic
+</code></pre>
+<details>
+<summary>Voir la solution</summary>
+<p>Cochez <strong><code>microscopy</code></strong>, <strong><code>nuclei</code></strong> et <strong><code>segmentation</code></strong>. Décochez le code fictif <strong><code>ALPHA_17</code></strong>. La requête publique devient <code>microscopy nuclei segmentation</code>. Cochez de nouveau le code. Les quatre termes apparaissent dans la sélection locale, mais un seul mot absent du vocabulaire public suffit à bloquer toute la requête.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="notes">
+<h2>Sources, licences et préparation des exemples</h2>
+<p><a href="../practical-data/views/SOURCES.txt">TP 9 et 10 · Microscopie et galaxie</a> · <a href="../practical-data/review/SOURCES.txt">TP 11 et 12 · Tasse et silhouette</a> · <a href="../practical-data/partitions/SOURCES.txt">TP 13 et 14 · Couleurs et manchots</a> · <a href="../practical-data/decisions/SOURCES.txt">TP 15 et 16 · Stations de mesure et noyaux</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+    <a href="labs-1-8.html">Travaux pratiques d’imagerie 1 à 8</a>
+</footer>
+</body>
+</html>

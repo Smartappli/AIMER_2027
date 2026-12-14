@@ -126,6 +126,6 @@ Cochez **`microscopy`**, **`nuclei`** et **`segmentation`**. Décochez le code f
 
 </details>
 
-**Sources, licences et préparation des exemples**
+## Sources, licences et préparation des exemples
 
 [TP 9 et 10 · Microscopie et galaxie](../practical-data/views/SOURCES.txt) · [TP 11 et 12 · Tasse et silhouette](../practical-data/review/SOURCES.txt) · [TP 13 et 14 · Couleurs et manchots](../practical-data/partitions/SOURCES.txt) · [TP 15 et 16 · Stations de mesure et noyaux](../practical-data/decisions/SOURCES.txt)

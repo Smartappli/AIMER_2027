@@ -6,7 +6,7 @@ If this is your first visit, try counting three objects in a synthetic image. Th
 
 [Try 16 hands-on labs in your browser](https://smartappli.github.io/AIMER_2027/drift-lab.html#en/swap). Can you spot a mirrored handwritten digit in a test set? Or find the smallest overlap that keeps the bright centre of a galaxy in one tile?
 
-Start anywhere and download one Markdown notebook of the labs you’ve passed. With JavaScript enabled, you can work offline without installing anything. [Guide to labs 1–8](drift-lab.md) · [Guide to labs 9–16](more-labs.md)
+Start anywhere and download one Markdown notebook of the labs you’ve passed. Open `docs/drift-lab.html` to work offline. Without JavaScript, choose a guide and open the worked solutions as you go. [Guide to labs 1–8](drift-lab.md) · [Guide to labs 9–16](more-labs.md)
 
 ## Use images and models
 

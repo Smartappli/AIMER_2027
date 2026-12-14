@@ -6,7 +6,7 @@
 
 [Essayez 16 travaux pratiques dans votre navigateur](https://smartappli.github.io/AIMER_2027/drift-lab.html#fr/swap). Saurez-vous repérer un chiffre manuscrit inversé en miroir dans le jeu de test ? Quel est le plus petit chevauchement qui permet de garder le centre lumineux d’une galaxie dans une seule tuile ?
 
-Commencez par le TP de votre choix et téléchargez un seul carnet Markdown pour tous les TP validés. Avec JavaScript activé, vous pouvez travailler hors ligne sans rien installer. [Guide des TP 1 à 8](drift-lab.md) · [Guide des TP 9 à 16](more-labs.md)
+Commencez par le TP de votre choix et téléchargez un seul carnet Markdown pour tous les TP validés. Ouvrez `docs/drift-lab.html` pour travailler hors ligne. Sans JavaScript, choisissez un guide et dépliez les corrigés au fil des exercices. [Guide des TP 1 à 8](drift-lab.md) · [Guide des TP 9 à 16](more-labs.md)
 
 ## Travailler avec les images et les modèles
 

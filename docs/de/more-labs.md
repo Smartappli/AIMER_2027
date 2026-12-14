@@ -126,6 +126,6 @@ Wählen Sie **`microscopy nuclei segmentation`** und entfernen Sie das Häkchen 
 
 </details>
 
-**Quellen und Aufbereitung**
+## Quellen und Aufbereitung
 
 [9–10 · Mikroskopie und Hubble-Aufnahme](../practical-data/views/SOURCES.txt) · [11–12 · Kaffeetasse und Pferdesilhouette](../practical-data/review/SOURCES.txt) · [13–14 · Bildbereiche und Pinguine](../practical-data/partitions/SOURCES.txt) · [15–16 · Messstationen und Zellkerne](../practical-data/decisions/SOURCES.txt)

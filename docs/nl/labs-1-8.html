@@ -1,0 +1,217 @@
+<!doctype html>
+<!-- Generated from drift-lab.md by tools/lab_guides.py -->
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Practica 1–8 over beeldanalyse · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Naar de handleiding</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Talen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-1-8.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-1-8.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-1-8.html" aria-current="page">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-1-8.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+<h1>Practica 1–8 over beeldanalyse</h1>
+<p class="guide-note">U kunt de opdrachten lezen en de uitwerkingen openen zonder JavaScript. Voor de interactieve instellingen en het werkboek hebt u JavaScript nodig.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhoud">
+<ol start="1">
+<li><a href="#lab-1">Welke camera moet u controleren?</a></li>
+<li><a href="#lab-2">Herstel het contrast</a></li>
+<li><a href="#lab-3">Klopt het aantal ook als de kaders verkeerd staan?</a></li>
+<li><a href="#lab-4">Volg de cameracodes</a></li>
+<li><a href="#lab-5">Bereken het percentage valse meldingen</a></li>
+<li><a href="#lab-6">Laat elke persoon even zwaar meetellen</a></li>
+<li><a href="#lab-7">Verschuif scheuren en een stuk lucht</a></li>
+<li><a href="#lab-8">Herken een bewerkte kopie</a></li>
+</ol>
+</nav>
+<p><a href="../drift-lab.html#nl/swap">Open de 16 practica</a> of open <code>docs/drift-lab.html</code> in uw lokale kopie van het project om offline te werken. Schakel JavaScript in, probeer een instelling uit en klik op <strong>Controleren</strong>. Als u van taal wisselt, blijft uw werk bewaard. Download het werkboek met de voltooide practica als Markdown-bestand voordat u de pagina opnieuw laadt. Bij het herladen verdwijnen uw antwoorden.</p>
+<p>U kunt met elk practicum beginnen. <a href="../drift-lab.html#nl/planes">Vergelijk drie doorsneden van een microscopiebeeld</a> of bekijk de <a href="labs-9-16.html">handleiding voor practica 9–16</a>. Beide reeksen gebruiken hetzelfde werkboek.</p>
+<p>De browser gebruikt vooraf berekende resultaten. U kunt de onderstaande opdrachten ook met <code>uv</code> in de map <code>imaging/</code> uitvoeren. De eerste keer kan <code>uv</code> pakketten downloaden. <code>drift_demo</code> vergelijkt kunstmatige beelden en maskers. Voor practica 3, 7 en 8 gebruikt <code>practicals</code> <a href="../practical-data/SOURCES.txt">openbare voorbeelden en annotaties</a>. De detecties, verschuivingen en duplicaten zijn gesimuleerd. U hebt geen patiëntgegevens, getraind model of ziekenhuisaccount nodig.</p>
+<p>Lees de pijlen van de referentieperiode naar de huidige periode. <code>S/*</code> staat voor de hele locatie, <code>S/A</code> en <code>S/B</code> voor de camera’s. De Dice-score meet de overlap tussen maskers. Op een positief beeld is de score 1 bij volledige overeenstemming en 0 als de maskers elkaar nergens overlappen.</p>
+<section class="lab" id="lab-1">
+<h2>1. Welke camera moet u controleren?</h2>
+<p>De Dice-score voor de hele locatie blijft 0,5. Vergelijk de locatie met camera’s A en B. Kies de camera die een vol punt verliest en stel de toegestane daling zo in dat alleen die camera een controle vereist.</p>
+<table>
+<thead>
+<tr>
+<th>Apparaat</th>
+<th>Intensiteit</th>
+<th>Dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S/*</td>
+<td>50 → 50</td>
+<td>0,5 → 0,5</td>
+</tr>
+<tr>
+<td>S/A</td>
+<td>30 → 70</td>
+<td>1 → 0</td>
+</tr>
+<tr>
+<td>S/B</td>
+<td>70 → 30</td>
+<td>0 → 1</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Stel de grens in op 1. Volgt er een controle zodra de grens bereikt is?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies A en stel de toegestane daling in op een waarde kleiner dan 1. A daalt van 1 naar 0, terwijl B stijgt van 0 naar 1. De veranderingen heffen elkaar op in het gemiddelde van de locatie. Een grens van 1 staat de volledige daling toe.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-2">
+<h2>2. Herstel het contrast</h2>
+<p><a href="../drift-lab.html#nl/contrast">Stel de intensiteit van elke beeldhelft in</a>. Streef voor het hele beeld naar een gemiddelde van 60 en een contrast van 50. Kijk wat er met het gemiddelde gebeurt als u de ene waarde verhoogt en de andere evenveel verlaagt.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Probeer 50 en 70. Vergelijk het beeld met de referentie.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo contrast
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies 10 voor de donkere helft en 110 voor de lichte helft. Beide waarden liggen 50 eenheden van het gemiddelde. Bij 50 en 70 blijft het gemiddelde 60 en daalt het contrast tot 10.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-3">
+<h2>3. Klopt het aantal ook als de kaders verkeerd staan?</h2>
+<p><a href="../drift-lab.html#nl/false-alarm">Bekijk het microscopiebeeld uit BBBC039</a>. Een gesimuleerde detector tekent kaders om de celkernen. Probeer drempelwaarden van 0,4, 0,6 en 0,8 voor de betrouwbaarheidsscore. Met het selectievakje kunt u een bevestigd artefact uitsluiten. Vind alle 12 geannoteerde celkernen zonder extra kaders.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Laat het artefact staan bij 0,6. Vergelijk de doorgetrokken kaders met de gestippelde annotaties, vooral bij de twee celkernen linksonder.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo false-alarm
+uv run --locked --only-group demo python -m benchmarks.practicals nuclei
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies 0,4 en sluit het artefact uit. De laatste celkern scoort 0,45 en de foutieve detectie 0,65. Bij 0,6 leveren één gemiste celkern en één extra kader toch een totaal van 12 op. Het kunstmatige voorbeeld van <code>drift_demo</code> meet een andere fout. De waarde van <code>false_alarm</code> stijgt van 0 naar 1 als er een markering op een negatief beeld verschijnt.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-4">
+<h2>4. Volg de cameracodes</h2>
+<p><a href="../drift-lab.html#nl/replacement">Koppel elke code aan een periode</a> op basis van de twee regels in het rapport. Houd de reeksen gescheiden.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Lees alleen de regel voor de hele locatie. Kunt u daaruit afleiden welke code verdwenen is?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo replacement
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Koppel <code>S/old</code> aan de referentieperiode en <code>S/new</code> aan de huidige periode. Voor de locatie is er in beide perioden een score. Controleer de inventaris en de alternatieve namen voordat u concludeert dat een camera is vervangen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-5">
+<h2>5. Bereken het percentage valse meldingen</h2>
+<p><a href="../drift-lab.html#nl/missing">Stel de aantallen negatieve beelden in</a> met en zonder vals alarm. Zorg voor vier negatieve beelden in totaal en 25% valse meldingen.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Zet beide aantallen op nul en voeg daarna één negatief beeld zonder alarm toe.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo missing
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies drie negatieve beelden zonder alarm en één met alarm. Dat geeft een aandeel van 1/4. Zonder negatieve beelden is het percentage onbepaald (<code>null</code>). Eén negatief beeld zonder alarm geeft 0%. Het rapport voor de kunstmatige beelden toont die twee situaties in omgekeerde volgorde.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-6">
+<h2>6. Laat elke persoon even zwaar meetellen</h2>
+<p><a href="../drift-lab.html#nl/weights">Wijs elk van de drie beelden toe aan P1 of P2</a>. P1 leverde twee beelden en P2 één. Zorg dat het gemiddelde over de twee personen 50 bedraagt.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Wijs het beeld met intensiteit 30 toe aan P2. Welk gemiddelde blijft gelijk?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo weights
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Wijs 10 en 30 toe aan P1 en 80 aan P2. De gemiddelden per persoon zijn 20 en 80. Het gemiddelde daarvan is 50. Het gemiddelde over de beelden blijft 40, ongeacht de indeling.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-7">
+<h2>7. Verschuif scheuren en een stuk lucht</h2>
+<p><a href="../drift-lab.html#nl/disjoint">Schuif beide voorspelde maskers naar rechts</a> over de scheuren uit NCCD-PF en de lucht uit SkyFinder. Zoek de kleinste verschuiving in hele pixels waarbij de Dice-score voor de scheuren onder 0,5 komt en die voor de lucht boven 0,95 blijft. Links krijgen de vrijgekomen pixels de waarde nul. Rechts vallen pixels buiten het beeld.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Vergelijk een verschuiving van één pixel met die van twee pixels. Welk gebied verliest de meeste overlap?</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo disjoint
+uv run --locked --only-group demo python -m benchmarks.practicals masks
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Bij twee pixels is de score ongeveer 0,365 voor de dunne scheuren en 0,996 voor het grote stuk lucht. Bij één pixel halen de scheuren nog 0,682. In het kunstmatige voorbeeld bedekt het masker de verkeerde beeldhelft. Het mist het doel volledig en <code>no_overlap</code> bereikt 1.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-8">
+<h2>8. Herken een bewerkte kopie</h2>
+<p><a href="../drift-lab.html#nl/stable">Vergelijk vier versies van een handgeschreven 3</a> met het trainingsbeeld uit de UCI-verzameling. Kies eerst de kopie die alleen bij de oriëntatiecontrole opvalt. Kies daarna het cijfer uit de testset waarvoor geen van de drie controles een overeenkomst vindt.</p>
+<blockquote>
+<p><strong>Extra proef</strong></p>
+<p>Vergelijk de exacte kopie <code>A.png</code> met <code>B.bmp</code>, hetzelfde beeld in een ander formaat. Let op de controles van de bestanden en de pixels.</p>
+</blockquote>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo stable
+uv run --locked --only-group demo python -m benchmarks.practicals digits
+</code></pre>
+<details>
+<summary>Bekijk de oplossing</summary>
+<p>Kies eerst het spiegelbeeld <code>C.png</code> en daarna <code>D.png</code>, de handgeschreven 3 uit de testset. Een ander bestandsformaat verandert het bestand terwijl de pixels gelijk blijven. Spiegelen verandert hun positie. In het kunstmatige voorbeeld verandert ook de positie, terwijl intensiteit, contrast en Dice-score stabiel blijven.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="notes">
+<h2>Stel zelf een grens in</h2>
+<p>Voer de twee opdrachten afzonderlijk uit. De Dice-score van A daalt met één punt. De eerste opdracht aanvaardt een daling tot en met die grens en geeft code <code>0</code>. De tweede schrijft het rapport en geeft daarna code <code>3</code> om een beoordeling te vragen. Zoek <code>review.outside_limits</code> bij <code>S/A</code>. Deze grenzen zijn alleen bedoeld voor de oefening.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 1
+</code></pre>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.drift_demo swap --json --max-dice-drop 0
+</code></pre>
+<p>Bekijk <a href="https://github.com/Smartappli/AIMER_2027/blob/main/imaging/benchmarks/drift_demo.py">hoe het programma synthetische beelden maakt</a>. Open <code>imaging/benchmarks/drift_demo.py</code> in uw lokale kopie van het project om de code offline te lezen.</p>
+<p>Als u een kunstmatig scenario wijzigt, maakt u <code>docs/drift-data.js</code> opnieuw aan met <code>uv run --locked --only-group demo python -m benchmarks.drift_lab</code> in de map <code>imaging/</code>. De test in <code>test_drift_demo.py</code> berekent de gegevens opnieuw en vergelijkt ze met het bestand dat de browser inleest. Genereer de voorbeelden opnieuw met de meegeleverde openbare bestanden via <code>uv run --locked --only-group demo python -m benchmarks.practicals rebuild</code>.</p>
+<p><a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/nl/first-visit.md">Probeer de opdrachten in het portaal</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/nl/knowledge.md">Gebruik uw eigen lokale manifesten</a> · <a href="https://github.com/Smartappli/AIMER_2027/blob/main/docs/nl/README.md">Terug naar de handleidingen</a></p>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+    <a href="labs-9-16.html">Practica 9–16 over beeldanalyse</a>
+</footer>
+</body>
+</html>

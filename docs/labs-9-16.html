@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- Generated from more-labs.md by tools/lab_guides.py -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Hands-on labs 9–16 · AIMER2027</title>
+    <link rel="stylesheet" href="visite.css">
+    <link rel="stylesheet" href="lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Languages">
+        <a lang="fr" hreflang="fr" href="fr/labs-9-16.html">Français</a>
+        <a lang="en" hreflang="en" href="labs-9-16.html" aria-current="page">English</a>
+        <a lang="nl" hreflang="nl" href="nl/labs-9-16.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="de/labs-9-16.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+<h1>Hands-on labs 9–16</h1>
+<p class="guide-note">You can read the instructions and open the solutions without JavaScript. The interactive controls and notebook require JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Contents">
+<ol start="9">
+<li><a href="#lab-9">Which slice has the most bright pixels?</a></li>
+<li><a href="#lab-10">Keep a galaxy in view</a></li>
+<li><a href="#lab-11">When does a detection stop counting?</a></li>
+<li><a href="#lab-12">Find the one disputed tile</a></li>
+<li><a href="#lab-13">Can a fully labelled set still be incomplete?</a></li>
+<li><a href="#lab-14">Balance two participating sites</a></li>
+<li><a href="#lab-15">When do two alerts trigger quarantine?</a></li>
+<li><a href="#lab-16">Check a query before it leaves the workshop</a></li>
+</ol>
+</nav>
+<p>Start anywhere below or return to <a href="labs-1-8.html">labs 1–8</a>. To work offline, open <code>docs/drift-lab.html</code> in a local copy of the project with JavaScript enabled. Change a setting, watch the result and press <strong>Check</strong>. You can open <strong>Worked solution</strong> without earning credit. Before reloading the page, choose <strong>Save my notebook</strong> to keep a Markdown record of the labs you completed across both sets.</p>
+<p>The browser uses measurements computed from the bundled samples. To reproduce them, run the command under each lab from <code>imaging/</code>. The first run may need an internet connection to install dependencies with <code>uv</code>.</p>
+<section class="lab" id="lab-9">
+<h2>9. Which slice has the most bright pixels?</h2>
+<p><a href="drift-lab.html#en/planes">Explore three depths in cells3d</a>. Pick a slice before you read the counter. Each view shows the same 256 × 256 field at a different depth. All three share one brightness scale. Which has the most pixels with a displayed intensity of at least 128?</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals planes
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose <strong>plane 1</strong>, at depth 34 in the original stack. It has 21,734 bright pixels. Move to plane 2 and the count drops to 8,547. Plane 0 has 7,057. A few exceptionally bright spots can easily draw your eye away from a larger bright area.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-10">
+<h2>10. Keep a galaxy in view</h2>
+<p><a href="drift-lab.html#en/tiles">Tile Hubble’s image of IC 1776</a>. The solid rectangle marks the region you want to examine in a single tile. Each full tile measures 704 × 704 pixels. Find the smallest available overlap that keeps the whole rectangle in view.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals tiles
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Set the overlap to <strong>96 pixels</strong>. The second tile starts at column 704 − 96 = 608, exactly where the rectangle begins. Try 48 instead. The tile then starts at 656, so it loses the first 48 columns of the region. This setting depends on where the region falls in this image.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-11">
+<h2>11. When does a detection stop counting?</h2>
+<p><a href="drift-lab.html#en/boxes">Move the box around the coffee cup</a>. The dashed box is a teaching reference. Move the simulated detection to the right in ten-pixel steps. Find the largest shift that passes an intersection over union (IoU) threshold of 0.50 and fails at 0.75.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals boxes
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Stop at <strong>80 pixels</strong>. Both boxes are 240 pixels wide and have the same height. The intersection is 160 pixels wide and the union spans 320 pixels. Their ratio is exactly 0.50, which counts as a match at that threshold. Move another ten pixels and neither threshold accepts the box.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-12">
+<h2>12. Find the one disputed tile</h2>
+<p><a href="drift-lab.html#en/agreement">Compare two rules on a horse silhouette</a>. Rule A calls a tile positive when at least 20% of it is black. Set the threshold for B so the rules disagree exactly once. Can you spot the disputed tile before looking at Cohen’s κ?</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals agreement
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose <strong>30%</strong>. Tile 10 is about 28.7% black. Only A marks it positive. The two rules agree on 15 of 16 tiles, with κ ≈ 0.871. At 20% the rules coincide by construction. These simulated readings illustrate agreement without establishing which labels are correct.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-13">
+<h2>13. Can a fully labelled set still be incomplete?</h2>
+<p><a href="drift-lab.html#en/coverage">Repair a small UCI Image Segmentation sample</a>. Each swatch shows the mean colour of one 3 × 3 region. The source supplies features and class labels. We have taken out one label and one example. Restore the label first and inspect the class counts.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals coverage
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p><strong>Restore “window” and add the labelled “grass” example.</strong> After the first step, all six images have a label, yet the grass count remains zero. After both steps all seven classes appear. Undo the first step to see how adding a class can still leave an image unlabelled.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-14">
+<h2>14. Balance two participating sites</h2>
+<p><a href="drift-lab.html#en/federated">Simulate a federation with Palmer Penguins</a>. Treat each island as a site and each record as one observation. Withdraw one site. Compare the remaining shares before and after capping the weights. Can you make them equal without changing the source counts?</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals federated
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>For example, <strong>withdraw Biscoe and enable the cap</strong>. Dream has 124 records and Torgersen has 52. Each site’s weight is capped at the other active site’s count. Both weights become 52, giving each site 50%. Restore Biscoe. With all three sites active, the largest count is 168, below the other two combined (176). This exercise changes weights only.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-15">
+<h2>15. When do two alerts trigger quarantine?</h2>
+<p><a href="drift-lab.html#en/quorum">Compare three Beijing monitoring stations</a>. Use PM₂.₅ observations at midnight on 1 March 2013. The simulation predicts 4 µg/m³ everywhere. A site votes for quarantine only when its absolute error exceeds the tolerance. Find the largest whole-number tolerance with exactly two alerts, then set the required vote count.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals quorum
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Set <strong>tolerance to 1 and quorum to 2</strong>. The observations at Changping, Gucheng and Dongsi are 3, 6 and 9. Their errors are 1, 2 and 5. Only Gucheng and Dongsi raise alerts. Increase the quorum to 3 and the same two votes no longer trigger quarantine. This is a model review exercise with a fictional forecast.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-16">
+<h2>16. Check a query before it leaves the workshop</h2>
+<p><a href="drift-lab.html#en/topic">Choose terms for a microscopy image</a>. Describe the task of segmenting cell nuclei using the three English terms in the public vocabulary. Watch the difference between the selected text and the public query. The entire check runs locally.</p>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals topic
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Select <strong>microscopy</strong>, <strong>nuclei</strong> and <strong>segmentation</strong>. Clear <strong>ALPHA_17</strong>. Add this fictional internal code again and the entire public query is blocked. The vocabulary check demonstrates one publishing safeguard. No text or image is sent.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="notes">
+<h2>Where the samples came from</h2>
+<p>Each source note records the licence, the original data and how the workshop prepared the sample.</p>
+<ul>
+<li><a href="practical-data/views/SOURCES.txt">Allen Institute cells3d and ESA/Hubble’s IC 1776</a></li>
+<li><a href="practical-data/review/SOURCES.txt">Coffee and horse images from scikit-image</a></li>
+<li><a href="practical-data/partitions/SOURCES.txt">UCI Image Segmentation and Palmer Penguins</a></li>
+<li><a href="practical-data/decisions/SOURCES.txt">Beijing Multi-Site Air Quality and the CellProfiler microscopy field</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+    <a href="labs-1-8.html">Imaging labs 1–8</a>
+</footer>
+</body>
+</html>
