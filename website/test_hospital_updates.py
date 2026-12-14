@@ -3,6 +3,7 @@ import json
 import os
 import platform
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -349,7 +350,19 @@ class UpdateTests(TestCase):
 
     def test_corrupt_or_unrelated_checkpoints_fail_closed(self):
         journal = self.journal()
-        journal.record("backup")
+        flushed = []
+        fsync = os.fsync
+
+        def capture(fd):
+            flushed.append("directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file")
+            return fsync(fd)
+
+        with patch.object(progress.os, "fsync", side_effect=capture):
+            journal.record("backup")
+        expected = ["file"]
+        if os.name == "posix" and hasattr(os, "O_DIRECTORY"):
+            expected.append("directory")
+        self.assertEqual(flushed, expected)
         path = self.args.destination / progress.FILENAME
         previous = path.read_bytes()
         with patch.object(progress.os, "replace", side_effect=OSError("disk")):

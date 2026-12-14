@@ -1,5 +1,6 @@
 """Private maintenance checkpoints and read-only inspection after an interrupted switch."""
 
+import errno
 import hashlib
 import json
 import os
@@ -42,6 +43,21 @@ def identity(config):
     return hashlib.sha256(config["project"].encode("ascii")).hexdigest()
 
 
+def sync_directory(directory):
+    """Persist the rename as well as the file contents on supporting filesystems."""
+    if os.name != "posix" or not hasattr(os, "O_DIRECTORY"):
+        return
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    except OSError as exc:
+        if exc.errno not in {errno.EINVAL, errno.ENOTSUP}:
+            raise
+        print("Directory sync unsupported. Check the journal after a host crash.", file=sys.stderr)
+    finally:
+        os.close(fd)
+
+
 class Journal:
     def __init__(self, state, destination, commit):
         self.destination = destination
@@ -70,6 +86,7 @@ class Journal:
             os.fsync(output.fileno())
             output.close()
             os.replace(output.name, self.destination / FILENAME)
+        sync_directory(self.destination)
 
     def rollback(self, phase):
         # A full disk must not prevent stopping a failed candidate or checking the original.

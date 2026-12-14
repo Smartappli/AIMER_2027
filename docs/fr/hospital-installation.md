@@ -176,13 +176,24 @@ Le rapport indique `current` si la version est à jour ou `available` si une nou
 
 Adaptez les chemins et choisissez un seul planificateur. Cet [exemple Windows](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) enregistre une tâche quotidienne à 6 h pour l’utilisateur actuel. Vérifiez les conditions d’ouverture de session et l’historique. Supprimez la tâche dans le Planificateur lors du retrait du site.
 
+Réservez l’accès à `C:\Private` à l’opérateur. Enregistrez le premier bloc dans `C:\Private\aimer-sync.ps1` et suivez la politique de signature des scripts de votre établissement. Ce script [consigne le rapport et les erreurs](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) dans `aimer-sync.log` et renvoie le code de sortie de l’installateur. Chaque exécution de la commande remplace le rapport précédent. Consultez ce fichier privé pour lire le JSON ou les détails d’une erreur. Après la bascule, adaptez les chemins du script et signez-le de nouveau si nécessaire.
+
 ```powershell
-$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Testez le script, puis enregistrez la tâche dans PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
 $trigger = New-ScheduledTaskTrigger -Daily -At 6am
 Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
 ```
 
-Sous Linux, enregistrez les deux fichiers ci-dessous pour un [minuteur utilisateur systemd](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Lancez `systemctl --user daemon-reload` puis `systemctl --user enable --now aimer-sync.timer`. Consultez `journalctl --user -u aimer-sync.service`. Le gestionnaire de l’utilisateur doit fonctionner. Pour arrêter la planification, utilisez `systemctl --user disable --now aimer-sync.timer`. Après une bascule réussie, adaptez la tâche au nouvel exécutable et au nouveau dossier du site.
+Sous Linux, enregistrez les deux fichiers ci-dessous pour un [minuteur utilisateur systemd](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Lancez `systemctl --user daemon-reload` puis `systemctl --user enable --now aimer-sync.timer`. Consultez `journalctl --user -u aimer-sync.service`. Le gestionnaire de l’utilisateur doit fonctionner. Pour arrêter la planification, utilisez `systemctl --user disable --now aimer-sync.timer`. Après une bascule réussie, adaptez la tâche au nouvel exécutable et au nouveau dossier du site. Après modification du service, relancez `systemctl --user daemon-reload` et vérifiez la prochaine exécution.
 
 ```ini
 # ~/.config/systemd/user/aimer-sync.service
@@ -215,7 +226,7 @@ En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /
 
 ## Examiner une bascule interrompue
 
-Gardez les accès bloqués. Indiquez le dossier du site initial et la destination passée à `update apply`. Dès la sauvegarde, l’installateur enregistre chaque étape dans `handover.json`, dans le dossier privé de mise à jour. Le diagnostic compare la dernière étape enregistrée avec l’activité Docker des deux projets. Il ne contacte pas GitHub et ne démarre aucun service.
+Gardez les accès bloqués. Indiquez le dossier du site initial et la destination passée à `update apply`. Dès la sauvegarde, l’installateur enregistre chaque étape dans `handover.json`, dans le dossier privé de mise à jour. Le diagnostic compare la dernière étape enregistrée avec l’activité Docker des deux projets. Il ne contacte pas GitHub et ne démarre aucun service. Sous Linux, l’installateur [synchronise le dossier parent](https://man7.org/linux/man-pages/man2/fsync.2.html) après remplacement du fichier. Si le système de fichiers ne le permet pas, vérifiez les deux projets manuellement après une panne de la machine.
 
 ```sh
 ./aimer --directory /srv/aimer/north update status /secure/upgrade-01

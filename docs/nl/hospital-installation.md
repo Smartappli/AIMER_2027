@@ -176,13 +176,24 @@ De status `current` geeft aan dat de versie actueel is. Bij `available` is er ee
 
 Pas de paden aan en kies één planner. Dit [Windows-voorbeeld](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registreert voor de huidige gebruiker een dagelijkse taak om 06.00 uur. Controleer de aanmeldingsvoorwaarden en de taakgeschiedenis. Verwijder de taak in Taakplanner wanneer u de installatie buiten gebruik stelt.
 
+Beperk de toegang tot `C:\Private` tot de beheerder. Sla het eerste blok op als `C:\Private\aimer-sync.ps1` en volg het beleid voor het ondertekenen van scripts. Het script [stuurt de standaarduitvoer en foutmeldingen](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) naar `aimer-sync.log` en geeft de afsluitcode van het installatieprogramma door. Elke uitvoering van de opdracht vervangt het vorige rapport. Lees het JSON-rapport of de foutdetails in dit privébestand. Pas na de overstap de paden in het script aan en onderteken het zo nodig opnieuw.
+
 ```powershell
-$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Test het script en registreer de taak vervolgens in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
 $trigger = New-ScheduledTaskTrigger -Daily -At 6am
 Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
 ```
 
-Sla onder Linux beide bestanden op voor een [systemd-timer voor de gebruiker](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Voer `systemctl --user daemon-reload` uit en daarna `systemctl --user enable --now aimer-sync.timer`. Bekijk `journalctl --user -u aimer-sync.service`. De gebruikersinstantie van systemd moet actief zijn. Stop de planning met `systemctl --user disable --now aimer-sync.timer`. Verwijs de taak na een geslaagde overstap naar het nieuwe programma en de nieuwe installatiemap.
+Sla onder Linux beide bestanden op voor een [systemd-timer voor de gebruiker](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Voer `systemctl --user daemon-reload` uit en daarna `systemctl --user enable --now aimer-sync.timer`. Bekijk `journalctl --user -u aimer-sync.service`. De gebruikersinstantie van systemd moet actief zijn. Stop de planning met `systemctl --user disable --now aimer-sync.timer`. Verwijs de taak na een geslaagde overstap naar het nieuwe programma en de nieuwe installatiemap. Voer na wijziging van de service opnieuw `systemctl --user daemon-reload` uit en controleer de volgende uitvoering.
 
 ```ini
 # ~/.config/systemd/user/aimer-sync.service
@@ -215,7 +226,7 @@ Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgr
 
 ## Een onderbroken overstap onderzoeken
 
-Houd het verkeer geblokkeerd. Geef de oorspronkelijke installatiemap op en de doelmap van `update apply`. Vanaf de back-up legt het installatieprogramma elke stap vast in `handover.json` in de privémap van de update. De controle vergelijkt de laatste vastgelegde stap met de Docker-activiteit van beide projecten. De opdracht maakt geen verbinding met GitHub en start geen services.
+Houd het verkeer geblokkeerd. Geef de oorspronkelijke installatiemap op en de doelmap van `update apply`. Vanaf de back-up legt het installatieprogramma elke stap vast in `handover.json` in de privémap van de update. De controle vergelijkt de laatste vastgelegde stap met de Docker-activiteit van beide projecten. De opdracht maakt geen verbinding met GitHub en start geen services. Onder Linux [synchroniseert het installatieprogramma de bovenliggende map](https://man7.org/linux/man-pages/man2/fsync.2.html) na het vervangen van het bestand. Ondersteunt het bestandssysteem dit niet, controleer dan na een systeemcrash beide projecten handmatig.
 
 ```sh
 ./aimer --directory /srv/aimer/north update status /secure/upgrade-01

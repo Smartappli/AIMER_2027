@@ -176,13 +176,24 @@ Bei `current` ist die Version aktuell. Bei `available` steht ein Update bereit. 
 
 Passen Sie die Pfade an und wählen Sie eine Variante. Dieses [Windows-Beispiel](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) richtet für das aktuelle Konto eine tägliche Aufgabe um 06:00 Uhr ein. Prüfen Sie die Anmeldebedingungen und den Aufgabenverlauf. Entfernen Sie die Aufgabe bei der Stilllegung in der Aufgabenplanung.
 
+Beschränken Sie den Zugriff auf `C:\Private` auf das Betriebskonto. Speichern Sie den ersten Block als `C:\Private\aimer-sync.ps1` und beachten Sie die Richtlinien zur Skriptsignatur. Das Skript [leitet Standardausgabe und Fehlermeldungen](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) nach `aimer-sync.log` um und gibt den Exitcode des Installationsprogramms zurück. Jeder Aufruf des Befehls ersetzt den vorherigen Bericht. In dieser privaten Datei finden Sie den JSON-Bericht oder die Fehlerdetails. Passen Sie nach dem Wechsel die Pfade im Skript an und signieren Sie es bei Bedarf erneut.
+
 ```powershell
-$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Testen Sie das Skript und registrieren Sie die Aufgabe anschließend in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
 $trigger = New-ScheduledTaskTrigger -Daily -At 6am
 Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
 ```
 
-Speichern Sie unter Linux beide Dateien für einen [systemd-Timer des Benutzers](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Führen Sie `systemctl --user daemon-reload` und dann `systemctl --user enable --now aimer-sync.timer` aus. Prüfen Sie `journalctl --user -u aimer-sync.service`. Die systemd-Benutzerinstanz muss laufen. Mit `systemctl --user disable --now aimer-sync.timer` beenden Sie die Planung. Stellen Sie nach einem erfolgreichen Wechsel die Aufgabe auf die neue Programmdatei und das neue Installationsverzeichnis um.
+Speichern Sie unter Linux beide Dateien für einen [systemd-Timer des Benutzers](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Führen Sie `systemctl --user daemon-reload` und dann `systemctl --user enable --now aimer-sync.timer` aus. Prüfen Sie `journalctl --user -u aimer-sync.service`. Die systemd-Benutzerinstanz muss laufen. Mit `systemctl --user disable --now aimer-sync.timer` beenden Sie die Planung. Stellen Sie nach einem erfolgreichen Wechsel die Aufgabe auf die neue Programmdatei und das neue Installationsverzeichnis um. Führen Sie nach der Änderung der Dienstdatei erneut `systemctl --user daemon-reload` aus und prüfen Sie den nächsten Lauf.
 
 ```ini
 # ~/.config/systemd/user/aimer-sync.service
@@ -215,7 +226,7 @@ Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `-
 
 ## Einen unterbrochenen Wechsel prüfen
 
-Halten Sie die Zugänge gesperrt. Geben Sie das ursprüngliche Installationsverzeichnis und das Ziel von `update apply` an. Ab der Sicherung erfasst der Assistent jeden Schritt in `handover.json` im privaten Update-Verzeichnis. Die Diagnose vergleicht den letzten Eintrag mit der Docker-Aktivität beider Projekte. Sie kontaktiert GitHub nicht und startet keine Dienste.
+Halten Sie die Zugänge gesperrt. Geben Sie das ursprüngliche Installationsverzeichnis und das Ziel von `update apply` an. Ab der Sicherung erfasst der Assistent jeden Schritt in `handover.json` im privaten Update-Verzeichnis. Die Diagnose vergleicht den letzten Eintrag mit der Docker-Aktivität beider Projekte. Sie kontaktiert GitHub nicht und startet keine Dienste. Unter Linux [synchronisiert der Assistent den übergeordneten Ordner](https://man7.org/linux/man-pages/man2/fsync.2.html) nach dem Ersetzen der Datei. Unterstützt das Dateisystem dies nicht, prüfen Sie nach einem Systemabsturz beide Projekte manuell.
 
 ```sh
 ./aimer --directory /srv/aimer/north update status /secure/upgrade-01

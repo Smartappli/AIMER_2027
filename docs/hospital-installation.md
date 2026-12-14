@@ -176,13 +176,24 @@ Look for `current` or `available`. With a cache, `staged` means a new archive pa
 
 Adapt the paths and choose one scheduler. This [Windows example](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask) registers a daily task at 06:00 for the current user. Check the sign-in conditions and task history. Remove it in Task Scheduler when you retire the site.
 
+Limit access to `C:\Private` to the operator. Save the first block as `C:\Private\aimer-sync.ps1` and follow your site's script signing policy. It [captures standard output and errors](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1) in `aimer-sync.log`, replacing the previous report each time the command runs, and returns the installer exit code. Read the JSON or failure details in this private file. After a successful switch, update the executable and site paths in the script and re-sign it if required.
+
 ```powershell
-$action = New-ScheduledTaskAction -Execute 'C:\AIMER\aimer.exe' -Argument '--directory "C:\Sites\north" update sync --cache "C:\Private\aimer-updates"'
+$ErrorActionPreference = 'Continue'
+& 'C:\AIMER\aimer.exe' --directory 'C:\Sites\north' update sync --cache 'C:\Private\aimer-updates' 2>&1 | Out-File -LiteralPath 'C:\Private\aimer-sync.log' -Encoding utf8 -ErrorAction Stop
+if ($null -eq $LASTEXITCODE) { exit 1 }
+exit $LASTEXITCODE
+```
+
+Test the script, then register the task in PowerShell.
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\Private\aimer-sync.ps1"'
 $trigger = New-ScheduledTaskTrigger -Daily -At 6am
 Register-ScheduledTask -TaskName 'AIMER-North-Updates' -Action $action -Trigger $trigger
 ```
 
-On Linux, save the two files below for a [systemd user timer](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Run `systemctl --user daemon-reload` then `systemctl --user enable --now aimer-sync.timer`. Check `journalctl --user -u aimer-sync.service`. The user manager must be running. Stop scheduling with `systemctl --user disable --now aimer-sync.timer`. After a successful switch, point the task at the new executable and site.
+On Linux, save the two files below for a [systemd user timer](https://man7.org/linux/man-pages/man5/systemd.timer.5.html). Run `systemctl --user daemon-reload` then `systemctl --user enable --now aimer-sync.timer`. Check `journalctl --user -u aimer-sync.service`. The user manager must be running. Stop scheduling with `systemctl --user disable --now aimer-sync.timer`. After a successful switch, point the task at the new executable and site. After editing the service, run `systemctl --user daemon-reload` again and check the next run.
 
 ```ini
 # ~/.config/systemd/user/aimer-sync.service
@@ -215,7 +226,7 @@ On success use `/secure/upgrade-01/aimer/aimer` and `--directory /secure/upgrade
 
 ## Inspect an interrupted switch
 
-Keep traffic blocked. Use the original site directory and the destination passed to `update apply`. From the backup step onwards, the installer records each phase in `handover.json` in the private upgrade directory. The report compares the last checkpoint with Docker activity on the two projects. It needs no GitHub connection and starts no services.
+Keep traffic blocked. Use the original site directory and the destination passed to `update apply`. From the backup step onwards, the installer records each phase in `handover.json` in the private upgrade directory. The report compares the last checkpoint with Docker activity on the two projects. It needs no GitHub connection and starts no services. On Linux the installer [flushes the parent directory](https://man7.org/linux/man-pages/man2/fsync.2.html) after replacing the file. If the filesystem cannot do this, check both projects manually after a host crash.
 
 ```sh
 ./aimer --directory /srv/aimer/north update status /secure/upgrade-01
