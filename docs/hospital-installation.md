@@ -6,6 +6,28 @@ If your hospital has invited you to an existing portal, open the address in the 
 
 The browser assistant can access the operator’s home directory by default. To use dedicated volumes, set `AIMER_INSTALLER_ROOTS` before starting the launcher. List existing absolute directories, separated by `;` on Windows or `:` on Linux and macOS. This list also limits manually entered paths.
 
+## Check a new machine
+
+Start with the sources, uv, Docker and the Compose plugin in Linux container mode. The launcher can also use Python 3.15 with cryptography. From the project root, choose a directory that does not exist yet. On Windows, replace the example path with a private path on your drive.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+The check creates no files in the destination and generates no credentials. It tries both local ports (override with `--port` and `--gateway-port`, or skip with `--node`). Set your own limits in MiB with `--min-disk-mib` and `--min-memory-mib`. Both default to zero. Disk space refers to the destination filesystem, which may differ from Docker storage. Memory comes from [the Docker engine](https://docs.docker.com/reference/cli/docker/system/info/). Accelerator hints cannot confirm that a job will run on the device.
+
+Use `--online` to test direct connections using [TLS 1.2 or newer](https://www.rfc-editor.org/rfc/rfc8996.html) to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
+
+## Rehearse the first start
+
+On a disposable Ubuntu machine with uv, Docker and Compose, run the following command from the project root. Leave ports 8000 and 8002 free and allow time for the first image builds.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+The [GitHub-hosted runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) runs the same exercise in the **Hospital installation** workflow. It creates a temporary key and a synthetic hospital, checks the worker and versioned storage, signs in as the owner and opens the workshop. It then stops and restarts the services and repeats the checks with the original credentials. The script removes its own project and volumes. Built images can remain on the host. This exercise covers the local CPU configuration. Institutional TLS and medical keys need a separate acceptance test.
+
 ```mermaid
 flowchart TD
     Q{"Does this hospital already have an AIMER portal?"}
@@ -68,6 +90,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 Stopping retains volumes. Back up PostgreSQL, versioned objects, private configuration and key registry. Rehearse restoration with the hospital’s own key custodians. Additional Compose settings belong in the private `compose.local.yaml`. The basic installer provides the portal or the node. Cross-hospital encrypted studies require separate enrollment and reviewer roles. [Key custody](medical-records.md) · [Federation setup](secure-aggregation.md) · [Operations](exploitation.md)
+
+## Back up a stopped site and rehearse recovery
+
+Wait for jobs and federated rounds to finish. Stop all services, including optional ones. Keep them stopped throughout the copy. A [file-level PostgreSQL backup](https://www.postgresql.org/docs/current/backup-file.html) requires a consistent cluster. Use a new private destination outside the checkout, site and external datasets. Docker needs the [Restic 0.20.0 image](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) pinned by digest. Pull it before the maintenance window if needed.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+The encrypted copy includes the private directory, key registry and local persistent Compose volumes. External datasets, the operator key, external key services and images require separate arrangements. A worker alone has no portal volumes. Custom Compose overrides are rejected. The password derives from the operator key. Keep that key in separate custody. Copy the entire backup off the host only after `complete` appears. The installer runs [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) before writing this marker and again before recovery. Allow time for a full read.
+
+Use the same software revision, compatible images and operator key. Choose a new directory. Inspect external paths and keep the original offline before running `up`. The two projects share the same hospital identity, worker and ports.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic verifies the restored files. Recovery creates independent volumes and leaves the original intact. Sign in, open a known record and run `check --medical` with the institution before resuming clinical data handling. If verification fails, keep both sites stopped while investigating. The Ubuntu rehearsal checks a database row and two versions of a synthetic object after recovery.
 
 <a id="local-inference"></a>
 

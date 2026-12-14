@@ -6,6 +6,28 @@ L’installateur est destiné à l’équipe informatique. Si vous avez reçu un
 
 Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur. Pour utiliser des volumes dédiés, définissez `AIMER_INSTALLER_ROOTS` avant le lancement. Indiquez des dossiers existants en chemin absolu, séparés par `;` sous Windows ou `:` sous Linux et macOS. La liste s’applique aussi aux chemins saisis manuellement.
 
+## Vérifier une machine avant l’installation
+
+Préparez les sources, uv, Docker et le module Compose en mode conteneurs Linux. Le lanceur accepte aussi Python 3.15 avec cryptography. Depuis la racine du projet, indiquez un dossier qui n’existe pas encore. Sous Windows, remplacez le chemin de l’exemple par un chemin privé sur votre disque.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+Le diagnostic ne crée aucun fichier dans la destination et ne génère aucun identifiant. Il teste les deux ports locaux. Adaptez-les avec `--port` et `--gateway-port` ou ignorez-les avec `--node`. Fixez vos seuils en Mio avec `--min-disk-mib` et `--min-memory-mib`. Ils valent zéro par défaut. L’espace libre correspond au disque de destination, qui peut différer du stockage Docker. La mémoire est celle du [moteur Docker](https://docs.docker.com/reference/cli/docker/system/info/). La détection d’un pilote ou d’un périphérique ne garantit pas que le calcul pourra l’utiliser.
+
+Ajoutez `--online` pour tester les connexions directes en [TLS 1.2 ou ultérieur](https://www.rfc-editor.org/rfc/rfc8996.html) à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
+
+## Répéter un premier démarrage
+
+Sur une machine Ubuntu jetable équipée de uv, Docker et Compose, lancez la commande suivante depuis la racine du projet. Libérez les ports 8000 et 8002 et prévoyez du temps pour la première construction des images.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+Le workflow **Hospital installation** reprend cet essai sur une [machine hébergée par GitHub](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners). Il crée une clé temporaire et un établissement fictif, vérifie le nœud de calcul et le stockage versionné, puis se connecte comme propriétaire et ouvre l’atelier. Il arrête et redémarre les services avant de répéter les contrôles avec les identifiants initiaux. Le script supprime son projet et ses volumes. Les images construites peuvent rester sur la machine. Cet essai couvre la configuration locale sur processeur. Le certificat TLS et les clés médicales de l’établissement nécessitent une recette distincte.
+
 ```mermaid
 flowchart TD
     Q{"Cet hôpital dispose-t-il déjà d’un portail AIMER ?"}
@@ -68,6 +90,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés, la configuration privée et le registre de clés. Testez la restauration avec les dépositaires des clés de l’hôpital. Placez les réglages Compose supplémentaires dans le fichier privé `compose.local.yaml`. L’assistant installe le portail ou le nœud. Une étude chiffrée interhospitalière demande une inscription et des évaluateurs distincts. [Garde des clés](medical-records.md) · [Configuration fédérée](secure-aggregation.md) · [Exploitation](exploitation.md)
+
+## Sauvegarder à l’arrêt et répéter une restauration
+
+Attendez la fin des traitements et des tours fédérés. Arrêtez tous les services, y compris les services facultatifs, et laissez-les arrêtés pendant la copie. Une [sauvegarde physique de PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) exige un ensemble de fichiers cohérent. Choisissez un nouveau dossier privé hors du dépôt, de l’installation et des données externes. Docker utilise [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) avec une empreinte d’image fixe. Si nécessaire, téléchargez cette image avant la maintenance.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+La copie chiffrée comprend le dossier privé, le registre des clés et les volumes persistants locaux de Compose. Prévoyez séparément les données externes, la clé de l’opérateur, les services de clés externes et les images. Un nœud seul ne contient aucun volume du portail. La commande refuse les configurations Compose personnalisées. Le mot de passe dérive de la clé de l’opérateur. Conservez cette clé séparément. Attendez l’apparition du fichier `complete` avant de copier la sauvegarde entière hors de la machine. L’installateur exécute [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) avant de créer ce témoin puis avant la restauration. Prévoyez le temps d’une relecture intégrale.
+
+Utilisez la même révision du logiciel, des images compatibles et la clé d’origine. Choisissez un nouveau dossier. Vérifiez les chemins externes et gardez le site d’origine arrêté avant de lancer `up`. Les deux projets partagent l’identité de l’établissement, le nœud de calcul et les ports.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic vérifie les fichiers restaurés. La restauration crée des volumes indépendants et préserve le site d’origine. Connectez-vous, ouvrez un dossier témoin et lancez `check --medical` avec l’établissement avant de reprendre le traitement de données médicales. En cas d’échec, gardez les deux sites arrêtés pendant le diagnostic. La recette Ubuntu vérifie une ligne en base et deux versions d’un objet fictif après restauration.
 
 <a id="local-inference"></a>
 

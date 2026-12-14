@@ -6,6 +6,28 @@ De ICT-dienst installeert het portaal voor het ziekenhuis. Bent u uitgenodigd vo
 
 De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. Stel vóór het starten `AIMER_INSTALLER_ROOTS` in voor afzonderlijke volumes. Geef bestaande absolute mappaden op, gescheiden door `;` op Windows of `:` op Linux en macOS. De lijst geldt ook voor handmatig ingevoerde paden.
 
+## Een nieuwe machine controleren
+
+Zorg voor de broncode, uv, Docker en de Compose-plug-in met Linux-containers. Het startprogramma werkt ook met Python 3.15 en cryptography. Voer de opdracht uit in de hoofdmap van het project. Kies een map die nog niet bestaat. Gebruik in Windows een privépad op uw eigen schijf.
+
+```sh
+uv run --locked --no-dev python -m tools.install_hospital --directory /srv/aimer/north doctor
+```
+
+De controle maakt geen bestanden in de doelmap en genereert geen inloggegevens. Pas de twee lokale poorten aan met `--port` en `--gateway-port` of sla de poortcontrole over met `--node`. Geef uw eigen grenzen in MiB op met `--min-disk-mib` en `--min-memory-mib`. Beide staan standaard op nul. De vrije ruimte geldt voor de doelschijf. Docker kan een andere schijf gebruiken. De geheugenwaarde komt van de [Docker-engine](https://docs.docker.com/reference/cli/docker/system/info/). Een herkend apparaat of stuurprogramma garandeert nog geen werkende hardwareversnelling.
+
+Met `--online` test u directe verbindingen via [TLS 1.2 of hoger](https://www.rfc-editor.org/rfc/rfc8996.html) met registry-1.docker.io, ghcr.io en pypi.org. De proxy of de engine kan een andere route gebruiken. Zonder deze optie worden die verbindingen overgeslagen. Gebruik `--json` voor automatisering. Afsluitcode 1 wijst op een mislukte controle. Los het gemelde probleem op voordat u de assistent opent.
+
+## De eerste start oefenen
+
+Voer deze opdracht uit in de hoofdmap van het project op een tijdelijke Ubuntu-machine met uv, Docker en Compose. Houd poorten 8000 en 8002 vrij en reserveer tijd om de images voor het eerst te bouwen.
+
+```sh
+uv run --locked --no-dev python -m tools.smoke_hospital
+```
+
+De workflow **Hospital installation** voert dezelfde proef uit op een [machine van GitHub](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners). Het script maakt een tijdelijke sleutel en een fictief ziekenhuis, controleert de rekennode en het versiebeheer van de opslag, meldt zich aan als eigenaar en opent het atelier. Na het stoppen en herstarten herhaalt het de controles met de oorspronkelijke inloggegevens. Het verwijdert het eigen project en de volumes. De gebouwde images kunnen op de machine achterblijven. De proef geldt voor de lokale CPU-configuratie. Test het TLS-certificaat en de medische sleutels van uw instelling afzonderlijk.
+
 ```mermaid
 flowchart TD
     Q{"Heeft dit ziekenhuis al een AIMER-portaal?"}
@@ -68,6 +90,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 ```
 
 Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéconfiguratie en sleutelregister. Oefen herstel met de sleutelbeheerders van het ziekenhuis. Aanvullende Compose-instellingen horen in de private `compose.local.yaml`. De assistent installeert portaal of knooppunt. Versleutelde ziekenhuisstudies vereisen aparte inschrijving en beoordelaars. [Sleutelbeheer](medical-records.md) · [Federatie instellen](secure-aggregation.md) · [Beheer](exploitation.md)
+
+## Een gestopt systeem kopiëren en het herstel oefenen
+
+Wacht tot de taken en federatieve rondes klaar zijn. Stop alle diensten, ook de optionele, en laat ze tijdens de kopie uitgeschakeld. Een [bestandskopie van PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) vereist een consistente set bestanden. Kies een nieuwe privémap buiten de broncode, de installatie en de externe gegevens. Docker gebruikt [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) met een vaste imagehash. Download de image zo nodig vóór het onderhoud.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+De versleutelde kopie omvat de privémap, het sleutelregister en de lokale permanente Compose-volumes. Regel afzonderlijke voorzieningen voor externe gegevens, de beheerderssleutel, externe sleuteldiensten en images. Een los rekenknooppunt heeft geen portaalvolumes. De opdracht weigert aangepaste Compose-configuraties. Het wachtwoord wordt afgeleid van de beheerderssleutel. Bewaar deze sleutel apart. Wacht tot `complete` verschijnt voordat u de hele back-up naar een andere machine kopieert. Het installatieprogramma voert [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) uit vóór het maken van deze markering en vóór het herstel. Houd rekening met de tijd om alle gegevens te lezen.
+
+Gebruik dezelfde softwareversie, compatibele images en de oorspronkelijke sleutel. Kies een nieuwe map. Controleer externe paden en houd het oorspronkelijke systeem uitgeschakeld voordat u `up` uitvoert. Beide projecten gebruiken dezelfde ziekenhuisidentiteit, hetzelfde rekenknooppunt en dezelfde poorten.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic controleert de herstelde bestanden. Het herstel maakt afzonderlijke volumes en laat het oorspronkelijke systeem intact. Meld u aan, open een bekend testdossier en voer met de instelling `check --medical` uit voordat u weer medische gegevens verwerkt. Laat beide systemen bij problemen uitgeschakeld tijdens het onderzoek. De Ubuntu-proef controleert na het herstel een databaserij en twee versies van een fictief object.
 
 <a id="local-inference"></a>
 
