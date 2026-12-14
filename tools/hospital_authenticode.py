@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $signature = Get-AuthenticodeSignature -LiteralPath $env:AIMER_IMAGE_TO_VERIFY
 if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode' -or
-    !$signature.SignerCertificate -or !$signature.TimeStamperCertificate) { exit 1 }
+    !$signature.SignerCertificate -or !$signature.TimeStamperCertificate) { exit 20 }
 [Console]::Write($signature.SignerCertificate.Subject)
 """
 
@@ -23,14 +23,21 @@ def publisher(executable):
     try:
         result = subprocess.run(
             [shell, "-NoProfile", "-NonInteractive", "-Command", CHECK_SIGNATURE],
-            env=dict(os.environ, AIMER_IMAGE_TO_VERIFY=str(executable.resolve(strict=True))),
+            # A PowerShell 7 parent can point Windows PowerShell 5.1 at incompatible modules.
+            env=dict(
+                os.environ,
+                PSMODULEPATH=str(shell.parent / "Modules"),
+                AIMER_IMAGE_TO_VERIFY=str(executable.resolve(strict=True)),
+            ),
             capture_output=True,
             stdin=subprocess.DEVNULL,
             timeout=90,
             check=True,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        raise ValueError("A trusted, timestamped Authenticode signature is required") from exc
+        if isinstance(exc, subprocess.CalledProcessError) and exc.returncode == 20:
+            raise ValueError("A trusted, timestamped Authenticode signature is required") from exc
+        raise ValueError("Windows PowerShell could not verify the Authenticode signature") from exc
     subject = result.stdout.decode("utf-8").strip()
     if not subject:
         raise ValueError("Missing Authenticode publisher")

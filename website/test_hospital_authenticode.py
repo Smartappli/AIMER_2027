@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,12 +37,21 @@ class AuthenticodeTests(TestCase):
         with self.assertRaisesRegex(ValueError, "trusted"):
             signatures.publisher(self.exe)
 
+    @skipUnless(sys.platform == "win32" and shutil.which("pwsh.exe"), "PowerShell 7 on Windows")
+    def test_windows_verifies_a_real_timestamped_microsoft_launcher(self):
+        executable = Path(shutil.which("pwsh.exe") or "")
+        with patch.dict(os.environ, {"PSMODULEPATH": str(executable.parent / "Modules")}):
+            self.assertIn("Microsoft Corporation", signatures.publisher(executable))
+
     def test_missing_signature_or_blank_subject_is_fatal(self):
         with (
             patch.dict(os.environ, {"SystemRoot": str(self.root)}),
             patch.object(subprocess, "run") as process,
         ):
             process.side_effect = subprocess.CalledProcessError(1, ["powershell"])
+            with self.assertRaisesRegex(ValueError, "PowerShell"):
+                signatures.publisher(self.exe)
+            process.side_effect = subprocess.CalledProcessError(20, ["powershell"])
             with self.assertRaisesRegex(ValueError, "trusted"):
                 signatures.publisher(self.exe)
             process.side_effect = None
