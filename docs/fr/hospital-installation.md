@@ -154,6 +154,16 @@ Utilisez le même paquet vérifié, le même mode et la même architecture Linux
 
 Le kit contient les [images Docker](https://docs.docker.com/reference/cli/docker/image/save/) et un manifeste. Les identifiants et les volumes restent sur le poste initial. Avant de [charger les images](https://docs.docker.com/reference/cli/docker/image/load/), l’assistant vérifie le manifeste, l’archive, la révision, l’architecture et les services. Compose utilise alors les images locales sans construction ni téléchargement. Prévoyez séparément Docker, Compose, Restic pour les sauvegardes et les modèles facultatifs. Gardez le paquet et les images correspondantes pour la restauration. Les mises à jour en ligne sont désactivées dans ce mode. Le portail local peut fonctionner isolé. Un nœud distant doit toujours joindre son portail.
 
+## Entretenir ou désinstaller un site
+
+Ouvrez un terminal dans le paquet extrait. Le menu regroupe l’état des services, la validation de la configuration, le redémarrage, la sauvegarde, la restauration et la recherche de mises à jour. Le journal de session conserve en mémoire les 20 dernières actions, leur heure UTC et leur résultat. Docker et l’assistant peuvent afficher des diagnostics supplémentaires dans le terminal.
+
+```sh
+./aimer --directory /srv/aimer/north maintenance --language fr
+```
+
+Pour désinstaller, terminez les traitements et arrêtez les services. Choisissez **Désinstaller les services arrêtés** et confirmez l’identifiant exact du projet affiché. Par défaut, [Compose retire les conteneurs et réseaux](https://docs.docker.com/reference/cli/docker/compose/down/) et conserve les volumes. Relancez `up` avec le dossier initial pour repartir. Le second choix supprime les volumes du projet après une nouvelle sauvegarde vérifiée. Un échec de sauvegarde annule la suppression. Les fichiers privés, données externes, clés et images restent en place dans les deux cas. Après suppression des volumes, restaurez dans un nouveau dossier avant de redémarrer.
+
 <a id="local-inference"></a>
 
 ## Génération locale et recherche sémantique privée

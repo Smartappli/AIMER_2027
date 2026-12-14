@@ -154,6 +154,16 @@ Verwenden Sie auf beiden Rechnern dasselbe geprüfte Paket, denselben Modus und 
 
 Das Paket enthält [Docker-Images](https://docs.docker.com/reference/cli/docker/image/save/) und ein Manifest. Zugangsdaten und Volumes bleiben auf dem ersten Rechner. Vor dem [Laden](https://docs.docker.com/reference/cli/docker/image/load/) prüft der Assistent Manifest, Archiv, Revision, Architektur und Dienste. Compose verwendet die lokalen Images ohne Neubau oder Download. Stellen Sie Docker, Compose, Restic für Sicherungen und optionale Modelle gesondert bereit. Bewahren Sie das Paket und die passenden Images für die Wiederherstellung auf. Online-Updates sind in diesem Modus deaktiviert. Das lokale Portal kann isoliert arbeiten. Ein externer Rechenknoten muss sein Portal erreichen können.
 
+## Eine Installation warten oder entfernen
+
+Öffnen Sie ein Terminal im entpackten Paket. Das Menü bündelt Dienststatus, Konfigurationsprüfung, Neustart, Sicherung, Wiederherstellung und Updatesuche. Das Sitzungsprotokoll hält die letzten 20 Aktionen mit UTC-Zeit und Ergebnis im Arbeitsspeicher. Docker und der Assistent können weitere Diagnosen im Terminal ausgeben.
+
+```sh
+./aimer --directory /srv/aimer/north maintenance --language de
+```
+
+Lassen Sie die Aufträge abschließen und stoppen Sie die Dienste. Wählen Sie **Angehaltene Dienste entfernen** und bestätigen Sie die genaue Projekt-ID aus dem Menü. Standardmäßig [entfernt Compose Container und Netzwerke](https://docs.docker.com/reference/cli/docker/compose/down/) und behält die Volumes. Verwenden Sie für den Neustart `up` mit dem ursprünglichen Verzeichnis. Die zweite Option löscht die Projekt-Volumes nach einer neuen geprüften Sicherung. Bei einem Sicherungsfehler entfällt die Löschung. Private Dateien, externe Daten, Schlüssel und Images bleiben in beiden Fällen erhalten. Stellen Sie nach dem Löschen der Volumes vor dem Neustart eine Kopie in einem neuen Verzeichnis wieder her.
+
 <a id="local-inference"></a>
 
 ## Lokale Generierung und private semantische Suche

@@ -23,6 +23,9 @@ doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hos
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
 updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
 offline = import_module(f"{__package__}.hospital_offline" if __package__ else "hospital_offline")
+maintenance = import_module(
+    f"{__package__}.hospital_maintenance" if __package__ else "hospital_maintenance"
+)
 FROZEN = getattr(sys, "frozen", False)
 INSTALLER_ROOT = (
     Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
@@ -541,6 +544,7 @@ def main(argv=None):
     recovery.arguments(commands)
     updates.arguments(commands)
     offline.arguments(commands)
+    maintenance.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -608,6 +612,12 @@ def main(argv=None):
     try:
         if args.command == "doctor":
             doctor.report(state, INSTALLER_ROOT, args)
+        elif args.command == "maintenance":
+            maintenance.menu(state, args.language, sys.modules[__name__])
+        elif args.command == "uninstall":
+            maintenance.uninstall(
+                state, args.confirm_project, args.backup_and_remove_volumes, sys.modules[__name__]
+            )
         elif args.command == "offline":
             with exclusive_change(state):
                 offline.operate(args, state, sys.modules[__name__])

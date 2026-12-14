@@ -154,6 +154,16 @@ Use the same verified installer, mode and Linux architecture on both hosts. On a
 
 The kit contains [Docker images](https://docs.docker.com/reference/cli/docker/image/save/) and a manifest. Credentials and volumes stay on the original host. Before [loading](https://docs.docker.com/reference/cli/docker/image/load/) the images, the installer checks the manifest, archive, revision, architecture and service list. Compose then uses local images without building or pulling. Provision Docker and Compose separately, as well as Restic for backups and optional models. Keep the matching installer and images for recovery. Online updates are disabled for this mode. The local portal can run in isolation. A separate worker still needs its portal.
 
+## Maintain or remove a site
+
+Open a terminal in the unpacked package. The menu groups service status, configuration checks, restart, backup, restoration and update discovery. The session log keeps the last 20 actions in memory with their UTC time and outcome. Docker and the installer may print additional diagnostics in the terminal.
+
+```sh
+./aimer --directory /srv/aimer/north maintenance --language en
+```
+
+Before removal, finish jobs and stop services. Choose **Uninstall stopped services**. Confirm the exact project ID displayed in the menu. By default [Compose removes containers and networks](https://docs.docker.com/reference/cli/docker/compose/down/) and retains the volumes. Use `up` with the original directory to start again. The second choice deletes the project volumes after a new verified backup. A failed backup cancels deletion. Private files, external data, keys and images remain in both cases. After deleting volumes, restore into a new directory before restarting.
+
 <a id="local-inference"></a>
 
 ## Local generation and private semantic search
