@@ -130,6 +130,18 @@ Ces commandes facultatives utilisent [GitHub CLI](https://cli.github.com/manual/
 
 L’exécutable vérifie que la révision proposée descend de la sienne. Depuis les sources, effectuez vous-même ce contrôle. Le téléchargement doit correspondre au dépôt, au workflow, à la branche et au commit approuvé. Les archives expirent après sept jours. La commande dépose le paquet vérifié dans un nouveau dossier et laisse les services en l’état. Conservez le paquet précédent et testez la restauration avant d’appliquer la mise à jour.
 
+## Basculer pendant la maintenance
+
+Utilisez l’exécutable actuel sur une machine connectée. Attendez la fin des traitements et des tours fédérés, bloquez les accès des utilisateurs et des nœuds distants, puis lancez `stop`. L’option `--maintenance` confirme ces opérations. Elle ne coupe pas le réseau. Gardez le site isolé jusqu’à la validation. Prévoyez un nouveau dossier privé et assez d’espace pour l’archive, la sauvegarde et un second jeu de volumes. Pour un portail dont les clés sont inscrites, ajoutez `--medical`.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+L’assistant revérifie la révision approuvée et sa signature, sauvegarde le site arrêté, restaure un projet distinct, puis lance `validate`, `up` et `check` avec le nouvel exécutable. Si le démarrage ou les contrôles échouent, il redémarre le site initial uniquement après avoir confirmé l’arrêt de la nouvelle instance. Une erreur de préparation laisse le site initial arrêté. Après une interruption, inspectez les deux projets avant tout redémarrage.
+
+En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /secure/upgrade-01/site`. Laissez le site initial arrêté. Vérifiez la connexion et un dossier témoin avant de rétablir les accès. Dès que les écritures reprennent, revenir aux anciens volumes ferait perdre les modifications ultérieures.
+
 <a id="local-inference"></a>
 
 ## Génération locale et recherche sémantique privée

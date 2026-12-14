@@ -130,6 +130,18 @@ The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_a
 
 The native installer checks that the proposed commit follows its own commit. From a source checkout, check that relationship yourself. The download must match the repository, workflow, branch and approved commit. Artifacts expire after seven days. The command leaves the verified archive in a new directory. No services restart. Retain the previous package and test restoration before applying the update.
 
+## Switch during a maintenance window
+
+Use the current native installer on a connected host. Finish jobs and federated rounds, block access from users and remote workers, then run `stop`. The `--maintenance` flag confirms that you did this. It cannot isolate the network. Keep the site isolated until you accept the result. Choose a new private directory with room for an archive, a backup and a second set of volumes. For a portal with enrolled keys, add `--medical`.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+The installer rechecks the approved revision and signature, backs up the stopped site, restores a separate project, then runs `validate`, `up` and `check` with the new executable. If startup or checks fail, it restarts the original only after confirming that the candidate stopped. Preparation errors leave the original stopped. After an interruption inspect both projects before starting either one.
+
+On success use `/secure/upgrade-01/aimer/aimer` and `--directory /secure/upgrade-01/site`. Keep the old site stopped. Check sign-in and a known record before restoring traffic. Once writes resume, switching to the old volumes would discard later changes.
+
 <a id="local-inference"></a>
 
 ## Local generation and private semantic search

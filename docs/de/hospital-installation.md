@@ -130,6 +130,18 @@ Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manua
 
 Das Programm prüft, ob die vorgeschlagene Revision auf der eigenen aufbaut. Beim Start aus dem Quellcode prüfen Sie dies selbst. Das Archiv muss zu Repository, Workflow, Branch und freigegebenem Commit passen. Die Archive verfallen nach sieben Tagen. Der Befehl legt das geprüfte Paket in einem neuen Verzeichnis ab und lässt die Dienste unverändert. Bewahren Sie das vorherige Paket auf und testen Sie die Wiederherstellung vor dem Update.
 
+## Im Wartungsfenster umschalten
+
+Verwenden Sie das aktuelle Programm auf einem vernetzten Rechner. Warten Sie auf den Abschluss der Aufträge und föderierten Runden, sperren Sie den Zugriff für Benutzer und externe Rechenknoten und führen Sie `stop` aus. Mit `--maintenance` bestätigen Sie diese Schritte. Die Option trennt die Netzwerkverbindung nicht. Halten Sie das System bis zur Abnahme isoliert. Wählen Sie ein neues privates Verzeichnis und planen Sie Platz für Archiv, Sicherung und einen zweiten Satz Volumes ein. Ergänzen Sie bei einem Portal mit registrierten Schlüsseln `--medical`.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+Der Assistent prüft Revision und Signatur erneut, sichert das angehaltene System, stellt ein separates Projekt wieder her und führt mit dem neuen Programm `validate`, `up` und `check` aus. Bei einem Fehler beim Start oder bei der Prüfung startet das bisherige System erst wieder, wenn der Stillstand der neuen Instanz bestätigt ist. Bei einem Fehler in der Vorbereitung bleibt das bisherige System angehalten. Prüfen Sie nach einem Abbruch beide Projekte, bevor Sie eines starten.
+
+Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `--directory /secure/upgrade-01/site`. Lassen Sie das bisherige System angehalten. Testen Sie die Anmeldung und eine bekannte Akte, bevor Sie den Zugang wieder freigeben. Sobald wieder Daten geschrieben werden, würde ein Wechsel zu den alten Volumes spätere Änderungen verwerfen.
+
 <a id="local-inference"></a>
 
 ## Lokale Generierung und private semantische Suche

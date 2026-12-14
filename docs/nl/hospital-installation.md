@@ -130,6 +130,18 @@ Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/g
 
 Het programma controleert of de voorgestelde revisie voortbouwt op de eigen revisie. Controleer dit zelf als u vanuit de broncode werkt. Het archief moet overeenkomen met de repository, workflow, branch en goedgekeurde commit. De archieven vervallen na zeven dagen. De opdracht zet het gecontroleerde pakket in een nieuwe map en laat de diensten ongemoeid. Bewaar het vorige pakket en test het herstel voordat u de update toepast.
 
+## Overschakelen tijdens onderhoud
+
+Gebruik het huidige programma op een verbonden machine. Wacht tot taken en federatieve rondes klaar zijn, blokkeer toegang voor gebruikers en externe rekenknooppunten en voer `stop` uit. Met `--maintenance` bevestigt u deze handelingen. Deze optie sluit het netwerk niet af. Houd de installatie geïsoleerd tot de acceptatie. Kies een nieuwe privémap en zorg voor ruimte voor het archief, de back-up en een tweede set volumes. Voeg `--medical` toe voor een portaal met geregistreerde sleutels.
+
+```sh
+./aimer --directory /srv/aimer/north update apply "$COMMIT" "$ARCHIVE" /secure/upgrade-01 --maintenance
+```
+
+De assistent controleert de goedgekeurde revisie en handtekening opnieuw, maakt een back-up van de gestopte installatie, herstelt een apart project en voert met het nieuwe programma `validate`, `up` en `check` uit. Mislukt de start of controle, dan start de oude installatie pas opnieuw nadat is bevestigd dat de nieuwe is gestopt. Bij een fout in de voorbereiding blijft de oude installatie uitgeschakeld. Controleer na een onderbreking beide projecten voordat u er een start.
+
+Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgrade-01/site`. Laat de oude installatie uitgeschakeld. Test de aanmelding en een bekend dossier voordat u weer toegang geeft. Terugschakelen naar de oude volumes na nieuwe schrijfacties zou latere wijzigingen verloren laten gaan.
+
 <a id="local-inference"></a>
 
 ## Lokale tekstgeneratie en semantisch zoeken in privébronnen

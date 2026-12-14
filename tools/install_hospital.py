@@ -585,7 +585,7 @@ def main(argv=None):
         if args.command == "doctor":
             doctor.report(state, INSTALLER_ROOT, args)
         elif args.command == "update":
-            updates.operate(args, state, INSTALLER_ROOT, FROZEN)
+            updates.operate(args, state, INSTALLER_ROOT, FROZEN, sys.modules[__name__])
         elif args.command in ("backup", "restore"):
             repo = args.repository.expanduser().resolve()
             recovery.separate_paths(state, repo, INSTALLER_ROOT)
