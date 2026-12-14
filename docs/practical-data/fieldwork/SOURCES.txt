@@ -1,0 +1,86 @@
+17–24 · Public samples / Échantillons publics / Openbare gegevens / Öffentliche Daten
+
+17–20 · scikit-image
+Public domain. CC0 1.0 where indicated.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+21–24 · UCI Machine Learning Repository
+Each UCI subset is shared under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The teaching transformations below are ours. No endorsement is implied.
+
+17. HRF · Green channel crop of 07_dr.JPG · Andreas Maier (CC0)
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.microaneurysms
+hrf.png
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/microaneurysms.png
+SHA-256 a1e1be59aa447f8ce082f7fa809997ab369a2b137cb6c4202abc647c7ccf6456
+hrf.png is the unchanged 102 × 102 scikit-image sample. Its DICOM wrapper, polarity and offsets are simulated in a temporary directory.
+
+18. Mouse kidney fluorescence · Genevieve Buckley, Monash Micro Imaging, 2018 (CC0)
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.kidney
+kidney.tif
+https://gitlab.com/scikit-image/data/-/raw/5c090b56df3988d988ff97928e2ef2d2cbe38e1b/kidney-tissue-fluorescence.tif
+SHA-256 80c0799bc58b08cf6eaa53ecd202305eb42fd7bc73746cb6c5064dbeae7e8476
+kidney-{6,7,8}.png are central crops [176:336,176:336] at channel 1, zero-based z = 6, 7, 8. Divide the 12-bit intensities by 16, rounding down. The NIfTI geometry and masks (intensity ≥ 128) are teaching examples.
+
+19. Chelsea the cat · Stefan van der Walt (CC0)
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea
+chelsea.png
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/chelsea.png
+SHA-256 596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb
+cat.png is the upper left 450 × 300 crop downsampled to 216 × 144 with Lanczos. A brightness score illustrates the masking operation.
+
+20. Retina · Mikael Häggström (CC0)
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.retina
+retina.jpg
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/retina.jpg
+SHA-256 38a07f36f27f095e818aea7b96d34202c05176d30253c66733f2e00379e9e0e6
+https://doi.org/10.15347/wjm/2014.008
+field-{a,b}.png are 360 × 360 crops from (220,520) and (830,520), downsampled to 144 × 144 with Lanczos. The two masks use green > 84. They have no clinical meaning.
+
+21. Human Activity Recognition Using Smartphones · Jorge Reyes-Ortiz, Davide Anguita, Alessandro Ghio, Luca Oneto, Xavier Parra
+https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones
+https://doi.org/10.24432/C54S4K
+har.zip
+https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip
+SHA-256 c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031
+activities.csv retains one row per distinct training subject (1, 3, 5, 6) and activity (1 walking, 4 sitting) from subject_train.txt and y_train.txt. The split in this exercise is fictional.
+
+22. Iris · R. A. Fisher
+https://archive.ics.uci.edu/dataset/53/iris
+https://doi.org/10.24432/C56C76
+iris.csv
+https://archive.ics.uci.edu/static/public/53/data.csv
+SHA-256 daaeb5e3e889d07fbdd44544f5a39fe2372a07172e25899d577be0ad74df9e65
+petals.csv contains the 50 Setosa petal lengths in repository order, converted from centimetres to millimetres.
+
+23. Wine · Stefan Aeberhard and M. Forina
+https://archive.ics.uci.edu/dataset/109/wine
+https://doi.org/10.24432/C5PC7J
+wine.csv
+https://archive.ics.uci.edu/static/public/109/data.csv
+SHA-256 70ba539f750faef04eb4859f68cf67f13676d42fafce8e4f85982705953c219a
+wine.csv retains only Flavanoids and class for all 178 records. The rule and protocol settings are illustrative.
+
+24. Zoo · Richard Forsyth
+https://archive.ics.uci.edu/dataset/111/zoo
+https://doi.org/10.24432/C5R59V
+zoo.csv
+https://archive.ics.uci.edu/static/public/111/data.csv
+SHA-256 0d758320c34e46a2331e5a0b5c9cf41866bcdf9343ca108d6644584e24e0da7b
+animals.csv contains six names and the positive flags among feathers, eggs, milk, airborne, aquatic, predator, toothed and fins. Only the flags are used for indexing.
+
+Reproduction
+------------
+The samples in this folder are sufficient to run the eight commands and to
+rebuild examples.js offline once the demo dependencies are installed. To
+recreate the samples themselves, save the eight originals at the URLs above
+using the listed local filenames. From imaging/ run
+
+uv run --locked --only-group demo python -m benchmarks.practical_sources PATH_TO_ORIGINALS
+uv run --locked --only-group demo python -m benchmarks.practicals rebuild
+
+The first command verifies all eight SHA-256 digests before writing any file.
+The inventory hashes the actual PNG bytes. Re-encoding a PNG can change its
+fingerprint even if the image looks the same. Use the bundled PNGs to compare
+with the supplied fingerprints.

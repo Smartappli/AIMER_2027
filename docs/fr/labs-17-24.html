@@ -1,0 +1,503 @@
+<!doctype html>
+<!-- Generated from advanced-labs.md by tools/lab_guides.py -->
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>TP 17 à 24 · De la lecture d’images à la recherche par similarité · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Aller au guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Langues">
+        <a lang="fr" hreflang="fr" href="../fr/labs-17-24.html" aria-current="page">Français</a>
+        <a lang="en" hreflang="en" href="../labs-17-24.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-17-24.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-17-24.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+<h1>TP 17 à 24 · De la lecture d’images à la recherche par similarité</h1>
+<p class="guide-note">Vous pouvez lire les consignes et déplier les corrigés sans JavaScript. Les réglages interactifs et le carnet nécessitent JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Sommaire">
+<ol start="17">
+<li><a href="#lab-17">Retrouver les gris d’origine dans une image DICOM</a></li>
+<li><a href="#lab-18">Un masque de la bonne taille tombe-t-il au bon endroit ?</a></li>
+<li><a href="#lab-19">Quelle case éclaircit la photo de Chelsea quand on la cache ?</a></li>
+<li><a href="#lab-20">Deux masques ont changé de place</a></li>
+<li><a href="#lab-21">Huit observations, quatre personnes et une fuite de données</a></li>
+<li><a href="#lab-22">Combien de fleurs faut-il pour passer sous un millimètre ?</a></li>
+<li><a href="#lab-23">Le meilleur score est-il comparable ?</a></li>
+<li><a href="#lab-24">Retrouver le manchot sans écrire son nom</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">TP 1 à 8</a> · <a href="labs-9-16.html">TP 9 à 16</a></p>
+<p>Choisissez un TP. Faites une prédiction à partir du tableau, puis dépliez le corrigé. Pour manipuler les réglages et télécharger votre carnet, ouvrez le TP interactif avec JavaScript activé. Hors ligne, ouvrez <code>docs/drift-lab.html</code>.</p>
+<p>Les tableaux proviennent d’échantillons publics. Les réglages des fichiers, les masques, la répartition des observations et la règle de prédiction sont conçus pour les TP. Pour reproduire un calcul, lancez sa commande depuis <code>imaging/</code>. Au premier lancement, <code>uv</code> peut télécharger des dépendances. Les données sont fournies.</p>
+<section class="lab" id="lab-17">
+<h2>17. Retrouver les gris d’origine dans une image DICOM</h2>
+<p><a href="../drift-lab.html#fr/polarity">Ouvrir le TP interactif</a></p>
+<p>Dans cet exemple, chaque niveau de gris L de l’image HRF est enregistré sous la forme 255 − L. Choisissez la polarité et le décalage qui ramènent l’erreur absolue moyenne à zéro.</p>
+<blockquote>
+<p>Le lecteur de l’atelier ajoute d’abord le décalage. Avec MONOCHROME1, il change ensuite le signe. Suivez un pixel de valeur 38.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Polarité</th>
+<th>Décalage</th>
+<th>Niveaux de gris</th>
+<th>Erreur absolue moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONOCHROME2</td>
+<td>0</td>
+<td>126 … 217</td>
+<td>56,3231</td>
+</tr>
+<tr>
+<td>MONOCHROME2</td>
+<td>-255</td>
+<td>-129 … -38</td>
+<td>198,6797</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>0</td>
+<td>-217 … -126</td>
+<td>255</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>-255</td>
+<td>38 … 129</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals polarity
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez MONOCHROME1 et −255. Le pixel de valeur 38 est stocké à 217. Le décalage donne −38, puis le changement de signe restitue 38. On retrouve les niveaux 38 à 129 sur toute l’image.</p>
+<p>Le fichier DICOM est créé pour ce TP. Le lecteur applique ici une pente de 1. L’aperçu limite l’affichage à la plage 0–255, alors que le calcul conserve les valeurs négatives.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-18">
+<h2>18. Un masque de la bonne taille tombe-t-il au bon endroit ?</h2>
+<p><a href="../drift-lab.html#fr/geometry">Ouvrir le TP interactif</a></p>
+<p>Sur trois coupes de rein de souris, l’image et le masque font tous deux 160 × 160 × 3 voxels. Réglez l’espacement et l’origine sur l’axe x pour autoriser le comptage des voxels du masque.</p>
+<blockquote>
+<p>Le premier centre de voxel est à 0 µm et le dernier à 197,16 µm. Combien d’intervalles séparent 160 centres ?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Espacement en x (µm)</th>
+<th>Origine en x (µm)</th>
+<th>Dernier centre (µm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,24</td>
+<td>0</td>
+<td>197,16</td>
+</tr>
+<tr>
+<td>1,24</td>
+<td>24,8</td>
+<td>221,96</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>0</td>
+<td>394,32</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>24,8</td>
+<td>419,12</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals geometry
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Réglez l’origine à 0 µm et l’espacement à 1,24 µm. Les 159 intervalles couvrent 197,16 µm. Les grilles coïncident et le masque compte 8 695 voxels sur les trois coupes.</p>
+<p>Décalez ensuite l’origine de 24,8 µm. Les dimensions restent identiques, mais le dernier centre passe à 221,96 µm. L’atelier suspend le comptage. Le masque pédagogique retient les intensités d’au moins 128.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-19">
+<h2>19. Quelle case éclaircit la photo de Chelsea quand on la cache ?</h2>
+<p><a href="../drift-lab.html#fr/occlusion">Ouvrir le TP interactif</a></p>
+<p>Cachez une des neuf cases de la photo du chat. Essayez le noir puis la moyenne de chaque canal. Trouvez la plus forte hausse de luminosité moyenne de l’image.</p>
+<blockquote>
+<p>L’écart vaut le score initial moins le score après masquage. Cherchez donc la valeur la plus négative. Comptez les cases de gauche à droite, ligne par ligne.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Noir</th>
+<th>Moyenne de chaque canal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0,05285</td>
+<td>0,00262</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0,04405</td>
+<td>-0,00617</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0,04787</td>
+<td>-0,00236</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0,04731</td>
+<td>-0,00292</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0,0458</td>
+<td>-0,00443</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0,04971</td>
+<td>-0,00052</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0,05596</td>
+<td>0,00573</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0,0472</td>
+<td>-0,00303</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0,0613</td>
+<td>0,01107</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals occlusion
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Remplacez la case 2, au milieu de la première ligne, par la moyenne de chaque canal. L’écart vaut environ −0,0062. Le remplacement éclaircit cette zone sombre. Avec du noir, les neuf écarts sont positifs.</p>
+<p>Le score est la moyenne des composantes RVB ramenées entre 0 et 1. On teste la sensibilité du score au choix du remplissage. Aucun classifieur n’intervient.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-20">
+<h2>20. Deux masques ont changé de place</h2>
+<p><a href="../drift-lab.html#fr/inventory">Ouvrir le TP interactif</a></p>
+<p>Comparez les exports B et C à la référence A. Tous comptent autant de pixels blancs sur deux extraits de rétine. Quel export a rompu les associations entre images et masques ?</p>
+<blockquote>
+<p>Comparez les empreintes des paires. Inverser l’ordre des lignes conserve chaque paire intacte.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Pixels blancs</th>
+<th>Empreinte des paires</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>B</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>C</td>
+<td>23391</td>
+<td>a8a4a7f4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals inventory
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez C. Les masques de a et de b sont intervertis. L’empreinte change malgré un total identique de 23 391 pixels blancs. B inverse seulement l’ordre des lignes et conserve l’empreinte de A.</p>
+<p>Chaque masque retient les pixels dont la composante verte dépasse 84. Ces masques ne décrivent aucune structure anatomique. Une empreinte différente signale aussi un éventuel réencodage des fichiers. Examinez les paires avant de conclure.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-21">
+<h2>21. Huit observations, quatre personnes et une fuite de données</h2>
+<p><a href="../drift-lab.html#fr/subjects">Ouvrir le TP interactif</a></p>
+<p>Répartissez les deux observations en position assise des participants 3 et 5. Gardez quatre observations par groupe et ne laissez personne à la fois dans l’entraînement et dans le test.</p>
+<blockquote>
+<p>Retrouvez la ligne de marche de chaque personne. Un téléphone peut enregistrer plusieurs activités d’une même personne.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Participant</th>
+<th>Activité</th>
+<th>Groupe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Marche</td>
+<td>Entraînement</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Position assise</td>
+<td>Entraînement</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Marche</td>
+<td>Entraînement</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Position assise</td>
+<td>?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Marche</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Position assise</td>
+<td>?</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Marche</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Position assise</td>
+<td>Test</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals subjects
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Envoyez la ligne du participant 3 vers l’entraînement et celle du 5 vers le test. On obtient les participants 1 et 3 d’un côté, 5 et 6 de l’autre. Inverser ces choix donne aussi quatre lignes par groupe, mais deux personnes en commun.</p>
+<p>Nous avons construit ce partage à partir de huit couples participant–activité du seul lot d’entraînement UCI HAR. Le TP ne porte aucun jugement sur le partage publié.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-22">
+<h2>22. Combien de fleurs faut-il pour passer sous un millimètre ?</h2>
+<p><a href="../drift-lab.html#fr/bootstrap">Ouvrir le TP interactif</a></p>
+<p>Prenez les 5, 10, 20 puis 50 premières fleurs Setosa du jeu Iris. Trouvez le plus petit effectif proposé qui ramène la largeur de l’intervalle bootstrap à 95 % de la longueur moyenne des pétales sous 1 mm.</p>
+<blockquote>
+<p>Soustrayez la borne basse de la borne haute. Les premières fleurs du fichier peuvent se ressembler davantage que les suivantes.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Fleurs</th>
+<th>Longueur moyenne (mm)</th>
+<th>Intervalle à 95 % (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>14</td>
+<td>13,4 … 14,6</td>
+</tr>
+<tr>
+<td>10</td>
+<td>14,5</td>
+<td>13,9 … 15,2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>14,35</td>
+<td>13,74875 … 14,95</td>
+</tr>
+<tr>
+<td>50</td>
+<td>14,64</td>
+<td>14,16 … 15,1</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals bootstrap
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez 50 fleurs. La moyenne vaut 14,64 mm et l’intervalle va de 14,16 à 15,10 mm, soit 0,94 mm de large. De 5 à 10 fleurs, la largeur passe au contraire de 1,20 à 1,30 mm.</p>
+<p>Pour chaque effectif, l’atelier tire 2 000 échantillons de même taille avec remise et conserve les quantiles 2,5 % et 97,5 % des moyennes. La graine vaut 2027. On suppose les lignes indépendantes. Cette expérience sur les premières lignes ne fixe aucune taille minimale universelle.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-23">
+<h2>23. Le meilleur score est-il comparable ?</h2>
+<p><a href="../drift-lab.html#fr/protocol">Ouvrir le TP interactif</a></p>
+<p>Sur les 178 vins, une règle prédit la classe 3 si la teneur en flavonoïdes multipliée par un facteur est inférieure au seuil. Retrouvez le rapport qui conserve les deux identifiants de référence.</p>
+<blockquote>
+<p>Comparez séparément les empreintes de la règle et du protocole. Un seul changement suffit pour rompre la comparaison.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Seuil × facteur</th>
+<th>Règle</th>
+<th>Protocole</th>
+<th>Prédictions justes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Référence</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1,5 × 1</td>
+<td>cde45a6a</td>
+<td>12a143cd</td>
+<td>165</td>
+</tr>
+<tr>
+<td>1,5 × 2</td>
+<td>cde45a6a</td>
+<td>58c92062</td>
+<td>156</td>
+</tr>
+<tr>
+<td>2 × 1</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>146</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td>560da471</td>
+<td>58c92062</td>
+<td>166</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals protocol
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez le seuil 2 et le facteur 1. Les deux empreintes concordent et 146 réponses sont justes. Le facteur 2 donne 166 bonnes réponses au même seuil, mais modifie le protocole.</p>
+<p>Nous utilisons les mêmes lignes dans les quatre essais. Une règle pédagogique tient lieu de modèle. L’atelier compare les identifiants SHA-256 déclarés. Ils ne prouvent pas que le calcul décrit a été exécuté.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-24">
+<h2>24. Retrouver le manchot sans écrire son nom</h2>
+<p><a href="../drift-lab.html#fr/search">Ouvrir le TP interactif</a></p>
+<p>L’index contient les caractéristiques de six animaux du jeu Zoo. Placez le manchot en tête avec une similarité cosinus supérieure à 0,90. Les noms sont exclus de la recherche.</p>
+<blockquote>
+<p>Essayez d’abord « plumes » et « aquatique ». Quel caractère distingue le manchot du canard dans ces données ?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Termes de recherche</th>
+<th>Premier résultat</th>
+<th>Cosinus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nageoires, aquatique</td>
+<td>Bar</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>plumes, vole</td>
+<td>Poule</td>
+<td>0,964</td>
+</tr>
+<tr>
+<td>plumes, aquatique</td>
+<td>Manchot</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>plumes, aquatique, prédateur</td>
+<td>Manchot</td>
+<td>0,965</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals search
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez « plumes, aquatique, prédateur ». Le manchot arrive en tête avec 0,965. Les deux premiers termes suffisent à le placer en tête, mais avec seulement 0,839.</p>
+<p>Les libellés traduits correspondent aux mots anglais du fichier. L’atelier projette les descriptions et la requête dans le même espace puis compare leurs directions. Le score dépend des six fiches indexées et ne représente pas une probabilité.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="notes">
+<h2>Données et licences</h2>
+<p><a href="../practical-data/fieldwork/SOURCES.txt">Auteurs, transformations et empreintes</a></p>
+<ul>
+<li>17 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.microaneurysms">HRF</a></li>
+<li>18 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.kidney">Kidney</a></li>
+<li>19 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea</a></li>
+<li>20 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.retina">Retina</a></li>
+<li>21 · <a href="https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones">UCI HAR</a></li>
+<li>22 · <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris</a></li>
+<li>23 · <a href="https://archive.ics.uci.edu/dataset/109/wine">Wine</a></li>
+<li>24 · <a href="https://archive.ics.uci.edu/dataset/111/zoo">Zoo</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+    <a href="labs-1-8.html">Travaux pratiques d’imagerie 1 à 8</a>
+    <a href="labs-9-16.html">Travaux pratiques d’imagerie 9 à 16</a>
+</footer>
+</body>
+</html>

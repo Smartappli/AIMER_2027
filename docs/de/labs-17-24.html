@@ -1,0 +1,503 @@
+<!doctype html>
+<!-- Generated from advanced-labs.md by tools/lab_guides.py -->
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Aufgaben 17–24 · Von Bilddateien zu Suchergebnissen · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Zur Anleitung</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Sprachen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-17-24.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-17-24.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-17-24.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-17-24.html" aria-current="page">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+<h1>Aufgaben 17–24 · Von Bilddateien zu Suchergebnissen</h1>
+<p class="guide-note">Sie können die Aufgaben lesen und die Lösungen ohne JavaScript aufklappen. Die interaktiven Einstellungen und das Protokoll erfordern JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhalt">
+<ol start="17">
+<li><a href="#lab-17">Die ursprünglichen Grauwerte eines DICOM-Bildes wiederherstellen</a></li>
+<li><a href="#lab-18">Passt die Maske, wenn die Abmessungen stimmen?</a></li>
+<li><a href="#lab-19">Welches Feld macht Chelseas Foto beim Abdecken heller?</a></li>
+<li><a href="#lab-20">Zwei Masken haben den Platz getauscht</a></li>
+<li><a href="#lab-21">Wessen Daten stehen in beiden Gruppen?</a></li>
+<li><a href="#lab-22">Wie viele Blüten bringen die Intervallbreite unter einen Millimeter?</a></li>
+<li><a href="#lab-23">Ist das beste Ergebnis vergleichbar?</a></li>
+<li><a href="#lab-24">Den Pinguin ohne seinen Namen finden</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Aufgaben 1–8</a> · <a href="labs-9-16.html">Aufgaben 9–16</a></p>
+<p>Wählen Sie eine Aufgabe. Nutzen Sie die Tabelle für eine Vorhersage und klappen Sie danach die Lösung auf. Mit aktiviertem JavaScript können Sie Einstellungen ändern und Ihr Protokoll herunterladen. Offline öffnen Sie <code>docs/drift-lab.html</code>.</p>
+<p>Die Tabellen beruhen auf öffentlichen Daten. Dateieinstellungen, Masken, Gruppeneinteilung und Vorhersageregel wurden für die Übungen erstellt. Führen Sie den jeweiligen Befehl im Verzeichnis <code>imaging/</code> aus, um die Berechnung nachzuvollziehen. Beim ersten Start kann <code>uv</code> Abhängigkeiten herunterladen. Die Daten liegen bei.</p>
+<section class="lab" id="lab-17">
+<h2>17. Die ursprünglichen Grauwerte eines DICOM-Bildes wiederherstellen</h2>
+<p><a href="../drift-lab.html#de/polarity">Interaktive Aufgabe öffnen</a></p>
+<p>Jeder Grauwert L aus der HRF-Aufnahme ist als 255 − L gespeichert. Wählen Sie die Polarität und den Offset so, dass der mittlere absolute Fehler null beträgt.</p>
+<blockquote>
+<p>Die Software addiert zuerst den Offset. Bei MONOCHROME1 kehrt sie anschließend das Vorzeichen um. Verfolgen Sie einen Pixel mit dem ursprünglichen Wert 38.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Polarität</th>
+<th>Offset</th>
+<th>Grauwerte</th>
+<th>Mittlerer absoluter Fehler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MONOCHROME2</td>
+<td>0</td>
+<td>126 … 217</td>
+<td>56,3231</td>
+</tr>
+<tr>
+<td>MONOCHROME2</td>
+<td>-255</td>
+<td>-129 … -38</td>
+<td>198,6797</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>0</td>
+<td>-217 … -126</td>
+<td>255</td>
+</tr>
+<tr>
+<td>MONOCHROME1</td>
+<td>-255</td>
+<td>38 … 129</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals polarity
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie MONOCHROME1 und −255. Gespeichert ist 217. Nach Addition des Offsets erhalten Sie −38, nach dem Vorzeichenwechsel wieder 38. Das Bild hat erneut den ursprünglichen Wertebereich von 38 bis 129.</p>
+<p>Für diese Aufgabe erzeugen wir eine DICOM-Datei mit dem Skalierungsfaktor 1. Die Vorschau begrenzt die Anzeige auf 0–255. Die Fehlerberechnung berücksichtigt auch negative Werte.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-18">
+<h2>18. Passt die Maske, wenn die Abmessungen stimmen?</h2>
+<p><a href="../drift-lab.html#de/geometry">Interaktive Aufgabe öffnen</a></p>
+<p>Die Aufnahme einer Mäuseniere und die Maske umfassen jeweils 160 × 160 × 3 Voxel. Stellen Sie Abstand und Ursprung auf der x-Achse so ein, dass die Software die Vordergrundvoxel zählen kann.</p>
+<blockquote>
+<p>Das erste Voxelzentrum liegt bei 0 µm, das letzte bei 197,16 µm. Wie viele Abstände liegen zwischen 160 Zentren?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Abstand auf der x-Achse (µm)</th>
+<th>Ursprung auf der x-Achse (µm)</th>
+<th>Letztes Zentrum (µm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,24</td>
+<td>0</td>
+<td>197,16</td>
+</tr>
+<tr>
+<td>1,24</td>
+<td>24,8</td>
+<td>221,96</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>0</td>
+<td>394,32</td>
+</tr>
+<tr>
+<td>2,48</td>
+<td>24,8</td>
+<td>419,12</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals geometry
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie den Ursprung 0 µm und den Abstand 1,24 µm. Die 159 Abstände ergeben 197,16 µm. Die Raster stimmen überein und die Maske enthält in den drei Schnitten insgesamt 8.695 Vordergrundvoxel.</p>
+<p>Verschieben Sie den Ursprung um 24,8 µm. Die Abmessungen bleiben gleich, das letzte Zentrum liegt jetzt aber bei 221,96 µm. Die Zählung entfällt. Die Übungsmaske erfasst Intensitäten ab 128.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-19">
+<h2>19. Welches Feld macht Chelseas Foto beim Abdecken heller?</h2>
+<p><a href="../drift-lab.html#de/occlusion">Interaktive Aufgabe öffnen</a></p>
+<p>Decken Sie eines der neun Felder auf dem Katzenfoto ab. Probieren Sie Schwarz und dann die Mittelwerte der einzelnen Farbkanäle aus. Finden Sie den größten Anstieg der mittleren Bildhelligkeit.</p>
+<blockquote>
+<p>Die Differenz ergibt sich aus dem Ausgangswert abzüglich des Werts nach dem Abdecken. Suchen Sie den stärksten negativen Ausschlag. Zählen Sie zeilenweise von links nach rechts.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Schwarz</th>
+<th>Kanalmittelwerte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0,05285</td>
+<td>0,00262</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0,04405</td>
+<td>-0,00617</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0,04787</td>
+<td>-0,00236</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0,04731</td>
+<td>-0,00292</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0,0458</td>
+<td>-0,00443</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0,04971</td>
+<td>-0,00052</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0,05596</td>
+<td>0,00573</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0,0472</td>
+<td>-0,00303</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0,0613</td>
+<td>0,01107</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals occlusion
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Füllen Sie Feld 2 oben in der Mitte mit den Kanalmittelwerten. Die Differenz beträgt etwa −0,0062. Die Füllung hellt diesen dunklen Bereich auf. Bei schwarzer Füllung sind alle neun Differenzen positiv.</p>
+<p>Der Messwert ist das Mittel der auf 0 bis 1 skalierten RGB-Komponenten. Wir prüfen, wie empfindlich er auf die Füllfarbe reagiert. Ein Klassifikationsmodell kommt dabei nicht zum Einsatz.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-20">
+<h2>20. Zwei Masken haben den Platz getauscht</h2>
+<p><a href="../drift-lab.html#de/inventory">Interaktive Aufgabe öffnen</a></p>
+<p>Vergleichen Sie die Exporte B und C mit der Referenz A. Die Masken der beiden Netzhautausschnitte enthalten zusammen jeweils gleich viele weiße Pixel. In welchem Export stimmen die Zuordnungen nicht mehr?</p>
+<blockquote>
+<p>Vergleichen Sie die Prüfsummen der Bild-Masken-Paare. Eine Umkehr der Zeilenreihenfolge lässt die Paare intakt.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Weiße Pixel</th>
+<th>Prüfsumme der Paare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>B</td>
+<td>23391</td>
+<td>a2c9ea15</td>
+</tr>
+<tr>
+<td>C</td>
+<td>23391</td>
+<td>a8a4a7f4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals inventory
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie C. Die Masken von a und b wurden vertauscht. Die Prüfsumme ändert sich, obwohl die Summe bei 23.391 weißen Pixeln bleibt. B kehrt nur die Reihenfolge um und behält die Prüfsumme von A.</p>
+<p>Die Masken markieren Pixel mit einem Grünwert über 84 und haben keine anatomische Bedeutung. Auch eine neue Dateikodierung kann die Prüfsumme ändern. Prüfen Sie deshalb die einzelnen Paare.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-21">
+<h2>21. Wessen Daten stehen in beiden Gruppen?</h2>
+<p><a href="../drift-lab.html#de/subjects">Interaktive Aufgabe öffnen</a></p>
+<p>Ordnen Sie die Messungen im Sitzen für Personen 3 und 5 zu. Jede Gruppe soll vier Beobachtungen enthalten. Niemand darf zugleich in Trainings- und Testdaten vorkommen.</p>
+<blockquote>
+<p>Suchen Sie für jede Person die Aufzeichnung beim Gehen. Ein Smartphone kann mehrere Aktivitäten derselben Person erfassen.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Person</th>
+<th>Aktivität</th>
+<th>Gruppe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Gehen</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sitzen</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Gehen</td>
+<td>Training</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sitzen</td>
+<td>?</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Gehen</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sitzen</td>
+<td>?</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Gehen</td>
+<td>Test</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Sitzen</td>
+<td>Test</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals subjects
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Ordnen Sie Person 3 dem Training und Person 5 dem Test zu. Personen 1 und 3 bleiben zusammen, ebenso 5 und 6. Umgekehrt erhalten Sie ebenfalls vier Zeilen pro Gruppe, aber zwei Personen kommen in beiden Gruppen vor.</p>
+<p>Die Übung verwendet acht Kombinationen aus Person und Aktivität aus den Trainingsdaten von UCI HAR. Sie erlaubt keine Aussage über die veröffentlichte Aufteilung.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-22">
+<h2>22. Wie viele Blüten bringen die Intervallbreite unter einen Millimeter?</h2>
+<p><a href="../drift-lab.html#de/bootstrap">Interaktive Aufgabe öffnen</a></p>
+<p>Nehmen Sie die ersten 5, 10, 20 und 50 Setosa-Blüten aus Iris. Bei welcher kleinsten angebotenen Stichprobe ist das 95%-Bootstrap-Intervall für die mittlere Kronblattlänge schmaler als 1 mm?</p>
+<blockquote>
+<p>Ziehen Sie die Untergrenze von der Obergrenze ab. Die ersten Blüten der Datei können einander stärker ähneln als die folgenden.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Blüten</th>
+<th>Mittlere Länge (mm)</th>
+<th>95%-Intervall (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>14</td>
+<td>13,4 … 14,6</td>
+</tr>
+<tr>
+<td>10</td>
+<td>14,5</td>
+<td>13,9 … 15,2</td>
+</tr>
+<tr>
+<td>20</td>
+<td>14,35</td>
+<td>13,74875 … 14,95</td>
+</tr>
+<tr>
+<td>50</td>
+<td>14,64</td>
+<td>14,16 … 15,1</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals bootstrap
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie 50 Blüten. Der Mittelwert beträgt 14,64 mm. Das Intervall reicht von 14,16 bis 15,10 mm und ist damit 0,94 mm breit. Beim Wechsel von 5 auf 10 Blüten steigt die Breite dagegen von 1,20 auf 1,30 mm.</p>
+<p>Für jeden Umfang zieht die Software mit Zurücklegen 2.000 gleich große Stichproben und bestimmt die Quantile 2,5 % und 97,5 % der Mittelwerte. Der Startwert ist 2027. Wir setzen unabhängige Zeilen voraus. Diese Teilmengen liefern keine allgemeine Mindestgröße für Stichproben.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-23">
+<h2>23. Ist das beste Ergebnis vergleichbar?</h2>
+<p><a href="../drift-lab.html#de/protocol">Interaktive Aufgabe öffnen</a></p>
+<p>Eine Regel sagt Klasse 3 voraus, wenn der mit einem Faktor multiplizierte Flavonoidwert eines Weins unter einem Schwellenwert liegt. Welcher Bericht für dieselben 178 Weine behält beide Referenzkennungen bei?</p>
+<blockquote>
+<p>Vergleichen Sie die Prüfsummen von Regel und Protokoll getrennt. Schon eine Änderung hebt die Übereinstimmung auf.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Schwelle × Faktor</th>
+<th>Regel</th>
+<th>Protokoll</th>
+<th>Richtige Vorhersagen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Referenz</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1,5 × 1</td>
+<td>cde45a6a</td>
+<td>12a143cd</td>
+<td>165</td>
+</tr>
+<tr>
+<td>1,5 × 2</td>
+<td>cde45a6a</td>
+<td>58c92062</td>
+<td>156</td>
+</tr>
+<tr>
+<td>2 × 1</td>
+<td>560da471</td>
+<td>12a143cd</td>
+<td>146</td>
+</tr>
+<tr>
+<td>2 × 2</td>
+<td>560da471</td>
+<td>58c92062</td>
+<td>166</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals protocol
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie Schwellenwert 2 und Faktor 1. Beide Prüfsummen stimmen überein und 146 Vorhersagen sind richtig. Faktor 2 liefert bei derselben Schwelle 166 Treffer, verändert aber das Protokoll.</p>
+<p>Alle vier Versuche verwenden dieselben Zeilen. Eine einfache Regel ersetzt ein trainiertes Modell. Die Software vergleicht die angegebenen SHA-256-Kennungen. Diese belegen den tatsächlichen Rechenweg nicht.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="lab" id="lab-24">
+<h2>24. Den Pinguin ohne seinen Namen finden</h2>
+<p><a href="../drift-lab.html#de/search">Interaktive Aufgabe öffnen</a></p>
+<p>Der Index beschreibt sechs Tiere aus Zoo. Bringen Sie den Pinguin mit einer Kosinusähnlichkeit über 0,90 auf Platz eins. Tiernamen sind von der Suche ausgeschlossen.</p>
+<blockquote>
+<p>Probieren Sie zuerst Federn und Wassertier aus. Welches Merkmal unterscheidet den Pinguin in diesen Daten von der Ente?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Suchbegriffe</th>
+<th>Erster Treffer</th>
+<th>Kosinus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flossen, Wassertier</td>
+<td>Barsch</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>Federn, flugfähig</td>
+<td>Huhn</td>
+<td>0,964</td>
+</tr>
+<tr>
+<td>Federn, Wassertier</td>
+<td>Pinguin</td>
+<td>0,839</td>
+</tr>
+<tr>
+<td>Federn, Wassertier, Raubtier</td>
+<td>Pinguin</td>
+<td>0,965</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals search
+</code></pre>
+<details>
+<summary>Musterlösung anzeigen</summary>
+<p>Wählen Sie Federn, Wassertier, Raubtier. Der Pinguin steht mit 0,965 an erster Stelle. Auch mit den ersten beiden Begriffen liegt er vorn, erreicht aber nur 0,839.</p>
+<p>Die übersetzten Merkmale stehen für englische Begriffe in der Datei. Die Software projiziert Suchanfrage und Beschreibungen in denselben Raum und vergleicht ihre Richtungen. Der Wert hängt von den sechs Einträgen ab und ist keine Wahrscheinlichkeit.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhalt</a>
+</section>
+<section class="notes">
+<h2>Daten und Lizenzen</h2>
+<p><a href="../practical-data/fieldwork/SOURCES.txt">Urheber, Bearbeitungen und Prüfsummen</a></p>
+<ul>
+<li>17 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.microaneurysms">HRF</a></li>
+<li>18 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.kidney">Kidney</a></li>
+<li>19 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea">Chelsea</a></li>
+<li>20 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.retina">Retina</a></li>
+<li>21 · <a href="https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones">UCI HAR</a></li>
+<li>22 · <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris</a></li>
+<li>23 · <a href="https://archive.ics.uci.edu/dataset/109/wine">Wine</a></li>
+<li>24 · <a href="https://archive.ics.uci.edu/dataset/111/zoo">Zoo</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#de/swap">← Alle Aufgaben</a>
+    <a href="labs-1-8.html">Übungen 1–8 zur Bildanalyse</a>
+    <a href="labs-9-16.html">Übungen 9–16 zur Bildanalyse</a>
+</footer>
+</body>
+</html>

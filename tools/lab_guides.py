@@ -1,10 +1,11 @@
-"""Build the offline HTML guides from the eight translated Markdown files.
+"""Build the offline HTML guides from the translated Markdown files.
 
 Run ``uv run --locked python tools/lab_guides.py`` after editing a guide.
 The checked-in output works from a local copy and under the Pages project path.
 """
 
 import argparse
+import json
 import re
 from dataclasses import dataclass
 from html import escape
@@ -15,7 +16,11 @@ from markdown_it import MarkdownIt
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 PAGES = "https://smartappli.github.io/AIMER_2027/"
 ONLINE = "https://github.com/Smartappli/AIMER_2027/blob/main/docs/"
-GUIDES = {"drift-lab.md": "labs-1-8.html", "more-labs.md": "labs-9-16.html"}
+GUIDES = {
+    "drift-lab.md": "labs-1-8.html",
+    "more-labs.md": "labs-9-16.html",
+    "advanced-labs.md": "labs-17-24.html",
+}
 SOLUTION = re.compile(r"<details>\s*<summary>([^<]+)</summary>(.*?)</details>", re.DOTALL)
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 
@@ -116,6 +121,7 @@ def render_guide(language, source, start):
     contents = []
     sections = []
     shortcuts = []
+    messages = {}
     for number, lab in enumerate(labs, start):
         heading, _, content = lab.partition("\n")
         parts = SOLUTION.split(content)
@@ -133,6 +139,17 @@ def render_guide(language, source, start):
             if len(matches) != 1:
                 raise ValueError(f"{language}/{source} needs one link for lab {number}")
             slug = matches[0]
+            if source == "advanced-labs.md":
+                # Share the plain-language task, hint and answer with the interactive page.
+                _, goal, hint, _ = task.strip().split("\n\n", 3)
+                if not hint.startswith("> "):
+                    raise ValueError(f"{language}/{source} needs a hint for lab {number}")
+                messages[slug] = [
+                    heading.split(". ", 1)[1],
+                    goal,
+                    hint.removeprefix("> "),
+                    answer.strip().split("\n\n", 1)[0],
+                ]
             target = folder(language) + GUIDES[source] + "#" + anchor
             shortcuts.append(f'<a id="{language}/{slug}" href="{target}">{number}. {name}</a>')
         sections.append(f"""<section class="lab" id="{anchor}">
@@ -149,8 +166,11 @@ def render_guide(language, source, start):
     back = (
         f'<a class="guide-back" href="{prefix}drift-lab.html#{language}/swap">← {labels.menu}</a>'
     )
-    sibling = next(name for name in GUIDES if name != source)
-    sibling_title = (root / sibling).read_text(encoding="utf-8").splitlines()[0].removeprefix("# ")
+    siblings = []
+    for sibling, target in GUIDES.items():
+        if sibling != source:
+            first = (root / sibling).read_text(encoding="utf-8").splitlines()[0]
+            siblings.append(f'<a href="{target}">{escape(first.removeprefix("# "))}</a>')
     html = f"""<!doctype html>
 <!-- Generated from {source} by tools/lab_guides.py -->
 <html lang="{language}">
@@ -187,21 +207,24 @@ def render_guide(language, source, start):
 </main>
 <footer>
     {back}
-    <a href="{GUIDES[sibling]}">{escape(sibling_title)}</a>
+    {"\n    ".join(siblings)}
 </footer>
 </body>
 </html>
 """
-    return html, shortcuts
+    return html, shortcuts, messages
 
 
 def pages():
     menu = DOCS / "drift-lab.html"
     html = menu.read_text(encoding="utf-8")
+    translations = {}
     for language in LABELS:
         links = []
-        for source, target in GUIDES.items():
-            page, shortcuts = render_guide(language, source, 1 if source == "drift-lab.md" else 9)
+        translations[language] = {}
+        for index, (source, target) in enumerate(GUIDES.items()):
+            page, shortcuts, messages = render_guide(language, source, 8 * index + 1)
+            translations[language].update(messages)
             yield DOCS / folder(language) / target, page
             links.extend(shortcuts)
         opening = f'<div data-labs="{language}">'
@@ -212,11 +235,21 @@ def pages():
         items = "".join(f"\n                {link}" for link in links)
         html = before + marker + items + "\n            " + end + after
     yield menu, html
+    content = json.dumps(translations, ensure_ascii=False, indent=4)
+    yield (
+        DOCS / "practical-advanced-text.js",
+        (
+            "// Generated from advanced-labs.md by tools/lab_guides.py\n"
+            f"window.ADVANCED_TEXT = {content};\n"
+        ),
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report stale or missing HTML")
+    parser.add_argument(
+        "--check", action="store_true", help="Report stale or missing guides and translations"
+    )
     args = parser.parse_args()
     stale = []
     for output, page in pages():
@@ -228,7 +261,7 @@ def main():
             output.write_text(page, encoding="utf-8", newline="\n")
     if stale:
         raise SystemExit(
-            f"Missing or outdated HTML: {', '.join(stale)}. Run uv run --locked python tools/lab_guides.py"
+            f"Missing or outdated guides or translations: {', '.join(stale)}. Run uv run --locked python tools/lab_guides.py"
         )
 
 

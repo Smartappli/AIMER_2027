@@ -5,7 +5,7 @@ const copy = {
     en: {
         language: "Language",
         title: "Hands-on imaging",
-        kicker: "16 practical labs · Public data",
+        kicker: "24 practical labs · Public data",
         steps: "Practical labs",
         step: "Lab",
         correct: "Validated",
@@ -73,7 +73,7 @@ const copy = {
     fr: {
         language: "Langue",
         title: "L’imagerie en pratique",
-        kicker: "16 travaux pratiques · Données publiques",
+        kicker: "24 travaux pratiques · Données publiques",
         steps: "Travaux pratiques",
         step: "TP",
         correct: "TP validé",
@@ -141,7 +141,7 @@ const copy = {
     nl: {
         language: "Taal",
         title: "Zelf aan de slag met beelden",
-        kicker: "16 practica · Openbare gegevens",
+        kicker: "24 practica · Openbare gegevens",
         steps: "Practica",
         step: "Practicum",
         correct: "Geslaagd",
@@ -209,7 +209,7 @@ const copy = {
     de: {
         language: "Sprache",
         title: "Bildanalyse zum Ausprobieren",
-        kicker: "16 Praxisaufgaben · Öffentliche Daten",
+        kicker: "24 Praxisaufgaben · Öffentliche Daten",
         steps: "Praxisaufgaben",
         step: "Aufgabe",
         correct: "Geschafft",
@@ -278,10 +278,11 @@ const copy = {
 
 const byId = id => document.getElementById(id);
 for (const locale of Object.keys(copy)) {
-    Object.assign(window.PRACTICAL_TEXT[locale], window.MORE_TEXT[locale]);
+    Object.assign(window.PRACTICAL_TEXT[locale], window.MORE_TEXT[locale], window.ADVANCED_TEXT[locale]);
 }
 const moreNames = Object.keys(window.MORE_TEXT.en);
-const scenarios = [...Object.keys(window.DRIFT_DATA), ...moreNames];
+const advancedNames = Object.keys(window.ADVANCED_TEXT.en);
+const scenarios = [...Object.keys(window.DRIFT_DATA), ...moreNames, ...advancedNames];
 let scenario, lang, labels, exercise;
 
 function element(tag, text, className) {
@@ -386,7 +387,7 @@ function images(groups) {
 
 const practical = {
     "false-alarm": "nuclei", disjoint: "masks", stable: "digits",
-    ...Object.fromEntries(moreNames.map(key => [key, key]))
+    ...Object.fromEntries([...moreNames, ...advancedNames].map(key => [key, key]))
 };
 const work = new Map();
 let state, fmt, panel;
@@ -530,7 +531,7 @@ function render() {
     const [locale, name] = location.hash.slice(1).split("/");
     const preferred = locale || navigator.language.split("-")[0];
     lang = Object.hasOwn(copy, preferred) ? preferred : "en";
-    labels = {...copy[lang], more: moreLabels[lang]};
+    labels = {...copy[lang], more: moreLabels[lang], advanced: advancedLabels[lang]};
     fmt = new Intl.NumberFormat(lang, {maximumFractionDigits: 4}).format;
     const previous = scenario;
     scenario = scenarios.includes(name) ? name : scenarios[0];
@@ -546,7 +547,10 @@ function render() {
     document.title = exercise[0] + " · AIMER2027";
     byId("home").href = folder + "index.html";
     const number = scenarios.indexOf(scenario) + 1;
-    const guide = moreNames.includes(scenario) ? "labs-9-16.html" : "labs-1-8.html";
+    const guide = advancedNames.includes(scenario) ? "labs-17-24.html" :
+        moreNames.includes(scenario) ? "labs-9-16.html" : "labs-1-8.html";
+    byId("credits").href = advancedNames.includes(scenario) ?
+        "practical-data/fieldwork/SOURCES.txt" : "practical-data/SOURCES.txt";
     byId("guide").href = folder + guide + "#lab-" + number;
     byId("languages").setAttribute("aria-label", labels.language);
     for (const link of byId("languages").children) {

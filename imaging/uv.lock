@@ -83,6 +83,7 @@ tracking-server = [
 
 [package.dev-dependencies]
 demo = [
+    { name = "httpx" },
     { name = "nibabel" },
     { name = "numpy" },
     { name = "openslide-bin" },
@@ -138,6 +139,7 @@ provides-extras = ["document-indexing", "tracking-server", "rag"]
 
 [package.metadata.requires-dev]
 demo = [
+    { name = "httpx" },
     { name = "nibabel" },
     { name = "numpy" },
     { name = "openslide-bin" },
