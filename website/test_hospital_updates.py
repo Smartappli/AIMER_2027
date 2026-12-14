@@ -215,6 +215,7 @@ class UpdateTests(TestCase):
             with self.assertRaisesRegex(ValueError, "native package"):
                 updates.operate(self.args, self.state, self.software, False)
             source = Mock()
+            source.offline.MANIFEST = installer.offline.MANIFEST
             source.exclusive_change.return_value = redirect_stdout(io.StringIO())
             source.recovery.source_volumes.side_effect = ValueError("still running")
             with self.assertRaisesRegex(ValueError, "still running"):

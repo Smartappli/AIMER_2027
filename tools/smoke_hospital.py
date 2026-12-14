@@ -1,5 +1,6 @@
 """Exercise the real CLI on a disposable Linux Docker host with a synthetic tenant."""
 
+import hashlib
 import json
 import os
 import secrets
@@ -90,8 +91,7 @@ def recover(root, state, config, credentials):
         run("--profile", "*", "down", "--volumes")
 
 
-def exercise(root):
-    state = root / "hospital"
+def prepare(state):
     args = ["--directory", str(state)]
     installer.main([*args, "doctor"])
     installer.main(
@@ -112,7 +112,29 @@ def exercise(root):
         ]
     )
     config = json.loads((state / installer.CONFIG).read_text(encoding="utf-8"))
-    credentials = installer.vault.credentials(state, config)
+    return args, config, installer.vault.credentials(state, config)
+
+
+def offline_install(root, state):
+    print("Testing installation from transferred Docker images", flush=True)
+    kit = root / "transfer"
+    installer.main(["--directory", str(state), "offline", "export", str(kit)])
+    checksum = hashlib.sha256((kit / "offline.json").read_bytes()).hexdigest()
+    fresh = root / "offline"
+    args, config, credentials = prepare(fresh)
+    installer.main([*args, "offline", "import", str(kit), "--sha256", checksum])
+    run = installer.compose(fresh, config)
+    try:
+        installer.main([*args, "up"])
+        installer.main([*args, "check"])
+        open_workshop(config, credentials)
+    finally:
+        run("--profile", "*", "down", "--volumes")
+
+
+def exercise(root):
+    state = root / "hospital"
+    args, config, credentials = prepare(state)
     run = installer.compose(state, config)
     try:
         for phase in ("first installation", "restart"):
@@ -127,6 +149,7 @@ def exercise(root):
             marker(run, create=phase == "first installation")
             installer.main([*args, "stop"])
         recover(root, state, config, credentials)
+        offline_install(root, state)
     finally:
         # Only the randomly named project created above belongs to this rehearsal.
         run("--profile", "*", "down", "--volumes")

@@ -142,6 +142,28 @@ The installer rechecks the approved revision and signature, backs up the stopped
 
 On success use `/secure/upgrade-01/aimer/aimer` and `--directory /secure/upgrade-01/site`. Keep the old site stopped. Check sign-in and a known record before restoring traffic. Once writes resume, switching to the old volumes would discard later changes.
 
+## Start without downloading Docker images on site
+
+Use the same verified installer, mode and Linux architecture on both hosts. On a connected test host, start a synthetic site with standard settings and run the first command. Transfer the resulting folder and installer to the isolated host. Send the printed SHA-256 separately over a trusted channel. On the destination choose **Prepare only** for a new site, set `SHA256` to that value and run the remaining commands.
+
+```sh
+./aimer --directory /srv/aimer/demo offline export /secure/transfer
+./aimer --directory /srv/aimer/north offline import /media/transfer --sha256 "$SHA256"
+./aimer --directory /srv/aimer/north up
+```
+
+The kit contains [Docker images](https://docs.docker.com/reference/cli/docker/image/save/) and a manifest. Credentials and volumes stay on the original host. Before [loading](https://docs.docker.com/reference/cli/docker/image/load/) the images, the installer checks the manifest, archive, revision, architecture and service list. Compose then uses local images without building or pulling. Provision Docker and Compose separately, as well as Restic for backups and optional models. Keep the matching installer and images for recovery. On a replacement host or after image cleanup, repeat `offline import` with the same kit and independent checksum while the site is stopped. This restores missing image tags and keeps the existing registration. Online updates are disabled for this mode. The local portal can run in isolation. A separate worker still needs its portal.
+
+## Maintain or remove a site
+
+Open a terminal in the unpacked package. The menu groups service status, configuration checks, restart, backup, restoration and update discovery. The session log keeps the last 20 actions in memory with their UTC time and outcome. Docker and the installer may print additional diagnostics in the terminal.
+
+```sh
+./aimer --directory /srv/aimer/north maintenance --language en
+```
+
+Before removal, finish jobs and stop services. Choose **Uninstall stopped services**. Confirm the exact project ID displayed in the menu. By default [Compose removes containers and networks](https://docs.docker.com/reference/cli/docker/compose/down/) and retains the volumes. Use `up` with the original directory to start again. The second choice deletes the project volumes after a new verified backup. A failed backup cancels deletion. Private files, external data, keys and images remain in both cases. After deleting volumes, restore into a new directory before restarting.
+
 <a id="local-inference"></a>
 
 ## Local generation and private semantic search

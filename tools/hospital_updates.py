@@ -238,6 +238,8 @@ def operate(args, state, root, frozen, installer=None):
     if args.operation == "apply":
         if not frozen or installer is None:
             raise ValueError("Apply an update from the currently installed native package")
+        if (state / installer.offline.MANIFEST).exists():
+            raise ValueError("Offline sites require matching images for a new revision")
         with installer.exclusive_change(state):
             config = json.loads((state / "hospital.json").read_text(encoding="utf-8"))
             if args.medical and config["mode"] != "standalone":

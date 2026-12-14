@@ -86,6 +86,8 @@ def freeze(app, work):
                     "hospital_doctor",
                     "hospital_recovery",
                     "hospital_updates",
+                    "hospital_offline",
+                    "hospital_maintenance",
                 )
                 for arg in ("--hidden-import", module)
             ),
