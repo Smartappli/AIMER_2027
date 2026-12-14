@@ -20,6 +20,7 @@ vault = import_module(
     f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
 )
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
+recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 CONFIG = "hospital.json"
@@ -507,6 +508,7 @@ def main(argv=None):
     )
     commands = parser.add_subparsers(dest="command", required=True)
     doctor.arguments(commands)
+    recovery.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -571,6 +573,14 @@ def main(argv=None):
     try:
         if args.command == "doctor":
             doctor.report(state, ROOT, args)
+        elif args.command in ("backup", "restore"):
+            repo = args.repository.expanduser().resolve()
+            recovery.separate_paths(state, repo, ROOT)
+            if args.command == "backup":
+                with exclusive_change(state):
+                    recovery.backup(state, repo, vault)
+            else:
+                recovery.restore(state, repo, vault)
         elif args.command in ("standalone", "node"):
             configure(state, args)
             if not args.configure_only:

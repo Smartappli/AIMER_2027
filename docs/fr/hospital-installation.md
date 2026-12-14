@@ -91,6 +91,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 
 L’arrêt conserve les volumes. Sauvegardez PostgreSQL, les objets versionnés, la configuration privée et le registre de clés. Testez la restauration avec les dépositaires des clés de l’hôpital. Placez les réglages Compose supplémentaires dans le fichier privé `compose.local.yaml`. L’assistant installe le portail ou le nœud. Une étude chiffrée interhospitalière demande une inscription et des évaluateurs distincts. [Garde des clés](medical-records.md) · [Configuration fédérée](secure-aggregation.md) · [Exploitation](exploitation.md)
 
+## Sauvegarder à l’arrêt et répéter une restauration
+
+Attendez la fin des traitements et des tours fédérés. Arrêtez tous les services, y compris les services facultatifs, et laissez-les arrêtés pendant la copie. Une [sauvegarde physique de PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) exige un ensemble de fichiers cohérent. Choisissez un nouveau dossier privé hors du dépôt, de l’installation et des données externes. Docker utilise [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) avec une empreinte d’image fixe. Si nécessaire, téléchargez cette image avant la maintenance.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+La copie chiffrée comprend le dossier privé, le registre des clés et les volumes persistants locaux de Compose. Prévoyez séparément les données externes, la clé de l’opérateur, les services de clés externes et les images. Un nœud seul ne contient aucun volume du portail. La commande refuse les configurations Compose personnalisées. Le mot de passe dérive de la clé de l’opérateur. Conservez cette clé séparément. Attendez l’apparition du fichier `complete` avant de copier la sauvegarde entière hors de la machine. L’installateur exécute [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) avant de créer ce témoin puis avant la restauration. Prévoyez le temps d’une relecture intégrale.
+
+Utilisez la même révision du logiciel, des images compatibles et la clé d’origine. Choisissez un nouveau dossier. Vérifiez les chemins externes et gardez le site d’origine arrêté avant de lancer `up`. Les deux projets partagent l’identité de l’établissement, le nœud de calcul et les ports.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic vérifie les fichiers restaurés. La restauration crée des volumes indépendants et préserve le site d’origine. Connectez-vous, ouvrez un dossier témoin et lancez `check --medical` avec l’établissement avant de reprendre le traitement de données médicales. En cas d’échec, gardez les deux sites arrêtés pendant le diagnostic. La recette Ubuntu vérifie une ligne en base et deux versions d’un objet fictif après restauration.
+
 <a id="local-inference"></a>
 
 ## Génération locale et recherche sémantique privée

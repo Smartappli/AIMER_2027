@@ -91,6 +91,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 
 Stopping retains volumes. Back up PostgreSQL, versioned objects, private configuration and key registry. Rehearse restoration with the hospital’s own key custodians. Additional Compose settings belong in the private `compose.local.yaml`. The basic installer provides the portal or the node. Cross-hospital encrypted studies require separate enrollment and reviewer roles. [Key custody](medical-records.md) · [Federation setup](secure-aggregation.md) · [Operations](exploitation.md)
 
+## Back up a stopped site and rehearse recovery
+
+Wait for jobs and federated rounds to finish. Stop all services, including optional ones. Keep them stopped throughout the copy. A [file-level PostgreSQL backup](https://www.postgresql.org/docs/current/backup-file.html) requires a consistent cluster. Use a new private destination outside the checkout, site and external datasets. Docker needs the [Restic 0.20.0 image](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) pinned by digest. Pull it before the maintenance window if needed.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+The encrypted copy includes the private directory, key registry and local persistent Compose volumes. External datasets, the operator key, external key services and images require separate arrangements. A worker alone has no portal volumes. Custom Compose overrides are rejected. The password derives from the operator key. Keep that key in separate custody. Copy the entire backup off the host only after `complete` appears. The installer runs [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) before writing this marker and again before recovery. Allow time for a full read.
+
+Use the same software revision, compatible images and operator key. Choose a new directory. Inspect external paths and keep the original offline before running `up`. The two projects share the same hospital identity, worker and ports.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic verifies the restored files. Recovery creates independent volumes and leaves the original intact. Sign in, open a known record and run `check --medical` with the institution before resuming clinical data handling. If verification fails, keep both sites stopped while investigating. The Ubuntu rehearsal checks a database row and two versions of a synthetic object after recovery.
+
 <a id="local-inference"></a>
 
 ## Local generation and private semantic search

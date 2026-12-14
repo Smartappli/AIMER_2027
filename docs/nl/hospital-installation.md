@@ -91,6 +91,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 
 Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéconfiguratie en sleutelregister. Oefen herstel met de sleutelbeheerders van het ziekenhuis. Aanvullende Compose-instellingen horen in de private `compose.local.yaml`. De assistent installeert portaal of knooppunt. Versleutelde ziekenhuisstudies vereisen aparte inschrijving en beoordelaars. [Sleutelbeheer](medical-records.md) · [Federatie instellen](secure-aggregation.md) · [Beheer](exploitation.md)
 
+## Een gestopt systeem kopiëren en het herstel oefenen
+
+Wacht tot de taken en federatieve rondes klaar zijn. Stop alle diensten, ook de optionele, en laat ze tijdens de kopie uitgeschakeld. Een [bestandskopie van PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) vereist een consistente set bestanden. Kies een nieuwe privémap buiten de broncode, de installatie en de externe gegevens. Docker gebruikt [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) met een vaste imagehash. Download de image zo nodig vóór het onderhoud.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+De versleutelde kopie omvat de privémap, het sleutelregister en de lokale permanente Compose-volumes. Regel afzonderlijke voorzieningen voor externe gegevens, de beheerderssleutel, externe sleuteldiensten en images. Een los rekenknooppunt heeft geen portaalvolumes. De opdracht weigert aangepaste Compose-configuraties. Het wachtwoord wordt afgeleid van de beheerderssleutel. Bewaar deze sleutel apart. Wacht tot `complete` verschijnt voordat u de hele back-up naar een andere machine kopieert. Het installatieprogramma voert [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) uit vóór het maken van deze markering en vóór het herstel. Houd rekening met de tijd om alle gegevens te lezen.
+
+Gebruik dezelfde softwareversie, compatibele images en de oorspronkelijke sleutel. Kies een nieuwe map. Controleer externe paden en houd het oorspronkelijke systeem uitgeschakeld voordat u `up` uitvoert. Beide projecten gebruiken dezelfde ziekenhuisidentiteit, hetzelfde rekenknooppunt en dezelfde poorten.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic controleert de herstelde bestanden. Het herstel maakt afzonderlijke volumes en laat het oorspronkelijke systeem intact. Meld u aan, open een bekend testdossier en voer met de instelling `check --medical` uit voordat u weer medische gegevens verwerkt. Laat beide systemen bij problemen uitgeschakeld tijdens het onderzoek. De Ubuntu-proef controleert na het herstel een databaserij en twee versies van een fictief object.
+
 <a id="local-inference"></a>
 
 ## Lokale tekstgeneratie en semantisch zoeken in privébronnen

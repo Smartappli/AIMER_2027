@@ -37,6 +37,59 @@ def open_workshop(config, credentials):
     print("Owner signed in and opened the workshop", flush=True)
 
 
+def marker(run, *, create=False):
+    """Distinguish a real recovery from an empty reinitialization with identical accounts."""
+    statement = (
+        "CREATE TABLE public.recovery_probe AS SELECT 42 AS value"
+        if create
+        else "SELECT 1 / ((SELECT count(*) FROM public.recovery_probe WHERE value = 42)::int)"
+    )
+    run(
+        "exec", "-T", "postgres", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-c", statement
+    )
+    code = """
+from django.conf import settings
+from website.storage import client
+s3 = client().raw
+item = dict(Bucket=settings.OBJECT_BUCKET, Key="rehearsal/synthetic.txt")
+if CREATE:
+    for body in (b"one", b"two"):
+        s3.put_object(**item, Body=body)
+versions = s3.list_object_versions(Bucket=item["Bucket"], Prefix=item["Key"])["Versions"]
+bodies = {s3.get_object(**item, VersionId=v["VersionId"])["Body"].read() for v in versions}
+if len(versions) != 2 or bodies != {b"one", b"two"}:
+    raise RuntimeError("Object version mismatch")
+"""
+    run(
+        "exec",
+        "-T",
+        "portal",
+        "python",
+        "manage.py",
+        "shell",
+        "-c",
+        code.replace("CREATE", str(create)),
+    )
+
+
+def recover(root, state, config, credentials):
+    repo, clone = root / "backup", root / "recovered"
+    installer.main(["--directory", str(state), "backup", str(repo)])
+    args = ["--directory", str(clone)]
+    installer.main([*args, "restore", str(repo)])
+    recovered = json.loads((clone / installer.CONFIG).read_text(encoding="utf-8"))
+    if recovered["project"] == config["project"]:
+        raise RuntimeError("Recovery must use an independent project")
+    run = installer.compose(clone, recovered)
+    try:
+        installer.main([*args, "up"])
+        installer.main([*args, "check"])
+        open_workshop(recovered, credentials)
+        marker(run)
+    finally:
+        run("--profile", "*", "down", "--volumes")
+
+
 def exercise(root):
     state = root / "hospital"
     args = ["--directory", str(state)]
@@ -71,10 +124,12 @@ def exercise(root):
             if credentials != installer.vault.credentials(state, config):
                 raise RuntimeError("Credentials changed")
             open_workshop(config, credentials)
+            marker(run, create=phase == "first installation")
             installer.main([*args, "stop"])
+        recover(root, state, config, credentials)
     finally:
         # Only the randomly named project created above belongs to this rehearsal.
-        run("--profile", "setup", "down", "--volumes")
+        run("--profile", "*", "down", "--volumes")
 
 
 def main():

@@ -91,6 +91,27 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/north st
 
 Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, private Konfiguration und Schlüsselregister. Üben Sie die Wiederherstellung mit den Schlüsselverantwortlichen der Klinik. Zusätzliche Compose-Einstellungen gehören in die private Datei `compose.local.yaml`. Der Assistent installiert Portal oder Knoten. Verschlüsselte klinikübergreifende Studien benötigen eine getrennte Registrierung und Prüfer. [Schlüsselverwaltung](medical-records.md) · [Föderation einrichten](secure-aggregation.md) · [Betrieb](exploitation.md)
 
+## Das angehaltene System sichern und die Wiederherstellung erproben
+
+Warten Sie, bis die Aufträge und föderierten Runden abgeschlossen sind. Stoppen Sie alle Dienste einschließlich der optionalen Dienste für die gesamte Dauer der Kopie. Eine [Dateisicherung von PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) erfordert einen konsistenten Datenbestand. Wählen Sie ein neues privates Verzeichnis außerhalb des Quellcodes, der Installation und der externen Daten. Docker verwendet [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) mit festem Image-Digest. Laden Sie das Image bei Bedarf vor der Wartung herunter.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north stop
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/north backup /secure/north-01
+```
+
+Die verschlüsselte Kopie enthält das private Verzeichnis, das Schlüsselregister und die lokalen dauerhaften Compose-Volumes. Sorgen Sie gesondert für externe Daten, den Betreiberschlüssel, externe Schlüsseldienste und Images. Ein einzelner Rechenknoten hat keine Portal-Volumes. Angepasste Compose-Konfigurationen werden abgelehnt. Das Passwort wird aus dem Betreiberschlüssel abgeleitet. Verwahren Sie diesen Schlüssel getrennt. Kopieren Sie die vollständige Sicherung erst nach Erscheinen der Datei `complete` auf einen anderen Rechner. Das Installationsprogramm führt [`restic check --read-data`](https://restic.readthedocs.io/en/stable/045_working_with_repos.html#checking-integrity-and-consistency) vor dem Anlegen dieser Datei und erneut vor dem Wiederherstellen aus. Planen Sie Zeit für das vollständige Lesen ein.
+
+Verwenden Sie denselben Softwarestand, kompatible Images und den ursprünglichen Schlüssel. Wählen Sie ein neues Verzeichnis. Prüfen Sie externe Pfade und lassen Sie das ursprüngliche System angehalten, bevor Sie `up` ausführen. Beide Projekte verwenden dieselbe Krankenhausidentität, denselben Rechenknoten und dieselben Ports.
+
+```sh
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered restore /secure/north-01
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered up
+uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovered check
+```
+
+Restic prüft die wiederhergestellten Dateien. Die Wiederherstellung legt eigene Volumes an und erhält das ursprüngliche System. Melden Sie sich an, öffnen Sie eine bekannte Testakte und führen Sie mit der Einrichtung `check --medical` aus, bevor Sie wieder medizinische Daten verarbeiten. Lassen Sie bei Fehlern beide Systeme während der Untersuchung angehalten. Der Ubuntu-Test prüft nach der Wiederherstellung eine Datenbankzeile und zwei Versionen eines fiktiven Objekts.
+
 <a id="local-inference"></a>
 
 ## Lokale Generierung und private semantische Suche
