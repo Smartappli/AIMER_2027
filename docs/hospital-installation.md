@@ -6,6 +6,12 @@ If your hospital has invited you to an existing portal, open the address in the 
 
 The browser assistant can access the operator’s home directory by default. To use dedicated volumes, set `AIMER_INSTALLER_ROOTS` before starting the launcher. List existing absolute directories, separated by `;` on Windows or `:` on Linux and macOS. This list also limits manually entered paths.
 
+## Start from a native package
+
+If your team supplies a tested package, extract the entire archive and open `aimer.exe` on Windows or run `./aimer` on Linux or macOS. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
+
+Maintainers can run `uv run --locked --only-group installer python tools/build_hospital_package.py --output packages --compose` on the target platform. The **Native hospital installers** workflow also produces test packages. The Git tree in `version.json` identifies the sources. The adjacent SHA-256 file detects transfer errors. Verify provenance separately before deployment.
+
 ## Check a new machine
 
 Start with the sources, uv, Docker and the Compose plugin in Linux container mode. The launcher can also use Python 3.15 with cryptography. From the project root, choose a directory that does not exist yet. On Windows, replace the example path with a private path on your drive.
