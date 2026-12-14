@@ -1,0 +1,91 @@
+25–32 · Sources and changes / Sources et adaptations / Bronnen en bewerkingen / Quellen und Bearbeitungen
+
+25–26 · scikit-image
+The two images come from separate collections. See the individual rights statements below.
+
+27–32 · UCI Machine Learning Repository
+The six UCI subsets are shared under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The teaching transformations below are ours. No endorsement is implied.
+
+25. Coins · Greek coins from Pompeii
+Brooklyn Museum Collection · No known copyright restrictions, as documented by scikit-image.
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coins
+coins.png
+https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/coins.png
+SHA-256 f8d773fc9cfa6f4d8e5942dc34d0a0788fcaed2a4fefbbed0aef5398d7ef4cba
+coins.png crops the first row to [68,248) × [13,93). The four proposals, their scores and the two tiles are illustrative.
+
+26. Eagle
+Dayane Machado · CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.eagle
+eagle.png
+https://gitlab.com/scikit-image/data/-/raw/5c090b56df3988d988ff97928e2ef2d2cbe38e1b/eagle.png
+SHA-256 928f1bbe7403b533265f56db3a6b07c835dfa8e2513f5c5075ca2f1960f6179e
+eagle.png resizes the grayscale photograph to 320 × 354 with Lanczos. The box and crop origin are teaching annotations.
+
+27. Semeion Handwritten Digit
+Tactile Srl, Brescia, and Semeion Research Center, Rome (see semeion.names).
+https://archive.ics.uci.edu/dataset/178/semeion+handwritten+digit
+https://doi.org/10.24432/C5SC8V
+semeion.zip
+https://archive.ics.uci.edu/static/public/178/semeion+handwritten+digit.zip
+SHA-256 6fb091394714cddda5751d4e1c2781ab094e7cf15de07917fb40e581f19efc75
+digits.png joins the first 16 × 16 binary examples of digits 0 through 5 in label order. An ink pixel is mapped to 255. The masks use those pixels as a teaching reference. Artificial deletions produce the alternatives.
+
+28. Statlog (Landsat Satellite)
+A. Srinivasan
+https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite
+https://doi.org/10.24432/C55887
+sat.csv
+https://archive.ics.uci.edu/static/public/146/data.csv
+SHA-256 a121454cbcc631ace2b0581b10336c2d553aa7689632e653934374a759bef443
+landsat.csv keeps the first row of each observed class in source order. Each patch has 9 pixels with 4 bands each. Attributes 17–20 describe the central pixel. The class applies to that pixel.
+
+29. Seeds
+M. Charytanowicz, J. Niewczas, P. Kulczycki, P. Kowalski and S. Lukasik
+https://archive.ics.uci.edu/dataset/236/seeds
+https://doi.org/10.24432/C5H30K
+seeds.zip
+https://archive.ics.uci.edu/static/public/236/seeds.zip
+SHA-256 5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323
+seeds.csv keeps only the last column of the 210 records. Missing batches, the restoration steps and the tolerance are simulated.
+
+30. Airfoil Self-Noise
+T. Brooks, D. Pope and M. Marcolini
+https://archive.ics.uci.edu/dataset/291/airfoil+self+noise
+https://doi.org/10.24432/C5VW2C
+foil.csv
+https://archive.ics.uci.edu/static/public/291/data.csv
+SHA-256 0beffa51c5b1493960d046c7d512a67d06a7884df6db599408087ee2fc2fc18a
+foil.csv retains frequency and scaled sound pressure (dB) from the first three rows. The values illustrate the numerical encoder before encryption. The exercise performs no encryption.
+
+31. Bike Sharing
+H. Fanaee-T
+https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
+https://doi.org/10.24432/C5W894
+bike.csv
+https://archive.ics.uci.edu/static/public/275/data.csv
+SHA-256 e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f
+bike.csv selects hr, casual, registered and cnt for the first four hours on 1 January 2011. The teaching grid is constructed directly from the CSV. No OCR was used.
+
+32. Auto MPG
+R. Quinlan
+https://archive.ics.uci.edu/dataset/9/auto+mpg
+https://doi.org/10.24432/C5859H
+mpg.csv
+https://archive.ics.uci.edu/static/public/9/data.csv
+SHA-256 240f4657d747fe105f3c992251daba65f926ef54c4dec3cde34e398e8cf5da9c
+mpg.csv retains car_name, cylinders and mpg for the first three records. The displayed excerpts are our own formatting of those columns, with commas in names replaced by spaces. No language model runs.
+
+Reproduction
+------------
+The lab commands use the bundled samples. To recreate them from scratch, save
+each original under the filename immediately above its download link in a
+separate folder. Run the following commands from imaging/
+
+uv run --locked --only-group demo python -m benchmarks.practical_audit_sources PATH_TO_ORIGINALS
+uv run --locked --only-group demo python -m benchmarks.practicals rebuild
+
+The first command verifies all eight SHA-256 digests before writing any file.
+The second recomputes the interactive reports from the small local samples.

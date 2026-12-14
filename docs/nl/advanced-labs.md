@@ -2,7 +2,7 @@
 
 [English](../advanced-labs.md) · [Français](../fr/advanced-labs.md) · **Nederlands** · [Deutsch](../de/advanced-labs.md)
 
-[Practica 1–8](drift-lab.md) · [Practica 9–16](more-labs.md)
+[Practica 1–8](drift-lab.md) · [Practica 9–16](more-labs.md) · [Practica 25–32](audit-labs.md) · Kan een hoger gemiddelde een verdwenen cijfer verbergen?
 
 Kies een practicum, voorspel de uitkomst aan de hand van de tabel en open de uitwerking. Zet JavaScript aan om instellingen te wijzigen en uw werkboek te downloaden. Offline kunt u `docs/drift-lab.html` openen.
 

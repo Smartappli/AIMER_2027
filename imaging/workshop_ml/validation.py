@@ -13,11 +13,7 @@ import torch
 from safetensors import SafetensorError, safe_open
 from safetensors.torch import load_file
 
-from .quality_data import file_hash
-
-
-class ReviewFailure(ValueError):
-    """Fixed reason codes are safe to publish in the study audit."""
+from .quality_data import ReviewFailure, check_class_shift, file_hash
 
 
 def alias(value):
@@ -65,24 +61,6 @@ def check_inventory(meta, approved, threshold):
         reviewed=approved.get("reviewed_drift") == approved["fingerprint"],
     )
     return samples, shift
-
-
-def check_class_shift(counts, previous, threshold, *, reviewed=False):
-    if (
-        not previous
-        or not counts
-        or len(counts) != len(previous)
-        or not all(type(n) is int and n >= 0 for n in counts + previous)
-        or not sum(counts)
-        or not sum(previous)
-    ):
-        raise ReviewFailure("invalid_inventory")
-    shift = max(
-        abs(a / sum(counts) - b / sum(previous)) for a, b in zip(counts, previous, strict=True)
-    )
-    if shift > threshold and not reviewed:
-        raise ReviewFailure("class_drift")
-    return shift
 
 
 def relative_update(candidate, baseline):

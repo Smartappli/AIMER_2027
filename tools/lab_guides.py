@@ -20,7 +20,9 @@ GUIDES = {
     "drift-lab.md": "labs-1-8.html",
     "more-labs.md": "labs-9-16.html",
     "advanced-labs.md": "labs-17-24.html",
+    "audit-labs.md": "labs-25-32.html",
 }
+INTERACTIVE = {"advanced-labs.md": "advanced", "audit-labs.md": "audit"}
 SOLUTION = re.compile(r"<details>\s*<summary>([^<]+)</summary>(.*?)</details>", re.DOTALL)
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 
@@ -139,7 +141,7 @@ def render_guide(language, source, start):
             if len(matches) != 1:
                 raise ValueError(f"{language}/{source} needs one link for lab {number}")
             slug = matches[0]
-            if source == "advanced-labs.md":
+            if source in INTERACTIVE:
                 # Share the plain-language task, hint and answer with the interactive page.
                 _, goal, hint, _ = task.strip().split("\n\n", 3)
                 if not hint.startswith("> "):
@@ -218,13 +220,13 @@ def render_guide(language, source, start):
 def pages():
     menu = DOCS / "drift-lab.html"
     html = menu.read_text(encoding="utf-8")
-    translations = {}
+    translations = {source: {} for source in INTERACTIVE}
     for language in LABELS:
         links = []
-        translations[language] = {}
         for index, (source, target) in enumerate(GUIDES.items()):
             page, shortcuts, messages = render_guide(language, source, 8 * index + 1)
-            translations[language].update(messages)
+            if source in INTERACTIVE:
+                translations[source][language] = messages
             yield DOCS / folder(language) / target, page
             links.extend(shortcuts)
         opening = f'<div data-labs="{language}">'
@@ -235,14 +237,15 @@ def pages():
         items = "".join(f"\n                {link}" for link in links)
         html = before + marker + items + "\n            " + end + after
     yield menu, html
-    content = json.dumps(translations, ensure_ascii=False, indent=4)
-    yield (
-        DOCS / "practical-advanced-text.js",
-        (
-            "// Generated from advanced-labs.md by tools/lab_guides.py\n"
-            f"window.ADVANCED_TEXT = {content};\n"
-        ),
-    )
+    for source, key in INTERACTIVE.items():
+        content = json.dumps(translations[source], ensure_ascii=False, indent=4)
+        yield (
+            DOCS / f"practical-{key}-text.js",
+            (
+                f"// Generated from {source} by tools/lab_guides.py\n"
+                f"window.{key.upper()}_TEXT = {content};\n"
+            ),
+        )
 
 
 def main():

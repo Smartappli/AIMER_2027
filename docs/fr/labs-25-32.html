@@ -1,0 +1,470 @@
+<!doctype html>
+<!-- Generated from audit-labs.md by tools/lab_guides.py -->
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>TP 25 à 32 · Vérifier un résultat avant de s’y fier · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Aller au guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Langues">
+        <a lang="fr" hreflang="fr" href="../fr/labs-25-32.html" aria-current="page">Français</a>
+        <a lang="en" hreflang="en" href="../labs-25-32.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-25-32.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-25-32.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+<h1>TP 25 à 32 · Vérifier un résultat avant de s’y fier</h1>
+<p class="guide-note">Vous pouvez lire les consignes et déplier les corrigés sans JavaScript. Les réglages interactifs et le carnet nécessitent JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Sommaire">
+<ol start="25">
+<li><a href="#lab-25">Trois pièces, quatre détections</a></li>
+<li><a href="#lab-26">Retrouver l’aigle après un recadrage</a></li>
+<li><a href="#lab-27">Un meilleur Dice peut-il faire disparaître un chiffre ?</a></li>
+<li><a href="#lab-28">Que décrit l’étiquette d’une fenêtre Landsat ?</a></li>
+<li><a href="#lab-29">Réparer une livraison de graines incomplète</a></li>
+<li><a href="#lab-30">Garder la précision avant le chiffrement</a></li>
+<li><a href="#lab-31">Le bon chiffre dans la mauvaise colonne</a></li>
+<li><a href="#lab-32">Justifier un chiffre dans une synthèse</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">TP 1 à 8</a> · <a href="labs-9-16.html">TP 9 à 16</a> · <a href="labs-17-24.html">TP 17 à 24</a></p>
+<p>Choisissez un TP. Faites une prédiction à partir du tableau, puis dépliez le corrigé. Pour manipuler les réglages et télécharger votre carnet, ouvrez le TP interactif avec JavaScript activé. Hors ligne, ouvrez <code>docs/drift-lab.html</code>.</p>
+<p>Les tableaux utilisent de petits échantillons publics. Nous avons créé les cadres, les erreurs simulées et les affirmations à vérifier pour ces TP. Chaque commande se lance depuis <code>imaging/</code> et utilise les données fournies. Au premier lancement, <code>uv</code> peut télécharger des dépendances.</p>
+<section class="lab" id="lab-25">
+<h2>25. Trois pièces, quatre détections</h2>
+<p><a href="../drift-lab.html#fr/stitch">Ouvrir le TP interactif</a></p>
+<p>Le détecteur simulé voit deux fois la pièce du milieu de cette photo de Pompéi. Choisissez le seuil d’IoU le plus élevé parmi ceux proposés qui permette de ne compter chaque pièce qu’une fois.</p>
+<blockquote>
+<p>Les deux cadres centraux ont la même hauteur. Leur intersection mesure 38 pixels de large et leur union 56. À partir du seuil choisi, l’atelier conserve la détection la plus sûre.</p>
+</blockquote>
+<p><img src="../practical-data/audit/coins.png" alt="Trois pièces de Pompéi" /></p>
+<table>
+<thead>
+<tr>
+<th>Seuil d’IoU</th>
+<th>Cadres conservés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,8</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals stitch
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez 0,6. Le rapport 38/56 vaut environ 0,679. Les deux cadres centraux issus de tuiles différentes fusionnent à 0,4 et à 0,6. À 0,8, les quatre cadres restent en place.</p>
+<p>Les tuiles commencent aux colonnes 0 et 52. La détection de score 0,95 l’emporte sur celle de score 0,80. L’atelier compare ici des détections de même classe provenant de tuiles différentes. Il préserve deux objets voisins vus sur la même tuile.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-26">
+<h2>26. Retrouver l’aigle après un recadrage</h2>
+<p><a href="../drift-lab.html#fr/crop">Ouvrir le TP interactif</a></p>
+<p>Le cadre de l’aigle va de (110, 81) à (197, 302). La découpe de 160 × 250 pixels commence en (80, 60). Quelles valeurs faut-il soustraire pour garder le cadre au même endroit sur l’oiseau ?</p>
+<blockquote>
+<p>Le coin supérieur gauche de la découpe devient (0, 0). Appliquez la même translation aux deux coins du cadre.</p>
+</blockquote>
+<p><img src="../practical-data/audit/eagle.png" alt="Aigle sur un perchoir" /></p>
+<table>
+<thead>
+<tr>
+<th>À soustraire de x (px)</th>
+<th>À soustraire de y (px)</th>
+<th>Cadre local</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>(110, 81) → (197, 302)</td>
+</tr>
+<tr>
+<td>0</td>
+<td>60</td>
+<td>(110, 21) → (197, 242)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0</td>
+<td>(50, 81) → (137, 302)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>60</td>
+<td>(50, 21) → (137, 242)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>0</td>
+<td>(30, 81) → (117, 302)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>60</td>
+<td>(30, 21) → (117, 242)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals crop
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Soustrayez 80 en x et 60 en y. Le cadre va maintenant de (30, 21) à (117, 242). En soustrayant 60 sur les deux axes, le cadre tient aussi dans l’image, mais il se trouve 20 pixels trop à droite.</p>
+<p>Le contrôle de l’atelier vérifie les limites et l’ordre des coordonnées. Le TP vérifie aussi la position par rapport au cadre d’origine. L’erreur affichée additionne les écarts absolus sur les deux axes.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-27">
+<h2>27. Un meilleur Dice peut-il faire disparaître un chiffre ?</h2>
+<p><a href="../drift-lab.html#fr/paired">Ouvrir le TP interactif</a></p>
+<p>Sur les six chiffres de Semeion, le Dice moyen initial vaut 0,7809. Choisissez la variante qui améliore cette moyenne tout en conservant au moins un pixel commun avec chacun des six chiffres d’origine.</p>
+<blockquote>
+<p>Comparez les lignes chiffre par chiffre. Une prédiction vide pour un seul chiffre peut passer inaperçue dans la moyenne.</p>
+</blockquote>
+<p><img src="../practical-data/audit/digits.png" alt="Chiffres d’origine" /></p>
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Dice moyen</th>
+<th>Chiffres sans recouvrement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0,8333</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0,8064</td>
+<td>0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0,6552</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals paired
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez B. Le Dice moyen monte à 0,8064 et chaque chiffre reste détecté. A atteint 0,8333, mais efface le zéro. C conserve les six chiffres avec une moyenne inférieure à la valeur initiale.</p>
+<p>L’encre d’origine sert de masque. On efface une colonne sur trois à partir de la première pour la référence initiale et à partir de la deuxième pour B. C efface une colonne sur deux. Chaque chiffre compte une fois dans la comparaison appariée. Les suppressions sont simulées.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-28">
+<h2>28. Que décrit l’étiquette d’une fenêtre Landsat ?</h2>
+<p><a href="../drift-lab.html#fr/target">Ouvrir le TP interactif</a></p>
+<p>Chaque fenêtre de 3 × 3 pixels possède quatre bandes et une seule étiquette pour son pixel central. Choisissez la tâche compatible avec ces annotations et la bande où le centre de la première fenêtre a la valeur la plus élevée.</p>
+<blockquote>
+<p>Un code de terrain au centre ne renseigne ni le contour ni le nombre d’objets dans la fenêtre. Comparez les valeurs centrales des quatre bandes.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Bande</th>
+<th>Pixel central</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>92</td>
+</tr>
+<tr>
+<td>2</td>
+<td>112</td>
+</tr>
+<tr>
+<td>3</td>
+<td>118</td>
+</tr>
+<tr>
+<td>4</td>
+<td>85</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals target
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez la classification et la bande 3. La valeur centrale est 118, contre 92, 112 et 85 pour les autres bandes. Les six fenêtres ont chacune une classe cible.</p>
+<p>Les attributs 17 à 20 de chaque ligne décrivent le centre. La vérification du profil porte sur le type d’annotation disponible. Elle ne permet pas de déduire la classe des huit pixels voisins ni de garantir qu’un modèle accepte quatre bandes.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-29">
+<h2>29. Réparer une livraison de graines incomplète</h2>
+<p><a href="../drift-lab.html#fr/balance">Ouvrir le TP interactif</a></p>
+<p>Le jeu Seeds contient 70 graines de chacune des trois classes. Il en reste 70, 50 et 30 après un retrait simulé. Rétablissez le moins de lignes possible de la troisième classe pour ramener le plus grand écart à 8 points de pourcentage ou moins.</p>
+<blockquote>
+<p>Après chaque ajout, recalculez la proportion de chaque classe avec le nouveau total. Comparez-la à un tiers.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Lignes rétablies</th>
+<th>Effectifs par classe</th>
+<th>Écart maximal (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>70 / 50 / 30</td>
+<td>13,3333</td>
+</tr>
+<tr>
+<td>10</td>
+<td>70 / 50 / 40</td>
+<td>10,4167</td>
+</tr>
+<tr>
+<td>20</td>
+<td>70 / 50 / 50</td>
+<td>7,8431</td>
+</tr>
+<tr>
+<td>30</td>
+<td>70 / 50 / 60</td>
+<td>5,5556</td>
+</tr>
+<tr>
+<td>40</td>
+<td>70 / 50 / 70</td>
+<td>7,0175</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals balance
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Rétablissez 20 lignes. Avec 70, 50 et 50 graines, la première classe représente 70/170 du lot. Son écart à un tiers vaut environ 7,84 points. Avec 10 lignes rétablies, l’écart atteint encore 10,42 points.</p>
+<p>Essayez ensuite 30 puis 40 lignes. L’écart remonte car la deuxième classe reste sous-représentée. Le seuil de 8 points est un choix pédagogique. Une dérive de proportions ne permet pas à elle seule de conclure à un empoisonnement.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-30">
+<h2>30. Garder la précision avant le chiffrement</h2>
+<p><a href="../drift-lab.html#fr/fixed">Ouvrir le TP interactif</a></p>
+<p>Divisez les trois niveaux sonores Airfoil de 126,201, 125,201 et 125,951 dB par le même nombre. Trouvez le diviseur qui respecte la plage de −32 à 32 et maintient l’erreur maximale après reconstruction sous 1 µdB.</p>
+<blockquote>
+<p>L’encodeur multiplie par 2²⁰ puis arrondit à l’entier le plus proche. Après décodage, il faut rétablir les unités initiales pour mesurer l’erreur.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Diviseur</th>
+<th>Maximum après division</th>
+<th>Erreur maximale (µdB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>126,201</td>
+<td>Hors plage</td>
+</tr>
+<tr>
+<td>2</td>
+<td>63,1005</td>
+<td>Hors plage</td>
+</tr>
+<tr>
+<td>4</td>
+<td>31,55025</td>
+<td>0,2136</td>
+</tr>
+<tr>
+<td>8</td>
+<td>15,77512</td>
+<td>3,6011</td>
+</tr>
+<tr>
+<td>16</td>
+<td>7,88756</td>
+<td>4,0283</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals fixed
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Divisez par 4. Le maximum passe à 31,55025 et l’erreur maximale vaut environ 0,2136 µdB. Le diviseur 2 laisse les valeurs hors plage. Avec 8, l’erreur remonte à 3,6011 µdB.</p>
+<p>Le TP utilise la conversion en virgule fixe qui précède l’agrégation chiffrée. Les niveaux sonores servent d’exemples numériques. Aucun chiffrement ni calcul de moyenne acoustique n’est effectué.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-31">
+<h2>31. Le bon chiffre dans la mauvaise colonne</h2>
+<p><a href="../drift-lab.html#fr/cell">Ouvrir le TP interactif</a></p>
+<p>Le 1er janvier 2011 à minuit, Bike Sharing indique 13 locations par des abonnés. Retrouvez la cellule qui justifie cette affirmation. Numérotez les lignes et les colonnes à partir de 1 en incluant les en-têtes.</p>
+<blockquote>
+<p>Le nombre 13 apparaît deux fois. Lisez aussi l’heure à gauche et le type de location en haut de la colonne.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Heure</th>
+<th>Occasionnels</th>
+<th>Abonnés</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>13</td>
+<td>16</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>32</td>
+<td>40</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>27</td>
+<td>32</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>10</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals cell
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez la ligne 2 et la colonne 3. À la ligne 5, colonne 4, le même nombre correspond au total des locations à 3 h. Le contrôle rejette cette seconde cellule.</p>
+<p>Le TP transforme quatre lignes du fichier CSV en grille, puis applique la vérification des cellules de l’atelier. Elle porte sur la valeur, les en-têtes et les cellules fusionnées. Ce test ne mesure pas la qualité d’une reconnaissance optique de caractères.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="lab" id="lab-32">
+<h2>32. Justifier un chiffre dans une synthèse</h2>
+<p><a href="../drift-lab.html#fr/citation">Ouvrir le TP interactif</a></p>
+<p>Dans les fiches Auto MPG, retrouvez la consommation exprimée en miles par gallon de la Chevrolet Chevelle Malibu. Choisissez une valeur et un extrait qui identifie uniquement sa fiche et contient le nombre annoncé.</p>
+<blockquote>
+<p>Les fiches Chevrolet et Plymouth ont plusieurs mots et chiffres en commun. Vérifiez ce que la citation prouve lorsqu’elle est lue seule.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Fiches sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>chevrolet chevelle malibu · 8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>2</td>
+<td>buick skylark 320 · 8 cyl · 15 mpg</td>
+</tr>
+<tr>
+<td>3</td>
+<td>plymouth satellite · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Extrait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>B</td>
+<td>chevrolet chevelle malibu</td>
+</tr>
+<tr>
+<td>C</td>
+<td>malibu · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals citation
+</code></pre>
+<details>
+<summary>Voir le corrigé</summary>
+<p>Choisissez C et 18 mpg. L’extrait A apparaît aussi dans la fiche Plymouth. B nomme le bon véhicule, mais ne contient pas la valeur. C relie le modèle au nombre 18.</p>
+<p>Les extraits reprennent les champs du fichier sous une forme abrégée. L’atelier vérifie que le passage cité est unique et que les nombres annoncés y figurent. Le sens complet de la phrase reste à vérifier par un lecteur. Aucun modèle génératif n’est sollicité.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Sommaire</a>
+</section>
+<section class="notes">
+<h2>Données et licences</h2>
+<p><a href="../practical-data/audit/SOURCES.txt">Auteurs, transformations et empreintes</a></p>
+<ul>
+<li>25 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coins">Coins</a></li>
+<li>26 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.eagle">Eagle</a></li>
+<li>27 · <a href="https://archive.ics.uci.edu/dataset/178/semeion+handwritten+digit">Semeion Handwritten Digit</a></li>
+<li>28 · <a href="https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite">Statlog (Landsat Satellite)</a></li>
+<li>29 · <a href="https://archive.ics.uci.edu/dataset/236/seeds">Seeds</a></li>
+<li>30 · <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">Airfoil Self-Noise</a></li>
+<li>31 · <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Bike Sharing</a></li>
+<li>32 · <a href="https://archive.ics.uci.edu/dataset/9/auto+mpg">Auto MPG</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#fr/swap">← Tous les TP</a>
+    <a href="labs-1-8.html">Travaux pratiques d’imagerie 1 à 8</a>
+    <a href="labs-9-16.html">Travaux pratiques d’imagerie 9 à 16</a>
+    <a href="labs-17-24.html">TP 17 à 24 · De la lecture d’images à la recherche par similarité</a>
+</footer>
+</body>
+</html>

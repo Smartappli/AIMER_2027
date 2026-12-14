@@ -14,6 +14,7 @@ from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 
 from .averaging import DATA_FIELDS
+from .fixed_point import SCALE, encode
 from .quality_audit import flush, record
 from .quality_data import file_hash, metadata
 from .review_evidence import (
@@ -27,7 +28,6 @@ from .secure_protocol import Exchange, crypto, digest, enroll, protocol_profile,
 from .training import network, save_model_state
 from .validation import evaluate
 
-SCALE = 1 << 20
 PROFILE = "unet-resnet18"
 
 
@@ -40,10 +40,7 @@ def distinct_roots(*paths):
 
 
 def fixed(tensor):
-    values = tensor.double().numpy()
-    if not np.isfinite(values).all() or np.any(np.abs(values) > 32):
-        raise ValueError("Parameter out of fixed-point range")
-    return np.rint(values * SCALE).astype("<i8")
+    return encode(tensor.double().numpy())
 
 
 def layout(model):

@@ -1733,5 +1733,424 @@ window.EXAMPLES = {
         }
       ]
     }
+  },
+  "stitch": {
+    "boxes": [
+      [
+        12,
+        22,
+        53,
+        62
+      ],
+      [
+        64,
+        15,
+        111,
+        62
+      ],
+      [
+        73,
+        15,
+        120,
+        62
+      ],
+      [
+        124,
+        15,
+        172,
+        62
+      ]
+    ],
+    "iou": 0.67857,
+    "runs": {
+      "0.4": {
+        "kept": [
+          0,
+          1,
+          3
+        ]
+      },
+      "0.6": {
+        "kept": [
+          0,
+          1,
+          3
+        ]
+      },
+      "0.8": {
+        "kept": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "crop": {
+    "original": [
+      110,
+      81,
+      197,
+      302
+    ],
+    "crop": [
+      80,
+      60,
+      160,
+      250
+    ],
+    "runs": {
+      "0/0": {
+        "box": [
+          110,
+          81,
+          197,
+          302
+        ],
+        "valid": false,
+        "error": 140
+      },
+      "0/60": {
+        "box": [
+          110,
+          21,
+          197,
+          242
+        ],
+        "valid": false,
+        "error": 80
+      },
+      "60/0": {
+        "box": [
+          50,
+          81,
+          137,
+          302
+        ],
+        "valid": false,
+        "error": 80
+      },
+      "60/60": {
+        "box": [
+          50,
+          21,
+          137,
+          242
+        ],
+        "valid": true,
+        "error": 20
+      },
+      "80/0": {
+        "box": [
+          30,
+          81,
+          117,
+          302
+        ],
+        "valid": false,
+        "error": 60
+      },
+      "80/60": {
+        "box": [
+          30,
+          21,
+          117,
+          242
+        ],
+        "valid": true,
+        "error": 0
+      }
+    }
+  },
+  "paired": {
+    "runs": {
+      "A": {
+        "baseline": 0.7809,
+        "candidate": 0.8333,
+        "lost": 1
+      },
+      "B": {
+        "baseline": 0.7809,
+        "candidate": 0.8064,
+        "lost": 0
+      },
+      "C": {
+        "baseline": 0.7809,
+        "candidate": 0.6552,
+        "lost": 0
+      }
+    }
+  },
+  "target": {
+    "bands": [
+      [
+        92,
+        84,
+        84,
+        101,
+        92,
+        84,
+        102,
+        88,
+        84
+      ],
+      [
+        115,
+        102,
+        102,
+        126,
+        112,
+        103,
+        126,
+        121,
+        107
+      ],
+      [
+        120,
+        106,
+        102,
+        133,
+        118,
+        104,
+        134,
+        128,
+        113
+      ],
+      [
+        94,
+        79,
+        83,
+        103,
+        85,
+        81,
+        104,
+        100,
+        87
+      ]
+    ],
+    "classes": [
+      3,
+      4,
+      5,
+      7,
+      2,
+      1
+    ],
+    "runs": {
+      "count": {
+        "ready": false,
+        "annotated": 0
+      },
+      "classification": {
+        "ready": true,
+        "annotated": 6
+      },
+      "segmentation": {
+        "ready": false,
+        "annotated": 0
+      }
+    }
+  },
+  "balance": {
+    "original": [
+      70,
+      70,
+      70
+    ],
+    "limit": 8.0,
+    "runs": {
+      "0": {
+        "counts": [
+          70,
+          50,
+          30
+        ],
+        "points": 13.3333,
+        "accepted": false
+      },
+      "10": {
+        "counts": [
+          70,
+          50,
+          40
+        ],
+        "points": 10.4167,
+        "accepted": false
+      },
+      "20": {
+        "counts": [
+          70,
+          50,
+          50
+        ],
+        "points": 7.8431,
+        "accepted": true
+      },
+      "30": {
+        "counts": [
+          70,
+          50,
+          60
+        ],
+        "points": 5.5556,
+        "accepted": true
+      },
+      "40": {
+        "counts": [
+          70,
+          50,
+          70
+        ],
+        "points": 7.0175,
+        "accepted": true
+      }
+    }
+  },
+  "fixed": {
+    "scale": 1048576,
+    "values": [
+      126.201,
+      125.201,
+      125.951
+    ],
+    "runs": {
+      "1": {
+        "maximum": 126.201,
+        "micro_error": null
+      },
+      "2": {
+        "maximum": 63.1005,
+        "micro_error": null
+      },
+      "4": {
+        "maximum": 31.55025,
+        "micro_error": 0.2136
+      },
+      "8": {
+        "maximum": 15.775125,
+        "micro_error": 3.6011
+      },
+      "16": {
+        "maximum": 7.887562,
+        "micro_error": 4.0283
+      }
+    }
+  },
+  "cell": {
+    "rows": [
+      [
+        "hr",
+        "casual",
+        "registered",
+        "cnt"
+      ],
+      [
+        "0",
+        "3",
+        "13",
+        "16"
+      ],
+      [
+        "1",
+        "8",
+        "32",
+        "40"
+      ],
+      [
+        "2",
+        "5",
+        "27",
+        "32"
+      ],
+      [
+        "3",
+        "3",
+        "10",
+        "13"
+      ]
+    ],
+    "runs": {
+      "2/2": {
+        "value": "3",
+        "confirmed": false
+      },
+      "2/3": {
+        "value": "13",
+        "confirmed": true
+      },
+      "2/4": {
+        "value": "16",
+        "confirmed": false
+      },
+      "3/2": {
+        "value": "8",
+        "confirmed": false
+      },
+      "3/3": {
+        "value": "32",
+        "confirmed": false
+      },
+      "3/4": {
+        "value": "40",
+        "confirmed": false
+      },
+      "4/2": {
+        "value": "5",
+        "confirmed": false
+      },
+      "4/3": {
+        "value": "27",
+        "confirmed": false
+      },
+      "4/4": {
+        "value": "32",
+        "confirmed": false
+      },
+      "5/2": {
+        "value": "3",
+        "confirmed": false
+      },
+      "5/3": {
+        "value": "10",
+        "confirmed": false
+      },
+      "5/4": {
+        "value": "13",
+        "confirmed": false
+      }
+    }
+  },
+  "citation": {
+    "passages": [
+      "chevrolet chevelle malibu \u00b7 8 cyl \u00b7 18 mpg",
+      "buick skylark 320 \u00b7 8 cyl \u00b7 15 mpg",
+      "plymouth satellite \u00b7 8 cyl \u00b7 18 mpg"
+    ],
+    "quotes": {
+      "A": "8 cyl \u00b7 18 mpg",
+      "B": "chevrolet chevelle malibu",
+      "C": "malibu \u00b7 8 cyl \u00b7 18 mpg"
+    },
+    "runs": {
+      "A/15": {
+        "status": "ambiguous"
+      },
+      "A/18": {
+        "status": "ambiguous"
+      },
+      "B/15": {
+        "status": "unsupported"
+      },
+      "B/18": {
+        "status": "unsupported"
+      },
+      "C/15": {
+        "status": "unsupported"
+      },
+      "C/18": {
+        "status": "supported"
+      }
+    }
   }
 };

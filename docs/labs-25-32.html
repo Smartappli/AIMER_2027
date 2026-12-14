@@ -1,0 +1,470 @@
+<!doctype html>
+<!-- Generated from audit-labs.md by tools/lab_guides.py -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Labs 25–32 · Check the result before you trust it · AIMER2027</title>
+    <link rel="stylesheet" href="visite.css">
+    <link rel="stylesheet" href="lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to guide</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Languages">
+        <a lang="fr" hreflang="fr" href="fr/labs-25-32.html">Français</a>
+        <a lang="en" hreflang="en" href="labs-25-32.html" aria-current="page">English</a>
+        <a lang="nl" hreflang="nl" href="nl/labs-25-32.html">Nederlands</a>
+        <a lang="de" hreflang="de" href="de/labs-25-32.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+<h1>Labs 25–32 · Check the result before you trust it</h1>
+<p class="guide-note">You can read the instructions and open the solutions without JavaScript. The interactive controls and notebook require JavaScript.</p>
+<nav class="lab-contents" id="contents" aria-label="Contents">
+<ol start="25">
+<li><a href="#lab-25">Three coins, four detections</a></li>
+<li><a href="#lab-26">Keep the eagle in its box after cropping</a></li>
+<li><a href="#lab-27">Can a better Dice score hide a missing digit?</a></li>
+<li><a href="#lab-28">What does a Landsat patch label describe?</a></li>
+<li><a href="#lab-29">Repair an incomplete seed delivery</a></li>
+<li><a href="#lab-30">Preserve precision before encryption</a></li>
+<li><a href="#lab-31">The right number in the wrong column</a></li>
+<li><a href="#lab-32">Back up a number in a summary</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Labs 1–8</a> · <a href="labs-9-16.html">Labs 9–16</a> · <a href="labs-17-24.html">Labs 17–24</a></p>
+<p>Pick any lab. Use the table to make a prediction, then unfold the solution. To try the controls and save a notebook, open the interactive lab with JavaScript enabled. You can also open <code>docs/drift-lab.html</code> offline.</p>
+<p>The tables use small public samples. We created the boxes, simulated errors and example claims for these labs. Each command runs from <code>imaging/</code> and reads the bundled data. On first use, <code>uv</code> may download dependencies.</p>
+<section class="lab" id="lab-25">
+<h2>25. Three coins, four detections</h2>
+<p><a href="drift-lab.html#en/stitch">Open the interactive lab</a></p>
+<p>A simulated detector sees the middle coin twice in this photograph of coins from Pompeii. Find the highest available IoU threshold that still counts each coin once.</p>
+<blockquote>
+<p>The two middle boxes have equal heights. Their intersection is 38 pixels wide and their union spans 56 pixels. At or above the threshold, the workshop keeps the higher scoring detection.</p>
+</blockquote>
+<p><img src="practical-data/audit/coins.png" alt="Three coins from Pompeii" /></p>
+<table>
+<thead>
+<tr>
+<th>IoU threshold</th>
+<th>Boxes kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals stitch
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose 0.6. The ratio 38/56 is about 0.679. The two middle boxes from separate tiles merge at both 0.4 and 0.6. At 0.8 all four boxes survive.</p>
+<p>The tiles start at columns 0 and 52. The detection scoring 0.95 wins over the one scoring 0.80. The workshop compares detections of the same class from different tiles. Two neighbours seen on a single tile stay separate.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-26">
+<h2>26. Keep the eagle in its box after cropping</h2>
+<p><a href="drift-lab.html#en/crop">Open the interactive lab</a></p>
+<p>The eagle’s box runs from (110, 81) to (197, 302). A 160 × 250 pixel crop begins at (80, 60). What should you subtract to keep the box in the same position on the bird?</p>
+<blockquote>
+<p>The upper left corner of the crop becomes (0, 0). Apply the same translation to both corners of the box.</p>
+</blockquote>
+<p><img src="practical-data/audit/eagle.png" alt="Eagle on a perch" /></p>
+<table>
+<thead>
+<tr>
+<th>Subtract from x (px)</th>
+<th>Subtract from y (px)</th>
+<th>Local box</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>(110, 81) → (197, 302)</td>
+</tr>
+<tr>
+<td>0</td>
+<td>60</td>
+<td>(110, 21) → (197, 242)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0</td>
+<td>(50, 81) → (137, 302)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>60</td>
+<td>(50, 21) → (137, 242)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>0</td>
+<td>(30, 81) → (117, 302)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>60</td>
+<td>(30, 21) → (117, 242)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals crop
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Subtract 80 from x and 60 from y. The box now runs from (30, 21) to (117, 242). Subtracting 60 on both axes also keeps it inside the crop, but places it 20 pixels too far to the right.</p>
+<p>The workshop checks the bounds and order of the coordinates. This lab also checks the position against the original box. The displayed error adds the absolute offsets along both axes.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-27">
+<h2>27. Can a better Dice score hide a missing digit?</h2>
+<p><a href="drift-lab.html#en/paired">Open the interactive lab</a></p>
+<p>The six Semeion digits have a baseline mean Dice of 0.7809. Choose the variant that improves the mean while retaining at least one pixel of overlap with every original digit.</p>
+<blockquote>
+<p>Compare the strips one digit at a time. An empty prediction for one digit can be easy to miss in a mean.</p>
+</blockquote>
+<p><img src="practical-data/audit/digits.png" alt="Original digits" /></p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Mean Dice</th>
+<th>Digits losing all overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0.8333</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0.8064</td>
+<td>0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0.6552</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals paired
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose B. Mean Dice rises to 0.8064 and all six digits retain some overlap. A scores 0.8333 but erases the zero. C keeps all six digits with a mean below baseline.</p>
+<p>The original ink defines the reference masks. We erase every third column starting with the first for the baseline and the second for B. C erases every other column. Each digit counts once in the paired comparison. All deletions are simulated.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-28">
+<h2>28. What does a Landsat patch label describe?</h2>
+<p><a href="drift-lab.html#en/target">Open the interactive lab</a></p>
+<p>Each 3 × 3 patch has four spectral bands and just one label for its centre pixel. Select the task these annotations support and the band with the largest centre value in the first patch.</p>
+<blockquote>
+<p>A land cover code at the centre tells you neither the outline nor the number of objects in a patch. Compare the four centre values.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Centre pixel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>92</td>
+</tr>
+<tr>
+<td>2</td>
+<td>112</td>
+</tr>
+<tr>
+<td>3</td>
+<td>118</td>
+</tr>
+<tr>
+<td>4</td>
+<td>85</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals target
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose classification and band 3. Its centre value is 118, compared with 92, 112 and 85 in the other bands. Each of the six patches has a target class.</p>
+<p>Attributes 17 to 20 in each row describe the centre. The profile check identifies the available type of annotation. It cannot infer the classes of the eight surrounding pixels or guarantee that a model accepts four bands.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-29">
+<h2>29. Repair an incomplete seed delivery</h2>
+<p><a href="drift-lab.html#en/balance">Open the interactive lab</a></p>
+<p>Seeds contains 70 grains from each of three classes. A simulated omission leaves 70, 50 and 30. Restore as few rows of the third class as possible to bring the largest gap down to 8 percentage points or less.</p>
+<blockquote>
+<p>After each addition, recalculate the share of each class using the new total. Compare each share with one third.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Rows restored</th>
+<th>Class counts</th>
+<th>Largest gap (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>70 / 50 / 30</td>
+<td>13.3333</td>
+</tr>
+<tr>
+<td>10</td>
+<td>70 / 50 / 40</td>
+<td>10.4167</td>
+</tr>
+<tr>
+<td>20</td>
+<td>70 / 50 / 50</td>
+<td>7.8431</td>
+</tr>
+<tr>
+<td>30</td>
+<td>70 / 50 / 60</td>
+<td>5.5556</td>
+</tr>
+<tr>
+<td>40</td>
+<td>70 / 50 / 70</td>
+<td>7.0175</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals balance
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Restore 20 rows. With 70, 50 and 50 grains, the first class accounts for 70/170 of the batch. Its gap from one third is about 7.84 points. Restoring 10 rows still leaves a gap of 10.42 points.</p>
+<p>Now try 30 and then 40. The gap rises again because the second class remains underrepresented. We chose the 8 point threshold for this exercise. A change in class proportions alone cannot establish data poisoning.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-30">
+<h2>30. Preserve precision before encryption</h2>
+<p><a href="drift-lab.html#en/fixed">Open the interactive lab</a></p>
+<p>Divide the three Airfoil levels of 126.201, 125.201 and 125.951 dB by the same number. Find the divisor that keeps values within −32 to 32 and the maximum reconstruction error below 1 µdB.</p>
+<blockquote>
+<p>The encoder multiplies by 2²⁰ and rounds to the nearest integer. After decoding, restore the original units before measuring the error.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Divisor</th>
+<th>Maximum after division</th>
+<th>Maximum error (µdB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>126.201</td>
+<td>Out of range</td>
+</tr>
+<tr>
+<td>2</td>
+<td>63.1005</td>
+<td>Out of range</td>
+</tr>
+<tr>
+<td>4</td>
+<td>31.55025</td>
+<td>0.2136</td>
+</tr>
+<tr>
+<td>8</td>
+<td>15.77512</td>
+<td>3.6011</td>
+</tr>
+<tr>
+<td>16</td>
+<td>7.88756</td>
+<td>4.0283</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals fixed
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Divide by 4. The maximum drops to 31.55025 and the largest error is about 0.2136 µdB. A divisor of 2 leaves the values out of range. With 8 the error rises to 3.6011 µdB.</p>
+<p>This exercise uses the fixed-point conversion that precedes encrypted aggregation. The sound levels serve as numerical examples. The lab performs no encryption or acoustic averaging.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-31">
+<h2>31. The right number in the wrong column</h2>
+<p><a href="drift-lab.html#en/cell">Open the interactive lab</a></p>
+<p>At midnight on 1 January 2011, Bike Sharing records 13 rentals by registered users. Find the cell that supports this statement. Count rows and columns from 1, including the headers.</p>
+<blockquote>
+<p>The number 13 appears twice. Check the hour on the left and the rider category at the top of the column.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Hour</th>
+<th>Casual</th>
+<th>Registered</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>13</td>
+<td>16</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>32</td>
+<td>40</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>27</td>
+<td>32</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>10</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals cell
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose row 2, column 3. In row 5, column 4, the same number is the total number of rentals at 3 a.m. The check rejects that second cell.</p>
+<p>The lab turns four CSV records into a grid and applies the workshop’s table check. It examines the value, headers and cell spans. It does not measure optical character recognition quality.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="lab" id="lab-32">
+<h2>32. Back up a number in a summary</h2>
+<p><a href="drift-lab.html#en/citation">Open the interactive lab</a></p>
+<p>Find the fuel economy of the Chevrolet Chevelle Malibu in the Auto MPG records. Select a value in miles per gallon and an excerpt that identifies that record alone and contains the stated number.</p>
+<blockquote>
+<p>The Chevrolet and Plymouth records share several words and numbers. Read each proposed quote on its own.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Source records</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>chevrolet chevelle malibu · 8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>2</td>
+<td>buick skylark 320 · 8 cyl · 15 mpg</td>
+</tr>
+<tr>
+<td>3</td>
+<td>plymouth satellite · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Excerpt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>B</td>
+<td>chevrolet chevelle malibu</td>
+</tr>
+<tr>
+<td>C</td>
+<td>malibu · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals citation
+</code></pre>
+<details>
+<summary>Worked solution</summary>
+<p>Choose C and 18 mpg. Excerpt A also occurs in the Plymouth record. B names the right car but omits the value. C connects the model to the number 18.</p>
+<p>The excerpts are compact renderings of the data fields. The workshop checks whether the quoted passage is unique and contains the stated numbers. A reader still needs to check the full meaning of the claim. No generative model runs.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Contents</a>
+</section>
+<section class="notes">
+<h2>Data and licences</h2>
+<p><a href="practical-data/audit/SOURCES.txt">Credits, transformations and checksums</a></p>
+<ul>
+<li>25 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coins">Coins</a></li>
+<li>26 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.eagle">Eagle</a></li>
+<li>27 · <a href="https://archive.ics.uci.edu/dataset/178/semeion+handwritten+digit">Semeion Handwritten Digit</a></li>
+<li>28 · <a href="https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite">Statlog (Landsat Satellite)</a></li>
+<li>29 · <a href="https://archive.ics.uci.edu/dataset/236/seeds">Seeds</a></li>
+<li>30 · <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">Airfoil Self-Noise</a></li>
+<li>31 · <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Bike Sharing</a></li>
+<li>32 · <a href="https://archive.ics.uci.edu/dataset/9/auto+mpg">Auto MPG</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="drift-lab.html#en/swap">← All labs</a>
+    <a href="labs-1-8.html">Imaging labs 1–8</a>
+    <a href="labs-9-16.html">Hands-on labs 9–16</a>
+    <a href="labs-17-24.html">Labs 17–24 · From image files to search results</a>
+</footer>
+</body>
+</html>

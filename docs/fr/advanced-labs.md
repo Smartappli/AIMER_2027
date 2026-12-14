@@ -2,7 +2,7 @@
 
 [English](../advanced-labs.md) · **Français** · [Nederlands](../nl/advanced-labs.md) · [Deutsch](../de/advanced-labs.md)
 
-[TP 1 à 8](drift-lab.md) · [TP 9 à 16](more-labs.md)
+[TP 1 à 8](drift-lab.md) · [TP 9 à 16](more-labs.md) · [TP 25 à 32](audit-labs.md) · Un meilleur score moyen peut-il masquer la disparition d’un chiffre ?
 
 Choisissez un TP. Faites une prédiction à partir du tableau, puis dépliez le corrigé. Pour manipuler les réglages et télécharger votre carnet, ouvrez le TP interactif avec JavaScript activé. Hors ligne, ouvrez `docs/drift-lab.html`.
 

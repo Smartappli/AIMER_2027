@@ -2,9 +2,9 @@
 
 [English](../drift-lab.md) · [Français](../fr/drift-lab.md) · [Nederlands](../nl/drift-lab.md) · **Deutsch**
 
-[Öffnen Sie die 24 Praxisaufgaben](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Für die Offline-Nutzung öffnen Sie `docs/drift-lab.html` aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf **Prüfen**. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.
+[Öffnen Sie die 32 Praxisaufgaben](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/swap). Für die Offline-Nutzung öffnen Sie `docs/drift-lab.html` aus Ihrer lokalen Projektkopie. Aktivieren Sie JavaScript, probieren Sie eine Einstellung aus und klicken Sie auf **Prüfen**. Beim Sprachwechsel bleibt Ihre Arbeit erhalten. Laden Sie das Protokoll mit den abgeschlossenen Praxisaufgaben als Markdown-Datei herunter, bevor Sie die Seite neu laden. Beim Neuladen werden Ihre Antworten gelöscht.
 
-Sie können mit jeder Übung beginnen. [Vergleichen Sie drei Schichten einer Mikroskopaufnahme](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/planes) oder lesen Sie die [Anleitung zu den Übungen 9–16](more-labs.md). Alle drei Reihen nutzen ein gemeinsames Protokoll. [Aufgaben 17–24](advanced-labs.md)
+Sie können mit jeder Übung beginnen. [Vergleichen Sie drei Schichten einer Mikroskopaufnahme](https://smartappli.github.io/AIMER_2027/drift-lab.html#de/planes) oder lesen Sie die [Anleitung zu den Übungen 9–16](more-labs.md). Alle vier Reihen nutzen ein gemeinsames Protokoll. [Aufgaben 17–24](advanced-labs.md) · [Aufgaben 25–32](audit-labs.md)
 
 Der Browser nutzt vorab berechnete Ergebnisse. Sie können die folgenden Befehle auch mit `uv` im Verzeichnis `imaging/` ausführen. Beim ersten Start lädt `uv` gegebenenfalls Pakete herunter. `drift_demo` vergleicht synthetische Bilder und Masken. Für die Praxisaufgaben 3, 7 und 8 verwendet `practicals` [öffentliche Beispiele und Annotationen](../practical-data/SOURCES.txt). Die Erkennungen, Verschiebungen und Duplikate sind simuliert. Sie brauchen weder Patientendaten noch ein trainiertes Modell oder ein Krankenhauskonto.
 

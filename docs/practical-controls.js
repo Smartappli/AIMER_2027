@@ -3,6 +3,7 @@
 // Each control has a stable key and an initial value. Display text can change
 // language without changing a selection or the recorded measurements.
 function controlsFor(name, t, fmt) {
+    if (auditNames.includes(name)) return auditControls(name, t.audit, fmt);
     if (advancedNames.includes(name)) return advancedControls(name, t.advanced, fmt);
     if (moreNames.includes(name)) return moreControls(name, t.more);
     const range = (key, caption, value, max, step = 1) => ({key, caption, value, max, step});
@@ -33,6 +34,7 @@ function controlsFor(name, t, fmt) {
 }
 
 function measure(name, v, t, fmt) {
+    if (auditNames.includes(name)) return auditMeasure(name, v, t, fmt);
     if (advancedNames.includes(name)) return advancedMeasure(name, v, t, fmt);
     if (moreNames.includes(name)) return moreMeasure(name, v, t, fmt);
     const yes = value => value ? t.yes : t.no;
@@ -148,6 +150,7 @@ function digit(values, flip, alt) {
 }
 
 function experiment(name, v, t, fmt) {
+    if (auditNames.includes(name)) return auditExperiment(name, v, t.audit, fmt);
     if (advancedNames.includes(name)) return advancedExperiment(name, v, t.advanced, fmt);
     if (moreNames.includes(name)) return moreExperiment(name, v, t, fmt);
     switch (name) {

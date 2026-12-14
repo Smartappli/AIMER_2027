@@ -1,0 +1,470 @@
+<!doctype html>
+<!-- Generated from audit-labs.md by tools/lab_guides.py -->
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Practica 25–32 · Controleer de uitkomst voordat u erop vertrouwt · AIMER2027</title>
+    <link rel="stylesheet" href="../visite.css">
+    <link rel="stylesheet" href="../lab-guide.css">
+</head>
+<body>
+<a class="skip" href="#guide">Naar de handleiding</a>
+<header class="masthead">
+    <a class="brand" href="index.html">AIMER<span>2027</span></a>
+    <nav id="languages" aria-label="Talen">
+        <a lang="fr" hreflang="fr" href="../fr/labs-25-32.html">Français</a>
+        <a lang="en" hreflang="en" href="../labs-25-32.html">English</a>
+        <a lang="nl" hreflang="nl" href="../nl/labs-25-32.html" aria-current="page">Nederlands</a>
+        <a lang="de" hreflang="de" href="../de/labs-25-32.html">Deutsch</a>
+    </nav>
+</header>
+<main id="guide">
+<a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+<h1>Practica 25–32 · Controleer de uitkomst voordat u erop vertrouwt</h1>
+<p class="guide-note">U kunt de opdrachten lezen en de uitwerkingen openen zonder JavaScript. Voor de interactieve instellingen en het werkboek hebt u JavaScript nodig.</p>
+<nav class="lab-contents" id="contents" aria-label="Inhoud">
+<ol start="25">
+<li><a href="#lab-25">Drie munten, vier detecties</a></li>
+<li><a href="#lab-26">Houd het kader om de arend na het bijsnijden</a></li>
+<li><a href="#lab-27">Kan een hogere Dice-score een verdwenen cijfer verbergen?</a></li>
+<li><a href="#lab-28">Wat beschrijft het label van een Landsat-venster?</a></li>
+<li><a href="#lab-29">Vul een onvolledige levering graankorrels aan</a></li>
+<li><a href="#lab-30">Behoud de nauwkeurigheid vóór versleuteling</a></li>
+<li><a href="#lab-31">Het juiste getal in de verkeerde kolom</a></li>
+<li><a href="#lab-32">Onderbouw een getal in een samenvatting</a></li>
+</ol>
+</nav>
+<p><a href="labs-1-8.html">Practica 1–8</a> · <a href="labs-9-16.html">Practica 9–16</a> · <a href="labs-17-24.html">Practica 17–24</a></p>
+<p>Kies een practicum, voorspel de uitkomst aan de hand van de tabel en open de uitwerking. Zet JavaScript aan om instellingen te wijzigen en uw werkboek te downloaden. Offline kunt u <code>docs/drift-lab.html</code> openen.</p>
+<p>De tabellen gebruiken kleine openbare steekproeven. We hebben de kaders, gesimuleerde fouten en te controleren beweringen voor deze practica gemaakt. Voer de opdrachten uit vanuit <code>imaging/</code> met de meegeleverde gegevens. Bij het eerste gebruik kan <code>uv</code> afhankelijkheden downloaden.</p>
+<section class="lab" id="lab-25">
+<h2>25. Drie munten, vier detecties</h2>
+<p><a href="../drift-lab.html#nl/stitch">Open het interactieve practicum</a></p>
+<p>Een gesimuleerde detector ziet de middelste munt op deze foto van munten uit Pompeï twee keer. Kies de hoogste beschikbare IoU-drempel waarbij elke munt maar één keer meetelt.</p>
+<blockquote>
+<p>De twee middelste kaders zijn even hoog. Hun doorsnede is 38 pixels breed en hun vereniging 56 pixels. Vanaf de gekozen drempel behoudt het atelier de detectie met de hoogste score.</p>
+</blockquote>
+<p><img src="../practical-data/audit/coins.png" alt="Drie munten uit Pompeï" /></p>
+<table>
+<thead>
+<tr>
+<th>IoU-drempel</th>
+<th>Behouden kaders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0,4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0,8</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals stitch
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies 0,6. De verhouding 38/56 is ongeveer 0,679. Bij 0,4 en 0,6 voegt het atelier de twee middelste kaders uit verschillende tegels samen. Bij 0,8 blijven alle vier de kaders staan.</p>
+<p>De tegels beginnen in kolom 0 en 52. De detectie met score 0,95 krijgt voorrang op die met 0,80. Het atelier vergelijkt detecties van dezelfde klasse uit verschillende tegels. Twee naburige objecten uit dezelfde tegel blijven gescheiden.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-26">
+<h2>26. Houd het kader om de arend na het bijsnijden</h2>
+<p><a href="../drift-lab.html#nl/crop">Open het interactieve practicum</a></p>
+<p>Het kader van de arend loopt van (110, 81) tot (197, 302). De uitsnede van 160 × 250 pixels begint bij (80, 60). Welke waarden moet u aftrekken om het kader op dezelfde plek rond de vogel te houden?</p>
+<blockquote>
+<p>De linkerbovenhoek van de uitsnede wordt (0, 0). Verschuif beide hoeken van het kader even ver.</p>
+</blockquote>
+<p><img src="../practical-data/audit/eagle.png" alt="Arend op een zitstok" /></p>
+<table>
+<thead>
+<tr>
+<th>Aftrekken van x (px)</th>
+<th>Aftrekken van y (px)</th>
+<th>Lokaal kader</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>(110, 81) → (197, 302)</td>
+</tr>
+<tr>
+<td>0</td>
+<td>60</td>
+<td>(110, 21) → (197, 242)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0</td>
+<td>(50, 81) → (137, 302)</td>
+</tr>
+<tr>
+<td>60</td>
+<td>60</td>
+<td>(50, 21) → (137, 242)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>0</td>
+<td>(30, 81) → (117, 302)</td>
+</tr>
+<tr>
+<td>80</td>
+<td>60</td>
+<td>(30, 21) → (117, 242)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals crop
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Trek 80 af van x en 60 van y. Het kader loopt nu van (30, 21) tot (117, 242). Als u op beide assen 60 aftrekt, past het kader ook in het beeld, maar staat het 20 pixels te ver naar rechts.</p>
+<p>Het atelier controleert de grenzen en de volgorde van de coördinaten. Het practicum vergelijkt ook de positie met het oorspronkelijke kader. De getoonde fout is de som van de absolute afwijkingen op beide assen.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-27">
+<h2>27. Kan een hogere Dice-score een verdwenen cijfer verbergen?</h2>
+<p><a href="../drift-lab.html#nl/paired">Open het interactieve practicum</a></p>
+<p>De zes Semeion-cijfers hebben aanvankelijk een gemiddelde Dice-score van 0,7809. Kies de variant die het gemiddelde verhoogt en met elk oorspronkelijk cijfer minstens één pixel gemeen heeft.</p>
+<blockquote>
+<p>Vergelijk de stroken cijfer voor cijfer. In het gemiddelde valt een lege voorspelling voor één cijfer nauwelijks op.</p>
+</blockquote>
+<p><img src="../practical-data/audit/digits.png" alt="Oorspronkelijke cijfers" /></p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Gemiddelde Dice</th>
+<th>Cijfers zonder overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0,8333</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>0,8064</td>
+<td>0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0,6552</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals paired
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies B. De gemiddelde Dice-score stijgt tot 0,8064 en alle zes de cijfers behouden enige overlap. A haalt 0,8333 maar wist de nul. C behoudt de zes cijfers met een gemiddelde onder de uitgangswaarde.</p>
+<p>De oorspronkelijke inkt vormt de referentiemaskers. We wissen elke derde kolom, vanaf de eerste voor de uitgangswaarde en vanaf de tweede voor B. C wist om de andere kolom. Elk cijfer telt één keer mee in de gepaarde vergelijking. De weglatingen zijn gesimuleerd.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-28">
+<h2>28. Wat beschrijft het label van een Landsat-venster?</h2>
+<p><a href="../drift-lab.html#nl/target">Open het interactieve practicum</a></p>
+<p>Elk venster van 3 × 3 pixels heeft vier spectrale banden en slechts één label voor de middelste pixel. Kies de taak die deze annotaties ondersteunen en de band met de hoogste middenwaarde in het eerste venster.</p>
+<blockquote>
+<p>De bodemklasse in het midden geeft geen informatie over de omtrek of het aantal objecten. Vergelijk de vier waarden van de middelste pixel.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Middelste pixel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>92</td>
+</tr>
+<tr>
+<td>2</td>
+<td>112</td>
+</tr>
+<tr>
+<td>3</td>
+<td>118</td>
+</tr>
+<tr>
+<td>4</td>
+<td>85</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals target
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies classificatie en band 3. De middelste pixel heeft daar waarde 118, tegenover 92, 112 en 85 in de andere banden. Elk van de zes vensters heeft een doelklasse.</p>
+<p>Kenmerken 17 tot en met 20 van elke rij beschrijven het midden. De profielcontrole bepaalt welk type annotatie beschikbaar is. Ze kan de klasse van de acht aangrenzende pixels niet afleiden en garandeert evenmin dat een model vier banden verwerkt.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-29">
+<h2>29. Vul een onvolledige levering graankorrels aan</h2>
+<p><a href="../drift-lab.html#nl/balance">Open het interactieve practicum</a></p>
+<p>Seeds bevat 70 korrels per klasse. Na een gesimuleerde uitval blijven er 70, 50 en 30 over. Herstel zo weinig mogelijk rijen van de derde klasse tot de grootste afwijking hoogstens 8 procentpunten bedraagt.</p>
+<blockquote>
+<p>Bereken na elke toevoeging het aandeel van elke klasse met het nieuwe totaal. Vergelijk elk aandeel met een derde.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Herstelde rijen</th>
+<th>Aantal per klasse</th>
+<th>Grootste verschil (punten)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>70 / 50 / 30</td>
+<td>13,3333</td>
+</tr>
+<tr>
+<td>10</td>
+<td>70 / 50 / 40</td>
+<td>10,4167</td>
+</tr>
+<tr>
+<td>20</td>
+<td>70 / 50 / 50</td>
+<td>7,8431</td>
+</tr>
+<tr>
+<td>30</td>
+<td>70 / 50 / 60</td>
+<td>5,5556</td>
+</tr>
+<tr>
+<td>40</td>
+<td>70 / 50 / 70</td>
+<td>7,0175</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals balance
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Herstel 20 rijen. Bij 70, 50 en 50 korrels is het aandeel van de eerste klasse 70/170. Het verschil met een derde is ongeveer 7,84 punten. Met 10 herstelde rijen bedraagt het nog 10,42 punten.</p>
+<p>Probeer daarna 30 en 40 rijen. Het verschil neemt weer toe omdat de tweede klasse ondervertegenwoordigd blijft. De grens van 8 punten is voor deze oefening gekozen. Een verschuiving in de verhoudingen bewijst op zichzelf geen opzettelijke datamanipulatie.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-30">
+<h2>30. Behoud de nauwkeurigheid vóór versleuteling</h2>
+<p><a href="../drift-lab.html#nl/fixed">Open het interactieve practicum</a></p>
+<p>Deel de drie Airfoil-niveaus van 126,201, 125,201 en 125,951 dB door hetzelfde getal. Zoek de deler die de waarden binnen −32 tot 32 houdt en de maximale reconstructiefout onder 1 µdB brengt.</p>
+<blockquote>
+<p>De encoder vermenigvuldigt met 2²⁰ en rondt af op het dichtstbijzijnde gehele getal. Reken na het decoderen terug naar de oorspronkelijke eenheid voordat u de fout bepaalt.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Deler</th>
+<th>Maximum na deling</th>
+<th>Maximale fout (µdB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>126,201</td>
+<td>Buiten bereik</td>
+</tr>
+<tr>
+<td>2</td>
+<td>63,1005</td>
+<td>Buiten bereik</td>
+</tr>
+<tr>
+<td>4</td>
+<td>31,55025</td>
+<td>0,2136</td>
+</tr>
+<tr>
+<td>8</td>
+<td>15,77512</td>
+<td>3,6011</td>
+</tr>
+<tr>
+<td>16</td>
+<td>7,88756</td>
+<td>4,0283</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals fixed
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Deel door 4. Het maximum daalt tot 31,55025 en de grootste fout bedraagt ongeveer 0,2136 µdB. Bij deling door 2 vallen de waarden buiten het bereik. Bij deling door 8 stijgt de fout tot 3,6011 µdB.</p>
+<p>Deze oefening gebruikt de vastekommacodering die aan de versleutelde aggregatie voorafgaat. De geluidsniveaus dienen als rekenvoorbeeld. Het practicum voert geen versleuteling of akoestische middeling uit.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-31">
+<h2>31. Het juiste getal in de verkeerde kolom</h2>
+<p><a href="../drift-lab.html#nl/cell">Open het interactieve practicum</a></p>
+<p>Op 1 januari 2011 om middernacht vermeldt Bike Sharing 13 verhuringen aan geregistreerde gebruikers. Zoek de cel die deze uitspraak ondersteunt. Tel rijen en kolommen vanaf 1 en tel de koppen mee.</p>
+<blockquote>
+<p>Het getal 13 komt twee keer voor. Controleer het uur links en de gebruikersgroep boven aan de kolom.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Uur</th>
+<th>Incidenteel</th>
+<th>Geregistreerd</th>
+<th>Totaal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>13</td>
+<td>16</td>
+</tr>
+<tr>
+<td>1</td>
+<td>8</td>
+<td>32</td>
+<td>40</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>27</td>
+<td>32</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>10</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals cell
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies rij 2, kolom 3. In rij 5, kolom 4 staat hetzelfde getal voor het totale aantal verhuringen om 3 uur. De controle wijst die tweede cel af.</p>
+<p>Het practicum zet vier CSV-rijen om in een tabel. Het atelier controleert de waarde, de koppen en de samengevoegde cellen. De oefening meet de kwaliteit van optische tekenherkenning niet.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="lab" id="lab-32">
+<h2>32. Onderbouw een getal in een samenvatting</h2>
+<p><a href="../drift-lab.html#nl/citation">Open het interactieve practicum</a></p>
+<p>Hoeveel mijl per gallon haalt de Chevrolet Chevelle Malibu volgens Auto MPG? Kies de waarde en het fragment dat uitsluitend naar die vermelding verwijst en het genoemde getal bevat.</p>
+<blockquote>
+<p>De gegevens van Chevrolet en Plymouth bevatten deels dezelfde woorden en getallen. Lees elk voorgesteld citaat afzonderlijk.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Brongegevens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>chevrolet chevelle malibu · 8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>2</td>
+<td>buick skylark 320 · 8 cyl · 15 mpg</td>
+</tr>
+<tr>
+<td>3</td>
+<td>plymouth satellite · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Fragment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>8 cyl · 18 mpg</td>
+</tr>
+<tr>
+<td>B</td>
+<td>chevrolet chevelle malibu</td>
+</tr>
+<tr>
+<td>C</td>
+<td>malibu · 8 cyl · 18 mpg</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh">uv run --locked --only-group demo python -m benchmarks.practicals citation
+</code></pre>
+<details>
+<summary>Bekijk de uitwerking</summary>
+<p>Kies C en 18 mpg. Fragment A komt ook bij de Plymouth voor. B noemt de juiste auto maar mist de waarde. C verbindt het model met het getal 18.</p>
+<p>De fragmenten zijn beknopte weergaven van de gegevensvelden. Het atelier controleert of het citaat uniek is en de genoemde getallen bevat. De lezer moet de betekenis van de volledige bewering nog beoordelen. Er komt geen generatief model aan te pas.</p>
+</details>
+
+<a class="back-top" href="#contents">↑ Inhoud</a>
+</section>
+<section class="notes">
+<h2>Gegevens en licenties</h2>
+<p><a href="../practical-data/audit/SOURCES.txt">Makers, bewerkingen en controlesommen</a></p>
+<ul>
+<li>25 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coins">Coins</a></li>
+<li>26 · <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.eagle">Eagle</a></li>
+<li>27 · <a href="https://archive.ics.uci.edu/dataset/178/semeion+handwritten+digit">Semeion Handwritten Digit</a></li>
+<li>28 · <a href="https://archive.ics.uci.edu/dataset/146/statlog+landsat+satellite">Statlog (Landsat Satellite)</a></li>
+<li>29 · <a href="https://archive.ics.uci.edu/dataset/236/seeds">Seeds</a></li>
+<li>30 · <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">Airfoil Self-Noise</a></li>
+<li>31 · <a href="https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset">Bike Sharing</a></li>
+<li>32 · <a href="https://archive.ics.uci.edu/dataset/9/auto+mpg">Auto MPG</a></li>
+</ul>
+</section>
+</main>
+<footer>
+    <a class="guide-back" href="../drift-lab.html#nl/swap">← Alle practica</a>
+    <a href="labs-1-8.html">Practica 1–8 over beeldanalyse</a>
+    <a href="labs-9-16.html">Practica 9–16 over beeldanalyse</a>
+    <a href="labs-17-24.html">Practica 17–24 · Van beeldbestanden tot zoekresultaten</a>
+</footer>
+</body>
+</html>
