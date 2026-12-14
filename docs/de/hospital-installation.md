@@ -142,6 +142,18 @@ Der Assistent prüft Revision und Signatur erneut, sichert das angehaltene Syste
 
 Verwenden Sie nach erfolgreichem Wechsel `/secure/upgrade-01/aimer/aimer` mit `--directory /secure/upgrade-01/site`. Lassen Sie das bisherige System angehalten. Testen Sie die Anmeldung und eine bekannte Akte, bevor Sie den Zugang wieder freigeben. Sobald wieder Daten geschrieben werden, würde ein Wechsel zu den alten Volumes spätere Änderungen verwerfen.
 
+## Ohne Download der Docker-Images vor Ort starten
+
+Verwenden Sie auf beiden Rechnern dasselbe geprüfte Paket, denselben Modus und dieselbe Linux-Architektur. Starten Sie auf einem vernetzten Testrechner ein fiktives Krankenhaus mit Standardeinstellungen und führen Sie den ersten Befehl aus. Übertragen Sie das Verzeichnis und das Installationsprogramm auf den isolierten Rechner. Senden Sie den angezeigten SHA-256-Wert über einen getrennten vertrauenswürdigen Kanal. Wählen Sie am Ziel **Nur vorbereiten** für eine neue Installation, setzen Sie `SHA256` auf diesen Wert und führen Sie die letzten beiden Befehle aus.
+
+```sh
+./aimer --directory /srv/aimer/demo offline export /secure/transfer
+./aimer --directory /srv/aimer/north offline import /media/transfer --sha256 "$SHA256"
+./aimer --directory /srv/aimer/north up
+```
+
+Das Paket enthält [Docker-Images](https://docs.docker.com/reference/cli/docker/image/save/) und ein Manifest. Zugangsdaten und Volumes bleiben auf dem ersten Rechner. Vor dem [Laden](https://docs.docker.com/reference/cli/docker/image/load/) prüft der Assistent Manifest, Archiv, Revision, Architektur und Dienste. Compose verwendet die lokalen Images ohne Neubau oder Download. Stellen Sie Docker, Compose, Restic für Sicherungen und optionale Modelle gesondert bereit. Bewahren Sie das Paket und die passenden Images für die Wiederherstellung auf. Online-Updates sind in diesem Modus deaktiviert. Das lokale Portal kann isoliert arbeiten. Ein externer Rechenknoten muss sein Portal erreichen können.
+
 <a id="local-inference"></a>
 
 ## Lokale Generierung und private semantische Suche

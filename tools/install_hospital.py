@@ -22,6 +22,7 @@ vault = import_module(
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
 updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
+offline = import_module(f"{__package__}.hospital_offline" if __package__ else "hospital_offline")
 FROZEN = getattr(sys, "frozen", False)
 INSTALLER_ROOT = (
     Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
@@ -343,8 +344,27 @@ def compose(state, config):
         if key not in parameters and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
     }
 
-    def run(*parts):
+    using_cache = (state / offline.MANIFEST).exists()
+    cached_file = state / offline.OVERRIDE
+    if using_cache != cached_file.exists() or (using_cache and override.is_file()):
+        raise ValueError("Incomplete offline import or conflicting Compose override")
+
+    def run(*parts, capture=False):
+        if using_cache and parts[0] == "up":
+            parts = ("up", "--pull", "never", "--no-build", *parts[1:])
+        if capture:
+            return subprocess.check_output([*cmd, *parts], env=inherited | env)
         subprocess.run([*cmd, *parts], env=inherited | env, check=True)
+        return None
+
+    if using_cache:
+        manifest = json.loads((state / offline.MANIFEST).read_bytes())
+        expected = offline.validate(
+            manifest, offline.tree(INSTALLER_ROOT, FROZEN), offline.services(run, config)
+        )
+        if json.loads(cached_file.read_bytes()) != expected:
+            raise ValueError("The offline image configuration changed")
+        cmd.extend(("-f", str(cached_file)))
 
     return run
 
@@ -424,7 +444,10 @@ def run_operation(state, action, medical, progress):
         if engine.stdout.strip() != "linux":
             raise ValueError("Select a Docker engine running Linux containers")
         progress("build")
-        run("build", *(["portal", "knowledge", "pdf-parser"] if standalone else []), "worker")
+        if (state / offline.MANIFEST).exists():
+            offline.check_images(json.loads((state / offline.MANIFEST).read_bytes()))
+        else:
+            run("build", *(["portal", "knowledge", "pdf-parser"] if standalone else []), "worker")
         if standalone:
             progress("storage")
             run("up", "-d", "--wait", "--wait-timeout", "120", "postgres", "rustfs")
@@ -517,6 +540,7 @@ def main(argv=None):
     doctor.arguments(commands)
     recovery.arguments(commands)
     updates.arguments(commands)
+    offline.arguments(commands)
     portal = commands.add_parser(
         "standalone", help="Install an independent hospital portal and local worker"
     )
@@ -584,6 +608,9 @@ def main(argv=None):
     try:
         if args.command == "doctor":
             doctor.report(state, INSTALLER_ROOT, args)
+        elif args.command == "offline":
+            with exclusive_change(state):
+                offline.operate(args, state, sys.modules[__name__])
         elif args.command == "update":
             updates.operate(args, state, INSTALLER_ROOT, FROZEN, sys.modules[__name__])
         elif args.command in ("backup", "restore"):

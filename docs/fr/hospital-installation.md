@@ -142,6 +142,18 @@ L’assistant revérifie la révision approuvée et sa signature, sauvegarde le 
 
 En cas de succès, utilisez `/secure/upgrade-01/aimer/aimer` avec `--directory /secure/upgrade-01/site`. Laissez le site initial arrêté. Vérifiez la connexion et un dossier témoin avant de rétablir les accès. Dès que les écritures reprennent, revenir aux anciens volumes ferait perdre les modifications ultérieures.
 
+## Démarrer sans télécharger les images Docker sur site
+
+Utilisez le même paquet vérifié, le même mode et la même architecture Linux sur les deux machines. Sur un poste d’essai connecté, démarrez un établissement fictif avec les réglages standard et exécutez la première commande. Transférez le dossier obtenu et l’assistant sur le poste isolé. Transmettez l’empreinte SHA-256 affichée par un canal de confiance distinct. Sur la destination, choisissez **Préparer uniquement** pour un nouveau site, placez cette valeur dans `SHA256` et exécutez les deux dernières commandes.
+
+```sh
+./aimer --directory /srv/aimer/demo offline export /secure/transfer
+./aimer --directory /srv/aimer/north offline import /media/transfer --sha256 "$SHA256"
+./aimer --directory /srv/aimer/north up
+```
+
+Le kit contient les [images Docker](https://docs.docker.com/reference/cli/docker/image/save/) et un manifeste. Les identifiants et les volumes restent sur le poste initial. Avant de [charger les images](https://docs.docker.com/reference/cli/docker/image/load/), l’assistant vérifie le manifeste, l’archive, la révision, l’architecture et les services. Compose utilise alors les images locales sans construction ni téléchargement. Prévoyez séparément Docker, Compose, Restic pour les sauvegardes et les modèles facultatifs. Gardez le paquet et les images correspondantes pour la restauration. Les mises à jour en ligne sont désactivées dans ce mode. Le portail local peut fonctionner isolé. Un nœud distant doit toujours joindre son portail.
+
 <a id="local-inference"></a>
 
 ## Génération locale et recherche sémantique privée

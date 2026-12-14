@@ -142,6 +142,18 @@ De assistent controleert de goedgekeurde revisie en handtekening opnieuw, maakt 
 
 Gebruik na succes `/secure/upgrade-01/aimer/aimer` met `--directory /secure/upgrade-01/site`. Laat de oude installatie uitgeschakeld. Test de aanmelding en een bekend dossier voordat u weer toegang geeft. Terugschakelen naar de oude volumes na nieuwe schrijfacties zou latere wijzigingen verloren laten gaan.
 
+## Starten zonder ter plaatse Docker-images te downloaden
+
+Gebruik op beide computers hetzelfde gecontroleerde pakket, dezelfde modus en dezelfde Linux-architectuur. Start op een verbonden testcomputer een fictief ziekenhuis met de standaardinstellingen en voer de eerste opdracht uit. Breng de map en het installatieprogramma over naar de geïsoleerde computer. Stuur de getoonde SHA-256 via een afzonderlijk vertrouwd kanaal. Kies op de doelcomputer **Alleen voorbereiden** voor een nieuwe installatie, stel `SHA256` in op die waarde en voer de laatste twee opdrachten uit.
+
+```sh
+./aimer --directory /srv/aimer/demo offline export /secure/transfer
+./aimer --directory /srv/aimer/north offline import /media/transfer --sha256 "$SHA256"
+./aimer --directory /srv/aimer/north up
+```
+
+Het pakket bevat [Docker-images](https://docs.docker.com/reference/cli/docker/image/save/) en een manifest. Inloggegevens en volumes blijven op de eerste computer. Vóór het [laden](https://docs.docker.com/reference/cli/docker/image/load/) controleert de assistent het manifest, het archief, de revisie, de architectuur en de diensten. Compose gebruikt de lokale images zonder te bouwen of te downloaden. Zorg apart voor Docker, Compose, Restic voor back-ups en eventuele modellen. Bewaar het pakket en de bijbehorende images voor herstel. Online updates zijn in deze modus uitgeschakeld. Het lokale portaal kan geïsoleerd werken. Een externe rekennode moet zijn portaal kunnen bereiken.
+
 <a id="local-inference"></a>
 
 ## Lokale tekstgeneratie en semantisch zoeken in privébronnen
