@@ -26,6 +26,29 @@ OPTIONAL = {"knowledge-ollama", "knowledge-pdfs"}
 PROJECT = "com.docker.compose.project"
 VOLUME = "com.docker.compose.volume"
 TAG = "aimer-hospital-v1"
+MOUNT_MARKER = ".aimer-mount"
+
+
+def check_mounts(state, config, *, preserve=False):
+    """Keep local bind sources nonempty without ever synthesizing a lost registry."""
+    names = ["trust"]
+    if not config.get("data"):
+        names.append("data")
+    if config["mode"] == "standalone":
+        names.append("keys")
+    for name in names:
+        folder = state / name
+        if folder.is_symlink() or folder.is_junction() or not folder.is_dir():
+            raise ValueError(
+                f"Missing or unsafe installation directory '{name}'. "
+                "Stop services and recover the original directory from a verified backup."
+            )
+    if preserve:
+        for name in names:
+            marker = state / name / MOUNT_MARKER
+            if not marker.exists() and not marker.is_symlink():
+                with marker.open("x", encoding="ascii") as stream:
+                    stream.write("AIMER local mount\n")
 
 
 def arguments(commands):
@@ -184,6 +207,7 @@ def validate_state(state, repo, config, vault):
 def backup(state, repo, vault):
     config = json.loads((state / "hospital.json").read_text(encoding="utf-8"))
     validate_state(state, repo, config, vault)
+    check_mounts(state, config)
     vault.credentials(state, config)
     key = vault.operator_key()
     volumes = source_volumes(config)
@@ -207,6 +231,7 @@ def backup(state, repo, vault):
         writing=True,
     )
     stopped(config["project"], volumes.values())
+    check_mounts(state, config)
     identifier, saved, labels = snapshot(store, key)
     if saved != config or labels != set(volumes):
         raise ValueError("Backup verification failed")
@@ -286,6 +311,7 @@ def restore(state, repo, vault):
                 raise ValueError("The recovered installation does not match the snapshot")
             validate_state(staging, repo, config, vault)
             values = vault.credentials(staging, config)
+            check_mounts(staging, config, preserve=True)
             config["project"] = project
             vault.seal(staging, config, values)
             (staging / "hospital.json").write_text(

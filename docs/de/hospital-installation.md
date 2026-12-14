@@ -8,11 +8,36 @@ Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers z
 
 ## Mit einem nativen Paket beginnen
 
-Wenn Ihr Team ein geprüftes Paket bereitstellt, entpacken Sie das gesamte Archiv. Öffnen Sie unter Windows `aimer.exe` oder starten Sie unter Linux oder macOS `./aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
+Prüfen Sie zuerst den GitHub-Herkunftsnachweis der Windows-ZIP-Datei. Öffnen Sie [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) in einem neuen, leeren Ordner und geben Sie auf Aufforderung den vollständigen Pfad zu derselben ZIP-Datei ein. Entpacken Sie das Archiv und prüfen Sie vor dem Start die Signatur. Achten Sie auf den Status `Valid`, ein Zeitstempelzertifikat und den vollständigen Herausgebernamen, den die Administration separat mitgeteilt hat.
+
+```powershell
+$archive = Read-Host 'Vollständiger Pfad zur geprüften ZIP-Datei'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+Das neue Windows-Installationsprogramm prüft nach dem GitHub-Nachweis die eingebettete Authenticode-Signatur. Beim Wechsel muss der Herausgebername mit dem des laufenden Programms übereinstimmen. Ältere unsignierte Versionen erlauben diesen Vergleich nicht. Prüfen Sie das erste signierte Paket vor der Migration unabhängig. Der GitHub-Offline-Nachweis enthält keine Windows-Vertrauenskette. Übernehmen Sie eine Test-CA niemals in den Windows-Vertrauensspeicher.
+
+Öffnen Sie unter Windows nach erfolgreicher Prüfung `aimer.exe`. Entpacken Sie unter Linux oder macOS das gesamte geprüfte Archiv und starten Sie `./aimer` im entpackten Verzeichnis `aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
 
 Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
 
 ## Einen neuen Rechner prüfen
+
+Unterbricht ein Proxy mit TLS-Inspektion die Downloads von Go oder Python, bitten Sie die IT um das öffentliche CA-Zertifikat im PEM-Format. Prüfen Sie den Fingerabdruck über einen unabhängigen Kanal. Bewahren Sie die Datei außerhalb des Quellbaums auf. Setzen Sie im Terminal des Installationsprogramms vor `up` oder `update apply` die Variable `AIMER_BUILD_CA_FILE` auf den absoluten Pfad.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) bindet das Zertifikat nur für Abhängigkeiten ein. Go und [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/) nutzen ein temporäres Zertifikatspaket mit den Systemzertifikaten des Images und der zusätzlichen CA. Der [Fingerabdruck macht bei einem Wechsel den Cache ungültig](https://docs.docker.com/build/cache/invalidation/). Geben Sie keinen privaten Schlüssel an. `--ca-file` konfiguriert den laufenden Rechenknoten separat. Docker verwendet beim Abruf von Images weiterhin seinen eigenen Vertrauensspeicher.
 
 Sie brauchen den Quellcode, uv, Docker und das Compose-Plug-in für Linux-Container. Das Startprogramm kann auch Python 3.15 mit cryptography verwenden. Führen Sie den Befehl im Projektverzeichnis aus. Wählen Sie ein noch nicht vorhandenes Verzeichnis. Verwenden Sie unter Windows einen privaten Pfad auf Ihrem Laufwerk.
 
@@ -99,6 +124,10 @@ Beim Stoppen bleiben Volumes erhalten. Sichern Sie PostgreSQL, Objektversionen, 
 
 ## Das angehaltene System sichern und die Wiederherstellung erproben
 
+Wählen Sie einen geschützten, dauerhaften Speicherort außerhalb temporärer Systemordner. Das Installationsprogramm legt in jedem selbst verwalteten lokalen Verzeichnis `keys`, `trust` und `data` eine kleine Datei `.aimer-mount` ab. Bewahren Sie diese Dateien schon vor der ersten Schlüsselregistrierung auf. Externe Datensätze bleiben unverändert.
+
+Fehlt ein verwaltetes Verzeichnis, verwenden Sie `status` und `stop`. Die unvollständige Installation lässt sich weder starten noch neu sichern. Sie können das ursprüngliche Verzeichnis aus einer geprüften Kopie wiederherstellen, bei registrierten Schlüsseln einschließlich `keys/registry.json`. Alternativ können Sie mit `restore` wie unten gezeigt eine vollständige Sicherung in ein neues Verzeichnis einspielen. Dafür ist kein Zugriff auf die beschädigte Installation erforderlich. Lassen Sie diese ausgeschaltet. Ein leerer Ordner ersetzt das Schlüsselregister nicht. Führen Sie `validate` und nach dem Neustart `check --medical` aus, bevor Sie den klinischen Betrieb wieder aufnehmen.
+
 Warten Sie, bis die Aufträge und föderierten Runden abgeschlossen sind. Stoppen Sie alle Dienste einschließlich der optionalen Dienste für die gesamte Dauer der Kopie. Eine [Dateisicherung von PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) erfordert einen konsistenten Datenbestand. Wählen Sie ein neues privates Verzeichnis außerhalb des Quellcodes, der Installation und der externen Daten. Docker verwendet [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) mit festem Image-Digest. Laden Sie das Image bei Bedarf vor der Wartung herunter.
 
 ```sh
@@ -119,6 +148,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic prüft die wiederhergestellten Dateien. Die Wiederherstellung legt eigene Volumes an und erhält das ursprüngliche System. Melden Sie sich an, öffnen Sie eine bekannte Testakte und führen Sie mit der Einrichtung `check --medical` aus, bevor Sie wieder medizinische Daten verarbeiten. Lassen Sie bei Fehlern beide Systeme während der Untersuchung angehalten. Der Ubuntu-Test prüft nach der Wiederherstellung eine Datenbankzeile und zwei Versionen eines fiktiven Objekts.
 
 ## Eine Aktualisierung suchen und vorbereiten
+
+**Für die Freigabe.** Schützen Sie die GitHub-Umgebung `windows-signing` durch eine Genehmigung und eine auf `main` beschränkte Bereitstellungsregel. Binden Sie die föderierte Azure-Identität über [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) an dieses Repository und diese Umgebung. Beschränken Sie das Signaturrecht auf das vorgesehene [Microsoft-Artifact-Signing-Profil](https://github.com/Azure/artifact-signing-action). Konfigurieren Sie in der GitHub-Umgebung die Variablen `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` und `AIMER_SIGNING_PROFILE`. Setzen Sie `AIMER_SIGNING_SUBJECT` auf Repositoryebene auf den genauen von PowerShell ausgegebenen Zertifikatsinhaber. Der Signaturschlüssel bleibt außerhalb des Repositorys. Ohne Konfiguration scheitert die gemeinsame manuelle Freigabe für Windows und Linux. Pull Requests erzeugen unsignierte Testpakete. Ein separater Auftrag prüft die Signatur und den Zeitstempel und erstellt vor dem Herkunftsnachweis die ZIP-Datei und ihre Prüfsumme neu.
 
 Diese optionalen Befehle verwenden die [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) mit Lesezugriff. Nur ein manuell auf `main` gestarteter Lauf von **Native hospital installers** kann Herkunftsnachweise ausstellen. Starten Sie den macOS-Build gesondert. Testpakete aus Pull Requests sind ausgeschlossen. Prüfen Sie die vorgeschlagene Revision und setzen Sie `COMMIT` auf den vollständigen freigegebenen Hash. Führen Sie die ersten beiden Befehle auf einem vernetzten Rechner aus. Der letzte Befehl prüft offline ein übertragenes Archiv mit dem Pfad in `ARCHIVE`. Stellen Sie [Nachweis und Vertrauensanker](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) getrennt bereit.
 

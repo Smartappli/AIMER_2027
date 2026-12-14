@@ -6,6 +6,11 @@ on:
     paths:
       - .github/workflows/installer-packages.yml
       - tools/build_hospital_package.py
+      - tools/finalize_hospital_package.py
+      - website/test_hospital_authenticode.py
+      - imaging/tools/build_ca.sh
+      - Dockerfile
+      - imaging/Dockerfile
       - tools/hospital*
       - tools/hospital_ui/**
       - tools/install_hospital.py
@@ -44,10 +49,101 @@ jobs:
         run: >-
           uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py
           --output packages ${{ runner.os == 'Linux' && '--compose' || '' }}
+      - name: Exercise Windows signature checks without signing privileges
+        if: runner.os == 'Windows'
+        run: >-
+          uv run --managed-python --locked --only-group installer python
+          -m unittest website.test_hospital_authenticode
       - name: Retain the tested package for operator review
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installer-${{ matrix.os }}
+          name: ${{ runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 'windows-candidate' || format('installer-{0}', matrix.os) }}
+          path: packages/
+          retention-days: ${{ runner.os == 'Windows' && github.event_name == 'workflow_dispatch' && 1 || 7 }}
+          if-no-files-found: error
+          compression-level: 0
+
+  sign-windows:
+    name: Sign the Windows launcher
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.macos_only
+    needs: package
+    environment: windows-signing
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-candidate
+          path: candidate
+      - name: Require a configured publisher and one candidate
+        shell: pwsh
+        env:
+          EXPECTED_SUBJECT: ${{ vars.AIMER_SIGNING_SUBJECT }}
+          ENDPOINT: ${{ vars.AIMER_SIGNING_ENDPOINT }}
+          ACCOUNT: ${{ vars.AIMER_SIGNING_ACCOUNT }}
+          PROFILE: ${{ vars.AIMER_SIGNING_PROFILE }}
+        run: |
+          foreach ($setting in @($env:EXPECTED_SUBJECT, $env:ENDPOINT, $env:ACCOUNT, $env:PROFILE)) {
+            if ([string]::IsNullOrWhiteSpace($setting)) { throw "Configure Windows signing before release" }
+          }
+          $archive = @(Get-ChildItem -LiteralPath candidate -Filter 'aimer-win32-amd64-*.zip' -File)
+          if ($archive.Count -ne 1) { throw "Expected one Windows archive" }
+          Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath unpacked
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ vars.AIMER_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AIMER_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AIMER_SIGNING_PROFILE }}
+          files: '${{ github.workspace }}\unpacked\aimer\aimer.exe'
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-launcher
+          path: unpacked/aimer/aimer.exe
+          retention-days: 1
+          if-no-files-found: error
+
+  windows-release:
+    name: Verify the timestamp and publisher before publishing
+    needs: sign-windows
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          python-version: "3.15.2"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-candidate
+          path: candidate
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-launcher
+          path: signed
+      - name: Repackage, verify, smoke test and checksum the signed archive
+        env:
+          AIMER_SIGNING_SUBJECT: ${{ vars.AIMER_SIGNING_SUBJECT }}
+        run: uv run --managed-python --locked --only-group installer python -m tools.finalize_hospital_package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-windows-2025
           path: packages/
           retention-days: 7
           if-no-files-found: error
@@ -55,8 +151,11 @@ jobs:
 
   attest:
     name: Attest the approved archives
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: package
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      needs.package.result == 'success' &&
+      (inputs.macos_only || needs.windows-release.result == 'success')
+    needs: [package, windows-release]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

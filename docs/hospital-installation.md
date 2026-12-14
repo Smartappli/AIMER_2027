@@ -8,11 +8,36 @@ The browser assistant can access the operator’s home directory by default. To 
 
 ## Start from a native package
 
-If your team supplies a tested package, extract the entire archive and open `aimer.exe` on Windows or run `./aimer` on Linux or macOS. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
+Verify the GitHub attestation for the Windows ZIP first. In a new, empty directory, open [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) and enter the full path of that same ZIP when prompted. Extract it and inspect the signature before running the launcher. Check for `Valid`, a timestamp certificate and the exact publisher subject supplied separately by your administrator.
+
+```powershell
+$archive = Read-Host 'Full path to the verified ZIP'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+The updated Windows installer checks the embedded Authenticode signature after GitHub verification. Applying an update also requires the same publisher subject as the running installer. Older unsigned installers cannot provide this continuity check. Verify the first signed package independently before migration. An offline GitHub bundle does not supply the Windows trust chain. Never install a rehearsal CA in the Windows trust store.
+
+After these checks pass, open `aimer.exe` on Windows. On Linux or macOS, extract the complete verified archive and run `./aimer` from the extracted `aimer` directory. Leave `app` and `_internal` beside the executable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) bundles Python and the installer libraries. You still need Docker, Compose and network access to build the service images. In the commands below, replace `uv run --locked python -m tools.install_hospital` with that executable. With a prepared directory, `validate` checks Compose without starting services.
 
 Maintainers can run `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose` on the target platform. The **Native hospital installers** workflow also produces test packages. The Git tree in `version.json` identifies the sources. The adjacent SHA-256 file detects transfer errors. Verify provenance separately before deployment.
 
 ## Check a new machine
+
+If a TLS inspection proxy interrupts Go or Python downloads, ask IT for the public CA certificate in PEM format. Check its fingerprint independently. Keep the file outside the source tree. In the shell that starts the installer, set `AIMER_BUILD_CA_FILE` to its absolute path before running `up` or `update apply`.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) mounts the certificate only for dependency downloads. A temporary bundle combines it with the image’s system roots for Go and [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/). Its [digest invalidates cached steps](https://docs.docker.com/build/cache/invalidation/) when the CA changes. Do not supply private keys. `--ca-file` configures the running worker separately. Image pulls still use the Docker engine’s trust settings.
 
 Start with the sources, uv, Docker and the Compose plugin in Linux container mode. The launcher can also use Python 3.15 with cryptography. From the project root, choose a directory that does not exist yet. On Windows, replace the example path with a private path on your drive.
 
@@ -99,6 +124,10 @@ Stopping retains volumes. Back up PostgreSQL, versioned objects, private configu
 
 ## Back up a stopped site and rehearse recovery
 
+Keep the installation in a private, persistent directory outside the system’s temporary folders. The installer leaves a small `.aimer-mount` file in each local `keys`, `trust` and `data` directory it manages. Keep these files even before the first enrolment. External datasets are left untouched.
+
+If a managed directory disappears, use `status` and `stop`. The incomplete site cannot start or produce a new backup. You can recover the original directory from a verified copy, including `keys/registry.json` if keys have been enrolled. Alternatively, use `restore` as shown below to recover a complete backup into a new directory. This does not require the damaged site. Keep it stopped. An empty folder cannot replace a key registry. Run `validate` and, after restart, `check --medical` before resuming clinical use.
+
 Wait for jobs and federated rounds to finish. Stop all services, including optional ones. Keep them stopped throughout the copy. A [file-level PostgreSQL backup](https://www.postgresql.org/docs/current/backup-file.html) requires a consistent cluster. Use a new private destination outside the checkout, site and external datasets. Docker needs the [Restic 0.20.0 image](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) pinned by digest. Pull it before the maintenance window if needed.
 
 ```sh
@@ -119,6 +148,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic verifies the restored files. Recovery creates independent volumes and leaves the original intact. Sign in, open a known record and run `check --medical` with the institution before resuming clinical data handling. If verification fails, keep both sites stopped while investigating. The Ubuntu rehearsal checks a database row and two versions of a synthetic object after recovery.
 
 ## Check and stage an update
+
+**For release maintainers.** Protect the GitHub environment `windows-signing` with a `main` deployment rule and review. Bind the Azure federated identity to this repository and environment through [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure). Grant signing access only to the intended [Microsoft Artifact Signing profile](https://github.com/Azure/artifact-signing-action). Configure `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` and `AIMER_SIGNING_PROFILE` as environment variables in GitHub. Set `AIMER_SIGNING_SUBJECT` at repository level to the exact certificate subject returned by PowerShell. No signing key is stored in the repository. Without this configuration the manual Windows and Linux release cannot complete. Pull requests produce unsigned test builds. A separate job verifies the timestamped launcher and rebuilds the ZIP and its checksum before attestation.
 
 The optional update commands use [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). Sign in with read access. Only a **Native hospital installers** run manually started on `main` can attest archives. Build macOS separately. Test builds from pull requests are excluded. Review the proposed revision and set `COMMIT` to its full approved hash. Run the first two commands on a connected host. The last command is for offline verification of a transferred archive whose path is in `ARCHIVE`. Provision the [proof and trusted root](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline) independently.
 

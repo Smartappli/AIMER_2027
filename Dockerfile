@@ -9,12 +9,20 @@ RUN install -d -o 65532 -g 65532 -m 0770 /run/aimer-pdf
 FROM portal-runtime AS portal-dependencies
 COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project
+ARG AIMER_BUILD_CA_SHA256
+RUN --mount=type=bind,source=imaging/tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh && uv sync --locked --no-dev --no-install-project
 FROM portal-runtime AS pdf-parser
+ARG AIMER_BUILD_CA_SHA256
 RUN --mount=type=bind,from=uv,source=/uv,target=/usr/local/bin/uv \
     --mount=type=bind,source=pyproject.toml,target=/app/pyproject.toml \
     --mount=type=bind,source=uv.lock,target=/app/uv.lock \
-    uv sync --locked --only-group pdf-parser --no-install-project --no-cache
+    --mount=type=bind,source=imaging/tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh && uv sync --locked --only-group pdf-parser --no-install-project --no-cache
 COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/pdf_text.py imaging/workshop_ml/
 USER 65532:65532
 CMD ["python", "-m", "imaging.workshop_ml.private_pdf"]

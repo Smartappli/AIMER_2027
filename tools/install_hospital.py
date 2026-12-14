@@ -20,6 +20,7 @@ vault = import_module(
     f"{__package__}.hospital_credentials" if __package__ else "hospital_credentials"
 )
 doctor = import_module(f"{__package__}.hospital_doctor" if __package__ else "hospital_doctor")
+build = import_module(f"{__package__}.hospital_build" if __package__ else "hospital_build")
 recovery = import_module(f"{__package__}.hospital_recovery" if __package__ else "hospital_recovery")
 updates = import_module(f"{__package__}.hospital_updates" if __package__ else "hospital_updates")
 offline = import_module(f"{__package__}.hospital_offline" if __package__ else "hospital_offline")
@@ -232,6 +233,7 @@ def configure(state, args, *, supplied_token=None):
         write_private(
             staging / "settings.env", "".join(f"{key}={value}\n" for key, value in values.items())
         )
+        recovery.check_mounts(staging, config, preserve=True)
         vault.seal(staging, config, credentials, create_key=True)
         write_private(staging / CONFIG, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         # A Windows file scanner can briefly hold a newly written certificate open.
@@ -298,12 +300,12 @@ def compose(state, config):
             ("compose.storage.yaml", "compose.knowledge.yaml", "deploy/hospital/standalone.yaml")
         )
         local = local_domain(config)
-        key_directory = (state / "keys").stat()
-        portal_user = (
-            f"{key_directory.st_uid}:{key_directory.st_gid}"
-            if sys.platform == "linux" and key_directory.st_uid > 0
-            else "65532:65532"
-        )
+        # Inspecting or stopping a damaged site must not require its bind sources.
+        portal_user = "65532:65532"
+        if sys.platform == "linux" and (state / "keys").is_dir():
+            owner = (state / "keys").stat()
+            if owner.st_uid > 0:
+                portal_user = f"{owner.st_uid}:{owner.st_gid}"
         origin = "https://" + config["host"]
         env.update({k: credentials[k] for k in vault.SERVICE_KEYS})
         env.update(
@@ -344,7 +346,9 @@ def compose(state, config):
     inherited = {
         key: value
         for key, value in os.environ.items()
-        if key not in parameters and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
+        if key not in parameters
+        and key != build.CA_FILE
+        and not key.startswith(("COMPOSE_", "AIMER_SITE_"))
     }
 
     using_cache = (state / offline.MANIFEST).exists()
@@ -357,7 +361,9 @@ def compose(state, config):
             parts = ("up", "--pull", "never", "--no-build", *parts[1:])
         if capture:
             return subprocess.check_output([*cmd, *parts], env=inherited | env)
-        subprocess.run([*cmd, *parts], env=inherited | env, check=True)
+        options = build.build_options(parts[1:]) if parts[0] == "build" else nullcontext([])
+        with options as extra:
+            subprocess.run([*cmd, *extra, *parts], env=inherited | env, check=True)
         return None
 
     if using_cache:
@@ -426,6 +432,8 @@ def run_operation(state, action, medical, progress):
     standalone = config["mode"] == "standalone"
     if medical and not standalone:
         raise ValueError("Run the medical key check on the standalone portal host")
+    if action not in {"stop", "status"}:
+        recovery.check_mounts(state, config, preserve=action == "up")
     run = compose(state, config)
     if action == "status":
         run("ps", "--all")

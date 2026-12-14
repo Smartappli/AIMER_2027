@@ -8,11 +8,36 @@ De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. S
 
 ## Starten met een pakket voor uw systeem
 
-Heeft uw team een getest pakket aangeleverd? Pak het hele archief uit en open `aimer.exe` in Windows of voer `./aimer` uit in Linux of macOS. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
+Controleer eerst de GitHub-attestatie van het Windows-zipbestand. Open [PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature) in een nieuwe, lege map en geef op verzoek het volledige pad naar datzelfde zipbestand op. Pak het uit en controleer de handtekening voordat u het installatieprogramma start. Controleer de status `Valid`, de aanwezigheid van een tijdstempelcertificaat en de exacte uitgeversnaam die uw beheerder apart heeft meegedeeld.
+
+```powershell
+$archive = Read-Host 'Volledig pad naar het gecontroleerde zipbestand'
+Expand-Archive -LiteralPath $archive -DestinationPath . -ErrorAction Stop
+$sig = Get-AuthenticodeSignature -LiteralPath .\aimer\aimer.exe
+$sig.Status
+$sig.SignerCertificate.Subject
+$sig.TimeStamperCertificate.Subject
+```
+
+Het nieuwe Windows-installatieprogramma controleert na de GitHub-verificatie de ingebouwde Authenticode-handtekening. Bij de overstap moet de uitgeversnaam overeenkomen met die van het actieve programma. Oudere, niet-ondertekende versies kunnen deze vergelijking niet uitvoeren. Controleer het eerste ondertekende pakket afzonderlijk vóór de migratie. Het offline GitHub-bewijs levert de Windows-vertrouwensketen niet. Voeg een test-CA nooit aan de vertrouwde Windows-certificaten toe.
+
+Open `aimer.exe` in Windows zodra alle controles geslaagd zijn. Pak in Linux of macOS het volledige gecontroleerde archief uit en voer `./aimer` uit in de uitgepakte map `aimer`. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
 
 Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. De workflow **Native hospital installers** maakt ook testpakketten. De Git-tree in `version.json` identificeert de broncode. Het bijgevoegde SHA-256-bestand helpt overdrachtsfouten te vinden. Controleer de herkomst apart vóór ingebruikname.
 
 ## Een nieuwe machine controleren
+
+Onderbreekt een proxy met TLS-inspectie de downloads van Go of Python, vraag dan het openbare CA-certificaat in PEM-formaat aan de IT-dienst. Controleer de vingerafdruk via een onafhankelijk kanaal. Bewaar het bestand buiten de broncode. Stel in dezelfde terminal vóór `up` of `update apply` de variabele `AIMER_BUILD_CA_FILE` in op het absolute pad.
+
+```powershell
+$env:AIMER_BUILD_CA_FILE = "C:\AIMER-IT\proxy-ca.pem"
+```
+
+```sh
+export AIMER_BUILD_CA_FILE=/etc/aimer/proxy-ca.pem
+```
+
+[BuildKit](https://docs.docker.com/build/building/secrets/) koppelt het certificaat alleen voor de installatie van afhankelijkheden. Go en [uv](https://docs.astral.sh/uv/concepts/authentication/certificates/) gebruiken een tijdelijke bundel met dit certificaat en de systeemcertificaten van de image. De [vingerafdruk maakt oude cachegegevens ongeldig](https://docs.docker.com/build/cache/invalidation/) als de CA verandert. Lever geen privésleutel aan. `--ca-file` configureert de actieve rekennode afzonderlijk. Docker gebruikt zijn eigen vertrouwde certificaten om images op te halen.
 
 Zorg voor de broncode, uv, Docker en de Compose-plug-in met Linux-containers. Het startprogramma werkt ook met Python 3.15 en cryptography. Voer de opdracht uit in de hoofdmap van het project. Kies een map die nog niet bestaat. Gebruik in Windows een privépad op uw eigen schijf.
 
@@ -99,6 +124,10 @@ Stoppen behoudt de volumes. Maak back-ups van PostgreSQL, objectversies, privéc
 
 ## Een gestopt systeem kopiëren en het herstel oefenen
 
+Kies een afgeschermde, permanente map buiten de tijdelijke systeemmappen. Het installatieprogramma plaatst een klein bestand `.aimer-mount` in elke lokale map `keys`, `trust` en `data` die het beheert. Bewaar die bestanden ook vóór de eerste sleutelregistratie. Externe datasets blijven ongemoeid.
+
+Gebruik `status` en `stop` als een beheerde map verdwijnt. U kunt de onvolledige installatie niet starten of er een nieuwe back-up van maken. U kunt de oorspronkelijke map terughalen uit een gecontroleerde kopie, inclusief `keys/registry.json` als er sleutels zijn geregistreerd. U kunt ook met `restore` een volledige back-up in een nieuwe map herstellen, zoals hieronder beschreven. Daarvoor is de beschadigde installatie niet nodig. Laat die uitgeschakeld. Een lege map vervangt het sleutelregister niet. Voer `validate` uit en na de herstart `check --medical` voordat u het klinische gebruik hervat.
+
 Wacht tot de taken en federatieve rondes klaar zijn. Stop alle diensten, ook de optionele, en laat ze tijdens de kopie uitgeschakeld. Een [bestandskopie van PostgreSQL](https://www.postgresql.org/docs/current/backup-file.html) vereist een consistente set bestanden. Kies een nieuwe privémap buiten de broncode, de installatie en de externe gegevens. Docker gebruikt [Restic 0.20.0](https://hub.docker.com/r/restic/restic/tags?name=0.20.0) met een vaste imagehash. Download de image zo nodig vóór het onderhoud.
 
 ```sh
@@ -119,6 +148,8 @@ uv run --locked python -m tools.install_hospital --directory /srv/aimer/recovere
 Restic controleert de herstelde bestanden. Het herstel maakt afzonderlijke volumes en laat het oorspronkelijke systeem intact. Meld u aan, open een bekend testdossier en voer met de instelling `check --medical` uit voordat u weer medische gegevens verwerkt. Laat beide systemen bij problemen uitgeschakeld tijdens het onderzoek. De Ubuntu-proef controleert na het herstel een databaserij en twee versies van een fictief object.
 
 ## Een update zoeken en klaarzetten
+
+**Voor releasebeheerders.** Beveilig de GitHub-omgeving `windows-signing` met goedkeuring en een implementatieregel die alleen `main` toestaat. Koppel de federatieve Azure-identiteit via [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-azure) aan deze repository en omgeving. Beperk het ondertekeningsrecht tot het gekozen [Microsoft Artifact Signing-profiel](https://github.com/Azure/artifact-signing-action). Stel in deze GitHub-omgeving de variabelen `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AIMER_SIGNING_ENDPOINT`, `AIMER_SIGNING_ACCOUNT` en `AIMER_SIGNING_PROFILE` in. Stel `AIMER_SIGNING_SUBJECT` op repositoryniveau in op de exacte onderwerpnaam die PowerShell toont. De ondertekeningssleutel blijft buiten de repository. Zonder configuratie mislukt de handmatige gezamenlijke release voor Windows en Linux. Pull requests leveren niet-ondertekende testpakketten. Een afzonderlijke taak controleert het tijdstempel en de handtekening en maakt het ZIP-bestand en de controlesom opnieuw vóór de attestatie.
 
 Deze optionele opdrachten gebruiken [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) met leestoegang. Alleen een handmatig gestarte uitvoering van **Native hospital installers** op `main` kan archieven van een attest voorzien. Start de macOS-build afzonderlijk. Proefversies van pull requests zijn uitgesloten. Beoordeel de voorgestelde revisie en zet de volledige goedgekeurde hash in `COMMIT`. Voer de eerste twee opdrachten uit op een verbonden computer. De laatste opdracht controleert offline een overgebracht archief met het pad in `ARCHIVE`. Zorg afzonderlijk voor [het attest en de vertrouwensbasis](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/verifying-attestations-offline).
 

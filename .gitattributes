@@ -2,6 +2,7 @@ tools/build_liboqs.sh text eol=lf
 tools/run_archive_study.sh text eol=lf
 tools/fixtures/archive_required_records.txt text eol=lf
 imaging/tools/check_debian_runtime.sh text eol=lf
+imaging/tools/build_ca.sh text eol=lf
 install-hospital.command text eol=lf
 *.mesh binary
 *.webp binary

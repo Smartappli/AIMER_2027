@@ -8,9 +8,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from importlib import import_module
 from pathlib import Path
 
 REPOSITORY = "Smartappli/AIMER_2027"
+authenticode = import_module(
+    f"{__package__}.hospital_authenticode" if __package__ else "hospital_authenticode"
+)
 WORKFLOW = "installer-packages.yml"
 RUNNERS = {
     ("win32", "amd64"): "windows-2025",
@@ -141,6 +145,9 @@ def verify(archive, commit, *, bundle=None, trusted_root=None):
         "--deny-self-hosted-runners",
         *extra,
     )
+    if archive.suffix.lower() == ".zip":
+        return authenticode.verify_archive(archive)
+    return None
 
 
 def unpack(archive, commit, dest):
@@ -148,7 +155,7 @@ def unpack(archive, commit, dest):
     dest.mkdir(mode=0o700, parents=True, exist_ok=False)
     local = dest / archive.name
     shutil.copyfile(archive, local)
-    verify(local, commit)
+    subject = verify(local, commit)
     if os.name == "nt":
         shutil.unpack_archive(local, dest, format="zip")
     else:
@@ -165,6 +172,11 @@ def unpack(archive, commit, dest):
         or not exe.resolve().is_relative_to(dest)
     ):
         raise ValueError("The package does not match the approved commit or this host")
+    if os.name == "nt" and (
+        authenticode.publisher(exe) != subject
+        or authenticode.publisher(Path(sys.executable)) != subject
+    ):
+        raise ValueError("Windows update publisher differs from the installed publisher")
     return exe
 
 
@@ -245,6 +257,7 @@ def operate(args, state, root, frozen, installer=None):
             if args.medical and config["mode"] != "standalone":
                 raise ValueError("Medical checks require a portal")
             installer.recovery.validate_state(state, dest, config, installer.vault)
+            installer.recovery.check_mounts(state, config)
             installer.recovery.source_volumes(config)
             exe = unpack(args.archive.expanduser(), commit, dest)
             handover(exe, state, dest, args.medical, installer)

@@ -2,9 +2,16 @@ FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 FROM golang:1.27.5-trixie AS secure-aggregation
 WORKDIR /src
 COPY secureagg/go.mod secureagg/go.sum ./
-RUN go mod download
+ARG AIMER_BUILD_CA_SHA256
+RUN --mount=type=bind,source=tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh && go mod download
 COPY secureagg/*.go ./
-RUN go test -mod=readonly ./... && CGO_ENABLED=0 go build -mod=readonly -trimpath -o /aimer-fhe .
+RUN --mount=type=bind,source=tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh && go test -mod=readonly ./... && CGO_ENABLED=0 go build -mod=readonly -trimpath -o /aimer-fhe .
 FROM python:3.15.2-slim-trixie AS base
 COPY --from=uv /uv /usr/local/bin/uv
 ENV PATH="/app/.venv/bin:$PATH" NO_ALBUMENTATIONS_UPDATE=1 YOLO_OFFLINE=true YOLO_CONFIG_DIR=/tmp/ultralytics OMP_NUM_THREADS=2
@@ -18,7 +25,11 @@ COPY pyproject.toml uv.lock ./
 ARG WITH_RAG=0
 ARG WITH_MLFLOW=0
 ARG TORCH_ACCELERATOR=cpu
-RUN set -eu; set --; \
+ARG AIMER_BUILD_CA_SHA256
+RUN --mount=type=bind,source=tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh; set --; \
     if [ "$WITH_RAG" = 1 ]; then set -- "$@" --extra rag; fi; \
     if [ "$WITH_MLFLOW" = 1 ]; then set -- "$@" --extra tracking-server; fi; \
     uv sync --locked --no-dev --no-install-project "$@"; \
@@ -31,7 +42,10 @@ RUN set -eu; set --; \
     fi
 
 FROM dependencies AS document-dependencies
-RUN uv sync --locked --no-dev --no-install-project --extra rag --extra document-indexing
+RUN --mount=type=bind,source=tools/build_ca.sh,target=/build-ca.sh \
+    --mount=type=secret,id=aimer_build_ca \
+    --mount=type=tmpfs,target=/run/aimer-tls \
+    . /build-ca.sh && uv sync --locked --no-dev --no-install-project --extra rag --extra document-indexing
 
 FROM base AS runtime
 RUN --mount=type=bind,source=tools/check_debian_runtime.sh,target=/check-runtime.sh \
