@@ -10,7 +10,7 @@ Der Assistent kann standardmäßig auf den persönlichen Ordner des Betreibers z
 
 Wenn Ihr Team ein geprüftes Paket bereitstellt, entpacken Sie das gesamte Archiv. Öffnen Sie unter Windows `aimer.exe` oder starten Sie unter Linux oder macOS `./aimer`. Belassen Sie `app` und `_internal` neben der ausführbaren Datei. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) liefert Python und die Bibliotheken des Assistenten mit. Für den Bau der Images benötigen Sie weiterhin Docker, Compose und Netzwerkzugriff. Ersetzen Sie in den folgenden Befehlen `uv run --locked python -m tools.install_hospital` durch dieses Programm. Bei einem vorbereiteten Verzeichnis prüft `validate` die Compose-Konfiguration, ohne Dienste zu starten.
 
-Erstellen Sie das Paket auf der Zielplattform mit `uv run --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
+Erstellen Sie das Paket auf der Zielplattform mit `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Auch der Workflow **Native hospital installers** erzeugt Testpakete. Der Git-Baum in `version.json` kennzeichnet den Quellstand. Die beiliegende SHA-256-Datei hilft bei der Erkennung von Übertragungsfehlern. Prüfen Sie die Herkunft vor dem Einsatz gesondert.
 
 ## Einen neuen Rechner prüfen
 

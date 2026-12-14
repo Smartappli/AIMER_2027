@@ -10,7 +10,7 @@ Par défaut, l’assistant peut accéder au dossier personnel de l’opérateur.
 
 Si votre équipe vous fournit un paquet testé, extrayez toute l’archive, puis ouvrez `aimer.exe` sous Windows ou lancez `./aimer` sous Linux ou macOS. Laissez `app` et `_internal` à côté de l’exécutable. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) embarque Python et les bibliothèques de l’assistant. Docker, Compose et un accès réseau restent nécessaires pour construire les images. Dans les commandes ci-dessous, remplacez `uv run --locked python -m tools.install_hospital` par cet exécutable. Sur un dossier déjà préparé, `validate` vérifie la configuration Compose sans démarrer les services.
 
-Pour construire le paquet sur la plateforme cible, lancez `uv run --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Le workflow **Native hospital installers** produit aussi des paquets de test. L’arbre Git inscrit dans `version.json` identifie les sources. Le fichier SHA-256 joint détecte les erreurs de transfert. Vérifiez séparément la provenance avant déploiement.
+Pour construire le paquet sur la plateforme cible, lancez `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. Le workflow **Native hospital installers** produit aussi des paquets de test. L’arbre Git inscrit dans `version.json` identifie les sources. Le fichier SHA-256 joint détecte les erreurs de transfert. Vérifiez séparément la provenance avant déploiement.
 
 ## Vérifier une machine avant l’installation
 

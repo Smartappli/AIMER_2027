@@ -10,7 +10,7 @@ De assistent heeft standaard toegang tot de persoonlijke map van de beheerder. S
 
 Heeft uw team een getest pakket aangeleverd? Pak het hele archief uit en open `aimer.exe` in Windows of voer `./aimer` uit in Linux of macOS. Laat `app` en `_internal` naast het uitvoerbare bestand staan. [PyInstaller](https://pyinstaller.org/en/stable/runtime-information.html) levert Python en de bibliotheken van de assistent mee. Voor het bouwen van de images hebt u nog Docker, Compose en netwerktoegang nodig. Vervang in de opdrachten hieronder `uv run --locked python -m tools.install_hospital` door dit programma. In een voorbereide map controleert `validate` de Compose-configuratie zonder diensten te starten.
 
-Bouw het pakket op het doelsysteem met `uv run --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. De workflow **Native hospital installers** maakt ook testpakketten. De Git-tree in `version.json` identificeert de broncode. Het bijgevoegde SHA-256-bestand helpt overdrachtsfouten te vinden. Controleer de herkomst apart vóór ingebruikname.
+Bouw het pakket op het doelsysteem met `uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py --output packages --compose`. De workflow **Native hospital installers** maakt ook testpakketten. De Git-tree in `version.json` identificeert de broncode. Het bijgevoegde SHA-256-bestand helpt overdrachtsfouten te vinden. Controleer de herkomst apart vóór ingebruikname.
 
 ## Een nieuwe machine controleren
 

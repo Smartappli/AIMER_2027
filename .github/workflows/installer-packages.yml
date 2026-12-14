@@ -36,7 +36,7 @@ jobs:
           python-version: "3.15.2"
       - name: Build, extract and test the installer
         run: >-
-          uv run --locked --only-group installer python tools/build_hospital_package.py
+          uv run --managed-python --locked --only-group installer python tools/build_hospital_package.py
           --output packages ${{ runner.os == 'Linux' && '--compose' || '' }}
       - name: Retain the tested package for operator review
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

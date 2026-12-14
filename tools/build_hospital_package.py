@@ -105,6 +105,10 @@ def freeze(app, work):
 
 def smoke(bundle, scratch, *, compose=False):
     exe = bundle / ("aimer.exe" if os.name == "nt" else "aimer")
+    assets = bundle / "_internal" / "hospital_ui"
+    for filename in ("index.html", "messages.json", "ui.js", "ui.css"):
+        if not (assets / filename).is_file():
+            raise ValueError(f"Missing packaged wizard asset {filename}")
     state = scratch / "synthetic hospital"
     env = dict(os.environ, HOME=str(scratch), USERPROFILE=str(scratch))
     for name in ("AIMER_INSTALLER_KEY_FILE", "PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
