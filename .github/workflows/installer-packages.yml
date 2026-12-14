@@ -156,7 +156,7 @@ jobs:
       needs.package.result == 'success' &&
       (inputs.macos_only || needs.windows-release.result == 'success')
     needs: [package, windows-release]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
