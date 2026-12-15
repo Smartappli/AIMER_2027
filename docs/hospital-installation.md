@@ -51,6 +51,8 @@ The check creates no files in the destination and generates no credentials. It t
 
 Use `--online` to test direct connections using [TLS 1.2 or newer](https://www.rfc-editor.org/rfc/rfc8996.html) to registry-1.docker.io, ghcr.io and pypi.org. A proxy or the engine may take a different route. Without this option the diagnostic skips these connections. For automation, use `--json`. Exit code 1 means a check failed. Fix the reported problem before starting the assistant.
 
+When building from a private directory, keep the site's existing permissions. [Docker copies file modes](https://docs.docker.com/reference/dockerfile/#copying-from-the-build-context) from the local build context. With `umask 077`, `manage.py` can arrive in the image as a root-owned file with mode `0600`. The service images make their copies of the public application files readable by unprivileged processes. The installer leaves the host files, operator key and site credentials alone. If an older image reports `Permission denied` for `/app/manage.py`, rebuild with a package containing this fix. Keep the service account unprivileged.
+
 ## Rehearse the first start
 
 On a disposable Ubuntu machine with uv, Docker and Compose, run the following command from the project root. Leave ports 8000 and 8002 free and allow time for the first image builds.

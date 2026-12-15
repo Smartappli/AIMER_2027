@@ -24,6 +24,8 @@ RUN --mount=type=bind,from=uv,source=/uv,target=/usr/local/bin/uv \
     --mount=type=tmpfs,target=/run/aimer-tls \
     . /build-ca.sh && uv sync --locked --only-group pdf-parser --no-install-project --no-cache
 COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/pdf_text.py imaging/workshop_ml/
+# A private checkout can supply mode 0600. Change only the image's public code.
+RUN chmod -R u=rwX,go=rX imaging
 USER 65532:65532
 CMD ["python", "-m", "imaging.workshop_ml.private_pdf"]
 FROM portal-dependencies AS portal
@@ -36,7 +38,8 @@ COPY imaging/workshop_ml/private_pdf.py imaging/workshop_ml/descriptors.py imagi
 COPY imaging/workshop_ml/study_cards.py imaging/workshop_ml/synthesis_review.py imaging/workshop_ml/
 COPY imaging/evidence/study-cards.json imaging/evidence/
 COPY locale locale
-RUN python manage.py collectstatic --noinput
+RUN chmod -R u=rwX,go=rX manage.py AIMER2027 accounts website docs imaging locale \
+    && python manage.py collectstatic --noinput
 ENV HOME=/tmp
 USER 65532:65532
 CMD ["granian","--interface","asgi","--host","0.0.0.0","--port","8000","--static-path-route","/static","--static-path-mount","/app/staticfiles","AIMER2027.asgi:application"]

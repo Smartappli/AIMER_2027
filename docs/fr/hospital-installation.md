@@ -51,6 +51,8 @@ Le diagnostic ne crée aucun fichier dans la destination et ne génère aucun id
 
 Ajoutez `--online` pour tester les connexions directes en [TLS 1.2 ou ultérieur](https://www.rfc-editor.org/rfc/rfc8996.html) à registry-1.docker.io, ghcr.io et pypi.org. Le proxy ou le moteur peuvent emprunter un autre chemin. Sans cette option, le diagnostic ignore ces connexions. Pour automatiser le contrôle, utilisez `--json`. Le code de sortie 1 indique un échec. Corrigez le problème signalé avant d’ouvrir l’assistant.
 
+Si vous construisez les images depuis un dossier privé, conservez les droits du site. [Docker reprend les permissions des fichiers](https://docs.docker.com/reference/dockerfile/#copying-from-the-build-context) du contexte de construction local. Avec `umask 077`, `manage.py` peut appartenir à root dans l’image et avoir le mode `0600`. Les images rendent leurs copies des fichiers publics de l’application lisibles par les services sans privilèges. Les fichiers de l’hôte, la clé de l’opérateur et les identifiants du site conservent leurs droits. Si une ancienne image signale `Permission denied` pour `/app/manage.py`, reconstruisez-la avec un paquet contenant ce correctif. Gardez le compte de service sans privilèges.
+
 ## Répéter un premier démarrage
 
 Sur une machine Ubuntu jetable équipée de uv, Docker et Compose, lancez la commande suivante depuis la racine du projet. Libérez les ports 8000 et 8002 et prévoyez du temps pour la première construction des images.
