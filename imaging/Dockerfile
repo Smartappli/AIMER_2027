@@ -57,6 +57,8 @@ COPY workshop_ml workshop_ml
 COPY langchain_scientific_literature langchain_scientific_literature
 COPY evidence evidence
 COPY tools/refresh_literature.py tools/refresh_literature.py
+# Knowledge and the document indexer read these files as an unprivileged user.
+RUN chmod -R u=rwX,go=rX workshop_ml langchain_scientific_literature evidence tools
 
 FROM runtime AS document-indexer
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-nld tesseract-ocr-deu tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
