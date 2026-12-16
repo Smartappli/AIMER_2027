@@ -41,7 +41,7 @@ Issues = "https://github.com/Smartappli/AIMER_2027/issues"
 installer = ["pyinstaller==6.22.3", "cryptography>=51.0.1,<52"]
 automation = ["pyyaml==6.0.5"]
 pdf-parser = ["pypdfium2"]
-pqc-interop = ["liboqs-python>=0.16.0.2"]
+pqc-interop = ["liboqs-python>=0.17.0"]
 browser = [
     "playwright==1.66.0",
 ]

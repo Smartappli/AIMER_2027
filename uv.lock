@@ -685,11 +685,11 @@ wheels = [
 
 [[package]]
 name = "liboqs-python"
-version = "0.16.0.2"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b2/a3/74ca4fa326657c4f60ddffe26489f5c9ddb197706537d6facbe7853cd25c/liboqs_python-0.16.0.2.tar.gz", hash = "sha256:7ab4dee5f84536417a8d0ff0c37238ef440ce22cd8f62d3236370320894c92e7", size = 81988, upload-time = "2026-10-28T17:24:33.632Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3c/24/15bfad3bb8cab2d13dad32e99f65dc4e70303993253874b3dcb17795d896/liboqs_python-0.17.0.tar.gz", hash = "sha256:0d425ddd82edf8e11c2924004cd29bf3dae7d336046126f1003af53c28e28b14", size = 92950, upload-time = "2026-12-12T23:50:58.287Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/6f/5376e65bec5a2f58384ab3cba5af8e2fa89a048701de97858e636ca6ecbf/liboqs_python-0.16.0.2-py3-none-any.whl", hash = "sha256:8e80da56cd409600a8366c5cf5099acd08eea4c031e4af225b63ba0c53433d76", size = 21258, upload-time = "2026-10-28T17:24:31.941Z" },
+    { url = "https://files.pythonhosted.org/packages/82/7f/941738064f88baedb11e33d05ff920f547d65b45ddc0b9ce06ca01baf97c/liboqs_python-0.17.0-py3-none-any.whl", hash = "sha256:1a640bdc77ebd8a8bf164b01e4412a19c1a1edaf8011213a5278444031c131fe", size = 23221, upload-time = "2026-12-12T23:50:56.898Z" },
 ]
 
 [[package]]
@@ -1229,7 +1229,7 @@ installer = [
     { name = "pyinstaller", specifier = "==6.22.3" },
 ]
 pdf-parser = [{ name = "pypdfium2" }]
-pqc-interop = [{ name = "liboqs-python", specifier = ">=0.16.0.2" }]
+pqc-interop = [{ name = "liboqs-python", specifier = ">=0.17.0" }]
 
 [[package]]
 name = "sqlparse"
