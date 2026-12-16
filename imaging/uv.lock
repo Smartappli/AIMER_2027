@@ -132,7 +132,7 @@ requires-dist = [
     { name = "torch", marker = "sys_platform == 'darwin'", specifier = "==2.15.0" },
     { name = "torchvision", marker = "sys_platform != 'darwin'", specifier = "==0.29.2+cpu", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torchvision", marker = "sys_platform == 'darwin'", specifier = "==0.29.2" },
-    { name = "ultralytics", specifier = ">=8.4.234,<9" },
+    { name = "ultralytics", specifier = ">=8.4.236,<9" },
     { name = "xmltodict", marker = "extra == 'rag'", specifier = ">=0.14,<2" },
 ]
 provides-extras = ["document-indexing", "tracking-server", "rag"]
@@ -3895,7 +3895,7 @@ wheels = [
 
 [[package]]
 name = "ultralytics"
-version = "8.4.234"
+version = "8.4.236"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "matplotlib" },
@@ -3913,9 +3913,9 @@ dependencies = [
     { name = "ultralytics-platform" },
     { name = "ultralytics-thop" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f5/bc/0c2aed545b49f43c9b8add93ce1f5dfe19e2856ef2d6e7603b59f84e7390/ultralytics-8.4.234.tar.gz", hash = "sha256:466356f174edbc9a431780e2a76a928c18bdccef19cb93f7872362f6a186388a", size = 1360562, upload-time = "2026-12-11T13:45:02.514Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/04/41/3bf151846924367e599f8b946de729982c75a7c6f18527789922b7b47b0c/ultralytics-8.4.236.tar.gz", hash = "sha256:7369671b5a6df45572a628763ead05beab258aec5e1b43fbc95e0f1e0f5652e0", size = 1362528, upload-time = "2026-12-12T21:57:11.919Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c1/84/f3d2b672dc7c52f29d2a0423f790d44e75f0c7d68455c5401308a2767742/ultralytics-8.4.234-py3-none-any.whl", hash = "sha256:5dc3379b4770980a30ce8405c44ddaefbb70026d2af2d55aca8b00156924bad7", size = 1501084, upload-time = "2026-12-11T13:44:57.899Z" },
+    { url = "https://files.pythonhosted.org/packages/50/54/54961c346e6dbf3e2b118bf74bc99ed67c624a68c690bd5336e6658404fe/ultralytics-8.4.236-py3-none-any.whl", hash = "sha256:69cc7210c5048be8e645b25c1b3c68a0953e3bac2995bd1045b614652344c6cf", size = 1503980, upload-time = "2026-12-12T21:57:06.977Z" },
 ]
 
 [[package]]
