@@ -104,7 +104,7 @@ requires-dist = [
     { name = "arxiv", marker = "extra == 'rag'", specifier = "==4.1.1" },
     { name = "boto3", marker = "extra == 'rag'", specifier = "==1.45.3" },
     { name = "docling", marker = "extra == 'document-indexing'", specifier = "==2.159.1" },
-    { name = "flwr", specifier = "==1.46.0" },
+    { name = "flwr", specifier = "==1.47.0" },
     { name = "granian", specifier = "==2.8.10" },
     { name = "grpcio", specifier = ">=1.86.1,<2" },
     { name = "httpx", specifier = ">=0.28.1,<1" },
@@ -975,7 +975,7 @@ wheels = [
 
 [[package]]
 name = "flwr"
-version = "1.46.0"
+version = "1.47.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "alembic" },
@@ -1004,9 +1004,9 @@ dependencies = [
     { name = "uv" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/09/08/8a0a72aec39355919d6ca01971d4193533118a47aae715d01c0556362bbb/flwr-1.46.0.tar.gz", hash = "sha256:d3bc4888a88ed4da3477f1c3db556d4c44ed8bd6badc17499887594fee7cb2de", size = 770402, upload-time = "2026-12-09T13:50:58.339Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/f8/9bef4dc1582335963a12212714f38bca5b257be7e0bf1d1a01dea5bef39b/flwr-1.47.0.tar.gz", hash = "sha256:281aaefd5521435431b1b52bacb4e626d947b0eee0da4d1840ae15a0007843d0", size = 779472, upload-time = "2026-12-17T13:00:22.623Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/da/d275e0c27d59fe0228be20556ccaf62c0d872f27fe888cf5e3212395ea25/flwr-1.46.0-py3-none-any.whl", hash = "sha256:e59cc59a248ecd46aad78e1f4135d8c270e43cd0c1f164e0fcd6793354bb12bc", size = 1277973, upload-time = "2026-12-09T13:50:56.899Z" },
+    { url = "https://files.pythonhosted.org/packages/28/e1/3c29897ebcec8eb26e194b26bcaa792afd209f260f2a3a50678bd3c0fab6/flwr-1.47.0-py3-none-any.whl", hash = "sha256:bc121c9db81e316096dba38347fd532af5d01dd676a01d8d8b71db592ca456aa", size = 1290868, upload-time = "2026-12-17T13:00:20.766Z" },
 ]
 
 [[package]]
