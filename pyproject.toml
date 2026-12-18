@@ -25,7 +25,7 @@ dependencies = [
     "psycopg[binary,pool]>=3.3.10",
     "tenant-schemas-celery>=5.0.0",
     "granian>=2.8.10",
-    "boto3==1.45.2",
+    "boto3==1.45.3",
     "httpx>=0.29.0",
     "pypdfium2>=5.15.2",
     "cryptography>=51.0.1,<52",
@@ -53,7 +53,7 @@ dev = [
     "markdown-it-py==4.4.0",
     "mypy==2.4.1",
     "prek==0.6.1",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 
 [tool.coverage.run]

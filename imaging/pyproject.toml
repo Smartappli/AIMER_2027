@@ -6,9 +6,9 @@ dependencies = [
     "albumentations==2.0.8",
     "flwr==1.46.0",
     "granian==2.8.10",
-    "grpcio>=1.70,<2",
+    "grpcio>=1.86.1,<2",
     "httpx>=0.28.1,<1",
-    "mlflow-skinny==3.18.1",
+    "mlflow-skinny==3.18.2",
     "nibabel==5.5.0",
     "numpy>=1.26,<3",
     "openslide-bin==4.0.1.2",
@@ -16,7 +16,7 @@ dependencies = [
     "pillow>=11",
     "psutil>=7.2.2,<8",
     "pydicom==3.0.2",
-    "pyyaml>=6,<7",
+    "pyyaml>=6.0.5,<7",
     "safetensors>=0.5",
     "scipy==1.18.1",
     "segmentation-models-pytorch==0.6.0",
@@ -26,7 +26,7 @@ dependencies = [
     "torch==2.15.0; sys_platform == 'darwin'",
     "torchvision==0.29.2+cpu; sys_platform != 'darwin'",
     "torchvision==0.29.2; sys_platform == 'darwin'",
-    "ultralytics>=8.4.237,<9",
+    "ultralytics>=8.4.239,<9",
 ]
 
 [dependency-groups]
@@ -41,11 +41,11 @@ demo = [
     "pydicom",
     "scipy",
 ]
-dev = ["coverage==7.18.0", "pypdf>=6.8,<8", "tifffile>=2026.12.12"]
+dev = ["coverage==7.18.0", "pypdf>=7.4.0,<8", "tifffile>=2026.12.12"]
 
 [project.optional-dependencies]
 document-indexing = ["docling==2.159.1"]
-tracking-server = ["mlflow==3.18.1"]
+tracking-server = ["mlflow==3.18.2"]
 rag = [
     "langchain-core==1.9.5",
     "langchain-community==0.4.2",
@@ -53,7 +53,7 @@ rag = [
     "psycopg[binary]==3.3.10",
     "arxiv==4.1.1",
     "xmltodict>=0.14,<2",
-    "boto3==1.45.2",
+    "boto3==1.45.3",
     "pypdfium2>=5.10,<7",
 ]
 
