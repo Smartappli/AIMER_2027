@@ -35,7 +35,7 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
       neo4j:
-        image: neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f
+        image: neo4j:5.26.35-community@sha256:6e53f4149b9d34177e4f804a6e63b2f0e47d3857cf964cc2b0f0c2c6899536e0
         ports: ["7474:7474"]
         env:
           NEO4J_AUTH: neo4j/graph-integration
