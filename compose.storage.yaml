@@ -61,7 +61,7 @@ services:
     volumes: ["./deploy/postgres/portal.sql:/roles.sql:ro"]
     command: ["psql", "-X", "-f", "/roles.sql"]
   rustfs:
-    image: rustfs/rustfs:1.0.7
+    image: rustfs/rustfs:1.1.0
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}

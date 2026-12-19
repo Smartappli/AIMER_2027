@@ -47,7 +47,7 @@ jobs:
         env: {QDRANT__SERVICE__API_KEY: knowledge-integration}
         ports: ["6333:6333"]
       literature-rustfs:
-        image: rustfs/rustfs:1.0.7
+        image: rustfs/rustfs:1.1.0
         ports: ["9000:9000"]
         env: {RUSTFS_ACCESS_KEY: paper-integration, RUSTFS_SECRET_KEY: paper-integration-fixture}
     permissions:
