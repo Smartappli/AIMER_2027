@@ -41,7 +41,7 @@ demo = [
     "pydicom",
     "scipy",
 ]
-dev = ["coverage==7.18.0", "pypdf>=7.4.0,<8", "tifffile>=2026.12.12"]
+dev = ["coverage==7.18.0", "pypdf>=7.4.1,<8", "tifffile>=2026.12.12"]
 
 [project.optional-dependencies]
 document-indexing = ["docling==2.159.1"]
