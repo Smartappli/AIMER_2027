@@ -52,7 +52,7 @@ dev = [
     "djlint==1.54.9",
     "markdown-it-py==4.4.0",
     "mypy==2.4.1",
-    "prek==0.6.1",
+    "prek==0.6.2",
     "ruff==0.17.8",
 ]
 
