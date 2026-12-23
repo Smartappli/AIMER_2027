@@ -44,7 +44,7 @@ demo = [
 dev = ["coverage==7.18.0", "pypdf>=7.4.1,<8", "tifffile>=2026.12.12"]
 
 [project.optional-dependencies]
-document-indexing = ["docling==2.159.1"]
+document-indexing = ["docling==2.159.2"]
 tracking-server = ["mlflow==3.19.0"]
 rag = [
     "langchain-core==1.9.6",
