@@ -29,7 +29,7 @@ Op 10 december 2026 leverde de vraag over ulcera bij coloscopie bij een koude st
 
 ## Gecontroleerde versies en afhankelijkheden
 
-Prek controleert beide lockbestanden, zoekt naar privésleutels en voert `uv audit --locked` uit voor het portaal of de beeldvorming zodra het bijbehorende manifest of lockbestand wijzigt. Met `prek run --all-files` worden beide controles uitgevoerd. Op 9 december 2026 waren er geen bekende kwetsbaarheden gemeld voor de 65 portaalpakketten en 246 beeldvormingspakketten. De audit meldt wel dat LangChain Community, met de arXiv- en PubMed-connectoren, gearchiveerd is.
+Prek controleert beide lockbestanden, zoekt naar privésleutels en voert Bandit-beveiligingsscans uit voor het portaal of de beeldvorming wanneer hun Python- of afhankelijkheidsbestanden veranderen. Met `prek run --all-files` worden beide beveiligingsscans uitgevoerd.
 
 Bij de controle van 47 directe afhankelijkheden op 9 december zijn Ultralytics en xmltodict bijgewerkt naar respectievelijk 8.4.231 en 1.1.1. Flower 1.46.0 vereist Starlette lager dan 1.4. Daarom bevat het lockbestand voor beeldvorming versie 1.3.1. De Linux-CI controleert het aggregatieprogramma ook met govulncheck.
 
