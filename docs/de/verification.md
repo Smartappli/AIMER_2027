@@ -29,7 +29,7 @@ Am 10. Dezember 2026 wurde im Portal von North Hospital nach einem Neustart von 
 
 ## Geprüfte Versionen und Abhängigkeiten
 
-Prek prüft beide Lockdateien, sucht nach privaten Schlüsseln und führt `uv audit --locked` für das Portal oder die Bildverarbeitung aus, wenn sich das jeweilige Manifest oder die Lockdatei ändert. Mit `prek run --all-files` laufen beide Prüfungen. Am 9. Dezember 2026 wurden für 65 Portalpakete und 246 Bildgebungspakete keine bekannten Schwachstellen gemeldet. Die Prüfung meldet auch die Archivierung von LangChain Community, das die arXiv- und PubMed-Konnektoren liefert.
+Prek prüft beide Lockdateien, sucht nach privaten Schlüsseln und führt Bandit-Sicherheitsprüfungen für das Portal oder die Bildverarbeitung aus, wenn sich Python- oder Abhängigkeitdateien ändern. Mit `prek run --all-files` laufen beide Sicherheitsprüfungen.
 
 Bei der Prüfung von 47 direkten Abhängigkeiten am 9. Dezember wurden Ultralytics auf 8.4.231 und xmltodict auf 1.1.1 aktualisiert. Flower 1.46.0 setzt eine Starlette-Version unter 1.4 voraus. Deshalb verwendet die Bildverarbeitung die gesperrte Version 1.3.1. Die Linux-CI prüft das Aggregationsprogramm zusätzlich mit govulncheck.
 

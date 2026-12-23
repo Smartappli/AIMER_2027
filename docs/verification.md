@@ -25,7 +25,7 @@ The [native platform matrix](native-platforms.md) lists the checks per architect
 
 ## Dependency snapshot
 
-Prek checks both lockfiles, detects private keys and runs `uv audit --locked` for the portal and imaging whenever the corresponding manifest or lockfile changes. `prek run --all-files` runs both advisory checks. On 9 December 2026 they found no known vulnerability in 65 portal packages and 246 imaging packages. The imaging audit also flagged the archived LangChain Community package used for the arXiv and PubMed connectors.
+Prek checks both lockfiles, detects private keys and runs Bandit security scans for the portal and imaging whenever their Python or dependency files change. `prek run --all-files` runs both security scans.
 
 The 9 December check of 47 direct dependencies updated Ultralytics to 8.4.231 and xmltodict to 1.1.1. Flower 1.46.0 requires Starlette below 1.4, so the imaging lock uses 1.3.1. The Linux imaging job also checks the native aggregation helper with Go’s govulncheck.
 

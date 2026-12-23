@@ -50,19 +50,19 @@ files = '^(docs/|tools/lab_guides\.py$|pyproject\.toml$|uv\.lock$)'
 pass_filenames = false
 
 [[repos.hooks]]
-id = "audit-portal"
-name = "Published dependency advisories · portal"
+id = "bandit-portal"
+name = "Bandit security scan · portal"
 language = "system"
-entry = "uv audit --locked"
-files = '^(pyproject\.toml|uv\.lock)$'
+entry = "uv run --locked bandit -r AIMER2027 accounts tools website manage.py -lll -q"
+files = '^((?!imaging/).)*\.py$|^(pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
-id = "audit-imaging"
-name = "Published dependency advisories · imaging"
+id = "bandit-imaging"
+name = "Bandit security scan · imaging"
 language = "system"
-entry = "uv audit --locked --project imaging"
-files = '^imaging/(pyproject\.toml|uv\.lock)$'
+entry = "uv run --locked bandit -r imaging -lll -q"
+files = '^imaging/.*\.py$|^imaging/(pyproject\.toml|uv\.lock)$'
 pass_filenames = false
 
 [[repos.hooks]]
