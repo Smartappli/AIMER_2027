@@ -54,7 +54,7 @@ rag = [
     "arxiv==4.1.1",
     "xmltodict>=0.14,<2",
     "boto3==1.45.8",
-    "pypdfium2>=5.10,<7",
+    "pypdfium2>=5.16.0,<7",
 ]
 
 [tool.uv]
