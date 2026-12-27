@@ -47,7 +47,7 @@ browser = [
 ]
 dev = [
     "bandit>=1.9.4",
-    "coverage==7.18.0",
+    "coverage==7.18.1",
     "django-stubs[compatible-mypy]==6.1.4",
     "django-upgrade==1.33.0",
     "djlint==1.54.19",
