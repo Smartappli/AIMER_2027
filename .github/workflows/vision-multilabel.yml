@@ -1,0 +1,62 @@
+name: Vision multi-label (CPU)
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the three paired seeds after the integration check"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: imaging
+        shell: bash
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NO_ALBUMENTATIONS_UPDATE: "1"
+      YOLO_AUTOINSTALL: "false"
+      YOLO_OFFLINE: "true"
+      HF_HUB_OFFLINE: "1"
+      BENCHMARK_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.15.2"
+      - name: Check the imaging lock and CPU packages
+        run: |
+          uv lock --check
+          uv sync --locked --no-dev
+          uv pip check
+          uv run --no-sync python -m benchmarks.multilabel_environment | tee environment.json
+      - name: Historical regression and multilabel tests
+        run: |
+          uv run --no-sync python -m unittest discover -s tests -p test_vision_benchmark.py -v
+          uv run --no-sync python -m unittest discover -s tests -p test_vision_multilabel.py -v
+        env:
+          AIMER_MULTILABEL_INTEGRATION: "1"
+      - name: Measure both classifiers
+        if: inputs.full
+        run: |
+          uv run --no-sync python -m benchmarks.vision_multilabel
+          uv run --no-sync python -m benchmarks.check_multilabel reports/vision-multilabel/run.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.full
+        with:
+          name: vision-multilabel-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            imaging/reports/vision-multilabel/
+            imaging/environment.json
+          if-no-files-found: error
+          retention-days: 14
