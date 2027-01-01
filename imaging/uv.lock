@@ -101,7 +101,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "albumentations", specifier = "==2.0.8" },
-    { name = "arxiv", marker = "extra == 'rag'", specifier = "==4.1.1" },
+    { name = "arxiv", marker = "extra == 'rag'", specifier = "==4.1.2" },
     { name = "boto3", marker = "extra == 'rag'", specifier = "==1.45.11" },
     { name = "docling", marker = "extra == 'document-indexing'", specifier = "==2.159.2" },
     { name = "flwr", specifier = "==1.47.0" },
@@ -312,15 +312,11 @@ wheels = [
 
 [[package]]
 name = "arxiv"
-version = "4.1.1"
+version = "4.1.2"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "lxml" },
-    { name = "requests" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/25/97/b270c8f752a93ee0d455ee307f7ba9354f04feebbd952c4136314891a86b/arxiv-4.1.1.tar.gz", hash = "sha256:a4119d19ec6544583a9062edd0f69af1cad6ccceba9e1153ca8cbab631a3e10f", size = 179020, upload-time = "2026-12-09T20:03:17.827Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/a8/d89167c9b9246dae1505e8e2f55e7a2ec8f7a835b519d408839b807969bb/arxiv-4.1.2.tar.gz", hash = "sha256:f29697049f5ed716d589960c09e6d4ecaada59214aab584adb39b58f36e8a038", size = 157032, upload-time = "2027-01-01T06:45:20.293Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/42/0b/bbc180e9c9a4b25b6bc4f8d9890772b569bbdec5fd13bd7573b01f56c297/arxiv-4.1.1-py3-none-any.whl", hash = "sha256:77be52ec78a77ba93fa31182ef60c74bfd227040f1b1f2f62ed7090d6a79a750", size = 13369, upload-time = "2026-12-09T20:03:16.769Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/9c/d27d49667efe90ae1483a62ee28281a96c7f109fb8ddd1836227a9eabda7/arxiv-4.1.2-py3-none-any.whl", hash = "sha256:c29c22c1160a42e5efc63215ba7625639053780af51bf3ae7c6de0ee3ed53967", size = 12626, upload-time = "2027-01-01T06:45:19.253Z" },
 ]
 
 [[package]]
