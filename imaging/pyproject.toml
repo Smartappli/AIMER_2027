@@ -51,7 +51,7 @@ rag = [
     "langchain-community==0.4.2",
     "langfuse==5.4.0",
     "psycopg[binary]==3.3.11",
-    "arxiv==4.1.1",
+    "arxiv==4.1.2",
     "xmltodict>=0.14,<2",
     "boto3==1.45.11",
     "pypdfium2>=5.16.0,<7",
