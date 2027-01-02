@@ -24,7 +24,7 @@ dependencies = [
     "django-tenant-users>=3.0.1",
     "psycopg[binary,pool]>=3.3.11",
     "tenant-schemas-celery>=5.0.0",
-    "granian>=2.8.10",
+    "granian>=3.0.0",
     "boto3==1.45.11",
     "httpx>=0.29.0",
     "pypdfium2>=5.15.2",
